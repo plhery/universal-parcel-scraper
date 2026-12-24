@@ -1,0 +1,8 @@
+{
+  "data.logistic.{}.gn[].kdydhjc": "A mark of Yunda's own on the row, which its page does not explain.",
+  "data.logistic.{}.senderCity": "The town of the sender, who stays out.",
+  "data.order.{}.barcode": "The waybill number again, seen only in a fixture made up for the tests.",
+  "data.order.{}.receiverMobile": "The recipient's own telephone number, which stays out, seen only in a fixture made up for the tests.",
+  "data.order.{}.senderName": "The sender's name, which can be a private person's and stays out, seen only in a fixture made up for the tests.",
+  "data.order.{}.weight": "A weight without its unit, which Yunda's page does not show, seen only in a fixture made up for the tests."
+}

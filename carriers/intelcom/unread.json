@@ -1,0 +1,8 @@
+{
+  "data.result.eta": "The service's own estimate, which its page does not show; only its time zone is used, for a day-long estimate.",
+  "data.result.last_status.dropoff.status": "The status code again, beside the sentence that is read.",
+  "data.result.last_status.package_location.address.street": "A street made up by a test, to check that it stays out.",
+  "data.result.public_eta.min": "An hour of the day beside the public estimate, whose own start and end are read.",
+  "data.result.public_eta.max": "An hour of the day beside the public estimate, whose own start and end are read.",
+  "data.result.tracking_id.number": "A changed reply made up by a test."
+}

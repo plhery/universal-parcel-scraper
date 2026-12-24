@@ -1,0 +1,5 @@
+{
+  "parcel": "How many parcels the shipment has, for which a result has no field.",
+  "responseCode": "The number of the papers that go back to the sender.",
+  "statusColor": "The colour of the status on the page."
+}

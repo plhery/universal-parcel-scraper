@@ -1,0 +1,17 @@
+{
+  "data.message": "The tracker's words for a lookup that failed: `success` is read.",
+  "data.results[].events[].status[]": "A changed reply made up by a test.",
+  "data.results[].last_updated": "The newest scan's clock again, without its zone.",
+  "data.results[].status": "The newest scan's status again.",
+  "data.results[].status_tone": "The colour of the status on the tracker's page.",
+  "data.results[].reference": "Another number of the parcel's, and the tracker does not say whose it is.",
+  "data.results[].origin": "Empty in every public reply: only a fixture made up for the tests fills it.",
+  "data.results[].pieces": "Empty in every public reply: only a fixture made up for the tests fills it.",
+  "data.results[].weight": "Empty in every public reply, so its unit is unknown: only a fixture made up for the tests fills it.",
+  "labels.*": "The tracker page's own headings.",
+  "emptyText": "The page's own words for a visitor who types no number.",
+  "genericError": "The page's own words for a lookup that failed.",
+  "loadingText": "The page's own words while it waits.",
+  "notFoundText": "The page's own words for an unknown number.",
+  "queryParameter": "The name of the number's parameter in a link to the page."
+}

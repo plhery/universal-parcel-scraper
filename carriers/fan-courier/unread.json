@@ -1,0 +1,8 @@
+{
+  "confirmation.date": "The clock of the delivery again; its scan is read.",
+  "date": "The day the label was made.",
+  "optionCodes[]": "FAN Courier's letters for the options of the label.",
+  "paymentDate": "The day the cash on delivery was paid to the sender.",
+  "reimbursementAwbNumber": "The number of the shipment that brings the cash on delivery back to the sender.",
+  "returnAwbNumber": "The number of the parcel's way back, for which a result has no field."
+}

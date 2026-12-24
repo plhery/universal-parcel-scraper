@@ -1,0 +1,12 @@
+{
+  "actionBoxStatus": "Whether the page lets a visitor change the delivery.",
+  "parcelEvents[].pudoType": "DPD's kind of Pickup point.",
+  "parcelHistory[].status": "The step of the page's progress bar as a number.",
+  "parcelSearchType": "The kind of search we asked for.",
+  "parcelType": "DPD's kind of parcel, incoming for whoever looks it up.",
+  "shipmentOriginalCode": "DPD's internal key of the shipment.",
+  "shipmentType": "DPD's kind of shipment.",
+  "status.deliveryType": "Whether the parcel goes to a shop or an address, for which a result has no field.",
+  "status.status": "The step of the page's progress bar as a number.",
+  "type": "DPD's kind of record."
+}

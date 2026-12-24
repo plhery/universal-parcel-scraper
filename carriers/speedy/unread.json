@@ -1,0 +1,14 @@
+{
+  "events[].comments[].barcode": "The number of the parcel's way back, for which a result has no field.",
+  "events[].comments[].format": "Whether the comment stands in bold type.",
+  "events[].date": "The day of the scan again, without its offset.",
+  "events[].time": "The clock of the scan again, without its offset.",
+  "events[].operationCode.code": "A changed reply made up by a test.",
+  "externalCarriermappings[].externalCarrierId": "Speedy's number of the partner, whose name is read.",
+  "externalCarriermappings[].trackURL": "The link to the partner's page; its parcel number is read.",
+  "info.closeReason": "Speedy's code for how the shipment ended; the scans say it.",
+  "info.delType": "Whether the parcel goes to an office or an address, for which a result has no field.",
+  "info.formattedInfo": "The newest state in a sentence; the scans say it.",
+  "info.info": "The newest state in a sentence; the scans say it.",
+  "info.position": "The step of the page's progress bar."
+}

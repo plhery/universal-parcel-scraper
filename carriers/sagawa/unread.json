@@ -1,0 +1,13 @@
+{
+  "baggageInfo.address": "A changed reply made up by a test.",
+  "baggageInfo.driverName": "A changed reply made up by a test.",
+  "baggageInfo.driverTel": "A changed reply made up by a test.",
+  "baggageInfo.latitude": "A changed reply made up by a test.",
+  "baggageInfo.longitude": "A changed reply made up by a test.",
+  "baggageInfo.receiverName": "A changed reply made up by a test.",
+  "baggageInfo.senderName": "A changed reply made up by a test.",
+  "baggageInfo.signature": "A changed reply made up by a test.",
+  "errors[].field": "The part of the request a refusal is about; the refusal's code is read.",
+  "errors[].message": "The refusal in words; its code is read.",
+  "message": "The heading of every refusal."
+}

@@ -1,0 +1,6 @@
+{
+  "B2CPointsArr[].country": "The country of a Pickup point, always Portugal.",
+  "B2CPointsArr[].number": "DPD's number of a Pickup point, which is found by its name.",
+  "ProcessingMessage": "Whether the list of Pickup points was served.",
+  "shipmentBUCode": "The DPD company that took the order."
+}

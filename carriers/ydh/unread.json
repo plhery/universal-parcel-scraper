@@ -1,0 +1,16 @@
+{
+  "data[].OriChannel": "The delivery partner's name, which can be a reseller's: its number is read, and decides who delivers.",
+  "data[].OriNumber": "The delivery partner's number again.",
+  "data[].destination_country_name": "The name of the destination country, whose code is read.",
+  "data[].details[].dataTime": "An empty date on every row.",
+  "data[].details[].server_hawbcode": "The parcel's number again, seen only in a fixture made up for the tests.",
+  "data[].details[].shipper_hawbcode": "The sender's own reference of the order, seen only in a fixture made up for the tests.",
+  "data[].details[].tbs_id": "The platform's internal key of the row, seen only in a fixture made up for the tests.",
+  "data[].details[].trk_id": "The platform's internal key of the row.",
+  "data[].details[].time_zone": "An offset that is wrong for many places, so the row's own clock stands alone.",
+  "data[].details[].track_create_person": "Who at the line wrote the row, which stays out, seen only in a fixture made up for the tests.",
+  "data[].details[].track_description_jp": "The row's wording again, in Japanese where the platform translates it.",
+  "data[].details[].track_server_code": "The platform's code of the delivery service, the same on every row.",
+  "data[].details[].track_status": "The group of the row's own code, which is read.",
+  "data[].track_status*": "The parcel's state as the platform sums it up: the rows themselves are read."
+}

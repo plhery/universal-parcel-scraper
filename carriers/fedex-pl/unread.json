@@ -1,0 +1,16 @@
+{
+  "deliveryDepot": "The branch that delivers, named by its scans.",
+  "shipmentDepot": "The branch that took the parcel, named by its scans.",
+  "details[].*": "The details of a refused number, whose code is read.",
+  "message": "The wording of a refused number, whose code is read.",
+  "events[].act": "FedEx's internal number of the scan's action.",
+  "events[].eventExId": "FedEx's internal key of the scan.",
+  "events[].eventName[]": "A changed reply made up by a test.",
+  "level": "The parcel's place among linked shipments.",
+  "relationType": "The parcel's place among linked shipments.",
+  "parcelQty": "How many parcels the shipment has, for which a result has no field.",
+  "processStep*": "The step of the page's progress bar.",
+  "processType": "The kind of the page's progress bar.",
+  "referenceNumber": "The sender's reference of the order.",
+  "shipmentDate": "The day of posting; the first scan gives it."
+}

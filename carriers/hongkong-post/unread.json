@@ -1,0 +1,23 @@
+{
+  "*.lang": "The language the chat answers in.",
+  "*.message.text": "The chat's answers as the fixture lists them; the parser is given the text alone.",
+  "timeout.error": "The words of an idle poll, whose status is read.",
+  "items_length": "How many items the answer holds, always the one asked for.",
+  "items.{}.date": "The day of the posting, which the scans give with its hour.",
+  "items.{}.post_date": "The day of the posting, which the scans give with its hour.",
+  "items.{}.posting_time": "The hour of the posting, which its scan gives.",
+  "items.{}.pdate": "The newest scan's time again.",
+  "items.{}.status_message": "The newest scan's wording again.",
+  "items.{}.status_message_m": "The newest scan's wording again.",
+  "items.{}.status_message_l": "The newest scan's place again.",
+  "items.{}.status_message_t": "The newest scan's time again.",
+  "items.{}.latest_event": "The tracker's own code for the newest event, whose wording is read.",
+  "items.{}.iolt_type": "Whether the item leaves or enters Hong Kong, which its service's name and its scans say.",
+  "items.{}.mail_type_code": "The tracker's own code of the service, whose name is read.",
+  "items.{}.mail_type_e_desc": "The service's English name again.",
+  "items.{}.orig_country": "The country of origin, for which a result has no field.",
+  "items.{}.orig_country_name": "The country of origin, for which a result has no field.",
+  "items.{}.dest_country_name": "The destination's name; its country code is read.",
+  "items.{}.typeremark": "The same notice for every item: the destination's post supplies the scans made there.",
+  "result.verifyResult.verifiedToken.vtttl": "How long the solved bot check stays valid."
+}

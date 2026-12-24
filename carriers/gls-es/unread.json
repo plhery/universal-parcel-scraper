@@ -1,0 +1,22 @@
+{
+  "error.message": "The wording of an error whose name and details are read.",
+  "error.status": "The HTTP status again.",
+  "found.agency.*": "The address, code, hours and telephones of the branch that delivers, which is not where the parcel waits.",
+  "found.attributes.packageCount": "How many parcels the shipment has, for which a result has no field.",
+  "found.clientReference": "The sender's reference of the order.",
+  "found.destination.emails[]": "The recipient's e-mail address, which stays out.",
+  "found.destination.nif": "The recipient's identity number, which stays out.",
+  "found.destination.phones[].number": "The recipient's telephone number, which stays out.",
+  "found.expeditionCode.value": "A changed reply made up by a test.",
+  "found.expeditionUuid": "GLS's internal key of the shipment.",
+  "found.origin.address.locality": "The sender's town, for which a result has no field.",
+  "found.originAgency": "GLS's code of the branch that took the parcel.",
+  "found.parcelShop.address.country": "The country of the ParcelShop, whose address is read.",
+  "found.parcelShop.id": "GLS's internal key of the ParcelShop.",
+  "found.parcelShop.schedules[]": "Opening hours, for which a result has no field.",
+  "found.parcelShop.type": "Whether the ParcelShop is a shop or a branch, for which a result has no field.",
+  "found.state.deliveryDate": "The day of the delivery again; its scan is read.",
+  "found.state.parcelShop.codeQr": "The picture of the pickup code, which is read.",
+  "found.state.receiverDocumentId": "The identity number of who took the parcel, which stays out.",
+  "found.state.steps.*": "The step of the page's progress bar."
+}

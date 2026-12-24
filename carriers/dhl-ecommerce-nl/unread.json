@@ -1,0 +1,14 @@
+{
+  "[].created": "When DHL filed the record, read only to find the scans under a return label.",
+  "[].date": "The clock of one of the scans again.",
+  "[].deliveredAt": "The moment of the delivery again, read only when its scan has none.",
+  "[].totalEvents": "How many scans the reply lists.",
+  "[].type": "DHL's kind of record, read only to find the scans under a return label.",
+  "[].events[].leg.network": "The DHL network that made the scan, for which a result has no field.",
+  "[].events[].localTimestamp": "The scan's moment again, with the local offset.",
+  "[].events[].type": "DHL's kind of scan record.",
+  "category": "A scan on its own, made up by a test.",
+  "leg.network": "A scan on its own, made up by a test.",
+  "localTimestamp": "A scan on its own, made up by a test.",
+  "type": "A scan on its own, made up by a test."
+}

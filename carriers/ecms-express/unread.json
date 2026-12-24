@@ -1,0 +1,5 @@
+{
+  "error": "ECMS's error code beside a refused picture answer, whose message is read.",
+  "orderInfo[].baseInfo.createDateTime": "When ECMS stored the newest row, not when the scan happened.",
+  "orderInfo[].infoList[].createDateTime": "When ECMS stored the row, not when the scan happened."
+}

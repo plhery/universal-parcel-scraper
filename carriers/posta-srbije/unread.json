@@ -1,0 +1,7 @@
+{
+  "Kretanja[].Datum": "The clock of the scan again, in the Serbian form.",
+  "Kretanja[].Faza": "Pošta Srbije's letter for the step; the scan's wording is read.",
+  "Kretanja[].IdCpmDan": "Pošta Srbije's internal key of the scan.",
+  "Kretanja[].IdPosiljka": "Pošta Srbije's internal key of the item.",
+  "Kretanja[].MestoDo": "The post abroad, named only on that post's own scans, whose place is read."
+}

@@ -1,0 +1,15 @@
+{
+  "*abnormalPicUrl": "The link to a picture of the parcel's problem, which stays out.",
+  "*signPicUrl": "The link to a picture of the delivery, which stays out.",
+  "*nextStopName": "The network at the other end of the leg; a departure's sentence names where it goes.",
+  "*remark1": "The name or the reason the scan's sentence says already.",
+  "*remark4": "The vehicle of a leg, a code or a telephone number of the scan; a delay's reason is in its sentence.",
+  "*scanByName": "The name of the employee who scanned.",
+  "*staffName": "The name of the employee at the scan; a round's sentence names its courier.",
+  "staffContact": "The telephone of the employee at the scan; it is read on a round, where it is the courier's.",
+  "*scanNetworkContact": "The facility's telephone number.",
+  "*scanNetworkTypeName": "The kind of facility, which the scan's sentence names.",
+  "*scanTypeName": "The scan's kind in Chinese; its code and its sentence are read.",
+  "data.bills[].process": "The progress in percent, 100 for a parcel delivered and for one returned; the scans say which.",
+  "desc": "The word that the request succeeded."
+}

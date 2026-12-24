@@ -1,0 +1,8 @@
+{
+  "data.root[].statusInfo.status": "The parcel's state in one word, which its newest scan says in full.",
+  "data.root[].statusInfo.type": "Whether the number is a label, a coupon or a consignment.",
+  "data.root[].trakingInfo[].tracker.track[].datetime": "The scan's time and weekday again; its full date and its time are read.",
+  "data.root[].trakingInfo[].tracker.track[].stateName[]": "A changed reply made up by a test.",
+  "msg": "The service's word that it answered, the same for a number it does not know.",
+  "responseCode": "The service's code that it answered, the same for a number it does not know."
+}

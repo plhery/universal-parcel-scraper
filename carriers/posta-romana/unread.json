@@ -1,0 +1,8 @@
+{
+  "details[].orar.*": "The opening hours of the post offices, for which a result has no field.",
+  "final": "Whether the item's journey is over; its scans say it.",
+  "summary.Data expedierii": "The day of posting; the first scan gives it.",
+  "summary.Stare actuala": "The newest scan's wording again.",
+  "summary.Subunitate postala de expediere": "The post office of posting; the first scan names it.",
+  "summary.Tara de origine": "The country of origin, for which a result has no field."
+}

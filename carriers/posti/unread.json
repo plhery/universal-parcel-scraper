@@ -1,0 +1,10 @@
+{
+  "data.consumerSearchShipments.hits[].pickupPoint.status": "The parcel's state at the pickup point, for which our request doesn't ask.",
+  "data.consumerSearchShipments.hits[].pickupPoint.type": "Whether the pickup point is a shop or a locker, for which a result has no field.",
+  "errors[].message": "The wording of an error whose place and kind are read.",
+  "delivery.destination.*": "A shipment without the reply around it, made up by a test.",
+  "events[].*": "A shipment without the reply around it, made up by a test.",
+  "measurements.*": "A shipment without the reply around it, made up by a test.",
+  "pickupPoint.*": "A shipment without the reply around it, made up by a test.",
+  "status.main": "A shipment without the reply around it, made up by a test."
+}

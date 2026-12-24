@@ -1,0 +1,9 @@
+{
+  "exceptionText": "GLS's sentence for a number it doesn't know, whose error code is read.",
+  "tuStatus[].natSysOwnerCode": "The GLS country that filed the parcel.",
+  "tuStatus[].progressBar.colourIndex": "The colour of the page's progress bar.",
+  "tuStatus[].progressBar.evtNos[]": "GLS's code numbers of the scans, whose wordings are read.",
+  "tuStatus[].progressBar.level": "How far the page's progress bar is filled.",
+  "tuStatus[].progressBar.statusBar[].*": "The names of the progress bar's steps, the same for every parcel.",
+  "tuStatus[].progressBar.statusText": "The heading of the page; the newest scan's wording is read."
+}

@@ -1,0 +1,6 @@
+{
+  "[].days": "How many days the parcel has been on its way, for which a result has no field.",
+  "[].fromCountry": "The country of origin, for which a result has no field.",
+  "[].lastDetail": "The newest scan's wording again.",
+  "[].updateTime": "The newest scan's clock again."
+}

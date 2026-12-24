@@ -1,0 +1,12 @@
+{
+  "parcels[].actions[]": "What the page offers for the item, such as notifications.",
+  "parcels[].category": "Slovenská pošta's kind of item.",
+  "parcels[].events[].on.id": "The internal key of the post office.",
+  "parcels[].events[].on.nsk": "The name of the post office again, in another spelling.",
+  "parcels[].events[].on.rname": "The name of the post office again, in another spelling.",
+  "parcels[].events[].on.phones[]": "The telephone numbers of the post office, for which a result has no field.",
+  "parcels[].events[].on.type": "The kind of post office.",
+  "parcels[].sender.country": "The country of origin, for which a result has no field.",
+  "parcels[].state.at": "The day of the newest state; the scans give it with its clock.",
+  "parcels[].state.on.*": "The office of the newest state, which is read from its scan."
+}

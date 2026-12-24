@@ -1,0 +1,6 @@
+{
+  "[].Detail.BOLNumber": "The shipper's own bill of lading number.",
+  "[].Detail.PickupDate": "The day of the pickup, which its row in the history gives with the time.",
+  "[].Detail.Pieces": "The number of pieces, for which a result has no field.",
+  "[].Head.StatusDetail": "The status in a sentence: the delivery day or the estimate, both read, or that transit is delayed."
+}

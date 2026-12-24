@@ -1,0 +1,5 @@
+{
+  "[].recipient.address": "An address made up by a test, to check that it stays out: Roadie gives it only with the delivery's ZIP code.",
+  "[].sender.name": "Not read yet: seen only as a name made up by a test, to check that the sender's contact stays out.",
+  "[].sender.phone_number": "The sender's telephone number, which stays out."
+}

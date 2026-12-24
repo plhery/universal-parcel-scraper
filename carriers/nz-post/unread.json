@@ -1,0 +1,7 @@
+{
+  "message_id": "The answer's own number.",
+  "results[].tracking_events[].run_name": "The town or area of the scan's depot, whose own name is read.",
+  "results[].tracking_events[].seqref": "NZ Post's internal number of the scan.",
+  "results[].tracking_events[].signed_by.signature": "The picture of the signature, which stays out.",
+  "results[].tracking_events[].source": "Which of NZ Post's systems recorded the scan."
+}

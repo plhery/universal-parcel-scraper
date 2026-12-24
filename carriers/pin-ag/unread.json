@@ -1,0 +1,7 @@
+{
+  "carrier": "PIN's own name.",
+  "error.status": "The HTTP status again.",
+  "statuses[].customerNumber": "The sender's customer number at PIN.",
+  "statuses[].productTypeCode": "PIN's code of the product.",
+  "statuses[].status": "The name of the step again."
+}

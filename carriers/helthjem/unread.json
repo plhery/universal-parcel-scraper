@@ -1,0 +1,8 @@
+{
+  "data.getParcelTrackingDetails.events[].message.description": "A help text made up by a test.",
+  "data.getParcelTrackingDetails.sender.*": "The sender's town and postcode, for which a result has no field.",
+  "data.getParcelTrackingDetails.servicePoint.phoneNumber": "The telephone number of the pickup point, for which a result has no field.",
+  "data.getParcelTrackingDetails.shop.id": "Helthjem's internal key of the shop, whose name is read.",
+  "data.getParcelTrackingDetails.shop.logoUrl": "The shop's logo; its name is read.",
+  "errors[].message": "The wording of an error made up by a test."
+}

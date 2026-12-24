@@ -1,0 +1,17 @@
+{
+  "address.countryCode": "The country of the Relais shop, whose address is read.",
+  "adresse.email": "The recipient's e-mail address, which stays out.",
+  "adresse.telephone": "The recipient's telephone number, which stays out.",
+  "codealphaLieu": "GLS's code of the depot, whose name is read.",
+  "evenements[].codeadresseEvenement": "GLS's internal key of an address.",
+  "evenements[].nomSignataire": "Who signed, which is read from the parcel's own field.",
+  "evenements[].referenceDestinataire": "The recipient's reference of the order.",
+  "id": "GLS's internal key of the depot.",
+  "libellecourtLieu": "The depot's short name; its full name is read.",
+  "open": "The depot's opening hours, for which a result has no field.",
+  "openingDays[].*": "The Relais shop's opening hours, for which a result has no field.",
+  "partnerId": "GLS's internal key of the Relais shop.",
+  "paysLieu": "The country of the depot, whose address is read.",
+  "telephoneLieu": "The depot's telephone number, for which a result has no field.",
+  "typealphaLieu": "GLS's kind of depot."
+}

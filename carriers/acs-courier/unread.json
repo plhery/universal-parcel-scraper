@@ -1,0 +1,21 @@
+{
+  "count": "How many parcels the reply lists.",
+  "items[].deliveryDate": "The day of the delivery again; its scan is read.",
+  "items[].destinationDescription": "The branch that delivers, named by its scans.",
+  "items[].destinationPrefecture": "ACS's number of the area the parcel goes to.",
+  "items[].destinationRegion": "ACS's number of the area the parcel goes to.",
+  "items[].destinationStationID": "The code of the branch that delivers, named by its scans.",
+  "items[].*StationTelephoneNumber": "A branch's telephone number, for which a result has no field.",
+  "items[].pickupDate": "The day of posting; the first scan gives it.",
+  "items[].pickupDescription": "The branch that took the parcel, named by its scan.",
+  "items[].pickupPrefecture": "ACS's number of the area the parcel comes from.",
+  "items[].pickupRegion": "ACS's number of the area the parcel comes from.",
+  "items[].pickupStation": "The code of the branch that took the parcel, named by its scan.",
+  "items[].progressStatus[].*": "The page's progress bar; the scans say the same.",
+  "items[].relatedTrackingNumber": "The parcel's number again.",
+  "items[].sender": "The sender's name, which ACS masks on some parcels.",
+  "items[].specialFeatures": "Which branch details the page can open.",
+  "items[].statusHistory[].controlPointCode": "The code of the branch, whose name is read.",
+  "items[].statusHistory[].controlPointFeature": "Which branch details the page can open.",
+  "items[].statusHistory[].trackingNumber": "The parcel's number again."
+}

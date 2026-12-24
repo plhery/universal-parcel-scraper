@@ -1,0 +1,13 @@
+{
+  "carrier": "APC's own name, whoever delivers.",
+  "events[].countryCode": "The country of a place the scan already names.",
+  "events[].date": "The scan's clock again, without its zone.",
+  "events[].description.en": "A changed reply made up by a test.",
+  "events[].eventCategory*": "The broader group of the scan's code, which is read.",
+  "iconUrl": "The address of the delivery partner's logo, whose name is read.",
+  "serviceCode": "The code of the service, whose name is read.",
+  "shipDate": "The clock of one of APC's first scans again.",
+  "statusCode": "The HTTP status of a failed lookup, written in its reply too: the reply's own message is read.",
+  "trackingReference1": "The sender's own reference of the order.",
+  "url": "The address asked, repeated in the reply of a failed lookup."
+}
