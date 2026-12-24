@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, EVENTS_SCRIPT, EVENTS_URL, SEARCH_SCRIPT, SEARCH_URL, SWITCH_URL, TENANT_GUID, TENANT_URL } from './adapter.js';
 import { parseVeoyConsignment, parseVeoyEvents, parseVeoyTenant, type VeoyConsignment } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = JSON.parse(fixture('found.json'));
@@ -12,8 +13,9 @@ const noEvents = JSON.parse(fixture('events-empty.json'));
 const tenant = { versionInfo: { hasModuleVersionChanged: false, hasApiVersionChanged: false }, data: { TenantId: 170 }, rolesInfo: ',' };
 const switched = { versionInfo: { hasModuleVersionChanged: false, hasApiVersionChanged: false }, data: {} };
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-const consignment: VeoyConsignment = { consignmentId: '4100001', isPackageSearch: false, packageNo: '', orderStatus: 'Levert', orderStage: 'delivered' };
-const open: VeoyConsignment = { consignmentId: '4100001', isPackageSearch: false, packageNo: '', orderStatus: '' };
+const details = { sender_name: 'EXAMPLE SENDER AS', receiver_name: 'EXAMPLE RECEIVER AS', receiver_address: 'Eksempelgata 2\n0001 EKSEMPELSTAD' };
+const consignment: VeoyConsignment = { consignmentId: '4100001', isPackageSearch: false, packageNo: '', orderStatus: 'Levert', orderStage: 'delivered', details, eta: '' };
+const open: VeoyConsignment = { consignmentId: '4100001', isPackageSearch: false, packageNo: '', orderStatus: '', details: {}, eta: '' };
 const withConsignment = (fields: Record<string, unknown>, data: Record<string, unknown> = {}) => ({
   ...found,
   data: { ...found.data, ...data, ConsignmentInfo: { ...found.data.ConsignmentInfo, Consignment: { ...found.data.ConsignmentInfo.Consignment, ...fields } } },
@@ -46,7 +48,21 @@ describe('Veøy', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Levert',
       last_update: '2026-03-14T11:02:00+01:00', expected_delivery: null });
     const serialized = JSON.stringify(result);
-    for (const kept of ['EXAMPLE RECEIVER', 'sign.png', '62.5', '370000000000000017', 'Levert til mottaker']) expect(serialized).not.toContain(kept);
+    for (const kept of ['sign.png', '62.5', '370000000000000017', 'Levert til mottaker']) expect(serialized).not.toContain(kept);
+  });
+
+  it('reads the sender, the recipient with the delivery address, and who signed for a delivery', () => {
+    const result = parseVeoyEvents(events, parseVeoyConsignment(found, 'TEST0000000001'));
+    expect(result).toMatchObject({ ...details, signed_by: 'EXAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE RECEIVER|Eksempelgata/);
+    expect(JSON.stringify(result)).not.toMatch(/Eksempelveien|EKSEMPELBY/);
+    // Before the delivery nobody has signed, and the arrival day is named without being read.
+    const early = parseVeoyEvents(events, { ...consignment, orderStage: 'in_transit', eta: '2026-03-15' });
+    expect(early).toMatchObject({ expected_delivery: null, unread_estimates: ['ConsignmentInfo.Consignment.ETA'] });
+    expect(early).not.toHaveProperty('signed_by');
+    // The consignee stands in for a missing delivery party.
+    expect(parseVeoyConsignment(withConsignment({ DeliveryName: '', DeliveryAddress: '', DeliveryZip: '', DeliveryCity: '', ConsigneeCity: 'EKSEMPELSTAD', ETA: 5 }), 'TEST0000000001'))
+      .toMatchObject({ details: { receiver_name: 'EXAMPLE RECEIVER AS', receiver_address: 'EKSEMPELSTAD' }, eta: '' });
   });
 
   it("takes the stage from the freight order's status code, else from the newest staged event, and words an untitled event by its text", () => {

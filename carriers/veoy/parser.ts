@@ -13,6 +13,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -107,6 +108,20 @@ export interface VeoyConsignment {
   readonly packageNo: string;
   readonly orderStatus: string;
   readonly orderStage?: Stage;
+  /** The sender, the recipient and the delivery address, and the arrival day the consignment gives. */
+  readonly details: Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'>;
+  readonly eta: string;
+}
+
+/** Who sends the consignment, whom it is for and where it is delivered; the consignee where the reply gives no delivery party. */
+function detailsOf(consignment: Record<string, unknown>): VeoyConsignment['details'] {
+  const lines = (party: string) => [text(consignment[`${party}Address`], 160), text(consignment[`${party}Address2`], 160),
+    [text(consignment[`${party}Zip`], 20), text(consignment[`${party}City`], 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  const sender = text(consignment.ConsignorName, 160);
+  const recipient = text(consignment.DeliveryName, 160) || text(consignment.ConsigneeName, 160);
+  const address = lines('Delivery') || lines('Consignee');
+  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}) };
 }
 
 /** The search block's reply: the consignment the number belongs to, bound to the whole number. */
@@ -141,6 +156,9 @@ export function parseVeoyConsignment(payload: unknown, raw: string): VeoyConsign
     packageNo: data.IsPackageSearch ? (packageFound ? text(parcel.PackageNo, 80) : number) : '',
     orderStatus: text(order.OrderStatus, 120),
     ...(orderStage ? { orderStage } : {}),
+    details: detailsOf(consignment),
+    // OutSystems' empty day is none.
+    eta: text(consignment.ETA, 40).replace(/^1900-01-01.*$/, ''),
   };
 }
 
@@ -160,7 +178,7 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
 /**
  * The events block's reply: the consignment's events, newest first, staged by their wording. An event's `Title` is
  * its wording; its `Content` is free text that can name people, so it stands in only for a missing title. The
- * signer, the signature, the package number and the map point stay out.
+ * delivery's `SignedBy` is who took the consignment. The signature, the package number and the map point stay out.
  */
 export function parseVeoyEvents(payload: unknown, consignment: VeoyConsignment): CarrierResult {
   const data = dataOf(payload);
@@ -168,7 +186,7 @@ export function parseVeoyEvents(payload: unknown, consignment: VeoyConsignment):
   if (!Array.isArray(list) || list.length > MAX_EVENTS) return invalid('Veøy returned an invalid list of events');
 
   const seen = new Set<string>();
-  const scans: { event: CarrierEvent; key: string; index: number }[] = [];
+  const scans: { event: CarrierEvent; key: string; index: number; signer: string }[] = [];
   for (const [index, row] of list.entries()) {
     if (!isRecord(row)) return invalid('Veøy returned an invalid event');
     const when = readClock(row.DateTimeOfEvent);
@@ -187,6 +205,7 @@ export function parseVeoyEvents(payload: unknown, consignment: VeoyConsignment):
       // An instant sorts by its UTC wall clock, beside the wall clocks of events without a zone.
       key: when.time ? DateTime.fromISO(when.time).toUTC().toFormat("yyyy-MM-dd'T'HH:mm:ss") : when.local_time!,
       index,
+      signer: text(row.SignedBy, 120),
     });
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
@@ -198,6 +217,7 @@ export function parseVeoyEvents(payload: unknown, consignment: VeoyConsignment):
   const lead = leadingScan(events, statusMap);
   // The freight order's status, which the page shows over the events, sets the stage; the events stand in without one.
   const stage = consignment.orderStage ?? (lead?.stage as Stage | undefined);
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered' && scan.signer)?.signer : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: consignment.orderStage ? 'carrier_map' : String(lead!.stage_source) } : {}),
@@ -205,6 +225,10 @@ export function parseVeoyEvents(payload: unknown, consignment: VeoyConsignment):
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...consignment.details,
+    ...(signer ? { signed_by: signer } : {}),
+    // No reply has shown the arrival day filled, so it is named and not read as the estimate.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ 'ConsignmentInfo.Consignment.ETA': consignment.eta })),
     events,
   };
 }

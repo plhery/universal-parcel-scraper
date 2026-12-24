@@ -34,8 +34,11 @@ fails to reach the tracker or hangs gets one more try.
   from the app's TypeOfEvent list is staged by it, and other events by the shared wording rules.
 - OutSystems sends an instant with its zone, given on Oslo's clock; a time without a zone is kept as
   a wall clock, as the page's runtime reads it.
-- An event's free text, its signer, signature, map point and package number, and the parties'
-  names and addresses, stay out of the result. The text stands in only for an event without a title.
+- The consignor becomes the sender, the delivery party and its address the recipient's, and a
+  delivery's `SignedBy` who took the consignment. The consignment's `ETA` is only named in
+  `unread_estimates`.
+- An event's free text, signature, map point and package number, the pickup address and the parties'
+  contacts stay out of the result. The text stands in only for an event without a title.
 - The request names the app's build and each action's API version from the page's scripts. The app
   answers an older build; an action whose API version changed answers nothing and says so. SmartSys
   rebuilds the app now and then, so the adapter then reads the versions from the page's two block
