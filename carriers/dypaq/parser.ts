@@ -36,18 +36,18 @@ function wording(value: unknown): string {
   return clean(fragment.root().text(), 200);
 }
 
-/** The value of a line of the delivery block, by its label without the colon. */
-function deliveryValue(lines: unknown[], label: string): unknown {
+/** The text of a line of the delivery block, by its label without the colon; an empty line holds `{}`. */
+function deliveryValue(lines: unknown[], label: string, maxLength = 120): string {
   const line = lines.find((entry) => isRecord(entry) && clean(entry.Descripcion, 60).replace(/:$/, '').trim().toLowerCase() === label);
-  return isRecord(line) ? line.Valor : undefined;
+  return isRecord(line) && typeof line.Valor === 'string' ? clean(line.Valor, maxLength) : '';
 }
 
 /**
  * The reply of `POST /wp-json/dypaq_services/v1/tracking` for one guía: a
- * delivery block that names the guía and, once delivered, who took it, and
- * the movements newest first, each naming the guía. A guía DYPAQ does not
- * hold gets the block naming it and no movements. Only movements naming the
- * whole guía asked are read; the recipient's details, the signature and the
+ * delivery block that names the guía, the recipient with their address and,
+ * once delivered, who took it, and the movements newest first, each naming the
+ * guía. A guía DYPAQ does not hold gets the block naming it and no movements.
+ * Only movements naming the whole guía asked are read; the signature and the
  * comments under movements are not.
  */
 export function parseDypaq(body: string, raw: string): CarrierResult {
@@ -66,7 +66,7 @@ export function parseDypaq(body: string, raw: string): CarrierResult {
   const { delivery, tracking } = payload.result;
   if (!Array.isArray(delivery) || !Array.isArray(tracking)) throw new SchemaError(PROVIDER, 'DYPAQ returned an unexpected tracking reply');
   if (tracking.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DYPAQ returned an oversized history');
-  const named = clean(deliveryValue(delivery, 'guia'), 64).toUpperCase();
+  const named = deliveryValue(delivery, 'guia', 64).toUpperCase();
   if (!tracking.length) {
     if (named !== number) throw new SchemaError(PROVIDER, 'DYPAQ did not look the guía up');
     throw new NotFoundError(PROVIDER);
@@ -97,6 +97,10 @@ export function parseDypaq(body: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const recipient = deliveryValue(delivery, 'destinatario');
+  const street = deliveryValue(delivery, 'direccion_entrega', 250);
+  const address = [street, deliveryValue(delivery, 'cod. postal destino', 10)].filter(Boolean).join(' ');
+  const signer = stage === 'delivered' ? deliveryValue(delivery, 'recibio') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
@@ -104,6 +108,9 @@ export function parseDypaq(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

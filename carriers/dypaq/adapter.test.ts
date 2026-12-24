@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, DYPAQ_TRACKING, DypaqTracker } from './adapter.js';
 import { dypaqRequestNumber } from './number.js';
@@ -41,11 +42,13 @@ describe('DYPAQ HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history newest first on its wall clocks, with its offices, and nothing about the recipient', () => {
+  it('reads a delivered history newest first on its wall clocks, with its offices, the recipient and who signed', () => {
     const result = parseDypaq(text('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Confirmacion de entrega', last_update: null, last_update_local: '2023-11-29T15:29:00', expected_delivery: null,
+      receiver_name: 'DESTINATARIO EJEMPLO', receiver_address: 'CALLE EJEMPLO 100 COL. CENTRO, SAN JUAN BAUTISTA TUXTEPEC, OAX. 68300',
+      signed_by: 'RECEPTOR EJEMPLO',
       events: [
         { local_time: '2023-11-29T15:29:00', description: 'Confirmacion de entrega', location: 'VERACRUZ', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2023-11-28T20:32:54', description: 'Embarque a ruta VER-04 [TUXTEPEC]', location: 'VERACRUZ', stage: 'out_for_delivery',
@@ -59,7 +62,19 @@ describe('DYPAQ HTTP adapter', () => {
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    for (const dropped of ['EJEMPLO', 'mapa', 'iVBOR', 'domicilio', '68300']) expect(JSON.stringify(result)).not.toContain(dropped);
+    expect(viewerText(result)).not.toMatch(/EJEMPLO|68300/);
+    for (const dropped of ['mapa', 'iVBOR', 'domicilio']) expect(JSON.stringify(result)).not.toContain(dropped);
+  });
+
+  it('names no signer before the delivery, and nobody for the empty lines of the block', () => {
+    const open = reply('delivered');
+    open.result.tracking.shift();
+    expect(parseDypaq(JSON.stringify(open), DELIVERED)).not.toHaveProperty('signed_by');
+    const empty = reply('delivered');
+    for (const line of empty.result.delivery.slice(1)) line.Valor = {};
+    for (const field of ['receiver_name', 'receiver_address', 'signed_by']) {
+      expect(parseDypaq(JSON.stringify(empty), DELIVERED)).not.toHaveProperty(field);
+    }
   });
 
   it('keeps a wording no rule reads without a stage, a repeated movement once, and a reply without movements of its own apart', () => {

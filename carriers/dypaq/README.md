@@ -28,8 +28,9 @@ service behind the tracking form on its home page.
   read.
 - Line hauls and delivery routes are named after a fixed start, "Embarcado a circuito" and
   "Embarque a ruta"; the map reads the start.
-- The recipient's name, address and postcode, who signed, the signature image, its coordinates,
-  the pieces delivered and the comments under movements are not kept.
+- The delivery block gives the recipient's name, address and postcode, and who signed. The
+  signature image, its coordinates, the pieces delivered and the comments under movements, which
+  repeat the signer, are not kept.
 
 ## Limitations
 

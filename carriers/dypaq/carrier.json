@@ -49,14 +49,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
-      "remarks",
+      "location",
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory",
+      "signatory"
+    ],
+    "discarded": [
+      "remarks",
       "signature",
       "coordinates",
       "parcel_count"
