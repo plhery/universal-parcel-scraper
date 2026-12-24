@@ -1,0 +1,11 @@
+{
+  "*[].indexOrder": "The place of the scan in Ukrposhta's list.",
+  "*[].mailType": "The number of the kind of mail, without a published meaning.",
+  "*city_from": "The town the parcel comes from, for which a result has no field.",
+  "*from_to.lang": "The language of the reply.",
+  "from_to.RDDDATE": "The answer as a test opens it by itself: in the reply this value is read.",
+  "from_to.city_to": "The answer as a test opens it by itself: in the reply this value is read.",
+  "*result_time": "When Ukrposhta answered.",
+  "overview.result[].*": "The newest scan again: the history is read.",
+  "result[].*": "The newest scan again, as a test opens the answer by itself."
+}

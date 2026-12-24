@@ -1,0 +1,13 @@
+{
+  "items[].deliveryInformation.deliveryTo": "Where PostNord plans to leave the item, in words that can be the recipient's own.",
+  "items[].deliveryInformation.deliveryToInfo": "More on where PostNord plans to leave the item.",
+  "items[].events[].location.address": "The street of a scan's place, whose name is read.",
+  "items[].senderReference": "The sender's own reference.",
+  "references[].*": "The sender's own reference.",
+  "items[].status.description": "The sentence under the status's header, which is read.",
+  "sender.address.street": "The sender's street.",
+  "serviceCode": "PostNord's code of the service, whose name is read.",
+  "servicePoint.currentStatus.*": "The service point's opening hours today, for which a result has no field.",
+  "servicePoint.openingHours[].*": "The service point's opening hours, for which a result has no field.",
+  "servicePoint.mapLink": "The link of a map: the point's address is read."
+}

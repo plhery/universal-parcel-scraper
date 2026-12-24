@@ -1,0 +1,12 @@
+{
+  "clientOrderNumber": "The shop's own reference of the order.",
+  "createdAt": "When Maersk made the record: the scans carry their own times.",
+  "updatedAt": "When Maersk last changed the record: the scans carry their own times.",
+  "lastMileTrackingUri": "The delivery company's link: its number is read.",
+  "latest*": "The newest scan again.",
+  "shipmentType": "Whether the parcel goes to the buyer or back to the shop, which the scans tell.",
+  "trackingEvents[].countryCode": "The destination's country on every scan, not the scan's own.",
+  "trackingEvents[].maerskTrackingEventType": "Maersk's own class of the scan, such as Consumer.",
+  "trackingEvents[].postalCode": "The postcode of a scan's place, whose town is read.",
+  "trackingEvents[].provider": "The company that reported the scan: the result names the delivery company."
+}

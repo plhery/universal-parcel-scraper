@@ -1,0 +1,13 @@
+{
+  "callToAction[].*": "The page's box for a parcel that waits: which one it shows tells the place, its words are the page's own.",
+  "receiptSettings[].*": "An option for the recipient, such as another place of delivery.",
+  "overallStatus.text.german": "The status in German: the English text is read.",
+  "transportPositions[].positionEvents[].text.french": "The scan in French: the English text is read.",
+  "transportPositions[].positionEvents[].text.german": "The scan in German: the English text is read.",
+  "transportPositions[].positionEvents[].sequenceOrder": "The place of the scan in Planzer's list.",
+  "transportPositions[].type.english": "Whether the position is a parcel or a pallet.",
+  "pickupAddress.*": "The sender's address.",
+  "referenceNumber": "The sender's own reference.",
+  "signature.imageUrl": "The link of a signature's picture.",
+  "transportSystem": "The number of Planzer's own system the parcel is in."
+}

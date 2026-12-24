@@ -1,0 +1,11 @@
+{
+  "[].error": "The words of an error reply.",
+  "[].errorDescripcion": "The words of an error reply.",
+  "[].fecha": "The scan's day in words: its clock is read.",
+  "[].horario": "The branch's opening hours, for which a result has no field.",
+  "[].telefono1": "The branch's phone, for which a result has no field.",
+  "[].referencia": "The sender's own reference.",
+  "[].sucursal": "The branch's name, used only when a scan has no town.",
+  "[].sucursalDestino.clave": "A changed reply made up by a test.",
+  "[].sucursalOrigen": "The code of the branch the parcel comes from."
+}

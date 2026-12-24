@@ -1,0 +1,9 @@
+{
+  "data[].DateCreated": "When the sender made the document: the scans carry their own times.",
+  "data[].TrackingUpdateDate": "When Nova Poshta last refreshed the record.",
+  "data[].DocumentWeight": "The billed weight, which can stand for the parcel's size: the weighed one is read.",
+  "data[].PhoneRecipient": "The recipient's own phone.",
+  "errors[]": "The words of an error reply.",
+  "sender.settlement": "The town the parcel comes from, for which a result has no field.",
+  "tracking[].number": "The parcel's number again, on every scan."
+}

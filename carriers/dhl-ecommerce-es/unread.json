@@ -1,0 +1,21 @@
+{
+  "CustomerReference": "The sender's own reference.",
+  "DateAvailableInServicePoint": "Since when the parcel waits: the last day to collect it is read.",
+  "DaysInServicePoint": "How long the parcel waits: the last day to collect it is read.",
+  "DateText": "The newest scan's day in words.",
+  "Destination": "The name of the depot the parcel goes to, not the recipient's town.",
+  "Incidence*": "DHL's own reference of a problem, which the scans tell in words.",
+  "LastIncidence": "The code of the last problem, which the scans tell in words.",
+  "Language": "The language of the reply.",
+  "Origin": "The depot the parcel comes from, for which a result has no field.",
+  "OriginCode": "The code of the depot the parcel comes from.",
+  "ProductCode": "DHL's code of the product.",
+  "ProductType": "Whether the sender's customer is a person or a company.",
+  "ServicePoint.Code": "DHL's key of the service point, whose name and address are read.",
+  "ServicePoint.KeyWord": "DHL's name for all its service points: the point's own is read.",
+  "ServicePoint.PrimaryKeyZipRegion": "The start of the service point's postcode, which is read.",
+  "ServicePoint.Schedules[].*": "The service point's opening hours, for which a result has no field.",
+  "Tracking[].Code.value": "A changed reply made up by a test.",
+  "Tracking[].DataType": "The kind of a row, made up by a test.",
+  "Tracking[].TrackingUrl": "The delivery company's link."
+}

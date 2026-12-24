@@ -1,0 +1,8 @@
+{
+  "data[].compartmentSize": "The class of the locker's compartment.",
+  "data[].destination.id": "BOX NOW's key of the locker, whose name and address are read.",
+  "data[].destination.image": "A picture of the locker.",
+  "data[].destination.title": "The locker's address again.",
+  "data[].origin.*": "The locker the sender used.",
+  "data[].payment.*": "Cash on delivery, for which a result has no field."
+}
