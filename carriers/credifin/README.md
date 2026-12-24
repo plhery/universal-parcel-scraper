@@ -34,6 +34,8 @@ that fails to reach the tracker or hangs gets one more try.
 - Events carry a description and a coarser state. A delivered state sets the stage; otherwise
   Credifin's own descriptions, then its states, then the shared wording rules do. The origin
   branch and hub descriptions end with the place's name.
+- A scan at a branch or a hub keeps the coordinates it was made at, which the reply gives beside
+  the place's name. Those of a scan on the road or on the round are left out.
 - The delivery record becomes a delivered event in the page's wording; the receiver's name it
   adds is the signer. The sender's and recipient's names and the recipient's address come from
   the shipment. Phones, the sender's address, the destination branch's details, attachments and

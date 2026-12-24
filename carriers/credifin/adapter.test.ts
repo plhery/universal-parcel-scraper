@@ -52,6 +52,12 @@ describe('Credifin', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'En Distribución Domiciliaria.', last_update: null, last_update_local: '2025-04-16T09:46:07', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
+    // Only scans at a branch or a hub have a point; the ones on the road name no place.
+    expect(result.events!.filter((event) => event.point).map((event) => event.location)).toEqual(
+      ['Nodo GBA Sur', 'Nodo GBA Sur', 'Nodo Rosario', 'Nodo Resistencia', 'Nodo Resistencia', 'Nodo Resistencia', 'Posadas']);
+    expect(result.events!.at(-1)!.point).toEqual({ latitude: -27.3913, longitude: -55.9269 });
+    const atTheDoor = withHistory({ tracking: [{ ...tracking.data.tracking[0], latitud: '-34.7', longitud: '-58.3' }] });
+    expect(parseCredifinEvents(atTheDoor, LABEL).events![0]).not.toHaveProperty('point');
     const twice = withHistory({ tracking: [tracking.data.tracking[0], tracking.data.tracking[0]] });
     expect(parseCredifinEvents(twice, LABEL).events).toHaveLength(1);
     const delivered = parseCredifinEvents(withHistory({ entrega: { fecha: '2025-04-16T15:10:00', recibe: 'NOMBRE EJEMPLO' } }), LABEL);

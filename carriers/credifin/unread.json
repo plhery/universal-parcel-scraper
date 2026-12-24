@@ -1,0 +1,8 @@
+{
+  "data.dfilial.*": "The destination branch's own details; nothing in the reply says the parcel waits there.",
+  "data.guia_info.odomicilio": "The sender's address, which a result does not keep.",
+  "data.tracking[].comprobantes_detalles_bultos_id": "The service's key for the package or the row.",
+  "data.tracking[].id": "The service's key for the package or the row.",
+  "data.tracking[].destino": "The town the trip or the round goes to, not the place of the scan.",
+  "data.tracking[].destinos_id": "The town the trip or the round goes to, not the place of the scan."
+}

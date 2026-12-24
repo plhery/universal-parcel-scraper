@@ -2,14 +2,14 @@
  * Credifin's tracker. The tracking page at credifin.com.ar/seguimiento asks
  * `thegroup.credifin.com.ar/public/api/guia/{number}` for the shipment (`guia_info`: its tracking code, its
  * packages' labels, and the sender's and recipient's names and addresses), then
- * `/seguimiento/{label}` for one package's events (`tracking`: `fecha`, `descripcion`, `estado`, `ubicacion`)
+ * `/seguimiento/{label}` for one package's events (`tracking`: `fecha`, `descripcion`, `estado`, `ubicacion`, `latitud`, `longitud`)
  * and its delivery record (`entrega`: `fecha`, and `recibe`, who took it). An unknown number gets HTTP 404 and "No encontramos tu envío".
  *
  * The page appends a Z to a time that has none and shows its UTC clock, so it shows the digits as they come:
  * a scan's time is a wall clock, with or without the Z.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -24,6 +24,8 @@ const NUMBER = /^\d{8,24}$/;
 // "2025-04-16T09:46:07.23Z" or "2025-04-16T09:46:07", with or without seconds, fractions and the Z.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?Z?$/;
 const MISSING = /no encontramos tu env[ií]o/i;
+// "En Sucursal Origen Posadas.", "En Centro de Distribución Nodo Rosario.": the parcel is scanned at a branch or a hub.
+const AT_FACILITY = /^En (?:Sucursal|Centro de Distribuci[oó]n)\b/i;
 /** The page's line for the delivery record, without the receiver's name it adds after "recibido". */
 export const DELIVERED_WORDING = 'Tu envío fue recibido. ¡Gracias por elegirnos!';
 
@@ -143,8 +145,10 @@ export function parseCredifinEvents(body: string, label: string): CarrierResult 
     const when = readClock(scan.fecha);
     if (!when) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid event time`);
     const location = text(scan.ubicacion, 160);
+    // Where the scan was made. Only a branch's or a hub's is kept: a scan on the round could be at the recipient's door.
+    const point = location && AT_FACILITY.test(description) ? eventPoint(scan.latitud, scan.longitud) : null;
     const staged = credifinStage(description, state);
-    add({ local_time: when, description, ...(location ? { location } : {}),
+    add({ local_time: when, description, ...(location ? { location } : {}), ...(point ? { point } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
