@@ -29,6 +29,9 @@ const NOT_FOUND = '未找到此单号信息';
 const ROW = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:&nbsp;){6}(.*?)(?:&nbsp;){6}(.*)$/s;
 // The shipper's order data, which names no place; 17TRACK and ParcelsApp date it on Beijing's clock.
 const ORDER_DATA = /^forecast has been received$/i;
+// Where the delivering partner's fixed wording says it left the parcel: "Delivered, Door/Yard.", "Delivered. Position:
+// Front Door", "Delivered — Left at front door."
+const LEFT_AT = /^delivered(?:, |\. position: | — )(?!individual picked up|to )([^.,]{2,60})/i;
 const MAX_SHIPMENTS = 5;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -125,7 +128,7 @@ function shipmentFor(html: string, number: string): string {
  * Scan times are each facility's own wall clock without an offset: rows in
  * China and Hong Kong, and the shipper's order data, are dated on Beijing's
  * clock, and the destination's rows stay wall clocks. The header's system
- * number is not read.
+ * number is the platform's own key and is not read.
  */
 export function parseFirstLine(body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeFirstLineNumber(raw);
@@ -168,6 +171,7 @@ export function parseFirstLine(body: string, raw: string, readAt = Date.now()): 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const leftAt = stage === 'delivered' ? LEFT_AT.exec(current!.description!)?.[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -175,6 +179,7 @@ export function parseFirstLine(body: string, raw: string, readAt = Date.now()): 
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: stage === 'out_for_delivery' ? roundDelivery(current!) : null,
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

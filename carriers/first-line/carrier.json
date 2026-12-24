@@ -50,13 +50,15 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "delivery_instructions"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "delivery_instructions"
     ],
     "discarded": [],
     "unavailable": [

@@ -35,7 +35,8 @@ The tracker answers plain HTTP only. No account, key, CAPTCHA or browser is need
 - The forwarder's own rows are mapped in [statuses.json](statuses.json), with the delivering
   partners' rows seen on it, such as UniUni's, GOFO's and USPS's; others go to the shared
   wording rules. GOFO's delivery names where it left the parcel, so it is read by its
-  form rather than whole. ParcelsApp names the line "1ST"
+  form rather than whole. Where a partner's delivery says it left the parcel, "Door/Yard" or "Parcel
+  Locker", is the delivery note. ParcelsApp names the line "1ST"
   and relays its rows, which take the same map.
 - USPS's "Returned to Sender" starts the way back to the sender: it and the movements after it
   are the return under way, an `exception`, and the delivery is the sender's, `returned`, as USPS's
@@ -48,7 +49,8 @@ The tracker answers plain HTTP only. No account, key, CAPTCHA or browser is need
 
 ## Limitations
 
-The tracker names no delivery partner, last-mile number or destination country. A place's
+The tracker names no delivery partner, last-mile number or destination country, and its header's
+"system number" (系统单号) is the platform's own key. A place's
 postcode is a part of its own after the town ("SAMPLE TOWN FL, 00000"); GOFO's town and state said
 again after its hub's, and the state USPS's offices repeat after their ZIP, are dropped. So
 is "LC", its own centre's code after Liège's airport, which reads as Saint Lucia.

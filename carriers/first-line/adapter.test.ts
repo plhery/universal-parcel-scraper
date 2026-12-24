@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -105,6 +107,18 @@ describe('FIRST LINE HTTP adapter', () => {
     expect(onRound()).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-17' });
     expect(onRound('Out for Delivery, Expected Delivery Between 11:15am and 1:15pm').expected_delivery).toBe('2026-03-17 11:15–13:15');
     expect(onRound('Out for Delivery').expected_delivery).toBeNull();
+  });
+
+  it('tells the owner where the partner left the parcel', () => {
+    const delivered = (wording: string) => normalizeCarrierResult(parseFirstLine(text('delivered.txt').replaceAll('Delivered, Parcel Locker', wording), DELIVERED, READ_AT));
+    expect(delivered('Delivered, Parcel Locker').delivery_note).toBe('Parcel Locker');
+    expect(delivered('Delivered. Position: Front Door').delivery_note).toBe('Front Door');
+    const yard = delivered('Delivered, Door/Yard. For delivery issues & tracking support, contact GOFO at +1 000 000-0000');
+    expect(yard.delivery_note).toBe('Door/Yard');
+    expect(viewerText(yard)).not.toContain('Door/Yard');
+    for (const wording of ['Delivered', 'Delivered, To Original Sender', 'Delivered, Individual Picked Up at Post Office']) {
+      expect(delivered(wording), wording).not.toHaveProperty('delivery_note');
+    }
   });
 
   it('reads USPS’s rows, and the way back to the sender after USPS returns the parcel as the return', () => {
