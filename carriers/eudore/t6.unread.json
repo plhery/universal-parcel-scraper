@@ -8,6 +8,8 @@
   "data[].outinfo": "The newest row's wording, read from the timeline.",
   "data[].searchlang": "The language the search was made in.",
   "data[].showcustomernumber1": "The shipper's reference as the page prints it, read from `customernumber1` to find the shipment.",
+  "data[].shownewtracknumber": "The number that replaced the onward one as the page prints it, read from `newtracknumber`.",
+  "data[].showtracknumber": "The onward number as the page prints it, read from `tracknumber`.",
   "data[].showwaybillnumber": "The waybill as the page prints it, read from `waybillnumber`.",
   "data[].status": "The state's key, which the timeline's rows tell."
 }

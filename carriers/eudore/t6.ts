@@ -12,7 +12,7 @@ import { classifyWording, languageStageStatus, type ClassifiedWording, type Stag
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
-import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { clean, cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
@@ -38,6 +38,8 @@ const MAX_ROWS = 500;
 const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 const NUMBER = /^[A-Z0-9]{6,40}$/;
+// A courier's number has digits; a word or a short note in its place is none.
+const ONWARD = /^(?=.*\d{4})[A-Z0-9]{8,40}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}(?::\d{2})?)$/;
 // Bot checks a CDN or a cloud firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
@@ -99,6 +101,8 @@ export interface T6Entry {
   readonly postcode: string;
   /** The FBA shipment id, or '', kept out of the rows. */
   readonly fba: string;
+  /** The number the parcel travels on under, whose carrier the reply doesn't name, or ''. */
+  readonly onward: string;
 }
 
 /** A number field of a waybill, normalized; a field that holds no text or integer is a changed reply. */
@@ -160,7 +164,14 @@ export function t6Entry(payload: unknown, number: string, provider: string): T6E
     throw new SchemaError(provider, `${provider} returned a waybill without its record`);
   }
   return { pkid, waybill, country: countryCode(textField(row, 'countrycode', provider, 8)),
-    postcode: textField(row, 'zipcode', provider, 20), fba: textField(row, 'fbanumber', provider, 40) };
+    postcode: textField(row, 'zipcode', provider, 20), fba: textField(row, 'fbanumber', provider, 40), onward: onwardOf(row) };
+}
+
+/** The number the parcel travels on under, the one that replaced it first, unless it is one of the line's own. */
+function onwardOf(row: Record<string, unknown>): string {
+  const read = (key: string) => normalizeTrackingNumber(cleanScalar(row[key], 80)).toUpperCase();
+  const own = ['waybillnumber', 'systemnumber', 'customernumber1', 'fbanumber'].map(read);
+  return ['newtracknumber', 'tracknumber'].map(read).find((number) => ONWARD.test(number) && !own.includes(number)) ?? '';
 }
 
 /** One timeline row as the page gives it. */
@@ -296,6 +307,7 @@ export function parseT6(list: unknown, html: string, raw: string, tenant: T6Tena
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
     ...(entry.country ? { destination_country: entry.country } : {}),
+    ...(entry.onward && entry.onward !== number ? { delivery_tracking_number: entry.onward } : {}),
     ...(signed ? { signed_by: signed } : {}),
     ...(entry.postcode ? { receiver_address: entry.postcode } : {}),
     events,

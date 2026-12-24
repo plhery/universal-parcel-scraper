@@ -45,8 +45,8 @@ of the T6 platform (T6国际物流专线管理系统, by 深圳市跨境伙伴�
 ## Limitations
 
 - No delivery estimate or weight. The proof-of-delivery files the search can link are not read.
-- The search's onward number (`tracknumber`) names no carrier, so the result names no delivery
-  carrier.
+- The search names no carrier for its onward number (`newtracknumber`, else `tracknumber`), so the
+  result gives the number as `delivery_tracking_number` without a delivery carrier.
 
 ## Numbers
 

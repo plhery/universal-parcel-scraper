@@ -66,6 +66,14 @@ describe('Eudore on the T6 platform', () => {
     expect(JSON.stringify(result)).not.toMatch(/FBA18MN1SKV5|TB241214000593/);
   });
 
+  it('tells the number the parcel travels on under, the replaced one last, and none that is the line\'s own or no number', () => {
+    const onward = (fields: Record<string, unknown>) => parse(listed((r) => { Object.assign(r.data[0], fields); }), html()).delivery_tracking_number;
+    expect(onward({ tracknumber: '0000 0000 0001' })).toBe('000000000001');
+    expect(onward({ tracknumber: '000000000001', newtracknumber: '1Z0000000000000001' })).toBe('1Z0000000000000001');
+    expect(onward({ tracknumber: 100000000001 })).toBe('100000000001');
+    for (const none of [WAYBILL, '', null, 'PENDING', { odd: [] }]) expect(onward({ tracknumber: none }), String(none)).toBeUndefined();
+  });
+
   it('dates a row without a place on the platform clock, and keeps a wall clock no zone settles', () => {
     const page = timeline([
       { date: '2026-11-27 21:30:00', location: '【LOS ANGELES,CA,US】', info: '已拆柜' },

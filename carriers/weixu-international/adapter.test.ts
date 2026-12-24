@@ -36,7 +36,7 @@ describe('Weixu International Logistics on the T6 platform', () => {
     const result = parseT6(JSON.parse(text('list.json')), text('item.html'), NUMBER, WEIXU, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered',
       last_status_text: 'Delivered Left at garage. Signature Service not requested.', last_update: '2026-03-13T11:29:30-04:00',
-      destination_country: 'US', receiver_address: '30315' });
+      destination_country: 'US', receiver_address: '30315', delivery_tracking_number: '399513119318' });
     const events = result.events ?? [];
     expect(events).toHaveLength(21);
     expect(events[0]).toEqual({ local_time: '2026-03-13T11:29:30', time: '2026-03-13T11:29:30-04:00', time_zone: 'America/New_York',
