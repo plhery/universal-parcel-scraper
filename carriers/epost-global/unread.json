@@ -1,0 +1,13 @@
+{
+  "Awb": "The air waybill of the whole consignment, not the parcel's.",
+  "DCt": "The name of the destination country, whose code is read.",
+  "ERef": "The shop's own reference.",
+  "Events[].ECategory": "The group of the scan's code, at times empty: the code and the wording are read.",
+  "Events[].ECategoryID": "The number of the scan's group.",
+  "Events[].Event.text": "A changed reply made up by a test.",
+  "Events[].ParcelID": "The tracker's key of the parcel.",
+  "ID": "The tracker's key of the parcel.",
+  "ITrackNo": "The number asked for again, read in `Ref`.",
+  "ModifiedDT": "When the tracker's record last changed: the scans carry their own times.",
+  "VendorCode": "The tracker's number for the delivering partner, whose name is read."
+}

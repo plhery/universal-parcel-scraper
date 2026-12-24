@@ -1,0 +1,10 @@
+{
+  "language": "The language of the page.",
+  "processStatusLogDomainList[].processStatusLogDto[].companyId": "FarEye's record key.",
+  "processStatusLogDomainList[].processStatusLogDto[].statusCategory": "Only pending or success. The status's wording says more.",
+  "processStatusLogDomainList[].processStatusLogDto[].statusIcon": "An icon.",
+  "processStatusLogDomainList[].processStatusLogDto[].statusTime": "The merchant's clock without its zone. `statusClientTime` gives the same moment in UTC.",
+  "referenceNumber": "FarEye's own reference of the order. The parcel's number is checked on every status.",
+  "screen": "Which screen the page opens.",
+  "status": "FarEye's own word for where the order stands. The merchant's statuses say more."
+}

@@ -1,0 +1,18 @@
+{
+  "result.parcel.codeDescriptionSI": "The heading in Slovenian, read where it has no English.",
+  "result.parcel.createdDate": "When the parcel's record was made, the clock of its first scan.",
+  "result.parcel.parcelId": "The parcel's record key.",
+  "result.parcel.parcelType": "What the page tells incoming parcels from outgoing ones by, not a service.",
+  "result.parcel.source": "A number for where the record came from, whose values the reply doesn't explain.",
+  "result.parcel.statusId": "The wide step the scan belongs to. Its code says more.",
+  "result.statuses[].statusId": "The wide step the scan belongs to. Its code says more.",
+  "result.statuses[].statusName": "The wide step the scan belongs to. Its code says more.",
+  "result.statuses[].codeDetailedDescriptionSI": "The detail line in Slovenian. The English one is read, and a scan without it shows its heading alone.",
+  "result.statuses[].nondeliveryActionSI": "The Slovenian of what follows a failed delivery, whose English is read.",
+  "result.statuses[].nondeliveryId": "The number of the reason a delivery failed, which is read in words.",
+  "result.statuses[].note": "A code of Pošta Slovenije's own, which the reply doesn't explain.",
+  "result.statuses[].subCode": "A finer code under the scan's own, which the detail line tells in words.",
+  "result.statuses[].unitId": "The number of the post office or locker, whose name and address are read.",
+  "timeGenerated": "When the reply was made.",
+  "traceId": "Names the request."
+}

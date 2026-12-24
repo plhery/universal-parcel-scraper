@@ -1,0 +1,13 @@
+{
+  "allowed_delivery_attempts": "How many delivery attempts are allowed, for which a result has no field.",
+  "dropoff_eta": "The route planner's own guess at the time; the hours promised to the recipient are read.",
+  "events_timeline[].extra_information.changes[].*": "The fields of the booking the row changed and their values: the row's own words are read.",
+  "events_timeline[].extra_information.delivery_stage": "At which step of the round the delivery was put off; the reason is read.",
+  "events_timeline[].extra_information.insertion_source": "The system that wrote the row.",
+  "events_timeline[].extra_information.warehouse_id": "Airmee's key of the warehouse, whose name is read.",
+  "insertion_date": "When the booking was written to Airmee's records.",
+  "order_id": "Airmee's key of the order.",
+  "pickup_earliest_time": "From when the courier can fetch the parcel at the shop, for which a result has no field.",
+  "pickup_eta": "When the route planner expects the courier at the shop, for which a result has no field.",
+  "pickup_latest_time": "Until when the courier can fetch the parcel at the shop, for which a result has no field."
+}

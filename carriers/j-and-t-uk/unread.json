@@ -1,0 +1,4 @@
+{
+  "data[].details[].scanTypeName": "The Chinese name of the scan's type, whose number is read.",
+  "data[].details[].status": "The Chinese name of the group the scan's type belongs to."
+}

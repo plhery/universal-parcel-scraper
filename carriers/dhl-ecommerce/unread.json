@@ -1,0 +1,6 @@
+{
+  "errors[].message": "The wording of an error reply, made up by a test: any error makes the lookup inconclusive.",
+  "limit": "The size of the reply's page.",
+  "packages[].sender.postalCode": "The sender's postcode, for which a result has no field.",
+  "shipments[].details.references[].number": "The shop's own reference."
+}

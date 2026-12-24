@@ -1,0 +1,20 @@
+{
+  "accessPoint.accessPointId": "The pickup point's record key.",
+  "accessPoint.code": "The pickup point's own number. Its name and address are read.",
+  "accessPoint.gps.*": "The pickup point's position, for which a result has no field.",
+  "accessPoint.openHours[]": "The pickup point's opening hours, for which a result has no field.",
+  "accessPoint.parcelshopName": "PPL's numbered name for the pickup point. `name` says where it is.",
+  "accessPoint.type": "The kind of pickup point, a shop or a locker, for which a result has no field.",
+  "addresses[].country": "The sender's country, for which a result has no field.",
+  "customerReference": "The sender's own reference.",
+  "hierarchy.parentReference": "The parcel that heads a set. In every recorded reply it is the parcel itself.",
+  "packagesInSet": "The number of parcels sent together, for which a result has no field.",
+  "lastEventCode": "The newest scan again, which is read from the history.",
+  "lastEventDate": "The newest scan again, which is read from the history.",
+  "lastEventText": "The newest scan again, which is read from the history.",
+  "phase": "The wide step the parcel has reached. The scans' codes say more.",
+  "status": "The HTTP status again, in the body of an error reply.",
+  "title": "The HTTP status again, in the body of an error reply.",
+  "type": "A link to what the error's HTTP status means.",
+  "traceId": "Names the request."
+}

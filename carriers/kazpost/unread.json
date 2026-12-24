@@ -1,0 +1,20 @@
+{
+  "api": "A technical mark of the service's reply, such as `main`.",
+  "date_name": "A technical mark of the service's reply, such as `test`.",
+  "execution": "How long the server took.",
+  "timestamp": "When the reply was written.",
+  "category": "The postal category of the item, such as ordinary, for which a result has no field.",
+  "delivery.phone": "The recipient's own telephone, which is never kept.",
+  "delivery_method": "How the item travels, such as by air, for which a result has no field.",
+  "direction": "The item's direction, `EXPORT` on mail to Kazakhstan too: the destination country is read.",
+  "events[].activity[].dep_code": "Kazpost's code of the office, whose name is read.",
+  "events[].activity[].x_dep_id": "Kazpost's code of the office, whose name is read.",
+  "last.date": "When the item was last scanned, which the history gives.",
+  "origin.date": "When the item was accepted, which the history gives.",
+  "package_type": "The kind of item, such as a parcel, not a service's name.",
+  "receiver.name_fact": "The recipient's name again, also before the delivery: not who signed.",
+  "sender.address": "The sender's address, which is never kept.",
+  "sender.country": "The sender's country, for which a result has no field.",
+  "storage_period": "How many days an office keeps an item, without the day they start.",
+  "x_status": "The code of the status again, read in `status_code`."
+}

@@ -1,0 +1,7 @@
+{
+  "Type": "A link to what the error's HTTP status means.",
+  "Packages[].Events[].Status": "The wide step the scan belongs to. Its code says more.",
+  "Packages[].Reference1": "The shipper's own reference.",
+  "Packages[].ServiceCode": "The code of the service, whose name is read.",
+  "Packages[].VpodImageUrl": "A link to the photo of the delivery, for which a result has no field."
+}

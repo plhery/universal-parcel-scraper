@@ -1,0 +1,8 @@
+{
+  "private": "A changed reply made up by a test.",
+  "query.q[]": "A changed reply made up by a test.",
+  "props.pageProps.pageContext.extraData.result[].events[].url": "A link beside the scan, for which a result has no field.",
+  "props.pageProps.pageContext.extraData.result[].receiver.contactNumber": "The recipient's own phone number, which is left out.",
+  "props.pageProps.pageContext.extraData.result[].sender.contactNumber": "The sender's phone number, which is left out.",
+  "props.pageProps.pageContext.extraData.result[].trackingReferenceNo": "A second reference, and nothing says whose it is."
+}

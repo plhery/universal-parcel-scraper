@@ -1,0 +1,11 @@
+{
+  "bills[]": "A changed reply made up by a test.",
+  "date": "The newest scan's clock, which is read from the scan.",
+  "timestamp": "The newest scan's clock, which is read from the scan.",
+  "location": "The country of the newest scan, which is read from the scan.",
+  "from": "The country the parcel comes from, for which a result has no field.",
+  "link": "The page's own link to the parcel.",
+  "historyStatus[].code[]": "A changed reply made up by a test.",
+  "historyStatus[].status.en": "A changed reply made up by a test.",
+  "to.code": "A changed reply made up by a test."
+}

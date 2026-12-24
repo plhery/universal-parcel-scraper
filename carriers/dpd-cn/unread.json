@@ -1,0 +1,12 @@
+{
+  "AllCount": "How many numbers were asked. The adapter asks one.",
+  "DeliveredCount": "How many of the numbers asked are delivered, which the parcel's own row tells.",
+  "NoRecordCount": "How many of the numbers asked were not found, which the parcel's own row tells.",
+  "ListHawbDetails[].Id": "The row's record key.",
+  "ListHawbDetails[].RowKey": "The row's record key.",
+  "ListHawbDetails[].LatestEventDate": "The newest scan's clock, which is read from the scan.",
+  "ListHawbDetails[].LatestEvent[]": "The newest scan's place and wording, which are read from the scan.",
+  "ListHawbDetails[].Pieces": "The number of boxes, for which a result has no field.",
+  "ListHawbDetails[].ShipmentType": "The kind of item, a package, not a service's name.",
+  "error.message": "The words of an error reply. That there is an error is enough to refuse it."
+}

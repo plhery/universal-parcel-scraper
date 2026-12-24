@@ -1,0 +1,19 @@
+{
+  "addresses[].*": "A row of `tuStatus[]` that a test copies, read there.",
+  "arrivalTime.*": "A row of `tuStatus[]` that a test copies.",
+  "history[].*": "A row of `tuStatus[]` that a test copies, read there.",
+  "infos[].*": "A row of `tuStatus[]` that a test copies, read there.",
+  "progressBar.*": "A row of `tuStatus[]` that a test copies, read there.",
+  "references[].*": "A row of `tuStatus[]` that a test copies, read there.",
+  "signature.*": "A row of `tuStatus[]` that a test copies, read there.",
+  "tuStatus[].addresses[].name": "The page's label for the address, whose `type` says whose it is.",
+  "tuStatus[].arrivalTime.name": "The page's label for the date beside it.",
+  "tuStatus[].arrivalTime.value": "The day the parcel left, as its label says, which the history gives.",
+  "tuStatus[].infos[].name": "The page's label for the value, whose `type` says what it is.",
+  "tuStatus[].progressBar.statusBar[].*": "The steps of the page's progress bar: the current one is read in `statusInfo`.",
+  "tuStatus[].progressBar.statusText": "The page's label for `statusInfo`, which is read.",
+  "tuStatus[].referenceNo": "The parcel's number again, read in `tuNo`.",
+  "tuStatus[].references[].name": "The page's label for the reference, whose `type` says what it is.",
+  "tuStatus[].signature.name": "The page's label for the signer's name.",
+  "tuStatus[].tuNo[]": "A changed reply made up by a test."
+}

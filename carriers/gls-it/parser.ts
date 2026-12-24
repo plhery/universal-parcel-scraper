@@ -137,12 +137,6 @@ function consigneeTown(row: JsonObject): string {
   return [postcode, delivery && isRecord(delivery.value) ? textFromHtml(delivery.value.name1, 160) : ''].filter(Boolean).join(' ');
 }
 
-/**
- * The tracker's reply for one national shipment: its scans, newest first as
- * the page lists them, each with its sentence, town and wall clock, the
- * consignee's postcode and town, the point it was left at and who signed. The depots, the sender's town, the
- * departure date and the customer's references are never read.
- */
 /** A scan's sentence in the locale asked for, when the tracker answered with the other locale's. */
 function scanSentence(scan: JsonObject, locale: GLSItalyLocale): string {
   return glsItalySentence(textFromHtml(scan.evtDscr, 500), locale);
@@ -173,7 +167,13 @@ function forwardedDays(history: unknown[], locale: GLSItalyLocale): Map<string, 
   return new Map([...days].filter(([, dates]) => dates.size === 1).map(([key, dates]) => [key, [...dates][0]!]));
 }
 
-/** The national search's reply in the locale it was asked in, English unless Italian was asked. */
+/**
+ * The tracker's reply for one national shipment: its scans, newest first as
+ * the page lists them, each with its sentence, town and wall clock, the
+ * consignee's postcode and town, the point it was left at and who signed. The depots, the sender's town, the
+ * departure date and the customer's references are never read. The reply is in the
+ * locale it was asked in, English unless Italian was asked.
+ */
 export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLocale = 'en'): CarrierResult {
   const number = normalizeGLSItalyNumber(raw);
   // A label's barcode was asked: the shipment number is the carrier's own.

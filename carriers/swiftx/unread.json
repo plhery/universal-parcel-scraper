@@ -1,0 +1,6 @@
+{
+  "data.getOfficialWebsiteTrackingInfoBatch.results[].progressStep": "How far the page's progress bar has come, which the newest scan tells.",
+  "data.getOfficialWebsiteTrackingInfoBatch.results[].trackingEventList[].podImageCount": "The number of delivery photos, which the reply doesn't link.",
+  "timings[].durationMs": "How long the browser took to open the page.",
+  "timings[].statusCode": "The HTTP status in the browser's own log of its attempts."
+}

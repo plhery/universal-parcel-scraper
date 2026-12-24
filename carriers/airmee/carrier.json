@@ -36,6 +36,8 @@
     "eta_window",
     "sender_name",
     "delivered_at",
+    "receiver_address",
+    "pickup_point",
     "destination_country"
   ],
   "portal": {
@@ -51,6 +53,9 @@
       "eta_window",
       "sender_name",
       "destination",
+      "delivered_at",
+      "recipient_address",
+      "pickup_point",
       "delivery_attempts",
       "delivery_instructions"
     ],
@@ -62,7 +67,10 @@
       "eta_window",
       "sender_name",
       "destination_country",
-      "destination"
+      "destination",
+      "delivered_at",
+      "recipient_address",
+      "pickup_point"
     ],
     "discarded": [
       "delivery_attempts",

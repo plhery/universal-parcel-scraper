@@ -1,0 +1,14 @@
+{
+  "events[].comments[].format": "How the page prints the comment.",
+  "events[].comments[].url": "A token that opens the proof of delivery, for which a result has no field.",
+  "events[].date": "The scan's clock again, without its offset.",
+  "events[].time": "The scan's clock again, without its offset.",
+  "events[].operationCode.code": "A changed reply made up by a test.",
+  "externalCarriermappings[].externalCarrierId": "DPD's number for the partner, whose name is read.",
+  "externalCarriermappings[].trackURL": "The link to the partner's page. The partner's name and number are read.",
+  "info.closeReason": "DPD's number for why it closed the shipment, which the scans tell in words.",
+  "info.delType": "Whether the parcel goes to an address or to an office.",
+  "info.formattedInfo": "The page's sentence on where the parcel stands, with the newest scan's clock.",
+  "info.info": "The page's sentence on where the parcel stands, with the newest scan's clock.",
+  "info.position": "The step of the page's progress bar."
+}

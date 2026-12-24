@@ -1,0 +1,10 @@
+{
+  "data[].lastUpdate": "When the newest scan was made, without its offset: the scan gives both.",
+  "data[].orgCountry": "The country of origin, for which a result has no field.",
+  "data[].privateMessage": "A changed reply made up by a test.",
+  "data[].result.origin.items[].signUrl": "The picture of the signature, which is never kept.",
+  "data[].signPicture": "The picture of the signature, which is never kept.",
+  "data[].result.origin.items[].status": "SunYou's number for the scan, whose `eventCode` is read.",
+  "message": "Says that the request succeeded; each number has its own answer.",
+  "status": "Says that the request succeeded; each number has its own answer."
+}

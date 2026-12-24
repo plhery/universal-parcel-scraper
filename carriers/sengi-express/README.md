@@ -31,7 +31,7 @@ sengiexpress.com. Tracked through the tracker on its portal.
   with, so the consumer can follow the last mile there.
 - After Poste Italiane sends a parcel back ("Back to Sender for reason: …"), its scans keep their
   words: a move or a round is the way back, an exception, and a delivery the parcel returned.
-- The order number beside each row is the shop's and is left out.
+- The order number beside each row is left out: neither the reply nor the page says whose it is.
 - The tracker holds Sengi's consignments only. For a parcel with a Poste code it gives the line's
   channel and its rows up to the hand-over to the last mile, which
   [AliExpress / Cainiao](../aliexpress/README.md) also gives as the earlier leg.

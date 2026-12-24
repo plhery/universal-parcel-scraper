@@ -1,0 +1,8 @@
+{
+  "[].brojKoleta": "The number of boxes, for which a result has no field.",
+  "[].posiljalacSifraZemlje": "The sender's country, for which a result has no field.",
+  "[].razlog": "A code for a reason that is the same on every scan, failed attempts included. The page doesn't show it.",
+  "[].nazivStatus[]": "A changed reply made up by a test.",
+  "message": "The words of an error reply, whose HTTP status is read.",
+  "status": "The HTTP status again, in the body of an error reply."
+}

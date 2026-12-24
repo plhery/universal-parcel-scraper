@@ -1,0 +1,9 @@
+{
+  "[].shipments[].faqCondition": "Which help texts the page shows.",
+  "[].shipments[].internalStatus": "The portal's second code of the status, whose first is read.",
+  "[].shipments[].options[].*": "A link of the page to a service, such as a complaint form.",
+  "[].shipments[].status.code": "A changed reply made up by a test.",
+  "[].shipments[].timelineStep3Label": "A label of the page's row of steps.",
+  "[].shipments[].timelineStep4Label": "A label of the page's row of steps.",
+  "errors.number1[]": "The wording of a refused number, whose field names it."
+}

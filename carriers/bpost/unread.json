@@ -1,0 +1,11 @@
+{
+  "items[].activeStep.name": "The page's label of the current step, whose `knownProcessStep` is read.",
+  "items[].customs.AdditionalDetails.Codes[].Description": "The name of a charge, whose code is read.",
+  "items[].customs.AdditionalDetails.PaymentDueDate": "Until when the import charges can be paid, for which a result has no field.",
+  "items[].deliveryPoint.acCode": "bpost's code of the pickup point, whose name and address are read.",
+  "items[].deliveryPoint.municipality.de": "The pickup point's town in German, asked for only when the other languages lack it.",
+  "items[].deliveryPoint.municipality.nl": "The pickup point's town in Dutch, asked for only when the languages before it lack it.",
+  "items[].events[].key.FR.description": "The scan's wording in French, asked for only when the wording in the reader's language is missing.",
+  "items[].events[].private": "A changed reply made up by a test.",
+  "items[].latestAvailableTime.time": "An hour beside the last day to collect the parcel, made up by a test: the tracker gives the day."
+}

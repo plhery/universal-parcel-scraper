@@ -1,0 +1,6 @@
+{
+  "{}[].eventTimeStr": "The scan's clock again, written another way.",
+  "{}[].orderNumber": "An order number, and neither the reply nor the page says whose it is.",
+  "{}[].serviceCode": "A bare code. Neither the reply nor the page names the service.",
+  "{}[].zhDescription": "The scan's wording in Chinese, read where it has no English."
+}
