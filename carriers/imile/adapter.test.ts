@@ -835,8 +835,8 @@ describe('iMile HTTP adapter', () => {
     }
   });
 
-  it('lists iMile first for 49 and twelve digits, which its tracker answered for Italian parcels, beside the other fourteen-digit carriers', () => {
-    for (const number of ['49999999999987', '49 0000 0000 0017']) {
+  it('lists iMile first for the fourteen digits of its Italian counter, from 49 on to 503, beside the other fourteen-digit carriers', () => {
+    for (const number of ['49999999999987', '49 0000 0000 0017', '50000000000017', '50399999999987']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['imile'],
         candidates: expect.arrayContaining(['imile', 'brt', 'dpd']) });
       expect(detectCarrierMatch(number).candidates?.[0], number).toBe('imile');
@@ -845,7 +845,10 @@ describe('iMile HTTP adapter', () => {
     for (const [countryHint, next] of [[undefined, 'dpd-be'], ['IT', 'brt'], ['DE', 'dpd-de']] as const) {
       expect(recognitionAskedCarriers('49999999999987', { countryHint }).slice(0, 2), countryHint ?? 'no hint').toEqual(['imile', next]);
     }
-    for (const number of ['48000000000017', '4900000000017', '490000000000017']) {
+    // GLS's numbers can start with 504: iMile is asked beside them, not first.
+    expect(detectCarrierMatch('50400000000017').candidates).toContain('imile');
+    expect(detectCarrierMatch('50400000000017').preferred ?? []).not.toContain('imile');
+    for (const number of ['48000000000017', '4900000000017', '490000000000017', '5000000000017', '51000000000017']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('imile');
     }
   });

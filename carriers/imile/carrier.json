@@ -130,7 +130,7 @@
     },
     {
       "id": "imile-4",
-      "pattern": "^49\\d{12}$",
+      "pattern": "^(?:49\\d|50[0-3])\\d{11}$",
       "confidence": "low",
       "preferred": true
     },
@@ -159,6 +159,11 @@
     {
       "id": "imile-7",
       "pattern": "^SE[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low"
+    },
+    {
+      "id": "imile-10",
+      "pattern": "^50[4-9]\\d{11}$",
       "confidence": "low"
     },
     {
