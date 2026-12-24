@@ -7,12 +7,13 @@ export const CORREOS_HOME_ZONE = 'Europe/Madrid';
 
 /**
  * On an item from abroad, Correos lists the origin post's scans at its outward
- * office of exchange (B030000V) and in its customs (B170000V) at that post's
- * wall clock: India Post's own scans have the same minutes on Kolkata time,
- * and Japan Post's on Tokyo time. Correos's own scans, from C010000V on, are
- * on Madrid's clock.
+ * office of exchange (B030000V, and C230000V while the item waits there for its
+ * dispatch) and in its customs (B170000V) at that post's wall clock: India
+ * Post's own scans have the same minutes on Kolkata time, Japan Post's on Tokyo
+ * time and Latvijas Pasts's on Riga time. Correos's own scans, from C010000V on,
+ * are on Madrid's clock.
  */
-const ORIGIN_CODE = /^B\d/;
+const ORIGIN_CODE = /^(?:B\d|C23)/;
 
 /**
  * Correos's summaries of those scans, for relays that give no code: alone, or

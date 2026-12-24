@@ -290,6 +290,9 @@ describe('Correos Spain response parsing', () => {
     // An origin of several clocks gives its main one, and Spain's own items keep Madrid's.
     expect(times('RR123456785US')?.slice(2)).toEqual([['B170000V', '2026-09-29T17:01:00-04:00'], ['B030000V', '2026-09-29T16:56:00-04:00']]);
     expect(times('RR123456785ES')?.slice(2)).toEqual([['B170000V', '2026-09-29T17:01:00+02:00'], ['B030000V', '2026-09-29T16:56:00+02:00']]);
+    // The wait for the next dispatch, coded apart from the arrival at the same office, is the origin's too.
+    const waiting = [event('B030000V', '29/09/2026', '21:47:00', 'En oficina de cambio'), event('C230000V', '29/09/2026', '21:48:00', 'En oficina de cambio')];
+    expect(parse('RR123456785LV', waiting).events?.map((item) => item.time)).toEqual(['2026-09-29T21:48:00+03:00', '2026-09-29T21:47:00+03:00']);
     // A stored row on the Madrid reading is taken over by its code and wall clock.
     expect(sameInstantIdentityPolicy('correos-spain', { supportsScanMatching: true })).toMatchObject({ relabelledFrom: 'Europe/Madrid' });
   });
