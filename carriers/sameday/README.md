@@ -69,7 +69,10 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
 
 ## Limitations
 
-There is no estimated delivery, pickup point name or service name in the reply. The Romanian
+There is no estimated delivery, pickup point name or service name in the reply. A parcel waiting at
+an easybox or a pickup point has only its county. The Android app (`com.sameday.client.mobile`) looks
+an AWB up at `recipients.sameday.ro/api/awbs/<number>?api-version=2.0`, which answers 401 without
+a signed-in account, and the public list of points names no parcel. The Romanian
 site's result page, `sameday.ro/status-colet/?awb=<number>`, can answer automated clients with a
 Cloudflare check; a visitor's browser opens it, so the external link goes there. The API hosts have
 no such check. The link does not find the Bulgarian network's parcels, which only `sameday.bg` knows.
