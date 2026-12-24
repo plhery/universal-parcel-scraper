@@ -30,6 +30,8 @@ export interface LogitudeTenant {
   stage(code: string | null, ...wordings: string[]): ClassifiedWording | null;
   /** The names of the milestones an event type records a second time, when it does. */
   repeats?(type: string): readonly string[] | undefined;
+  /** The forwarder's customer is the shop that sends the parcel. */
+  customerSends?: true;
 }
 
 // A search reply is a few kilobytes per shipment, a shipment's details under twenty.
@@ -253,6 +255,7 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
     const weight = weightKg(shipment);
     const consignee = text(shipment, 'ConsigneeName');
     const locker = lockerOf(shipment);
+    const customer = tenant.customerSends ? text(shipment, 'CustomerEnglishName') || text(shipment, 'CustomerLocalName') : '';
 
     return {
       status: stage ? languageStageStatus(stage) : 'unknown',
@@ -265,6 +268,7 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
       ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
       ...(weight ? { weight_kg: weight } : {}),
       ...(COUNTRY.test(country) ? { destination_country: country } : {}),
+      ...(/\p{L}/u.test(customer) ? { sender_name: customer } : {}),
       ...(/\p{L}/u.test(consignee) ? { receiver_name: consignee } : {}),
       ...(locker ? { pickup_point: locker } : {}),
       ...(events.length ? {} : { summary_only: true }),

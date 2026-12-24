@@ -56,7 +56,7 @@ describe('Orian e-commerce tracker', () => {
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Arrived at Destination',
       provider_code: '23', last_update: null, last_update_local: '2030-03-04T06:45:00', expected_delivery: '2030-03-06',
-      weight_kg: 1.35, destination_country: 'IL',
+      weight_kg: 1.35, destination_country: 'IL', sender_name: 'Synthetic Store',
     });
     expect(result.events).toEqual([
       { local_time: '2030-03-04T06:45:00', description: 'Arrived at Destination', provider_code: '23', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -65,8 +65,8 @@ describe('Orian e-commerce tracker', () => {
     ]);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('summary_only');
-    // Neither the seller, the ports nor the milestones' generic notes.
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Store|Origin|Destination)|Shipment|released|arrived in/);
+    // Neither the ports nor the milestones' generic notes.
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Origin|Destination)|Shipment|released|arrived in/);
   });
 
   it('reads the consignee, the locker and an event’s notes', () => {

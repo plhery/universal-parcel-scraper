@@ -37,9 +37,10 @@ newest first, with the milestone's code or the event's type as the provider code
 milestone done by its weight is the current status, unless the newest staged event is further
 along, as an early customs release is before the arrival milestone. An event's notes follow its
 name in brackets. Most steps are both a milestone and an event of the same minute, the event under
-words of its own or a bare "RSG"; the milestone tells them once, unless the event has notes. The consignee's name is read into `receiver_name`, and the locker's name,
-address and town into `pickup_point`. The shipper, the customer, the locker's code and the
-milestones' generic notes are not read.
+words of its own or a bare "RSG"; the milestone tells them once, unless the event has notes. The
+forwarder's customer, which is the shop, is read into `sender_name`, the consignee's name into
+`receiver_name`, and the locker's name, address and town into `pickup_point`. The locker's code, the
+number of packages and the milestones' generic notes are not read.
 
 The clocks carry no offset. They are Orian's wall clocks in Israel and stay wall clocks.
 

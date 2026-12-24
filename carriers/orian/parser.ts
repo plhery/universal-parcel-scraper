@@ -16,6 +16,7 @@ export const ORIAN: LogitudeTenant = {
   carrier: CARRIER, provider: PROVIDER, api: ORIAN_API, tenant: '126',
   normalize: normalizeOrianNumber, searchKey: orianSearchKey, stage: orianStage,
   repeats: orianRepeatedMilestones,
+  customerSends: true,
 };
 
 const reader = logitudeReader(ORIAN);
