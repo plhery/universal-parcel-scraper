@@ -47,11 +47,16 @@ No key, session or browser is needed.
 - `statusMap` in [status.ts](status.ts) answers the app's review queue by scan code. It
   leaves the call and the COD payment without a stage on purpose; a final delivery, a
   utility row and other codes depend on the rest of the scan, so it does not answer them.
-- The addressee's name is read into `receiver_name`, and the name a final delivery to the
-  addressee records into `signed_by`, with the taker's relation in brackets. The scan that
-  takes the item out for delivery adds the delivery officer's name and phone in brackets.
-  The recipient's phone, the signature and photo, the office phone, the GPS point and staff
-  identifiers are not read. The signature and location endpoints are not called.
+- The addressee's name is read into `receiver_name`, their postcode into `receiver_address`, and the
+  name a final delivery to the addressee records into `signed_by`, with the taker's relation in
+  brackets. The scan that takes the item out for delivery adds the delivery officer's name and phone
+  in brackets, and the newest scan that has them gives `courier_name` and `courier_phone`. The
+  sender's name is `sender_name`. Both parties' phones, the signature and photo, the office phone and
+  staff identifiers are not read. The signature and location endpoints are not called.
+- A Thai scan keeps its office's coordinates as its point. A final delivery's are left out: they
+  can be where the item was handed over. The weight is the newest scan's, in kilograms; the scan of
+  a bulk sender's posting can hold grams, so a figure over a hundred is not read.
+- The destination country is the inward office of exchange's, else the one a scan states.
 
 ## Mobile app and other routes
 

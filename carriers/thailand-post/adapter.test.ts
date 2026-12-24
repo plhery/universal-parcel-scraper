@@ -5,6 +5,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { classifyWording } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, THAILAND_POST_ENDPOINTS, ThailandPostTracker } from './adapter.js';
 import { encodeThailandPostRequest, normalizeThailandPostNumber, parseThailandPostReply, thailandPostRequestBody } from './parser.js';
 import { thailandPostStage } from './status.js';
@@ -76,8 +77,9 @@ describe('Thailand Post history', () => {
 
   it('reads the addressee, who took the delivery and the delivery officer, and no signature, proof of delivery or recipient phone field', () => {
     for (const [text, number] of [[DELIVERED, DOMESTIC], [ABROAD, INTERNATIONAL]] as const) {
-      const { receiver_name: receiver, signed_by: signer, ...rest } = parseThailandPostReply(text, number);
-      expect({ receiver, signer }).toEqual({ receiver: 'PRIVATE-SYNTHETIC ADDRESSEE', signer: 'PRIVATE-SYNTHETIC RECIPIENT (PRIVATE-SYNTHETIC RELATION)' });
+      const { receiver_name: receiver, signed_by: signer, courier_name: courier, ...rest } = parseThailandPostReply(text, number);
+      expect({ receiver, signer, courier }).toEqual({ receiver: 'PRIVATE-SYNTHETIC ADDRESSEE', signer: 'PRIVATE-SYNTHETIC RECIPIENT (PRIVATE-SYNTHETIC RELATION)',
+        courier: 'PRIVATE-SYNTHETIC OFFICER' });
       expect(JSON.stringify(rest)).not.toMatch(/PRIVATE-SYNTHETIC(?! OFFICER)|SYNTHETIC-USER|example\.invalid|1545|Successful"/);
     }
     // The officer's phone follows the name, on the scan that takes the item out only.
@@ -95,6 +97,16 @@ describe('Thailand Post history', () => {
     // An unknown code's detail does not replace the label.
     const unknown = scans(DELIVERED, DOMESTIC).map((scan, index) => index === 3 ? { ...scan, statusID: 77, statusGroup: 2 } : scan);
     expect(parseThailandPostReply(reply(DOMESTIC, unknown), DOMESTIC).events?.[3]?.description).toBe('In transit');
+  });
+
+  it('gives the sender, the delivery officer and the postcode, which only the owner reads', () => {
+    const named = scans(DELIVERED, DOMESTIC).map((scan) => ({ ...scan, senderName: 'Example Shop', senderTelphone: '000-111-1111', addressPostCode: '99999',
+      addressFullName: 'Ann Example', recipientName: 'Bob Example', delivery_officer_name: 'Carl Example', delivery_officer_tel: '000-000-0000' }));
+    const result = normalizeCarrierResult(parseThailandPostReply(reply(DOMESTIC, named), DOMESTIC));
+    expect(result).toMatchObject({ sender_name: 'Example Shop', receiver_name: 'Ann Example', receiver_address: '99999', courier_name: 'Carl Example', courier_phone: '000-000-0000' });
+    expect(JSON.stringify(result)).not.toContain('000-111-1111');
+    expect(viewerText(result)).toContain('Example Shop');
+    expect(viewerText(result)).not.toMatch(/Ann|Bob|Carl|000-000-0000|99999/);
   });
 
   it('orders comparable instants newest first and drops repeated scans', () => {
@@ -151,6 +163,27 @@ describe('Thailand Post history', () => {
     expect(parseThailandPostReply(ABROAD, INTERNATIONAL).destination_country).toBe('FR');
     const home = parseThailandPostReply(reply(INTERNATIONAL, scans(ABROAD, INTERNATIONAL).slice(4)), INTERNATIONAL);
     expect(home.destination_country).toBeUndefined();
+  });
+
+  it('reads the destination a scan states before the item reaches its country', () => {
+    const [posted] = scans(ABROAD, INTERNATIONAL).slice(-1);
+    const read = (fields: Scan) => parseThailandPostReply(reply(INTERNATIONAL, [{ ...posted, ...fields }]), INTERNATIONAL).destination_country;
+    expect(read({ destinationCntryCd: 'GB', originCntryCd: 'TH' })).toBe('GB');
+    expect(read({ mailcountryCode: 'DE' })).toBe('DE');
+    expect(read({ destinationCntryCd: '99' })).toBeUndefined();
+  });
+
+  it('reads the weight in kilograms and each office’s point, not where the item was handed over', () => {
+    const at = { lat: 18.6258014, lng: 99.0488606 };
+    // The posting scan of a bulk sender weighs in grams; the network's scans after it weigh in kilograms.
+    const weighed = scans(DELIVERED, DOMESTIC).map((scan, index, all) => ({ ...scan, latlng: at, weight: index === all.length - 1 ? 2428 : index < 2 ? null : 2.428 }));
+    const result = parseThailandPostReply(reply(DOMESTIC, weighed), DOMESTIC);
+    expect(result.weight_kg).toBe(2.428);
+    expect(result.events!.filter((event) => event.point).map((event) => event.provider_code)).toEqual(['57', '31', '25', '24', '25', '27', '3']);
+    expect(result.events![2]!.point).toEqual({ latitude: 18.6258, longitude: 99.0489 });
+    expect(parseThailandPostReply(reply(DOMESTIC, weighed.slice(-1)), DOMESTIC).weight_kg).toBeUndefined();
+    // A foreign post's scan names a country, which is no office.
+    expect(parseThailandPostReply(reply(INTERNATIONAL, [{ ...scans(ABROAD, INTERNATIONAL)[1], latlng: at }]), INTERNATIONAL).events![0]!.point).toBeUndefined();
   });
 
   it("reads a final delivery to the sender as a return, without a delivery time", () => {

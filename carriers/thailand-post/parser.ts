@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
@@ -14,6 +14,8 @@ export const PROVIDER = 'Thailand Post';
 const ZONE = 'Asia/Bangkok';
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
+// The network's scans weigh in kilograms, a bulk sender's posting scan in grams: past this a weight is not in kilograms.
+const MAX_KILOGRAMS = 100;
 // The arrival at the inward office of exchange and the departure from it, which a foreign post reports by its country.
 const INWARD = new Set(['18', '23']);
 // Codes whose detail says more than their label: the scan's offices, or the call to the recipient.
@@ -52,7 +54,8 @@ export function thailandPostRequestBody(number: string): string {
 
 interface Scan {
   event: CarrierEvent; instant: number | null; activity: boolean; mapped: ClassifiedWording | null;
-  addressee: string; taker: string;
+  addressee: string; postcode: string; taker: string; sender: string; officer: { name: string; phone: string } | null;
+  kilograms: number | null; destination: string | null;
 }
 
 /** A name field of a scan: a string with a letter, anything else nothing. */
@@ -84,11 +87,14 @@ function scan(raw: unknown, number: string): Scan {
   const detail = isRecord(raw.statusDetail) ? clean(raw.statusDetail['1'], 400) : '';
   const words = DETAILED.has(code) && detail ? detail : label;
   // Who brings the item, on the scan that takes it out: the officer's name and phone.
-  const officer = code === OUT_FOR_DELIVERY ? [nameOf(raw.delivery_officer_name), phoneOf(raw.delivery_officer_tel)].filter(Boolean).join(', ') : '';
-  const description = officer ? `${words} (${officer})` : words;
+  const officer = { name: nameOf(raw.delivery_officer_name), phone: phoneOf(raw.delivery_officer_tel) };
+  const shown = code === OUT_FOR_DELIVERY ? [officer.name, officer.phone].filter(Boolean).join(', ') : '';
+  const description = shown ? `${words} (${shown})` : words;
   // A payment to the seller is no scan of the parcel, so its office is no location.
   const location = isRecord(raw.outletName) && code !== COD_REMITTANCE ? clean(raw.outletName['1'], 200) : '';
   const clock = DateTime.fromMillis(created, { zone: ZONE });
+  // The office's own point. A final delivery can hold where the item was handed over instead, which is the addressee's.
+  const point = location && code !== FINAL_DELIVERY && isRecord(raw.latlng) ? eventPoint(raw.latlng.lat, raw.latlng.lng) : null;
   // Foreign posts' EDI scans hold their office's wall clock stored as if it
   // were Bangkok time, so they keep that wall clock without an offset.
   const foreign = cleanScalar(raw.portalCode, 16) === '99999' || cleanScalar(raw.outletType, 8) === '25' || raw.itemTypeFlag === 'EDI';
@@ -102,11 +108,15 @@ function scan(raw: unknown, number: string): Scan {
   return {
     event: {
       ...(foreign ? { local_time: clock.toFormat("yyyy-MM-dd'T'HH:mm:ss") } : { time: clock.toFormat("yyyy-MM-dd'T'HH:mm:ssZZ") }),
-      description, ...(location ? { location } : {}), provider_code: code,
+      description, ...(location ? { location } : {}), ...(point && !foreign ? { point } : {}), provider_code: code,
     },
     instant: foreign ? null : created, activity, mapped: activity ? null : thailandPostStage(code, label, group, result),
-    // The addressee the item was posted to, and who took it.
-    addressee: nameOf(raw.addressFullName), taker: relation ? `${taker} (${relation})` : taker,
+    // Who sent the item, the addressee it was posted to, who brings it and who took it.
+    sender: nameOf(raw.senderName), addressee: nameOf(raw.addressFullName),
+    postcode: /^\d{5}$/.test(cleanScalar(raw.addressPostCode, 8)) ? cleanScalar(raw.addressPostCode, 8) : '',
+    officer: officer.name || officer.phone ? officer : null, taker: relation ? `${taker} (${relation})` : taker,
+    kilograms: typeof raw.weight === 'number' && raw.weight > 0 && raw.weight <= MAX_KILOGRAMS ? raw.weight : null,
+    destination: countryCode(cleanScalar(raw.destinationCntryCd, 2)) ?? countryCode(cleanScalar(raw.mailcountryCode, 2)),
   };
 }
 
@@ -189,8 +199,13 @@ export function parseThailandPostReply(text: string, requested: string): Carrier
     ? unique.find((row) => row.event.provider_code === FINAL_DELIVERY && row.mapped?.stage === 'delivered') : undefined;
   const delivered = delivery?.event.time;
   const receiver = unique.find((row) => row.addressee)?.addressee;
+  const postcode = unique.find((row) => row.postcode)?.postcode;
+  const sender = unique.find((row) => row.sender)?.sender;
+  const officer = unique.find((row) => row.officer)?.officer;
   const inward = unique.find(({ event }) => INWARD.has(event.provider_code!) && thailandPostForeignOffice(event.location));
-  const destination = inward ? countryCode(thailandPostForeignOffice(inward.event.location)!) : null;
+  const destination = (inward ? countryCode(thailandPostForeignOffice(inward.event.location)!) : null)
+    ?? unique.find((row) => row.destination)?.destination;
+  const weight = unique.find((row) => row.kilograms !== null)?.kilograms;
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -200,7 +215,12 @@ export function parseThailandPostReply(text: string, requested: string): Carrier
     ...(delivered ? { delivered_at: delivered } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...(postcode ? { receiver_address: postcode } : {}),
+    ...(officer?.name ? { courier_name: officer.name } : {}),
+    ...(officer?.phone ? { courier_phone: officer.phone } : {}),
     ...(delivery?.taker ? { signed_by: delivery.taker } : {}),
     events,
   };
