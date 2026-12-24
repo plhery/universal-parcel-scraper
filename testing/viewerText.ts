@@ -14,6 +14,8 @@ export function viewerText(result: CarrierResult): string {
   const named = (text?: string | null) => !!text && values.some((value) => text.toLowerCase().includes(value));
   const events = (result.events ?? []).filter(({ stage, description }) => stage === 'delivered' || !named(description)).map((event) => ({
     ...event,
+    // The words kept beside a scan's own are never on a shared page.
+    ...(named(event.original_description) && { original_description: null }),
     ...(event.stage === 'delivered' && { description: 'Delivered', original_description: null }),
     ...(named(event.location) && { location: null, point: undefined }),
   }));

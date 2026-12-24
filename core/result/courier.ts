@@ -1,0 +1,73 @@
+import type { CarrierEvent, CarrierResult } from './index.js';
+
+/** The person on a parcel's round, and the phone the carrier gives for them. */
+export interface NamedCourier { readonly name?: string; readonly phone?: string }
+
+const ROLE = '(?:快递|派件|派送|配送|业务|投递|揽投|收派|送货|揽收)员|(?:快递|配送|京东|派件)小哥|配送人员|派送人员|派件人员|派件人|司机';
+const MOBILE = String.raw`(?<![\dA-Za-z])(?:\+?86[\s-]?)?1[3-9]\d(?:\d|\*){8}(?!\d)`;
+const PHONE = new RegExp(String.raw`${MOBILE}|(?<![\dA-Za-z-])0\d{2,3}-?\d{7,8}(?!\d)`, 'u');
+// A Chinese name, a minority's with its dot, or one in Latin letters.
+const NAME = String.raw`\p{Script=Han}{2,4}(?:[·•.]\p{Script=Han}{1,8})?|\p{Script=Latin}[\p{Script=Latin} .'’-]{1,40}`;
+const NAME_LABEL = String.raw`(?:姓名\s*[:：]?\s*)?`;
+// What follows a name: its phone, the end of its bracket or clause, or what the courier is doing.
+const AFTER = String.raw`(?=\s*(?:[】\]）)（(\[【，,、；;。:：/|]|\+?\d|正在|正|将|会|为您|电话|手机|联系|派件|派送|配送|$))`;
+// "派件员: <name>（<phone>）", "快递员【<name>,<phone>】", "业务员【<branch>-<name>】", "快递员[<name>][<phone>]", "快递员<name>正在派件".
+const AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:是|为|[:：])?\s*[【\[（(]?\s*${NAME_LABEL}(?:[^【】\[\]（）()，,。；;:：]{1,40}[-—])?(${NAME})${AFTER}`, 'gu');
+// "【<site>】的<name>（<phone>）正在为您派件", "【<site>】的<name>正在派件".
+const OF_SITE = new RegExp(String.raw`[】\]]\s*的\s*(${NAME})\s*(?:[（(【\[][^（）()【】\[\]]*[)）】\]])?\s*(?:正在|将)`, 'u');
+// "<site>【<name>,<phone>】正在为您派件", "<site>（<name>，<phone>）正在派件": a name right before a mobile in one bracket.
+const BESIDE_PHONE = new RegExp(String.raw`[【\[（(]\s*(?:[^【】\[\]（）()，,。；;:：]{1,40}[-—])?(${NAME})\s*[，,、:：/| ]?\s*(?:电话|手机|联系电话)?\s*[:：]?\s*${MOBILE}`, 'u');
+// "the courier is 【<name>，<phone>】", "Courier: <name>, Phone: <phone>".
+const ENGLISH = new RegExp(String.raw`\b(?:the\s+)?(?:courier|delivery\s*man|dispatcher|driver)(?:\s*name)?\s*(?:\bis\b|[:：])\s*[【\[（(]?\s*(${NAME})(?=\s*(?:[】\]）)（(\[，,；;。.:：/|]|\+?\d|$))`, 'iu');
+// Words a clause has where a name would stand: what the courier does, a firm, a site, a help line.
+const NOT_A_NAME = /正在|为您|您|派[件送]|配送|揽收|收件|签收|电话|手机|号码|联系|快[件递]|速[递运]|公司|网点|营业|分部|站|中心|专属|客服|热线|投诉|将|已|未|会|请|的|外呼|上门|隐藏|保护|^(?:out|on|is|at|has|will|the|a|phone|tel|mobile|name|delivery|courier)\b|\b(?:express|logistics|delivery)\b/iu;
+// The network's own help line, which gives a phone that is no courier's.
+const HELP_LINE = /[（(【][^（）()【】]*(?:客服|热线|投诉|物流问题|更快解决)[^（）()【】]*(?:【[^【】]*】[^（）()【】]*)?[)）】]/gu;
+
+// Up to a phone that is the courier's: beside their name, no clause of a branch or a help line between.
+const PHONE_AFTER_NAME = new RegExp(String.raw`^(?:(?!${PHONE.source}|[站店厅部]|网点|公司|营业|客服|热线|投诉|branch|office)[^。；;]){0,24}?(${PHONE.source})`, 'iu');
+// The phone in the bracket the name opens, in the country's own shape: "【<name>，<phone>】".
+const PHONE_IN_BRACKET = /^\s*[，,]\s*(\+?\d[\d ()-]{5,17}\d)\s*[】\]）)]/u;
+// "请联系快递员:<phone>", "派件员【<phone>】": the courier's phone without a name.
+const PHONE_AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:电话|手机)?\s*[:：]?\s*[【\[（(]?\s*(${PHONE.source})`, 'u');
+
+/**
+ * The courier a sentence about a round names, and their phone. Meant for the couriers' sentences in China, which
+ * forwarders copy: "派件员: <name>（<phone>）", "【<site>】的<name>（<phone>）正在为您派件", "快递员【<name>,<phone>】正在为您派送".
+ * A phone that follows no courier may be the branch's and is not theirs.
+ */
+export function namedCourier(sentence: string): NamedCourier {
+  const text = sentence.slice(0, 2000).replace(HELP_LINE, ' ');
+  for (const pattern of [AFTER_ROLE, OF_SITE, BESIDE_PHONE, ENGLISH]) {
+    for (const match of pattern.global ? text.matchAll(pattern) : [pattern.exec(text)]) {
+      const name = match?.[1]?.trim();
+      if (!match || !name || NOT_A_NAME.test(name)) continue;
+      const rest = text.slice(match.index + match[0].lastIndexOf(name) + name.length);
+      const phone = (PHONE_IN_BRACKET.exec(rest) ?? PHONE_AFTER_NAME.exec(rest))?.[1];
+      return { name, ...(phone ? { phone } : {}) };
+    }
+  }
+  const phone = PHONE_AFTER_ROLE.exec(text)?.[1];
+  return phone ? { phone } : {};
+}
+
+/** The fields of the newest courier with a name, or else with a phone alone; the scans go newest first. */
+export function courierFields(couriers: Iterable<NamedCourier | null | undefined>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const all = [...couriers];
+  const courier = all.find((one) => one?.name) ?? all.find((one) => one?.phone);
+  return { ...(courier?.name ? { courier_name: courier.name } : {}), ...(courier?.phone ? { courier_phone: courier.phone } : {}) };
+}
+
+// The steps whose sentences name the courier of the round; one assigned to collect the parcel from its sender is nobody the recipient waits for.
+const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+
+/**
+ * The courier the sentences of a parcel's round name, from its scans, newest first. `sentence` gives a scan's own
+ * sentence where the adapter shows it cut: the default is the wording kept beside the scan, else the scan's.
+ */
+export function roundCourierFields(
+  events: readonly CarrierEvent[],
+  sentence: (event: CarrierEvent) => string | undefined = (event) => event.original_description ?? event.description,
+): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  return courierFields(events.map((event) => (event.stage && ON_ROUND.has(event.stage) ? namedCourier(sentence(event) ?? '') : null)));
+}

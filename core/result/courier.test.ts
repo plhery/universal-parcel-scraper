@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { courierFields, namedCourier, roundCourierFields } from './courier.js';
+
+const PHONE = '13800000000';
+
+describe('the courier a sentence names', () => {
+  it.each([
+    [`派件员: 示例（${PHONE}）`, { name: '示例', phone: PHONE }],
+    [`【示例市示例区】的示例某（${PHONE}）正在为您派件（95000和13000号段的示例号码为圆通快递员专属号码）`, { name: '示例某', phone: PHONE }],
+    [`示例开发区【示例某：${PHONE}】正在为您派件，95720为中通快递员外呼专属号码，请放心接听`, { name: '示例某', phone: PHONE }],
+    [`示例长白二部 的业务员【长白二部-示例某,${PHONE}】正在为您派件`, { name: '示例某', phone: PHONE }],
+    [`您的快件正在派送中，请您准备签收（快递员：示例某，联系电话：${PHONE}，营业部电话：0755-12345678）`, { name: '示例某', phone: PHONE }],
+    [`快递员[示例][${PHONE}]正在派件`, { name: '示例', phone: PHONE }],
+    ['快递员 Example Courier 正在派件 13800000000', { name: 'Example Courier', phone: PHONE }],
+    [`快递员：示例·某某${PHONE} ，感谢您的配合`, { name: '示例·某某', phone: PHONE }],
+    ['Your package is on the way; the courier is 【EXP-Example Courier，500000000】, please be patient.', { name: 'EXP-Example Courier', phone: '500000000' }],
+    [`Out for delivery, the courier is 【Example Courier，${PHONE}】, please wait`, { name: 'Example Courier', phone: PHONE }],
+  ])('reads %s', (sentence, courier) => {
+    expect(namedCourier(sentence)).toEqual(courier);
+  });
+
+  it('reads a phone without a name behind the role alone, and no branch, help line or masked phone as the courier’s', () => {
+    expect(namedCourier(`您的快件已投递，如有问题请联系快递员:${PHONE}，投诉电话:0755-12345678`)).toEqual({ phone: PHONE });
+    expect(namedCourier('快递员：示例某，联系电话：***********，营业部电话：0755-12345678')).toEqual({ name: '示例某' });
+    expect(namedCourier('快递员【示例某】，网点电话：0755-12345678')).toEqual({ name: '示例某' });
+    expect(namedCourier(`您的快件已到达【示例站】，电话：${PHONE}`)).toEqual({});
+  });
+
+  it.each(['快递员正在为您派送，请保持电话畅通', '您的快件将由快递员上门取件', 'The driver is out for delivery', 'DRIVER EN ROUTE',
+    'Delivery to local courier', '【示例市】快件已到达 示例中转部', '95720为中通快递员外呼专属号码'])('names nobody in %s', (sentence) => {
+    expect(namedCourier(sentence)).toEqual({});
+  });
+
+  it('takes the newest courier with a name, from the scans of the round alone', () => {
+    expect(courierFields([{ phone: PHONE }, null, { name: '示例', phone: '13900000000' }])).toEqual({ courier_name: '示例', courier_phone: '13900000000' });
+    expect(courierFields([undefined, { phone: PHONE }])).toEqual({ courier_phone: PHONE });
+    expect(courierFields([])).toEqual({});
+    const collected = { description: `已揽收，业务员：示例某（${PHONE}）`, stage: 'accepted' };
+    expect(roundCourierFields([collected])).toEqual({});
+    expect(roundCourierFields([{ description: 'Delivered', original_description: '已签收', stage: 'delivered' },
+      { description: 'Out for delivery', original_description: `派件员：示例（${PHONE}）`, stage: 'out_for_delivery' }, collected])).toEqual({ courier_name: '示例', courier_phone: PHONE });
+    expect(roundCourierFields([{ description: 'Out for delivery', stage: 'out_for_delivery' }], () => `派件员：示例（${PHONE}）`)).toEqual({ courier_name: '示例', courier_phone: PHONE });
+  });
+});
