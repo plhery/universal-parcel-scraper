@@ -1,0 +1,11 @@
+{
+  "data.status": "The error's HTTP status again, inside the reply.",
+  "shipment.bol_number": "The shipper's own bill of lading and order numbers.",
+  "shipment.po_number": "The shipper's own bill of lading and order numbers.",
+  "shipment.del_date": "The delivery again, which the history gives as a row.",
+  "shipment.del_time": "The delivery again, which the history gives as a row.",
+  "shipment.delivered": "The delivery again, which the history gives as a row.",
+  "shipment.status": "The delivery again, which the history gives as a row.",
+  "shipment.pallets": "The number of pallets, for which a result has no field.",
+  "shipment.ship_date": "The day the freight was shipped; the history's own days are read."
+}

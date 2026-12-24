@@ -1,0 +1,9 @@
+{
+  "errors[]": "A changed reply made up by a test.",
+  "result.recipient.Firma": "A picture of the signature.",
+  "result.recipient.Latitud": "The position of the delivery, which is the recipient's door.",
+  "result.recipient.Longitud": "The position of the delivery, which is the recipient's door.",
+  "result.recipient.Recibio": "Who took the parcel, again beside the name that is read.",
+  "result.tracking[].Comentarios": "Who took the parcel, again beside the name that is read.",
+  "return_message": "The service's own word on the call."
+}

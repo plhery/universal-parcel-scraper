@@ -1,0 +1,5 @@
+{
+  "shipments.{}.destinationCityCode": "The code of the airport the parcel leaves from or lands at.",
+  "shipments.{}.threeLetterCode": "The code of the airport the parcel leaves from or lands at.",
+  "shipments.{}.stage": "The step of the page's bar; the status key is read."
+}

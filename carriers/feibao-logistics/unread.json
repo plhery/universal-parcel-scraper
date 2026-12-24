@@ -1,0 +1,13 @@
+{
+  "consignList[].*": "The waybill's number again.",
+  "track[].GoodsTrackObject[].consigncode": "The waybill's number again.",
+  "track[].ConsigneeMPhone": "The recipient's telephone, which a result does not keep.",
+  "track[].GoodsName": "What the goods are.",
+  "track[].GoodsTrackObject[].InTime": "The clock of the arrival, the departure or the signature again; the row's `operTime` is read.",
+  "track[].GoodsTrackObject[].OutTime": "The clock of the arrival, the departure or the signature again; the row's `operTime` is read.",
+  "track[].SignInTime": "The clock of the arrival, the departure or the signature again; the row's `operTime` is read.",
+  "track[].GoodsTrackObject[].NextStationID": "The network's key for a station, whose name is read.",
+  "track[].GoodsTrackObject[].StationID": "The network's key for a station, whose name is read.",
+  "track[].GoodsTrackObject[].OperPerson": "The office or the employee who entered the row.",
+  "track[].GoodsTrackObject[].ScanMan": "The office or the employee who entered the row."
+}

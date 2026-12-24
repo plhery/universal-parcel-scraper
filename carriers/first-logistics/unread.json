@@ -1,0 +1,14 @@
+{
+  "consignee.destination_code": "The code of the town at either end.",
+  "consignee.origin_code": "The code of the town at either end.",
+  "consignee.last_status.*": "The latest status again, which the history gives as a row.",
+  "consignee.send_date": "The day of the sending; the history's own clocks are read.",
+  "shipment_date": "The day of the sending; the history's own clocks are read.",
+  "img_pod": "A photograph of the delivery.",
+  "mhawb": "The number of the master waybill or the shipper's own reference.",
+  "no_reff": "The number of the master waybill or the shipper's own reference.",
+  "pieces": "The number of pieces, for which a result has no field.",
+  "sender_contact": "The sender's contact, which a result does not keep.",
+  "shipment_type": "The kind of shipment, a package or a document, not the service's name.",
+  "weight": "A weight without a unit."
+}

@@ -1,0 +1,7 @@
+{
+  "checkboxList[].*": "A choice the page offers for its notices.",
+  "confirmationEmail": "An e-mail address.",
+  "kod": "The error's number; its sentence is read.",
+  "loadingCity": "The sender's town, for which a result has no field.",
+  "plannedLoadingDate": "The day planned for the loading, which may not be the day of the pickup."
+}

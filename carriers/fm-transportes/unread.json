@@ -1,0 +1,9 @@
+{
+  "body.{}": "The bytes of the browser service's answer, which a test writes one by one.",
+  "data.fiscalNoteNumber": "The number of the shop's invoice.",
+  "data.orderNumber": "The number of the shop's order.",
+  "data.status": "A changed reply made up by a test.",
+  "data.trackingCode[]": "A changed reply made up by a test.",
+  "data.volumes[].events[].location.city": "A changed reply made up by a test.",
+  "timings[].body": "A page the browser service reports in its own log of the visit."
+}

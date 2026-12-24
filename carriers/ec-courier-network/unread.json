@@ -1,0 +1,13 @@
+{
+  "order.currentStatus": "The current status again; the events give it with their codes.",
+  "order.images.*": "Pictures of the parcel and of the signature.",
+  "order.location.*": "The position of the delivery, which can be the recipient's door.",
+  "order.orderNote": "A note on the order; nothing says whether the sender or the courier wrote it.",
+  "order.recipient.address.state": "The recipient's county; the rest of the address is read.",
+  "order.recipient.contact": "A telephone or an e-mail, which a result does not keep.",
+  "order.sender.contact": "A telephone or an e-mail, which a result does not keep.",
+  "order.sender.email": "A telephone or an e-mail, which a result does not keep.",
+  "order.sender.address": "The sender's address, which a result does not keep.",
+  "order.trackingEvents[].additionalInfo": "A free note on the event, which can hold a person's details.",
+  "order.trackingEvents[].eventLocation.postalCode": "The postcode of the event's place; its town is read."
+}

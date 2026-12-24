@@ -1,0 +1,23 @@
+{
+  "billno": "The freight bill's number again, or the shipper's own.",
+  "body": "The text of an error page or a reply made up by a test.",
+  "head.title": "The text of an error page or a reply made up by a test.",
+  "shiphists.note": "The text of an error page or a reply made up by a test.",
+  "deldate": "The delivery again, which the history gives as a row.",
+  "deldateiso": "The delivery again, which the history gives as a row.",
+  "delstatus": "The delivery again, which the history gives as a row.",
+  "deltime": "The delivery again, which the history gives as a row.",
+  "status": "The delivery again, which the history gives as a row.",
+  "destterm": "The code of the terminal at either end, which no reply gives a name for.",
+  "origterm": "The code of the terminal at either end, which no reply gives a name for.",
+  "estdeliverydate": "The estimate written out for the page; its ISO form is read.",
+  "origcity": "The sender's town, for which a result has no field.",
+  "origstate": "The sender's town, for which a result has no field.",
+  "origzip": "The sender's town, for which a result has no field.",
+  "pallets": "The number of pallets and pieces, for which a result has no field.",
+  "pieces": "The number of pallets and pieces, for which a result has no field.",
+  "pono": "The shipper's own order number or the number of the price quote.",
+  "quotenumber": "The shipper's own order number or the number of the price quote.",
+  "shipdate": "The day the freight was shipped; the history's own days are read.",
+  "shipdateiso": "The day the freight was shipped; the history's own days are read."
+}

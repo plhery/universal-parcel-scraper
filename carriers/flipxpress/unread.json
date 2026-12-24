@@ -1,0 +1,9 @@
+{
+  "data[].address.sender_address": "The sender's address, which a result does not keep.",
+  "data[].address.service_code": "A code of the service; no page gives its name.",
+  "data[].tracking[].date": "The status's day and hour written out for the page; its instant is read.",
+  "data[].tracking[].time": "The status's day and hour written out for the page; its instant is read.",
+  "data[].tracking[].driver_code": "The driver's staff number.",
+  "data[].tracking[].status_id": "The service's key for the record.",
+  "message": "The service's own word on the call."
+}

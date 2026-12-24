@@ -1,0 +1,12 @@
+{
+  "codigoMensaje": "The service's own word on the call.",
+  "idioma": "The service's own word on the call.",
+  "mensajeTecnico": "The service's own word on the call.",
+  "mensajeUsuario": "The service's own word on the call.",
+  "respuesta[].estado": "The current state again, which the last scan gives.",
+  "respuesta[].eventos[].fechaFormato": "The scan's day and hour written apart; its full clock is read.",
+  "respuesta[].eventos[].horaFormato": "The scan's day and hour written apart; its full clock is read.",
+  "respuesta[].eventos[].referencia": "A sentence that names who took the parcel, whom `receptor` names too.",
+  "respuesta[].nombreDestinatario": "The addressee's name, which the page leaves out.",
+  "respuesta[].nombreOrigen": "The town the parcel was sent from, for which a result has no field."
+}

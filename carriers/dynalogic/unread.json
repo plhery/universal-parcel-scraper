@@ -1,0 +1,13 @@
+{
+  "code": "The HTTP status again, inside the reply.",
+  "data.ActiveStep": "The step the page highlights; the steps themselves are read.",
+  "data.ContactInformation.*": "Dynalogic's own e-mail, telephone and opening hours.",
+  "data.CustomerId": "The number Dynalogic gives the merchant.",
+  "data.DetailTextLine2": "A sentence that names the delivery's day without its year.",
+  "data.OnlineAppointmentEnabled": "Whether the page lets the recipient choose a day.",
+  "data.OrderStatusForAddressee": "Whether the order is open or completed; the scenario and its steps say more.",
+  "data.TransportProgress.CarDirection": "Where the driver's van is at the moment, not a scan.",
+  "data.TransportProgress.DriverCoordinates.*": "Where the driver's van is at the moment, not a scan.",
+  "data.TransportProgress.DriverLastCommunicationDateTime": "Where the driver's van is at the moment, not a scan.",
+  "data.TransportProgress.DepartureHubDateTime": "When the van left the hub; the result is a summary, which holds no scans."
+}
