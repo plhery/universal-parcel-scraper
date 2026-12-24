@@ -2,11 +2,16 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { normalizeBringNumber, parseBring } from './parser.js';
+import { normalizeBringNumber, parseBring, pickupUnit } from './parser.js';
 import { PAGE_ROUTE, POSTEN_PAGE_HOST, pageConsignment, redirectsToPosten } from './page.js';
+import { BringUnits } from './units.js';
 
 export class BringTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  private readonly units: BringUnits;
+
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
+    this.units = new BringUnits(options);
+  }
 
   fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeBringNumber(raw);
@@ -24,7 +29,12 @@ export class BringTracker {
             timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: 1_000_000, allowHttpStatuses: [404], fetcher: this.options.fetcher });
         let { response, bytes } = await page('sporing.bring.no');
         if (redirectsToPosten(decodeText(bytes), number)) ({ response, bytes } = await page(POSTEN_PAGE_HOST));
-        return parseBring(pageConsignment(decodeText(bytes), response.status), raw);
+        const payload = pageConsignment(decodeText(bytes), response.status);
+        const result = parseBring(payload, raw);
+        // The reply names the point and its unit; the map its link opens has the address. The history stands without it.
+        const unit = result.pickup_point ? pickupUnit(payload, raw) : null;
+        const address = unit && await this.units.address(unit, signal, deadline - performance.now());
+        return address ? { ...result, pickup_point: `${result.pickup_point}\n${address}` } : result;
       },
     }]);
   }

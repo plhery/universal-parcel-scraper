@@ -65,11 +65,12 @@ The pickup point is named while the parcel waits there, and after it is collecte
 there: the delivery, and the movement before it that made the parcel ready for
 pickup, were both scanned at the unit the portal names as the pickup point
 (`expectedPickupUnitId`). A parcel taken back out for delivery keeps none. The
-reply gives the point's name, unit id and map link but not its address. The map
-page the link opens loads each unit's visiting address under the same id, but
-only as one large list of every unit in the country
-(`/kort/_/service/no.posten.map/enonicUnits?country=…`), with no lookup by id,
-so the adapter does not read it. The day the parcel goes back to its sender is the
+reply gives the point's name, unit id and map link but not its address. The
+national map the link opens, Norway's, Sweden's or Denmark's, has the address
+under the same id, in one list of every unit in the country
+(`/_/service/no.posten.map/enonicUnits?country=…`) that takes no id: the adapter
+reads it for a parcel with a pickup point, within the time left, and keeps the
+addresses for a day. A list that fails leaves the name alone. The day the parcel goes back to its sender is the
 pickup deadline while it waits.
 
 Status wording comes from public event and cause codes. A delivery, an attempt, a round

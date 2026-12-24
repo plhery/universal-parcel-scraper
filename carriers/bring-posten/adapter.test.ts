@@ -7,6 +7,7 @@ import { adapter, BringTracker } from './adapter.js';
 import { normalizeBringNumber, parseBring } from './parser.js';
 import { decodePageStream } from './page.js';
 import { bringStatus } from './status.js';
+import { bringAddresses, bringUnit } from './units.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { bringConsignmentPage, bringPageStream } from '../../testing/bringPage.js';
 
@@ -211,6 +212,37 @@ describe('Bring fields, pieces and causes', () => {
     }
     // Nor does the fixture parcel, delivered to the door after it was ready for pickup.
     expect(parseBring(payload(), NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
+  it('gives the point the address its unit has on the national map', async () => {
+    const number = '370000000000000001';
+    const value = JSON.parse(readFileSync(new URL('./fixtures/collected.json', import.meta.url), 'utf8'));
+    // https://www.bring.dk/kort?ID=591167, as the map's list gives it.
+    const units = { units: [
+      { attributes: { enhetsnr: '591167', navn: 'Spar Blokhus', besoksadresse: 'Torvet 1', besoksadresse_postnr: '9492', besoksadresse_poststed: 'Blokhus' } },
+      { attributes: { enhetsnr: '100001', navn: 'Example Parcel Locker', besoksadresse: 'EKSEMPELVEIEN 1', besoksadresse_postnr: '9999', besoksadresse_poststed: 'EXAMPLE TOWN' } },
+      { attributes: { enhetsnr: '100002', besoksadresse: '', besoksadresse_postnr: '9999', besoksadresse_poststed: 'EXAMPLE TOWN' } }] };
+    expect([...bringAddresses(units)]).toEqual([['591167', 'Torvet 1\n9492 Blokhus'], ['100001', 'EKSEMPELVEIEN 1\n9999 EXAMPLE TOWN']]);
+    const serving = (list: () => Response) => vi.fn<typeof fetch>(async url => (String(url).includes('enonicUnits') ? list()
+      : new Response(bringConsignmentPage(number, value))));
+
+    const fetcher = serving(() => Response.json(units));
+    const tracker = new BringTracker({ fetcher });
+    await expect(tracker.fetch(number)).resolves.toMatchObject({ status: 'delivered', pickup_point: 'Example Parcel Locker\nEKSEMPELVEIEN 1\n9999 EXAMPLE TOWN' });
+    // The list is kept: a second parcel asks only for its history.
+    await tracker.fetch(number);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([pageUrl(number),
+      'https://www.bring.no/kart/_/service/no.posten.map/enonicUnits?country=NO', pageUrl(number)]);
+
+    // A list that fails, or lacks the unit, leaves the name and the history.
+    for (const list of [() => new Response('Unavailable', { status: 503 }), () => Response.json({ error: 'Not available' }), () => Response.json({ units: [units.units[0]] })]) {
+      await expect(new BringTracker({ fetcher: serving(list) }).fetch(number)).resolves.toEqual(parseBring(value, number));
+    }
+    // Only a national map's own link names a unit, and by the same id.
+    const link = (expectedPickupUnitURL: unknown, expectedPickupUnitId: unknown = '591167') => bringUnit({ expectedPickupUnitId, expectedPickupUnitURL });
+    expect(link('https://www.bring.dk/kort?ID=591167')).toEqual({ id: '591167', map: 'www.bring.dk/kort' });
+    for (const other of ['https://www.bring.dk/kort?ID=591168', 'https://example.com/kort?ID=591167', '', null]) expect(link(other)).toBeNull();
+    expect(link('https://www.bring.dk/kort?ID=591167', null)).toBeNull();
   });
 
   it('shows Bring\'s sentence where it says who, where or why, and the label elsewhere', () => {

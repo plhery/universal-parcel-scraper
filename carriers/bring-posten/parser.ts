@@ -10,6 +10,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { bringDescription, bringStatus, bringWording } from './status.js';
+import { bringUnit, type BringUnit } from './units.js';
 
 /**
  * A parcel or consignment number, or an S10, Norwegian or from abroad. The
@@ -117,6 +118,14 @@ function collectedAt(rows: Record<string, unknown>[], pickupUnit: unknown): bool
   const index = moves.findIndex(row => row.status !== 'DELIVERED');
   return Boolean(unit) && index > 0 && moves[index]!.status === 'READY_FOR_PICKUP'
     && moves.slice(0, index + 1).every(row => cleanScalar(row.unitId, 32) === unit);
+}
+
+/** The unit the reply names as the parcel's pickup point, for a payload `parseBring` has read. */
+export function pickupUnit(payload: unknown, rawNumber: string): BringUnit | null {
+  const consignment = isRecord(payload) ? payload.consignmentWithDomainAsync : null;
+  if (!isRecord(consignment) || !Array.isArray(consignment.packageSet)) return null;
+  const parcel = selectParcel(consignment, consignment.packageSet, normalizeBringNumber(rawNumber));
+  return isRecord(parcel) ? bringUnit(parcel) : null;
 }
 
 export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
