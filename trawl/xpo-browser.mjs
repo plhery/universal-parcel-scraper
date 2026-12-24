@@ -102,7 +102,14 @@ export async function runXpoBrowser({ url, handle, tier, maxTimeout, capture, in
           const value = Reflect.get(target, property, target);
           return typeof value === 'function' ? value.bind(target) : value;
         } });
-        await Promise.race([solveCaptcha(scoped, Math.min(30000, remaining())), terminal]);
+        const solved = await Promise.race([solveCaptcha(scoped, Math.min(30000, remaining())), terminal.then(() => true)]);
+        if (solved === false) {
+          // Without a token the page asks nothing more. A lookup it sent all the same gets a moment to
+          // be answered, and one being answered the time it needs.
+          const answered = () => entries.some(entry => entry.status !== 428);
+          if (!answered()) await Promise.race([terminal, page.waitForTimeout(Math.min(5000, remaining()))]);
+          if (!answered()) return result();
+        }
       }
     }
     await terminal;

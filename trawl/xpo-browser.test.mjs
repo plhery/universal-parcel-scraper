@@ -10,12 +10,13 @@ const body = JSON.stringify({ code: '200', data: { proNbr: number } });
 const response = (status = 200, value = body, target = endpoint) => ({ url: () => target, status: () => status,
   request: () => ({ method: () => 'GET' }), headers: () => ({ 'set-cookie': 'PRIVATE' }), body: async () => Buffer.from(value) });
 function fixture() {
-  const handlers = {}, state = { closed: 0, selected: [], policy: 0 };
+  const handlers = {}, state = { closed: 0, selected: [], policy: 0, waits: [], grace: 20 };
   const page = { on: (name, fn) => { handlers[name] = fn; }, off: name => { delete handlers[name]; },
     goto: async () => { handlers.response(response(428, 'PRIVATE')); return { status: () => 200 }; },
     locator: () => ({ waitFor: async () => {} }),
     frames: () => [{ url: () => 'https://www.google.com/recaptcha/api2/anchor?size=normal&k=synthetic-public-widget-key' }],
     frameLocator: selector => { state.selected.push(selector); },
+    waitForTimeout: ms => new Promise(resolve => { state.waits.push(ms); setTimeout(resolve, state.grace); }),
   };
   const options = { url, capture, tier: 3, maxTimeout: 6000,
     handle: { browser: { newContext: async () => ({ newPage: async () => page, close: async () => { state.closed++; } }) } },
@@ -54,6 +55,18 @@ test('retains refusals at failure or deadline and closes its context', async () 
   const active = fixture(); active.options.maxTimeout = 20;
   assert.deepEqual((await runXpoBrowser(active.options)).capturedResponses.map(row => row.status), [428]);
   assert.equal(active.state.closed, 1);
+});
+test('stops soon after a check that was not passed, unless the page asked all the same', async () => {
+  const unsolved = fixture(); unsolved.options.maxTimeout = 60000; unsolved.options.solveCaptcha = async () => false;
+  const started = Date.now(); const result = await runXpoBrowser(unsolved.options);
+  assert.ok(Date.now() - started < 2000); assert.deepEqual(unsolved.state.waits, [5000]);
+  assert.equal(result.status, 'success'); assert.deepEqual(result.capturedResponses.map(row => row.status), [428]);
+  assert.equal(unsolved.state.closed, 1);
+  // A reply whose body is still loading when the moment is over is waited for.
+  const late = fixture(); late.options.maxTimeout = 60000;
+  late.options.solveCaptcha = async () => { setTimeout(() => late.handlers.response({ ...response(),
+    body: async () => { await new Promise(resolve => setTimeout(resolve, 60)); return Buffer.from(body); } }), 5); return false; };
+  assert.deepEqual((await runXpoBrowser(late.options)).capturedResponses.map(row => [row.status, row.body]), [[428, null], [200, body]]);
 });
 test('bounds body sizes and repeated responses', async () => {
   const large = fixture(); large.options.solveCaptcha = async () => { large.handlers.response(response(200, 'x'.repeat(1_000_001))); };
