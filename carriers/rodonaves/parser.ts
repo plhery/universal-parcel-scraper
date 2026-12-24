@@ -113,8 +113,8 @@ const newestFirst = (events: CarrierEvent[]): CarrierEvent[] => events
 
 /**
  * The road system's reply, as the tracking page reads it: the protocol number, the freight
- * document and its events, each with the step id (`HistoricId`) the page groups them by. The
- * sender's and recipient's names are never read.
+ * document and its events, each with the step id (`HistoricId`) the page groups them by, beside
+ * the sender's and recipient's names.
  */
 export function parseRodo(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRodonavesNumber(raw);
@@ -142,7 +142,13 @@ export function parseRodo(payload: unknown, raw: string): CarrierResult {
   const scheduled = dayOf(payload.NewDateSchedule);
   const counted = emission && days !== null && days >= 0 && days < 60 ? addWorkingDays(emission, days) : null;
   const expected = [scheduled, counted].filter((day): day is string => day !== null).sort().at(-1) ?? null;
-  return resultOf(events, { service_name: 'Rodoviário' }, expected);
+  return resultOf(events, { service_name: 'Rodoviário', ...parties(payload.SenderDescription, payload.RecipientDescription) }, expected);
+}
+
+/** The sender and the recipient, masked in Brudam's reply ("ABC*********"); a name of which no letter shows is none. */
+function parties(from: unknown, to: unknown): Pick<CarrierResult, 'sender_name' | 'receiver_name'> {
+  const [sender, receiver] = [from, to].map((value) => (typeof value === 'string' && /\p{L}/u.test(value) ? clean(value, 160) : ''));
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}) };
 }
 
 function addWorkingDays(day: string, count: number): string {
@@ -174,7 +180,7 @@ export function brudamRecord(payload: unknown, number: string): Record<string, u
 /**
  * Brudam's reply for a Rodo Aéreo minuta: one record naming the minuta, its delivery estimate and
  * its occurrences, newest first. Each occurrence repeats the freight document, the service and
- * the masked names of the sender and recipient, which are never read. Billing records and
+ * the masked names of the sender and recipient. Billing records and
  * customer-service tickets are not parcel events and are left out, as are exact repeats.
  */
 export function parseBrudam(payload: unknown, raw: string): CarrierResult {
@@ -210,5 +216,7 @@ export function parseBrudam(payload: unknown, raw: string): CarrierResult {
   if (!sorted[0]) throw new NoHistoryError(PROVIDER, 'Rodonaves lists the minuta without events', { reason: 'listed' });
   // The page names the service Rodo Aéreo ECO for ECONOMICO and Rodo Aéreo for the others.
   const serviceName = service ? (service.toUpperCase() === 'ECONOMICO' ? 'Rodo Aéreo ECO' : 'Rodo Aéreo') : undefined;
-  return resultOf(sorted, serviceName ? { service_name: serviceName } : {}, dayOf(record.prev_entrega));
+  const named = rows.find((row) => isRecord(row) && (row.razao_remetente || row.razao_destinatario)) as Record<string, unknown> | undefined;
+  return resultOf(sorted, { ...(serviceName ? { service_name: serviceName } : {}), ...parties(named?.razao_remetente, named?.razao_destinatario) },
+    dayOf(record.prev_entrega));
 }

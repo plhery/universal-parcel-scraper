@@ -48,8 +48,8 @@ protocol or minuta number through the two lookups its tracking page makes.
   dropped once the shipment is delivered.
 - The service is "Rodoviário" for the road system, and for Brudam "Rodo Aéreo ECO" for its
   ECONOMICO service and "Rodo Aéreo" for the others, as the page names them.
-- Both replies name the sender and the recipient, masked in Brudam's. They are never read, nor
-  are the freight document's numbers.
+- Both replies name the sender and the recipient, masked in Brudam's. The freight document's
+  numbers are not read.
 
 ## Limitations
 

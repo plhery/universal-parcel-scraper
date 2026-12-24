@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BRUDAM_LOOKUP, normalizeRodonavesNumber, parseBrudam, parseRodo, RODO_LOOKUP } from './adapter.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -99,6 +100,8 @@ describe('Rodonaves Brudam replies', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'COMPROVANTE DE ENTREGA ANEXADO',
       last_update: null, last_update_local: '2023-08-04T15:05:03', expected_delivery: null, service_name: 'Rodo Aéreo ECO',
     });
+    expect(result).toMatchObject({ sender_name: 'REM*********', receiver_name: 'DES*********' });
+    expect(viewerText(result)).not.toContain('DES***');
     expect(result.events).toHaveLength(28);
     expect((result.events ?? []).some((event) => ['164', '166', '434'].includes(event.provider_code ?? ''))).toBe(false);
     expect(result.events).toContainEqual({ local_time: '2023-07-26T17:07:00', description: 'ENTREGA REALIZADA NORMALMENTE', provider_code: '1',
@@ -118,15 +121,16 @@ describe('Rodonaves Brudam replies', () => {
     expect(result.events).toContainEqual(expect.objectContaining({ description: 'DESEMBARQUE (SSA)', location: 'SSA', provider_code: '160', stage: 'in_transit' }));
   });
 
-  it('gives the estimate until delivery, names the other services Rodo Aéreo and never reads the names', () => {
-    const moving = parseBrudam(brudam({ dados: [occurrence({ razao_remetente: 'SECRET SENDER', razao_destinatario: 'SECRET RECIPIENT' })] }), DELIVERED_SAMPLE);
+  it('gives the estimate until delivery, names the other services Rodo Aéreo and reads the parties’ names', () => {
+    const moving = parseBrudam(brudam({ dados: [occurrence({ razao_remetente: 'SYNTHETIC SENDER', razao_destinatario: 'SYNTHETIC RECIPIENT' })] }), DELIVERED_SAMPLE);
     expect(moving).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'EMBARQUE NO VOO (GRU)',
       last_update: null, last_update_local: '2031-03-04T10:00:00', expected_delivery: '2031-03-06', service_name: 'Rodo Aéreo ECO',
+      sender_name: 'SYNTHETIC SENDER', receiver_name: 'SYNTHETIC RECIPIENT',
       events: [{ local_time: '2031-03-04T10:00:00', description: 'EMBARQUE NO VOO (GRU)', location: 'GRU', provider_code: '140', stage: 'in_transit',
         stage_source: 'carrier_map' }],
     });
-    expect(JSON.stringify(moving)).not.toContain('SECRET');
+    expect(viewerText(moving)).not.toContain('SYNTHETIC RECIPIENT');
     expect(parseBrudam(brudam({ dados: [occurrence({ servico: 'EXPRESSO' })] }), DELIVERED_SAMPLE).service_name).toBe('Rodo Aéreo');
     // An occurrence the map does not know stays visible, and the newest staged one leads under it.
     const unknown = parseBrudam(brudam({ dados: [occurrence({ status: 999, descricao: 'NOVA OCORRENCIA', data: '2031-03-05 08:00:00' }), occurrence()] }), DELIVERED_SAMPLE);
@@ -156,6 +160,7 @@ describe('Rodonaves road replies', () => {
     expect(parseRodo(JSON.parse(ROAD_REPLY), ROAD)).toEqual({
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map', last_status_text: 'MERCADORIA EM ROTA DE ENTREGA',
       last_update: null, last_update_local: '2031-03-05T07:45:00', expected_delivery: '2031-03-06', service_name: 'Rodoviário',
+      sender_name: 'SYNTHETIC SENDER LTDA', receiver_name: 'SYNTHETIC RECIPIENT',
       events: [
         { local_time: '2031-03-05T07:45:00', description: 'MERCADORIA EM ROTA DE ENTREGA', provider_code: 'H6', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { local_time: '2031-03-04T02:30:00', description: 'MERCADORIA EM VIAGEM PARA A UNIDADE DE DESTINO', provider_code: 'H1', stage: 'in_transit',
@@ -164,7 +169,7 @@ describe('Rodonaves road replies', () => {
         { local_time: '2031-03-03T09:00:00', description: 'COLETA AGENDADA', provider_code: 'E501', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(parseRodo(JSON.parse(ROAD_REPLY), ROAD))).not.toContain('SYNTHETIC');
+    expect(viewerText(parseRodo(JSON.parse(ROAD_REPLY), ROAD))).not.toContain('SYNTHETIC RECIPIENT');
   });
 
   it('reads the collection codes the page reads from Proceda codes, a later rescheduled date and a delivery', () => {
