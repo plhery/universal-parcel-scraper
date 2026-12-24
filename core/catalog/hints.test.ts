@@ -124,6 +124,8 @@ describe('national postal lookup candidates', () => {
     ['KG', 'kyrgyz-post'], ['Kyrgyzstan', 'kyrgyz-post'], ['PK', 'pakistan-post'], ['Pakistan', 'pakistan-post'],
     ['PE', 'serpost'], ['Peru', 'serpost'], ['ID', 'pos-indonesia'], ['Indonesia', 'pos-indonesia'],
     ['NZ', 'nz-post'], ['New Zealand', 'nz-post'], ['IL', 'israel-post'], ['Israel', 'israel-post'],
+    ['RE', 'la-poste'], ['Réunion', 'la-poste'], ['GP', 'la-poste'], ['Martinique', 'la-poste'], ['MC', 'la-poste'],
+    ['PR', 'usps'], ['Puerto Rico', 'usps'], ['GU', 'usps'],
   ])('suggests one operator for destination %s', (country, expected) => {
     expect(nationalPostCandidate(country)).toBe(expected);
   });

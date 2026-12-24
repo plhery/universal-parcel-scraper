@@ -127,8 +127,10 @@ const knownNames = () =>
 // it follows EMS and ECO POST items sent from abroad, and dates scans to the
 // day. Poșta Moldovei follows mail from abroad under the sending post's number,
 // relays that post's scans beside its own, and keeps each office's wall clock;
-// its lookup opens a browser. The host also checks adapter availability and
-// required inputs before making a request.
+// its lookup opens a browser. La Poste is also the post of France's overseas
+// departments and collectivities and of Monaco, and USPS that of the United States'
+// territories: a parcel to one of them carries its own country code. The host
+// also checks adapter availability and required inputs before making a request.
 const NATIONAL_POSTS: ReadonlyMap<string, CarrierId> = new Map([
   ['AM', 'haypost'], ['AR', 'correo-argentino'], ['AT', 'austrian-post'], ['AU', 'australia-post'], ['BD', 'bangladesh-post'],
   ['BE', 'bpost'], ['BG', 'bulgarian-posts'], ['BR', 'correios-br'], ['BY', 'belpost'], ['CA', 'canada-post'],
@@ -140,6 +142,8 @@ const NATIONAL_POSTS: ReadonlyMap<string, CarrierId> = new Map([
   ['NL', 'spring-gds'],
   ['NO', 'bring-posten'], ['NZ', 'nz-post'], ['PE', 'serpost'], ['PH', 'phlpost'], ['PK', 'pakistan-post'], ['PL', 'poczta-polska'], ['PT', 'ctt'], ['QA', 'qatar-post'], ['RO', 'posta-romana'], ['RS', 'posta-srbije'],
   ['SA', 'saudi-post'], ['SE', 'postnord'], ['SI', 'posta-slovenije'], ['SK', 'slovenska-posta'], ['SV', 'correos-el-salvador'], ['TW', 'chunghwa-post'], ['UA', 'ukrposhta'],
+  ...(['GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'MC'] as const).map((place) => [place, 'la-poste'] as const),
+  ...(['PR', 'VI', 'GU', 'AS', 'MP'] as const).map((place) => [place, 'usps'] as const),
   ['US', 'usps'], ['UY', 'correo-uruguayo'], ['UZ', 'uzbekistan-post'], ['ZA', 'south-african-post-office'],
 ]);
 let englishCountries: Intl.DisplayNames | undefined;

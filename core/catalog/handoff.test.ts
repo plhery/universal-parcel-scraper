@@ -46,7 +46,7 @@ describe('general delivery handoff candidates', () => {
     ['AU', 'australia-post'], ['Australia', 'australia-post'], ['PL', 'poczta-polska'], ['Poland', 'poczta-polska'],
     ['UA', 'ukrposhta'], ['Ukraine', 'ukrposhta'], ['IT', 'poste-italiane'], ['Italy', 'poste-italiane'],
     ['TW', 'chunghwa-post'], ['Taiwan', 'chunghwa-post'], ['RS', 'posta-srbije'], ['Serbia', 'posta-srbije'],
-    ['IL', 'israel-post'], ['Israel', 'israel-post']])(
+    ['IL', 'israel-post'], ['Israel', 'israel-post'], ['RE', 'la-poste'], ['PR', 'usps']])(
     'proposes one national post for a checksum-valid postal reference going to %s', (destination_country, target) => {
       expect(deliveryHandoff('spring-gds', 'LX999999987NL', { destination_country }))
         .toEqual({ carrier: target, number: 'LX999999987NL', basis: 'destination' });
