@@ -4,6 +4,7 @@ import { directTrackingNumber } from '../../core/adapter/track.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { carrierTrackingNumber, formatTrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JRS_API, jrsLookupUrl, JrsTracker } from './adapter.js';
 import { jrsReference } from './number.js';
 import { normalizeJrsReference, parseJrs } from './parser.js';
@@ -97,7 +98,7 @@ describe('JRS Express replies', () => {
     const result = parseJrs(fixture('delivered'), REFERENCE);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Released To / Delivered To',
-      last_update: null, last_update_local: '2025-12-19T14:30:56', expected_delivery: null, events: [
+      last_update: null, last_update_local: '2025-12-19T14:30:56', expected_delivery: null, signed_by: 'RECEIVER NAME', events: [
         { local_time: '2025-12-19T14:30:56', description: 'Released To / Delivered To', location: 'San Mateo, Isabela, Isabela',
           stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2025-12-19T02:10:23Z', description: 'Received at Delivery Branch', location: 'San Mateo, Isabela, Isabela',
@@ -108,8 +109,11 @@ describe('JRS Express replies', () => {
         { time: '2025-12-18T05:33:09Z', description: 'Accepted at JRS Branch', location: 'Alabang South Supermarket (JRS Office+), Muntinlupa City',
           stage: 'accepted', stage_source: 'carrier_map' },
       ] });
-    // The person a release names, the relationship and the remarks stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/RECEIVER NAME|PICK UP|LUZON CARGO|RXS|receiver|relation|remarks/);
+    // The relationship and the remarks stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/PICK UP|LUZON CARGO|RXS|receiver|relation|remarks/);
+    expect(viewerText(result)).not.toContain('RECEIVER NAME');
+    // An acceptance names its branch as the receiver: nobody signed yet.
+    expect(parseJrs((fixture('delivered') as unknown[]).slice(0, -1), REFERENCE)).not.toHaveProperty('signed_by');
   });
 
   it('reads a clock in UTC with Z or without an offset, and one with an offset as the page shows it in the Philippines', () => {

@@ -73,9 +73,10 @@ function scanClock(value: unknown): { clock: { time: string } | { local_time: st
 /**
  * Reads the tracker's reply for one reference: its scans, oldest first, each naming the airbill
  * (`trackingID`) and branch code (`trackingCode`), which must be the ones asked. A scan keeps its
- * status text, its clock and the branch with its town (`branchLocation`). The receiver, who is the
- * person a release names, the relationship and the remarks, which the page does not show, are
- * not read. A row without a status text, as a test row has, is no scan.
+ * status text, its clock and the branch with its town (`branchLocation`). The receiver of a release
+ * is the person who took the parcel; an acceptance names its branch there. The relationship and the
+ * remarks, which the page does not show, are not read. A row without a status text, as a test row
+ * has, is no scan.
  */
 export function parseJrs(payload: unknown, raw: string): CarrierResult {
   const { airbill, branch } = normalizeJrsReference(raw);
@@ -93,16 +94,18 @@ export function parseJrs(payload: unknown, raw: string): CarrierResult {
     const location = text(row.branchLocation, 200);
     const { clock, order } = scanClock(row.dateReceived);
     const event: CarrierEvent = { ...clock, description, ...(location ? { location } : {}), ...jrsStage(description) };
-    return [{ event, order, index }];
+    return [{ event, order, index, receiver: text(row.receiver, 200) }];
   });
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'JRS Express lists the shipment without a scan', { reason: 'listed' });
   // Newest first, as the page lists them; scans shown alike keep the reply's order.
-  const events = scans.sort((a, b) => b.order - a.order || b.index - a.index).map(({ event }) => event);
+  scans.sort((a, b) => b.order - a.order || b.index - a.index);
+  const events = scans.map(({ event }) => event);
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged : undefined;
+  const signer = delivered ? scans.find(({ event }) => event === delivered)!.receiver : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -111,6 +114,7 @@ export function parseJrs(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

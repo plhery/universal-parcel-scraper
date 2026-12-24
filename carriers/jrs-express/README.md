@@ -26,9 +26,10 @@ The API answers a JSON list of scans, oldest first. Each names its airbill (`tra
 branch code (`trackingCode`), which must be the ones asked; the tracker ignores leading zeros in
 either, so the comparison does too. A scan has a status text, a time, the branch with its town
 (`branchLocation`), and the receiver, relationship and remarks. The adapter keeps the status text,
-the time and the branch. The receiver, who on a release is the person the parcel went to, the
-relationship and the remarks, which the page does not show, are not read. A row without a status
-text, as the page's own example reference holds, is no scan.
+the time and the branch. The receiver of a release is the person the parcel went to, read as who
+signed; an acceptance names its own branch there. The relationship and the remarks, which the page
+does not show, are not read. A row without a status text, as the page's own example reference
+holds, is no scan.
 
 An empty list is the tracker's answer for a reference it holds nothing for, including another
 branch code for the same airbill, and reads as not found: the reply answers that request alone.
