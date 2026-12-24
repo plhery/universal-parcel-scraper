@@ -1,0 +1,5 @@
+{
+  "logs[].id": "The key of the row's record.",
+  "message": "The service's sentence for a parcel it doesn't hold, which its error code tells.",
+  "system": "The name of the postal system the reply comes from."
+}

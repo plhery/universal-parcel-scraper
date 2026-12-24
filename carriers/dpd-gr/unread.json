@@ -1,0 +1,10 @@
+{
+  "events[].comments[].format": "How the page prints the comment.",
+  "events[].comments[].url": "A token that opens the proof of delivery, for which a result has no field.",
+  "events[].date": "The scan's clock again, without its offset.",
+  "events[].time": "The scan's clock again, without its offset.",
+  "info.delType": "Whether the parcel goes to an address or to an office.",
+  "info.formattedInfo": "The page's sentence on where the parcel stands, with the newest scan's clock.",
+  "info.info": "The page's sentence on where the parcel stands, with the newest scan's clock.",
+  "info.position": "The step of the page's progress bar."
+}

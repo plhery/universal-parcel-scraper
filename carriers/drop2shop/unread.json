@@ -1,0 +1,6 @@
+{
+  "data[].description[]": "A changed reply made up by a test.",
+  "data[].eventCode.code": "A changed reply made up by a test.",
+  "data[].odaPackageTrackingNumber": "A single digit where another number of the package could stand.",
+  "data[].packageTrackingNumber.number": "A changed reply made up by a test."
+}

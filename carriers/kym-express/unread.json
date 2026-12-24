@@ -1,0 +1,5 @@
+{
+  "data[].status_name": "The state of the shipment in the system's own words. Its rows are read instead, as the page draws them.",
+  "data[].transport_type": "Whether the shipment goes by air or by sea, for which a result has no field.",
+  "error": "The service's word for its result code, which is read."
+}

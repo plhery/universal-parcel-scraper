@@ -1,0 +1,7 @@
+{
+  "msg": "The service's word for its result code, which is read.",
+  "result.deliverystatus": "The system's own word for the parcel's state, which the page doesn't show. Its rows are read.",
+  "result.list[].flag": "A mark on the row, which the page doesn't show. The row's words are read.",
+  "result[].deliverystatus": "The system's own word for the parcel's state, which the page doesn't show. Its rows are read.",
+  "result[].list[].flag": "A mark on the row, which the page doesn't show. The row's words are read."
+}

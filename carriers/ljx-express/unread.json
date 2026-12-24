@@ -1,0 +1,6 @@
+{
+  "data[].countryCode": "The code of the destination country, whose name is read.",
+  "data[].startCountryCode": "The code of the country the parcel comes from.",
+  "data[].tracking[].code": "The row's code, which the site explains nowhere. Its words are read.",
+  "message": "The service's word for its result code, which is read."
+}

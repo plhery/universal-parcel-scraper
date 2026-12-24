@@ -1,0 +1,12 @@
+{
+  "List_TBL_DELIVERY[].NGAY_PHAT": "The day of the delivery attempt, which its scan gives with the time.",
+  "List_TBL_DELIVERY[].NGAY_TRANG_THAI": "The day of the delivery attempt's state, which its scan gives with the time.",
+  "List_TBL_DELIVERY[].VI_TRI": "The post office of the delivery attempt, which its scan gives.",
+  "List_TBL_DINH_VI[].DIEN_THOAI": "The phone number of the post office that made the scan, for which a result has no field.",
+  "List_TBL_DINH_VI[].NGAY_TRANG_THAI": "The scan's clock again in another form.",
+  "TBL_INFO.BC_GUI": "The post office the item was sent from, for which a result has no field.",
+  "TBL_INFO.BC_PHAT": "The province or post office that delivers. The recipient's address is read.",
+  "TBL_INFO.MA_KH": "The sender's customer code.",
+  "TBL_INFO.MA_THAM_CHIEU": "The sender's own reference.",
+  "TBL_INFO.Nuoc_Chapnhan": "The country the item was accepted in, for which a result has no field."
+}

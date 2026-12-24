@@ -1,0 +1,8 @@
+{
+  "data.err_msg": "The service's sentence for a failed lookup, which its status tells.",
+  "data.list[].detail": "A further line of a row. Only a made-up reply fills it, and it may name a person.",
+  "data.list[].fileUrl": "The picture of the delivery, for which a result has no field.",
+  "data.list[].icon": "The flag the page draws beside the row.",
+  "data.list[].type": "The kind of row as a number. The row's words and code are read.",
+  "data.name": "The carrier's own name."
+}

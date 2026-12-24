@@ -1,0 +1,15 @@
+{
+  "[].clientReference.code": "The sender's own reference.",
+  "[].clientReference.description": "The sender's own reference.",
+  "[].currentStatus.latitud": "The coordinates of the newest scan, which name no place. The scan's own place is read.",
+  "[].currentStatus.longitud": "The coordinates of the newest scan, which name no place. The scan's own place is read.",
+  "[].guideNumber[]": "A changed reply made up by a test.",
+  "[].idOrgDeliver.code": "The code of the branch that delivers, for which a result has no field.",
+  "[].resultDetails[].latitud": "The coordinates of the scan, whose place is read.",
+  "[].resultDetails[].longitud": "The coordinates of the scan, whose place is read.",
+  "[].resultDetails[].observations": "A note on the scan. Only a made-up reply fills it, so what is written there, a person's name perhaps, isn't known.",
+  "[].resultDetails[].statusObj.code": "The letters of the scan's status, whose number and words are read.",
+  "[].resultDetails[].statusObj.long_description": "The longer wording of the scan's status, whose short one is read.",
+  "[].resultDetails[].statusObj.long_description_en": "The longer English wording of the scan's status, whose short one is read.",
+  "[].wsWarnings[].description": "The service's sentence for its warning code, which is read."
+}

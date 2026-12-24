@@ -1,0 +1,4 @@
+{
+  "data.portsAndDates[].date": "When the vessel passed a port between loading and discharge, where the bill's cargo stays on board.",
+  "data.portsAndDates[].status": "What the vessel did at a port between loading and discharge, where the bill's cargo stays on board."
+}
