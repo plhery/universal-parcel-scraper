@@ -1,0 +1,20 @@
+{
+  "msg": "The envelope's word for success, which `code` says too.",
+  "data.normalCount": "How many of the numbers asked were found.",
+  "data.list[].id": "AnserX's internal key of the shipment.",
+  "data.list[].no": "The number asked again.",
+  "data.list[].businessType": "AnserX's internal sorting, a digit its page doesn't explain.",
+  "data.list[].graphFlag": "A switch of AnserX's own page.",
+  "data.list[].planGraphTime": "When the shipment was entered in AnserX's system.",
+  "data.list[].createDate": "When the shipment was entered in AnserX's system.",
+  "data.list[].updateDate": "When the shipment's record last changed in AnserX's system.",
+  "data.list[].creator": "The staff account that entered the shipment.",
+  "data.list[].updater": "The staff account that last changed the shipment.",
+  "data.list[].customerCode": "The sender's account with AnserX.",
+  "data.list[].customerNo": "The sender's own reference for the order.",
+  "data.list[].departureCountry": "The country of origin, for which a result has no field.",
+  "data.list[].tksTrackingDetailDTOList[].id": "AnserX's internal key of the scan.",
+  "data.list[].tksTrackingDetailDTOList[].createDate": "When the scan was entered, up to days after it happened. The time it happened is read.",
+  "data.list[].tksTrackingDetailDTOList[].creator": "The staff account that entered the scan.",
+  "data.list[].tksTrackingDetailDTOList[].trackingContentEn.en": "A changed reply made up by a test."
+}

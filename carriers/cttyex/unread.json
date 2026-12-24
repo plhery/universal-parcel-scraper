@@ -1,0 +1,9 @@
+{
+  "[].fromCountry": "The country of origin, for which a result has no field.",
+  "[].lastDetail": "The newest scan's wording again.",
+  "[].updateTime": "The newest scan's clock again.",
+  "[].days": "How many days the parcel has been on its way, which the scans tell.",
+  "[].details[].content[]": "A changed reply made up by a test.",
+  "[].status[]": "A changed reply made up by a test.",
+  "[].toCountry.name": "A changed reply made up by a test."
+}
