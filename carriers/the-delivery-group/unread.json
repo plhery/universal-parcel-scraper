@@ -1,0 +1,8 @@
+{
+  "error": "The words of an error reply.",
+  "trackingResults.LinkedShipments[].Carrier": "The carrier of another shipment that the page links to this one.",
+  "trackingResults.TrackedShipment.AssociatedImages[].ImageString": "A photo of the delivery.",
+  "trackingResults.TrackedShipment.DeliveryAgent": "The partner that delivers, without its own number for the parcel.",
+  "trackingResults.TrackedShipment.Items[].ItemEvents[].Message": "A free note of the relay between carriers: no reply has shown whose.",
+  "trackingResults.TrackedShipment.TrackingProgressSteps[].*": "The steps of the page's progress bar."
+}

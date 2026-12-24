@@ -1,0 +1,9 @@
+{
+  "[].data[].businessId": "The key of a record.",
+  "[].data[].product_id": "The key of a record.",
+  "[].data[].track_cid": "The key of a record.",
+  "[].data[].trackDetails[].business_id": "The key of a record.",
+  "[].data[].trackDetails[].system_id": "The key of a record.",
+  "[].data[].trackDetails[].track_id": "The key of a record.",
+  "[].data[].businessStatus*": "The current state again: the rows are read."
+}

@@ -1,0 +1,11 @@
+{
+  "data.ConsignmentInfo.Consignment.Pickup*": "The sender's address.",
+  "data.ConsignmentInfo.FreightOrder.Id": "The key of a record.",
+  "data.ConsignmentInfo.FreightOrderStatus.Order": "The state's place in the app's list.",
+  "data.OutEventList.List[].Content": "The event's general words: its type's name is read.",
+  "data.OutEventList.List[].GPSL*itude": "The position of the event, which on a delivery is the recipient's door.",
+  "data.OutEventList.List[].PackageNo": "The number of the package the event is about: no real reply has shown a consignment of several.",
+  "data.OutEventList.List[].RecordId": "The key of the event.",
+  "data.OutEventList.List[].SignURL": "A picture of the signature.",
+  "rolesInfo": "The rights of a guest."
+}

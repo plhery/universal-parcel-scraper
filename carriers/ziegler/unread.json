@@ -1,0 +1,16 @@
+{
+  "tabEnvoi.agcLiv.*": "The address and phone of the agency that delivers.",
+  "tabEnvoi.dateArr": "The day of the arrival, which the rows tell.",
+  "tabEnvoi.ecocarbon": "A switch of the page.",
+  "tabEnvoi.geo_liv_type": "The state of the delivery, which the rows tell.",
+  "tabEnvoi.numRecep": "Ziegler's own number of the receipt.",
+  "tabEnvoi.param_hideEasycon": "A switch of the page.",
+  "tabEnvoi.refCorresp": "The reference of the partner that sent the shipment.",
+  "tabEnvoi.refInterne": "Ziegler's own reference.",
+  "tabEnvoi.tabColis[].nature": "What the goods are.",
+  "tabEnvoi.tabColis[].qte": "The number of packages of a line, for which a result has no field.",
+  "tabEnvoi.tabColis[].type": "The kind of package.",
+  "tabEnvoi.tabEasycon.*": "The steps of the page's progress bar.",
+  "tabEnvoi.tabTracking[].comment": "The row's free comment: who signed is read from its own field.",
+  "tabEnvoi.volTotal": "The volume, for which a result has no field."
+}

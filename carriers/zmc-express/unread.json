@@ -1,0 +1,6 @@
+{
+  "[].BoxNo": "The number of the box.",
+  "[].PhoneNo": "The recipient's phone.",
+  "[].PicesNo": "The number of pieces, for which a result has no field.",
+  "[].track_type": "The code of the row's kind: its words are read."
+}

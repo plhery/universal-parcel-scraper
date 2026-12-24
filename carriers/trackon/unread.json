@@ -1,0 +1,19 @@
+{
+  "ResponseStatus.NDRUrl": "The picture of a failed delivery.",
+  "ResponseStatus.PODUrl": "The picture of the delivery receipt.",
+  "ResponseStatus.SIGNUrl": "A picture of the signature.",
+  "lstDetails[].CURRENT_STATUS.text": "A changed reply made up by a test.",
+  "lstDetails[].Progress": "The step of the app's progress bar.",
+  "summaryTrack.AWBNO.value": "A changed reply made up by a test.",
+  "summaryTrack.BOOKING_DATE": "The day the consignment was booked, which its first scan tells.",
+  "summaryTrack.CHARGED_WEIGHT": "The weight the consignment is billed by, without a unit.",
+  "summaryTrack.CURRENT_*": "The newest scan again: the list is read.",
+  "summaryTrack.EVENT*": "The newest scan again: the list is read.",
+  "summaryTrack.NDR_REASON": "Why a delivery failed, which the scan's own words say.",
+  "summaryTrack.NO_OF_PIECES": "The number of pieces, for which a result has no field.",
+  "summaryTrack.ORIGIN": "The branch the consignment comes from.",
+  "summaryTrack.PRODUCT": "A code of the product, without its name.",
+  "summaryTrack.REF_NO": "The sender's own reference.",
+  "summaryTrack.SERVICE_TYPE": "Whether the consignment goes by air or by road.",
+  "summaryTrack.TRACKING_CODE": "The code of the newest scan again."
+}

@@ -1,0 +1,10 @@
+{
+  "errorMessages": "The errors of the browser's reply.",
+  "httpStatus": "The state of the reply, not of the container.",
+  "payload[].last*": "The newest milestone again: the containers' moves are read.",
+  "payload[].pod": "The port of unloading.",
+  "payload[].pod*Date": "The day the ship reaches the port, not a delivery.",
+  "payload[].pol": "The port of loading.",
+  "payload[].polDepartureDate": "The day the ship leaves the port.",
+  "timings[].tier": "Which browser took the page."
+}

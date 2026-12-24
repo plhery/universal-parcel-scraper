@@ -1,0 +1,12 @@
+{
+  "data.countTime": "How long the picture code lasts.",
+  "data.expiredTime": "How long the picture code lasts.",
+  "data[].BUUCUC_*": "The post offices of the two ends in the older record: the scans are read.",
+  "data[].EXPECTED_TIME": "The expected time, named as an unread estimate until the delivery: no reply has shown its form.",
+  "data[].RECEIVER_FULLNAME": "The recipient as the order has them: the page shows the one the delivery names, which is read.",
+  "data[].TRACKING_ORDERS[].STATUS_NAME": "The page's heading over a group of scans.",
+  "data[].TRACKING_ORDERS[].TRACKINGS[].ADDRESS": "The address of a scan, which on a delivery is the recipient's door.",
+  "data[].TRACKING_ORDERS[].TRACKINGS[].NHAN_VIEN_PHAT_DETAIL.PHONE": "The courier's phone, which the page shows only with a mark in its address.",
+  "data[].TRACKING_ORDERS[].TRACKINGS[].NOI_DUNG": "The scan's free note, which can name people: its state is read.",
+  "messageKey": "The words of an error reply."
+}

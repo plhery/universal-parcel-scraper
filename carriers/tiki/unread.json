@@ -1,0 +1,15 @@
+{
+  "msg": "The words of an error reply.",
+  "response[].consignor_address": "The province the parcel comes from.",
+  "response[].destination_city_name": "The recipient's province again.",
+  "response[].destination_tariff_code": "The code of the tariff area the parcel goes to.",
+  "response[].est_day": "The days the service takes: the estimated day is read.",
+  "response[].history[].entry_place[]": "A changed reply made up by a test.",
+  "response[].history[].seq_no": "The scan's place in the list.",
+  "response[].insurance_fee": "The price of the insurance.",
+  "response[].origin_tariff": "The code of the tariff area the parcel comes from.",
+  "response[].pieces_no": "The number of the piece in the consignment.",
+  "response[].sender_reference": "The sender's own reference.",
+  "response[].shipment_fee": "The postage.",
+  "response[].sys_created_on": "When the record was made."
+}

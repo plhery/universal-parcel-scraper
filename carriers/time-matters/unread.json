@@ -1,0 +1,12 @@
+{
+  "cancellationRequestTime": "When a cancellation was asked for: the order's state is read.",
+  "customerAddress.name": "The company that ordered the transport.",
+  "customerReference": "The customer's own reference.",
+  "id": "The key of a record.",
+  "routing[].earliestAvailabilityTime": "When the shipment is to be ready at a station.",
+  "routing[].latestAcceptanceTime": "The latest time to hand in the shipment at a station.",
+  "routing[].scheduledTime*": "The timetable of a flight or train: the tracking points are read.",
+  "routing[].transportNumber": "The number of the flight or train.",
+  "routing[].type": "What the stop is on the route.",
+  "totalPrice[].*": "The price of the transport."
+}

@@ -1,0 +1,9 @@
+{
+  "shipments[].service_level_code": "The code of the service, whose name is read.",
+  "shipments[].shipment_delivered_date": "The delivery's time again: its scan is read.",
+  "shipments[].shipment_id": "The key of a record.",
+  "shipments[].shipment_time_modified": "When the record last changed.",
+  "shipments[].tracking_events[].id": "The key of the scan.",
+  "shipments[].tracking_events[].message": "A free text that can hold a driver's phone or a code to collect the parcel.",
+  "tracking_steps[].*": "The steps of the page's progress bar."
+}

@@ -1,0 +1,7 @@
+{
+  "tasks[].sequence": "The step's place in the list.",
+  "trackings[].actual_delivery_time": "The time of the delivery, which its step tells.",
+  "trackings[].charge_weight": "The weight the shipment is billed by, without a unit.",
+  "trackings[].pieces_count": "The number of pieces, for which a result has no field.",
+  "trackings[].progress": "The step of the page's progress bar."
+}

@@ -1,0 +1,16 @@
+{
+  "cargoOnTheWay[].PORTNAME": "The port of the move, whose yard is read.",
+  "*SEAL*": "The number of the container's seal.",
+  "cargoOnTheWay[].VESSELNAME": "The ship and its voyage.",
+  "cargoOnTheWay[].VSLVOY": "The ship and its voyage.",
+  "cargos[].VESSEL_NAME": "The ship and its voyage.",
+  "cargos[].VSLVOY": "The ship and its voyage.",
+  "docs[].EQPA_VESSEL": "The ship and its voyage.",
+  "docs[].EQPA_VOYAGE": "The ship and its voyage.",
+  "cargos[].CURRENT_LOCATION": "The place of the newest move again.",
+  "cargos[].STATUS": "The newest move again.",
+  "docs[].PORTNAME": "The port of the bill's newest move.",
+  "error": "The kind of an error reply, whose words are read.",
+  "estimatedCargoRoute[].*": "The ships of the route with the days they are to reach the ports, not a delivery.",
+  "statusCode": "The code of an error reply, whose words are read."
+}

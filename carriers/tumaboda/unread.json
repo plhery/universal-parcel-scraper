@@ -1,0 +1,12 @@
+{
+  "distanceKm": "The length of the trip.",
+  "dropoff.l*itude": "The position of the recipient's door.",
+  "eta.estimatedTimeMinutes": "The minutes left: the time of arrival is read.",
+  "package.*": "What the parcel holds and how large it is, in the sender's words.",
+  "pickup.l*itude": "The position of the sender's door.",
+  "pickup.name": "The place the parcel is collected at.",
+  "rider.photoUrl": "The rider's photo.",
+  "rider.rating": "The rider's rating.",
+  "riderLocation.*": "The rider's live position.",
+  "timeline.arrivedAtPickupAt": "When the rider reached the sender, which the tracker doesn't show as a step."
+}
