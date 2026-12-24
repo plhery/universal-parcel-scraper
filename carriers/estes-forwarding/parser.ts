@@ -163,6 +163,7 @@ function projectShipment(shipment: Record<string, unknown>): CarrierResult {
   const expected = closed || stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(shipment, rows);
   const service = text(shipment, 'servicelevel', 80);
   const weight = weightOf(shipment);
+  const signer = stage === 'delivered' ? text(shipment, 'PODName', 160) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -170,6 +171,7 @@ function projectShipment(shipment: Record<string, unknown>): CarrierResult {
     last_update: newest.time!,
     ...expected,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     events: events.slice(0, MAX_EVENTS),

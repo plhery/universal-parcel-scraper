@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ESTES_FORWARDING_API, estesForwardingLookupBody, EstesForwardingTracker } from './adapter.js';
 import { normalizeEstesForwardingNumber, parseEstesForwarding } from './parser.js';
 import { estesForwardingStage, statusMap } from './status.js';
@@ -49,11 +50,11 @@ describe('Estes Forwarding Worldwide HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads each event as an instant, without the appointment, the repeated event or the recipient’s details', () => {
+  it('reads each event as an instant, with who signed, without the appointment, the repeated event or the freight’s details', () => {
     const result = parseEstesForwarding(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2025-12-08T19:48:00Z', expected_delivery: null, delivered_at: '2025-12-08T19:48:00Z',
-      service_name: 'HomeNow: To the Door', weight_kg: 56.926 });
+      signed_by: 'SYNTHETIC SIGNER', service_name: 'HomeNow: To the Door', weight_kg: 56.926 });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.description])).toEqual([
       ['2025-12-08T19:48:00Z', 'DEL', 'delivered', 'Delivered'],
       ['2025-12-08T13:05:00Z', 'OFD', 'out_for_delivery', 'Out For Delivery'],
@@ -65,7 +66,8 @@ describe('Estes Forwarding Worldwide HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined && event.stage_source === 'carrier_map'))
       .toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SIGNER|SOFA|EXAMPLEVILLE|SAMPLETON|8005550100|example\.com|00000000-0000|Appointment/);
+    expect(viewerText(result)).not.toContain('SIGNER');
+    expect(JSON.stringify(result)).not.toMatch(/SOFA|EXAMPLEVILLE|SAMPLETON|8005550100|example\.com|00000000-0000|Appointment/);
   });
 
   it('reads a parcel in transit in time order, with the day of its scheduled delivery', () => {
@@ -74,6 +76,7 @@ describe('Estes Forwarding Worldwide HTTP adapter', () => {
       last_status_text: 'In Transit', last_update: '2026-05-14T05:02:00Z', expected_delivery: '2026-05-18', service_name: 'Economy',
       weight_kg: 23.587 });
     expect(result).not.toHaveProperty('delivered_at');
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => event.provider_code)).toEqual(['INT', 'OHO', 'PUP', 'PUR']);
   });
 

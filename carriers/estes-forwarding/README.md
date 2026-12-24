@@ -41,7 +41,7 @@ its own entry. Tracked through the lookup its tracking page makes.
 - A closed or cancelled shipment (`CLS`, `CXL`) is an exception.
 - The weight is the freight lines' total, which the page shows in pounds. Their contents,
   pieces and dimensions are not kept.
-- The name that signed for the delivery, the reference number, the freight's last city, the
+- The name that signed for a delivery is read. The reference number, the freight's last city, the
   delivery agent's tracking link and EFW's contact and chat details are not kept.
 
 ## Limitations
