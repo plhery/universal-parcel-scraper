@@ -41,13 +41,15 @@
       "office_contact_details",
       "proof_of_delivery",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "origin",

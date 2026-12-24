@@ -36,14 +36,18 @@
       "history",
       "scan_times",
       "destination_country",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "destination_country",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

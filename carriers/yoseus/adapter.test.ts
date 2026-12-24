@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ACCEPT_LANGUAGE, adapter, LOOKUP } from './adapter.js';
 import { parseYoseusReply } from './parser.js';
 
@@ -41,6 +42,7 @@ describe('Yousheng International Express', () => {
       ['2026-07-09T10:42:00', undefined, '正在办理清关手续。具体问题请联系国际件运营,联系人示例丁:13800000000.海关咨询电话:02100000000 (工作日 9:00-12:00,13:00-18:00)', undefined],
     ]);
     expect(result).toMatchObject({ status: 'delivered', signed_by: '示例乙', courier_name: expect.any(String), courier_phone: expect.any(String) });
+    expect(viewerText(result)).not.toMatch(/示例[乙丙]|13800000000/);
   });
 
   it('reads its no-such-number answer as not found, an empty list as no history and another answer as inconclusive', () => {

@@ -39,11 +39,13 @@
       "destination",
       "order_contents",
       "parcel_count",
-      "office_contact_details"
+      "office_contact_details",
+      "signatory"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
       "origin",

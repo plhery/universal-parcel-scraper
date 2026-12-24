@@ -42,12 +42,14 @@
       "order_contents",
       "parcel_count",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "origin",

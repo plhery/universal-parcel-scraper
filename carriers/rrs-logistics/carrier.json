@@ -37,14 +37,16 @@
       "history",
       "scan_times",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": []
