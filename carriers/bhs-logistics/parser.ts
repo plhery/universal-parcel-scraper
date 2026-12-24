@@ -10,6 +10,7 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -45,8 +46,8 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
 }
 
 /**
- * The waybill's reply: its latest status as one dated scan, staged by the shared wording rules. The
- * recipient, the reference and the unloading date stay out.
+ * The waybill's reply: its latest status as one dated scan, staged by the shared wording rules, and
+ * the recipient. The reference stays out, and the unloading date is only named until the delivery.
  */
 export function parseBhsReply(body: string, raw: string): CarrierResult {
   const number = normalizeBhsNumber(raw);
@@ -74,11 +75,14 @@ export function parseBhsReply(body: string, raw: string): CarrierResult {
   const code = cleanScalar(waybill.statusCode, 40);
   const worded = classifyWording(description, 'in_transit');
   const staged = worded.source !== 'none';
+  const recipient = clean(waybill.unloadName, 160);
   const summary = {
     status: staged ? languageStageStatus(worded.stage) : 'unknown' as const,
     ...(staged ? { current_stage: worded.stage, current_stage_source: worded.source } : {}),
     last_status_text: description,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...unreadEstimates({ unloadDate: worded.stage === 'delivered' ? null : waybill.unloadDate }),
   };
   // A status the page shows without a date ("Ikke angivet") is the waybill's state, not a scan.
   if (!when) return { ...summary, ...(code ? { provider_code: code } : {}), last_update: null, summary_only: true, events: [] };

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseBhsReply } from './parser.js';
 
@@ -16,13 +17,15 @@ function missing(): Response {
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('BHS Logistics', () => {
-  it('reads the latest status as one scan at its instant, with its code, and leaves the recipient, reference and unloading date out', () => {
+  it('reads the latest status as one scan at its instant, with its code and the recipient, and leaves the reference out', () => {
     const result = parseBhsReply(found, ' test 0000000001 ');
     expect(result.events).toEqual([{ time: '2026-03-14T10:32:05.000Z', description: 'Leveret', provider_code: 'LEV' }]);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Leveret', last_update: '2026-03-14T10:32:05.000Z',
-      expected_delivery: null, history_truncated: true });
+      expected_delivery: null, history_truncated: true, receiver_name: 'Example Recipient', unread_estimates: ['unloadDate'] });
     expect(result).not.toHaveProperty('provider_code');
-    expect(JSON.stringify(result)).not.toMatch(/Example Recipient|EXAMPLE-REF|2026-03-14T00:00/);
+    expect(JSON.stringify(result)).not.toContain('EXAMPLE-REF');
+    expect(viewerText(result)).not.toContain('Example Recipient');
+    expect(parseBhsReply(withWaybill({ statusText: 'Delivered' }), 'TEST0000000001')).not.toHaveProperty('unread_estimates');
   });
 
   it('stages the wording by the shared rules, keeps a time without an offset as a wall clock, and a status without a time as a summary', () => {

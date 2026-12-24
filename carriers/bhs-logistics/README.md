@@ -28,7 +28,8 @@ wording, code and time. A lookup that fails to reach the tracker or hangs gets o
 - The page shows the status code and wording as they come, with no table of codes, so the shared wording rules
   stage the status.
 - A status time with an offset is an instant, as the page reads it; one without is kept as a wall clock.
-- The recipient, the reference and the unloading date stay out of the result.
+- The recipient is read, and the reference stays out. The unloading date is named as an unread estimate
+  until the delivery: nothing says whether it is planned or done.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script
   reads and the tracker answers, and no rule offers BHS Logistics.
 
