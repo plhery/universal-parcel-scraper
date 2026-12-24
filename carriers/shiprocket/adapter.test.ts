@@ -229,7 +229,8 @@ describe('Shiprocket tracking page', () => {
     expect(orderId).toBeNull();
     expect(normalizeCarrierResult(result)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Received by carrier', last_update: null, last_update_local: '2026-02-12T06:40:00', expected_delivery: '2026-02-16',
-      service_name: 'SRX Premium', receiver_name: 'Synthetic Consignee', receiver_address: '1 Example Road, BUYERVILLE, 00000, Exampleland' });
+      service_name: 'SRX Premium', receiver_name: 'Synthetic Consignee', receiver_address: '1 Example Road, BUYERVILLE, 00000, Exampleland',
+      sender_name: 'Example Store', weight_kg: 0.5 });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null, event.stage])).toEqual([
       ['2026-02-12T06:40:00', 'Received by carrier', 'EXAMPLETOWN, NEWYORK, US', 'in_transit'],
       ['2026-02-10T03:15:27', 'AWB Handed over to Flight', null, 'in_transit'],
@@ -238,9 +239,9 @@ describe('Shiprocket tracking page', () => {
       ['2026-02-06T15:24:05', 'Picked Up', null, 'accepted'],
       ['2026-02-02', 'Order Received', null, 'registered'],
     ]);
-    // The merchant, the order, the origin and the page's tokens are never read.
-    expect(JSON.stringify(result)).not.toMatch(/Example Store|EX-1001|Merchantpur|OTP|1000000005|XXXX|0{32}/);
-    // The buyer stands in for a consignee the page does not name.
+    // The order, the origin and the page's tokens are never read.
+    expect(JSON.stringify(result)).not.toMatch(/EX-1001|Merchantpur|OTP|1000000005|XXXX|0{32}/);
+    // The buyer stands in for a consignee the page does not name, and a weight of nothing is none.
     const unnamed = reshape((data) => { Object.assign(data.tracking_data.shipment_track[0]!, { consignee_name: 'NA', destination: '' }); });
     expect(parseShiprocket(unnamed, number, Date.parse('2026-02-14T00:00:00Z')).result)
       .toMatchObject({ receiver_name: 'Synthetic Buyer', receiver_address: '1 Example Road, 00000, Exampleland' });

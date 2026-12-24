@@ -349,9 +349,10 @@ function recipientOf(order: unknown, shipment: Record<string, unknown>): Recipie
 
 /**
  * The shipment the page's data holds: its service, its rows newest first,
- * its recipient and the courier's delivery estimate. The data counts only
- * when its one shipment is the AWB asked. The buyer's phone and e-mail, the
- * order, the merchant, the delivery code and the origin are never read.
+ * its recipient, the shop it comes from, its weight and the courier's delivery
+ * estimate. The data counts only when its one shipment is the AWB asked. The
+ * buyer's phone and e-mail, the order, the delivery code and the origin are
+ * never read.
  */
 function embeddedOf(data: Record<string, unknown>, number: string, readAt: number): CarrierResult {
   const tracking = data.tracking_data;
@@ -368,7 +369,14 @@ function embeddedOf(data: Record<string, unknown>, number: string, readAt: numbe
   if (!activities.length) throw new NoHistoryError(PROVIDER);
   const result = historyOf(activities.map(embeddedScan), clean(shipment.courier_name, 80), readAt, recipientOf(data.order, shipment));
   const estimate = shiprocketSettled(result) ? null : stampDay(shipment.edd);
-  return estimate ? { ...result, expected_delivery: estimate } : result;
+  const shop = isRecord(data.company) ? field(data.company.name, 120) : '';
+  const weight = Number(field(shipment.weight, 20));
+  return { ...result,
+    ...(estimate ? { expected_delivery: estimate } : {}),
+    ...(shop ? { sender_name: shop } : {}),
+    // Kilograms, as in all of Shiprocket's API.
+    ...(weight > 0 && Number.isFinite(weight) ? { weight_kg: weight } : {}),
+  };
 }
 
 /**
@@ -376,8 +384,8 @@ function embeddedOf(data: Record<string, unknown>, number: string, readAt: numbe
  * which declares the shipment as data its script renders or, on other
  * templates, shows the shipment's status, its courier and its rows, newest
  * first; or the archived view of an older shipment. The page counts only when
- * the AWB it holds is the one asked. The merchant, the order's reference and
- * contents and the map of the delivery address are never read.
+ * the AWB it holds is the one asked. The order's reference and contents and
+ * the map of the delivery address are never read.
  */
 export function parseShiprocket(html: string, raw: string, readAt = Date.now()): ShiprocketPage {
   const number = normalizeShiprocketNumber(raw);

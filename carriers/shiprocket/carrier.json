@@ -36,7 +36,9 @@
     "offset_timestamps",
     "eta",
     "service_name",
-    "delivery_partner"
+    "delivery_partner",
+    "weight",
+    "sender_name"
   ],
   "portal": {
     "url": "https://shiprocket.co/tracking/{trackingNumber}",
@@ -52,7 +54,8 @@
       "delivery_partner",
       "sender_name",
       "order_reference",
-      "recipient_address"
+      "recipient_address",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -63,17 +66,17 @@
       "delivery_partner",
       "delivered_at",
       "offset_timestamps",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
-      "sender_name",
       "order_reference"
     ],
     "unavailable": [
       "provider_code",
       "recipient_name",
-      "proof_of_delivery",
-      "weight"
+      "proof_of_delivery"
     ]
   },
   "links": [

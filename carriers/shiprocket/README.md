@@ -71,12 +71,14 @@ Tracked through the tracking page Shiprocket serves for an AWB.
 - An older shipment's page is an archived view: its last status, the day of that status, its
   service and its AWB, without rows, which only the buyer sees after a code sent to their
   phone. It is read as a summary without history. After about a year the AWB is not found.
-- The merchant, the order's reference and contents, the buyer's phone and e-mail, the delivery
-  code, the shipment's origin and the map of the delivery address are never read.
+- The page's data also names the shop the parcel comes from and gives its weight, in kilograms as
+  in all of [Shiprocket's API](https://apidocs.shiprocket.in/). Pages that render the rows in their markup give neither.
+- The order's reference and contents, the buyer's phone and e-mail, the delivery code, the
+  shipment's origin and the map of the delivery address are never read.
 
 ## Limitations
 
-- No proof of delivery, weight or sender.
+- No proof of delivery.
 - A ShiprocketX delivery abroad has a wall clock, so it gives no delivery time.
 - An archived view gives no history.
 
