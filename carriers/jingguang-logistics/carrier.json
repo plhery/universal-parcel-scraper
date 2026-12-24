@@ -45,12 +45,12 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "destination"
     ],
     "discarded": [
-      "destination",
-      "office_contact_details",
-      "signatory"
+      "office_contact_details"
     ],
     "unavailable": [
       "weight",

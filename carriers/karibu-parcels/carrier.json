@@ -43,11 +43,11 @@
       "status",
       "history",
       "scan_times",
-      "location"
+      "location",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "phone"
     ],
     "unavailable": [

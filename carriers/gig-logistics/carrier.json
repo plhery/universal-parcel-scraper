@@ -40,19 +40,20 @@
       "history",
       "origin",
       "destination",
-      "event_details"
+      "event_details",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "recipient_address"
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "event_details",
-      "recipient_name",
       "staff_details"
     ],
     "unavailable": [

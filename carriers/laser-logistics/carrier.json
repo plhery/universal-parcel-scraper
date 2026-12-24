@@ -51,14 +51,14 @@
       "delivered_at",
       "weight",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "destination"
     ],
     "discarded": [
       "depot_code",
       "parcel_count",
       "customer_reference",
-      "origin",
-      "destination"
+      "origin"
     ],
     "unavailable": [
       "eta",

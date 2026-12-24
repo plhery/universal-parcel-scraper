@@ -35,12 +35,16 @@
       "history",
       "scan_times",
       "payment_details",
-      "delivery_options"
+      "delivery_options",
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "payment_details",

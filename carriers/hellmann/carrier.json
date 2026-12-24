@@ -30,11 +30,13 @@
     "canaryUrl": "https://www.hellmann.com/en/track-trace",
     "shows": [
       "Current road package status",
-      "Last-change clock"
+      "Last-change clock",
+      "service_name"
     ],
     "scraped": [
       "Current road package status",
-      "Last-change clock"
+      "Last-change clock",
+      "service_name"
     ],
     "discarded": [
       "Shipment references and cargo details"

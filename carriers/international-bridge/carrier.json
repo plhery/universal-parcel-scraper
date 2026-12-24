@@ -44,14 +44,18 @@
       "delivered_at",
       "related_tracking_numbers",
       "delivery_comments",
-      "contact_details"
+      "contact_details",
+      "delivery_instructions",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "delivery_instructions",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "related_tracking_numbers",

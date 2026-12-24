@@ -47,13 +47,13 @@
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "related_awb_numbers",
-      "order_reference",
-      "recipient_name",
-      "recipient_address"
+      "order_reference"
     ],
     "unavailable": [
       "location",

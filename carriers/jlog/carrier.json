@@ -38,18 +38,20 @@
       "offset_timestamps",
       "origin",
       "destination",
-      "recipient_name"
+      "recipient_name",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name",
+      "destination",
+      "destination_country"
     ],
     "discarded": [
-      "origin",
-      "destination",
-      "recipient_name"
+      "origin"
     ],
     "unavailable": [
       "provider_code",

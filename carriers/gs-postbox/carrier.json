@@ -68,10 +68,10 @@
       "pickup_point",
       "service_name",
       "delivery_partner",
-      "recipient_name"
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "order_contents"
     ],
     "unavailable": [
