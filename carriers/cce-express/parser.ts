@@ -14,13 +14,12 @@ export function normalizeCceExpressNumber(raw: string): string {
 }
 
 /**
- * CCE Express's tracker, CTTYEX's system on CCE Express's host. No CCE Express reply with scans has been seen:
- * its rows keep their wall clocks, and its array is read whether it comes as it is or encoded once
- * more, as the system's trackers send it.
+ * CCE Express's tracker, CTTYEX's system on CCE Express's host. Its rows are on Beijing time, abroad too: it lists a scan in
+ * Los Angeles hours before its wall clock comes round there. Its array is read whether it comes as it is or encoded once more,
+ * as the system's trackers send it.
  */
 export const CCE_EXPRESS: TrackingByNosTenant = { carrier: CARRIER, provider: PROVIDER, api: CCE_EXPRESS_API,
-  normalize: normalizeCceExpressNumber, stage: cceExpressStage, summaryStage: cceExpressMappedStage, notFound: CCE_EXPRESS_NOT_FOUND,
-  wallClocks: true, encodedTwice: true };
+  normalize: normalizeCceExpressNumber, stage: cceExpressStage, summaryStage: cceExpressMappedStage, notFound: CCE_EXPRESS_NOT_FOUND, encodedTwice: true };
 
 /** CCE Express's reply for one number, in the system's form. */
 export const parseCceExpress = (payload: unknown, raw: string): CarrierResult => parseTrackingByNos(payload, raw, CCE_EXPRESS);

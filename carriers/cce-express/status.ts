@@ -2,9 +2,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { CTTYEX_NOT_FOUND, cttyexMappedStage, cttyexStage } from '../cttyex/status.js';
 
 /**
- * CCE Express's tracker is CTTYEX's system, which shows no codes. No CCE Express scan has been seen, so
- * its rows are read by the system's wording, as CTTYEX's map stages it, else by the shared
- * wording rules.
+ * CCE Express's tracker is CTTYEX's system, which shows no codes: its rows are read by the system's
+ * wording, as CTTYEX's map stages it, else by the shared wording rules.
  */
 export const cceExpressMappedStage = cttyexMappedStage;
 /** A scan's stage: the system's map, else the shared wording rules, else nothing. */

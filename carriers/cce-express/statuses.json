@@ -2,6 +2,78 @@
   "carrier": "cce-express",
   "entries": [
     {
+      "wording": "Order information received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The shipment data has arrived; the parcel is not yet in hand."
+    },
+    {
+      "wording": "Arrive at the receiving point",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Received at the receiving point in China."
+    },
+    {
+      "wording": "Goods leave the operation center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The parcel has left the operations centre in China."
+    },
+    {
+      "wording": "Arrival at domestic internationality airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "At the departure airport in China."
+    },
+    {
+      "wording": "Departure from the airport of origin domestic",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The flight has left the origin airport."
+    },
+    {
+      "wording": "Arrive at the destination international airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The first step after the flight."
+    },
+    {
+      "wording": "Import customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "After the port's town, which the adapter moves into the location; no release yet."
+    },
+    {
+      "wording": "Leave the … processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "After the import clearance. The town of the center left in place of the ellipsis; it stays in the wording."
+    },
+    {
+      "wording": "运输途中",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The tracker's summary status: in transit. The adapter reads it only when no scan has a stage."
+    },
+    {
       "wording": "查询不到",
       "language": "zh",
       "confirmedBy": "live",

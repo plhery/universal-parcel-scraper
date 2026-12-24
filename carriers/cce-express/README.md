@@ -26,9 +26,8 @@ makes.
 
 ## Notes
 
-- Rows keep their wall clocks with no instant. CTTYEX's and LinHan's trackers print Beijing time,
-  but no CCE Express reply with scans has shown which clock its rows use. A consumer dates them by
-  their place.
+- Every row is a wall clock on Beijing time, abroad too, as on CTTYEX's and LinHan's trackers: the
+  tracker lists a scan in Los Angeles hours before its wall clock comes round there.
 - Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared wording
   rules; a row neither reads has no stage. The summary's status counts only when no scan has one.
 - A row abroad can open with a town, state and ZIP code: they become the location, the ZIP code
@@ -36,9 +35,8 @@ makes.
 
 ## Limitations
 
-- The found reply is read as the system's layout, which CTTYEX's and its other tenants' trackers
-  show: no CCE Express parcel has been seen found, and its own wordings have not been seen. The
-  live check covers the request and the not-found answer.
+- CCE Express's wordings are known up to the import clearance and the processing center after it; the
+  last mile's are read as CTTYEX's. The live check covers the request and the not-found answer.
 - No delivery estimate, weight, delivery partner or partner number.
 
 ## Links
