@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CanadaAirTracker, canadaAirLookup, canadaAirStage, canadaAirWording, normalizeCanadaAirNumber,
   parseCanadaAirPage } from './adapter.js';
 
@@ -29,7 +30,7 @@ describe('Canada Air Express pages', () => {
     ]);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language', provider_code: '清关完毕',
       last_status_text: '【中国海关快件监管中心】清关完毕，包裹已放行，转交快递转运中心', last_update: null,
-      last_update_local: '2026-03-27T11:29:27', expected_delivery: null, events: result.events });
+      last_update_local: '2026-03-27T11:29:27', expected_delivery: null, dimensions_text: '30.1 × 28.5 × 3.7 cm', events: result.events });
     expect(JSON.stringify(result)).not.toContain('示例昵称');
   });
 
@@ -48,6 +49,15 @@ describe('Canada Air Express pages', () => {
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: '示例通知' });
     expect(JSON.stringify(result)).not.toMatch(/店-示例|1380000/);
     expect(canadaAirStage(undefined, '示例通知')).toBeNull();
+  });
+
+  it('gives the courier, their phone and who signed in their own fields', () => {
+    const result = parseCanadaAirPage(page([
+      ['2026-03-28', '09:00:00', '快件派送中，快递员：示例名，电话13800000000'],
+      ['2026-03-28', '12:00:00', '已签收，签收人：示例收'],
+    ]), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', courier_name: '示例名', courier_phone: '13800000000', signed_by: '示例收' });
+    expect(viewerText(result)).not.toMatch(/示例|13800000000/);
   });
 
   it('takes a pre-order number the page lists, and reads another number as inconclusive', () => {

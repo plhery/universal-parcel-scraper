@@ -20,8 +20,9 @@ sends the visitor home.
 
 The adapter keeps each row's sentence and the first place it names, and stages the rows by their scan
 words (`statuses.json`), with the shared wording rules first. A store's name in the first row carries a
-customer's nickname after a hyphen, which the adapter leaves out, as it does any clause that names a
-courier or a phone. It leaves out the parcel's weights, size and service too.
+customer's nickname after a hyphen, which the adapter leaves out. A clause that names a courier, a
+phone or who signed leaves the sentence for the result's own fields. The parcel's size is read. The
+page can also show its weights and service, in a layout no recorded page has, so they are not.
 
 ## Links
 

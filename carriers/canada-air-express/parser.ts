@@ -7,11 +7,12 @@
  *
  * The reader keeps each Chinese row's clock, its sentence and the place it names first. A store's
  * name loses what follows its hyphen, a customer's nickname, and any clause that names a courier or a
- * phone is taken out.
+ * phone is taken out, into the result's own fields. The parcel's size stands above the rows.
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -30,6 +31,8 @@ const HEAD = /<a\b[^>]*class="more-history"[^>]*>([^<]{1,80})<\/a>/i;
 const CODES = /<span\b[^>]*class="fl ordercodetype"[^>]*>\s*<i\b[^>]*>[^<]{0,4}<\/i>\s*([^<]{1,80})<\/span>/gi;
 const ROW = /<li\b[^>]*>\s*<h3>\s*(\d{4}-\d{2}-\d{2})\s*<span\b[^>]*>\s*((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)\s*<\/span>[\s\S]{0,200}?<\/h3>\s*<dl\b[^>]*>\s*<dt\b[^>]*>([\s\S]{0,2000}?)<\/dt>/gi;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+// "包裹尺寸：30.10*28.50*3.70cm": the parcel's three sides.
+const SIZE = /包裹尺寸\s*[:：]\s*(\d{1,4}(?:\.\d{1,2})?)\s*[*×xX]\s*(\d{1,4}(?:\.\d{1,2})?)\s*[*×xX]\s*(\d{1,4}(?:\.\d{1,2})?)\s*cm/iu;
 // A clause that names or reaches a person: a courier or signatory, a phone.
 const CONTACT = /快递员|派件员|派送员|配送员|业务员|司机|签收人|代收人|收件人|收货人|电话|手机|(?<!\d)\d{7,}|\d{3}\*{2,}\d{2,}/u;
 const PLACE = /【([^【】]{1,60})】/u;
@@ -75,6 +78,7 @@ export function parseCanadaAirPage(html: string, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned too many rows`);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [, day, clock, sentence] of rows) {
     const parts = DATE.exec(day!);
     const date = parts && calendarDay(+parts[1]!, +parts[2]!, +parts[3]!);
@@ -90,6 +94,7 @@ export function parseCanadaAirPage(html: string, raw: string): CarrierResult {
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;
     seen.add(key);
+    sentences.set(event, textFromHtml(sentence!, 2000));
     events.push(event);
   }
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without wording`);
@@ -100,6 +105,7 @@ export function parseCanadaAirPage(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const sides = SIZE.exec(html)?.slice(1).map(Number) ?? [];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -108,6 +114,8 @@ export function parseCanadaAirPage(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(sides.length && sides.every((side) => side > 0) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

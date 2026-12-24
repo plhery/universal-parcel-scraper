@@ -46,11 +46,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "dimensions"
     ],
     "discarded": [
       "weight",
-      "dimensions",
       "service_name",
       "related_tracking_numbers"
     ],
