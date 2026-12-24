@@ -250,6 +250,11 @@ Dingxiang refuses every right answer such a browser gives, while it takes those 
 on the same server and address. It closes after five idle minutes or ten lookups, and a lookup it cannot
 start in time runs in the pool.
 
+An app that drops a lookup and asks again seconds later, as one does when its reader saves a parcel whose
+number it is still recognising, would have the carrier asked twice at once: the browser goes on with the
+first. ZTO's second ask waits for the running one's answer ([shared-lookup.mjs](shared-lookup.mjs)), and
+runs on its own when that one ended without an answer from ZTO. The `lookup.shared` warning counts them.
+
 ## Fresh contexts
 
 Helpers that read one lookup in one fresh context share its lifecycle through

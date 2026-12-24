@@ -125,6 +125,11 @@ export function refusedEveryAnswer(puzzles) {
   return answered.length >= 2 && answered.every(puzzle => puzzle.type === 'slider' && puzzle.verdict === 'refused');
 }
 
+/** Whether a lookup's outcome is ZTO's answer for the number just now, a refusal and a rate limit included. */
+export function ztoSettled(result) {
+  return result.status === 'success' && (!result.reason || ['zto-refused', 'zto-rate_limited'].includes(result.reason));
+}
+
 export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, installPolicy, signal,
   solveCharacters = solveZtoCharacters, report = reportVerification, keepsBrowser = () => false }) {
   const number = ztoBrowserNumber(url, capture);

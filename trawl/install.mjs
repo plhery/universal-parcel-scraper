@@ -149,8 +149,10 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   }
   if (carrierPage && jAndTBrBrowserNumber(url, capture)) return await runJAndTBrBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && ztoBrowserNumber(url, capture)) {
-    return await desktopCamoufox.run(handle, budget, desktop => runZtoBrowser({ ...carrierRun, handle: desktop,
-      maxTimeout: budget.remaining() - ${reserveMs}, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) }))
+    return await sharedLookup('zto:' + ztoBrowserNumber(url, capture), { host: 'www.zto.com', tier: ${tier},
+      maxTimeout: carrierRun.maxTimeout, signal: budget.signal, settles: ztoSettled },
+    () => desktopCamoufox.run(handle, budget, desktop => runZtoBrowser({ ...carrierRun, handle: desktop,
+      maxTimeout: budget.remaining() - ${reserveMs}, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) })))
   }
   if (carrierPage && chinaPostBrowserNumber(url, capture)) return await runChinaPostBrowser({ ...carrierRun, signal: budget.signal })
   // HuaHan's helper opens no browser: a proxy carries its own requests.
@@ -261,7 +263,8 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { mailamericasBrowserNumber, runMailamericasBrowser } from "../utils/mailamericas-browser.mjs"\n'
     + 'import { posteItalianeBrowserNumber, runPosteItalianeBrowser } from "../utils/poste-italiane-browser.mjs"\n'
     + 'import { jAndTBrBrowserNumber, runJAndTBrBrowser } from "../utils/j-and-t-br-browser.mjs"\n'
-    + 'import { ztoBrowserNumber, runZtoBrowser } from "../utils/zto-browser.mjs"\n'
+    + 'import { ztoBrowserNumber, ztoSettled, runZtoBrowser } from "../utils/zto-browser.mjs"\n'
+    + 'import { sharedLookup } from "../utils/shared-lookup.mjs"\n'
     + 'import { chinaPostBrowserNumber, runChinaPostBrowser } from "../utils/china-post-browser.mjs"\n'
     + 'import { huahanVerifyNumber, runHuahanVerify } from "../utils/huahan-verify.mjs"\n'
     + 'import { jdDomesticNumber, runJdDomestic } from "../utils/jd-domestic-browser.mjs"\n'
