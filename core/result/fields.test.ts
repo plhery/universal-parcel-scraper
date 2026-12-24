@@ -225,8 +225,16 @@ describe('places', () => {
       // J&T UK's rows, in English, name no German site.
       ['【Exampletown】Parcel arrived at【C.LON000】.', 'C.LON000'],
       ['【Exampletown】Die Sendung ist bei【Sample HUB】 angekommen.', 'Sample HUB'],
-      ['Out for delivery', 'C.NRW000'], ['Out for delivery', 'D.MEL000'], ['Out for delivery', 'ABC000'],
-    ])).toEqual(['Sampletown, DE', 'Sampletown, DE', 'Sampletown, DE', 'Exampletown, DE', 'Exampletown, DE', 'Exampletown, DE', null, 'Sample HUB', null, 'D.MEL000', 'ABC000']);
+      ['Out for delivery', 'C.NRW000'], ['Out for delivery', 'ABC000'],
+    ])).toEqual(['Sampletown, DE', 'Sampletown, DE', 'Sampletown, DE', 'Exampletown, DE', 'Exampletown, DE', 'Exampletown, DE', null, 'Sample HUB', null, 'ABC000']);
+  });
+
+  it.each([
+    // A depot's code says no town; a large shipper's site is in the city its code names, as the hub is.
+    ['D.MEL000', null], ['D.BNE000', null], ['BNE.VIP', 'Brisbane, AU'], ['MEL.VIP', 'Melbourne, AU'], ['BRISBANE-HUB', 'BRISBANE-HUB'], ['ABC.VIP', 'ABC.VIP'],
+  ] as const)('read J&T Express Australia\'s site code %s as %s', (location, place) => {
+    expect(normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'Your parcel is out for delivery.', location }] })
+      .events![0]!.location ?? null).toBe(place);
   });
 
   it.each([

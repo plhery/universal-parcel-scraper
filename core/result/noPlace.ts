@@ -10,12 +10,12 @@ const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb)
 // name for the country it delivers in, Poste Italiane's kind of office without its town, the names YTO, PostNord and DHL
 // in Poland give themselves, DPD France's kind of point, the systems that book Aramex's, Chronopost's and Latvijas
 // Pasts's notices, Lietuvos pastas's counter without a clerk, "the carrier" ahead of the country it is in, J&T Express
-// Germany's code for a site whose town the reply does not give (`jAndTGermanyTowns`), and JCEX's steps of customs in Pinyin
-// ("clearance abroad finished").
+// Germany's code for a site whose town the reply does not give (`jAndTGermanyTowns`) and J&T Express Australia's for a depot
+// ("D.MEL000"), whose rows never name the town, and JCEX's steps of customs in Pinyin ("clearance abroad finished").
 const LABEL = new RegExp('^(?:null|undefined|unknown|n/a|system|delivery location|linehaul agent|inpost|available after logging in'
   + '|destination country|centro operativo postale|yto global|dhl parcel service|postnord|relais pickup|aramex update'
   + '|www\\.chronopost\\.fr(?: small)?|data import from mans pasts|self-service|the carrier'
-  + '|(?:c\\.[a-z]{3}|bay)\\d{3}|(?:deng dai chu kou qing guan|(?:mu de guo|chu kou) qing guan wan cheng))$', 'i');
+  + '|(?:[cd]\\.[a-z]{3}|bay)\\d{3}|(?:deng dai chu kou qing guan|(?:mu de guo|chu kou) qing guan wan cheng))$', 'i');
 // SwiftX's code for one of its sites, alone, beside its town or ahead of it without a comma: "LA_IRV Warehouse",
 // "EWR_BOS Warehouse, Example Town". An airport's code ("CVG Warehouse") says where the site is and stays.
 const SITE = /^(?:[A-Z]{2,3}_[A-Z]{2,3}[ _]|(?:ORDC|MIADC) )Warehouse(?:\s+\d{5}(?:-\d{4})?$|\s+(?=\p{L})|$)/u;
@@ -61,11 +61,16 @@ const EXCHANGE_CITIES = new Map([['BJ', 'Beijing'], ['CDS', 'Chengdu'], ['FZS', 
 // one of its handling sites.
 const BRAZIL_OFFICE = /^BR[A-Z]{2}\d{3}$/;
 const HANDLING_SITE = /^DFHW$/;
+// J&T Express Australia's site for a large shipper's parcels, by its city's code: minutes later the parcel is at "BRISBANE-HUB".
+const SHIPPER_SITE = /^(BNE|MEL)\.VIP$/;
+const SHIPPER_CITIES = new Map([['BNE', 'Brisbane, AU'], ['MEL', 'Melbourne, AU']]);
 
-/** A place written as a post's office code: the city it stands for, the country, '' where it tells neither, or undefined for any other place. */
+/** A place written as a post's office code or a courier's site code: the city it stands for, the country, '' where it tells neither, or undefined for any other place. */
 function officePlace(location: string): string | undefined {
   const place = location.trim(), exchange = EXCHANGE_OFFICE.exec(place)?.[1];
   if (exchange) return EXCHANGE_CITIES.get(exchange.toUpperCase()) ?? '';
+  const city = SHIPPER_SITE.exec(place)?.[1];
+  if (city) return SHIPPER_CITIES.get(city);
   return BRAZIL_OFFICE.test(place) ? 'Brazil' : HANDLING_SITE.test(place) ? '' : undefined;
 }
 

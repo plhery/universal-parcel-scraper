@@ -1470,6 +1470,16 @@ describe('same-instant identity policies', () => {
     }
   });
 
+  it('lets a scan at a J&T Express Australia depot, without a place, or in a shipper site\'s city take over the row stored with the code', () => {
+    for (const source of ['yanwen', 'yunexpress']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true })!;
+      const stored = { stage: 'out_for_delivery', description: 'Your parcel is out for delivery.', location: 'D.MEL000', providerCode: '' };
+      expect(policy.matches!({ ...stored, location: '' }, stored), source).toBe(true);
+      expect(policy.matches!({ ...stored, location: 'Brisbane, AU' }, { ...stored, location: 'BNE.VIP' }), source).toBe(true);
+      expect(policy.matches!({ ...stored, location: '', description: 'Your parcel has been delivered.' }, stored), source).toBe(false);
+    }
+  });
+
   it('lets a USPS scan whose delivery window or transit forecast USPS rewrote take over its row, and a place-less one by wall clock', () => {
     expect(sameInstantIdentityPolicy('usps')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('usps', { supportsScanMatching: true });
