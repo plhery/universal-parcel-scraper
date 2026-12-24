@@ -42,7 +42,7 @@ delivery date.
 - A scan's date and hour have no offset and are kept as a wall clock, as the page shows them.
 - The reply does not repeat the code in the fields the page reads, so it cannot be checked
   against the code asked for.
-- Who received the parcel is not read.
+- Who received the parcel is read from its delivery scan.
 - No public code is known, so the found reply is synthetic, in the layout the tracking page's
   script reads, and no rule offers Fast Track.
 

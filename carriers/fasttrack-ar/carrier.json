@@ -43,11 +43,10 @@
       "status",
       "history",
       "scan_times",
-      "eta"
-    ],
-    "discarded": [
+      "eta",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "location"
     ]
