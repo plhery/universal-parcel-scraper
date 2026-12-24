@@ -191,6 +191,19 @@ function summaryStage(state: string): ClassifiedWording | null {
   return staged.source !== 'none' && ['delivered', 'returned', 'exception'].includes(staged.stage) ? staged : null;
 }
 
+/**
+ * The sender, and the recipient with the street, then the town, from the label, and who took a delivered
+ * parcel. A client code follows the sender's name and a dash with nothing after it can end the street.
+ */
+function parties(label: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const sender = text(label, 'remitente').replace(/\s+-\s*\d*$/, '');
+  const receiver = text(label, 'destinatario');
+  const address = [text(label, 'ddireccion', 300).replace(/[\s-]+$/, ''), text(label, 'ciudadd', 80)].filter(Boolean).join('\n');
+  const taker = delivered ? text(label, 'recibe') : '';
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}) };
+}
+
 export interface LaarReplies {
   search: unknown;
   label: unknown;
@@ -207,7 +220,7 @@ export interface LaarReplies {
 export function parseLaar(replies: LaarReplies, raw: string): CarrierResult {
   const number = normalizeLaarNumber(raw);
   const record = laarSearchRow(replies.search);
-  laarLabelRow(replies.label, number);
+  const label = laarLabelRow(replies.label, number);
   const state = text(record, 'estado', 80);
   const timeline = rows(replies.steps, 'steps');
   if (!timeline) throw new IndeterminateError(PROVIDER, 'Laar did not complete the lookup');
@@ -235,6 +248,7 @@ export function parseLaar(replies: LaarReplies, raw: string): CarrierResult {
     if (!staged) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     return { status: languageStageStatus(staged.stage), current_stage: staged.stage, current_stage_source: staged.source,
       last_status_text: state, last_update: null, expected_delivery: null, ...(weight ? { weight_kg: weight } : {}),
+      ...parties(label, staged.stage === 'delivered'),
       summary_only: true, events: [] };
   }
   const scanned = events.find((event) => event.stage);
@@ -248,6 +262,7 @@ export function parseLaar(replies: LaarReplies, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(weight ? { weight_kg: weight } : {}),
+    ...parties(label, stage === 'delivered'),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

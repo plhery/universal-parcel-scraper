@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LAAR_API, LaarCourierTracker, laarRequest, type LaarRoute } from './adapter.js';
 import { normalizeLaarNumber, parseLaar } from './parser.js';
 import { laarStage, statusMap } from './status.js';
@@ -80,7 +81,10 @@ describe('Laar Courier HTTP adapter', () => {
       ['2026-05-12T16:05:10', '3', 'Recolectado', 'accepted', 'Muestra Norte'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample|SAMPLE|Samp|Ficticia|Calle|0990000000|example\.com|00000|ZZ-00|MUESTRA|Courier de Campo/);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER', receiver_name: 'Sample Recipient Person',
+      receiver_address: 'Calle Ficticia - Avenida Ejemplo - 000 - Casa de muestra\nMUESTRA SUR', signed_by: 'SAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/Sample Recipient|SAMPLE RECEIVER|Ficticia|MUESTRA/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE STREET|Sample Courier|SAMPLE_PRODUCT|0990000000|example\.com|00000|ZZ-00|MUESTRA NORTE|Courier de Campo/);
   });
 
   it('keeps a creation dated before the collection, and skips steps not reached yet', () => {
@@ -89,6 +93,7 @@ describe('Laar Courier HTTP adapter', () => {
       last_status_text: 'SALIDA DE BODEGA DE ORIGEN', last_update_local: '2026-05-18T21:02:09' });
     // A weight of zero is no weight.
     expect(result).not.toHaveProperty('weight_kg');
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => [event.provider_code, event.stage])).toEqual([
       ['11', 'in_transit'], ['5', 'in_transit'], ['4', 'in_transit'], ['3', 'accepted'], ['2', 'registered'],
     ]);
@@ -106,7 +111,7 @@ describe('Laar Courier HTTP adapter', () => {
     expect(result.events![0]).toEqual({ local_time: '2026-05-19T11:20:05', description: 'CLIENTE AUSENTE, llamar al',
       stage: 'failed_attempt', stage_source: 'wording:language' });
     expect(result.events).toHaveLength(6);
-    expect(JSON.stringify(result)).not.toMatch(/Sample|ENTREGA"|099/);
+    expect(JSON.stringify([result.events, result.last_status_text])).not.toMatch(/Sample|ENTREGA"|099/);
   });
 
   it('takes the summary’s word for a delivery, a return or a voided guía, and drops voided steps', () => {
