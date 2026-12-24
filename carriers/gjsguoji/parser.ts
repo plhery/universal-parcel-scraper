@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isZtoTrackingNumber } from '../../core/detection/zto.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -216,6 +217,7 @@ export function parseGjs(payload: unknown, raw: string, readAt = Date.now()): Ca
     ...onward,
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     ...((stage === 'delivered' || stage === 'ready_for_pickup') && pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...roundCourierFields(events),
     events,
   };
 }

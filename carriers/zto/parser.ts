@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isZtoTrackingNumber } from '../../core/detection/zto.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -84,6 +85,7 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest.description!, last_update: newest.time!, expected_delivery: null,
     ...(signer ? { signed_by: signer } : {}), ...(point ? { pickup_point: point } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...roundCourierFields(events),
     // The public PC client suppresses earlier order traces even after verification.
     events: events.slice(0, 100), history_truncated: true };
 }

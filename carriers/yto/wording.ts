@@ -26,17 +26,8 @@ export function withoutYtoContacts(description: string): string {
   return kept.join('').replace(/\s+/gu, ' ').trim().replace(/[\s,，;；:：]+$/u, '');
 }
 
-// The courier a round's description names, "派件员: <name>（<phone>）" or "快递员<name>正在派件 <phone>", and their phone.
-const COURIER = /(?:派件|派送|配送|快递|业务)[人员]\s*[:：]?\s*[【（(]?\s*(?!正在|将|会|已|专属)(\p{Script=Han}{2,4}?|[\p{Script=Latin}][\p{Script=Latin} .'’-]{1,40}?)\s*(?=[】）)（(，,。；;\d]|正在|将|电话|手机|联系|$)/u;
 // The site and courier a round's description opens with, "【<site>】的<name>（<phone>）正在为您派件", which then says what the couriers' own numbers look like.
-const ROUND = /^【([^【】]{1,100})】的?\s*([^【】（）()，,。\d]{1,40}?)\s*[（(][^（）()]*[）)]\s*正在为您派件/u;
-const PHONE = /(?<![\dA-Z])(?:1\d{10}|0\d{2,3}-?\d{7,8})(?!\d)/iu;
-
-/** The courier's name and phone, as a round's description gives them. */
-export function ytoCourier(description: string): string {
-  const text = description.replace(HOTLINE, '');
-  return [(ROUND.exec(text)?.[2] ?? COURIER.exec(text)?.[1])?.trim(), PHONE.exec(text)?.[0]].filter(Boolean).join(', ');
-}
+const ROUND = /^【([^【】]{1,100})】的?\s*[^【】（）()，,。\d]{1,40}?\s*[（(][^（）()]*[）)]\s*正在为您派件/u;
 
 /** Who took a delivered parcel, "签收人: <name>" or "收件人: <name>"; "退回" there is the parcel going back. */
 export function ytoSigner(description: string): string {

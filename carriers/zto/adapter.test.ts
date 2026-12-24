@@ -8,6 +8,7 @@ import { API, normalizeZtoNumber, parseZto } from './parser.js';
 import { statusMap } from './status.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const number = '79990000000001', other = '79990000000002';
 const found = () => ({ status: true, statusCode: 'E0000', result: { items: [{ billCode: number, recipientName: 'PRIVATE', traces: [
@@ -49,7 +50,8 @@ describe('ZTO', () => {
     told.result.items[0]!.traces[0]!.traceDescText = '快件已送达【示例驿站，电话：13800000000】，取件地址：示例路一号，请及时取件';
     told.result.items[0]!.traces[1]!.traceDescText = '您的快件已送达，如遇问题请联系快递员【示例：13800000000】。签收人：公司前台 ，网点电话：0755-12345678';
     const result = parseZto(told, number);
-    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '公司前台', pickup_point: '示例驿站\n示例路一号', receiver_name: 'Jane Example' });
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '公司前台', pickup_point: '示例驿站\n示例路一号', receiver_name: 'Jane Example', courier_name: '示例', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/公司前台|Jane Example|示例：|courier_(?:name|phone)":"/);
     expect(result.events).toMatchObject([
       { description: 'Signed for', original_description: '您的快件已送达，如遇问题请联系快递员【示例：13800000000】。签收人：公司前台 ，网点电话：0755-12345678' },
       { description: 'Held at a collection point for the recipient', original_description: '快件已送达【示例驿站，电话：13800000000】，取件地址：示例路一号，请及时取件' },

@@ -3,6 +3,7 @@ import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence, type ParsedTime } from '../../core/time/index.js';
@@ -253,6 +254,7 @@ export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...roundCourierFields(unique),
     ...(destination ? { destination_country: destination } : {}),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(partnerNo ? { delivery_tracking_number: partnerNo } : {}), events: unique };

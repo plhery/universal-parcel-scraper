@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { scanTemplate } from '../../core/status/templates.js';
 import { JdLogisticsTracker } from './adapter.js';
 import { normalizeJdNumber, parseJdLogistics } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'JD0000000000001';
 const history = () => ({ code: 1, data: [{ waybillNo: NUMBER, waybillNum: 1,
@@ -355,6 +356,8 @@ describe('JD Logistics international projection', () => {
     const shown = 'Your package is on the way; the courier is 【EXP-Jane Example Courier，500000000】, please be patient.';
     expect(result.events?.[0]).toMatchObject({ description: shown, stage: 'out_for_delivery' });
     expect(result.last_status_text).toBe(shown);
+    expect(result).toMatchObject({ courier_name: 'EXP-Jane Example Courier', courier_phone: '500000000' });
+    expect(viewerText(result)).not.toMatch(/Jane|500000000/);
     // Bracketed places stay.
     nodes[0] = { ...nodes[0], operationCode: 'VUVU', operatorDesc: 'Your package has been unloaded at【Example Hub】' };
     expect(parseJdLogistics(reply, NUMBER).events?.[0]?.description).toBe('Your package has been unloaded at【Example Hub】');

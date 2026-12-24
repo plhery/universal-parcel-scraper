@@ -1,13 +1,14 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { namedCourier, roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isYtoOverseasCode, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SENT_ON_CLAUSE, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
-import { ytoAtWarehouse, ytoCollectedAt, ytoCourier, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOn, ytoSigner } from './wording.js';
+import { ytoAtWarehouse, ytoCollectedAt, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOn, ytoSigner } from './wording.js';
 
 const PROVIDER = 'YTO Express';
 // The domestic client's /ec/apollo/checkWaybillNo rules. Keep them local so a
@@ -84,7 +85,8 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     const location = clean(raw.opOrgName, 200) || ytoDescribedPlace(details, overseas);
     // opName is the short operation label, shown with the courier of a round. The website's expanded
     // description, which also names who signed and where the parcel waits, is kept whole beside it.
-    const courier = mapped?.stage === 'out_for_delivery' ? ytoCourier(details) : '';
+    const named = mapped?.stage === 'out_for_delivery' ? namedCourier(details) : {};
+    const courier = [named.name, named.phone].filter(Boolean).join(', ');
     const whole = overseas && ytoOverseasPair(details) ? '' : ytoRelayedWording(details);
     const event: CarrierEvent = { description: courier ? `${description} (${courier})` : description, provider_code: code,
       ...(whole && whole !== description ? { original_description: whole } : {}),
@@ -114,5 +116,6 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(pickup && (latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') ? { pickup_point: pickup } : {}),
+    ...roundCourierFields(unique),
     events: unique.slice(0, 100), ...(history.length === GUEST_SCANS ? { history_truncated: true } : {}) };
 }

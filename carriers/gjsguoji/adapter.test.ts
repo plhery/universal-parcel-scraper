@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GJS_LOOKUP, gjsWording, parseGjs } from './adapter.js';
 import { gjsStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -40,7 +41,8 @@ describe('GJS Express', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '快件已在[南昌瑶湖]，签收，签收人[欢猫智柜]', signed_by: '欢猫智柜', pickup_point: '某某快递超市1号柜', last_update: '2026-04-05T11:24:35+08:00', last_update_local: '2026-04-05T11:24:35',
-      expected_delivery: null, delivery_carrier: 'zto', delivery_tracking_number: '77122354037513' }));
+      expected_delivery: null, delivery_carrier: 'zto', delivery_tracking_number: '77122354037513', courier_name: '张三', courier_phone: '13800000001' }));
+    expect(viewerText(result)).not.toMatch(/张三|13800000001/);
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-04-05T11:24:35', '南昌瑶湖', '快件已在[南昌瑶湖]，签收，签收人[欢猫智柜]', 'delivered'],
       ['2026-04-05T11:24:34', '南昌市', '已签收，签收人凭取货码签收，如有疑问请电联：13800000001/ 13800000002', 'delivered'],

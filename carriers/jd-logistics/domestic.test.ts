@@ -6,6 +6,7 @@ import { UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index
 import { TrawlClient } from '../../core/transport/index.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { jdDomesticNames, jdDomesticShown, jdDomesticWording } from './wording.js';
 
@@ -106,6 +107,14 @@ describe('JD domestic history', () => {
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: agreed, receiver_address: '示例市示例路1号' });
     expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toContain('寄件路');
+    // The one who collects the parcel from its sender is not the courier of its round.
+    expect(result).not.toHaveProperty('courier_name');
+    data.obj[0]!.traceAllVoList[0]!.traceVoList.push({ operateMessage: '您的快件正在派送中，请您准备签收（快递员：示例某，联系电话：13800000000，营业部电话：0755-12345678）',
+      trackDay: '2026-04-02', trackTime: '14:00', state: '11000' } as never);
+    const round = parseJdDomestic(data, NUMBER);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '示例某', courier_phone: '13800000000' });
+    expect(viewerText(round)).not.toMatch(/示例某|13800000000|示例路1号/);
+    data.obj[0]!.traceAllVoList[0]!.traceVoList.pop();
     data.obj[0]!.traceAllVoList[0]!.traceVoList.pop();
     expect(parseJdDomestic(data, NUMBER)).not.toHaveProperty('receiver_address');
   });

@@ -22,8 +22,8 @@ after clearance. Its tracking page lists the firm's rows and its partners' toget
 - Only the rows and the two numbers are read. The parcel record beside them holds the recipient's and
   sender's names, phones, addresses and identity card, and is never kept.
 - Rows copy ZTO's sentences, which name the courier and their mobile, the signer, the pickup point and
-  branch phones, and end on a courtesy, which is left out. Who signed is `signed_by`, and the station or
-  locker that took the parcel in is `pickup_point`. A row keeps the place it starts with: the
+  branch phones, and end on a courtesy, which is left out. The courier of the round is `courier_name` and `courier_phone`, who
+  signed is `signed_by`, and the station or locker that took the parcel in is `pickup_point`. A row keeps the place it starts with: the
   firm's city in Latin letters, a place in 【】, or the first ZTO site in brackets that is not a bare
   code (`ZTO0000`). ZTO can list one warehouse step twice at one time, with its city and by that code
   alone: the row with the city stands for both.

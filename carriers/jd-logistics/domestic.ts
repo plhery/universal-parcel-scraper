@@ -5,6 +5,7 @@ import {
   UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
 import type { TrackingInput } from '../../core/adapter/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
@@ -137,6 +138,7 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...roundCourierFields(kept),
     ...(wordless || unique.length > kept.length ? { history_truncated: true } : {}), events: kept };
 }
 

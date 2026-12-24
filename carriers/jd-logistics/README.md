@@ -63,8 +63,8 @@ The domestic page displays `createTime`, otherwise `trackDay` with `trackTime`. 
 explicit offset keeps its instant. A clock without an offset stays local; the page's language
 does not establish its zone. The page lists scans oldest first, and they are read newest first:
 mainland China keeps one clock, so local clocks sort as they are. A scan shows JD's sentence with
-the courier, the station's phone, who took the parcel (`signed_by`) and the place or person it was
-handed to; the sender's address on the courier's collection (`取件地址`), JD's notice about hidden
+the courier of the round (`courier_name`, `courier_phone`), the station's phone, who took the parcel
+(`signed_by`) and the place or person it was handed to; the sender's address on the courier's collection (`取件地址`), JD's notice about hidden
 numbers and its thanks are left out. The waybill's `receiverName`, or the recipient a sentence names,
 is `receiver_name`, and the address of a round agreed with them (`派送地址`) is `receiver_address`.
 Each scan keeps its `state` as its provider
@@ -90,7 +90,7 @@ number and leaves the wording; a row stored with it keeps its row. The waybill n
 "GOFO" with the site of its network in the United States, which that number and the recipient's country tell apart
 from GOFO's other networks.
 The newest scan decides the status. A new round JD agrees with the recipient ("已与收件人约定新的派送时间")
-gives its day as the expected delivery until a later scan ends it. The out-for-delivery wording names the courier with their phone, and the
+gives its day as the expected delivery until a later scan ends it. The out-for-delivery wording names the courier with their phone (`courier_name`, `courier_phone`), and the
 waybill's `receiverName` is `receiver_name`; the signature's picture (`podUrl`) is not read.
 
 A scan's location is its city and its country in English. JD names the country in Chinese in

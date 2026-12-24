@@ -9,6 +9,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, YtoTracker } from './adapter.js';
 import { normalizeYtoNumber, parseYto } from './parser.js';
 import { ytoScan } from './status.js';
@@ -26,6 +27,8 @@ describe('YTO domestic parser', () => {
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted']);
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered', provider_code: '745', location: 'Example destination depot' });
     expect(result).toMatchObject({ signed_by: 'Example recipient', pickup_point: 'Synthetic address', last_status_text: 'Delivered' });
+    expect(result).toMatchObject({ courier_name: 'Private synthetic courier', courier_phone: '13000000000' });
+    expect(viewerText(result)).not.toMatch(/synthetic courier|13000000000/);
     expect(result.events?.[2]).toMatchObject({ description: 'Out for delivery (Private synthetic courier, 13000000000)',
       original_description: '快递员 Private synthetic courier 正在派件 13000000000' });
     expect(result.events?.map(event => event.original_description)).toEqual(fixture()[0].waybillProcessInfo.map((scan: { description: string }) => scan.description));
