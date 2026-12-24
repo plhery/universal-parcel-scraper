@@ -6,8 +6,8 @@
       "role": "shipment",
       "evidence": "official_documentation_example",
       "source": {
-        "url": "https://www.sz-ac56.com/trackAssets/index-COHLex-d.js",
-        "date": "2026-12-02",
+        "url": "https://www.sz-ac56.com/trackAssets/index-DeVqFn2m.js",
+        "date": "2026-12-24",
         "dateKind": "capture",
         "access": "full_page"
       },
@@ -18,7 +18,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The script of AC Logistics' tracking page carries it as its sample job. The tracker answers it with an air shipment to Australia, under reference ACKY3P25112606."
+      "note": "The script of AC Logistics' tracking page carries it as its sample job, an air shipment to Australia under reference ACKY3P25112606. The tracker no longer knows it."
     }
   ]
 }

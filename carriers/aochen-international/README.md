@@ -5,8 +5,8 @@ China, Australia among them. Its site, www.sz-ac56.com, has its own tracking pag
 
 ## How it works
 
-1. `direct`: one GET, as the tracking page at `https://www.sz-ac56.com/tracking.html` sends it, with no
-   cookie, token or CAPTCHA: the number as `trackingNumbers` to
+1. `direct`: one GET with the parameter the tracking page at `https://www.sz-ac56.com/tracking.html`
+   uses and no cookie, token or CAPTCHA: the number as `trackingNumbers` to
    `https://global.sz-ac56.com/tms-track/tracking/query`.
 2. `retry`: one more try when a request fails to reach the tracker or hangs.
 
@@ -16,6 +16,10 @@ rows naming other numbers, is not found; any other code is a refusal, which is i
 ask for several numbers at once, separated by spaces; the adapter asks for one and refuses input with
 spaces or punctuation. No number layout is published, so it accepts what the tracker takes: 4 to 40
 letters, digits, hyphens and underscores, with a digit.
+
+The page's script names the same route on a bare address, `http://113.45.182.232:10090`, which a browser
+refuses to call from the HTTPS page; the page then shows only the sample written into its script. The
+adapter keeps the HTTPS host, which gives the same replies.
 
 ## Notes
 
