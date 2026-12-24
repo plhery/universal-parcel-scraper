@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PCS_API, PcsTracker } from './adapter.js';
 import { normalizePcsNumber, parsePcs } from './parser.js';
 import { pcsMappedStage, pcsStage, statusMap } from './status.js';
@@ -49,11 +50,11 @@ describe('PCS Logistics HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps each scan once, newest first, as an instant in Vietnam, and drops the recipient, the reference and the comments', () => {
+  it('keeps each scan once, newest first, as an instant in Vietnam, with the masked recipient and their town, and drops the reference and the comments', () => {
     const result = parsePcs(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment delivered', last_update: '2026-05-18T14:02:31+07:00', delivered_at: '2026-05-18T14:02:31+07:00',
-      expected_delivery: null, service_name: 'EXPRESS', destination_country: 'VN' });
+      expected_delivery: null, service_name: 'EXPRESS', destination_country: 'VN', receiver_name: 'SAM******', receiver_address: 'HO CHI MINH' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events!.map((event) => [event.time, event.location, event.description ?? null, event.provider_code ?? null, event.stage ?? null]))
       .toEqual([
@@ -66,7 +67,8 @@ describe('PCS Logistics HTTP adapter', () => {
         ['2026-05-15T09:12:40+07:00', 'HA NOI, VIETNAM', 'Order Created', '1', 'registered'],
       ]);
     expect(result.events!.every((event) => !event.local_time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SAM\*|SAMPLEREF|Sample Person|0900|1\.25|Người nhận/);
+    expect(viewerText(result)).not.toContain('SAM***');
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLEREF|Sample Person|0900|1\.25|Người nhận/);
   });
 
   it('keeps the wall clock of a scan abroad, even one labelled with Vietnam’s clock', () => {
@@ -99,6 +101,7 @@ describe('PCS Logistics HTTP adapter', () => {
     expect(result).toMatchObject({ last_status_text: 'Shipment delivered', last_update: null, last_update_local: '2026-05-18T14:02:31' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('destination_country');
+    expect(result.receiver_address).toBe('SAMPLE TOWN, SAMPLELAND');
     expect(result.events!.at(-1)).toMatchObject({ description: 'Order Created' });
   });
 

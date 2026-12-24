@@ -33,8 +33,9 @@ express and international services. Tracked through the lookup its tracker page 
   adapter asks for English.
 - The service is the summary's `TOS`, as the page shows it. The destination country is the
   country after the last comma of the destination, when it names one.
-- The masked recipient, the reference, the weight, the pieces, the origin and the sent date are
-  not kept, nor are the scans' comments, which the page does not show.
+- The recipient's masked name and the town of the destination are read. The reference, the pieces,
+  the origin and the sent date are not kept, nor are the scans' comments, which can name who took
+  the parcel but which the page does not show.
 
 ## Limitations
 

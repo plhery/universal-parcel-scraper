@@ -96,8 +96,8 @@ function projectRow(row: unknown, number: string): { key: string; wall: string; 
  * which the page reports as not found. The entry must name the whole number as
  * its waybill (`HAWB_NO`); the page also finds a parcel by its reference
  * (`DATA_CODE`), which says nothing about whose waybill the number is. The
- * recipient, reference, weight, pieces, origin and the scans' comments are
- * never read.
+ * recipient's masked name and place are read; the reference, weight, pieces,
+ * origin and the scans' comments are not.
  */
 export function parsePcs(payload: unknown, raw: string): CarrierResult {
   const number = normalizePcsNumber(raw);
@@ -141,7 +141,10 @@ export function parsePcs(payload: unknown, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const service = text(info, 'TOS', 80);
-  const country = placeCountry(text(info, 'RECEIVER_LOCATION', 120));
+  const destination = text(info, 'RECEIVER_LOCATION', 120);
+  const country = placeCountry(destination);
+  const town = country ? destination.replace(/,[^,]*$/, '').trim() : destination;
+  const receiver = text(info, 'CONSIGNEE_NAME', 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -151,6 +154,8 @@ export function parsePcs(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(country ? { destination_country: country } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
