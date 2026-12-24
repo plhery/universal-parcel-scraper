@@ -4064,6 +4064,11 @@
         "checksum": "usps"
       },
       {
+        "pattern": "^420\\d{5}(?:\\d{4})?(?!9261|92419\\d{9}5)92\\d{3}9\\d{20}$",
+        "confidence": "high",
+        "checksum": "usps"
+      },
+      {
         "pattern": "^420(?:\\d{5}(?!9[23]61)9[1-5]\\d{20}(?:\\d{4})?|\\d{9}(?!9[23]61)9[1-5]\\d{20})$",
         "confidence": "low",
         "checksum": "usps",
@@ -139492,7 +139497,8 @@
     "color": "#193064",
     "aliases": [
       "Top Logistics Australia Pty Ltd",
-      "Top Logistics Australia (TLA)"
+      "Top Logistics Australia (TLA)",
+      "Top Logistics"
     ],
     "countries": [
       "AU"

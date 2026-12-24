@@ -25,8 +25,8 @@ numbers, but none known starts with a USPS channel. DHL eCommerce tracks the `92
 and `9361` families as well, so those stay suggestions; a 26-digit `9261` barcode, or a `92419` one with a 5 behind
 its Mailer ID, also suggests UPS, whose Mail Innovations service prints both. Those barcodes, and the two families behind a routing
 code, are those carriers' more often than not, so none puts USPS first. A routing barcode selects USPS
-when its PIC would, unless a ZIP+4 add-on starting with 92 to 94 could also open a
-26-digit PIC. Other matching IMpb rules prioritize USPS as a candidate. None of them
+when its PIC would, except around a 22-digit PIC when a ZIP+4 add-on starting with 92 to 94 could also
+open a 26-digit one. Other matching IMpb rules prioritize USPS as a candidate. None of them
 establish shipment existence.
 Twenty digits with no other structure are suggested too, as USPS prints some domestic labels
 that way, but the browser phase of recognition asks USPS about them only for a lookup from the

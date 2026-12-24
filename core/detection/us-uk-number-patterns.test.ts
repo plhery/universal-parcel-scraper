@@ -91,6 +91,19 @@ describe('USPS whole package barcodes', () => {
     }
   });
 
+  it('selects USPS for a routing barcode around such a 26-digit PIC', () => {
+    const pic = '92055900000000000123456786';
+    for (const zip of ['00000', '000000000']) {
+      expect(uspsPackageIdentifier(`420${zip}${pic}`), zip).toBe(pic);
+      expect(detectCarrierMatch(`420${zip}${pic}`), zip).toMatchObject({ carrier: 'usps', confidence: 'high', candidates: ['usps'] });
+      expect(detectCarrierMatch(`420${zip}${pic.slice(0, -1)}7`).candidates, zip).not.toContain('usps');
+    }
+    // A Mailer ID that does not fit the channel, channel 93 and the families UPS and DHL eCommerce share stay suggestions.
+    for (const other of [PIC26, '93001000000001234567890125', '92612900000000000123456781', '92419900000000500012345677']) {
+      expect(detectCarrierMatch(`42000000${other}`), other).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    }
+  });
+
   it('reads the retail and legacy channels only as 22-digit PICs', () => {
     for (const pic of ['9500000000000000000008', '9100000000000000000002']) {
       expect(isValidUspsPackageBarcode(pic)).toBe(true);

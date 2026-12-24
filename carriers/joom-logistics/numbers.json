@@ -56,11 +56,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "usps"
-        ]
+        "carrier": "usps",
+        "confidence": "high"
       },
       "note": "A Wayback capture of Joom Logistics' tracking link. Its tracker answers it with a parcel from Japan to the United States, delivered by USPS."
     },
@@ -78,11 +75,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "usps"
-        ]
+        "carrier": "usps",
+        "confidence": "high"
       },
       "note": "A Wayback capture of Joom Logistics' tracking link. Its tracker answers it with a parcel from Japan through Hong Kong to the United States, delivered by USPS."
     },
