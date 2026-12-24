@@ -33,6 +33,14 @@ function waybillOf(item: Record<string, unknown>): string {
   return `${cleanScalar(field(document, 'documentPrefix'), 3)}${cleanScalar(field(document, 'documentNumber'), 8)}`;
 }
 
+/** The weight an order item states for the whole waybill, in kilograms (`K`), or null. */
+function kilograms(item: Record<string, unknown>): number | null {
+  const quantities = field(field(field(field(item, 'productInfo'), 'airCapacity'), 'cargoInfo'), 'quantityInfo');
+  const weight = Array.isArray(quantities) && quantities.length === 1 ? field(quantities[0], 'weight') : undefined;
+  const value = field(weight, 'value');
+  return field(field(weight, 'unit'), 'code') === 'K' && typeof value === 'number' && value > 0 && value < 1_000_000 ? value : null;
+}
+
 function itemsOf(orders: unknown[]): Record<string, unknown>[] {
   const items = orders.flatMap((order): unknown[] => {
     const list: unknown = field(field(order, 'orderItems'), 'orderItem');
@@ -118,6 +126,8 @@ export function parseEmiratesSkyCargo(data: unknown, number: string): CarrierRes
   // A milestone recorded after the delivery does not take it back.
   const current = events.find(event => event.stage === 'delivered') ?? events.find(event => event.stage) ?? events[0]!;
   const stage = current.stage as Stage | undefined;
+  const service = clean(field(field(field(field(field(item, 'productInfo'), 'airCapacity'), 'product'), 'product'), 'name'), 120);
+  const weight = kilograms(item);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
@@ -125,6 +135,8 @@ export function parseEmiratesSkyCargo(data: unknown, number: string): CarrierRes
     ...(current.provider_code && { provider_code: current.provider_code }),
     last_update: null,
     ...(current.local_time && { last_update_local: current.local_time }),
+    ...(service && { service_name: service }),
+    ...(weight && { weight_kg: weight }),
     events,
   };
 }

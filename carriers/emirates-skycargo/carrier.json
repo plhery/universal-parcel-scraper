@@ -45,20 +45,22 @@
       "flight",
       "parcel_count",
       "weight",
-      "flight_schedule"
+      "flight_schedule",
+      "service_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "flight"
+      "flight",
+      "weight",
+      "service_name"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule"
     ],
     "unavailable": [

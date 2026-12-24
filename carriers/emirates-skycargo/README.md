@@ -24,6 +24,7 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
   station can file a flight's manifest after the flight left.
 - The wording is the reply's own and names the flight, its date and its leg. A manifest keeps the stage before it; a
   pickup notice or a delivery away from the waybill's destination is a step on the way.
+- The booking gives the service's name and the waybill's weight, read when it is one entry in kilograms.
 - The search answers a waybill without a booking with HTTP 404 and `BOOKING_NOT_FOUND`, which the page words "There
   is no matching result found for your shipment reference." It is read as not found. Older public waybills come
   back this way.
@@ -35,7 +36,7 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 
 ## Limitations
 
-- Pieces, weights, customs status, the flight schedule and delay notes are not kept.
+- Pieces, customs status, the flight schedule and delay notes are not kept.
 - When several bookings hold the waybill, the first one in force is read.
 
 ## Testing

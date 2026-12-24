@@ -50,7 +50,7 @@ describe('Emirates SkyCargo air waybills', () => {
     expect(new Headers(bookingInit.headers).get('authorization')).toBe('Bearer guest-token-for-tests-only');
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', provider_code: 'DLV', last_status_text: 'Delivered to the Consignee',
-      last_update: null, last_update_local: '2026-11-19T11:10',
+      last_update: null, last_update_local: '2026-11-19T11:10', service_name: 'Emirates AirFreight', weight_kg: 70,
     });
   });
 
@@ -80,6 +80,14 @@ describe('Emirates SkyCargo air waybills', () => {
     expect(parseEmiratesSkyCargo(withMilestones(6), WAYBILL)).toMatchObject({ provider_code: 'RCF', current_stage: 'in_transit' });
     expect(parseEmiratesSkyCargo(withMilestones(1), WAYBILL)).toMatchObject({ provider_code: 'NFD', current_stage: 'ready_for_pickup' });
     expect(parseEmiratesSkyCargo(withMilestones(1, 'CPT'), WAYBILL)).toMatchObject({ provider_code: 'NFD', current_stage: 'in_transit' });
+  });
+
+  it('reads the weight only when the booking states one, in kilograms', () => {
+    const quantity = (value: unknown) => parseEmiratesSkyCargo(JSON.parse(JSON.stringify(delivered)
+      .replace(/"quantityInfo":\[.*?\],"customsInformation"/, `"quantityInfo":${JSON.stringify(value)},"customsInformation"`)), WAYBILL).weight_kg;
+    expect(quantity([{ weight: { value: 12.5, unit: { code: 'K' } } }])).toBe(12.5);
+    for (const other of [[], [{ weight: { value: 12.5, unit: { code: 'L' } } }], [{ weight: { value: 0, unit: { code: 'K' } } }],
+      [{ weight: { value: 1, unit: { code: 'K' } } }, { weight: { value: 2, unit: { code: 'K' } } }]]) expect(quantity(other)).toBeUndefined();
   });
 
   it('requires the requested waybill in the search and the booking', () => {
