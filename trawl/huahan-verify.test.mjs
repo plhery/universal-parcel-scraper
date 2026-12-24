@@ -143,6 +143,22 @@ test('HuaHan reports why a reading was withheld without submitting it or retaini
   }
 });
 
+test('HuaHan tells a connection that broke from a picture that did not pass', async () => {
+  for (const broken of ['init.php', 'tncode.php', 'check.php', 'CargoTrackActionPlus.php']) {
+    const { fetcher } = huahan({ ...opened, 'check.php': () => 'ok', 'CargoTrackActionPlus.php': () => reply });
+    const reports = [];
+    const result = await run((address, init) => address.includes(broken) ? Promise.reject(new TypeError('ConnectionRefused')) : fetcher(address, init),
+      { solve: sure, onReport: fields => reports.push(fields) });
+    assert.equal(result.capturedResponses.length, 1, broken);
+    const [entry] = result.capturedResponses;
+    assert.deepEqual([entry.status, entry.error, entry.body, entry.trackingNumberSubmitted], [0, 'HuaHan did not answer', null, number]);
+    assert.equal(reports[0].outcome, 'failed');
+  }
+  // A reader that breaks is no connection of HuaHan's.
+  const { fetcher } = huahan(opened);
+  assert.deepEqual((await run(fetcher, { solve: async () => { throw new Error('worker'); } })).capturedResponses, []);
+});
+
 test('HuaHan answers the arithmetic question without the reader', async () => {
   const { asked, fetcher } = huahan({ 'init.php': () => ({ ask: 1, token: 'token-text-1' }),
     'tncode.php': () => ({ ask: 1, type: 'text', question: '3 + 5 = ?' }), 'check.php': () => 'ok', 'CargoTrackActionPlus.php': () => reply });

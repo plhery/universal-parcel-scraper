@@ -89,7 +89,7 @@ const parse = body => { try { return JSON.parse(body ?? ''); } catch { return nu
 /**
  * Up to three pictures, each in its own verification session, a later one only while the time
  * left covers it; a picture the worker reads with little confidence is not submitted. The result carries the tracking reply, or a refusal as the
- * widget gave it, under the tracking address; none when no picture passed.
+ * widget gave it, or a status of 0 for a connection that broke, under the tracking address; none when no picture passed.
  */
 export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, fetcher = globalThis.fetch,
   proxy, solve = solveZtoCharacters, onReport = reportVerification }) {
@@ -100,7 +100,7 @@ export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, 
     abstentions: { missingPoints: 0, pointCount: 0, confidence: 0, coordinates: 0 } };
   const ending = new AbortController();
   const combined = signal ? AbortSignal.any([signal, ending.signal]) : ending.signal;
-  let timer;
+  let timer, unanswered = false;
   const left = () => maxTimeout - (Date.now() - start);
   const entry = fields => {
     entries.push({ url: HUAHAN_TRACKING, status: 200, headers: {}, body: null, truncated: false, base64Encoded: false,
@@ -116,6 +116,8 @@ export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, 
   const request = async (path, maxBytes, body) => {
     const timeoutMs = Math.floor(Math.min(15000, left()));
     if (timeoutMs < 1 || combined.aborted) throw new Error('HuaHan verification budget exhausted');
+    // Raised until this request's reply is read in full; a lookup that ends on one HuaHan never answered says so.
+    unanswered = true;
     const response = await fetcher(BASE + path, { method: body ? 'POST' : 'GET', redirect: 'error', ...(proxy ? { proxy } : {}),
       signal: AbortSignal.any([combined, AbortSignal.timeout(timeoutMs)]),
       headers: { Accept: 'application/json, text/plain, */*', 'User-Agent': USER_AGENT, Referer: PAGE, 'X-Requested-With': 'XMLHttpRequest',
@@ -125,8 +127,9 @@ export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, 
     keep(response);
     const length = Number(response.headers.get('content-length') ?? 0);
     const contentType = response.headers.get('content-type')?.slice(0, 100);
-    if (!Number.isSafeInteger(length) || length > maxBytes) { await response.body?.cancel(); return { status: response.status, body: null, contentType }; }
+    if (!Number.isSafeInteger(length) || length > maxBytes) { unanswered = false; await response.body?.cancel(); return { status: response.status, body: null, contentType }; }
     const read = await response.text();
+    unanswered = false;
     return { status: response.status, body: read.length > maxBytes ? null : read, contentType };
   };
   // A refusal or page in place of the widget's JSON ends the lookup with it.
@@ -206,6 +209,8 @@ export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, 
     })]);
   } catch {
     tally.outcome = entries.length ? tally.outcome : 'failed';
+    // Neither a dropped connection nor a proxy that is down is a picture HuaHan refused.
+    if (!entries.length && unanswered && left() > 0 && !combined.aborted) entry({ status: 0, error: 'HuaHan did not answer' });
   } finally {
     clearTimeout(timer);
     ending.abort();
