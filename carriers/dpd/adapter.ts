@@ -505,6 +505,13 @@ export function dpdOriginalCodeParcel(payload: unknown, code: string, country: s
     && /^\d{14}$/.test(parcel) && parcel !== code && known(current.countryCode).toUpperCase() === country ? parcel : null;
 }
 
+/** Whether the guest API answers with no parcel at all, as it does with HTTP 200 for some numbers it does not hold. */
+function namesNoParcel(payload: JsonObject): boolean {
+  const empty = (value: unknown): boolean => value == null || (Array.isArray(value) ? value.length === 0 : isRecord(value) && Object.values(value).every(empty));
+  return payload.parcelSearchType === 'BY_CUSTOMER_REFERENCE_NUMBER'
+    && [payload.parcelNumber, payload.shipmentId, payload.receiver, payload.status, payload.parcelHistory, payload.parcelEvents].every(empty);
+}
+
 export function parseDPDTrackingApi(
   payload: unknown,
   trackingNumber: string,
@@ -513,6 +520,7 @@ export function parseDPDTrackingApi(
   zone: string = TIMEZONE,
 ): CarrierResult {
   if (!isRecord(payload)) throw new DPDAPIError('DPD guest API returned an invalid response');
+  if (namesNoParcel(payload)) throw new DPDTrackingError();
   if (clean(payload.parcelNumber ?? payload.shipmentId) !== trackingNumber) {
     throw new SchemaError('DPD', 'DPD did not return the requested parcel');
   }

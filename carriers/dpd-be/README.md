@@ -10,8 +10,9 @@ through the myDPD guest service with Belgium's business unit.
    reader's postcode when given. The Firebase installation, Remote Config and OAuth token come first, as for
    [DPD Switzerland](../dpd/README.md#how-it-works), and are cached per instance.
 
-- The reply must name the requested parcel and list dated milestones. A details 404, or a 400
-  typed `PARCEL_NOT_FOUND`, is not found; another 400 or a reply without milestones is
+- The reply must name the requested parcel and list dated milestones. A details 404, a 400
+  typed `PARCEL_NOT_FOUND` or a reply that names no parcel, recipient, status or scan, as
+  [DPD Switzerland](../dpd/README.md)'s, is not found; another 400 or a reply without milestones is
   inconclusive, and malformed milestones are a schema error.
 - Cloudflare's challenge page, whatever its HTTP status, is a challenge, and so is the page its
   firewall serves a network it blocks, as US datacenter addresses get; HTTP 429 is a rate

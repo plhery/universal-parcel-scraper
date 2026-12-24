@@ -1228,6 +1228,30 @@ describe('DPD status vocabulary', () => {
   });
 });
 
+describe('DPD empty guest reply', () => {
+  const EMPTY = {
+    parcelSearchType: 'BY_CUSTOMER_REFERENCE_NUMBER', refused: false, returning: false, isMasterParcel: false, shipmentType: 'STANDARD',
+    receiver: { name: null, companyName: null, emailAddress: null, phoneNumber: null, geoPosition: null,
+      address: { streetName: null, houseNumber: null, zipCode: null, city: null, country: null } },
+  };
+
+  it('is an unknown number when it names no parcel, recipient, status or scan', async () => {
+    expect(() => parseDPDTrackingApi(EMPTY, TRACKING_NUMBER)).toThrow(DPDTrackingError);
+    mockGuestApi(Response.json(EMPTY));
+    await expect(new DPDTracker({ country: 'BE', timeoutMs: 1_000, trawl: null }).recognizes(TRACKING_NUMBER)).resolves.toBe(false);
+  });
+
+  it.each([
+    ['another parcel', { parcelNumber: '06080000000002' }],
+    ['another search', { parcelSearchType: 'BY_PARCEL_NUMBER' }],
+    ['a status', { status: { description: 'IN_TRANSIT' } }],
+    ['a scan', { parcelHistory: [{ description: 'IN_TRANSIT', eventDateAndTime: '2026-01-05T10:00:00' }] }],
+    ['a town', { receiver: { ...EMPTY.receiver, address: { ...EMPTY.receiver.address, city: 'Exampletown' } } }],
+  ])('stays a schema error with %s', (_, held) => {
+    expect(() => parseDPDTrackingApi({ ...EMPTY, ...held }, TRACKING_NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+});
+
 describe('DPDTracker steps', () => {
   it('names the parcel a sender\'s own code is filed under only when DPD found it by that code', async () => {
     const parcel = '08400000000001';
