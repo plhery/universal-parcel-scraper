@@ -98,8 +98,8 @@ function estimate(data: Record<string, unknown>): string | null {
  * `status` with the service's message.
  *
  * The consignment must name the whole number asked: the lookup also takes
- * references. The account code, the sender's reference, the sender's and
- * receiver's suburbs, states and postcodes are not read.
+ * references. The receiver's suburb, state and postcode are read; the account
+ * code, the sender's reference and the sender's place are not.
  */
 export function parseNorthline(payload: unknown, raw: string): CarrierResult {
   const number = normalizeNorthlineNumber(raw);
@@ -120,6 +120,9 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
   const wording = text(data, 'statusName');
   const summary = /^\d{1,4}$/.test(code) && wording ? northlineStage(code, wording) : null;
 
+  const town = ['receiverSuburb', 'receiverState', 'receiverPostCode'].map((key) => text(data, key, 80)).filter(Boolean).join(' ');
+  const receiver = town ? { receiver_address: town } : {};
+
   const seen = new Set<string>();
   const scans: Scan[] = [];
   for (const row of rows) {
@@ -134,7 +137,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
     if (!summary) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     const expected = FINAL.has(summary.stage) ? null : estimate(data);
     return { status: languageStageStatus(summary.stage), current_stage: summary.stage, current_stage_source: summary.source,
-      last_status_text: wording, provider_code: code, last_update: null, expected_delivery: expected, summary_only: true, events: [] };
+      last_status_text: wording, provider_code: code, last_update: null, expected_delivery: expected, ...receiver, summary_only: true, events: [] };
   }
   // Newest first, as the reply lists them by wall clock; when every one has an
   // instant, by instant, since a history crosses zones.
@@ -156,6 +159,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: expected,
     delivered_at: delivered,
+    ...receiver,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

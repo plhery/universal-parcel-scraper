@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NORTHLINE_API, NorthlineTracker, northlineLookupUrl } from './adapter.js';
 import { normalizeNorthlineNumber, parseNorthline } from './parser.js';
 import { northlineMappedStage, northlineStage, statusMap } from './status.js';
@@ -76,7 +77,9 @@ describe('Northline HTTP adapter', () => {
       ['2025-11-20T10:55:59+10:00', '101', 'Not Available', 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map' && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|0000"|QLD|NSW|1ABC00"|10000001|2000000/);
+    expect(result.receiver_address).toBe('SAMPLE PARK NSW 0000');
+    expect(viewerText(result)).not.toMatch(/SAMPLE|0000"|NSW/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE ORDER|SAMPLEVILLE|QLD|1ABC00"|10000001|2000000/);
   });
 
   it('orders a history by instant where wall clocks of two zones disagree, and keeps the estimate until delivery', () => {
@@ -114,7 +117,8 @@ describe('Northline HTTP adapter', () => {
       Object.assign(data, { statusValue: 200, statusName: 'Not Available', completedStatus: null, milestoneHistory: [] });
     });
     expect(parseNorthline(booked, IN_TRANSIT)).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_status_text: 'Not Available', provider_code: '200', last_update: null, expected_delivery: '2026-04-03', summary_only: true, events: [] });
+      last_status_text: 'Not Available', provider_code: '200', last_update: null, expected_delivery: '2026-04-03',
+      receiver_address: 'SAMPLE PARK WA 0000', summary_only: true, events: [] });
     const unknown = changed('in-transit', (data) => { Object.assign(data, { statusValue: null, statusName: null, milestoneHistory: null }); });
     expect(() => parseNorthline(unknown, IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));
   });
