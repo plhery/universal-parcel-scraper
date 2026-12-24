@@ -104,7 +104,7 @@ export interface EventPoint extends JsonObject {
 export interface ImportCharges extends JsonObject {
   /** ISO 4217 code of the amounts. */
   currency: string;
-  /** Customs duty and import VAT together, which the carrier collects for the customs authority. */
+  /** Customs duty and import VAT together, which the carrier collects for the customs authority; its own fee too when it names one sum only. */
   customs?: number;
   /** The carrier's own fee for clearing the parcel, as charged on delivery. */
   carrier_fee?: number;

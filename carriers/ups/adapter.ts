@@ -899,14 +899,27 @@ function apiEstimate(detail: JsonObject): string | null {
 }
 
 /**
+ * What the receiver still owes for the import (`ICOD`): the duties, the taxes and UPS's fee in one sum. A `COD` entry is
+ * the price of the goods, and an entry at zero owes nothing.
+ */
+function apiImportCharges(detail: JsonObject): Pick<CarrierResult, 'import_charges'> {
+  const entry = (Array.isArray(detail.paymentInformation) ? detail.paymentInformation.filter(isRecord) : [])
+    .find((item) => cleanScalar(item.type, 8).toUpperCase() === 'ICOD');
+  const amount = Number(cleanScalar(entry?.amount, 20) || 0);
+  const currency = cleanScalar(entry?.currency, 8).toUpperCase();
+  return entry && amount > 0 && /^[A-Z]{3}$/.test(currency)
+    ? { import_charges: { currency, customs: amount, ...(typeof entry.paid === 'boolean' ? { paid: entry.paid } : {}) } } : {};
+}
+
+/**
  * The official Track API's answer (`GET /api/track/v1/details/{number}`), as
  * the same shipment the page's reply makes: the scans with their activity
  * codes, the status, the scheduled day and its window, the service, the
  * destination's country, name and address, who took a delivered parcel, where
  * it was left, the access point it waits at or was collected from, its weight
- * and size and the USPS number of a parcel handed to the post office. The
- * origin, signature, photo, proof of delivery, payments and references are
- * never read.
+ * and size, the import charges still owed and the USPS number of a parcel
+ * handed to the post office. The origin, signature, photo, proof of delivery,
+ * payment id and references are never read.
  */
 export function parseUPSApiResponse(payload: unknown, trackingNumber: string): CarrierResult {
   const shipments = isRecord(payload) && isRecord(payload.trackResponse) && Array.isArray(payload.trackResponse.shipment)
@@ -961,6 +974,8 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     : upsStatus([current.description, current.simplifiedTextDescription, statusText].map((value) => text(value)).join(' '), events.length > 0));
   const delivered = stage ? stage === 'delivered' : status === 'delivered';
   const deliveredAt = delivered ? decider?.time : undefined;
+  // Nothing is owed for a parcel delivered or going back.
+  const reachesReceiver = !delivered && stage !== 'returned' && !events.some((event) => isUpsReturnStart(event.provider_code, event.description ?? ''));
   const addresses = Array.isArray(detail.packageAddress) ? detail.packageAddress.filter(isRecord) : [];
   const destination = addresses.find((entry) => cleanScalar(entry.type).toUpperCase() === 'DESTINATION');
   const country = destination && isRecord(destination.address) ? cleanScalar(destination.address.countryCode, 8).toUpperCase() : '';
@@ -995,6 +1010,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     ...(service ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(dimensions ? { dimensions_text: dimensions } : {}),
+    ...(reachesReceiver ? apiImportCharges(detail) : {}),
     ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     events,
   };

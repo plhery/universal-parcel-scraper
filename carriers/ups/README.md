@@ -128,6 +128,9 @@ that USPS's page does not find.
   to `duties` by their code, whatever words UPS adds beside it, and clearance awaiting the
   importer's identification number (`B5`) sets `tax_id`. Import charges collected at the
   door (`1C`) are transit: the parcel goes on, and nothing is asked before it moves.
+- The API gives the import charges a receiver still owes (`paymentInformation`, type `ICOD`) as one
+  sum, UPS's own fee inside: the `customs` of `import_charges`. An entry at zero owes nothing, and the
+  answer for a parcel paid for has none. A `COD` entry is the price of the goods and is not read.
 - UPS's reminder to collect a parcel before its hold ends (`5G`) is `ready_for_pickup`: the parcel
   is returned only if no one collects it. Alone, it does not say where the parcel is held.
 - `pickup_point` names the access point while the parcel waits there, its newest scan `2Q` or `ZP`

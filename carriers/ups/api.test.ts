@@ -443,6 +443,21 @@ describe('UPS API reply', () => {
     expect(held.events?.map((event) => [event.provider_code, event.recipient_action ?? null])).toEqual([['OQ', 'duties'], ['Z1', null]]);
   });
 
+  it('gives the import charges still owed, never the price of the goods', () => {
+    const charged = (paymentInformation: unknown, code = 'OT') => parseUPSApiResponse(apiFixture((item) => {
+      item.activity = [activity(code, code === 'KB' ? 'DELIVERED' : 'Out For Delivery Today'), activity('7F', 'Duties or taxes are due on this package.')];
+      item.paymentInformation = paymentInformation;
+    }), TRACKING_NUMBER).import_charges;
+    const owed = { type: 'ICOD', amount: '43.5', currency: 'CHF', id: 'PRIVATE-PAYMENT-ID', paid: false };
+    expect(charged([owed])).toEqual({ currency: 'CHF', customs: 43.5, paid: false });
+    expect(charged([{ ...owed, type: 'COD' }, owed])).toEqual({ currency: 'CHF', customs: 43.5, paid: false });
+    for (const none of [undefined, [], [{ ...owed, type: 'COD' }], [{ ...owed, amount: '0.00' }], [{ ...owed, amount: 'n/a' }], [{ ...owed, currency: '' }]]) {
+      expect(charged(none)).toBeUndefined();
+    }
+    expect(charged([owed], 'KB')).toBeUndefined();
+    expect(charged([owed], 'A1')).toBeUndefined();
+  });
+
   it('names the access point a parcel waits at or was collected from, and no point it only passed', () => {
     const accessPointInformation = {
       companyName: 'EXAMPLE KIOSK', upsAccessPointLocationID: 'U00000000', pickupByDate: '20260811',
