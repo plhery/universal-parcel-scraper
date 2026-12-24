@@ -1,0 +1,10 @@
+{
+  "[].data[].businessId": "The platform's internal key of the order.",
+  "[].data[].businessStatus*": "The order's own state, which can be ahead of the scans it still holds back.",
+  "[].data[].product_id": "The platform's internal key of the product, whose name is read.",
+  "[].data[].track_cid": "The platform's internal key of the record.",
+  "[].data[].trackDetails[].business_id": "The platform's internal key of the order.",
+  "[].data[].trackDetails[].system_id": "The platform's internal key of the server.",
+  "[].data[].trackDetails[].track_id": "The platform's internal key of the row.",
+  "[].data[].trackDetails[].track_status": "The order's state again, written on some rows."
+}
