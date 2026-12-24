@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -22,7 +23,7 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?
 const CODE = /^[A-Z][A-Z_]{1,40}$/;
 const NOT_FOUND = '没有查询到这个运单';
 // A Chinese courier's scans name the courier with a mobile number, give its station's and its
-// complaint line's numbers, and add a notice that names them: all are left out.
+// complaint line's numbers, and add a notice that names them: all are left out of the wording.
 const MOBILE = String.raw`1[3-9]\d{9}`;
 const LANDLINE = String.raw`0\d{2,3}-?\d{7,8}`;
 const CONTACT = new RegExp(String.raw`由?【[^【】]{0,20}?(?:${MOBILE}|${LANDLINE})[^【】]{0,10}】`, 'gu');
@@ -115,18 +116,19 @@ export function withoutContacts(text: string): string {
   return kept.replace(/\s+/g, ' ').trim();
 }
 
-function scanOf(value: unknown, index: number): { index: number; event: CarrierEvent & { local_time: string } } {
+function scanOf(value: unknown, index: number): { index: number; sentence: string; event: CarrierEvent & { local_time: string } } {
   if (!isRecord(value)) return invalid('OMG Express returned an invalid scan');
   const clock = typeof value.eventTime === 'string' ? CLOCK.exec(value.eventTime.trim()) : null;
   const day = clock ? calendarDay(Number(clock[1]), Number(clock[2]), Number(clock[3])) : null;
   if (!clock || !day) return invalid('OMG Express returned a scan without a readable time');
   const code = typeof value.status === 'string' && CODE.test(value.status) ? value.status : undefined;
   const label = typeof value.statusText === 'string' ? value.statusText.trim().slice(0, 40) : '';
-  const description = (typeof value.description === 'string' ? withoutContacts(value.description) : '').slice(0, 300) || label;
+  const sentence = typeof value.description === 'string' ? value.description : '';
+  const description = withoutContacts(sentence).slice(0, 300) || label;
   if (!description) return invalid('OMG Express returned a scan without a wording');
   const location = typeof value.location === 'string' ? value.location.trim().slice(0, 80) : '';
   const stage = code ? omgExpressCodeStage(code) : undefined;
-  return { index, event: {
+  return { index, sentence, event: {
     local_time: `${day}T${clock[4]}:${clock[5]}:${clock[6] ?? '00'}`, description,
     ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
@@ -151,10 +153,11 @@ export function parseOmgExpress(html: string, raw: string): CarrierResult {
   }
   if (page.events.length > MAX_SCANS) invalid('OMG Express returned too many scans');
   const seen = new Set<string>();
+  const sentences = new Map<CarrierEvent, string>();
   const events = page.events.map(scanOf).filter(({ event }) => {
     const key = JSON.stringify([event.local_time, event.provider_code ?? '', event.description]);
     return !seen.has(key) && Boolean(seen.add(key));
-  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || a.index - b.index).map(({ event }) => event);
+  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || a.index - b.index).map(({ event, sentence }) => { sentences.set(event, sentence); return event; });
   if (!events.length) return invalid('OMG Express returned a waybill without scans');
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
@@ -169,6 +172,7 @@ export function parseOmgExpress(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     destination_country: 'CN',
     ...(page.partner && page.partner !== number ? { delivery_tracking_number: page.partner } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

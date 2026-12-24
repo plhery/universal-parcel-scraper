@@ -21,8 +21,9 @@ page displays; both must name the number asked. An unknown number gets the sente
 - The status codes carry the stage (`statuses.json`), whatever the label. `UNKNOWN`, which the page gives
   the order payment, has none.
 - Once the parcel is cleared the timeline copies the Chinese courier's scans. They name the courier with a
-  mobile number and list station and complaint phone numbers; all of these are left out, and station names
-  stay.
+  mobile number and list station and complaint phone numbers; the wording leaves all of these out and keeps
+  station names. The courier with their mobile, who took the parcel and the station that holds it are result
+  fields.
 - The page names the Chinese courier and its number under the waybill. The number is returned as
   `delivery_tracking_number`; the courier's name is not mapped to a carrier, because the page's label can
   differ from the courier its scans name.

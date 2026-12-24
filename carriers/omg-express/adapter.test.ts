@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, OMG_EXPRESS_TRACKING } from './adapter.js';
 import { normalizeOmgExpressNumber, parseOmgExpress, withoutContacts } from './parser.js';
 import { statusMap } from './status.js';
@@ -37,8 +38,9 @@ describe('OMG Express tracking page', () => {
     });
   });
 
-  it('reads the timeline newest first on its wall clock, without the courier\'s name or any phone number', () => {
-    const { events = [] } = parseOmgExpress(delivered, number);
+  it('reads the timeline newest first on its wall clock, without the courier\'s name or any phone number in its words', () => {
+    const result = parseOmgExpress(delivered, number);
+    const { events = [] } = result;
     expect(events).toHaveLength(18);
     expect(events.map((event) => [event.local_time, event.provider_code, event.stage]).slice(-5)).toEqual([
       ['2025-09-09T11:36:00', 'CUSTOMS_CLEARANCE', 'customs'],
@@ -53,6 +55,8 @@ describe('OMG Express tracking page', () => {
     const text = JSON.stringify(events);
     expect(text).not.toMatch(/张三|\d{3,4}-\d{7,8}|1[3-9]\d{9}|95311|无需找商家/);
     expect(events.some((event) => event.time)).toBe(false);
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: expect.stringMatching(/^1\d{10}$/), pickup_point: '雄东A一号隆昌居公共服务站' });
+    expect(viewerText(result)).not.toMatch(/张三|1[3-9]\d{9}/);
   });
 
   it('leaves out contacts in other shapes a courier writes them', () => {
