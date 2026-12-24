@@ -9,6 +9,7 @@ import { adapter, BESTFULFILL_API } from './adapter.js';
 import { normalizeBestfulfillNumber, parseBestfulfill } from './parser.js';
 import { bestfulfillStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'BEST00000000000001';
 type Reply = { number: string; localNumber: string; destCountry: string; events: Record<string, string>[] };
@@ -190,6 +191,15 @@ it('keeps a distinct last-mile number when the history is empty', () => {
     expect(() => parseBestfulfill({ ...parcel, localNumber }, NUMBER))
       .toThrow(expect.not.objectContaining({ deliveryTrackingNumber: expect.any(String) }));
   }
+});
+
+it('names the courier of J&T Express Mexico\'s round, and nobody for a site\'s code', () => {
+  const round = (courier: string) => parseBestfulfill({ ...fixture(), events: [{ time: '2026-01-12T09:03:18-06:00', location: '', status: 'OutForDelivery_Other',
+    content: `【Sample Town】【SMP.pdv】El mensajero de J&T Express ${courier} está en camino a tu domicilio.` }] }, NUMBER);
+  const named = round('Sample Rider (5500000000)');
+  expect(named).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Rider', courier_phone: '5500000000' });
+  expect(viewerText(named)).not.toMatch(/Sample Rider|5500000000/);
+  expect(round('Sample-MLS.pcp')).not.toHaveProperty('courier_name');
 });
 
 it('keeps delivery first when the last milestones share an instant', () => {

@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { uspsRoundDelivery } from '../../core/result/round.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -101,6 +102,7 @@ export function parseBestfulfill(payload: unknown, raw: string): CarrierResult {
     expected_delivery: stage === 'out_for_delivery' ? roundDelivery(events) : null,
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(partner && partner !== number ? { delivery_tracking_number: partner } : {}),
+    ...roundCourierFields(events),
     events,
   };
 }

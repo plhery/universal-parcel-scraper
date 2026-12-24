@@ -37,6 +37,8 @@ tracking page on bestfulfillpacket.com asks.
 - While the parcel is out for delivery, a relayed USPS round, `Out for Delivery, Expected Delivery
   Between 11:15am and 1:15pm`, is the estimate: the slot on the scan's day at the offset it states,
   or the day alone for a round due `by` a time. A later scan that moves the parcel on ends it.
+- The courier J&T Express Mexico's round names, with their phone, is `courier_name` and
+  `courier_phone`. A site's code in the name's place names nobody.
 
 ## Limitations
 
