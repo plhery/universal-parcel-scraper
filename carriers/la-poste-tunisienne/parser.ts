@@ -11,6 +11,7 @@ import { laPosteTunisienneStage } from './status.js';
 
 export const PROVIDER = 'La Poste Tunisienne';
 
+const SIGNATORY = /^Signé par\s*:\s*(\S.*)$/i;
 const HEADINGS = ['Date', 'Pays', 'Lieu', "type d'évenement", 'Autres Informations'];
 const NOT_FOUND = "Veuillez vérifier l'identifiant saisi !";
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment)|requested URL was rejected|_cf_chl_opt/i;
@@ -97,6 +98,7 @@ export function parseLaPosteTunisienne(html: string, raw: string): CarrierResult
 
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  const signers = new Map<CarrierEvent, string>();
   for (const row of rows.slice(heading + 1)) {
     const cells = $(row).children('td');
     if (cells.length !== 5) throw new SchemaError(PROVIDER, 'La Poste Tunisienne returned an invalid scan row');
@@ -105,14 +107,15 @@ export function parseLaPosteTunisienne(html: string, raw: string): CarrierResult
     const countryName = text(cells.eq(1), 80);
     const country = countryOf(countryName);
     const place = text(cells.eq(2), 160);
-    // The last column holds a signatory or a retention reason, which the adapter leaves out.
+    // The last column holds a signatory, "Signé par: <name>", or a retention reason, which the adapter leaves out.
+    const signer = SIGNATORY.exec(text(cells.eq(4), 200))?.[1];
     const abroad = country && country !== 'TN' ? ENGLISH_REGIONS.of(country) ?? '' : '';
     const location = [place, abroad].filter(Boolean).join(', ');
     const staged = laPosteTunisienneStage(description);
     const event: CarrierEvent = { ...clockOf(text(cells.eq(0), 40), country), description,
       ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); if (signer) signers.set(event, signer); }
   }
   const handoff = handoffOf($, table);
   if (!events.length) {
@@ -130,6 +133,7 @@ export function parseLaPosteTunisienne(html: string, raw: string): CarrierResult
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(newest.stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
+    ...(newest.stage === 'delivered' && signers.has(newest) ? { signed_by: signers.get(newest)! } : {}),
     ...handoff,
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),

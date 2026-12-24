@@ -55,10 +55,10 @@
       "location",
       "delivered_at",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "event_details"
     ],
     "unavailable": [

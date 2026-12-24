@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LA_POSTE_TUNISIENNE_ENDPOINT, LaPosteTunisienneTracker } from './adapter.js';
 import { laPosteTunisienneNumber, parseLaPosteTunisienne } from './parser.js';
 
@@ -50,8 +51,11 @@ describe('La Poste Tunisienne e-suivi', () => {
     expect(result.events!.find(event => event.location === 'EAST MIDLANDS, United Kingdom')).toMatchObject({
       time: '2017-12-22T06:59:00+00:00', time_zone: 'Europe/London', time_zone_basis: 'place' });
     expect(result.events!.at(-1)).toMatchObject({ location: 'LEIPZIG, Germany', time: '2017-12-22T04:55:00+01:00' });
-    // The last column's signatory and retention reasons are left out.
-    expect(JSON.stringify(result)).not.toMatch(/Sign|Retention/);
+    // The retention reasons are left out, and this delivery names nobody.
+    expect(JSON.stringify(result)).not.toMatch(/sign|Retention/i);
+    const signed = parseLaPosteTunisienne(page('delivered.html').replace('Sign&eacute; par: ', 'Sign&eacute; par: SAMPLE PERSON'), ABROAD);
+    expect(signed.signed_by).toBe('SAMPLE PERSON');
+    expect(viewerText(signed)).not.toMatch(/SAMPLE PERSON/);
   });
 
   it('dates a delivery in a country with one clock and leaves a partner network\'s scans as wall clocks', () => {

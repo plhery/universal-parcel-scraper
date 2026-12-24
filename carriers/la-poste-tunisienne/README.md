@@ -25,7 +25,7 @@ Every row carries the scanning office's wall clock without an offset. A country 
 civil time dates it, Tunisia on Tunis time, with the place as basis. Rows in countries with
 several zones, and rows that name a partner's network ("DHL") instead of a country, stay wall
 clocks. The country column holds the postal union's long names cut to fifty characters. The
-last column's signatory and retention reasons are left out.
+last column's signatory is who signed for a delivered item; its retention reasons are left out.
 
 Rapid-Poste hands EMS items abroad to DHL Express, and the page then links the DHL waybill. The
 result names `dhl-express` and that waybill as the delivery partner.
