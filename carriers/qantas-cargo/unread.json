@@ -1,0 +1,17 @@
+{
+  "[].shipmentHistory[].bookingSequence": "The booking or the container the milestone belongs to.",
+  "[].shipmentHistory[].eventDetails.uldNumber": "The booking or the container the milestone belongs to.",
+  "[].shipmentHistory[].flightDetails.*": "The flight's own airports and times; the milestone has its own station and clock.",
+  "[].shipmentHistory[].stageName": "The step of the page's progress rail; the milestone's code decides the stage.",
+  "[].shipmentSummary.stageSummary.*": "The step of the page's progress rail; the milestone's code decides the stage.",
+  "[].shipmentHistory[].transactionDateUtc": "The milestone's instant again; its clock with the station's offset is read.",
+  "[].shipmentHistory[].weight": "The weight of the pieces the milestone moved; the waybill's own weight is read.",
+  "[].shipmentSummary.destinationStationName": "The name of the airport at either end, not the consignee's town.",
+  "[].shipmentSummary.originStationName": "The name of the airport at either end, not the consignee's town.",
+  "[].shipmentSummary.handlingCodes": "How the goods are to be handled.",
+  "[].shipmentSummary.product": "The product as Qantas writes it for itself; the name the page shows is read.",
+  "[].shipmentSummary.subProduct": "The product as Qantas writes it for itself; the name the page shows is read.",
+  "[].shipmentSummary.statedVolume": "The volume and its units, for which a result has no field.",
+  "[].unitOfMeasures.length": "The volume and its units, for which a result has no field.",
+  "[].unitOfMeasures.volume": "The volume and its units, for which a result has no field."
+}

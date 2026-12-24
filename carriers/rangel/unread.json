@@ -1,0 +1,19 @@
+{
+  "intSysClientId": "A reply without its envelope, made up by a test.",
+  "integrationSystemID": "A reply without its envelope, made up by a test.",
+  "shippingDate": "A reply without its envelope, made up by a test.",
+  "shippingId": "A reply without its envelope, made up by a test.",
+  "shippingOperationId": "A reply without its envelope, made up by a test.",
+  "totalVolumes": "A reply without its envelope, made up by a test.",
+  "trackingStateCode": "A reply without its envelope, made up by a test.",
+  "volumeM3": "A reply without its envelope, made up by a test.",
+  "responseCode": "The HTTP status again, inside the reply.",
+  "responseObject.deliveryDate": "The time of the delivery again, which its row gives.",
+  "responseObject.shipperCountryDescription": "The sender's town and country, for which a result has no field.",
+  "responseObject.shipperLocale": "The sender's town and country, for which a result has no field.",
+  "responseObject.shippingDate": "The day of the shipment; the rows have their own clocks.",
+  "responseObject.totalVolumes": "The number of pieces, for which a result has no field.",
+  "responseObject.trackingStateCode": "A coarse number for the state, read only when the state's own id is not known.",
+  "responseObject.volumeM3": "The volume, for which a result has no field.",
+  "responseObject[].signature": "The signature the page prints beside a row; who signed is read from the shipment."
+}

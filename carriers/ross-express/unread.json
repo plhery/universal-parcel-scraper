@@ -1,0 +1,21 @@
+{
+  "": "The text of an error page.",
+  "title": "The text of an error page.",
+  "billno": "The shipper's own references.",
+  "pono": "The shipper's own references.",
+  "deldate": "The delivery again, which the history gives as a row.",
+  "deldateiso": "The delivery again, which the history gives as a row.",
+  "delstatus": "The delivery again, which the history gives as a row.",
+  "deltime": "The delivery again, which the history gives as a row.",
+  "status": "The delivery again, which the history gives as a row.",
+  "destterm": "The code of the terminal at either end, which no reply gives a name for.",
+  "origterm": "The code of the terminal at either end, which no reply gives a name for.",
+  "origcity": "The sender's town, for which a result has no field.",
+  "origstate": "The sender's town, for which a result has no field.",
+  "origzip": "The sender's town, for which a result has no field.",
+  "palletpositions": "The number of pallets and pieces, for which a result has no field.",
+  "pallets": "The number of pallets and pieces, for which a result has no field.",
+  "pieces": "The number of pallets and pieces, for which a result has no field.",
+  "shipdate": "The day the freight was shipped; the history's own days are read.",
+  "shipdateiso": "The day the freight was shipped; the history's own days are read."
+}

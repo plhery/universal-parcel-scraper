@@ -1,0 +1,21 @@
+{
+  "deliveryInformation.*": "The day and hours of the delivery stop; the delivery's scan has its own clock.",
+  "history[].activity[]": "A changed reply made up by a test.",
+  "history[].city.name": "A changed reply made up by a test.",
+  "shipmentInformation.status.text": "A changed reply made up by a test.",
+  "interlineInformation.from.*": "The partner that handed the freight to Saia and its own number for it.",
+  "lineItems[].*": "The goods line by line; the shipment's total weight is read.",
+  "referenceNumbers.*": "References of the shipper, the consignee or the pickup.",
+  "shipmentInformation.driverNumber": "The driver's staff number.",
+  "shipmentInformation.pickupDate": "The day of the pickup; the history has its own clocks.",
+  "shipmentInformation.totalCube": "The pieces, their volume and the trailer, for which a result has no field.",
+  "shipmentInformation.totalPieces": "The pieces, their volume and the trailer, for which a result has no field.",
+  "shipmentInformation.trailerNumber": "The pieces, their volume and the trailer, for which a result has no field.",
+  "shipmentInformation.type": "Who pays the freight, prepaid or collect.",
+  "shipper.*": "The sender's address, which a result does not keep.",
+  "terminalInformation.*.fax": "The telephones of a Saia terminal and its manager's name.",
+  "terminalInformation.*.telephone": "The telephones of a Saia terminal and its manager's name.",
+  "terminalInformation.*.tollFreeNumber": "The telephones of a Saia terminal and its manager's name.",
+  "terminalInformation.*.manager": "The telephones of a Saia terminal and its manager's name.",
+  "terminalInformation.*": "The terminal at either end of the route; nothing says the freight waits there."
+}

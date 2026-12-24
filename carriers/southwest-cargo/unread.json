@@ -1,0 +1,12 @@
+{
+  "isoCreateDate": "The day the waybill was made; the steps have their own clocks.",
+  "lineInformations[].contentDesc.name": "What the goods are.",
+  "lineInformations[].dimensionWeight": "The weight worked out from the sides; the line's own weight is read.",
+  "routeInformations[].flightlegTypes[].*": "The flight's own airports and times, not when the freight is handed over.",
+  "routeInformations[].actualWeight": "A lot's number, pieces and weight; the waybill's lines give the weight.",
+  "routeInformations[].lotNumber": "A lot's number, pieces and weight; the waybill's lines give the weight.",
+  "routeInformations[].noOfPieces": "A lot's number, pieces and weight; the waybill's lines give the weight.",
+  "routeInformations[].shipmentTransitTime": "The hours of the whole flight.",
+  "serviceLevel.code": "The service's code; its name is read.",
+  "shipperAddress.*": "The sender's address, which a result does not keep."
+}

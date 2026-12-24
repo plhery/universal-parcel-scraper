@@ -1,0 +1,15 @@
+{
+  "data[].all_images[].pack_img": "Photographs of the item.",
+  "data[].desc_text": "What the goods are, in the sender's words and as the order's title.",
+  "data[].send_name": "What the goods are, in the sender's words and as the order's title.",
+  "data[].distance": "The length of the trip.",
+  "data[].item_value": "The value of the goods and the price of the delivery.",
+  "data[].pack_price": "The value of the goods and the price of the delivery.",
+  "data[].pack_from_text": "The address the item is collected at, which is the sender's.",
+  "data[].pack_size_id": "A code for the size or the vehicle, without a name.",
+  "data[].pack_transport_id": "A code for the size or the vehicle, without a name.",
+  "data[].taken_asap": "When the sender asked for the pickup, which is no scan.",
+  "data[].taken_time": "When the sender asked for the pickup, which is no scan.",
+  "execute.*": "A dialog of Senpex's own app.",
+  "msgtext": "The service's own word on the call; its code is read."
+}

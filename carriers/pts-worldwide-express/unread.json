@@ -1,0 +1,8 @@
+{
+  "errors[].message": "The service's own word on the call; the error's code is read.",
+  "message": "The service's own word on the call; the error's code is read.",
+  "response.estimatedDeliveryDate": "An estimate that neither of the carrier's pages shows.",
+  "response.lastMileAgentName[]": "A changed reply made up by a test.",
+  "response.maskedReceiverAddress": "The recipient's address with nearly every letter masked.",
+  "response.originCountryCode": "The country the parcel was sent from, for which a result has no field."
+}

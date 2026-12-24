@@ -1,0 +1,7 @@
+{
+  "Parts[].AWB_DLV_SEQ": "The number of the part within the waybill.",
+  "Parts[].Events[].Remarks": "A note for the ground staff on the containers.",
+  "Parts[].Events[].Weight": "The weight of the pieces the event moved; the waybill's own weight is read.",
+  "Product": "A code for the product; no page gives its name.",
+  "TotalVolume": "The volume, for which a result has no field."
+}

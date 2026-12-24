@@ -1,0 +1,20 @@
+{
+  "currentStatus.currentStatusCategory": "The group of the current status; its code and wording are read.",
+  "customerMobileNumber": "A telephone number.",
+  "receiverAddress.customerMobileNumber": "A telephone number.",
+  "otherDetails.response[].line_item_dtls.recepient_dtls.mobileNo": "A telephone number.",
+  "otherDetails.response[].line_item_dtls.signatory_mobile": "A telephone number.",
+  "receiverAddress.customerIdentificationNumber": "An identity number.",
+  "otherDetails.response[].line_item_dtls.signatory_id": "An identity number.",
+  "customerName": "The recipient's name again, read only when the address does not name them.",
+  "expectedDeliveryDate": "A day beside the item; no reply for one still on its way has proven that it is an estimate.",
+  "line_item_dtls.*": "A reply without its envelope, made up by a test.",
+  "total_count": "A reply without its envelope, made up by a test.",
+  "track_trace_details[].*": "A reply without its envelope, made up by a test.",
+  "merchantName": "The shop or the post itself; the page does not say that it is the sender.",
+  "otherDetails.response[].line_item_dtls.exp_delivery_time": "An estimate whose meaning no reply on its way has proven; a filled one is named in `unread_estimates`.",
+  "otherDetails.response[].track_trace_details[].expected_time": "The scan's own clock again.",
+  "otherDetails.response[].track_trace_details[].remarks": "A free remark that can name people.",
+  "otherDetails.response[].track_trace_details[].source": "The computer system the scan comes from.",
+  "paymentBankReferenceNumber": "The bank's reference of a payment."
+}

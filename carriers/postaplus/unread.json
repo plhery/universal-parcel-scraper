@@ -1,0 +1,6 @@
+{
+  "responseResult[].dt[].location": "The code of the station, read only when its name is missing.",
+  "responseResult[].dt[].shipmentStatusBar": "The step of the page's progress rail; the scan's code decides the stage.",
+  "responseResult[].st.holdAtPosta": "Whether PostaPlus holds the parcel at its counter; no reply has shown it set.",
+  "responseResult[].st.shipmentDate": "The day of the booking; the scans have their own clocks."
+}

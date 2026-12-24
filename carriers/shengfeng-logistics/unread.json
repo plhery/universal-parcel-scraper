@@ -1,0 +1,15 @@
+{
+  "[].createDate": "When the order was made or collected; the traces have their own clocks.",
+  "[].pickDate": "When the order was made or collected; the traces have their own clocks.",
+  "[].fromCity": "The sender's town, for which a result has no field.",
+  "[].odrGooName": "What the goods are.",
+  "[].odrGooNum": "The number of pieces and their volume, for which a result has no field.",
+  "[].odrGooVol": "The number of pieces and their volume, for which a result has no field.",
+  "[].odrGooWt": "A weight without a unit.",
+  "[].odr_reveiveMobile": "The recipient's telephone number.",
+  "[].status": "The order's status again; the traces give it with their clocks.",
+  "[].traces[].opContacts": "The staff who made the trace.",
+  "[].traces[].opExeType": "A letter for the kind of step, whose meaning the page does not give.",
+  "[].traces[].opNextType": "A letter for the kind of step, whose meaning the page does not give.",
+  "[].traces[].opSiteName": "The branch that wrote the trace, which can be another than where the goods are; the trace's town is read."
+}
