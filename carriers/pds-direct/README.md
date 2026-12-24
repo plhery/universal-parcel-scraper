@@ -31,8 +31,8 @@ one more try.
 - Scans carry wording, not codes, staged by the shared wording rules. The delivery's stage comes from
   its status name when the rules read it, else from the newest staged scan.
 - The page reads a scan's time without an offset in the browser's zone, so it is kept as a wall clock.
-- The expected delivery is the planned day when the page shows the ETA, else the due day. A collection,
-  or a delivered order, has none.
+- The expected delivery is the planned day with its ETA window, or else the timeslot's hours, when the
+  page shows the ETA, and the due day otherwise. A collection, or a delivered order, has none.
 - The page does not read the reference back from the reply, so the adapter cannot bind the reply to it.
 - The recipient, their address, the driver and who signed are read from the delivery stop. The
   collection's address and driver, the contacts, the photo, the signature and the weight, which has

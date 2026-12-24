@@ -75,13 +75,22 @@ function readDay(value: unknown): string | null {
   return match && real(Number(match[1]), Number(match[2]), Number(match[3])) ? `${match[1]}-${match[2]}-${match[3]}` : null;
 }
 
+/** Two hours of a day, as "10:00 - 14:00" or "10:00:00-14:00:00", or nothing when they are no window. */
+function readHours(value: string): string {
+  const [, from, until] = /^((?:[01]\d|2[0-3]):[0-5]\d)(?::[0-5]\d)? ?[-–] ?((?:[01]\d|2[0-3]):[0-5]\d)(?::[0-5]\d)?$/.exec(value) ?? [];
+  return from && until && from < until ? `${from}–${until}` : '';
+}
+
 /**
- * The day the page gives for the delivery: the planned date when it shows the ETA, else the due date. A
- * collection's order has none.
+ * The day the page gives for the delivery: the planned date when it shows the ETA, with its "ETA window" or else the
+ * hours of its timeslot, and the due date otherwise. A collection's order has none.
  */
 function expectedDay(order: Record<string, unknown>): string | null {
   if (order.isPickup === true || !isRecord(order.delivery)) return null;
-  return order.showETADateInsteadOfDueDate === true ? readDay(order.delivery.date) : readDay(order.delivery.dueDate);
+  if (order.showETADateInsteadOfDueDate !== true) return readDay(order.delivery.dueDate);
+  const day = readDay(order.delivery.date), { etaWindow, timeFrom, timeUntil } = order.delivery;
+  const hours = readHours(text(etaWindow, 40)) || readHours(`${text(timeFrom, 20)}-${text(timeUntil, 20)}`);
+  return day && hours ? `${day} ${hours}` : day;
 }
 
 /** The recipient, the driver and who signed, from the delivery stop. A collection's order has none. */

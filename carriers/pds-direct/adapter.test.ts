@@ -43,10 +43,15 @@ describe('PDS Direct', () => {
     for (const field of ['receiver_name', 'signed_by', 'courier_name']) expect(collection).not.toHaveProperty(field);
   });
 
-  it('gives the planned delivery day before delivery, the due date when the page shows it, and none for a collection', () => {
+  it('gives the planned delivery day with its window before delivery, the due date when the page shows it, and none for a collection', () => {
     const planned = parsePdsDirectReply(withReply({ status: 'Planned', milestones: reply.milestones.slice(0, 2) }), REFERENCE);
     expect(planned).toMatchObject({ current_stage: 'accepted', last_status_text: 'Planned', last_update_local: '2026-03-12T09:41:30',
-      expected_delivery: '2026-03-14' });
+      expected_delivery: '2026-03-14 10:00–14:00' });
+    // Without an ETA window, the hours of the timeslot; without either, the day alone.
+    const slot = (fields: Record<string, unknown>) => parsePdsDirectReply(JSON.stringify({ ...JSON.parse(withOrder({ delivery: { ...reply.order.delivery, ...fields } })),
+      status: 'Planned', milestones: reply.milestones.slice(0, 2) }), REFERENCE).expected_delivery;
+    expect(slot({ etaWindow: '-', timeFrom: '08:00:00', timeUntil: '17:30:00' })).toBe('2026-03-14 08:00–17:30');
+    expect(slot({ etaWindow: '', timeFrom: '00:00:00', timeUntil: '00:00:00' })).toBe('2026-03-14');
     const due = JSON.parse(withOrder({ showETADateInsteadOfDueDate: false, delivery: { ...reply.order.delivery, dueDate: '2026-03-16' } }));
     expect(parsePdsDirectReply(JSON.stringify({ ...due, status: 'In transit', milestones: reply.milestones.slice(0, 2) }), REFERENCE))
       .toMatchObject({ expected_delivery: '2026-03-16' });
