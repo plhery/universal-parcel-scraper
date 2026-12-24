@@ -71,7 +71,7 @@ function branch(row: Record<string, unknown>): string {
 
 /**
  * One scan: its wording, code, clock and branch. Its `detalle`, which on a
- * delivery names who took the parcel and the driver, is not kept.
+ * delivery repeats who took the parcel and gives the driver's number, is not kept.
  */
 function projectScan(row: unknown): { key: string; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'PDQ returned an invalid scan');
@@ -118,6 +118,15 @@ function pickupOffice(shipment: Record<string, unknown>): string | null {
   if (!notice || text(notice, 'tipo', 40) !== 'retiro-oficina') return null;
   const name = branch(notice);
   return name ? `PDQ ${name}` : '';
+}
+
+/** The recipient's town and, once the shipment is delivered, who took it. */
+function recipientDetails(shipment: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'receiver_address' | 'signed_by'> {
+  const destination = record(shipment, 'destino');
+  const receipt = delivered ? record(shipment, 'recibidoPor') : undefined;
+  const town = destination ? text(destination, 'poblacion', 120) : '';
+  const signatory = receipt ? text(receipt, 'nombre', 120) : '';
+  return { ...(town ? { receiver_address: town } : {}), ...(signatory ? { signed_by: signatory } : {}) };
 }
 
 /**
@@ -174,6 +183,7 @@ export function parsePdq(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expected,
+    ...recipientDetails(shipment, stage === 'delivered'),
     ...(office ? { pickup_point: office } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

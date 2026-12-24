@@ -60,17 +60,17 @@
       "status",
       "history",
       "location",
-      "provider_code",
       "eta",
-      "pickup_point"
+      "pickup_point",
+      "destination",
+      "signatory",
+      "provider_code"
     ],
     "discarded": [
       "progress_rail",
       "customer_reference",
       "origin",
-      "destination",
       "postcodes",
-      "signatory",
       "staff_details",
       "event_details",
       "payment_details"

@@ -27,9 +27,10 @@ tracking page makes.
 - The shipment's `estado` decides a delivery. When the page's notice asks the recipient to
   collect the shipment at a PDQ office, it is ready for pickup there and that office is the
   pickup point. Otherwise the newest staged scan stands, then the `estado`.
-- A scan's detail line, which on a delivery names who received the parcel and the driver, is
-  not kept. Neither are the shipper's references, the label locator, the sender's postcode,
-  the origin and destination towns, who received the parcel or the freight still to pay.
+- The recipient's town and who received the parcel are read. The reply has no street.
+- A scan's detail line, which on a delivery repeats who received the parcel and gives the
+  driver's staff number, is not kept. Neither are the shipper's references, the label locator,
+  the sender's town and postcode or the freight still to pay.
 
 ## Limitations
 

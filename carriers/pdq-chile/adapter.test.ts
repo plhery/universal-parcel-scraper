@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PDQ_API, PdqTracker } from './adapter.js';
 import { normalizePdqNumber, parsePdq } from './parser.js';
 import { pdqMappedStage, pdqStage, pdqSummaryStage, statusMap } from './status.js';
@@ -59,7 +60,7 @@ describe('PDQ HTTP adapter', () => {
     expect(result).not.toHaveProperty('pickup_point');
   });
 
-  it('keeps the delivery and the failed attempt before it, without the detail lines, the references, the postcode or who received it', () => {
+  it('keeps the delivery and the failed attempt before it, with the recipient’s town and who took it, without the detail lines, the references or the sender', () => {
     const result = parsePdq(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update_local: '2026-03-13T16:42:00', expected_delivery: null });
@@ -72,7 +73,9 @@ describe('PDQ HTTP adapter', () => {
       ['LLEG', 'in_transit', 'carrier_map'],
       ['CPCE', 'in_transit', 'carrier_map'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(PERSONAL);
+    expect(result).toMatchObject({ receiver_address: 'Sample Town', signed_by: 'Sample Person' });
+    expect(JSON.stringify({ ...result, signed_by: null })).not.toMatch(PERSONAL);
+    expect(viewerText(result)).not.toContain('Sample Person');
   });
 
   it('reads the page’s notice to collect the parcel at a branch as ready for pickup there, and keeps the branch after the collection', () => {

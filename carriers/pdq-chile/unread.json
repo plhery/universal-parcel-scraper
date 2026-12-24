@@ -1,0 +1,20 @@
+{
+  "expedicion.aviso.delegacion.codigo": "The key of the branch whose name is read.",
+  "expedicion.aviso.desde.*": "Since when the parcel waits at the branch, which the history dates.",
+  "expedicion.bultos": "How many pieces the shipment has, for which a result has no field.",
+  "expedicion.destino.delegacion.codigo": "The key of the branch that serves the recipient's town.",
+  "expedicion.destino.delegacion.nombre": "The branch that serves the recipient's town; the one a parcel waits at is read from the notice.",
+  "expedicion.distanciaKm": "How far the parcel travels.",
+  "expedicion.eventos[].delegacion.codigo": "The key of the branch whose name is read.",
+  "expedicion.eventos[].descripcion[]": "A changed reply made up by a test.",
+  "expedicion.eventos[].detalle": "Who received the parcel, read from `recibidoPor`, with the driver's staff number.",
+  "expedicion.intentos": "How many times the delivery was tried, for which a result has no field.",
+  "expedicion.localizador": "The code printed on the parcel's label.",
+  "expedicion.recibidoPor.conductor": "The driver's staff number.",
+  "expedicion.recibidoPor.fecha": "The day of the delivery, whose scan is read.",
+  "expedicion.recibidoPor.hora": "The hour of the delivery, whose scan is read.",
+  "expedicion.referencia*": "The sender's reference for the parcel.",
+  "expedicion.remitente.codigoPostal": "The sender's postcode.",
+  "expedicion.remitente.delegacion.*": "The branch the parcel was sent from, for which a result has no field.",
+  "expedicion.remitente.poblacion": "The sender's town, for which a result has no field."
+}
