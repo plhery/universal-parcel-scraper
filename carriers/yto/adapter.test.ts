@@ -155,6 +155,10 @@ describe('YTO domestic parser', () => {
     expect(point()).toBe('示例超市');
     signed.description = '您的快件已领取，收件人在[代收点]取件（凭取件码领取），如有疑问请联系站点：13000000000';
     expect(point()).toBe('Example驿站');
+    // The wait gave the address too, which the delivery's name for the same point doesn't take away.
+    stored.description = `您的快件已到达[示例驿站]示例路1号101室，请您及时取件${help}`;
+    signed.description = '您的快件已领取，收件人在[示例路101示例驿站]取件（凭取件码领取），如有疑问请联系站点：13000000000';
+    expect(point()).toBe('示例驿站\n示例路1号101室');
   });
 
   it("reads a warehouse's check-in, under the station's code, as no parcel to collect", () => {

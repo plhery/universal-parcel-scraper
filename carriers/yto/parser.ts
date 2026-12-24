@@ -69,7 +69,8 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     const stage = checkedIn || sentOn ? 'in_transit' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     if (stage === 'delivered') {
       signer = ytoSigner(details) || signer;
-      pickup = ytoCollectedAt(details) || pickup;
+      // The wait's own scan can give the address, which this one never does.
+      if (!pickup.includes('\n')) pickup = ytoCollectedAt(details) || pickup;
     }
     if (stage === 'ready_for_pickup') pickup = ytoPickupPoint(details) || pickup;
     const shown = sentOn ? YTO_SENT_ON_CLAUSE : label;
