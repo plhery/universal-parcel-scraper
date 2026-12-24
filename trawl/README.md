@@ -560,7 +560,8 @@ page is the same for every number, which stands in the address's fragment: page 
 two hours SF's own delivery network keeps them.
 
 The image sets `LOG_LEVEL=warn`. TRAWL's request log includes the page path, where some
-carriers put the parcel number; `LOG_LEVEL=info` turns that log on. Each tier that fails, is
+carriers put the parcel number; `LOG_LEVEL=info` turns that log on. The lines it writes at every level
+name a page by its host alone. Each tier that fails, is
 blocked or times out logs a `tier.failure` warning with the page's host, its status, the page's HTTP status and
 the error it caught: the error's name and the first line of its message, up to 200 characters,
 without URLs or query strings and with runs that could be identifiers masked.

@@ -1,6 +1,8 @@
 // TRAWL says why a tier failed only at info level, which the image keeps off for
 // its page paths. These patches log each failed tier at warn level instead,
 // with the name of the error it caught. Replies and their timings are unchanged.
+// The lines TRAWL writes at every level name a page by its host alone: its path or
+// query can hold the parcel's number.
 
 /** One bounded line without URLs, query strings or runs that could be identifiers. */
 export function boundedError(text) {
@@ -38,9 +40,14 @@ const PATCHES = {
   tier2: [[caught(authTier2), named(authTier2)]],
   orchestrator: [['    deps.onTierAttempt?.(publicResult', '$&, r.errorName'],
     ['          onTierAttempt: (attempt) => {\n' + attempt, '          onTierAttempt: (attempt, errorName) => {\n' + attempt + ', errorName']],
-  requestLogging: [[traced + ') => {\n      originalAttempt?.(attempt)\n', traced + ', errorName?: string) => {\n'
+  requestLogging: [['      reason: safeMessage(error instanceof Error ? error.message : String(error)),\n',
+    '      reason: boundedError(error instanceof Error ? error.message : String(error)),\n'],
+  [traced + ') => {\n      originalAttempt?.(attempt)\n', traced + ', errorName?: string) => {\n'
     + '      originalAttempt?.(attempt)\n      const failure = tierFailure(attempt, errorName, req.url)\n'
     + '      if (failure) log("warn", "scrape", { event: "tier.failure", request: id, ...failure })\n']],
+  // The solvers' list of a page's frames starts with the page itself, and a refused landing names the page asked for.
+  solvers: [['frameUrls.map((u) => u.slice(0, 80)).join(" | ")', 'frameUrls.map((u) => (URL.canParse(u) && new URL(u).host) || "<no host>").join(" | ")']],
+  crossedLanding: [['    return `${url.protocol}//${url.host}${url.pathname}`\n', '    return `${url.protocol}//${url.host}`\n']],
 };
 
 /** Patches TRAWL's sources by file key, and stops when the code they change has moved. */
@@ -49,6 +56,6 @@ export function logTierFailures(sources) {
     if (source.split(needle).length !== 2) throw new Error(`TRAWL ${file} changed: review the tier failure log`);
     return source.replace(needle, text);
   }, sources[file])]));
-  patched.requestLogging = 'import { tierFailure } from "./tier-failure-log.mjs"\n' + patched.requestLogging;
+  patched.requestLogging = 'import { boundedError, tierFailure } from "./tier-failure-log.mjs"\n' + patched.requestLogging;
   return patched;
 }

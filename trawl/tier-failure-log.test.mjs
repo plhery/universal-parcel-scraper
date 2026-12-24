@@ -148,10 +148,33 @@ export async function runLoggedScrape(
   }
 }
 `,
+  solvers: `import type { Page } from "playwright-core"
+
+export function listFrames(page: Page) {
+  const frameUrls = page
+    .frames()
+    .map((f) => f.url())
+    .filter((u) => u && u !== "about:blank")
+  if (frameUrls.length > 0) console.log("[solvers] frames:", frameUrls.map((u) => u.slice(0, 80)).join(" | "))
+}
+`,
+  crossedLanding: `export function forLog(candidate: string): string {
+  try {
+    const url = new URL(candidate)
+    return \`\${url.protocol}//\${url.host}\${url.pathname}\`
+  } catch {
+    return "<unparseable url>"
+  }
+}
+
+export function refuseLanding(requestedUrl: string, landed: string) {
+  console.log(\`[crossed-landing] \${forLog(requestedUrl)} landed on \${landed}, a host it does not lead to\`)
+}
+`,
 };
 
 // TRAWL's logger at the image's level, and the helpers the reduced sources call.
-const prelude = `import { tierFailure } from ${JSON.stringify(new URL('./tier-failure-log.mjs', import.meta.url).href)}
+const prelude = `import { boundedError, tierFailure } from ${JSON.stringify(new URL('./tier-failure-log.mjs', import.meta.url).href)}
 const ranks = { error: 0, warn: 1, info: 2, debug: 3, silent: -1 }
 const LOG_LEVEL = "warn"
 const quote = (value) => {
@@ -180,7 +203,7 @@ const isHardNetworkFailure = (err) => err instanceof Error && /ERR_NAME_NOT_RESO
 `;
 
 async function load(sources) {
-  const body = ['tier2', 'browser', 'orchestrator', 'requestLogging']
+  const body = ['tier2', 'browser', 'orchestrator', 'requestLogging', 'solvers', 'crossedLanding']
     .map(file => stripTypeScriptTypes(sources[file].replace(/^import .*\n/gm, ''), { mode: 'strip' })).join('\n');
   return import(`data:text/javascript;base64,${Buffer.from(prelude + body).toString('base64')}`);
 }
@@ -240,6 +263,27 @@ test('an exception in the browser tier is named, and a tier that succeeds logs n
   assert.deepEqual(succeeded.result, { tier: 2, html: '<html>synthetic</html>', timings: [{ tier: 2, status: 'success', durationMs: succeeded.result.timings[0].durationMs }] });
 });
 
+test('no line the image always logs holds the page\'s path or query', async () => {
+  const module = await load(logTierFailures(upstream));
+  const lines = [];
+  const saved = { log: console.log, error: console.error };
+  console.log = (...parts) => lines.push(parts.join(' '));
+  console.error = line => lines.push(line.replace(/totalMs=\d+/, 'totalMs=0'));
+  try {
+    module.listFrames({ frames: () => [url, 'about:blank', 'https://challenges.example.test/turnstile/f/av0?sitekey=1', 'about:srcdoc'].map(address => ({ url: () => address })) });
+    module.refuseLanding(url, 'parking.example.test');
+    await module.runLoggedScrape('native', { url }, {}, async () => {
+      throw new Error(`Max tier reached - refused crossed landing on parking.example.test: ${url} does not lead there`);
+    }).catch(() => {});
+  } finally { Object.assign(console, saved); }
+  assert.deepEqual(lines, [
+    '[solvers] frames: parcel.example.test | challenges.example.test | <no host>',
+    '[crossed-landing] https://parcel.example.test landed on parking.example.test, a host it does not lead to',
+    'level=error scope=scrape event=request.failure request=abc123 source=native totalMs=0'
+      + ' reason="Max tier reached - refused crossed landing on parking.example.test: <url> does not lead there"',
+  ]);
+});
+
 test('only failed, blocked and timed-out tiers produce a warn line', () => {
   for (const status of ['success', 'skipped', 'needs-js']) assert.equal(tierFailure({ tier: 1, status, durationMs: 1 }), undefined);
   assert.deepEqual(tierFailure({ tier: 3, status: 'blocked', durationMs: 9, reason: 'cloudflare-persistent', statusCode: 403 }),
@@ -265,7 +309,8 @@ test('failure text keeps one bounded line without addresses, queries or identifi
 
 test('the build stops when the code the patches change has moved', () => {
   for (const [file, source] of Object.entries(upstream)) {
-    assert.throws(() => logTierFailures({ ...upstream, [file]: source.replaceAll('onTierAttempt', 'onAttempt').replaceAll('catch (err)', 'catch (e)') }),
+    assert.throws(() => logTierFailures({ ...upstream, [file]: source.replaceAll('onTierAttempt', 'onAttempt').replaceAll('catch (err)', 'catch (e)')
+      .replace('u.slice(0, 80)', 'u').replace('${url.pathname}', '') }),
       new RegExp(`TRAWL ${file} changed`));
   }
   assert.throws(() => logTierFailures({ ...upstream, tier2: upstream.tier2 + upstream.tier2 }), /TRAWL tier2 changed/);
@@ -274,6 +319,6 @@ test('the build stops when the code the patches change has moved', () => {
 test('the image installs the helper beside the request log that imports it', () => {
   const dockerfile = readFileSync(new URL('./Dockerfile', import.meta.url), 'utf8');
   assert.match(dockerfile, /^COPY tier-failure-log\.mjs \/app\/apps\/api\/src\/tier-failure-log\.mjs$/m);
-  assert.ok(logTierFailures(upstream).requestLogging.startsWith('import { tierFailure } from "./tier-failure-log.mjs"\n'));
+  assert.ok(logTierFailures(upstream).requestLogging.startsWith('import { boundedError, tierFailure } from "./tier-failure-log.mjs"\n'));
   assert.match(readFileSync(new URL('./install.mjs', import.meta.url), 'utf8'), /from '\/app\/apps\/api\/src\/tier-failure-log\.mjs'/);
 });

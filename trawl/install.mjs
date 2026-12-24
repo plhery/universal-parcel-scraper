@@ -325,9 +325,10 @@ await checkLegacyCamoufox();
 const poolPath = '/app/packages/browser/src/pool.ts';
 writeFileSync(poolPath, fedexBrowserPool(readFileSync(poolPath, 'utf8')));
 
-// A failed tier says why at the image's warn level.
+// A failed tier says why at the image's warn level, and no line at that level names a page beyond its host.
 const tierFailurePaths = { browser: '/app/packages/tiers/src/tiers/browser.ts', tier2: '/app/packages/tiers/src/tiers/2.ts',
-  orchestrator: orchestratorPath, requestLogging: '/app/apps/api/src/requestLogging.ts' };
+  orchestrator: orchestratorPath, requestLogging: '/app/apps/api/src/requestLogging.ts',
+  solvers: '/app/packages/tiers/src/solvers/index.ts', crossedLanding: '/app/packages/tiers/src/utils/crossedLanding.ts' };
 const tierFailureSources = logTierFailures(Object.fromEntries(Object.entries(tierFailurePaths)
   .map(([file, path]) => [file, readFileSync(path, 'utf8')])));
 for (const [file, path] of Object.entries(tierFailurePaths)) writeFileSync(path, tierFailureSources[file]);
