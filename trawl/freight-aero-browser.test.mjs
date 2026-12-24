@@ -22,6 +22,7 @@ function fixture({ status = 200, data = JSON.stringify(reply), headers = { 'cont
     for (let i = 0; i < sends; i++) {
       const req = request(page, sent()); let allowed = false;
       await routeHandler({ request: () => req, abort: async () => { state.aborted++; }, fallback: async () => { state.sent++; allowed = true; } });
+      while (allowed && state.answerAfter && !state.answerAfter()) await sleep(0);
       if (allowed) responseHandler?.({ request: () => req, status: () => status, headers: () => headers,
         body: async () => { if (delay) await sleep(delay); return Buffer.from(data); } });
     }
@@ -108,6 +109,22 @@ test('clicks the checkbox during the audio pause or without a solver, and report
   const g = fixture(); await runFreightAeroBrowser(g.options); assert.equal(g.state.native, 1); assert.equal(g.state.checkbox, 0); assert.equal(g.state.blocked, 0);
   const h = fixture({ audioBlocked: true, maxTimeout: 200 }); const r = await runFreightAeroBrowser(h.options);
   assert.equal(h.state.blocked, 1); assert.equal(r.capturedResponses.length, 0); assert.equal(r.reason, 'freight-aero-capture_missing'); assert.equal(h.state.closed, 1);
+});
+
+test('leaves the page ten seconds after a check that brought no lookup, and waits for one that was sent', async t => {
+  // The fake page's waits move the clock instead of taking the time.
+  const now = Date.now.bind(Date); let skew = 0; t.mock.method(Date, 'now', () => now() + skew);
+  const f = fixture({ audioBlocked: true, maxTimeout: 90000 });
+  f.page.waitForTimeout = async ms => { skew += ms; await sleep(0); };
+  const r = await runFreightAeroBrowser(f.options);
+  assert.equal(r.reason, 'freight-aero-capture_missing'); assert.ok(skew >= 10000 && skew < 11000, String(skew)); assert.equal(f.state.closed, 1);
+  const g = fixture({ maxTimeout: 90000 }); const answer = g.options.solveNativeCaptcha; let waits = 0;
+  g.page.waitForTimeout = async ms => { skew += ms; waits++; await sleep(0); };
+  // The lookup leaves at once and is answered long after those ten seconds.
+  g.options.solveNativeCaptcha = async (...args) => { void answer(...args); };
+  g.state.answerAfter = () => waits > 100;
+  const s = await runFreightAeroBrowser(g.options);
+  assert.equal(s.reason, 'freight-aero-reply'); assert.ok(waits > 100);
 });
 
 test('keeps refusals, block pages and malformed replies apart from history', async () => {

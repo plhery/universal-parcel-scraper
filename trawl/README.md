@@ -759,8 +759,9 @@ Biman's waybills go through CHAMP's freight.aero tracker. The helper picks the a
 prefix names in the page's own list, enters the serial and asks; the page then shows its
 reCAPTCHA checkbox, which the helper ticks or, outside the audio pause, solves by audio. Once it
 calls back, the page posts the lookup, and only that main-frame POST for the one whole waybill and
-airline goes out, once. The helper returns each waybill's route, status and dated events,
-without weights; the token, cookies and page HTML stay in the context.
+airline goes out, once. A check that brings no lookup within ten seconds ends the visit. The
+helper returns each waybill's route, status and dated events, without weights; the token,
+cookies and page HTML stay in the context.
 
 Kuwait Post's tracker on moc.gov.kw sends its form to a Next.js server action. The helper waits
 for the page's reCAPTCHA checkbox, enters the item code, ticks the checkbox or, outside the audio

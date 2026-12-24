@@ -11,6 +11,8 @@ const WAYBILL = /^(\d{3})-(\d{8})$/;
 const CHALLENGE = /_cf_chl_opt|cf-chl-|<title>\s*(?:Just a moment|Attention Required|Access Denied)/i;
 const MAX_ROWS = 10;
 const MAX_EVENTS = 500;
+/** How long after the check, or the click on it, the page may take to post its lookup. */
+const POST_MS = 10000;
 
 /** The address the browser service knows a lookup by: the tracker with the whole waybill after its hash. */
 export const freightAeroPageUrl = waybill => `${FREIGHT_AERO_PAGE}#${waybill}`;
@@ -126,7 +128,9 @@ export async function runFreightAeroBrowser({ url, capture, handle, tier, maxTim
       await solveNativeCaptcha(page, Math.max(1, Math.min(30000, left() - 5000)),
         event => { if (event === 'audio_blocked') void audioBackoff.block(); });
     }
-    while (!rows.length) {
+    // The page posts its lookup as the check calls back: one that has not left some seconds later never will.
+    const until = Date.now() + POST_MS;
+    while (!rows.length && (lookups || Date.now() < until)) {
       left();
       await page.waitForTimeout(Math.min(250, left()));
     }
