@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseViettelPostHistory } from './history.js';
 
 import { HISTORY_NUMBER, historyFixture } from './fixtures/history.js';
@@ -21,6 +22,7 @@ describe('Viettel Post current guest history', () => {
   it('reads the sender, the courier of the round and the recipient the delivery names, and notes the estimate before it', () => {
     const delivered = parseViettelPostHistory(historyFixture(), HISTORY_NUMBER);
     expect(delivered).toMatchObject({ sender_name: 'EXAMPLE SHOP', courier_name: 'EXAMPLE COURIER', receiver_name: 'EXAMPLE RECIPIENT' });
+    expect(viewerText(delivered)).not.toMatch(/EXAMPLE COURIER|EXAMPLE RECIPIENT/);
     expect(delivered).not.toHaveProperty('courier_phone');
     expect(delivered).not.toHaveProperty('unread_estimates');
     const moving = historyFixture(); moving.data[0]!.TRACKING_ORDERS.splice(0, 2);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeFmTransportesNumber, parseFmTransportes } from './parser.js';
 import { fmTransportesMappedStage, fmTransportesStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -42,6 +43,7 @@ describe('FM Transportes guest response parser', () => {
     const result = parseFmTransportes(fixture(), NUMBER);
     expect(result).toMatchObject({ sender_name: 'SYNTHETIC SENDER', receiver_name: 'SYNTHETIC RECIPIENT', signed_by: 'SYNTHETIC SIGNATORY',
       receiver_address: 'Example Street, 88, SYNTHETIC ADDRESS DETAIL, Example District\n08000-000 Example City, ZZ' });
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|SYNTHETIC SIGNATORY|Example Street|ADDRESS DETAIL|08000-000/);
     const output = JSON.stringify(result);
     for (const reference of [NUMBER, 'SYNTHETIC INVOICE', 'SYNTHETIC ORDER', 'fiscalNoteNumber', 'receivedBy', 'orderNumber']) {
       expect(output, reference).not.toContain(reference);
