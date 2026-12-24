@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { parseCollicareReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -27,7 +28,11 @@ describe('ColliCare', () => {
     expect(parsed).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered (1/2)', last_update: '2026-03-12T12:41:00.000Z', expected_delivery: '2026-03-12T15:00:00.000Z',
       expected_delivery_from: '2026-03-11T23:00:00.000Z', weight_kg: 120.5 });
-    expect(JSON.stringify(parsed)).not.toMatch(/Eksempel|example\.invalid|døren|59\.91|0001 Oslo/u);
+    expect(parsed).toMatchObject({ sender_name: 'Eksempel Avsender AS', receiver_name: 'Eksempel Mottaker', receiver_address: 'Prøvegata 2\n0002 Oslo' });
+    // A package is still on its way, so nobody has signed for the shipment; its two packages have no one size.
+    for (const field of ['signed_by', 'delivery_note', 'dimensions_text']) expect(parsed).not.toHaveProperty(field);
+    expect(viewerText(parsed)).not.toMatch(/Mottaker|Prøvegata|0002/u);
+    expect(JSON.stringify(parsed)).not.toMatch(/Eksempelveien|EKSEMPEL-REF|example\.invalid|døren|59\.91|0001 Oslo/u);
   });
 
   it('reads a package number by its own steps, and a shipment with every package delivered as delivered', () => {
@@ -38,9 +43,12 @@ describe('ColliCare', () => {
     ]);
     expect(first).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', expected_delivery: null });
     expect(first.weight_kg).toBeUndefined();
+    expect(first).toMatchObject({ signed_by: 'Eksempel Mottaker', delivery_note: 'Satt ved døren; Eksempel kommentar', dimensions_text: '80 × 120 × 120 cm' });
+    expect(viewerText(first)).not.toMatch(/Mottaker|døren|kommentar/u);
     const second = parseCollicareReply(found, '370000000000001028');
     expect(second).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Avgangsregistrering Terminal 1000 Oslo',
       last_update: '2026-03-12T05:32:00.000Z', expected_delivery: '2026-03-12T15:00:00.000Z' });
+    expect(second).not.toHaveProperty('signed_by');
     const statuses = [{ ...order.orderStatuses[0], packageIds: order.orderStatuses[1].packageIds, packageCount: 2 }, ...order.orderStatuses.slice(1)];
     expect(parseCollicareReply(withOrder({ orderStatuses: statuses }), '70000000000000101'))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', expected_delivery: null });

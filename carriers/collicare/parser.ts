@@ -65,7 +65,7 @@ function readSteps(steps: unknown): CarrierEvent[] {
     const key = JSON.stringify([clock, code, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    // The proof of delivery (the signer's name, signature, photos and notes) and the step's coordinates are left out.
+    // The signature, photos and the step's coordinates are left out.
     const coded = code ? collicareCodeStage(code) : undefined;
     const worded = coded ? undefined : classifyWording(description, 'in_transit');
     events.push({ ...clock, description, ...(code ? { provider_code: code } : {}),
@@ -87,6 +87,34 @@ function deliveryWindow(details: Record<string, unknown>): Pick<CarrierResult, '
   });
   if (!to) return { expected_delivery: null };
   return { expected_delivery: to, ...(from && from < to ? { expected_delivery_from: from } : {}) };
+}
+
+/** The sender, and the recipient with the street, then the postcode and town. */
+function parties(order: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = isRecord(order.from) ? text(order.from.name, 160) : '';
+  const to = isRecord(order.to) ? order.to : {};
+  const receiver = text(to.name, 160);
+  const address = [text(to.street, 200), text(to.zipAndCity, 120)].filter(Boolean).join('\n');
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** The proof of the delivery, which the page shows as a name, a note and a comment; `packageId` names the package asked, if one was. */
+function proof(order: Record<string, unknown>, packageId: string): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  const step = (Array.isArray(order.orderStatuses) ? order.orderStatuses as unknown[] : []).filter(isRecord).find((row) => row.status === 'delivered'
+    && (text(row.podName, 160) || text(row.podDescr, 200) || text(row.podComment, 200))
+    && (!packageId || (Array.isArray(row.packageIds) && row.packageIds.some((id) => squeeze(text(id, 64)) === packageId))));
+  if (!step) return {};
+  const name = text(step.podName, 160);
+  const note = [...new Set([text(step.podDescr, 200), text(step.podComment, 200)])].filter(Boolean).join('; ');
+  return { ...(/\p{L}/u.test(name) ? { signed_by: name } : {}), ...(note ? { delivery_note: note } : {}) };
+}
+
+/** A package's sides, in metres, when their product is the cubic metres stated beside them. */
+function dimensionsOf(item: Record<string, unknown> | undefined): string | undefined {
+  const sides = [item?.width, item?.height, item?.depth].map((side) => (typeof side === 'number' && side > 0 ? side : 0)) as [number, number, number];
+  const volume = item?.m3;
+  if (typeof volume !== 'number' || !(volume > 0) || Math.abs(sides[0] * sides[1] * sides[2] - volume) > Math.max(0.01, volume * 0.05)) return undefined;
+  return `${sides.map((side) => Math.round(side * 1000) / 10).join(' × ')} cm`;
 }
 
 /** The reply for one number: the shipment or package it names, its steps newest first and its delivery window. */
@@ -148,6 +176,7 @@ export function parseCollicareReply(body: string, raw: string): CarrierResult {
   const lead = partial ? undefined : leadingScan(events, statusMap);
   const stage: Stage | undefined = partial ? 'in_transit' : (lead?.stage as Stage | undefined);
   const weight = typeof details.totalWeight === 'number' && Number.isFinite(details.totalWeight) && details.totalWeight > 0 ? details.totalWeight : undefined;
+  const dimensions = dimensionsOf(pkg ?? (packages.length === 1 ? packages[0] : undefined));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -156,6 +185,9 @@ export function parseCollicareReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(stage === 'delivered' ? { expected_delivery: null } : deliveryWindow(details)),
     ...(weight !== undefined && !pkg ? { weight_kg: weight } : {}),
+    ...(dimensions ? { dimensions_text: dimensions } : {}),
+    ...parties(order),
+    ...(stage === 'delivered' ? proof(order, pkg ? number : '') : {}),
     events,
   };
 }

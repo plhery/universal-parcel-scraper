@@ -32,7 +32,9 @@ window and weight. A lookup that fails to reach the tracker or hangs gets one mo
   would be kept as a wall clock.
 - As the page does, a shipment of several packages whose newest step is a delivery is on its way until
   every package is delivered, and its status names how many are.
-- Names, addresses, references, the proof of delivery and the steps' coordinates are left out.
+- The sender, the recipient and their address are read, and once delivered who signed and the note and
+  comment the page shows beside the name. A package's size is read when its sides give the volume stated
+  with them. References, the signature and the steps' coordinates are left out.
 - No number the tracker holds is public, so the found reply is synthetic, in the layout of the
   search's reply.
 
