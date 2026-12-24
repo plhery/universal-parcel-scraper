@@ -1622,7 +1622,7 @@ describe('classifyWording', () => {
       ['已离港', 'in_transit'], ['航班抵达中国【示例市】', 'in_transit'], ['快递派送完毕已签收（배송완료）', 'delivered'],
       // An ocean container back empty at the line's depot, the cargo out of it.
       ['Empty container returned', 'delivered'], ['Empty Container Returned from Customer', 'delivered'],
-      ['Empty Container Returned to Carrier at Destination', 'delivered'],
+      ['Empty Container Returned to Carrier at Destination', 'delivered'], ['Container empty returned', 'delivered'],
       ['Пошиљка примљена у пошти', 'accepted'], ['Пошиљка отпремљена из поште', 'in_transit'],
       ['Пошиљка отпремљена у иностранство - ИЗВОЗ', 'in_transit'], ['Parcel in terminal handling', 'in_transit'],
       ['Parcel in warehouse handling', 'in_transit'], ['Start Customs Clearence', 'customs'],

@@ -1301,7 +1301,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^快递派送完毕已签收(?:$|[（(])/.test(text)) return 'delivered';
   // An ocean container back empty at the line's depot: the consignee has taken the cargo out, so the goods are
   // delivered, not returned.
-  if (/^(?:i\/b )?empty container (?:returned|received from consignee)\b/.test(text)) return 'delivered';
+  if (/^(?:i\/b )?(?:empty container|container empty) (?:returned|received from consignee)\b/.test(text)) return 'delivered';
   // Pošte Srpske's rows in Serbian Cyrillic, as universal providers relay them for an international postal item: the item
   // taken in at a post office, dispatched from it and sent abroad on export ("… у иностранство - ИЗВОЗ").
   if (/^пошиљка примљена у пошти$/.test(text)) return 'accepted';
