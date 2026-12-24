@@ -106,7 +106,8 @@ carrier.
 - The recipient's name (`Recipient`) and address (`RecipientAddress`, else the town of
   `RecipientPostalCodeAndTown`) are read, and on a delivered parcel who received it
   (`ReceptorName`, on the delivery's scan). A Portuguese postcode and town after the
-  address's last comma go on a line of their own. The sender's name and contacts are not read.
+  address's last comma go on a line of their own. The sender's name (`Sender`) is read when the
+  record gives it, the sender's e-mail is not.
   The recipient's country (`RecipientCountryCode`) is the destination, and sets the clocks above.
   From state 6 on the record gives the sender in those fields, so a parcel with that scan gets no
   recipient and no destination.

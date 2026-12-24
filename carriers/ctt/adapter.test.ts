@@ -373,12 +373,12 @@ describe('CTT response parsing', () => {
     expect(result.events?.map((event) => event.description)).toEqual(['Delivered parcel', 'Em trânsito']);
   });
 
-  it('reads the recipient\'s name and address and who received the parcel, never the sender\'s identity', () => {
+  it('reads the sender\'s name, the recipient\'s name and address and who received the parcel, never the sender\'s contacts', () => {
     const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record() } }, TRACKING_NUMBER);
-    expect(result).toMatchObject({ receiver_name: 'Secret Recipient', receiver_address: '1 Example Street\n1000-001 Lisboa',
+    expect(result).toMatchObject({ sender_name: 'Secret Sender', receiver_name: 'Secret Recipient', receiver_address: '1 Example Street\n1000-001 Lisboa',
       signed_by: 'Secret Receptor' });
     const serialized = JSON.stringify(result);
-    for (const secret of ['Secret Sender', 'sender@example.invalid', 'SenderEmail', 'RecipientAddress', 'ReceptorName']) {
+    for (const secret of ['sender@example.invalid', 'SenderEmail', 'RecipientAddress', 'ReceptorName']) {
       expect(serialized).not.toContain(secret);
     }
     // An address without a Portuguese postcode after its last comma stays as written.

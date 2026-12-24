@@ -1,0 +1,12 @@
+{
+  "*Events.List[].State": "The name of the scan's state in Portuguese, used only when the scan has no words of its own.",
+  "*SenderEmail": "The sender's e-mail.",
+  "*ShipmentProduct": "Empty in every real reply, so how CTT names a product there isn't known.",
+  "data.ObjectEventsFromQuery.RecipientPostalCodeAndTown": "The recipient's town, used only when the address is missing.",
+  "ObjectCode": "The record as a test opens it by itself: in the reply this value is read.",
+  "Recipient": "The record as a test opens it by itself: in the reply this value is read.",
+  "RecipientAddress": "The record as a test opens it by itself: in the reply this value is read.",
+  "RecipientCountryCode": "The record as a test opens it by itself: in the reply this value is read.",
+  "RecipientPostalCodeAndTown": "The record as a test opens it by itself: in the reply this value is read.",
+  "Sender": "The record as a test opens it by itself: in the reply this value is read."
+}

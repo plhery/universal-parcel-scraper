@@ -222,17 +222,18 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
   // The parcel's countries are read: the recipient's, to tell a parcel bound
   // abroad, and the origin's on mail from abroad, the sender's country or else
   // the one whose post issued the number. The recipient's name and address, or
-  // the town alone, are read as the record gives them; the sender's identity
-  // and contacts are not. Once CTT sends the parcel back, those fields name the
-  // sender, so none of them is read.
+  // the town alone, and the sender's name are read as the record gives them; the
+  // sender's contacts are not. Once CTT sends the parcel back, the recipient's
+  // fields name the sender, so no name is read.
   const rows = eventsList.filter(isRecord).slice(0, 500);
   const sentBack = rows.some(row => row.StateId === SENT_BACK);
   const name = sentBack ? '' : clean(record.Recipient, 120);
   const address = sentBack ? '' : addressOf(record.RecipientAddress) || clean(record.RecipientPostalCodeAndTown, 120);
+  const shop = sentBack ? '' : clean(record.Sender, 120);
   const recipient = sentBack ? null : countryCode(record.RecipientCountryCode);
   const destination = recipient && recipient !== 'ZZ' ? recipient : null;
   const abroad = destination !== 'PT' ? destination : null;
-  const addressee = { ...(destination ? { destination_country: destination } : {}), ...(name ? { receiver_name: name } : {}),
+  const addressee = { ...(destination ? { destination_country: destination } : {}), ...(shop ? { sender_name: shop } : {}), ...(name ? { receiver_name: name } : {}),
     ...(address ? { receiver_address: address } : {}) };
   const sender = clean(record.SenderCountryCode, 8).toUpperCase();
   const origin = requested.endsWith('PT') ? null : /^[A-Z]{2}$/.test(sender) && sender !== 'PT' ? sender : requested.slice(-2);

@@ -53,13 +53,12 @@
       "history",
       "location",
       "provider_code",
+      "sender_name",
       "recipient_name",
       "recipient_address",
       "signatory"
     ],
-    "discarded": [
-      "sender_name"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [
