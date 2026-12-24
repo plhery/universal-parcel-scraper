@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "noOfficialPage": "down",
@@ -37,11 +38,13 @@
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
-      "sender and recipient addresses",
-      "customer reference"
+      "customer reference",
+      "sender address"
     ],
     "unavailable": [
       "eta"

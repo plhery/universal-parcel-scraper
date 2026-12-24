@@ -1,0 +1,11 @@
+{
+  "data.id": "The order's internal id.",
+  "data.events[].id": "The row's internal id.",
+  "data.events[].order": "The order's internal id, repeated on each of its rows.",
+  "data.customer_order_number": "The reference the shop gave the order.",
+  "data.created_at": "When the order was uploaded; the rows tell the parcel's own steps.",
+  "data.days": "How many days the route template takes to write its rows: a delivery planned before the parcel moved, not one XYL-Ships promises.",
+  "data.sending_address": "The sender's address, a town in China.",
+  "data.sending_name": "A field of the interface that the service's replies leave out.",
+  "data.receiving_name": "A field of the interface that the service's replies leave out."
+}
