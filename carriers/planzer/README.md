@@ -21,8 +21,8 @@ fallback tier.
    the app does not serve get HTTP 401.
    Planzer's messages link to `tracking.app.planzer.ch/delivery/info?deliveryNumber={shipment}&t={token}`.
    The page sends that token as a bearer token, and so does the lookup of a
-   parcel that keeps the link: the reply then names the recipient, or the Planzer
-   shop the parcel is delivered to. A token Planzer does not accept gives the
+   parcel that keeps the link: the reply then names the sender and the recipient, or
+   the Planzer shop the parcel is delivered to. A token Planzer does not accept gives the
    anonymous reply, not an error.
 2. Shared link: `GET https://trackandtrace.planzergroup.com/shared/sendungen/{number}?accessKey=…`,
    15 s timeout. The page has no status code; its five route steps are read from
@@ -114,6 +114,11 @@ country, or none, only once they have all missed the number.
   delivery address gives the recipient's name and address, with an addition such
   as a floor, else its consignee block does, and its country, which Planzer names in German. Who signed is
   read for a delivery; the signature image and the shared page's blocks are not.
+- The sender is the name of the address Planzer fetches the parcel from, which its page
+  shows as "Shipment from"; that address is not read. The delivery day comes with its
+  hours when Planzer plans them, from the first window's start to the last one's end.
+- The page's delivery instructions are the delivery note. Its remark, which can be anybody's, and the
+  sender's own reference are not read.
 - Once delivered, the delivery day is history: the estimate is cleared and the
   delivery scan's time becomes the delivery time.
 

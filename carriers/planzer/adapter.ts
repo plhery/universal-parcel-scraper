@@ -30,6 +30,7 @@ import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingCo
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { countryCode } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -104,6 +105,22 @@ function destination(address: unknown): Pick<CarrierResult, 'destination_country
   if (!name) return {};
   const code = countryCode(name);
   return code ? { destination_country: code } : { destination_country_name: name };
+}
+
+// A time of day alone: "08:00:00".
+const TIME_OF_DAY = /^(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?$/;
+
+/**
+ * The delivery day, with the hours Planzer plans to come: from the start of its window to the end of the last one, since a
+ * morning and an afternoon can each have one. Hours without a start or an end say less than the day.
+ */
+function estimate(deliveryDay: unknown): WindowEstimate {
+  const { date, timeWindowSettings } = record(deliveryDay);
+  const day = text(date);
+  const hours = record(timeWindowSettings);
+  const at = (value: unknown) => TIME_OF_DAY.exec(text(value).trim())?.[1];
+  const [start, end] = [at(hours.start), at(hours.secondEnd) ?? at(hours.end)];
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && start && end ? windowEstimate(`${day} ${start}`, `${day} ${end}`) : { expected_delivery: day || null };
 }
 
 const join = (separator: string, ...parts: unknown[]) => parts.map((part) => text(part).trim()).filter(Boolean).join(separator);
@@ -267,21 +284,27 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
   const weight = weightKg(matchingPositions);
   const dimensions = dimensionsText(matchingPositions);
   const point = pickupPoint(payload);
+  // Where Planzer fetched the parcel: "Shipment from" on its page. Its address stays out.
+  const sender = text(record(payload.pickupAddress).name).trim().slice(0, 120);
   const signer = status === 'delivered' ? text(record(payload.signature).name).trim().slice(0, 120) : '';
+  // "Instructions" on the page. Its "Remark" beside them can be anybody's.
+  const note = text(payload.instructions).replace(/\s+/g, ' ').trim().slice(0, 300);
   return {
     status,
     last_status_text: waiting ? waiting.description! : planzerDescription(statusText),
     last_update: events[0]?.time || null,
     // Once delivered, the delivery day is history, not an estimate.
-    expected_delivery: status === 'delivered' ? null : text(record(payload.deliveryDay).date) || null,
+    ...(status === 'delivered' ? { expected_delivery: null } : estimate(payload.deliveryDay)),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...destination(payload.deliveryAddress),
     ...(shipment && pieces.length ? { shipment_number: shipment, piece_numbers: pieces } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...recipient(payload, point !== undefined),
     ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events,
   };
 }

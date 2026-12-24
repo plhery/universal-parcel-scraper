@@ -9,6 +9,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { outsideCountryLast } from '../../core/testing/recognition.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   adapter,
   fetchPlanzer,
@@ -456,6 +457,25 @@ describe('Planzer message links', () => {
     expect(parcel).not.toHaveProperty('receiver_name');
     expect(parcel).not.toHaveProperty('receiver_address');
     expect(JSON.stringify(parcel)).not.toContain(TOKEN);
+  });
+
+  it('names the sender and gives the hours of the delivery, as the page shows them', () => {
+    const hours = (timeWindowSettings: unknown, over: Record<string, unknown> = {}) => parsePlanzerTrackingResponse(
+      body({ deliveryDay: { date: '2026-12-15', isDefinitive: true, timeWindowSettings }, ...over }), PARCEL).expected_delivery;
+    const sent = parsePlanzerTrackingResponse(body(), PARCEL);
+    expect(sent).toMatchObject({ sender_name: 'Made Up Shipper', expected_delivery: '2026-12-15' });
+    expect(JSON.stringify(sent)).not.toMatch(/Made Up Dock|Example Town/);
+    expect(hours({ start: '08:00:00', end: '10:30:00' })).toBe('2026-12-15 08:00–10:30');
+    expect(hours({ start: '08:00:00', end: '11:00:00', secondStart: '13:00:00', secondEnd: '16:00:00' })).toBe('2026-12-15 08:00–16:00');
+    for (const partial of [null, {}, { start: '08:00:00', end: null }, { start: null, end: '12:00:00' }, { start: 'morning', end: 'noon' }]) expect(hours(partial)).toBe('2026-12-15');
+  });
+
+  it('keeps the delivery instructions as the note only the owner reads, and leaves the remark out', () => {
+    const noted = parsePlanzerTrackingResponse(body({ instructions: ' Leave it with\nMade Up Neighbour ', remark: 'Made Up Remark' }), PARCEL);
+    expect(noted.delivery_note).toBe('Leave it with Made Up Neighbour');
+    expect(viewerText(noted)).not.toContain('Made Up Neighbour');
+    expect(JSON.stringify(noted)).not.toContain('Made Up Remark');
+    for (const instructions of [null, ' ', 4]) expect(parsePlanzerTrackingResponse(body({ instructions }), PARCEL)).not.toHaveProperty('delivery_note');
   });
 
   it('takes the shop from Planzer\'s own words alone, else the address is the recipient\'s', () => {
