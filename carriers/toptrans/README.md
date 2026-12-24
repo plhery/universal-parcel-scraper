@@ -40,8 +40,9 @@ apis.toptrans.cz.
 - The delivery time comes from the delivery scan, and the weight from `Hmotnost kg`.
 - A shipment without scans takes the page's `Stav zásilky` and is marked summary only.
 - The driver is the one of the delivery round (`Rozvozový řidič`), once a round has begun; the
-  driver who collected from the sender (`Svozový řidič`) is not read. The delivery driver's text
-  message, the sender's reference, the piece count, the pickup date and depots, and the cash on
+  page can give their phone alone. The driver who collected from the sender (`Svozový řidič`) is
+  not read. The delivery driver's text message, the sender's reference, the note (`Poznámka`),
+  which doesn't say whom it is for, the piece count, the pickup date and depots, and the cash on
   delivery are not kept.
 
 ## Limitations

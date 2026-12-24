@@ -21,8 +21,8 @@ waybill's rows, which Kuaidi100's carrier list links as the firm's tracker.
 
 - The service and the site are served over plain HTTP; the site's certificate has expired.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
-- The delivery row names the signer in brackets, a person or a town. The signer is a result field and
-  leaves the wording, as drivers and phones do.
+- The delivery row says in brackets who signed, on the sample a town, so the reader drops it, as it does
+  drivers and phones. The rows also name the staff who keyed them, which is not read.
 
 ## Limitations
 

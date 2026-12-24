@@ -25,8 +25,7 @@
     "localClocks": true
   },
   "capabilities": [
-    "history",
-    "signed_by"
+    "history"
   ],
   "portal": {
     "searchUrl": "http://www.xydwl.cn/search.html",
@@ -34,16 +33,14 @@
     "shows": [
       "status",
       "history",
-      "signed_by",
-      "signatory"
+      "signed_by"
     ],
     "scraped": [
       "status",
-      "history",
-      "signed_by",
-      "signatory"
+      "history"
     ],
     "discarded": [
+      "signed_by",
       "staff_details"
     ],
     "unavailable": [

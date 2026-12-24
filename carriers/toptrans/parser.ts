@@ -33,11 +33,10 @@ const LAST_PIECE = 'Číslo kusů do';
 const PIECES = 'Kusů';
 const WEIGHT_LABEL = 'Hmotnost kg';
 const STATUS_LABEL = 'Stav zásilky';
-const NOTE_LABEL = 'Poznámka';
 const DRIVER_LABEL = 'Rozvozový řidič';
 const SIGNER_LABEL = 'Přijal';
-// "<name> (420)600000000": a driver with their phone.
-const DRIVER = /^(\D{2,80}?)\s*(?:\((\d{3})\)\s*(\d{6,12}))?$/;
+// "<name> (420)600000000": a driver with their phone, or either of them alone.
+const DRIVER = /^(?:(\D{2,80}?)\s*)?(?:\((\d{3})\)\s*(\d{6,12}))?$/;
 const NOT_FOUND = 'Zásilka nenalezena';
 const HISTORY_HEADER = ['Depo', 'Čas - Status'];
 // Bot checks a firewall or CDN could put in place of the page: F5's rejection
@@ -163,8 +162,8 @@ function weightOf(fields: Map<string, string>): number | undefined {
  * The page TOPTRANS's tracking service on apis.toptrans.cz renders for one
  * shipment or piece number. The shipment number must be the one asked, or its
  * range of piece numbers must hold the piece asked. The driver who collected
- * from the sender, the delivery driver's text message, the sender's reference
- * and the cash on delivery are never read.
+ * from the sender, the delivery driver's text message, the sender's reference,
+ * the note and the cash on delivery are never read.
  */
 export function parseToptrans(html: string, raw: string): CarrierResult {
   const { number, kind } = normalizeToptransNumber(raw);
@@ -199,7 +198,6 @@ export function parseToptrans(html: string, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightOf(fields);
   const signer = stage === 'delivered' ? clean(fields.get(SIGNER_LABEL), 120) : '';
-  const note = clean(fields.get(NOTE_LABEL), 200);
   // The driver who brings a shipment back to its sender is not the recipient's.
   const onRound = events.some((event) => event.stage === 'out_for_delivery' || event.stage === 'delivered') && !events.some((event) => event.stage === 'returned');
   return {
@@ -211,7 +209,6 @@ export function parseToptrans(html: string, raw: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
-    ...(/\p{L}/u.test(note) ? { delivery_note: note } : {}),
     ...(onRound ? driverOf(fields) : {}),
     ...(kind === 'piece' ? { canonical_tracking_number: shipment } : {}),
     ...(events.length ? {} : { summary_only: true }),

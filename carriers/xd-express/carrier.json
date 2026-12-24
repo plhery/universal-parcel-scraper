@@ -51,7 +51,6 @@
       "related_tracking_numbers",
       "origin",
       "destination",
-      "signatory",
       "pickup_point",
       "driver_name"
     ],
@@ -63,7 +62,6 @@
       "related_tracking_numbers",
       "origin",
       "destination",
-      "signatory",
       "pickup_point",
       "driver_name"
     ],

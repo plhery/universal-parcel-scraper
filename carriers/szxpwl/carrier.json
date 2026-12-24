@@ -36,20 +36,19 @@
     "shows": [
       "status",
       "history",
-      "location",
-      "signatory"
+      "location"
     ],
     "scraped": [
       "status",
       "history",
-      "location",
-      "signatory"
+      "location"
     ],
     "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta",
-      "weight"
+      "weight",
+      "signatory"
     ]
   },
   "links": [],

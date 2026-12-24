@@ -63,19 +63,20 @@ describe('TOPTRANS tracking adapter', () => {
       ['2026-01-12T14:03:00+01:00', 'Vzorovice', 'Přijata objednávka přepravy', 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(result).toMatchObject({ signed_by: 'Novákova', courier_name: 'Petr Vzorný', courier_phone: '+420 600000002', delivery_note: 'Volat předem' });
-    for (const value of ['Novákova', 'Petr Vzorný', '600000002', 'Volat předem']) expect(viewerText(result), value).not.toContain(value);
-    // The driver who collected it, the delivery driver's message, the reference and the cash on delivery stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Příklad\b|600000001|Přijedu|REF-EXAMPLE|1234\.50|901|902/);
+    expect(result).toMatchObject({ signed_by: 'Novákova', courier_name: 'Petr Vzorný', courier_phone: '+420 600000002' });
+    for (const value of ['Novákova', 'Petr Vzorný', '600000002']) expect(viewerText(result), value).not.toContain(value);
+    // The driver who collected it, the delivery driver's message, the reference, the note and the cash on delivery stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Příklad\b|600000001|Přijedu|REF-EXAMPLE|Volat|1234\.50|901|902/);
   });
 
   it('names the driver of a round only, and who took a shipment only once it is delivered', () => {
-    const person = ['signed_by', 'courier_name', 'courier_phone', 'delivery_note'];
+    const person = ['signed_by', 'courier_name', 'courier_phone'];
     for (const name of person) expect(parseToptrans(transit, IN_TRANSIT)).not.toHaveProperty(name);
     // A driver planned before any round, and the driver of a shipment on its way back.
     const planned = parseToptrans(field('Rozvozový řidič', 'Petr Vzorný (420)600000002', field('Přijal', 'Novákova', transit)), IN_TRANSIT);
     for (const name of person) expect(planned).not.toHaveProperty(name);
     const nameless = parseToptrans(field('Rozvozový řidič', '(420)600000002'), DELIVERED);
+    expect(nameless).toMatchObject({ courier_phone: '+420 600000002' });
     expect(nameless).not.toHaveProperty('courier_name');
     expect(parseToptrans(field('Rozvozový řidič', 'Petr Vzorný'), DELIVERED)).toMatchObject({ courier_name: 'Petr Vzorný' });
     expect(parseToptrans(field('Rozvozový řidič', 'Petr Vzorný'), DELIVERED)).not.toHaveProperty('courier_phone');

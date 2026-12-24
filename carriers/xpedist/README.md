@@ -29,8 +29,8 @@ each step's status code and time. A lookup that fails to reach the tracker or ha
   after a failed delivery goes back to the sender, an exception until it ends, while one after the
   handover is the Retur Instant service bringing something back. The order's status code sets the parcel's stage.
 - The page reads a step's time without an offset as UTC, so it is kept as an instant.
-- The sender's name and the recipient's name and address are result fields. A step's place is the pickup
-  or delivery address, which is not kept, nor are the parties' phones and e-mails.
+- The sender's name, a firm's without its contact, and the recipient's name and address are result fields.
+  A step's place is the pickup or delivery address, which is not kept, nor are the parties' phones and e-mails.
 - The page writes the weight and the dimensions without a unit and the delivery's hour without its day, so
   none of them is read.
 - The older codes' letters are case-sensitive. A code whose case was lost is put back as the page does,

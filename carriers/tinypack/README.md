@@ -39,6 +39,8 @@ gets one more try.
   destination branch received the guía.
 - The stage follows the record's status code. At the destination branch, a guía the recipient collects
   there (OCURRE) is ready for pickup.
+- The page labels the sender `Remitente`, the recipient `Destinatario` and who received the parcel
+  `Recibe`.
 - The city the record sends the parcel to is the recipient's address; it gives no street. The payment
   terms and the origin city are not read.
 - The found fixture is synthetic, in the reply's layout, as no public guía is known.

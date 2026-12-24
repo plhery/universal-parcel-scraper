@@ -62,16 +62,9 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
   return wall ? { local_time: wall } : null;
 }
 
-/** The order's summary rows under a label, whatever its case: "Получатель" and "Адрес доставки". */
-function summary(rows: unknown, label: string, max: number): string {
-  if (!isRecord(rows)) return '';
-  const key = Object.keys(rows).find((name) => clean(name, 80).replace(/:$/, '').toLowerCase() === label);
-  return key ? text(rows[key], max) : '';
-}
-
 /**
- * The order's history newest first, staged by its wording, with the recipient and the address its summary
- * rows give. The other rows and the scans' notes are dropped: the shop fills them, with phones among them.
+ * The order's history newest first, staged by its wording. The summary rows and the notes are dropped: the
+ * shop fills them, with the recipient's details among them.
  */
 export function parseVestovoyReply(body: string, raw: string): CarrierResult {
   normalizeVestovoyCode(raw);
@@ -114,8 +107,6 @@ export function parseVestovoyReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const receiver = summary(order.rows, 'получатель', 120);
-  const address = summary(order.rows, 'адрес доставки', 250);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -123,8 +114,6 @@ export function parseVestovoyReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
-    ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

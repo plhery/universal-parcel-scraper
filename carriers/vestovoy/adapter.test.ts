@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, FORM, LOOKUP } from './adapter.js';
 import { parseVestovoyReply } from './parser.js';
-import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -18,7 +17,7 @@ const lookupWith = (body: string, status = 200) => vi.fn<typeof fetch>().mockImp
   (String(url) === FORM ? formPage() : new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=UTF-8' } })));
 
 describe('Vestovoy', () => {
-  it('reads the history newest first at its wall clocks, once each, without the notes', () => {
+  it('reads the history newest first at its wall clocks, once each, without the summary rows or the notes', () => {
     const result = parseVestovoyReply(found, ' tst  0000000001 ');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2026-03-14T12:47:00', 'Таможенное оформление', 'customs'],
@@ -29,17 +28,7 @@ describe('Vestovoy', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Таможенное оформление',
       last_update: null, last_update_local: '2026-03-14T12:47:00', expected_delivery: null });
     const kept = JSON.stringify(result);
-    for (const dropped of ['Тестовый курьер', '+7 900', 'Склад Москва', 'TST']) expect(kept).not.toContain(dropped);
-  });
-
-  it('names the recipient and the address of the summary rows', () => {
-    const withRows = (rows: unknown) => parseVestovoyReply(JSON.stringify({ ...reply, order: { ...reply.order, rows } }), 'TST 0000000001');
-    const result = parseVestovoyReply(found, 'TST 0000000001');
-    expect(result).toMatchObject({ receiver_name: 'Тестовый получатель', receiver_address: 'Москва, Примерная улица, 1' });
-    for (const value of ['Тестовый получатель', 'Примерная']) expect(viewerText(result), value).not.toContain(value);
-    for (const rows of [null, [], {}, { Получатель: '', 'Адрес доставки': null }]) {
-      for (const field of ['receiver_name', 'receiver_address']) expect(withRows(rows)).not.toHaveProperty(field);
-    }
+    for (const dropped of ['Тестовый', '+7 900', 'Примерная', 'Склад Москва', 'TST']) expect(kept).not.toContain(dropped);
   });
 
   it('reads ISO times, with an offset as an instant', () => {

@@ -27,6 +27,7 @@ const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const SIGNATURE = /^Received by\b\s*(.*?)\.?$/i;
 // A delivery appointment and its day: "New delivery appointment - 031225.", month, day and year.
 const APPOINTMENT = /^New delivery appointment - (\d{2})(\d{2})(\d{2})\.?$/i;
+const APPOINTED = /^(?:New delivery appointment|Delivery appointment change)\b/i;
 const CENTER = /^(\S.*?) Service Center$/i;
 const POUNDS = /^\d{1,6}(?:\.\d+)?$/;
 const POUNDS_TO_KG = 0.453_592_37;
@@ -170,8 +171,10 @@ export function parseWard(html: string, raw: string): CarrierResult {
   const [sender] = party($, group, 'From');
   const [receiver, ...address] = party($, group, 'To');
   const delivered = decided?.stage === 'delivered';
-  // An appointment made with the consignee replaces the due day.
-  const appointment = events.map(event => APPOINTMENT.exec(event.description!)).find(match => match);
+  // An appointment made with the consignee replaces the due day, until a later movement changes it without naming a day.
+  const appointments = events.filter(event => APPOINTED.test(event.description!));
+  const appointment = appointments.filter(event => event.local_time === appointments[0]!.local_time)
+    .map(event => APPOINTMENT.exec(event.description!)).find(match => match);
   const appointed = appointment ? calendarDay(`${appointment[1]}/${appointment[2]}/20${appointment[3]}`) : null;
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',

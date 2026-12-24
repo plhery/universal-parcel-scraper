@@ -14,6 +14,7 @@
   "ODS0[].S_AGY_ID": "The collecting branch's key. The scans name the branch.",
   "ODS0[].S_AGY_NM": "The collecting branch, which its own scans name.",
   "ODS0[].S_AGY_TEL_NO": "The collecting branch's phone.",
+  "ODS0[].S_CUST_NM": "The sender's name, which the page masks: it can be a private person's.",
   "ODS0[].S_TEL_NO": "The sender's phone.",
   "ODS0[].TRACKING_DTL[].SCAN_AGY_ID": "The key of the branch, whose name is read as the place.",
   "ODS0[].TRACKING_DTL[].SCAN_AGY_TEL_NO": "The phone of the branch that scanned the parcel.",

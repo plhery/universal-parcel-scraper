@@ -1,6 +1,4 @@
 {
   "message": "A changed reply made up by a test.",
-  "order.rows.Дата доставки": "A delivery date whose sense, planned or done, no reply has shown.",
-  "order.rows.Телефон": "The recipient's own phone.",
-  "order.rows.Шифр заказа": "The order code that was asked."
+  "order.rows.*": "A summary row, a label and a value the shop chooses. The rows of the found reply are made up, and no recorded reply shows which ones the tracker gives."
 }

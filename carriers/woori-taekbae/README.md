@@ -25,8 +25,8 @@ makes.
 ## Notes
 
 - The reply carries the sender's and recipient's names, phone numbers and the recipient's address
-  unmasked; the page masks them in the browser. The adapter reads both names and the address, and
-  never a phone number, the goods, the price or the scan's user.
+  unmasked; the page masks them in the browser. The adapter reads the recipient's name and address, and
+  never the sender, who may be a private person, a phone number, the goods, the price or the scan's user.
 - The place is the scan's branch or terminal (`SCAN_AGY_NM`), without phone numbers, and dropped
   when it holds a masked name or a driver. The page shows the scan's user (`SCAN_USER_NM`) as
   the place instead, which can be a shipper or a member of staff.

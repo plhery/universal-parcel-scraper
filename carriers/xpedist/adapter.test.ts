@@ -26,10 +26,11 @@ describe('Xpedist', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Colet livrat', last_update: '2026-03-14T09:12:44.512Z', expected_delivery: null, service_name: 'Standard' });
-    expect(result).toMatchObject({ sender_name: 'Example Sender, Example SRL', receiver_name: 'Example Recipient', receiver_address: 'Strada Model 2\nCluj-Napoca' });
+    expect(result).toMatchObject({ sender_name: 'Example SRL', receiver_name: 'Example Recipient', receiver_address: 'Strada Model 2\nCluj-Napoca' });
     const kept = JSON.stringify(result);
-    for (const personal of ['Strada Exemplu', 'example.com', '+40']) expect(kept, personal).not.toContain(personal);
+    for (const personal of ['Strada Exemplu', 'Example Sender', 'example.com', '+40']) expect(kept, personal).not.toContain(personal);
     for (const personal of ['Strada Model', 'Example Recipient']) expect(viewerText(result), personal).not.toContain(personal);
+    expect(parseXpedistReply(withOrder({ sender: { type: 'person', name: 'Example Sender' } }), 'XPDTEST00001').sender_name).toBe('Example Sender');
     const bare = parseXpedistReply(withOrder({ sender: { name: 'N/A' }, recipient: { name: '', address: 'null, null' } }), 'XPDTEST00001');
     for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(bare).not.toHaveProperty(field);
   });

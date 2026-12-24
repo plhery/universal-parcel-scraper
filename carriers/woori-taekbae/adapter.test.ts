@@ -130,14 +130,14 @@ describe('Woori Taekbae replies', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('reads the sender, and the recipient with their address, but no customer’s phone', () => {
+  it('reads the recipient with their address, but neither the sender nor a customer’s phone', () => {
     const named = parseWoori(delivered((_payload, shipment) => Object.assign(shipment, { S_CUST_NM: '예시상사', S_TEL_NO: '02-000-0001',
       R_CUST_NM: '홍예시', R_TEL_NO: '02-000-0002', R_HP_NO: '010-0000-0003', R_ZIP_CD: '00001', R_ZIP_ADDR: '경남 예시시 예시로 1 101호' })), SAMPLE);
-    expect(named).toMatchObject({ sender_name: '예시상사', receiver_name: '홍예시', receiver_address: '경남 예시시 예시로 1 101호\n00001' });
-    expect(JSON.stringify(named)).not.toMatch(/000-000/);
+    expect(named).toMatchObject({ receiver_name: '홍예시', receiver_address: '경남 예시시 예시로 1 101호\n00001' });
+    expect(JSON.stringify(named)).not.toMatch(/000-000|예시상사/);
     expect(viewerText(named)).not.toMatch(/홍예시|예시로/);
-    const nameless = parseWoori(delivered((_payload, shipment) => Object.assign(shipment, { S_CUST_NM: '', R_CUST_NM: null, R_ZIP_CD: '', R_ZIP_ADDR: ' ' })), SAMPLE);
-    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(nameless).not.toHaveProperty(field);
+    const nameless = parseWoori(delivered((_payload, shipment) => Object.assign(shipment, { R_CUST_NM: null, R_ZIP_CD: '', R_ZIP_ADDR: ' ' })), SAMPLE);
+    for (const field of ['receiver_name', 'receiver_address']) expect(nameless).not.toHaveProperty(field);
   });
 
   it('keeps the phones, the goods and the scan’s user out of the result', () => {

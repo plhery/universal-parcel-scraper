@@ -141,14 +141,14 @@ function eventsOf(rows: readonly unknown[]): CarrierEvent[] {
  * Reads the reply of `www.honamlogis.co.kr/tracking_number.php`, the lookup Woori Taekbae's
  * tracking page makes: JSON served as HTML. `MSG_ID` `0000` with no shipment is the page's
  * answer for a number it does not know; another `MSG_ID` is an error. A shipment names its
- * waybill in `SLIP_BARCD`, with the sender's and recipient's names, the recipient's address and
- * the scans oldest first. The phones, the goods, the price and the scan's user are never read.
+ * waybill in `SLIP_BARCD`, with the recipient's name and address and the scans oldest first. The
+ * sender, whose name the page masks, the phones, the goods, the price and the scan's user are never read.
  */
 export function parseWoori(body: string, raw: string): CarrierResult {
   const number = normalizeWooriNumber(raw);
   const { shipment, rows } = shipmentOf(json(body), number);
   const events = eventsOf(rows);
-  const sender = text(shipment, 'S_CUST_NM', 120), receiver = text(shipment, 'R_CUST_NM', 120);
+  const receiver = text(shipment, 'R_CUST_NM', 120);
   const address = [text(shipment, 'R_ZIP_ADDR', 300), text(shipment, 'R_ZIP_CD', 20)].filter(Boolean).join('\n');
 
   const lead = leadingScan(events, statusMap);
@@ -161,7 +161,6 @@ export function parseWoori(body: string, raw: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time! } : {}),
     expected_delivery: null,
-    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     events,

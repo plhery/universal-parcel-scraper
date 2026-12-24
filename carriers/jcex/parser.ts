@@ -48,8 +48,8 @@ const US_STATE_FIRST = /^([A-Z]{2}),\s*([^,\s][^,]{2,})$/;
 const HOME_CLOCK_STEP = /^(?:Flight arrival|Customs clearance has been completed|Shipment arrived at airport|Custom clearance completed)\.?$/i;
 const CUSTOMS_CODE = /^InTransit_Customs/;
 // Where other delivering partners say they left a parcel: "Delivered. Position: Front door", "Delivered - Left in a safe
-// place", "Delivered, Your parcel has been left at a safe place (ATL)".
-const LEFT = /^Delivered(?:\. Position: | - Left (?:at|in) (?:an? )?|, Your parcel has been left (?:at|in) (?:an? )?)(\p{L}[\p{L} /()-]{2,60})\.?$/iu;
+// place", "Delivered, Your parcel has been left at a safe place (ATL)". "Position: Meet customer" is the recipient in person.
+const LEFT = /^Delivered(?:\. Position: (?!Meet customer\b)| - Left (?:at|in) (?:an? )?|, Your parcel has been left (?:at|in) (?:an? )?)(\p{L}[\p{L} /()-]{2,60})\.?$/iu;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // Once JCEX takes a parcel in, it writes a timeline up to the delivering partner: rows on one

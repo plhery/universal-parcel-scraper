@@ -34,6 +34,7 @@ in place of the reply, is not.
   "Returned to Branch" is a rider's parcel back at the branch that delivers it.
 - A row's comment stays with the row. The member of staff who entered it, the recipient's phone and
   the order's own number are not read.
+- The sender is the reply's client, the account that handed in the order.
 - The address holds the street; the town and its district come from their own fields.
 - Times without an offset are wall clocks in Sri Lanka.
 

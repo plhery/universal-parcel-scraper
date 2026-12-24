@@ -28,9 +28,8 @@ reach the tracker or hangs gets one more try.
 
 ## Notes
 
-- The summary rows are labels and values the shop fills. The recipient's name and address are read; the
-  other rows and the history's notes, which can hold a phone, are dropped. Statuses carry no codes, so the
-  shared wording rules stage them.
+- The reply's summary rows and the history's notes are dropped: the shop fills them, with the recipient's
+  name, address and phone among them. Statuses carry no codes, so the shared wording rules stage them.
 - A history row's time without an offset is kept as a wall clock, as the form shows it.
 - The tracker no longer holds the code in the corpus, so the found reply is synthetic, in the layout
   the form's script reads.

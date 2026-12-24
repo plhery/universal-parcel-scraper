@@ -2,7 +2,6 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -62,11 +61,10 @@ function wallClock(value: unknown): string {
  * clock alone. Rows at one clock keep the reply's order, a repeated row is read once, and a row
  * whose waybill is not the number asked is a changed reply.
  */
-function scans(rows: readonly unknown[], number: string, readAt: number): { events: CarrierEvent[]; sentences: Map<CarrierEvent, string> } {
+function scans(rows: readonly unknown[], number: string, readAt: number): CarrierEvent[] {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
   const read: { local: string; index: number; event: CarrierEvent }[] = [];
-  const sentences = new Map<CarrierEvent, string>();
   for (const [index, row] of rows.entries()) {
     if (!isRecord(row) || typeof row.trackValue !== 'string') throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     if (normalizeTrackingNumber(clean(row.waybillNo, 64)) !== number) throw new SchemaError(PROVIDER, `${PROVIDER} did not answer for the parcel asked`);
@@ -79,17 +77,14 @@ function scans(rows: readonly unknown[], number: string, readAt: number): { even
     seen.add(key);
     const time = isoTime(local, XYDWL_ZONE);
     const staged = xydwlStage(code, description);
-    const event: CarrierEvent = {
+    read.push({ local, index, event: {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: XYDWL_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, description, ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    };
-    read.push({ local, index, event });
-    sentences.set(event, clean(row.trackValue, 2000));
+    } });
   }
-  const events = read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
+  return read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
     .map((scan) => scan.event);
-  return { events, sentences };
 }
 
 /** The reply's JSON. A bot check in its place is a challenge, anything else a changed reply. */
@@ -118,7 +113,7 @@ export function parseXydwl(payload: unknown, raw: string, readAt = Date.now()): 
   if (!keys.length) throw new NotFoundError(PROVIDER, `${PROVIDER} has no waybill under this number`);
   const rows = payload.list[keys[0]!];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history`);
-  const { events, sentences } = scans(rows, number, readAt);
+  const events = scans(rows, number, readAt);
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the waybill without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
@@ -130,7 +125,6 @@ export function parseXydwl(payload: unknown, raw: string, readAt = Date.now()): 
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

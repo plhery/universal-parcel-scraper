@@ -66,8 +66,7 @@
       "canonical_tracking_number",
       "signatory",
       "driver_name",
-      "driver_phone",
-      "remarks"
+      "driver_phone"
     ],
     "discarded": [
       "parcel_count",
@@ -76,6 +75,7 @@
       "departure_date",
       "delivery_comments",
       "customer_reference",
+      "remarks",
       "payment_details",
       "depot_code"
     ],

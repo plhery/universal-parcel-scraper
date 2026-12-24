@@ -32,7 +32,6 @@
     "history",
     "location",
     "provider_code",
-    "sender_name",
     "receiver_name",
     "receiver_address"
   ],
@@ -59,7 +58,6 @@
       "history",
       "location",
       "provider_code",
-      "sender_name",
       "recipient_name",
       "recipient_address"
     ],
@@ -69,6 +67,7 @@
       "office_contact_details",
       "order_contents",
       "parcel_count",
+      "sender_name",
       "staff_details",
       "phone_numbers"
     ],

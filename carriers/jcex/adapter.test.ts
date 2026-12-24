@@ -208,7 +208,7 @@ describe('JCEX HTTP adapter', () => {
       ['Delivered, Your parcel has been left at a safe place (ATL)', 'safe place (ATL)'],
     ] as const) expect(worded(wording).delivery_note, wording).toBe(spot);
     expect(viewerText(worded('Delivered. Position: Front door'))).not.toContain('Front door');
-    for (const wording of ['Delivered', 'Delivered, EXAMPLE TOWN', 'Delivered -track_signperson:OK']) expect(worded(wording), wording).not.toHaveProperty('delivery_note');
+    for (const wording of ['Delivered', 'Delivered. Position: Meet customer', 'Delivered, EXAMPLE TOWN', 'Delivered -track_signperson:OK']) expect(worded(wording), wording).not.toHaveProperty('delivery_note');
 
     const round = (row: Row) => { row.platformEventCode = 'OutForDelivery_Other'; };
     const promised = 'Out for Delivery, Expected Delivery Between 10:15am and 2:15pm';

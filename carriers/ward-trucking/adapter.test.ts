@@ -69,6 +69,11 @@ describe('Ward Transport & Logistics tracker', () => {
       last_update_local: '2025-03-11T13:31:00', expected_delivery: '2025-03-12',
     });
     expect(parseWard(before('New delivery appointment', 'En Route'), PRO)).toMatchObject({ expected_delivery: '2025-03-11' });
+    // A change that names no day undoes the appointment, unless the new one is written with it.
+    const change = (minute: string) => before('Out for delivery.', 'En Route').replace('<div class="control movementclass">',
+      `<div class="control movementclass">\n    <label for="">03/11/2025 ${minute} PM &mdash; </label>    Delivery appointment change - tment  to ed.....</div>\n$&`);
+    expect(parseWard(change('03:10'), PRO)).toMatchObject({ expected_delivery: '2025-03-11' });
+    expect(parseWard(change('01:31'), PRO)).toMatchObject({ expected_delivery: '2025-03-12' });
     expect(moving.events).toHaveLength(4);
     const out = parseWard(before('Delivered.', 'Out for Delivery'), PRO);
     expect(out).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery' });

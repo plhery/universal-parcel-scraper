@@ -42,7 +42,7 @@ const shown = (row: Record<string, unknown>, key: string, max = 200) => {
   const value = text(row[key], max);
   return NOTHING.test(value) ? '' : value;
 };
-/** A party's name, with a firm's own after its contact. */
+/** The recipient's name, with a firm's own after its contact. */
 const partyName = (party: Record<string, unknown>) =>
   [...new Set([shown(party, 'name'), party.type === 'company' ? shown(party, 'companyName') : ''])].filter(Boolean).join(', ');
 
@@ -218,7 +218,8 @@ export function parseXpedistReply(body: string, raw: string, httpStatus = 200): 
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const latest = events[0]!;
   const service = typeof reply.packageDetails.service === 'string' ? SERVICES[reply.packageDetails.service] : undefined;
-  const sender = partyName(reply.sender);
+  // A firm's name alone: the one beside it is its contact's.
+  const sender = (reply.sender.type === 'company' && shown(reply.sender, 'companyName')) || shown(reply.sender, 'name');
   const receiver = partyName(reply.recipient);
   // "Strada Model 2, Cluj-Napoca": the street, then the town on the last line.
   const address = shown(reply.recipient, 'address', 300).replace(/,\s*([^,]+)$/, '\n$1');
