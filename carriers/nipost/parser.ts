@@ -278,14 +278,14 @@ function entryFor(data: unknown[], number: string): Record<string, unknown> {
   return entry;
 }
 
-/** Where the item is bound for, as the page's "Destination": the town and state, and the country when the reply gives its ISO code. */
+/** Where the item is bound for, as the page's "Destination": the state, and the country when the reply gives its ISO code. */
 function destinationOf(entry: Record<string, unknown>): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
   const destination = record(entry, 'destination');
   if (!destination) return {};
-  const place = [text(destination, 'city', 100), text(destination, 'state', 100)].filter(Boolean).join(', ');
+  const state = text(destination, 'state', 100);
   const country = record(destination, 'country');
   const code = country ? text(country, 'code', 8).toUpperCase() : '';
-  return { ...(place ? { receiver_address: place } : {}), ...(/^[A-Z]{2}$/.test(code) ? { destination_country: code } : {}) };
+  return { ...(state ? { receiver_address: state } : {}), ...(/^[A-Z]{2}$/.test(code) ? { destination_country: code } : {}) };
 }
 
 /**

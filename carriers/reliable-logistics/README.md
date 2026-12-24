@@ -30,8 +30,7 @@ one more try.
 - The block's delivery date marks the shipment delivered, as the page shows it. Its estimate is read as a day.
 - An event's time without an offset is kept as a wall clock, as the page shows it. The event's province names
   the zone only loosely, so none is deduced.
-- The consignee's city on the block is the recipient's address, unless an event names it. The shipper's and
-  the terminal's cities are not read.
+- The shipper's, terminal's and consignee's cities on the block are not read.
 - No public number is known, so the found page is synthetic, in the markup the page's script reads, and no
   rule offers Reliable Logistics.
 

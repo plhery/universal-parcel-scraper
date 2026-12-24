@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, RPX_API, RpxTracker } from './adapter.js';
 import { normalizeRpxNumber, parseRpx, rpxRefusal, rpxWording } from './parser.js';
@@ -60,19 +59,15 @@ describe('RPX HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('reads the recipient, their town, who took the parcel and where it was left, and drops photos, coordinates and the scans’ notes', () => {
+  it('reads the recipient, their town and who took the parcel, and drops where it was left, photos and coordinates, and the scans’ notes', () => {
     const result = parseRpx(fixture('delivered'), DELIVERED);
-    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: 'Sampletown', signed_by: 'SAMPLE RECEIVER', delivery_note: 'Sample Porch' });
-    for (const value of ['Sample Recipient', 'Sampletown', 'SAMPLE RECEIVER', 'Sample Porch']) expect(viewerText(result), value).not.toContain(value);
-    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|100\.000000|By_CONS|900000000001|AUTOWEB|Print Label|Api/);
+    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: 'Sampletown', signed_by: 'SAMPLE RECEIVER' });
+    expect(JSON.stringify(result)).not.toMatch(/Sample Porch|example\.invalid|100\.000000|By_CONS|900000000001|AUTOWEB|Print Label|Api/);
     expect(result).not.toHaveProperty('delivered_at');
     // Before the delivery, the recipient and town are known and nobody has taken the parcel.
-    const pending = parseRpx(changed('in-transit', (body) => {
-      Object.assign(body.detail_received, { RECEIVED_BY: 'SAMPLE RECEIVER', LOC_DESC: 'Sample Porch' });
-    }), IN_TRANSIT);
+    const pending = parseRpx(changed('in-transit', (body) => { body.detail_received.RECEIVED_BY = 'SAMPLE RECEIVER'; }), IN_TRANSIT);
     expect(pending).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: 'Sampletown' });
-    for (const field of ['signed_by', 'delivery_note']) expect(pending).not.toHaveProperty(field);
-    expect(parseRpx(changed('delivered', (body) => { body.detail_received.LOC_DESC = '-'; }), DELIVERED)).not.toHaveProperty('delivery_note');
+    expect(pending).not.toHaveProperty('signed_by');
   });
 
   it('keeps the estimate and the newest weight given while the parcel is on its way', () => {

@@ -111,21 +111,28 @@ function rowsOf(data: Record<string, unknown>): Row[] {
   return rows;
 }
 
+const placed = (street: unknown, district: unknown): string =>
+  [text(street, 300), isRecord(district) ? text(district.descripcion, 100) : ''].filter(Boolean).join('\n');
+
 /**
- * The order's two ends (`detallePedido`): the sender is the first (`orden` 1) and the recipient the last. The
- * sender's address is not read, nor the recipient's when a Punto Sharf stands in for it.
+ * The order's ends (`detallePedido`), as the page's script reads them: `orden` 1 sends ("Envía"), 2 receives
+ * ("Recibe") and 3 is the Punto Sharf of a second attempt. The sender's address is not read. A Punto Sharf that
+ * stands in for the recipient's address is where the parcel is collected: named once it waits there or was handed over.
  */
-function parties(order: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+function parties(order: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'pickup_point'> {
   const ends = Array.isArray(order.detallePedido) ? order.detallePedido.filter(isRecord) : [];
-  const [from, to] = [1, 2].map((place) => ends.find((end) => end.orden === place));
+  const [from, to, second] = [1, 2, 3].map((place) => ends.find((end) => end.orden === place));
   const sender = text(from?.contacto, 200);
   const recipient = text(to?.contacto, 200);
-  const address = to && !to.puntoScharff
-    ? [text(to.direccion, 300), isRecord(to.distrito) ? text(to.distrito.nombre, 100) : ''].filter(Boolean).join('\n') : '';
+  const address = to && !to.puntoScharff ? placed(to.direccion, to.distrito) : '';
+  const last = second ?? to;
+  const shop = (stage === 'ready_for_pickup' || stage === 'delivered') && last && isRecord(last.puntoScharff) ? last.puntoScharff : {};
+  const name = text(shop.nombre, 200);
   return {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(name ? { pickup_point: [name, placed(shop.direccion, last!.distrito)].filter(Boolean).join('\n') } : {}),
   };
 }
 
@@ -188,7 +195,7 @@ export function parseSharfReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...unreadEstimates({ 'data.entrega_estimada': data.entrega_estimada }),
-    ...parties(order),
+    ...parties(order, stage),
     events,
   };
 }

@@ -63,6 +63,8 @@ describe('Shengtai Logistics tracking lookup', () => {
     expect(parseStwles(failed('2023-06-08'), NUMBER, READ_AT).expected_delivery).toBe('2023-06-08');
     expect(parseStwles(failed(''), NUMBER, READ_AT).expected_delivery).toBeNull();
     expect(parseStwles(failed('2023-06-31'), NUMBER, READ_AT).expected_delivery).toBeNull();
+    // A day before the newest row's has passed.
+    expect(parseStwles(failed('2023-06-05'), NUMBER, READ_AT).expected_delivery).toBeNull();
   });
 
   it('reads the recent example the same way', () => {

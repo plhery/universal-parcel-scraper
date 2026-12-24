@@ -25,8 +25,6 @@ const SCAN = /^(\d{1,2})日(\d{1,2})時(\d{1,2})分$/;
 const CLOCK = /^\d{14}$/;
 const CODE = /^\d{2}$/;
 const WEIGHT = /^(\d{1,3}(?:,?\d{3})*(?:\.\d+)?)\s*kg$/i;
-// A Japanese mobile number: the driver's, not a branch's.
-const MOBILE = /^0[5-9]0\d{8}$/;
 // A phone number, with the label the page would put before it.
 const PHONE = /(?:TEL|ＴＥＬ|電話)?\s*[:：]?\s*[0-9０-９][0-9０-９()（）‐－ー-]{7,}[0-9０-９]/gi;
 // A scan can be stamped a little ahead of the page's own clock.
@@ -153,9 +151,9 @@ function goods($: CheerioAPI, detail: Selection): { service_name?: string; weigh
 /**
  * The tracking page after a lookup of one number: a list row that echoes the
  * number with its status, then the shipment's detail with its status code,
- * its milestones, its driver's phone and its goods. The branches' phone numbers,
- * the driver's staff number, the vehicle, the destination area code and the piece
- * count are never read. The page shows no sender or recipient.
+ * its milestones and its goods. The branches' phone numbers, the driver's and
+ * the vehicle's references, the destination area code and the piece count are
+ * never read. The page shows no sender or recipient.
  */
 export function parseSeino(html: string, raw: string): CarrierResult {
   const number = normalizeSeinoNumber(raw);
@@ -196,8 +194,6 @@ export function parseSeino(html: string, raw: string): CarrierResult {
   // The status code decides; one the map does not know leaves it to the newest milestone.
   const stage = (coded ?? events.find((event) => event.stage)?.stage) as Stage | undefined;
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-  // The driver is the round's only once the shipment is out with them.
-  const driver = events.some((event) => event.stage === 'out_for_delivery') ? hidden(detail, 'jomuinTel').replace(/-/g, '') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -207,7 +203,6 @@ export function parseSeino(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...goods($, detail),
-    ...(MOBILE.test(driver) ? { courier_phone: driver } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

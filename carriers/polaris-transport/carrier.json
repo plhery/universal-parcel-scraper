@@ -33,7 +33,6 @@
     "delivered_at",
     "offset_timestamps",
     "weight",
-    "signed_by",
     "receiver_address"
   ],
   "portal": {
@@ -67,7 +66,6 @@
       "delivered_at",
       "offset_timestamps",
       "weight",
-      "signatory",
       "recipient_address",
       "destination"
     ],
@@ -75,6 +73,7 @@
       "origin",
       "parcel_count",
       "customs",
+      "signatory",
       "delivery_partner"
     ],
     "unavailable": [

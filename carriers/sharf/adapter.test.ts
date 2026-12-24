@@ -48,8 +48,23 @@ describe('Sharf', () => {
       expect(ends(null), field).not.toHaveProperty(field);
       expect(ends({ contacto: '', direccion: ' ', distrito: null }), field).not.toHaveProperty(field);
     }
-    // The parcel waits at a Punto Sharf: its address isn't the recipient's.
+    // A Punto Sharf's address isn't the recipient's.
     expect(ends({ direccion: 'JR. EJEMPLO 200', puntoScharff: {} })).not.toHaveProperty('receiver_address');
+    expect(ends({ direccion: 'JR. EJEMPLO 200', puntoScharff: {} })).not.toHaveProperty('pickup_point');
+  });
+
+  it('reads the Punto Sharf a parcel was collected at, the first attempt’s or the second’s, and not before it gets there', () => {
+    const point = { orden: 2, contacto: 'EJEMPLO DESTINATARIO', direccion: 'AV. EJEMPLO 300', distrito: { descripcion: 'LINCE' },
+      puntoScharff: { nombre: 'Punto Sharf Ejemplo', direccion: 'AV. EJEMPLO 300' } };
+    const read = (detallePedido: unknown[]) => parseSharfReply(withData({ pedido_saio: { ...reply.data.pedido_saio, detallePedido } }), NUMBER);
+    expect(read([point]).pickup_point).toBe('Punto Sharf Ejemplo\nAV. EJEMPLO 300\nLINCE');
+    expect(read([point])).not.toHaveProperty('receiver_address');
+    const moving = parseSharfReply(withData({ pedido_saio: { ...reply.data.pedido_saio, detallePedido: [point] },
+      workflow_saio: reply.data.workflow_saio.slice(0, 3), sinamet_data: null }), NUMBER);
+    expect(moving.current_stage).toBe('in_transit');
+    expect(moving).not.toHaveProperty('pickup_point');
+    expect(read([{ orden: 2, direccion: 'JR. EJEMPLO 200' }, { ...point, orden: 3 }]))
+      .toMatchObject({ receiver_address: 'JR. EJEMPLO 200', pickup_point: 'Punto Sharf Ejemplo\nAV. EJEMPLO 300\nLINCE' });
   });
 
   it('reads EAG as the drop-off at the origin Punto Sharf until the parcel moves, then as its arrival at the destination one', () => {

@@ -173,7 +173,7 @@ export function parsePolarExpress(html: string, number: string): CarrierResult {
   if (!/^Polar Express\b/i.test(fields.get('Service') ?? '')) throw new IndeterminateError(PROVIDER, 'the-tracking.com answered for another carrier');
 
   const seen = new Set<string>();
-  let signer = nameOf(fields.get('Signed'));
+  let signer = '';
   const events = timelineRows(html).map((row, index) => {
     const content = textFromHtml(row.content, 300);
     const description = content.replace(RECEIVER, '');

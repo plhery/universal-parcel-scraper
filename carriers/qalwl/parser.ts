@@ -2,7 +2,6 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -95,7 +94,6 @@ export function parseQalwl(body: string, raw: string, readAt = Date.now()): Carr
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  const sentences = new Map<CarrierEvent, string>();
   for (const [, label, clock, text] of rows) {
     const local = wallClock(clock!);
     const code = clean(textFromHtml(label!, 40), 40);
@@ -107,13 +105,11 @@ export function parseQalwl(body: string, raw: string, readAt = Date.now()): Carr
     const location = clean(BRANCH.exec(description)?.[1] ?? '', 80);
     const time = isoTime(local, QALWL_ZONE);
     const staged = qalwlStage(code, description);
-    const event: CarrierEvent = {
+    events.push({
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: QALWL_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description, ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    };
-    events.push(event);
-    sentences.set(event, textFromHtml(text!, 2000));
+    });
   }
   // The list gives the newest first; rows at one clock keep its order.
   events.sort((left, right) => (left.local_time! < right.local_time! ? 1 : left.local_time! > right.local_time! ? -1 : 0));
@@ -128,7 +124,6 @@ export function parseQalwl(body: string, raw: string, readAt = Date.now()): Carr
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

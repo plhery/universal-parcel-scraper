@@ -28,7 +28,7 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 // request's reference, is not a place.
 const SITE = /^PBT\s/;
 // Who took the item, after the verb that names them.
-const TAKER = /\b(signed|received|collected)(\s+for)?\s+by\b\s*(.*)$/i;
+const TAKER = /\b(signed|received|collected)(\s+for)?\s+by\b.*$/i;
 const WEIGHT = /^Weight:\s*(\d{1,6}(?:\.\d{1,3})?)\s*(?:kg)?$/i;
 const ITEMS = /^Items:\s*(\d{1,4})$/i;
 // Bot checks a CDN or firewall could put in place of the page.
@@ -49,12 +49,6 @@ export function normalizePbtNumber(raw: string): string {
 /** A status without the name of who took the item. */
 function withoutTaker(text: string): string {
   return clean(text.replace(TAKER, '$1$2').replace(/[\s,;:-]+$/, ''), 120);
-}
-
-/** Who took a delivered item: the name a status gives after its verb, else a delivery row's second line. */
-function takerOf(status: string, line = ''): string {
-  const name = (TAKER.exec(status)?.[3] || (SITE.test(line) ? '' : line)).replace(/[\s.,;:-]+$/, '');
-  return /\p{L}/u.test(name) && !/\d/.test(name) ? clean(name, 80) : '';
 }
 
 function invalid(message: string): never {
@@ -98,8 +92,6 @@ interface Item {
   id: string;
   /** The town the item is sent to. */
   to: string;
-  /** Who took the item, once it is delivered. */
-  taker: string;
   /** The item's latest status, as its heading shows it. */
   status: string;
   /** Oldest first, in the page's order. */
@@ -115,7 +107,6 @@ function itemOf($: CheerioAPI, node: Element): Item {
   const status = clean(heading.find('.tracking-result-item-heading-status').clone()
     .find('a, img, .js-tracking-result-item-heading-link').remove().end().text(), 120);
   const to = clean(labels.eq(2).clone().find('span').remove().end().text(), 80);
-  let taker = pbtStage(status)?.stage === 'delivered' ? takerOf(status) : '';
   const rows = $(node).find('.tracking-result-item-collapse-entry').toArray();
   if (rows.length > MAX_ROWS) invalid('PBT returned an oversized history');
   const events = rows.map((row): CarrierEvent => {
@@ -126,7 +117,6 @@ function itemOf($: CheerioAPI, node: Element): Item {
     if (clock.length < 2 || !description) invalid('PBT returned an incomplete scan');
     const location = SITE.test(lines[1] ?? '') ? clean(lines[1], 80) : '';
     const staged = pbtStage(description);
-    if (staged?.stage === 'delivered') taker = takerOf(lines[0]!, lines[1]) || taker;
     return {
       local_time: clockOf(clock[0]!, clock[1]!),
       ...(location ? { location } : {}),
@@ -134,7 +124,7 @@ function itemOf($: CheerioAPI, node: Element): Item {
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
   });
-  return { id, to, taker, status: withoutTaker(status), events };
+  return { id, to, status: withoutTaker(status), events };
 }
 
 /**
@@ -200,8 +190,8 @@ function detail($: CheerioAPI, pattern: RegExp): string | null {
  * number, the towns it was sent from and to and its latest status, with its
  * history oldest first. The consignment's details follow: the network moving
  * it, the item count, the weight, the cubic volume and the sender's
- * references. The items, their statuses, histories and destination, the
- * scanning sites, who took them and the weight are read.
+ * references. Only the items, their statuses, histories and destination,
+ * the scanning sites and the weight are read.
  */
 export function parsePbt(html: string, raw: string): CarrierResult {
   const number = normalizePbtNumber(raw);
@@ -238,7 +228,6 @@ export function parsePbt(html: string, raw: string): CarrierResult {
   const weight = Number(detail($, WEIGHT) ?? Number.NaN);
   const whole = items.length === listed.length && count !== null && Number(count) === items.length;
   const town = items.every((item) => item.to === items[0]!.to) ? items[0]!.to : '';
-  const taker = stage === 'delivered' ? items.map((item) => item.taker).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current.staged ? { current_stage: current.staged.stage, current_stage_source: current.staged.source } : {}),
@@ -247,7 +236,6 @@ export function parsePbt(html: string, raw: string): CarrierResult {
     ...(scan ? { last_update_local: scan.local_time } : {}),
     expected_delivery: null,
     ...(town ? { receiver_address: town } : {}),
-    ...(taker ? { signed_by: taker } : {}),
     ...(whole && weight > 0 ? { weight_kg: weight } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),

@@ -41,9 +41,8 @@ Recognition stays HTTP-only.
   takes its newest staged row. A consignment is delivered once every item is. Until then, of
   the items still on their way, the one scanned last says where it is.
 - A row's second line names the PBT site that scanned it, which is its location. Any other
-  second line, such as the pickup request's reference, is not kept. Whoever signed for or
-  received a delivered item is `signed_by`: the name after the verb, else a delivery row's
-  second line. The name is dropped from the wording and the heading.
+  second line, such as the pickup request's reference, is not kept. The name of whoever signed
+  for or received an item is dropped from the wording and the heading.
 - The weight is the consignment's, so it is kept only when the answer is the whole consignment.
 - The town an item is sent to is the recipient's address, when all items asked go to one town.
 - The town an item was sent from, the item count, the cubic volume, the network moving the

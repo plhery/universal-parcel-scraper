@@ -45,15 +45,12 @@ describe('Suto Logistics pages', () => {
     expect(JSON.stringify(result)).not.toContain('图片签收');
   });
 
-  it('reads who signed and the courier of the round, and neither once the parcel went back', () => {
-    const rows: [string, string][] = [['2026-11-03 10:00:00', '快件已签收，签收人【示例甲】，签收站点【示例分部】'],
-      ['2026-11-03 09:00:00', '派件中【示例分部】，派件员【示例乙 13800000000】']];
-    const result = parseSutoPage(page(rows), NUMBER);
-    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '示例甲', courier_name: '示例乙', courier_phone: '13800000000' });
-    expect(viewerText(result)).not.toMatch(/示例甲|示例乙|1380000/);
-    const none = parseSutoPage(page([['2026-11-03 10:00:00', '快件已签收，签收人【】，签收站点【示例分部】'], ['2026-11-03 09:00:00', '派件中【示例分部】']]), NUMBER);
-    expect(none).not.toHaveProperty('signed_by');
-    expect(none).not.toHaveProperty('courier_name');
+  it('reads who signed for a delivered parcel, and nobody from an empty name', () => {
+    const signed = (name: string) => parseSutoPage(page([['2026-11-03 10:00:00', `快件已签收，签收人【${name}】，签收站点【示例分部】`],
+      ['2026-11-03 09:00:00', '派件中【示例分部】']]), NUMBER);
+    expect(signed('示例甲')).toMatchObject({ current_stage: 'delivered', signed_by: '示例甲' });
+    expect(viewerText(signed('示例甲'))).not.toContain('示例甲');
+    expect(signed('')).not.toHaveProperty('signed_by');
   });
 
   it("takes out signatories, couriers and phones, keeps a return as one, and orders rows by their clocks", () => {

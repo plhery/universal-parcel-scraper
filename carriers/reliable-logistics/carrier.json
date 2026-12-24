@@ -28,8 +28,7 @@
   "capabilities": [
     "history",
     "location",
-    "eta",
-    "receiver_address"
+    "eta"
   ],
   "portal": {
     "url": "https://shipezee.com/tracking?tracknbr={trackingNumber}",
@@ -50,12 +49,12 @@
       "history",
       "location",
       "scan_times",
-      "eta",
-      "destination"
+      "eta"
     ],
     "discarded": [
       "delivered_at",
-      "origin"
+      "origin",
+      "destination"
     ],
     "unavailable": []
   },

@@ -36,10 +36,9 @@ some shipments on for the last leg. Tracked through its tracking page.
   page's script files more codes under its progress steps, but a step can hold a failed run or a
   return too, so codes not seen with their sentence stay unmapped. An unmapped code leaves the
   stage to the newest milestone.
-- The product (ミニ or 一般) is the service name, and the weight is in kilograms. The
-  driver's phone (`jomuinTel`, a hidden field) is read once the shipment is out for delivery,
-  when it is a mobile's. The piece count, the branches' phone numbers, the vehicle, the
-  driver's staff number, the destination area code and the delivery map are not kept.
+- The product (ミニ or 一般) is the service name, and the weight is in kilograms. The piece count,
+  the branches' phone numbers, the driver's phone, the vehicle, the destination area code and
+  the delivery map are not kept.
 
 ## Limitations
 

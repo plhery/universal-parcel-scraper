@@ -69,7 +69,7 @@ function parseJson(body: string): unknown {
  * offset the service states, the scheduled windows, pallets, weight and the
  * customs papers' receipt. It has no scan history: the pickup and the delivery
  * become the events, and the current status names the stage between them.
- * The message and a partner's tracking link are not read.
+ * The signer, the message and a partner's tracking link are not read.
  */
 export function parsePolaris(body: string, raw: string): CarrierResult {
   const number = normalizePolarisNumber(raw);
@@ -113,7 +113,6 @@ export function parsePolaris(body: string, raw: string): CarrierResult {
   const last = to && (!from || to >= from) ? to : from;
   const estimate = !delivered && last ? { expected_delivery: last, ...(from && from < last ? { expected_delivery_from: from } : {}) } : { expected_delivery: null };
 
-  const signer = delivered ? text(reply, 'POD_signed_by') : '';
   const wording = code ? polarisWording(code) : events[0]!.description!;
   const newest = events[0];
   return {
@@ -125,7 +124,6 @@ export function parsePolaris(body: string, raw: string): CarrierResult {
     ...estimate,
     delivered_at: delivered && delivery ? delivery.iso : null,
     ...(destination && !events.some((event) => event.location === destination) ? { receiver_address: destination } : {}),
-    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     weight_kg: weightKg(text(reply, 'Weight_LBS', 16)),
     ...(events.length ? {} : { summary_only: true }),
     events,

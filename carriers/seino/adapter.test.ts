@@ -6,7 +6,6 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SEINO_TRACKING, SeinoTracker } from './adapter.js';
 import { normalizeSeinoNumber, parseSeino, seinoPageEncoding } from './parser.js';
 import { seinoCodeStage, seinoMilestoneStage, statusMap } from './status.js';
@@ -15,8 +14,8 @@ import statuses from './statuses.json' with { type: 'json' };
 const DELIVERED = '1000000001';
 const IN_TRANSIT = '1000000002';
 const UNKNOWN = '0000000000';
-// The branches' phone numbers, the vehicle, the driver's staff number and the destination area code.
-const PRIVATE = /111-2222|333-4444|Z123|246813|987654|TEL/;
+// The branches' and the driver's phone numbers, the vehicle, the driver and the destination area code.
+const PRIVATE = /111-2222|333-4444|5555|Z123|246813|987654|TEL/;
 const CLOUDFLARE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType:"managed"};</script></body></html>';
 const WAF = '<!DOCTYPE html><html><head><script>window.gokuProps = {"key":"synthetic"};</script><script src="https://example.token.awswaf.com/challenge.js"></script></head><body></body></html>';
 
@@ -87,17 +86,6 @@ describe('Seino tracking page', () => {
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(metadata.tracking).toEqual({ mode: 'automatic', adapter: 'seino', steps: ['direct', 'retry'], recognition: { rank: 943 } });
-  });
-
-  it('gives the driver’s phone once the shipment is out for delivery, never in a viewer’s text', () => {
-    const result = parseSeino(fixture('delivered'), DELIVERED);
-    expect(result).toMatchObject({ courier_phone: '09000005555' });
-    expect(viewerText(result)).not.toContain('09000005555');
-    // The shipment waits at the branch: nobody is on its round yet.
-    expect(parseSeino(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_phone');
-    for (const phone of ['', '0000000000', '03-1111-2222']) {
-      expect(parseSeino(edited('delivered', ($) => $('input[name="jomuinTel"]').attr('value', phone)), DELIVERED), phone).not.toHaveProperty('courier_phone');
-    }
   });
 
   it('dates a shipment received in December and arrived in January, leaving out a planned relay', () => {

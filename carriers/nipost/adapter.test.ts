@@ -72,12 +72,12 @@ describe('NIPOST tracking adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE-0001|Sample State|Location:|SAMPLE TOWN/);
   });
 
-  it('reads the town and state of the destination as the recipient’s address, and keeps them from viewers', () => {
+  it('reads the state of the destination as the recipient’s address, and keeps them from viewers', () => {
     const result = parse(text('delivered.txt'), DELIVERED);
-    expect(result.receiver_address).toBe('Example City, Example State');
+    expect(result.receiver_address).toBe('Example State');
     expect(viewerText(result)).not.toContain('Example State');
     expect(parse(text('in-transit.txt'), IN_TRANSIT).receiver_address).toBe('Example State');
-    expect(parse(edited('delivered.txt', (item) => { item.destination = { city: '', state: null, country: { code: 'NG' } }; }), DELIVERED))
+    expect(parse(edited('delivered.txt', (item) => { item.destination = { city: 'Example City', state: null, country: { code: 'NG' } }; }), DELIVERED))
       .not.toHaveProperty('receiver_address');
   });
 

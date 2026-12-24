@@ -41,8 +41,8 @@ page makes.
   tracker relays scans of Nigerian offices and of the posts that send mail to Nigeria alike, so
   no zone is assigned. A delivery date counts only with an offset.
 - The page's customs payment notice links to a payment page for the item; the adapter reads
-  neither the payment details nor the link, nor the origin. The town and state of the page's
-  "Destination" are the recipient's address.
+  neither the payment details nor the link, nor the origin. The state in the page's
+  "Destination" is the recipient's address.
 
 ## Limitations
 

@@ -67,10 +67,10 @@
       "recipient_name",
       "signatory",
       "recipient_address",
-      "delivery_detail",
       "destination"
     ],
     "discarded": [
+      "delivery_detail",
       "proof_of_delivery",
       "coordinates",
       "remarks"

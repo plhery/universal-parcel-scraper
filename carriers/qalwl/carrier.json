@@ -27,8 +27,7 @@
   },
   "capabilities": [
     "history",
-    "location",
-    "signed_by"
+    "location"
   ],
   "portal": {
     "url": "https://www.qalwl.com/info-7-c.html?order_num={trackingNumber}",
@@ -37,14 +36,12 @@
     "shows": [
       "status",
       "history",
-      "location",
-      "signatory"
+      "location"
     ],
     "scraped": [
       "status",
       "history",
-      "location",
-      "signatory"
+      "location"
     ],
     "discarded": [],
     "unavailable": [

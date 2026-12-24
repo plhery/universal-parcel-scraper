@@ -35,8 +35,7 @@
     "offset_timestamps",
     "delivered_at",
     "weight",
-    "service_name",
-    "courier_phone"
+    "service_name"
   ],
   "portal": {
     "url": "https://track.seino.co.jp/cgi-bin/gnpquery.pgm?GNPNO1={trackingNumber}",
@@ -55,8 +54,7 @@
       "parcel_count",
       "service_name",
       "office_contact_details",
-      "provider_code",
-      "driver_phone"
+      "provider_code"
     ],
     "scraped": [
       "status",
@@ -66,8 +64,7 @@
       "offset_timestamps",
       "delivered_at",
       "weight",
-      "service_name",
-      "driver_phone"
+      "service_name"
     ],
     "discarded": [
       "progress_rail",

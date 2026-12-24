@@ -139,7 +139,7 @@ export function parseStwles(body: string, raw: string, readAt = Date.now()): Car
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const supplier = read.map(({ text }) => SUPPLIER.exec(text)?.[1] ?? '').find((name) => /\p{L}/u.test(name));
-  // The day of the next round stands until another row of the round follows it.
+  // The day of the next round stands until another row of the round, or any row of a later day, follows it.
   const next = stage === 'delivered' || stage === 'returned' ? undefined : NEXT_ROUND.exec(read.find(({ text }) => text.includes('小件员'))?.text ?? '')?.[1];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -147,7 +147,7 @@ export function parseStwles(body: string, raw: string, readAt = Date.now()): Car
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
-    expected_delivery: next && isoTime(next, 'UTC') ? next : null,
+    expected_delivery: next && isoTime(next, 'UTC') && next >= latest.local_time!.slice(0, 10) ? next : null,
     ...(supplier ? { sender_name: supplier } : {}),
     ...courierFields(read.map(({ text }) => courierOf(text))),
     events,

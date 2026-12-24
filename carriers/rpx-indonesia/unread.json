@@ -5,6 +5,7 @@
   "detail_received.IMAGE_FOTO": "The link of the delivery photo. No result field holds one.",
   "detail_received.IMAGE_SIGNATURE": "The link of the signature's picture.",
   "detail_received.LATITUDE": "The delivery's map point. No result field holds one.",
+  "detail_received.LOC_DESC": "The description of a location, beside the delivery's town. No recorded reply or app code shows whether it says where the parcel was left.",
   "detail_received.LONGITUDE": "The delivery's map point. No result field holds one.",
   "error": "The name of the HTTP error; the refusal's own message is read.",
   "statusCode": "The HTTP status, repeated in the refusal; its message is read."

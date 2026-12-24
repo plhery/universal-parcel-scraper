@@ -5,8 +5,8 @@
  * instead of the rows.
  *
  * The reader keeps each row's clock, its sentence and the branch or hub the sentence names first. It
- * takes the signatory, and any clause that names a courier or a phone, out of the sentence and gives
- * them as fields.
+ * takes the signatory, and any clause that names a courier or a phone, out of the sentence; the
+ * signatory is a field.
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';

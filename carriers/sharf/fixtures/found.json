@@ -16,14 +16,14 @@
           "orden": 1,
           "contacto": "EJEMPLO REMITENTE",
           "direccion": "AV. EJEMPLO 100",
-          "distrito": { "nombre": "MIRAFLORES", "provinciaId": 128 },
+          "distrito": { "descripcion": "MIRAFLORES", "provinciaId": 128 },
           "puntoScharff": null
         },
         {
           "orden": 2,
           "contacto": "EJEMPLO DESTINATARIO",
           "direccion": "JR. EJEMPLO 200",
-          "distrito": { "nombre": "SURCO", "provinciaId": 128 },
+          "distrito": { "descripcion": "SURCO", "provinciaId": 128 },
           "puntoScharff": null
         }
       ]

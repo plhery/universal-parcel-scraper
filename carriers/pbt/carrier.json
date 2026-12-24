@@ -36,7 +36,6 @@
     "history",
     "location",
     "weight",
-    "signed_by",
     "receiver_address"
   ],
   "portal": {
@@ -54,15 +53,13 @@
       "parcel_count",
       "volume",
       "customer_reference",
-      "booking_details",
-      "signatory"
+      "booking_details"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "weight",
-      "signatory",
       "recipient_address",
       "destination"
     ],
