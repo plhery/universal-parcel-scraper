@@ -2,6 +2,7 @@ import { load } from '../../core/transport/html.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -120,6 +121,7 @@ export function parseUnicon(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'UNICON lists the waybill without a row', { reason: 'listed' });
 
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   const seen = new Set<string>();
   for (const row of rows) {
     const cells = $(row);
@@ -141,6 +143,7 @@ export function parseUnicon(html: string, raw: string): CarrierResult {
     const key = JSON.stringify([local, description, event.location ?? '']);
     if (seen.has(key)) continue;
     seen.add(key);
+    sentences.set(event, text);
     events.push(event);
   }
 
@@ -154,6 +157,7 @@ export function parseUnicon(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...handoffOf(events),
     events,
   };

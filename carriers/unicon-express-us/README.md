@@ -25,7 +25,7 @@ UNICON's site, lianhesudi.com, which the site names as its domain in place of lh
 - The courier's rows name the courier on the round and give their phone number. The adapter takes
   out brackets that give a contact, a courier named after a colon or handed the round, the line
   asking to call the courier and any phone number, and keeps the rest of the wording. The status
-  map reads that wording.
+  map reads that wording. The courier, and a signer a row names, are result fields.
 - The hand-off row, `包裹派送中，已转<courier>快递，快递单号为<number>`, gives
   `delivery_tracking_number`, with `delivery_carrier` set to `sf-express` when the courier is 顺丰速运
   and SF Express's rules offer the number.
@@ -39,7 +39,7 @@ explicitly. The sample and its source are in [`numbers.json`](numbers.json).
 
 ## Limitations
 
-- No delivery estimate, weight, service, recipient or proof of delivery.
+- No delivery estimate, weight, service, recipient's address or proof of delivery.
 - UNICON has only been seen handing parcels to SF Express. Another courier's waybill becomes
   `delivery_tracking_number` without a `delivery_carrier`, and its rows may be left to the shared
   wording rules or unstaged.

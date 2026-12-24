@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, uniconTrackerUrl } from './adapter.js';
 import { normalizeUniconNumber, parseUnicon, uniconText } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -84,8 +85,9 @@ describe('UNICON Express USA pages', () => {
     // The identity card moves nothing; every other row has a stage from the map.
     expect(result.events!.at(-2)).toEqual({ local_time: '2023-06-20T17:38:00', description: '系统已收到客户身份证信息' });
     expect(result.events!.filter((event) => event.stage_source !== 'carrier_map')).toHaveLength(1);
-    // No courier's name or phone number is kept.
-    expect(JSON.stringify(result)).not.toMatch(/15701173897|李文峰|电联快递员/);
+    // The courier's name and phone number are fields, not words of a scan.
+    expect(result).toMatchObject({ courier_name: '李文峰', courier_phone: '15701173897' });
+    expect(viewerText(result)).not.toMatch(/15701173897|李文峰|电联快递员/);
   });
 
   it('takes the courier’s name and phone number out of SF’s rows', () => {
