@@ -15,8 +15,8 @@ tracking page does, without a session. A waybill it does not hold gets HTTP 404 
 `not_found`, which the adapter reads as not found.
 
 A reply can list several shipments; the adapter reads the one with the asked waybill, or the only
-one. It keeps the waybill, the service, the current status and the history's activities, dates,
-times and places, and drops the consignee and the package details. Dates are read day first, as
+one. It keeps the waybill, the consignee, the destination, the service, the current status and the
+history's activities, dates, times and places, and drops the package details. Dates are read day first, as
 Malaysia writes them, and kept as wall clocks.
 
 ## Limitations

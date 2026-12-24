@@ -5,8 +5,8 @@
  * with a date, a time, an activity and a location. A number it does not hold gets HTTP 404 with
  * `{ok: false, error: {code: "not_found"}}`.
  *
- * The reader keeps the waybill, the service, the current status and the history's dated activities and places. It
- * drops the consignee, the packages and the booking details.
+ * The reader keeps the waybill, the consignee, the destination, the service, the current status and the history's
+ * dated activities and places. It drops the packages and the booking details.
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
@@ -131,7 +131,10 @@ export function parseAdsReply(body: string, raw: string): CarrierResult {
   }
 
   const service = text(shipment.service, 80);
+  const consignee = text(shipment.consignee, 120), destination = text(shipment.destination, 120);
   const extra: Partial<CarrierResult> = {
+    ...(consignee ? { receiver_name: consignee } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     ...(normalizeTrackingNumber(waybill) !== normalizeTrackingNumber(number) ? { canonical_tracking_number: waybill } : {}),
     ...(service ? { service_name: service } : {}),
   };

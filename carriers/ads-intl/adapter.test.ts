@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adsLookup, adsPage, AdsTracker, normalizeAdsNumber, parseAdsReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -12,7 +13,7 @@ const shipment = (history: unknown[], extra: Record<string, unknown> = {}) =>
 const reply = (...shipments: unknown[]) => JSON.stringify({ ok: true, shipments });
 
 describe('ADS International replies', () => {
-  it('reads the history newest first, once each, without the consignee', () => {
+  it('reads the history newest first, once each, and the consignee and destination in their fields', () => {
     const result = parseAdsReply(found, ` ${WAYBILL} `);
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2026-03-06T15:42:00', 'Delivered', 'PENANG', 'delivered'],
@@ -24,7 +25,8 @@ describe('ADS International replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
       last_update_local: '2026-03-06T15:42:00', expected_delivery: null, service_name: 'Domestic Express' });
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE/);
+    expect(result).toMatchObject({ receiver_name: 'EXAMPLE COMPANY SDN BHD', receiver_address: 'PENANG' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE/);
     // Dates can come year first or with a month name, and times with AM or PM.
     expect(parseAdsReply(reply(shipment([{ date: '2026-03-06', time: '3:42 PM', activity: 'Delivered' },
       { date: '5 Mar 2026', time: '12:05 am', activity: 'Arrived at hub' }])), WAYBILL).events!.map((event) => event.local_time))
