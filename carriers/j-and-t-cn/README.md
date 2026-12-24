@@ -54,7 +54,7 @@ failure, and a network failure gets one retry.
   parcel is delivered there.
 - A delivery's `签收人：…` gives `signed_by`, `收件人是…` gives `receiver_name`, and the answer's
   `receiverCityName` gives `receiver_address`. The station that keeps the parcel, with its
-  `取件地址`, is `pickup_point`.
+  `取件地址` or the address its reminder gives (`记得早点来【…】取它回家吧`), is `pickup_point`.
 - The delivery pictures are not read.
 - Scan times are Beijing time, without an offset, and read as instants at `+08:00`.
 

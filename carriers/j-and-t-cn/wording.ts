@@ -32,11 +32,14 @@ const POINTS = [/^您的快件已暂存于【([^【】]{1,100})】/u, /^快件�
 /** What J&T calls any point that keeps parcels, which names none without its address. */
 const UNNAMED = /^(?:代收点|驿站|快递柜|智能柜|自提柜|自提点)$/u;
 
-/** The pickup point a sentence says keeps the parcel: its name, then its address when the sentence gives one (取件地址). */
+// Its address: "取件地址:<address>", or a reminder's "记得早点来【<address>】取它回家吧".
+const ADDRESSES = [/取件地址\s*[:：]\s*([^，,。；;]{2,120})/u, /记得早点来\s*【([^【】]{2,120})】\s*取/u];
+
+/** The pickup point a sentence says keeps the parcel: its name, then its address when the sentence gives one. */
 export function jAndTCnPickupPoint(sentence: string): string {
   const name = POINTS.map((pattern) => pattern.exec(sentence.trim())?.[1]!.trim()).find(Boolean);
-  const address = /取件地址\s*[:：]\s*([^，,。；;]{2,120})/u.exec(sentence)?.[1]!.trim().replace(/^【([^【】]*)】$/u, '$1');
-  return name && (address || !UNNAMED.test(name)) ? [name, address].filter(Boolean).join('\n') : '';
+  const address = ADDRESSES.map((pattern) => pattern.exec(sentence)?.[1]!.trim()).find(Boolean)?.replace(/^【([^【】]*)】$/u, '$1');
+  return name && (address || !UNNAMED.test(name)) ? [name, address === name ? '' : address].filter(Boolean).join('\n') : '';
 }
 
 /** A delivery at a transit warehouse that puts a new waybill on the parcel and sends it on to its destination. */
