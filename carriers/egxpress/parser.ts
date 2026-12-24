@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { egxpressStage } from './status.js';
 
@@ -94,8 +94,8 @@ function addressOf(details: string, receiver: string): string {
 /**
  * One guest domestic result, bound to the whole AWB the service returns. The
  * shipment's summary fields are often empty; dated history supplies the state.
- * The recipient's name and address and who took the parcel are kept; sender,
- * account, cash and package-content fields are never projected.
+ * The sender, the recipient's name and address, who took the parcel and the
+ * weight are kept; account, cash and package-content fields are never projected.
  */
 export function parseEgxpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEgxpressNumber(raw);
@@ -123,6 +123,9 @@ export function parseEgxpress(payload: unknown, raw: string): CarrierResult {
   const receiver = text(shipment.receiver, 'recipient', 160);
   const address = addressOf(text(shipment.consigneeDetails, 'recipient address'), receiver);
   const signedBy = signatory(track.trackList);
+  const sender = text(shipment.sender, 'sender', 160);
+  // The page writes "kg" after it.
+  const weight = Number(cleanScalar(shipment.weight, 20) || Number.NaN);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -130,6 +133,8 @@ export function parseEgxpress(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(weight > 0 && Number.isFinite(weight) ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
