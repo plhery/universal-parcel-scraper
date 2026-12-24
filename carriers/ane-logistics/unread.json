@@ -1,0 +1,6 @@
+{
+  "data[].scanListPDD[].operationTime": "The history of a waybill of another service, whose rows are not read.",
+  "data[].scanList[].createTime": "When the row was entered; the scan's own clock is read.",
+  "data[].scanList[].nodeCategoryCode": "The group of the scan's code; the code itself stages it.",
+  "data[].wayBillInfo.contact": "Nothing says whose contact it is, the sender's or the recipient's."
+}

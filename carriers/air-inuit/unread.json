@@ -1,0 +1,15 @@
+{
+  "data.CommoditiesByNatureOfGoods[].HistoriqueNew[].m_nPiece": "The pieces and kilograms a movement carried; the waybill's own weight is read.",
+  "data.CommoditiesByNatureOfGoods[].HistoriqueNew[].m_rKg": "The pieces and kilograms a movement carried; the waybill's own weight is read.",
+  "data.CommoditiesByNatureOfGoods[].HistoriqueNew[].m_sLegTo": "The station a flight goes to, which the line's wording names.",
+  "data.CommoditiesByNatureOfGoods[].m_nTotalKgs": "The weight of one kind of goods; the waybill's own weight is read.",
+  "data.CommoditiesByNatureOfGoods[].m_nTotalPiece": "A number of pieces, for which a result has no field.",
+  "data.OriginalPieces": "A number of pieces, for which a result has no field.",
+  "data.CommoditiesByNatureOfGoods[].m_sMarchandiseInterne": "What the goods are.",
+  "data.DateLastPickedUp": "The clock of a movement the history lists.",
+  "data.DateLastReceived": "The clock of a movement the history lists.",
+  "data.DateLasteOrigin": "The clock of a movement the history lists.",
+  "data.DateOfReceiving": "The clock of a movement the history lists.",
+  "data.ReceivingId": "Air Inuit's key for the record.",
+  "data.UltimateOrigin": "The station of departure, for which a result has no field."
+}

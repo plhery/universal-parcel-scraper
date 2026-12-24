@@ -1,0 +1,19 @@
+{
+  "[].error_description": "The error's sentence, whose code is read.",
+  "shipment_history[].event_details.uld_number": "The container or pallet the pieces fly in.",
+  "shipment_history[].flight_details.arrival_date_status": "Whether the flight's clock is planned or actual; the flight clocks are not read.",
+  "shipment_history[].flight_details.departure_date_status": "Whether the flight's clock is planned or actual; the flight clocks are not read.",
+  "shipment_history[].flight_details.flight_arrival_date": "The flight's own clock, often a planned one. The milestone has its own.",
+  "shipment_history[].flight_details.flight_departure_date": "The flight's own clock, often a planned one. The milestone has its own.",
+  "shipment_history[].flight_details.segment_destination": "The flight's two airports. The milestone names its own.",
+  "shipment_history[].flight_details.segment_origin": "The flight's two airports. The milestone names its own.",
+  "shipment_history[].transaction_date_utc": "The milestone's time again, in UTC; the one with the station's offset is read.",
+  "shipment_history[].weight": "The weight of the pieces in the milestone; the waybill's own weight is read.",
+  "shipment_summary.agent": "The cargo agent who booked the waybill, not the sender.",
+  "shipment_summary.handling_codes": "Cargo handling codes, for which a result has no field.",
+  "shipment_summary.origin": "The airport of departure, for which a result has no field.",
+  "shipment_summary.shipment_description": "What the goods are.",
+  "shipment_summary.stated_volume": "The volume and its units, for which a result has no field.",
+  "unit_of_measures.length": "The volume and its units, for which a result has no field.",
+  "unit_of_measures.volume": "The volume and its units, for which a result has no field."
+}

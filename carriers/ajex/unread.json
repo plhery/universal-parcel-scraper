@@ -1,0 +1,21 @@
+{
+  "data[].accountNo": "The sender's account with AJEX.",
+  "data[].companyName": "A company's name that the reply itself marks as not to be shown.",
+  "data[].orderTackingDetails.productName": "The page does not show it, and nothing proves whether it names the service or the goods.",
+  "data[].estimatedDate": "The page does not show it, and it is sometimes the time of the lookup itself.",
+  "data[].orderTackingDetails.senderDetails.*": "The sender's address, which a result does not keep.",
+  "data[].orderTackingDetails.shippmentDate": "The shipping day, for which a result has no field.",
+  "data[].orderTackingDetails.weight": "A weight without a unit, in some replies a placeholder.",
+  "data[].parcels[].weight": "A weight without a unit, in some replies a placeholder.",
+  "data[].weight": "A weight without a unit, in some replies a placeholder.",
+  "data[].orderTrackingHistory[].cityNameAr": "The scan's city in Arabic; the English name is read.",
+  "data[].orderTrackingHistory[].reason": "Why a delivery failed, which the status says in brackets.",
+  "data[].orderTrackingHistory[].reasonCode": "Why a delivery failed, which the status says in brackets.",
+  "data[].orderTrackingHistory[].statusCode.code": "A changed reply made up by a test.",
+  "data[].orderTrackingHistory[].status[]": "A changed reply made up by a test.",
+  "data[].parcels[].cargoInfo[].count": "What the goods are and how many.",
+  "data[].parcels[].cargoInfo[].name": "What the goods are and how many.",
+  "data[].responseMessage": "The service's own word on the call.",
+  "sub": "What the visitor login says beside its token.",
+  "tokenType": "What the visitor login says beside its token."
+}

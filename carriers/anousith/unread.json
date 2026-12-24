@@ -1,0 +1,9 @@
+{
+  "data.itemsV2.data[].*": "The page asks for the shop, the recipient's name and phone and the charge; the adapter's own query does not, so no reply to it holds them.",
+  "items.data.itemsV2.data[].*": "The page asks for the shop, the recipient's name and phone and the charge; the adapter's own query does not, so no reply to it holds them.",
+  "errors[].locations[].column": "Where in the query an error stands.",
+  "errors[].locations[].line": "Where in the query an error stands.",
+  "errors[].path[]": "Where in the query an error stands.",
+  "errors[].message": "The error's text, for the service's developers.",
+  "scans.data.scanItems.data[].center[]": "A changed reply made up by a test."
+}

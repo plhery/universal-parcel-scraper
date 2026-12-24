@@ -1,0 +1,6 @@
+{
+  "events[].status[]": "A changed reply made up by a test.",
+  "senderCity": "The sender's town, for which a result has no field.",
+  "senderCountry": "The sender's country, for which a result has no field.",
+  "shipmentType": "The kind of shipment, goods or documents, not a service's name."
+}

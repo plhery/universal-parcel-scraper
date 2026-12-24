@@ -1,0 +1,4 @@
+{
+  "ajax_url": "The address of the site's handler, which the adapter names itself.",
+  "message": "The handler's own word on the call; `success` tells the same."
+}

@@ -1,0 +1,14 @@
+{
+  "data.expireTime": "The visitor's token and its end.",
+  "data.guid": "The visitor's token and its end.",
+  "data.wbInfo.actualWeight": "Three weights that disagree, without a unit.",
+  "data.wbInfo.grossWeight": "Three weights that disagree, without a unit.",
+  "data.wbInfo.weight": "Three weights that disagree, without a unit.",
+  "data.wbInfo.makeWay": "How the order was entered.",
+  "data.wbInfo.orderStatus": "The order's status, already \"signed\" while the parcel waits at a pickup point; the rows stage it.",
+  "data.wbInfo.orderType": "The kind of order, not a service's name the page shows.",
+  "data.wbInfo.plateCode": "The air waybill of the whole flight's load.",
+  "data.wbInfo.voyageCode": "The air waybill of the whole flight's load.",
+  "data.wbInfo.storageName": "The warehouse that took the parcel in.",
+  "data.wbInfo.totalQuantityOrder": "A count of pieces or articles, for which a result has no field."
+}

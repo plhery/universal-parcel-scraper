@@ -1,0 +1,5 @@
+{
+  "etransDispatchDetails[].docNo": "The number of the movement's own paper, such as the consignment note or a dispatch sheet.",
+  "etransDispatchDetails[].sortOrder": "The row's rank; the rows are sorted by their clocks.",
+  "expiresAt": "When the page's token ends."
+}

@@ -1,0 +1,7 @@
+{
+  "error.message": "The error's sentence, whose code is read.",
+  "shipments[].bookingDate": "When the shipment was booked; the history has its own scans.",
+  "shipments[].bookingTime": "When the shipment was booked; the history has its own scans.",
+  "shipments[].numberOfPackages": "The number of packages, for which a result has no field.",
+  "shipments[].packageType": "The kind of packing, not a service's name."
+}

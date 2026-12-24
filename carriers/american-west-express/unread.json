@@ -1,0 +1,14 @@
+{
+  "Rows[].billno_*": "How the tracker's page links the shipment to its details.",
+  "Rows[].csg_ref": "The customer's own references.",
+  "Rows[].shp_ref": "The customer's own references.",
+  "Rows[].db_id": "The tracker's key for the record.",
+  "Rows[].eta_dp": "When the freight is due at the final mile agent, not at the recipient's.",
+  "Rows[].status_location": "The town of the last status; the milestones name their own.",
+  "Rows[].ttl_pieces": "The number of pieces, for which a result has no field.",
+  "Rows[].ttl_weight": "A weight without a unit.",
+  "Rows[].ttl_weight_format": "How the page writes the weight.",
+  "Rows[][]": "A changed reply made up by a test.",
+  "SessionID": "Names the visitor's session.",
+  "helpText": "The title of the page's help."
+}

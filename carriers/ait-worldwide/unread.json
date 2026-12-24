@@ -1,0 +1,8 @@
+{
+  "Data[].Description[]": "A changed reply made up by a test.",
+  "Data[].LongDescription": "The page's general explanation of the status.",
+  "Data[].StatusDate": "The row's clock written out for the page; the full one is read.",
+  "Data[].StatusDateTime": "The row's clock written out for the page; the full one is read.",
+  "Data[].StatusTime": "The row's clock written out for the page; the full one is read.",
+  "Data[].StatusGroupCode": "The group the page files the status under; the row's own code stages it."
+}

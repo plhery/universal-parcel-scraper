@@ -1,0 +1,9 @@
+{
+  "data.Qty": "The number of pieces, for which a result has no field.",
+  "data.TrackingStatus": "The waybill's status as a number; the newest scan's own code stages it.",
+  "data.fromCity": "The route's two towns; the delivery address is read.",
+  "data.toCity": "The route's two towns; the delivery address is read.",
+  "data.orderpod": "The proof-of-delivery photo.",
+  "enMsg": "The service's own word on the call, which its code tells.",
+  "msg": "The service's own word on the call, which its code tells."
+}
