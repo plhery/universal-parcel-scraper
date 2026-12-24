@@ -23,14 +23,15 @@ lookup the form on its tracking page posts to.
   that would date a row after the lookup keeps its wall clock alone.
 - Each row starts with a status word, 运送中 or 派送中, then the scan's words with the station unbracketed.
   `statuses.json` lists each row under that word.
-- The summary's delivery address, pieces and destination are not read. The delivery row names the courier; that
-  clause, and any phone a row gives, is taken out.
+- The summary's delivery address and destination are the recipient's address; the page shows a mark where it hides
+  them. The pieces are not read. The delivery row names the courier; that clause, and any phone a row gives, is
+  taken out of the scan and read as the result's courier.
 
 ## Limitations
 
 - The catalog gives no search page or tracking link: the lookup answers plain HTTP only, and the site's tracking
   page is gone.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name or sender.
 
 ## Numbers
 

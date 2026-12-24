@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HLTOP_API, HltopTracker } from './adapter.js';
 import { hltopText, normalizeHltopNumber, parseHltop } from './parser.js';
 import { hltopStage, statusMap } from './status.js';
@@ -35,7 +36,7 @@ describe('Hailian Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'hltop', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the sample newest first on Shanghai\'s clock, without the address or the courier', () => {
+  it('reads the sample newest first on Shanghai\'s clock, without the courier in their words', () => {
     const result = parseHltop(html('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '客户签收: 已签收', last_update: '2023-05-30T08:09:45+08:00', last_update_local: '2023-05-30T08:09:45',
@@ -55,7 +56,17 @@ describe('Hailian Express tracking lookup', () => {
     ]);
     expect(result.events![0]).toEqual({ time: '2023-05-30T08:09:45+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier',
       local_time: '2023-05-30T08:09:45', description: '客户签收: 已签收', stage: 'delivered', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/\*|某人|交给|联系/);
+    expect(result).toMatchObject({ courier_name: '某人' });
+    expect(result).not.toHaveProperty('receiver_address');
+    expect(viewerText(result)).not.toMatch(/\*|某人|交给|联系/);
+  });
+
+  it('reads the delivery address of the summary and the courier with their phone', () => {
+    const page = html('delivered').replace('正在派送途中联系', '正在派送途中（联系电话：13800000000）')
+      .replace(/(<\/font>)\s*(　<\/b><\/td>\s*<td class="section" height="1" bgcolor="#99CCFF" width="200" align="center"><b><font color=red size=4><\/font>)\*/, '$1上海$2某路1号');
+    const result = parseHltop(page, NUMBER, READ_AT);
+    expect(result).toMatchObject({ receiver_address: '某路1号\n上海', courier_name: '某人', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/某路|某人|13800000000/);
   });
 
   it('dates a row the zone would put after the lookup on its wall clock alone', () => {

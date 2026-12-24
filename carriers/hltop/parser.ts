@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -52,8 +53,8 @@ function wallClock(value: string): string {
  * Hailian's history for one waybill, newest first, from `search.asp`: a 主单信息 table (date taken in, pieces,
  * destination, the delivery address and the status) and a 详细追踪信息 table of rows, each a wall clock on
  * Shanghai's clock and a text. Both tables are headed by the number asked. The page with both tables empty under
- * that number is the tracker's only answer for a waybill it does not know. The delivery address is never read,
- * and the courier a row names is taken out. A clock that would date a row after the lookup leaves it its wall
+ * that number is the tracker's only answer for a waybill it does not know. The delivery address and the courier
+ * a row names are fields of the result, not words of a scan. A clock that would date a row after the lookup leaves it its wall
  * clock alone.
  */
 export function parseHltop(html: string, raw: string, readAt = Date.now()): CarrierResult {
@@ -78,24 +79,31 @@ export function parseHltop(html: string, raw: string, readAt = Date.now()): Carr
   }
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     const local = wallClock(cells.eq(0).text());
-    const description = hltopText(cells.eq(1).text());
+    const sentence = clean(cells.eq(1).text(), 1000);
+    const description = hltopText(sentence);
     if (!description) continue;
     const key = JSON.stringify([local, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: ZONE }));
     const staged = hltopStage(description);
-    events.push({
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, sentence);
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
+  // The summary's 目的地 and 详细地址: the town, and the address, which a mark replaces where the page hides it.
+  const cells = summary.find('tr').eq(2).children('td');
+  const address = [cells.eq(3), cells.eq(2)].map((cell) => clean(cell.text(), 200)).filter((line) => /[\p{L}\d]/u.test(line)).join('\n');
   // The page lists the rows newest first.
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
@@ -107,6 +115,8 @@ export function parseHltop(html: string, raw: string, readAt = Date.now()): Carr
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
