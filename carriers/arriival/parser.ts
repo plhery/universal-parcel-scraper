@@ -87,7 +87,7 @@ export function parseArriival(payload: unknown, number: string): CarrierResult {
   // The tracker lists scans oldest first and can repeat one. Its page drops the repeats and shows the newest first,
   // the higher code first within a second, as a parcel's codes rise with its progress.
   const seen = new Set<string>();
-  const read = scans.map((row) => ({ row, event: eventOf(row) })).filter(({ event }) => {
+  const read = scans.map((row: unknown) => ({ row, event: eventOf(row) })).filter(({ event }) => {
     const key = `${event.local_time}|${event.description}`;
     return !seen.has(key) && Boolean(seen.add(key));
   }).reverse().sort(({ event: a }, { event: b }) => b.local_time.localeCompare(a.local_time) || Number(b.provider_code) - Number(a.provider_code));
