@@ -47,14 +47,14 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "destination",
+      "postcodes",
+      "weight"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "postcodes",
       "customer_reference",
-      "weight",
       "sending_date"
     ],
     "unavailable": []

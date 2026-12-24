@@ -34,6 +34,10 @@ const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Reque
 // The tracker's answer for a number it does not know, in its Montenegrin and in English.
 const NOT_FOUND = /^(?:Pošiljka sa ovim brojem ne postoji ili još uv(?:ij)?ek nema status|The shipment with this number does not exist or does not have a status yet)\.?$/i;
 const SHIPMENT_LABEL = /^(?:Broj pošiljke|Shipment Nr)$/i;
+const DESTINATION_LABEL = /^(?:Odredište|Destination)$/i;
+const WEIGHT_LABEL = /^Težina$/i;
+// "1,00 kg"
+const KILOGRAMS = /^(\d{1,5})(?:,(\d{1,3}))? ?kg$/i;
 // "Paket br. 499 001 00000001 16" above a parcel's scans.
 const PARCEL = /^(?:Paket br\.|Parcel nr\.)\s*([\d ]{14,24})$/i;
 const PRINTED = /^\d{14}(?:\d{2})?$/;
@@ -188,10 +192,17 @@ function readScans($: CheerioAPI, lists: Cheerio<Element>): { scans: Scan[]; par
   return { scans, parcels };
 }
 
+/** A detail of the shipment by its label, or '' when the reply does not give it once. */
+function detail($: CheerioAPI, list: Cheerio<Element>, label: RegExp): string {
+  const terms = list.children('dt').filter((_, term) => label.test(clean($(term).text(), 40)));
+  return terms.length === 1 ? clean(terms.next('dd').text(), 160) : '';
+}
+
 /**
  * The fragment the tracking form shows for a centre and eight digits. The reply must print the
  * shipment asked for; a shipment number covers every parcel and a parcel number only that parcel.
- * The sender's and recipient's towns and postcodes, the references and the weight are not read.
+ * The destination is the recipient's postcode and town, and the weight the whole shipment's. The
+ * sender's town and the references are not read.
  */
 export function parseExpressOneMe(html: string, raw: string): CarrierResult {
   const asked = expressOneMeNumber(raw);
@@ -243,6 +254,10 @@ export function parseExpressOneMe(html: string, raw: string): CarrierResult {
     return { status: languageStageStatus(told.stage), current_stage: told.stage, current_stage_source: told.source,
       last_status_text: heading, last_update: null, expected_delivery: null, summary_only: true, events: [] };
   }
+  // "81000, <town>"
+  const destination = detail($, lists.first(), DESTINATION_LABEL).split(',').map((part) => part.trim()).filter(Boolean).join(' ');
+  const [, units, decimals = '0'] = (whole && KILOGRAMS.exec(detail($, lists.first(), WEIGHT_LABEL))) || [];
+  const weight = units ? Number(`${units}.${decimals}`) : 0;
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   // The status decides a delivery, a return or a problem the scans have not shown yet, and
@@ -258,6 +273,8 @@ export function parseExpressOneMe(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

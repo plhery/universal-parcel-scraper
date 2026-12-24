@@ -45,8 +45,8 @@ those fourteen or sixteen digits. No public page shows a whole number, so there 
 - The site answers in Montenegrin only. Scans are staged by City Express's wordings, in their
   Montenegrin spelling too, else the shared wording rules.
 - Each scan's date and minute have no zone and stay `local_time`.
-- The reply's sender and recipient towns and postcodes, references, sending date and weight are not
-  kept.
+- The destination is the recipient's postcode and town, and the weight is the whole shipment's. The
+  sender's town and postcode, the references and the sending date are not kept.
 - No public number is known, so the found reply is synthetic, in the layout of City Express's
   fragment, and no rule offers Express One Montenegro.
 

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EXPRESS_ONE_ME_PAGE, expressOneMeLookupUrl } from './adapter.js';
 import { parseExpressOneMe, parseExpressOneMePage } from './parser.js';
 
@@ -35,7 +36,7 @@ describe('Express One Montenegro', () => {
     expect(init).toMatchObject({ method: 'GET', redirect: 'manual', headers: { Cookie: SESSION, 'X-CSRF-TOKEN': TOKEN, 'HX-Request': 'true', Referer: EXPRESS_ONE_ME_PAGE } });
   });
 
-  it('keeps each scan’s depot and wall clock, newest first and once each, and nothing about the sender or recipient', () => {
+  it('keeps each scan’s depot and wall clock, newest first and once each, with the recipient’s town and nothing about the sender', () => {
     const result = parseExpressOneMe(FOUND, SHIPMENT);
     expect(result.events!.map(({ local_time, location, description, stage }) => [local_time, location, description, stage])).toEqual([
       ['2026-03-05T11:42:00', 'EO Primjer Grad', 'Isporučeno', 'delivered'],
@@ -44,9 +45,19 @@ describe('Express One Montenegro', () => {
       ['2026-03-04T14:02:00', 'EO Podgorica', 'Preuzimanje u toku', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Isporučeno', last_update: null, last_update_local: '2026-03-05T11:42:00' });
+      last_status_text: 'Isporučeno', last_update: null, last_update_local: '2026-03-05T11:42:00', receiver_address: '00000 PRIMJER GRAD' });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/UZORAK|PRIMJER GRAD|REF|00000,/);
+    expect(JSON.stringify(result)).not.toMatch(/UZORAK|REF/);
+    expect(viewerText(result)).not.toMatch(/PRIMJER GRAD|00000/);
+  });
+
+  it('reads the shipment’s weight in kilograms, and not for one of its parcels', () => {
+    const weighed = (weight: string) => FOUND.replace('<dt class="col-5 col-md-3">Referenca 1</dt>',
+      `<dt>Težina</dt><dd>${weight}</dd><dt class="col-5 col-md-3">Referenca 1</dt>`);
+    expect(parseExpressOneMe(weighed('1,25 kg'), SHIPMENT)).toMatchObject({ weight_kg: 1.25 });
+    for (const [reply, number] of [[FOUND, SHIPMENT], [weighed('1,25'), SHIPMENT], [weighed('0,00 kg'), SHIPMENT], [weighed('1,25 kg'), `${SHIPMENT}16`]] as const) {
+      expect(parseExpressOneMe(reply, number)).not.toHaveProperty('weight_kg');
+    }
   });
 
   it('reads a parcel’s own scans, and the shipment’s status decides only for the whole shipment', () => {
