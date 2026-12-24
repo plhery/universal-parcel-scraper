@@ -1,0 +1,6 @@
+{
+  "data[].displayStatus": "The order's state again, which the rows tell.",
+  "data[].recordDesc": "The newest row's wording again.",
+  "data[].records[].id": "The key of a record.",
+  "message": "The service's words for its answer, whose code is read."
+}

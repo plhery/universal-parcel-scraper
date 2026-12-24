@@ -1,0 +1,9 @@
+{
+  "[].bemerkung": "The remark on a scan, which the tracker fills only once the recipient's postcode is entered; the adapter never enters one.",
+  "[].plz": "The scan's postcode, which the tracker fills only once the recipient's postcode is entered; the adapter never enters one.",
+  "[].scanort": "The scan's place, which the tracker fills only once the recipient's postcode is entered; the adapter never enters one.",
+  "[].betrieb": "The number of nox's branch, without a name or a town.",
+  "[].standort": "The code of nox's branch, without a name or a town.",
+  "[].datum": "The day the shipment was sent, for which a result has no field.",
+  "[].sendungsNummer": "nox's running number of the consignment, which its tracker does not take."
+}

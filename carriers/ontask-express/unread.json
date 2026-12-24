@@ -1,0 +1,9 @@
+{
+  "data[].sendList[].orderCode": "The number of a dispatch inside the order, which the page shows beside the order's own scans.",
+  "data[].sendList[].trackList[].processEn": "A scan of a dispatch inside the order; the order's own scans are read.",
+  "data[].sendList[].trackList[].processZh": "A scan of a dispatch inside the order, in Chinese; the order's own scans are read.",
+  "data[].sendList[].trackList[].timeDot": "The clock of a dispatch's scan; the order's own scans are read.",
+  "data[].trackList[].outProofUrl[]": "Pictures of the hand-over, which can show the recipient's door.",
+  "data[].voyNo": "The voyage, for which a result has no field.",
+  "msg": "The service's words for its answer, whose code is read."
+}

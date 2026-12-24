@@ -1,0 +1,14 @@
+{
+  "data.booking.to_center_name": "The branch the parcel is sent to, not the recipient's town.",
+  "data.booking_tracking[].status_name[]": "A changed reply made up by a test.",
+  "data.drs_list[].reason_name.name": "A changed reply made up by a test.",
+  "data.last_center_details.center_name": "The branch that has the parcel, whose name the scans give.",
+  "data.last_center_details.manager_name": "The name of the branch's manager, who is not the courier.",
+  "data.last_center_details.owner_name": "The name of the branch's owner, who is not the courier.",
+  "data.last_center_details.manager_mobile": "A telephone of the branch, for which a result has no field.",
+  "data.last_center_details.mobile": "A telephone of the branch, for which a result has no field.",
+  "data.last_center_details.owner_mobile": "A telephone of the branch, for which a result has no field.",
+  "data.last_center_details.phone_number": "A telephone of the branch, for which a result has no field.",
+  "details[].field": "Which part of the request a refusal is about.",
+  "details[].message": "The words of a refusal, which its HTTP status tells."
+}

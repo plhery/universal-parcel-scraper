@@ -1,0 +1,5 @@
+{
+  "data.status": "The HTTP status again, inside an error reply.",
+  "message": "The words of an error reply.",
+  "events[].location.name": "A changed reply made up by a test."
+}

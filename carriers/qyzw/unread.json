@@ -1,0 +1,7 @@
+{
+  "code": "The HTTP status again, inside the reply.",
+  "message": "The words of an error reply.",
+  "result.jobNo": "The job's own number, which can differ from the number asked, so nothing is checked against it.",
+  "result[]": "A changed reply made up by a test.",
+  "timestamp": "When the service wrote the reply."
+}

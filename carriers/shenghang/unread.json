@@ -1,0 +1,6 @@
+{
+  "data[].unix_time": "The row's clock again, as a number.",
+  "result": "Whether the search found something, which its rows tell.",
+  "telephone": "The firm's own telephone.",
+  "wlsp": "Two letters whose meaning neither the reply nor the page says."
+}

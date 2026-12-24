@@ -1,0 +1,17 @@
+{
+  "Data[].Data[].ContainerCode": "The number of one of the bill's containers, for which a result has no field.",
+  "Data[].Data[].ContainerId": "The line's key for the container.",
+  "Data[].Data[].ContainerType": "The container's size and type, for which a result has no field.",
+  "Data[].Data[].ContainerMovementList[].ContainerCode": "The container's number again, on every movement.",
+  "Data[].Data[].ContainerMovementList[].ContainerId": "The line's key for the container, on every movement.",
+  "Data[].Data[].ContainerMovementList[].ContainerType": "The container's size and type again, on every movement.",
+  "Data[].Data[].ContainerMovementList[].MovementId": "The line's key for the movement.",
+  "Data[].Data[].ContainerMovementList[].MovementOrder": "The movement's place in the list, whose clocks order it.",
+  "Data[].Data[].ContainerMovementList[].Status": "Whether the container was empty or full, for which a scan has no field.",
+  "Data[].Data[].ContainerMovementList[].TransportType": "The means of transport, or the vessel and its voyage, for which a scan has no field.",
+  "Data[].PaginationInfo.OrderBy": "Paging of the search.",
+  "Data[].PaginationInfo.OrderByDirection": "Paging of the search.",
+  "Data[].PaginationInfo.Page": "Paging of the search.",
+  "Data[].PaginationInfo.PageTotal": "Paging of the search.",
+  "Data[].PaginationInfo.Take": "Paging of the search."
+}

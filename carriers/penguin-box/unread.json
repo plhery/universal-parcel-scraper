@@ -1,0 +1,6 @@
+{
+  "id": "The service's key for the record.",
+  "message": "The words of a not-found reply, whose type is read.",
+  "renewal_data.minutes": "How long a paid extension of the storage lasts.",
+  "renewal_data.price.CZK.formatted": "The price of a paid extension of the storage."
+}

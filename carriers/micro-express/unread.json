@@ -1,0 +1,10 @@
+{
+  "data.tracking_log[].local_time": "The scan's wall clock again; its instant and zone are read.",
+  "data.tracking_log[].time": "The scan's clock again, written the American way.",
+  "data.tracking_log[].time_zone2": "The scan's offset in another spelling; its zone is read.",
+  "data.tracking_log[].description[]": "A changed reply made up by a test.",
+  "data.tracking_log[].event_code.code": "A changed reply made up by a test.",
+  "data.tracking_number[]": "A changed reply made up by a test.",
+  "data.tracking_status": "The parcel's state, which the page takes from the newest scan's code; that code is read.",
+  "msg": "The service's words for its answer, whose code is read."
+}

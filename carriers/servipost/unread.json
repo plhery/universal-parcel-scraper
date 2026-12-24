@@ -1,0 +1,17 @@
+{
+  "checksum": "The form's own frame.",
+  "components[].effects.html": "The form's markup again, whose state holds the same values.",
+  "data.componentFileAttachments[].s": "The form's own frame.",
+  "data.data[].s": "The form's own frame.",
+  "data.mountedFormComponentActionsArguments[].s": "The form's own frame.",
+  "data.mountedFormComponentActionsComponents[].s": "The form's own frame.",
+  "data.mountedFormComponentActionsData[].s": "The form's own frame.",
+  "data.mountedFormComponentActions[].s": "The form's own frame.",
+  "data.estadoColorClass": "The colour of the state, whose words are read.",
+  "data.logoUrl": "The firm's own logo.",
+  "memo.errors.data.localizador[]": "Why the form refuses a field; that it does is read.",
+  "memo.id": "The form's own frame.",
+  "memo.locale": "The form's own frame.",
+  "memo.method": "The form's own frame.",
+  "memo.path": "The form's own frame."
+}
