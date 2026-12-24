@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DIAMOND_LINE_TRACKING } from './adapter.js';
 import { normalizeDiamondLineNumber, parseDiamondLine } from './parser.js';
 import { statusMap } from './status.js';
@@ -36,6 +37,7 @@ describe('Diamond Line PRO numbers', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2024-01-31', weight_kg: 58.967,
+      receiver_address: 'Clinton, WA',
     });
     // The record names a scanned page, not a person, as the signatory.
     expect(result).not.toHaveProperty('signed_by');
@@ -71,6 +73,13 @@ describe('Diamond Line PRO numbers', () => {
   it('keeps a person who signed, and the weight in kilograms', () => {
     const result = parseDiamondLine(withHistory(delivered.history, { received_by: 'J SMITH', weight: '1000' }), number);
     expect(result).toMatchObject({ signed_by: 'J SMITH', weight_kg: 453.592 });
+  });
+
+  it('reads the destination town as the recipient’s address, and none when it is missing', () => {
+    const result = parseDiamondLine(withHistory(delivered.history, { destination: 'Sample Town, ID' }), number);
+    expect(result.receiver_address).toBe('Sample Town, ID');
+    expect(viewerText(result)).not.toContain('Sample Town');
+    expect(parseDiamondLine(withHistory(delivered.history, { destination: null }), number)).not.toHaveProperty('receiver_address');
   });
 
   it('reports a PRO number the API does not hold as not found', async () => {

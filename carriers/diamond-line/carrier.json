@@ -51,11 +51,11 @@
       "history",
       "location",
       "signatory",
-      "weight"
+      "weight",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "departure_date",
       "parcel_count",
       "customer_reference",

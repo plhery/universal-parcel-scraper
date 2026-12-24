@@ -122,6 +122,7 @@ export function parseDiamondLine(payload: unknown, raw: string): CarrierResult {
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const signatory = text(shipment, 'received_by', 80);
+  const destination = text(shipment, 'destination', 120);
   const weight = weightKg(shipment);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -131,6 +132,7 @@ export function parseDiamondLine(payload: unknown, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(signatory && !NO_SIGNATORY.test(signatory) ? { signed_by: signatory } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     events,
   };

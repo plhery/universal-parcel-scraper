@@ -28,8 +28,8 @@ no detection rule and the adapter has no recognition: a lookup asks Diamond Line
 ## Limitations
 
 The API also keeps rate quotes, whose lifecycle is `Quote`, under numbers of the same shape; a quote is read as no
-shipment. The shipment's origin, destination, ship date, pallet count and references, and the page's progress
-rail, are not read. The history gives no delivery estimate.
+shipment. The shipment's destination town is read. Its origin, ship date, pallet count and references, and the
+page's progress rail, are not. The history gives no delivery estimate.
 
 ## Links
 
