@@ -104,7 +104,7 @@ describe('Mainfreight tracking adapter', () => {
       [mainfreightShipmentUrl(at('MSAUS', CONSIGNMENT))]: text('consignment-in-transit.json') });
     const result = await carrier(fetcher).track({ number: SENDER_REFERENCE });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'At Delivery Depot',
-      last_update: '2026-05-12T06:41:00+10:00', expected_delivery: null, weight_kg: 42, canonical_tracking_number: CONSIGNMENT });
+      last_update: '2026-05-12T06:41:00+10:00', expected_delivery: null, weight_kg: 42, receiver_address: 'EXAMPLE HILL', canonical_tracking_number: CONSIGNMENT });
     expect(result.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
       ['2026-05-12T06:41:00+10:00', 'EXAMPLE HILL', 'At Delivery Depot', 'in_transit'],
       // A leg is no place.
@@ -137,7 +137,7 @@ describe('Mainfreight tracking adapter', () => {
   it('takes the place and ZIP code out of an American scan’s wording, with Central and Pacific clocks', () => {
     const result = parseMainfreight(fixture('consignment-delivered-us'), at('MSUSS', US), US)!;
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Goods delivered',
-      last_update: '2026-01-16T10:30:00-08:00', delivered_at: '2026-01-16T10:30:00-08:00', service_name: 'LTL', receiver_address: '00001',
+      last_update: '2026-01-16T10:30:00-08:00', delivered_at: '2026-01-16T10:30:00-08:00', service_name: 'LTL', receiver_address: 'EXAMPLE CITY 00001',
       destination_country: 'US' });
     expect(result.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
       ['2026-01-16T10:30:00-08:00', 'EXAMPLE CITY, CALIFORNIA, 00001', 'Goods delivered', 'delivered'],
@@ -156,7 +156,7 @@ describe('Mainfreight tracking adapter', () => {
     const result = parseMainfreight(fixture('shipment-eu'), at('MM', EU), EU)!;
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment loaded into line haul truck',
       last_update: null, last_update_local: '2026-06-02T10:45:00', expected_delivery: '2026-06-04', weight_kg: 310.5, service_name: 'Standard',
-      destination_country: 'DE' });
+      receiver_address: 'EXAMPLESTADT', destination_country: 'DE' });
     expect(result.events!.map(event => [event.local_time, event.description, event.stage])).toEqual([
       ['2026-06-02T10:45:00', 'Shipment loaded into line haul truck', 'in_transit'], ['2026-06-01T17:52:00', 'Order received', 'registered'],
     ]);
@@ -181,6 +181,7 @@ describe('Mainfreight tracking adapter', () => {
       ['2026-07-15T16:20:00', 'SAMPLE BAY, AUCKLAND', 'in_transit'],
       ['2026-07-15T13:41:00', undefined, 'registered'],
     ]);
+    expect(result).not.toHaveProperty('receiver_address');
     expect(JSON.stringify(result)).not.toMatch(/ZZZU/);
   });
 

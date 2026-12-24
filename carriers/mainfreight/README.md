@@ -49,7 +49,9 @@ and app make.
 - American scans name the place in their wording, followed by its ZIP code. The adapter takes
   both off the wording into the location. A transit row naming a leg, `TOWN to TOWN`, has no
   location.
-- The consignee's postcode of an American consignment is `receiver_address`.
+- A transport consignment's `receiver_address` is the town its journey ends in, with the
+  consignee's postcode of an American one. An air or ocean job's journey runs between ports, and
+  a container job's between sites.
 - A cleared customs milestone puts the cargo back in transit. A container job's legs between
   sites are moves; the last leg ends with its final delivery.
 - The reply's `statusDateUtc` is the status's wall clock, not UTC, so it is not used.

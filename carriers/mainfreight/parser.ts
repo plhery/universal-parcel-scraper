@@ -234,6 +234,16 @@ function weightOf(details: Map<string, string>): number | undefined {
   return Number.isFinite(weight) && weight > 0 && weight <= 1_000_000 ? weight : undefined;
 }
 
+/**
+ * The town a transport consignment goes to, the end of its "TOWN to TOWN" journey, with the consignee's postcode when
+ * the details give it. An air or ocean job's journey runs between ports, and a container job's between sites.
+ */
+function addressOf(shipment: Record<string, unknown>, details: Map<string, string>): string {
+  const consignment = /^Transport/.test(clean(shipment.serviceTypeCode, 40)) && clean(shipment.documentTypeName, 40) === 'Shipment';
+  const ends = consignment ? clean(shipment.journey, 200).split(' to ') : [];
+  return [ends.length === 2 ? ends[1]!.trim() : '', details.get('Consignee Post Code')].filter(Boolean).join(' ');
+}
+
 /** The day the shipment is expected, from the air and ocean estimate or the European arrival day. */
 function estimateOf(details: Map<string, string>): string | null {
   const value = details.get('Rescheduled expected Day of Arrival') ?? details.get('Expected Day of Arrival') ?? details.get('Estimated Delivery Date');
@@ -250,10 +260,11 @@ function estimateOf(details: Map<string, string>): string | null {
  * The shipment the tracker opens at the address `{code}/{reference}`, bound to
  * that address. Its timeline is newest first: transport scans with a clock in
  * their zone and the place, air and ocean milestones with the port's wall
- * clock. The consignee's postcode is the recipient's address. Branch contacts,
- * the sender's postcode, notification and watchlist keys and documents are left out. A European shipment gives the clock its scans
- * are on, which is not New Zealand's. Null for an empty reply, which is how the tracker
- * answers an address it does not know.
+ * clock. A consignment's destination town and the consignee's postcode are the
+ * recipient's address. Branch contacts, the sender's place, notification and
+ * watchlist keys and documents are left out. A European shipment gives the
+ * clock its scans are on, which is not New Zealand's. Null for an empty reply,
+ * which is how the tracker answers an address it does not know.
  */
 export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNumber: string): CarrierResult | null {
   const number = normalizeMainfreightNumber(rawNumber);
@@ -277,7 +288,7 @@ export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNum
   const weight = weightOf(details);
   const service = details.get('Service') ?? details.get('Service Level');
   const destination = countryCode(details.get('Consignee Country') ?? details.get('Consignee Country Code'));
-  const postcode = details.get('Consignee Post Code');
+  const address = addressOf(shipment, details);
   const delivered = stage === 'delivered';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -290,7 +301,7 @@ export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNum
     ...(delivered && current?.time ? { delivered_at: current.time } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(service ? { service_name: service } : {}),
-    ...(postcode ? { receiver_address: postcode } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(at.reference !== number ? { canonical_tracking_number: at.reference } : {}),
     ...(events.length ? {} : { summary_only: true }),
