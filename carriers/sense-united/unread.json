@@ -1,0 +1,12 @@
+{
+  "*.businessId": "Hualei's internal key of the order.",
+  "*.business_id": "Hualei's internal key of the order.",
+  "*.businessStatus": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "*.businessStatusCode": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "*.product_id": "Hualei's internal key of the service, whose name is read.",
+  "*.customer_code": "The sender's account with the forwarder.",
+  "*.shipper_country": "Filled only in a made-up reply: the platform's real records leave it empty.",
+  "*.shipper_name": "Filled only in a made-up reply: the platform's real records leave it empty.",
+  "*.business_pieces": "Filled only in a made-up reply: the platform's real records leave it empty.",
+  "*.business_*weight*": "Filled only in a made-up reply: the platform's real records leave the weights empty."
+}
