@@ -66,10 +66,11 @@
       "scan_times",
       "eta",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
-      "weight",
       "sender_address",
       "delivery_photo",
       "customer_reference"

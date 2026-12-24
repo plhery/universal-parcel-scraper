@@ -33,9 +33,10 @@ a found reply, so the parser has been checked against synthetic replies only.
 - A time without an offset is kept as its wall clock in `local_time`; one with an offset is an
   instant.
 - The planned latest delivery time is the delivery estimate until the booking is delivered.
-- The booking's delivery address gives the recipient's name, address and country.
-- The booking also carries the sender's name and address, both addresses' door codes, its customer
-  reference, its weight and proof-of-delivery photos and signatures. The parser reads none of them.
+- The booking's delivery address gives the recipient's name, address and country, and its pickup
+  address the sender's name. The weight is in kilograms, as the page shows it.
+- The booking also carries the sender's address, both addresses' door codes, its customer reference
+  and proof-of-delivery photos and signatures. The parser reads none of them.
 
 ## Links
 

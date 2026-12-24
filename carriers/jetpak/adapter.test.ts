@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseJetpakReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -27,9 +28,11 @@ describe('Jetpak', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'Arrived at terminal', last_update: null,
       last_update_local: '2025-11-20T13:02:00', expected_delivery: '2025-11-20 16:00' });
-    expect(result).toMatchObject({ receiver_name: 'Example Recipient', receiver_address: 'Exempelvägen 2\n00000 Example Town', destination_country: 'SE' });
-    // The sender, the door codes, the reference and the photos are never read.
-    expect(JSON.stringify(result)).not.toMatch(/Example Sender|Exempelgatan|"0000"|1111|photo|Example order/);
+    expect(result).toMatchObject({ receiver_name: 'Example Recipient', receiver_address: 'Exempelvägen 2\n00000 Example Town', destination_country: 'SE',
+      sender_name: 'Example Sender AB', weight_kg: 2.5 });
+    expect(viewerText(result)).not.toMatch(/Example Recipient|Exempelvägen/);
+    // The sender's address, the door codes, the reference and the photos are never read.
+    expect(JSON.stringify(result)).not.toMatch(/Exempelgatan|"0000"|1111|photo|Example order/);
     expect(parseJetpakReply(withBooking({ deliveryAddress: null }), 'JET000000017')).not.toHaveProperty('receiver_address');
   });
 

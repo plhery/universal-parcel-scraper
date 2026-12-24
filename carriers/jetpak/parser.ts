@@ -7,8 +7,9 @@
  *
  * The page lists the events Jetpak reported, or the proof of delivery, with the event's name, its
  * transfer point and the time it was reported. Those are read, with the status, the latest planned
- * delivery time and the recipient's name and address: the sender, the door codes, the customer
- * reference and the proof-of-delivery images are left in the reply.
+ * delivery time, the recipient's name and address, the sender's name and the weight, which the page
+ * shows in kilograms: the sender's address, the door codes, the customer reference and the
+ * proof-of-delivery images are left in the reply.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -72,6 +73,14 @@ function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'rec
     ...(country ? { destination_country: country } : {}) };
 }
 
+/** Who sends the booking, by name alone, and its weight in kilograms. */
+function consignmentOf(booking: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'weight_kg'> {
+  const sender = isRecord(booking.pickupAddress) ? text(booking.pickupAddress.name, 120) : '';
+  const weight = booking.packageWeight;
+  return { ...(sender ? { sender_name: sender } : {}),
+    ...(typeof weight === 'number' && weight > 0 && weight < 100_000 ? { weight_kg: weight } : {}) };
+}
+
 /** The booking for one reference: the events Jetpak reported, newest first, staged by their names. */
 export function parseJetpakReply(body: string, raw: string): CarrierResult {
   const number = normalizeJetpakNumber(raw);
@@ -129,6 +138,7 @@ export function parseJetpakReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: due ? due.instant ?? `${due.day} ${due.clock.slice(0, 5)}` : null,
     ...recipientOf(booking.deliveryAddress),
+    ...consignmentOf(booking),
     events,
   };
 }
