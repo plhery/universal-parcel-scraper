@@ -51,7 +51,11 @@
       "canonical_tracking_number",
       "delivery_tracking_number",
       "customer_reference",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -59,7 +63,11 @@
       "location",
       "provider_code",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
       "canonical_tracking_number",

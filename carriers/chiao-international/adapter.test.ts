@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TENANT } from './adapter.js';
 import { intelinkBody, IntelinkTracker, normalizeIntelinkNumber, parseIntelink } from './intelink.js';
 import { INTELINK_RELEASE_UNDONE, statusMap } from './status.js';
@@ -22,6 +23,16 @@ const changed = (change: (reply: Reply) => void) => { const reply = fixture('fou
 const parse = (payload: unknown, number: string) => parseIntelink(payload, number, TENANT);
 const response = (body: string, init: ResponseInit = {}) => new Response(body,
   { status: 200, headers: { 'content-type': 'application/json;charset=UTF-8' }, ...init });
+
+describe('CHIAO’s couriers', () => {
+  it('names the courier and the signer a row names', () => {
+    const row = (podDatetime: number, podStatusCode: string, podStatusRemark: string) => ({ podDatetime, podStatusCode, podStatusRemark, podStatName: '' });
+    const result = parse(changed((reply) => { reply.data[0]!.podList = [row(1791017100000, 'OK', '快件已签收，签收人：张三'),
+      row(1791003400000, 'OD', '快件正在派送中，派送员：李四，电话：13800000000')]; }), NUMBER);
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
+  });
+});
 
 describe('CHIAO numbers', () => {
   it('takes the company’s names and claims no shape', () => {

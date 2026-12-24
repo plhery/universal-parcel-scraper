@@ -1,0 +1,9 @@
+{
+  "msg": "The platform's words for its answer, whose code is read.",
+  "solution": "The platform's words for its answer, whose code is read.",
+  "data[].destName": "The destination country in Chinese; its code is read.",
+  "data[].lastPodDatetime": "The clock of the newest row, which is read with the others.",
+  "data[].daDatetime": "A date of the order whose meaning the platform doesn't say.",
+  "data[].orderState": "The order's state in the forwarder's own system, which the rows tell.",
+  "data[].withStatName": "The forwarder's branch that took the order in."
+}

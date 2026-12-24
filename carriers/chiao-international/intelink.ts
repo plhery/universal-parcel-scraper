@@ -12,6 +12,7 @@ import { accepted, recognizeFromLookup, type TrackingContext } from '../../core/
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -136,6 +137,7 @@ export function parseIntelink(payload: unknown, raw: string, tenant: IntelinkTen
     last_update: latest.time!,
     expected_delivery: null,
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    ...relayedFields(events, stage),
     events,
   };
 }
