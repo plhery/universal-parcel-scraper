@@ -46,11 +46,12 @@
       "history",
       "location",
       "delivery_partner",
-      "delivered_at"
+      "delivered_at",
+      "destination",
+      "postcodes",
+      "event_details"
     ],
-    "discarded": [
-      "postcodes"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "pickup_point"

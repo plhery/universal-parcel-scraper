@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SpeedpakTracker } from './adapter.js';
 import { normalizeSpeedpakNumber, parseSpeedpak } from './parser.js';
 import { statusMap, withoutHandoffReference } from './status.js';
@@ -30,6 +31,29 @@ describe('SpeedPAK response projection', () => {
     for (const town of ['', '-', null, 7, 'Example Street 5', 'Example Street, Example City', 'buyer@example.com', 'x'.repeat(61)]) {
       expect(sentTo(town, '00000'), String(town)).toBe('00000');
       expect(sentTo(town), String(town)).toBeUndefined();
+    }
+  });
+
+  it('names where the last-mile carrier left the parcel, to its owner alone', () => {
+    const left = (eventDesc: string) => {
+      const payload = fixture();
+      Object.assign(payload.result.waybills[0], { lastStatus: eventDesc, lastStatusCn: '派送完成' });
+      Object.assign(payload.result.waybills[0].traces[0], { eventDesc, eventDescCn: '派送完成' });
+      return parseSpeedpak(payload, NUMBER);
+    };
+    for (const [wording, note] of [
+      ['Delivered, Door/Yard.', 'Door/Yard'],
+      ['"Delivered Door/Yard. For Delivery Issues & Tracking Support Contact GOFO at +1 000 000-0000 "', 'Door/Yard'],
+      ['Delivered. Position: Front door', 'Front door'],
+      ["Delivered. (Recipient's front door)", "Recipient's front door"],
+      ["We've delivered your parcel to a secure location at the delivery address", 'a secure location'],
+    ] as const) {
+      const result = left(wording);
+      expect(result, wording).toMatchObject({ current_stage: 'delivered', delivery_note: note });
+      expect(viewerText(result), wording).not.toContain(note);
+    }
+    for (const wording of ['Delivered', "We've delivered your parcel to the delivery address"]) {
+      expect(left(wording), wording).not.toHaveProperty('delivery_note');
     }
   });
 

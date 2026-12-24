@@ -16,6 +16,8 @@ const DEPARTURE_TO_DESTINATION = /^departure to (?:the )?country of destination\
 // Last-mile carriers whose scans SpeedPAK relays under "0" at their UTC instant. Read on the place's clock,
 // bpost's scans, and La Poste's after them, came an hour before La Poste's own times and bpost's own copy.
 const UTC_RELAYS = new Set(['bpost']);
+/** Where the last-mile carrier's fixed wording says it left the parcel: "Delivered, Door/Yard.", "Delivered. Position: Front door". */
+const LEFT_AT = /\bdelivered(?:\. Position: |\. \(|, | | your parcel to )((?:recipient's )?front door(?:\/porch)?|door\/yard|mail ?room|(?:in\/at )?mailbox|parcel locker|a secure location)\b/i;
 
 /**
  * When a scan happened: the instant SpeedPAK gives (`oprTimestamp`), which is the clock it shows (`oprTime`)
@@ -124,6 +126,8 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
   if (country) output.destination_country = country;
   const destination = destinationTown(shipment);
   if (destination) output.receiver_address = destination;
+  const delivery = mapped?.stage === 'delivered' ? events.find(event => event.stage === 'delivered' && LEFT_AT.test(event.description!)) : undefined;
+  if (delivery) output.delivery_note = LEFT_AT.exec(delivery.description!)![1];
   if (handoffs.size === 1) {
     const [reference, name] = [...handoffs][0]!;
     // Named only when the catalog knows the carrier and its detection offers the reference. A bare
