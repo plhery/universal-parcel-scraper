@@ -1,3 +1,6 @@
 {
-  "data[].details[].signType": "J&T's number for the way the parcel was handed over, which the scan's sentence says in words."
+  "data[].details[].signType": "J&T's number for the way the parcel was handed over, which the scan's sentence says in words.",
+  "data.businessTime": "The pickup point's opening hours, for which a result has no field.",
+  "data.satBusinessTime": "The pickup point's opening hours on Saturday, for which a result has no field.",
+  "data.phone": "The pickup point's telephone, for which a result has no field."
 }

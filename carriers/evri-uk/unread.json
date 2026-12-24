@@ -1,0 +1,22 @@
+{
+  "address.countryCode": "The shop's country. Evri delivers in the United Kingdom, and the address is read.",
+  "businessHours[].*": "The shop's opening hours, for which a result has no field.",
+  "locationType": "Evri's kind of point, a shop or a locker, which the point's name tells.",
+  "nodeType": "Evri's code for the kind of point.",
+  "phoneNumber": "The shop's telephone, for which a result has no field.",
+  "errors[].message": "The text of an error reply. The error's kind and the HTTP status decide.",
+  "errors[].status": "The HTTP status again.",
+  "results[].diversions.current.parcelShop.address.countryCode": "The shop's country. Evri delivers in the United Kingdom, and the address is read.",
+  "results[].diversions.current.parcelShop.businessHours[].*": "The shop's opening hours, for which a result has no field.",
+  "results[].diversions.current.parcelShop.locationType": "Evri's kind of point, a shop or a locker, which the point's name tells.",
+  "results[].diversions.current.parcelShop.nodeType": "Evri's code for the kind of point.",
+  "results[].diversions.current.parcelShop.parcelShopId": "The shop's id in Evri's finder, not asked for: the shop is here whole.",
+  "results[].diversions.current.parcelShop.phoneNumber": "The shop's telephone, for which a result has no field.",
+  "results[].diversions.current.type": "The kind of the change of delivery, a shop when it holds one.",
+  "results[].parcelCourier.courier.id": "The courier's staff number. Their name is read.",
+  "results[].sender.name": "The sender's own name, which can be a person's. The name of the sender's account is read.",
+  "results[].trackingEvents[].eta.private": "A value made up by a test.",
+  "results[].trackingEvents[].image": "The photo of the delivery, for which a result has no field.",
+  "results[].trackingEvents[].neighbour": "A name seen only in a reply made up for the tests. The place the tracking point names, a neighbour included, is the delivery note.",
+  "results[].trackingListV2[]": "The stages of the rail the parcel is on, which the codes of its scans give."
+}

@@ -10,5 +10,9 @@
   "category": "A scan on its own, made up by a test.",
   "leg.network": "A scan on its own, made up by a test.",
   "localTimestamp": "A scan on its own, made up by a test.",
-  "type": "A scan on its own, made up by a test."
+  "type": "A scan on its own, made up by a test.",
+  "[].destination.address.*": "The address the parcel was sent to, beside the point it waits at instead. A destination that is itself a point has its address read.",
+  "[].lastKnownDestination.address.countryCode": "The point's country. Its street, postcode and town are read.",
+  "[].lastKnownDestination.code": "DHL's number for the point.",
+  "[].lastKnownDestination.openingTimes[].*": "The point's opening hours, for which a result has no field."
 }
