@@ -59,10 +59,10 @@
       "service_name",
       "pickup_point",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "contact_details",
       "payment_details"
     ],

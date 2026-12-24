@@ -8,6 +8,7 @@ import { adapter, YURTICI_DETAIL_URL, YURTICI_MOVEMENT_URL, YURTICI_SEARCH_URL, 
 import { parseYurtici, parseYurticiSearch } from './parser.js';
 import { statusMap, yurticiScanStage, yurticiSummaryStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '900000000001';
 const RETURNING = '900000000002';
@@ -59,7 +60,9 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
     const result = parseYurtici(fixture('delivered'), undefined, DELIVERED, search(DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', summary_only: true, last_update: null, last_update_local: '2026-03-06T14:45:00',
-      expected_delivery: null, service_name: 'STANDART', receiver_name: 'Synthetic Recipient', signed_by: 'Synthetic Neighbour' });
+      expected_delivery: null, service_name: 'STANDART', sender_name: 'Example Shop',
+      receiver_name: 'Synthetic Recipient', signed_by: 'Synthetic Neighbour' });
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Recipient|Neighbour)/);
     expect(result.events).toEqual([
       { local_time: '2026-03-06T14:45:00', description: 'DELIVERED', location: 'Örnekşehir - Merkez', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-03-04T17:20:00', description: 'The transport document was issued.', location: 'Denemekent - Çarşı',
@@ -68,7 +71,7 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     expect(result.canonical_tracking_number).toBeUndefined();
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Shop', '0000 000', 'ZZ000001', 'ÖRNEK ŞUBE', 'DENEME ŞUBE']) {
+    for (const dropped of ['0000 000', 'ZZ000001', 'ÖRNEK ŞUBE', 'DENEME ŞUBE']) {
       expect(kept).not.toContain(dropped);
     }
   });
@@ -114,7 +117,7 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
       ['2026-03-02T10:30:00', 'accepted', 'The transport document was issued.', 'Denemekent - Çarşı'],
     ]);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Shop', 'ÖRNEK ŞUBE', 'DENEME ŞUBE', '9001', '0000 000']) expect(kept).not.toContain(dropped);
+    for (const dropped of ['ÖRNEK ŞUBE', 'DENEME ŞUBE', '9001', '0000 000']) expect(kept).not.toContain(dropped);
   });
 
   it('keeps the estimate while the parcel moves and not past its newest movement, and reads Turkish clocks', () => {

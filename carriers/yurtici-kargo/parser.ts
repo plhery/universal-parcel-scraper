@@ -240,6 +240,7 @@ export function parseYurtici(detail: unknown, movements: unknown, raw: string, s
   // A parcel the recipient collects from the delivery branch.
   const branch = stage === 'delivered' && detail.IsAddressDelivery === false ? clean(detail.DeliveryUnitName, 80) : '';
   const service = clean(detail.ProductName, 80);
+  const sender = person(detail.Sender);
   const receiver = person(detail.Receiver);
   // A returned parcel was handed back to its sender.
   const taker = stage === 'delivered' ? person(detail.DeliveredTo) : '';
@@ -254,6 +255,7 @@ export function parseYurtici(detail: unknown, movements: unknown, raw: string, s
     last_update_local: newest,
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(taker ? { signed_by: taker } : {}),
     ...(branch ? { pickup_point: branch } : {}),
