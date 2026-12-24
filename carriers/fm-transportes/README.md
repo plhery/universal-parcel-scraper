@@ -10,9 +10,11 @@ whole tracking code to `/api/v1/get` with the resulting guest session. Both requ
 TRAWL's HTTP tier to share the browser's egress. No account credentials are required.
 
 The returned tracking code must match the request. Scan timestamps keep the API's explicit
-UTC offsets and precision; the offsetless forecast contributes its calendar day. Recipient,
-address, invoice, order-reference and signatory fields are discarded. Verification values
-stay within the lookup and are removed from error diagnostics.
+UTC offsets and precision; the offsetless forecast contributes its calendar day. The sender,
+the recipient and their address, and who took a delivered parcel are read as the page shows
+them; the address's CEP comes as a number, without its leading zero. Invoice and order numbers
+are discarded. Verification values stay within the lookup and are removed from error
+diagnostics.
 
 ## Limitations
 

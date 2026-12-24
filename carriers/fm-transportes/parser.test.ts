@@ -38,14 +38,23 @@ describe('FM Transportes guest response parser', () => {
     expect(result.events!.every(event => event.stage_source === 'carrier_map' && !event.local_time && !event.provider_code)).toBe(true);
   });
 
-  it('projects only scan fields and does not retain addresses, references or signatories', () => {
+  it('reads the sender, the recipient, their address and who took the parcel, without references', () => {
     const result = parseFmTransportes(fixture(), NUMBER);
+    expect(result).toMatchObject({ sender_name: 'SYNTHETIC SENDER', receiver_name: 'SYNTHETIC RECIPIENT', signed_by: 'SYNTHETIC SIGNATORY',
+      receiver_address: 'Example Street, 88, SYNTHETIC ADDRESS DETAIL, Example District\n08000-000 Example City, ZZ' });
     const output = JSON.stringify(result);
-    for (const privateText of [NUMBER, 'SYNTHETIC', 'Example Street', 'Example District', 'Example City', '8000000', 'fiscalNoteNumber', 'receivedBy', 'orderNumber']) {
-      expect(output, privateText).not.toContain(privateText);
+    for (const reference of [NUMBER, 'SYNTHETIC INVOICE', 'SYNTHETIC ORDER', 'fiscalNoteNumber', 'receivedBy', 'orderNumber']) {
+      expect(output, reference).not.toContain(reference);
     }
-    expect(result.sender_name).toBeUndefined();
-    expect(result.receiver_name).toBeUndefined();
+    expect(JSON.stringify(result.events)).not.toMatch(/SYNTHETIC|Example/);
+
+    // Only a delivery names who took the parcel, and a field of another type is left out.
+    const moving = fixture();
+    moving.data.volumes[0]!.events.pop();
+    Object.assign(moving.data, { clientName: null, name: {}, street: '', number: null, complement: null, neighborhood: undefined, zip: 80 });
+    const sparse = parseFmTransportes(moving, NUMBER);
+    expect(sparse).toMatchObject({ current_stage: 'out_for_delivery', receiver_address: 'Example City, ZZ' });
+    for (const field of ['sender_name', 'receiver_name', 'signed_by']) expect(sparse).not.toHaveProperty(field);
   });
 
   it('shares detection eligibility without admitting Zeleris or arbitrary eighteen-character labels', () => {

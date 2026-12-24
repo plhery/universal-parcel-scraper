@@ -47,6 +47,23 @@ function optionalLocation(value: unknown): string {
   return clean(value, 160);
 }
 
+/** A field the page prints, a text or a number; anything else is left out. */
+const printed = (value: unknown, maxLength = 120) => (typeof value === 'string' || typeof value === 'number' ? clean(String(value), maxLength) : '');
+
+/**
+ * What the page prints of the shipment: its sender ("Remetente"), its recipient ("Destinatário") and their address. The
+ * CEP comes as a number, without the leading zero of São Paulo's.
+ */
+function parties(shipment: Record<string, unknown>): Partial<CarrierResult> {
+  const [sender, receiver] = [printed(shipment.clientName), printed(shipment.name)];
+  const digits = printed(shipment.zip, 12).replace(/\D/g, '');
+  const cep = digits.length === 7 || digits.length === 8 ? digits.padStart(8, '0').replace(/^(\d{5})/, '$1-') : '';
+  const street = [shipment.street, shipment.number, shipment.complement, shipment.neighborhood].map(part => printed(part)).filter(Boolean).join(', ');
+  const town = [cep, [printed(shipment.city), printed(shipment.state, 8)].filter(Boolean).join(', ')].filter(Boolean).join(' ');
+  const address = [street, town].filter(Boolean).join('\n');
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /** The guest lookup's success envelope, for one whole trackingCode and one volume. */
 export function parseFmTransportes(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeFmTransportesNumber(rawNumber);
@@ -90,10 +107,12 @@ export function parseFmTransportes(payload: unknown, rawNumber: string): Carrier
   const events = scans.map(scan => scan.event);
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  // "Recebido por" on the page.
+  const signer = stage === 'delivered' ? printed(volume.receivedBy) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
     last_status_text: events[0]!.description!, last_update: events[0]!.time!,
-    expected_delivery: forecast(shipment.deliveryForecast), events,
+    expected_delivery: forecast(shipment.deliveryForecast), ...parties(shipment), ...(signer ? { signed_by: signer } : {}), events,
   };
 }
