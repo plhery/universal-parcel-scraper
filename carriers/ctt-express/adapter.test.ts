@@ -11,6 +11,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '0000000000000000000001';
 const OTHER = '0000000000000000000002';
@@ -438,6 +439,12 @@ describe('CTT Express direct tracking', () => {
     expect(read({ incident_type_code: '1_INCT', incident_type_name: 'Dirección incorrecta' }).last_status_text).toBe('Incidencia en el reparto: Dirección incorrecta');
     // A text without its type follows the label in brackets.
     expect(read({ incident_type_desc: 'Texto sin tipo' }).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto (Texto sin tipo)', stage: 'exception' });
+    // What the courier wrote of the delivery is for the parcel's owner.
+    payload.data.shipping_history.events = [{ ...first!, code: '2100', description: 'Entregado', event_date: '2026-01-03T12:00:00Z',
+      detail: { delivery_comments: 'Entregado a la vecina del 2B' } }] as never;
+    const noted = normalizeCarrierResult(parseCttExpress(payload, NUMBER));
+    expect(noted).toMatchObject({ current_stage: 'delivered', delivery_note: 'Entregado a la vecina del 2B' });
+    expect(viewerText(noted)).not.toContain('vecina');
     // No reason, or one the carrier leaves unfinished.
     for (const detail of [{}, incident('31_INCT', 'Envío demorado por…')]) {
       expect(read(detail).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto', stage: 'exception' });

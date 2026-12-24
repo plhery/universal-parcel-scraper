@@ -140,6 +140,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const portugal = postal && prime.endsWith('PT');
   const events: CarrierEvent[] = [];
   const statuses = new Map<CarrierEvent, ClassifiedStatus>();
+  const deliveryNotes = new Map<CarrierEvent, string>();
   const rows: unknown[] = history.events;
   const ownHubScan = rows.some((row) => isRecord(row) && row.code === HUB_SCAN && !relayedFromCttPortugal(scanClock(row.event_date)));
   let recipient = '';
@@ -165,6 +166,8 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const event: CarrierEvent = { provider_code: code, description: `${description}${reason && `: ${reason}`}${notes && ` (${notes})`}`,
       ...clock, ...(mapped ? { stage: mapped.stage } : {}) };
     if (mapped) statuses.set(event, mapped);
+    const note = isRecord(row.detail) ? clean(row.detail.delivery_comments, 300) : '';
+    if (/\p{L}/u.test(note)) deliveryNotes.set(event, note);
     events.push(event);
   }
   if (!events.length) throw new IndeterminateError('CTT Express', 'CTT Express returned no tracking scans');
@@ -209,11 +212,13 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const weight = [data.final_weight, data.declared_weight]
     .find((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100_000);
   const address = deliveryAddress(data.destin_contact_info);
+  const note = mapped?.status === 'delivered' && !back ? deliveryNotes.get(latest) : undefined;
   return { status: back ? 'exception' : mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expected, ...(mapped?.status === 'delivered' && !back && latest.time ? { delivered_at: latest.time } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(postal ? { international_tracking_number: prime } : {}),
     ...(portugal ? { delivery_carrier: 'ctt', delivery_tracking_number: prime } : {}),
