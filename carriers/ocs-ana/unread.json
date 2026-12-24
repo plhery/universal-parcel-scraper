@@ -1,0 +1,10 @@
+{
+  "[].consignor": "The place the shipment comes from, in the field for the sender.",
+  "[].cp_status": "The group of the scan's checkpoint, whose own code is read.",
+  "[].cp_week": "The scan's day with its weekday: its time is read.",
+  "[].createtime": "The day the shipment was booked.",
+  "[].origin": "The town the shipment comes from.",
+  "[].type": "The code of the kind of shipment.",
+  "data[].flowIconList": "The pictures of the page's progress bar.",
+  "message": "The words of an error reply."
+}

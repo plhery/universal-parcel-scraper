@@ -1,0 +1,6 @@
+{
+  "origin": "The sender's place.",
+  "package_type": "The kind of package.",
+  "tracking_logs[].icon": "The picture beside the row.",
+  "tracking_logs[].public_remarks": "A free remark: no reply has shown what it holds."
+}

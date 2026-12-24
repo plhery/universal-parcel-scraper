@@ -1,0 +1,19 @@
+{
+  "[].colis[].coliAttributes.*": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].coliReference.*": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].events[].geo.*": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].events[].images[]": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].events[].receiverName": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].pins[].*": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].receiverAddress.*": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "[].colis[].senderAddress.*": "A detail the tracker shows only after the recipient's postcode is typed.",
+  "*events[].id": "The key of the scan.",
+  "*sla.description": "What the service level promises: its name is read.",
+  "*steps[].*": "The steps of the page's progress bar.",
+  "colis[].events[].description": "A reply made up by a test without the list around it.",
+  "colis[].events[].remarkDescription": "A reply made up by a test without the list around it.",
+  "colis[].events[].status": "A reply made up by a test without the list around it.",
+  "colis[].events[].timestamp": "A reply made up by a test without the list around it.",
+  "colis[].sla.name": "A reply made up by a test without the list around it.",
+  "colis[].status": "A reply made up by a test without the list around it."
+}

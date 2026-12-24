@@ -1,0 +1,20 @@
+{
+  "orderInformation.createdAt": "When the record was made or changed: the rows' own times are read.",
+  "orderInformation.updatedAt": "When the record was made or changed: the rows' own times are read.",
+  "statuses[].updatedAt": "When the record was made or changed: the rows' own times are read.",
+  "orderInformation.daInfo.daAddress": "The address of the delivery agent.",
+  "orderInformation.daInfo.daEmail": "The e-mail address of the delivery agent.",
+  "orderInformation.daInfo.daName": "The delivery agent again: the row of the round is read.",
+  "orderInformation.destinationLocation.state": "The recipient's state: the town and PIN code are read.",
+  "orderInformation.movement_type": "Whether the parcel is on its way out or back, which the rows tell.",
+  "orderInformation.parentTrackingId": "The number of the order the parcel belongs to: no reply has shown one with other parcels.",
+  "orderInformation.pod_links[]": "A picture of the delivery receipt.",
+  "orderInformation.receiverDetails.receiver_mobile": "The recipient's masked phone.",
+  "orderInformation.senderDetails.sender_mobile": "The sender's masked phone.",
+  "orderInformation.sourceLocation.*": "The town, state and PIN code the parcel comes from.",
+  "statuses[].cpDetails.*": "The address and contacts of the branch, whose scan's place is read.",
+  "statuses[].deliveryPartnerName": "The name of Shree Maruti's own network.",
+  "statuses[].dpDetails.daAddress": "The address of the delivery agent.",
+  "statuses[].dpDetails.daEmail": "The e-mail address of the delivery agent.",
+  "statuses[].status[]": "A changed reply made up by a test."
+}

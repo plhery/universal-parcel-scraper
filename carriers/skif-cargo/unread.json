@@ -1,0 +1,13 @@
+{
+  "order_tracking.CargoContent": "What the goods are.",
+  "order_tracking.CrtDate": "The day the order was made.",
+  "order_tracking.CurrCargoState.text": "A changed reply made up by a test.",
+  "order_tracking.FactPlace": "The number of pieces, for which a result has no field.",
+  "order_tracking.FactVolume": "The volume, for which a result has no field.",
+  "order_tracking.PayState": "Whether the freight is paid.",
+  "order_tracking.PayerName": "Who pays the freight.",
+  "order_tracking.Points": "The route again, as one line of text: its points are read.",
+  "order_tracking.SenderTownName": "The town the goods come from.",
+  "order_tracking.TransCost": "The price of the transport.",
+  "points[].city_name[]": "A changed reply made up by a test."
+}

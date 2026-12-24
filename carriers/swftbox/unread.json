@@ -1,0 +1,12 @@
+{
+  "data.OrderBySwftboxTracking.id": "The key of a record.",
+  "data.OrderBySwftboxTracking.reference": "The shop's order number.",
+  "data.OrderBySwftboxTracking.stage": "Which part of the trip the order is on, which its rows tell.",
+  "data.OrderBySwftboxTracking.timing.expectedDropDateStart": "When swftbox set out to deliver: the window the tracker shows is read.",
+  "data.OrderBySwftboxTracking.timing.expectedPickupDate*": "When the parcel was to be collected from the shop.",
+  "data.OrderBySwftboxTracking.timing.originalExpectedDropDate*": "The first window, which a later one can replace.",
+  "errors[].extensions.correlationId": "The key of the request.",
+  "errors[].extensions.statusCode": "The code of an error reply, whose name is read.",
+  "errors[].locations[].*": "Where in the query an error lies.",
+  "errors[].message": "The words of an error reply, whose code is read."
+}

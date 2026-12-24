@@ -1,0 +1,4 @@
+{
+  "Waybills[].LatestStatus": "The page's badge for the state: the scans are read.",
+  "Waybills[].Recipient": "A column the relay takes by its position, which can hold another value than the recipient's name."
+}

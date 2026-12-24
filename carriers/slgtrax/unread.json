@@ -1,0 +1,16 @@
+{
+  "details.{}.order_information.amount": "The price of the goods.",
+  "details.{}.order_information.items[].*": "What the goods are, with the shop's order number.",
+  "details.{}.order_information.weight": "A weight without a unit.",
+  "details.{}.pickup.brand_name": "The shop's brand: the shipper is read.",
+  "details.{}.pickup.origin": "The town the parcel comes from.",
+  "details.{}.pickup.vendor": "The shop's branch the parcel was collected at.",
+  "details.{}.tracking_history[].status[]": "A changed reply made up by a test.",
+  "details.{}.tracking_history[].status_reason.reason": "A changed reply made up by a test.",
+  "message": "The words of the reply, which repeat the number.",
+  "consignee.*": "A reply made up by a test without the list around it.",
+  "order_information.*": "A reply made up by a test without the list around it.",
+  "pickup.*": "A reply made up by a test without the list around it.",
+  "shipper.name": "A reply made up by a test without the list around it.",
+  "tracking_history[].*": "A reply made up by a test without the list around it."
+}

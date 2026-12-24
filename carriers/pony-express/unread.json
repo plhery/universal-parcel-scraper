@@ -1,0 +1,8 @@
+{
+  "*:tariff.ConsigneeEng": "Who took the shipment, in English letters: the Russian ones are read.",
+  "*tariff.EventTypeEng": "The scan's words in English: the Russian ones are read.",
+  "*tariff.From*": "The town the shipment comes from.",
+  "result.{}.*:tariff.To": "The town the shipment goes to again.",
+  "result.{}.tariff.ToEng": "The town the shipment goes to, in English: the Russian name is read.",
+  "*tariff.WaybillNum*": "The number the scan was made under: the waybill's, a piece's or a sack's."
+}

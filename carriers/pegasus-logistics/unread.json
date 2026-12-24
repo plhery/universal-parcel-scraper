@@ -1,0 +1,7 @@
+{
+  "chargeableWeight*": "The weight the freight is billed by: the real one is read.",
+  "errorCode": "The code of an error reply, whose words are read.",
+  "pieces": "The number of pieces, for which a result has no field.",
+  "shipmentDateTime": "The day the shipment was booked.",
+  "shipmentMode": "The kind of transport."
+}

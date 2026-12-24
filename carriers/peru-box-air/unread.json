@@ -1,0 +1,12 @@
+{
+  "[].cBulto": "The number of pieces, for which a result has no field.",
+  "[].cConten": "What the goods are.",
+  "[].cFecha": "When the guide was made out.",
+  "[].cPeso": "A weight without a unit.",
+  "[].cTracki": "The number of the shop's carrier in the United States, not the one that delivers.",
+  "[].cWareh": "The number of the warehouse receipt.",
+  "[].cdocu": "The kind of paper the scan is filed under.",
+  "[].estado": "Whether the scan's record counts.",
+  "[].ndocu": "The number of the paper the scan is filed under.",
+  "[].nomusu": "The staff member who made the scan."
+}

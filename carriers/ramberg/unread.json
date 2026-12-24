@@ -1,0 +1,15 @@
+{
+  "antall": "The number of pieces, for which a result has no field.",
+  "avdeling": "The branch of Ramberg that carries the goods.",
+  "avsAdr*": "The sender's address.",
+  "inp_user": "The staff member who made the scan.",
+  "kvTid": "The time on the delivery receipt, which its scan tells.",
+  "oppdrag": "The number of the transport order.",
+  "ordredato": "The day of the order.",
+  "podGeoLocation": "The map of where the receipt was signed.",
+  "podSignatur": "A picture of the signature.",
+  "podSkannetFraktbrev": "A picture of the signed waybill.",
+  "sendersRef": "The sender's own reference.",
+  "vekt": "A weight without a unit.",
+  "volM3": "The volume, for which a result has no field."
+}
