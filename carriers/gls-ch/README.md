@@ -81,8 +81,11 @@ upstream error.
   transit, so the heading and the newest scan agree. The heading can also stay
   in transit after the newest scan puts the parcel on the day's round ("The
   parcel is expected to be delivered during the day."): the parcel is then out
-  for delivery, as the scan and the round's arrival slot say. After a round that
-  could not deliver, the driver can leave the parcel at a ParcelShop. The heading
+  for delivery, as the scan and the round's arrival slot say. The bar has no step
+  for a hold or a missed visit either: a newest scan that tells one stands over a
+  heading in transit or at the final parcel center until a scan carries the parcel
+  on, but a collection called off does not. After a round that could not deliver,
+  the driver can leave the parcel at a ParcelShop. The heading
   then stays `NOTDELIVERED`, but a newest scan at the shop makes the parcel
   `ready_for_pickup`. A heading that tells a problem no scan has yet gives the
   displayed text itself.

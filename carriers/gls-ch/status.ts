@@ -107,7 +107,7 @@ const NOT_POSSIBLE = /^(?:the )?parcel is stored in the final parcel cent(?:er|r
 // A partner that takes the delivery over has the parcel, not its recipient.
 const PARTNER_HANDOVER = /^(?:the )?parcel has been forwarded to a gls partner for delivery\b/i;
 // A collection that did not happen, or was called off: GLS never had the parcel.
-const COLLECTION_FAILED = /^(?:the )?(?:parcel (?:could not be|has not been) picked up\b|(?:parcel )?pickup (?:attempt )?failed\b|pickup request (?:has been|was) cancell?ed\b)/i;
+export const COLLECTION_FAILED = /^(?:the )?(?:parcel (?:could not be|has not been) picked up\b|(?:parcel )?pickup (?:attempt )?failed\b|pickup request (?:has been|was) cancell?ed\b)/i;
 // A parcel that will not arrive: disposed of, its sender's or customs' choice, or taken out of GLS's records.
 const WITHDRAWN = /^(?:the )?parcel (?:was disposed\b|data have been deleted from the gls it system\b)/i;
 // A parcel whose locker could not be booked is sent on to a ParcelShop: it has not reached the shop.

@@ -16,7 +16,7 @@ import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../co
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
 import {
-  classifyDescription, GLS_STATUSES, HELD, noticeNote, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode,
+  classifyDescription, COLLECTION_FAILED, GLS_STATUSES, HELD, noticeNote, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode,
 } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
@@ -658,7 +658,12 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   // After a round that could not deliver, the driver can leave the parcel at a ParcelShop. The heading still reads
   // "Not delivered", but the newest scan says the parcel is waiting at the shop for its recipient.
   const atShop = currentMetadata?.stage === 'failed_attempt' && parsedEvents[0]?.event.stage === 'ready_for_pickup';
-  const status = goesBack
+  // The bar has no step for a hold or a missed visit either: it goes on reading the final parcel center while the newest
+  // scan says the parcel waits there for address details. A collection called off says nothing of a parcel GLS carries.
+  const newestStage = events[0]?.stage;
+  const stopped = currentMetadata?.stage === 'in_transit' && (newestStage === 'failed_attempt' || newestStage === 'exception')
+    && !COLLECTION_FAILED.test(events[0]?.description ?? '') ? newestStage : undefined;
+  const status = goesBack || stopped
     ? 'exception'
     : onRound || atShop ? 'out_for_delivery' : currentMetadata?.status ?? latestKnownEvent?.status ?? 'unknown';
   // GLS's progress bar has no step for the hand-over: once GLS has the parcel its heading reads in transit, while the
@@ -670,7 +675,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   const accepting = events[0]?.stage === 'accepted'
     && events.slice(1).every((event) => !event.stage || ['accepted', 'registered', 'exception'].includes(event.stage));
   const headingStage = onRound ? 'out_for_delivery' : atShop ? 'ready_for_pickup'
-    : currentMetadata?.stage === 'in_transit' && accepting ? 'accepted' : currentMetadata?.stage;
+    : currentMetadata?.stage === 'in_transit' && accepting ? 'accepted' : stopped ?? currentMetadata?.stage;
   // A parcel on its way back is an exception until its delivery, which the heading alone tells without scans.
   const back = latestKnownEvent ? latestKnownEvent.event.stage : currentMetadata?.stage;
   const stage = goesBack

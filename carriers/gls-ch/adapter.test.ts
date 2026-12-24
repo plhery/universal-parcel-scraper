@@ -434,11 +434,21 @@ describe('GLS Switzerland response normalization', () => {
       { date: '2026-06-21', time: '05:49:35', evtDscr: 'The parcel has reached the parcel center.' },
       { date: '2026-06-20', time: '20:09:13', evtDscr: 'The parcel was handed over to GLS.' },
     ];
-    const read = (rows: JsonObject[]) => parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: {}, history: rows },
-      OFFICIAL_TEST_PARCEL_NUMBER);
+    const read = (rows: JsonObject[], statusInfo = '') => parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
+      progressBar: { statusInfo }, arrivalTime: { value: '22-Jun-2026' }, history: rows }, OFFICIAL_TEST_PARCEL_NUMBER);
     // No round went out: the parcel waits for the details, an exception rather than an attempt.
     expect(read(history).events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'in_transit', 'accepted']);
     expect(read(history)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // The progress bar has no step for the hold and reads the final parcel center: the newest scan says the parcel is kept.
+    for (const rows of [history, history.slice(2)]) {
+      expect(read(rows, 'INWAREHOUSE')).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    }
+    const missed = { date: '2026-06-22', time: '11:16:03', evtDscr: 'The parcel could not be delivered as the consignee was absent.' };
+    expect(read([missed, ...history.slice(3)], 'INWAREHOUSE')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // A scan that carries the parcel on ends it, and a collection called off stops no parcel GLS carries.
+    for (const evtDscr of ['The parcel has reached the parcel center.', 'The pickup request has been cancelled as there were no goods to be picked up.']) {
+      expect(read([{ date: '2026-06-23', time: '04:08:21', evtDscr }, ...history], 'INWAREHOUSE')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    }
     // Without the hold, the parcel centre's row is transit.
     expect(read([history[0]!, ...history.slice(3)]).events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
   });
