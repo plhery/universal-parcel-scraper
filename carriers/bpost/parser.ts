@@ -8,7 +8,7 @@ import { windowEstimate, type WindowEstimate } from '../../core/result/window.js
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { classifyBpostStatus, isReturnedToLandmark, NOT_COLLECTED, PAYMENT_REQUIRED } from './status.js';
+import { classifyBpostStatus, isReturnedToLandmark, isUncollected, NOT_COLLECTED, PAYMENT_REQUIRED } from './status.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import type { Stage } from '../../core/status/index.js';
 
@@ -246,7 +246,7 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     // The official widget distinguishes delivery to the sender from recipient
     // delivery. Do not let the host's wording fallback reinterpret a return.
     // A delivery older than the end of an uncollected wait was the post abroad's, to the pick-up point.
-    const atPoint = mapped?.stage === 'delivered' && events.some((event) => event.description === NOT_COLLECTED);
+    const atPoint = mapped?.stage === 'delivered' && events.some((event) => isUncollected(event.description!));
     if (item.retourOrBackToSender === true && mapped?.stage === 'delivered' && !returnDelivery && !atPoint) {
       throw new IndeterminateError('bpost', 'bpost returned an ambiguous return-delivery milestone');
     }

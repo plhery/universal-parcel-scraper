@@ -12,6 +12,11 @@ export function isReturnedToLandmark(description: string): boolean {
   return description.startsWith(SENT_BACK);
 }
 
+/** Whether a scan says nobody fetched the item from its pick-up point. */
+export function isUncollected(description: string): boolean {
+  return description === NOT_COLLECTED || (isReturnedToLandmark(description) && /\bitem unclaimed by addressee$/.test(description));
+}
+
 /** The import charges bpost asks the addressee to pay before it brings the item. */
 export const PAYMENT_REQUIRED = 'Payment required';
 
