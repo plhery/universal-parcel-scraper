@@ -517,6 +517,12 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     return event;
   });
 
+  // JS Express lists its rows by wall clock, so its own step on China's clock heads the later scans of a courier in
+  // America. Rows all dated to an instant are put in its order when the newest is over an hour later than the first:
+  // a partner's record a minute after the warehouse's scan stays where the reply has it.
+  const instants = events.map((event) => Date.parse(event.time ?? ''));
+  if (Math.max(...instants) - instants[0]! > 3_600_000) events.sort((left, right) => Date.parse(right.time!) - Date.parse(left.time!));
+
   // A pickup read as an acceptance after the parcel has moved, as the driver's from the parcelshop it waited in, is a
   // hand-over on the way: in transit.
   readLateAcceptances({ status: 'unknown', events }).events?.forEach((event, index) => {
@@ -582,7 +588,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     }
   }
 
-  // The reply's order stands: a history mixes the clocks of several countries.
+  // Where a row has no instant, the reply's order stands: a history mixes the clocks of several countries.
   // The newest row's instant, when it has one, is the last update, and a dated
   // delivery's is the delivery time.
   const newest = events[0]!;

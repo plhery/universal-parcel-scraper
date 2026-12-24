@@ -1411,6 +1411,22 @@ describe('JS Express tracking adapter', () => {
     expect(clocks([...rows, at('2026-12-09 11:10:00', 'Sample Town, WA', 'Arrived at USPS Facility', '-08:00')], 'SAMPLEUS000000000018')?.slice(0, 6)).toEqual(wall);
   });
 
+  it("puts its rows in the order of their instants when each has one, whatever clock the reply lists them by", () => {
+    const at = (date: string, address: string, status: string, timeZone: string) => ({ ...row(date, address, status), timeZone, code: 'OIT' });
+    // JS Express's own step at 09:00 in China is 17:00 the day before in California.
+    const rows = [
+      { ...at('2026-12-12 09:00:00', 'China', 'Import customs clearance in progress', '+08:00'), code: 'DCS' },
+      at('2026-12-11 22:20:31', 'Delivery Location', 'Arrived at the delivery station', '-08:00'),
+    ];
+    const read = (tracking: unknown) => parseJsExpress(waybill(tracking, { country: 'United States', trackNo: 'SAMPLEUS000000000018' }), DELIVERED);
+    const result = read(rows);
+    expect(result.events?.map((event) => event.time)).toEqual(['2026-12-11T22:20:31-08:00', '2026-12-12T09:00:00+08:00']);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-12-11T22:20:31-08:00' });
+    // With a row without an instant, the reply's order stands.
+    const mixed = read([...rows, at('2026-12-10 11:10:00', 'JFK', 'Item Flight landing', '-05:00')]);
+    expect(mixed.events?.[0]?.time).toBe('2026-12-12T09:00:00+08:00');
+  });
+
   it("lists a flight once when the reply repeats it at the airport and at the country's name", () => {
     const result = parseJsExpress(waybill([
       row('2026-12-06 23:10:00', 'HKG', 'Item Flight departure'),

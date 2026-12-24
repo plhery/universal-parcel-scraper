@@ -70,8 +70,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   that country, to confirm it: a Colissimo number on a parcel to Belgium asks La Poste, and
   thirteen digits on one to Germany ask iMile.
 - A row is a clock, a place and a wording. Clocks are wall clocks to the second, with
-  no zone, and one history mixes China's with the airports' and the destination courier's, so
-  the reply's order stands.
+  no zone, and one history mixes China's with the airports' and the destination courier's. The
+  reply lists them by wall clock, which can put China's row above later ones in America: rows
+  that all have a known clock are then put in order by instant. Otherwise the reply's order
+  stands.
 - A row at a place in mainland China, named for the country, a region such as South China, a
   province or a city, or written in Chinese other than Hong Kong's, Macau's or Taiwan's, is on
   Beijing time. A flight's departure filed there keeps its wall clock:
