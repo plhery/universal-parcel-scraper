@@ -1,0 +1,5 @@
+{
+  "courier.brand": "The firm's own name.",
+  "events[].id": "The row's record key.",
+  "order.orderId": "The order's record key, made of its kind and a clock."
+}

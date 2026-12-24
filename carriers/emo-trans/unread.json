@@ -1,0 +1,6 @@
+{
+  "data[].masterBillNumber": "The bill of the consolidation, which other shipments travel under too.",
+  "data[].s1*": "The key of the shipment's record in one of the firm's systems.",
+  "data[].s2*": "The key of the shipment's record in another of the firm's systems.",
+  "draw": "The table's count of its requests."
+}

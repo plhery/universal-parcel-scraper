@@ -1,0 +1,4 @@
+{
+  "[].routes[].arrival_date_disc": "The ship's arrival, which the reply does not tell from a planned one.",
+  "[].routes[].departure_date_load": "The ship's departure, which the reply does not tell from a planned one."
+}

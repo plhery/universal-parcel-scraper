@@ -1,0 +1,5 @@
+{
+  "data.issues[].*": "What the form refused in the number; the refusal itself is read.",
+  "errorCode": "The number of the error whose name is read.",
+  "message": "The words of the error whose name is read."
+}

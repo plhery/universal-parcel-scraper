@@ -1,0 +1,5 @@
+{
+  "courier.logo": "The picture of the courier's logo.",
+  "errors[].message": "What the service refused in the request, in words.",
+  "status": "The HTTP status again."
+}

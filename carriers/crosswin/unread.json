@@ -1,0 +1,7 @@
+{
+  "history.parcels[].history[].id": "The row's record key.",
+  "history.parcels[].history[].problematic_sector.*": "The part of the warehouse a problem was noted in.",
+  "history.parcels[].history[].user": "The member of staff who made the scan.",
+  "history.parcels[].history[].workstation": "The computer the scan was made on.",
+  "history.parcels[].parcel_id": "The parcel's record key."
+}

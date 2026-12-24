@@ -1,0 +1,10 @@
+{
+  "data.list[].current_city_id": "The key of the town the parcel is in.",
+  "data.list[].driver.id": "The driver's staff number.",
+  "data.list[].driver.status": "Whether the driver's account is active.",
+  "data.list[].id": "The row's record key.",
+  "data.list[].status_desc.en": "A changed reply made up by a test.",
+  "data.list[].warehouse.id": "The key of the warehouse whose name is read.",
+  "message": "The words of an error, which its HTTP status tells.",
+  "request_id": "Names the request in the service's logs."
+}

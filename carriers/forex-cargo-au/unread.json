@@ -1,0 +1,5 @@
+{
+  "props.boxDetails.statusUpdatedOn": "When the box's state changed last, which the history dates.",
+  "props.flash.success": "The page's notice that the lookup worked.",
+  "url": "The address of the page."
+}
