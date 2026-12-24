@@ -29,7 +29,7 @@ through the search of its DsyExpress site, usasd.com, with the reader in
 - The header `物流信息(韵达:…)` gives Yunda's number, which becomes the delivery tracking number when Yunda's
   rules offer it.
 - Yunda's rows name the courier with a mobile, give branch landlines and hotlines, say where a locker stands and
-  end on a courtesy. Those parts are left out.
+  end on a courtesy. Those parts are left out of the text; the courier and the locker are result fields.
 
 ## Limitations
 

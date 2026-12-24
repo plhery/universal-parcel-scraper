@@ -35,8 +35,9 @@ China and hands them to a courier there after customs. Tracked through the searc
   is not in the catalog, so the sample names none.
 - The relayed rows name couriers and signers, with mobiles, branches' landlines and hotlines. A courier named with
   a phone or after their role, a bracket or parenthesis that gives a contact, a station's address, where a
-  locker stands, the person who signed and each clause that gives a phone are left out, and a row stops at its
-  first courtesy.
+  locker stands, the person who signed and each clause that gives a phone are left out of the row's text, which
+  stops at its first courtesy. The courier on the round, the signer and the locker or shop that holds the parcel
+  are result fields.
 - `statuses.json` records each text with its brackets, digits, towns and stations as ….
 
 ## Limitations

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DsyTracker, dsyLookupUrl, parseDsy, USASD } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -48,7 +49,9 @@ describe('SD Group tracking lookup', () => {
     expect(landed.time).toBeUndefined();
     expect(events.at(-1)).toMatchObject({ time: '2026-10-11T11:19:51+08:00', description: '会员后台运单创建成功', stage: 'registered' });
     expect(events.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/某|13800000000|0000000|地址|电话|快递员|微信|呼叫/);
+    expect(result).toMatchObject({ pickup_point: '某某小区1号丰巢柜', courier_name: '某某某', courier_phone: '13800000000' });
+    // Every scan's text still leaves the locker's place out.
+    expect(viewerText({ ...result, pickup_point: null })).not.toMatch(/某|13800000000|0000000|地址|电话|快递员|微信|呼叫/);
   });
 
   it('reads the tips page as not found and the page asking for a number as inconclusive', async () => {

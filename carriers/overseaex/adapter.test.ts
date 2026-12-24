@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DsyTracker, dsyLookupUrl, dsyText, normalizeDsyNumber, OVERSEAEX, parseDsy } from './adapter.js';
 import { dsyStage } from './dsyexpressStatus.js';
 import { statusMap } from './status.js';
@@ -33,7 +34,7 @@ describe('Oversea Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'overseaex', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the platform\'s rows and BEST Express\'s on China\'s clock, newest first, without the courier or the signer', () => {
+  it('reads the platform\'s rows and BEST Express\'s on China\'s clock, newest first, with the courier and the signer beside them', () => {
     const result = parse(page('delivered'));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '北京市【北京房山区窦店分部】，已签收', last_update: '2018-05-10T16:15:48+08:00',
@@ -52,7 +53,8 @@ describe('Oversea Express tracking lookup', () => {
       stage: 'in_transit', stage_source: 'carrier_map' });
     expect(events.at(-1)).toMatchObject({ local_time: '2018-04-26T09:36:08', description: '运单创建成功，等待扣款处理', stage: 'registered' });
     expect(events.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/某|13800000000|0532-|转运仓\//);
+    expect(result).toMatchObject({ signed_by: '某某某', courier_name: '某某某', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/某|13800000000|0532-|转运仓\//);
   });
 
   it('takes people, phones, addresses and the courtesy after them out of a row\'s text', () => {

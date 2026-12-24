@@ -22,7 +22,7 @@ search of its DsyExpress site, with the reader in [`carriers/overseaex`](../over
 - The platform's row `顺丰速运已揽件单号:…` gives SF Express's waybill, which becomes the delivery tracking number
   when SF Express's rules offer it.
 - SF Express's rows name the courier with a mobile, give a station's address and end on a courtesy. Those parts
-  are left out.
+  are left out of the text; the courier and the signer are result fields.
 
 ## Limitations
 

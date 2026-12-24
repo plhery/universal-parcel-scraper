@@ -10,6 +10,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -244,13 +245,16 @@ function dated(local: string, placed: Placed, readAt: number): Partial<CarrierEv
  * own rows on its server's clock, China's, and the couriers in China theirs on the same; the rows of the
  * line-haul feed that name "<country> - <town>" are on that town's clock when the tenant knows its zone, and the
  * feed's rows without a place keep their wall clock alone. A clock that would date a row after the lookup keeps
- * its wall clock alone. The header or the courier's pickup row names the courier in China with its number.
+ * its wall clock alone. The header or the courier's pickup row names the courier in China with its number. The
+ * courier on the round, who signed and the locker or shop that holds the parcel are read from the rows' whole texts.
  */
 export function parseDsy(site: DsySite, body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeDsyNumber(site, raw);
   const { header, rows } = historyOf(site, load(body), body);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  // The rows' whole texts, which name the courier, who signed and where the parcel waits.
+  const sentences = new Map<CarrierEvent, string>();
   let handoff: Handoff | null = null;
   let named = false;
   let china = false;
@@ -275,14 +279,16 @@ export function parseDsy(site: DsySite, body: string, raw: string, readAt = Date
     if (CHINA_TEXT.test(placed.description)) china = true;
     if (US_TEXT.test(placed.description)) us = true;
     const staged = dsyStage(site.statusMap, placed.description);
-    events.push({
+    const event: CarrierEvent = {
       ...dated(row.local, placed, readAt),
       local_time: row.local,
       ...(placed.location ? { location: placed.location } : {}),
       description: placed.description,
       ...(placed.description !== text ? { original_description: text } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, clean(row.raw, 2000));
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(site.provider);
   const latest = events[0]!;
@@ -296,6 +302,7 @@ export function parseDsy(site: DsySite, body: string, raw: string, readAt = Date
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(us && destination ? { origin_country: 'US' } : {}),
     ...(destination ? { destination_country: destination } : {}),

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DsyTracker, dsyLookupUrl, parseDsy, SHUNJIE } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -41,7 +42,9 @@ describe('Passerby A Express tracking lookup', () => {
       stage: 'customs', stage_source: 'carrier_map' });
     expect(events.at(-1)).toMatchObject({ time: '2026-10-16T09:31:56+08:00', description: '待处理', stage: 'registered' });
     expect(events.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/某|13800000000|地址|电话|您的体验|您的期待/);
+    // SF Express's rows name the courier and who took the parcel, which their shown texts leave out.
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: '某某', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/某|13800000000|地址|电话|您的体验|您的期待/);
   });
 
   it('reads the tips page as not found and the page asking for a number as inconclusive', async () => {
