@@ -1,0 +1,4 @@
+{
+  "result[].railTraceVos[].cntno": "The number of the container on the train, for which a result has no field.",
+  "timestamp": "When the service made the reply."
+}

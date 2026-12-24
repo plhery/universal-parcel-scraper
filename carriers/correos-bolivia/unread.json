@@ -1,0 +1,9 @@
+{
+  "fuente": "The name of the source the service answered from.",
+  "resultado[].eventos[].condition": "The state the item was received in, for which a result has no field.",
+  "resultado[].eventos[].descripcion": "The country the item comes from, for which a result has no field.",
+  "resultado[].eventos[].sort_at": "The clock the service sorts its rows by. The scan's own clock is read.",
+  "resultado[].eventos[].tabla_origen": "The table of the post's system the row comes from.",
+  "resultado[].eventos[].timezone_label": "The page's label for the row's clock.",
+  "resultado[].eventos[].updated_at": "When the row was last written. The scan's own clock is read."
+}

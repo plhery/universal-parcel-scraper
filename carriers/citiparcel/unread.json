@@ -1,0 +1,10 @@
+{
+  "data[].customerNumber": "The customer's own reference of the parcel.",
+  "data[].location": "The place of the newest scan again.",
+  "data[].orderId": "The key of the order's record.",
+  "data[].orderStatus": "The state of the newest scan again.",
+  "data[].trackDate": "The time of the newest scan again.",
+  "data[].trackInfo": "The words of the newest scan again.",
+  "data[].trackNumber": "A further number of the parcel, which the page neither shows nor names, so whose it is isn't known.",
+  "msg": "The service's word for its result code, which is read."
+}

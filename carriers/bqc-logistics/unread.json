@@ -1,0 +1,5 @@
+{
+  "count": "How many parcels the reply holds.",
+  "data[].strLatesttrackdesc": "The newest scan's words again.",
+  "msg": "The service's word for its result code, which is read."
+}

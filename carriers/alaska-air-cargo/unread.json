@@ -1,0 +1,4 @@
+{
+  "[].defaultMessage": "The portal's own text for its message, whose code is read.",
+  "[].severity": "How grave the portal's message is. Its code is read."
+}

@@ -1,0 +1,5 @@
+{
+  "[].employee_id": "The staff number of whoever made the scan.",
+  "[].id": "The key of the scan's record.",
+  "[].order_id": "The key of the order's record."
+}

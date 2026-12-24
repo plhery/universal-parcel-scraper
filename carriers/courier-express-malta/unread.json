@@ -1,0 +1,16 @@
+{
+  "data.events[].id": "The key of the event's record.",
+  "data.events[].source": "Whether the system or a person wrote the event.",
+  "data.order.dropoffs[].coordinates[]": "The coordinates of the delivery address, for which a result has no field.",
+  "data.order.dropoffs[].id": "The key of the stop.",
+  "data.order.dropoffs[].phone": "The recipient's own phone number.",
+  "data.order.dropoffs[].status": "The state of the stop, which the events give.",
+  "data.order.id": "The key of the order's record.",
+  "data.order.pickup.address": "The sender's address, which is not kept.",
+  "data.order.pickup.coordinates[]": "The coordinates of the sender's address, which is not kept.",
+  "data.order.pickup.id": "The key of the stop.",
+  "data.order.pickup.phone": "The sender's phone number, which is not kept.",
+  "data.order.type": "Whether the order is a collection, a delivery or both.",
+  "meta.method": "The method of the lookup's own request.",
+  "meta.url": "The address of the lookup's own request."
+}

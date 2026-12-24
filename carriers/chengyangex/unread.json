@@ -1,0 +1,8 @@
+{
+  "Data[].ID": "The key of the scan's record.",
+  "Data[].Names": "The member of staff or the desk that made the scan, never who took the parcel.",
+  "ErrorCode": "The number of the system's error. The reply's own flag tells a failed lookup.",
+  "ErrorCodeName": "The name of the system's error. The reply's own flag tells a failed lookup.",
+  "ErrorMessage": "The text of the system's error. The reply's own flag tells a failed lookup.",
+  "Message": "The service's word for a reply that worked."
+}

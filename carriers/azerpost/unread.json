@@ -1,0 +1,7 @@
+{
+  "Item.ClassCd": "The class of the mail, written or parcel. It is the kind of item, not a service's name.",
+  "Item.Content": "The kind of contents, for which a result has no field.",
+  "Item.Event[].ConditionCd": "The post's code for the item's condition, which no reply explains.",
+  "Item.OrigCountryCd": "The country the item comes from, for which a result has no field.",
+  "Item.PostalStatusCd": "The item's state, which says arrived whatever the scans say."
+}

@@ -1,0 +1,6 @@
+{
+  "data.expressList[].currentScanType": "The kind of the newest scan, which the history gives.",
+  "data.expressList[].currentScanTypeCode": "The kind of the newest scan, which the history gives.",
+  "data.expressList[].traceDetails[].seqNum": "The scan's place in the history, whose order is kept.",
+  "timings[].tier": "The browser service's own record of how it opened the page."
+}
