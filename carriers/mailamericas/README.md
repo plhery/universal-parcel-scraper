@@ -72,8 +72,9 @@ Tracked through the lookup its tracking page makes.
   A later scan is the way back, an exception, and only the delivery to the return address
   (`PF-2`) is the return.
 - A scan's line stays whole, with who took the parcel or a number to call. The buyer's name is
-  the recipient's, and the recipient's town and state are their address. The buyer's tax ID, the
-  merchant and the proof of delivery in the reply are not kept.
+  the recipient's, and the recipient's town and state are their address. The marketplace or shop
+  (`client`) is the sender. The buyer's tax ID, the goods' declared value and the proof of
+  delivery, which repeats the delivery's clock, are not kept.
 - The reply names the courier that delivers, which can be MailAmericas' own arm in the country,
   but not that courier's tracking number, so there is no hand-off. A name the catalog knows in the
   destination is `delivery_carrier`.

@@ -85,12 +85,12 @@ describe('MailAmericas HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ description: 'Order created: Label generated', stage_source: 'carrier_map' });
   });
 
-  it('keeps the delivery and the buyer with their town, without the tax ID, the proof of delivery or the repeated scan', () => {
+  it('keeps the delivery, the shop and the buyer with their town, without the tax ID, the proof of delivery or the repeated scan', () => {
     const result = parseMailamericas(fixture('delivered'), DELIVERED, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Finished: Delivered', last_update: '2026-03-24T16:47:00-03:00', delivered_at: '2026-03-24T16:47:00-03:00',
       expected_delivery: null, service_name: 'Registered', destination_country: 'AR',
-      receiver_name: 'Sample Buyer', receiver_address: 'Sample Town, Sample Province' });
+      sender_name: 'Sample Marketplace', receiver_name: 'Sample Buyer', receiver_address: 'Sample Town, Sample Province' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events).toHaveLength(28);
     expect(result.events!.filter((event) => !event.time).map((event) => event.provider_code))
@@ -103,7 +103,7 @@ describe('MailAmericas HTTP adapter', () => {
       ['LM-2', 'out_for_delivery', 'Delivery office: In distribution with postman'],
     ]);
     expect(result.events!.filter((event) => event.stage === undefined).map((event) => event.provider_code)).toEqual(['AV-1', 'SM-4', 'SM-1', 'SM-2']);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Courier|Marketplace)|0000000000|PR0001|SMPL02AR|Argentina|China|lastMile/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|0000000000|PR0001|SMPL02AR|Argentina|China|lastMile/);
   });
 
   it('takes the summary’s word for a return, a claim or a parcel held back', () => {
@@ -147,11 +147,13 @@ describe('MailAmericas HTTP adapter', () => {
       data.estimatedDelivery = '1970-01-01';
       data.service = 'N/A';
       data.destination = 'No data';
+      data.client = 'N/A';
     }), IN_TRANSIT);
     expect(result.expected_delivery).toBeNull();
     expect(result).not.toHaveProperty('service_name');
     expect(result).not.toHaveProperty('destination_country');
     expect(result).not.toHaveProperty('destination_country_name');
+    expect(result).not.toHaveProperty('sender_name');
     const named = parseMailamericas(changed('in-transit', (data) => { data.destination = 'Sampleland'; }), IN_TRANSIT);
     expect(named).toMatchObject({ destination_country_name: 'Sampleland' });
   });

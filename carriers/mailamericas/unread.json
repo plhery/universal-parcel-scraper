@@ -1,0 +1,12 @@
+{
+  "data.events[].description[]": "A changed reply made up by a test.",
+  "data.events[].eventStep": "The step of the page's progress bar that the scan's code gives.",
+  "data.firstCheckpointControlledDate": "The clock of the first scan at the origin warehouse, which stands in the history.",
+  "data.fobVerified": "The goods' declared value, for which a result has no field.",
+  "data.lastEventDescription": "The newest scan's wording.",
+  "data.lastMileProviderCode": "MailAmericas' own code for the courier `lastMileProviderName` names.",
+  "data.proofOfDelivery.*": "The delivery scan's clock and the courier again.",
+  "data.serviceCode": "MailAmericas' own code for the service `service` names.",
+  "data.statusStep": "The step of the page's progress bar.",
+  "data.statusStepName": "The step of the page's progress bar."
+}
