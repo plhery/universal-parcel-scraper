@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { openSlot, windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -26,7 +27,7 @@ const CLOCK = /^(\d{1,2}):(\d{2})(?: ([A-Z]{1,4}))?$/;
 const DAY = /^([A-Za-z]{3}) (\d{1,2})$/;
 // "Thu, Sep 17", or "Today, 15:21 - 17:21" on the delivery day.
 const ESTIMATE = /^([A-Za-z]{3}), ([A-Za-z]{3}) (\d{1,2})$/;
-const TODAY = /^Today,/i;
+const TODAY = /^Today,(?:\s*(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$)?/i;
 // The notice for a number the tracker does not hold; older pages said "Please Enter Valid Tracking Number".
 const NOT_FOUND = /^(?:Tracking number not found\.?|Please Enter Valid Tracking (?:Number|ID))$/i;
 // A firewall or bot check's page, which can come back with HTTP 200.
@@ -109,14 +110,21 @@ function scanOf(row: Cheerio<Element>, now: number): Scan {
 /**
  * The summary's delivery estimate, a calendar day. A weekday and a day pick
  * the year nearest the lookup with that weekday; on the delivery day the page
- * gives today's time window instead.
+ * gives today's time window instead. Its hours are kept on an Eastern page,
+ * the only one whose clocks hold, until they have passed.
  */
 function estimate($: CheerioAPI, zone: string, now: number): string | null {
   const box = $('.fo-estimated-info');
   if (box.length !== 1 || !/^Estimated Delivery:?$/i.test(text(box.find('h2'), 40))) return null;
   const value = text(box.find('p'), 60);
   const today = DateTime.fromMillis(now, { zone });
-  if (TODAY.test(value)) return today.toISODate();
+  const window = TODAY.exec(value);
+  if (window) {
+    const day = today.toISODate()!;
+    if (!window[1] || zone !== FLEETOPTICS_ZONE) return day;
+    const [start, end] = [window[1], window[2]!].map((clock) => `${day} ${clock.padStart(5, '0')}`);
+    return openSlot(windowEstimate(start, end).expected_delivery ?? day, today.toFormat('yyyy-MM-dd HH:mm'));
+  }
   const match = ESTIMATE.exec(value);
   const weekday = match ? WEEKDAYS.indexOf(match[1]!.toLowerCase()) + 1 : 0;
   const month = match ? monthOf(match[2]!) : 0;

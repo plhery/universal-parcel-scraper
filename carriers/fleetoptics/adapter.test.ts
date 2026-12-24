@@ -94,7 +94,12 @@ describe('FleetOptics HTTP adapter', () => {
   it('expects a parcel out for delivery today', () => {
     const result = parseFleetoptics(fixture('out-for-delivery'), OUT, NOW);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery',
-      last_update: '2026-10-19T06:17:00-04:00', expected_delivery: '2026-10-19' });
+      last_update: '2026-10-19T06:17:00-04:00', expected_delivery: '2026-10-19 15:21–17:21' });
+    const estimated = (html: string, now = NOW) => parseFleetoptics(html, OUT, now).expected_delivery;
+    // Once the window has passed, on another zone's page and without its hours, the estimate is the day.
+    expect(estimated(fixture('out-for-delivery'), Date.parse('2026-10-19T22:00:00Z'))).toBe('2026-10-19');
+    expect(estimated(fixture('out-for-delivery').replaceAll(' ET<', ' PT<'))).toBe('2026-10-19');
+    expect(estimated(fixture('out-for-delivery').replace(/Today,[^<]*/, 'Today, by evening'))).toBe('2026-10-19');
     expect(result.events!.map((event) => event.time)).toEqual(['2026-10-19T06:17:00-04:00', '2026-10-19T02:51:00-04:00', '2026-10-18T17:52:00-04:00']);
   });
 
