@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CUPOST_TRACKER, CupostTracker } from './adapter.js';
 import { normalizeCupostNumber, parseCupostPage } from './parser.js';
 import { statusMap } from './status.js';
@@ -113,12 +114,15 @@ describe('CUpost result pages', () => {
     ]);
   });
 
-  it('keeps the customers, the goods, the payment and phones out of the result', () => {
-    const page = fixture('delivered').replace(/(<span class="tracking-name[^"]*">)(<\/span>)/g, '$1이*한$2');
-    const text = JSON.stringify(parseCupostPage(withScans(['2026-03-02', '09:10:11', '집화처리', '샘플지점 010-0000-0000'], ['2026-03-02', '10:00:00', 'SM입고', '김*수 기사']).replace(/(<span class="tracking-name[^"]*">)(<\/span>)/g, '$1이*한$2'), SAMPLE));
-    for (const value of ['이*한', '디지털', '선불', '010', '기사']) expect(text).not.toContain(value);
-    expect(text).toContain('샘플지점');
-    expect(JSON.stringify(parseCupostPage(page, SAMPLE))).not.toContain('이*한');
+  it('reads the recipient’s and the sender’s masked names, and keeps the goods, the payment and phones out of the result', () => {
+    const names = ['이*한', '샘*샵'];
+    const named = (page: string) => names.reduce((html, name) => html.replace(/(<span class="tracking-name[^"]*">)(<\/span>)/, `$1${name}$2`), page);
+    const result = parseCupostPage(named(withScans(['2026-03-02', '09:10:11', '집화처리', '샘플지점 010-0000-0000'], ['2026-03-02', '10:00:00', 'SM입고', '김*수 기사'])), SAMPLE);
+    expect(result).toMatchObject({ receiver_name: '이*한', sender_name: '샘*샵' });
+    for (const value of ['디지털', '선불', '010', '기사']) expect(JSON.stringify(result)).not.toContain(value);
+    expect(viewerText(result)).not.toContain('이*한');
+    expect(JSON.stringify(result)).toContain('샘플지점');
+    for (const field of ['receiver_name', 'sender_name']) expect(parseCupostPage(fixture('delivered'), SAMPLE)).not.toHaveProperty(field);
   });
 
   it('binds the page to the whole number asked', () => {

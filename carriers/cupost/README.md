@@ -43,8 +43,9 @@ twenty seconds, and a timeout stays a transport failure.
   scan's name is not in the map, the parcel takes the stage of CUpost's own status in the header,
   one of the four steps 접수완료, 배송중, 배송출발 and 배송완료.
 - The badge, 국내택배 for domestic and home delivery, is the service name.
-- The sender's and recipient's masked names, the goods, the payment and the phone beside a place
-  are not read. A place that holds a masked name or names a driver is dropped.
+- The sender's and recipient's names are read as the header masks them; it drops them some time
+  after the delivery. The goods, the payment and the phone beside a place are not read. A place that
+  holds a masked name or names a driver is dropped.
 
 ## Limitations
 

@@ -55,6 +55,13 @@ function place(value: string): string {
   return !name || PERSON.test(name) ? '' : name;
 }
 
+/** The name the header shows under 받는 분 (recipient) or 보내는 분 (sender), masked as the page masks it. */
+function party($: CheerioAPI, result: Cheerio<Element>, label: string): string {
+  const heading = result.find('.box-row span').filter((_, element) => clean($(element).text(), 20) === label).first();
+  const name = clean(heading.next().find('.tracking-name').first().text(), 80);
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /** The numbers the result prints in its header rows, normalized. */
 function shownNumbers($: CheerioAPI, result: Cheerio<Element>): string[] {
   return result.find('.box-row span').toArray()
@@ -110,8 +117,7 @@ function scans($: CheerioAPI, list: Cheerio<Element>): CarrierEvent[] {
  * number. A parcel's header prints its number, CUpost's status, the clock of its acceptance and
  * the store; its list holds the scans, oldest first while the delivering network relays them and
  * newest first in CUpost's own summary. The page's message 배송조회 결과가 없습니다 is a number it
- * has no parcel under. The sender's and recipient's names, the goods, the payment and phones are
- * never read.
+ * has no parcel under. The goods, the payment and phones are never read.
  */
 export function parseCupostPage(html: string, raw: string): CarrierResult {
   const number = normalizeCupostNumber(raw);
@@ -144,6 +150,8 @@ export function parseCupostPage(html: string, raw: string): CarrierResult {
   const status = cupostMappedStage(clean(result.find('.tracking-status').first().text(), 40));
   const lead = events[0]!.stage || !status ? leadingScan(events, statusMap) : undefined;
   const stage = (lead?.stage ?? status) as Stage | undefined;
+  const sender = party($, result, '보내는 분');
+  const recipient = party($, result, '받는 분');
   const service = clean(result.find('.tracking-badge').first().text(), 40);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -153,6 +161,8 @@ export function parseCupostPage(html: string, raw: string): CarrierResult {
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

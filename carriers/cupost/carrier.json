@@ -51,12 +51,12 @@
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
-      "recipient_name",
       "item_category",
       "payment_details"
     ],
