@@ -22,10 +22,14 @@ describe('Chic Express', () => {
       ['2026-03-04T11:12:00', 'Shipment information received', undefined, 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-03-14T16:32:05', expected_delivery: null });
+      last_update: null, last_update_local: '2026-03-14T16:32:05', expected_delivery: null, destination_country: 'SA' });
     expect(result.events!.every((event) => !event.time)).toBe(true);
     const instant = parseChicExpressReply(withDetails([{ trackingTime: '2026-03-14T16:32:05+03:00', trackingDescEn: 'In transit' }]), 'CH2026030200001');
     expect(instant).toMatchObject({ last_update: '2026-03-14T13:32:05.000Z', last_status_text: 'In transit' });
+    // A country the reader does not know keeps its name.
+    const elsewhere = parseChicExpressReply(JSON.stringify({ ...reply, data: { ...reply.data, countryName: 'Atlantis' } }), 'CH2026030200001');
+    expect(elsewhere).toMatchObject({ destination_country_name: 'Atlantis' });
+    expect(elsewhere).not.toHaveProperty('destination_country');
     // The page reads a reply as found on code 1 alone, too.
     expect(parseChicExpressReply(JSON.stringify({ code: 1, data: reply.data }), 'CH2026030200001')).toMatchObject({ status: 'delivered' });
   });

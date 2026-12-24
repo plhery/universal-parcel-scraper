@@ -13,6 +13,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -98,6 +99,9 @@ export function parseChicExpressReply(body: string, raw: string): CarrierResult 
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // In English, "Saudi Arabia".
+  const country = text(data.countryName, 60);
+  const iso = countryCode(country);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -105,6 +109,7 @@ export function parseChicExpressReply(body: string, raw: string): CarrierResult 
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
     events,
   };
 }

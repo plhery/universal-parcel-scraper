@@ -23,7 +23,6 @@ that fails to reach the tracker or hangs gets one more try.
 
 - Rows carry a code the page only keys them by, so the shared wording rules stage the scans.
 - A scan's time without an offset is kept as a wall clock, as the page shows it.
-- The reply names the destination country, which the adapter leaves out.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads,
   and no rule offers Chic Express.
 
