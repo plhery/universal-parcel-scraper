@@ -310,3 +310,13 @@ test('a widget refusal still permits cached reads, while uncached lookups open n
   assert.equal(denied.capturedResponses[0].error, 'Google refused the audio challenge');
   assert.equal(denied.capturedResponses[0].headers['x-magyar-posta-registration-cache'], 'memory');
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture(), asked = [];
+  stopped.options.handle.browser.newContext = () => new Promise(() => {});
+  stopped.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runMagyarPostaApp({ ...stopped.options, maxTimeout: 20 });
+  assert.deepEqual(asked, ['Magyar Posta context arrived after its deadline']);
+  const fine = fixture(); fine.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runMagyarPostaApp(fine.options); assert.equal(asked.length, 1);
+});

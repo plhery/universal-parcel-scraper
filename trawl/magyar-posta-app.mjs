@@ -247,7 +247,7 @@ export async function runMagyarPostaApp({ url, handle, tier, maxTimeout, capture
   const remaining = () => Math.max(1, Math.floor(maxTimeout - (Date.now() - start)));
   const ending = new AbortController();
   const combined = signal ? AbortSignal.any([signal, ending.signal]) : ending.signal;
-  let context, timer, expired = false, statusCode = 0, cache = 'miss';
+  let context, timer, expired = false, opening = false, statusCode = 0, cache = 'miss';
   const entries = [];
   const result = () => {
     for (const entry of entries) entry.headers['x-magyar-posta-registration-cache'] = 'memory';
@@ -299,7 +299,9 @@ export async function runMagyarPostaApp({ url, handle, tier, maxTimeout, capture
           statusCode = 200; return result();
         }
         if (typeof transcribe !== 'function') throw new Error('No speech-to-text');
+        opening = true;
         const created = await handle.browser.newContext();
+        opening = false;
         handle.noteTemporaryContext?.();
         if (expired) { await close(created); throw new Error('Late browser context'); }
         context = created;
@@ -338,6 +340,7 @@ export async function runMagyarPostaApp({ url, handle, tier, maxTimeout, capture
       reason: expired ? 'Magyar Posta browser budget exhausted' : 'Magyar Posta browser verification failed' };
   } finally {
     expired = true; clearTimeout(timer); ending.abort();
+    if (opening) handle.requestBrowserReplacement?.('Magyar Posta context arrived after its deadline');
     if (context) await close(context);
     try { onRegistration({ cache, browserOpened: !!context, durationMs: Date.now() - start }); } catch { /* Telemetry cannot change tracking. */ }
   }

@@ -337,3 +337,13 @@ test('an earlier firewall response does not turn later stalled tracking into a v
   assert.equal(f.state.closed, 1);
   assert.deepEqual(logs, []);
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture(), asked = [];
+  stopped.options.handle.browser.newContext = () => new Promise(() => {});
+  stopped.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runChinaPostBrowser({ ...stopped.options, maxTimeout: 20 });
+  assert.deepEqual(asked, ['China Post context arrived after its deadline']);
+  const fine = fixture(); fine.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runChinaPostBrowser(fine.options); assert.equal(asked.length, 1);
+});

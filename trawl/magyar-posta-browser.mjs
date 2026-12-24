@@ -75,7 +75,7 @@ export async function runMagyarPostaBrowser({ url, handle, tier, maxTimeout, cap
   const start = Date.now();
   const remaining = () => Math.max(1, Math.floor(maxTimeout - (Date.now() - start)));
   let context, page, timer, settle, observer, finish;
-  let expired = false, accepting = true, statusCode = 0, totalBytes = 0;
+  let expired = false, accepting = true, opening = false, statusCode = 0, totalBytes = 0;
   const entries = [];
   const searches = new WeakSet();
   const terminal = new Promise(resolve => { finish = resolve; });
@@ -115,7 +115,9 @@ export async function runMagyarPostaBrowser({ url, handle, tier, maxTimeout, cap
     if (!Number.isFinite(maxTimeout) || maxTimeout < 1) throw new Error('No browser budget');
     return await Promise.race([
       (async () => {
+        opening = true;
         const created = await handle.browser.newContext();
+        opening = false;
         handle.noteTemporaryContext?.();
         if (expired) { await close(created); throw new Error('Late browser context'); }
         context = created;
@@ -192,6 +194,7 @@ export async function runMagyarPostaBrowser({ url, handle, tier, maxTimeout, cap
   } finally {
     accepting = false; expired = true; clearTimeout(timer); clearTimeout(settle);
     if (page && observer) page.off('response', observer);
+    if (opening) handle.requestBrowserReplacement?.('Magyar Posta context arrived after its deadline');
     if (context) await close(context);
   }
 }

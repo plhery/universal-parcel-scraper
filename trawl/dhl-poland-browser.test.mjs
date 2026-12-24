@@ -236,3 +236,13 @@ test('an unsolved or stalled CAPTCHA cannot submit and cleanup stays within the 
     if (stall) assert.equal(active.diagnostics[0].failure, 'timeout');
   }
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture(), asked = [];
+  stopped.options.handle.browser.newContext = () => new Promise(() => {});
+  stopped.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runDhlPolandBrowser({ ...stopped.options, maxTimeout: 20 });
+  assert.deepEqual(asked, ['DHL Poland context arrived after its deadline']);
+  const fine = fixture(); fine.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runDhlPolandBrowser(fine.options); assert.equal(asked.length, 1);
+});

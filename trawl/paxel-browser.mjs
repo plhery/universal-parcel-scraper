@@ -85,6 +85,7 @@ export async function runPaxelBrowser({
   let phase = 'validation';
   let accepting = true;
   let expired = false;
+  let opening = false;
   let posts = 0;
   let boundObserved = false;
   let statusCode = 0;
@@ -103,8 +104,8 @@ export async function runPaxelBrowser({
     html: '', body: new Uint8Array(), cookies: [], capturedResponses: rows, reason,
     ...(diagnostic ? { diagnostic } : {}),
   });
-  const requestReplacement = () => {
-    try { handle?.requestBrowserReplacement?.('Paxel context cleanup failed'); } catch { /* Cleanup must not mask evidence. */ }
+  const requestReplacement = reason => {
+    try { handle?.requestBrowserReplacement?.(reason); } catch { /* Cleanup must not mask evidence. */ }
   };
   const closeContext = target => {
     if (closedContexts.has(target)) return closedContexts.get(target);
@@ -118,7 +119,7 @@ export async function runPaxelBrowser({
         ]);
       } finally {
         clearTimeout(cleanupTimer);
-        if (!closed) requestReplacement();
+        if (!closed) requestReplacement('Paxel context cleanup failed');
       }
     })();
     closedContexts.set(target, closing);
@@ -163,7 +164,9 @@ export async function runPaxelBrowser({
       || typeof waitCloudflare !== 'function') throw new PaxelFailure('service_contract', phase);
     remaining();
     phase = 'context_creation';
+    opening = true;
     const created = await createContext(handle);
+    opening = false;
     if (!created || typeof created.close !== 'function') throw new PaxelFailure('service_contract', phase);
     if (!accepting || expired || signal?.aborted || Date.now() >= deadline) {
       await closeContext(created);
@@ -297,6 +300,7 @@ export async function runPaxelBrowser({
     // Closing the context also tears down pending route/page operations. Avoid an
     // unbounded unroute wait while the caller's cleanup reserve is running out.
     try { if (page && onResponse) page.off('response', onResponse); } catch { /* Context may already be gone. */ }
+    if (opening) requestReplacement('Paxel context arrived after its deadline');
     if (context) await closeContext(context);
   }
 }

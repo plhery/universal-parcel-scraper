@@ -171,3 +171,13 @@ test('ends a solve that does not answer before the browser deadline', async () =
   assert.equal(result.status, 'success'); assert.deepEqual(result.capturedResponses, []);
   assert.ok(result.durationMs < 5000); assert.equal(stuck.state.clicked, 0); assert.equal(stuck.state.closed, 1);
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture(), asked = [];
+  stopped.options.handle.browser.newContext = () => new Promise(() => {});
+  stopped.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runMagyarPostaBrowser({ ...stopped.options, maxTimeout: 20 });
+  assert.deepEqual(asked, ['Magyar Posta context arrived after its deadline']);
+  const fine = fixture(); fine.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runMagyarPostaBrowser(fine.options); assert.equal(asked.length, 1);
+});

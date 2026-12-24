@@ -60,7 +60,7 @@ export async function runDhlPolandBrowser({ url, capture, handle, tier, maxTimeo
   const deadline = start + maxTimeout - cleanupMs;
   const remaining = () => Math.max(1, Math.floor(deadline - Date.now()));
   let context, page, timer, onResponse;
-  let accepting = true, expired = false, statusCode = 0, count = 0, bytesRead = 0;
+  let accepting = true, expired = false, opening = false, statusCode = 0, count = 0, bytesRead = 0;
   const entries = [], pending = new Set();
   const close = async target => {
     let closed = false, cleanupTimer;
@@ -79,7 +79,9 @@ export async function runDhlPolandBrowser({ url, capture, handle, tier, maxTimeo
     if (!Number.isFinite(maxTimeout) || maxTimeout < 2) throw new Error('No browser budget');
     return await Promise.race([
       (async () => {
+        opening = true;
         const created = await handle.browser.newContext();
+        opening = false;
         handle.noteTemporaryContext?.();
         if (expired) { await close(created); throw new Error('Browser context arrived too late'); }
         context = created;
@@ -192,6 +194,7 @@ export async function runDhlPolandBrowser({ url, capture, handle, tier, maxTimeo
       finally { clearTimeout(diagnosticTimer); }
     }
     if (page && onResponse) page.off('response', onResponse);
+    if (opening) handle.requestBrowserReplacement?.('DHL Poland context arrived after its deadline');
     if (context) await close(context);
     try {
       logDiagnostic({ event: 'dhl-poland-browser', attemptId, tier, phase, outcome, failure, widget, cleanup, verification, durationMs: Date.now() - start,

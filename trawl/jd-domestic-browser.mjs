@@ -174,7 +174,7 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
   const during = (operation, ms, fallback = null) => within(operation, ms, fallback, combined);
   const entries = [], pending = new Set(), allowed = new WeakSet(), withDigits = new WeakSet();
   let context, page, timer, navigationStatus = 0, needVerify, session = '', sessionCount = 0;
-  let accepting = true, requests = 0, blocked = 0, clicked = false, analysis = 'not_started', outcome = 'unprepared', lastResponse = 0;
+  let accepting = true, opening = false, requests = 0, blocked = 0, clicked = false, analysis = 'not_started', outcome = 'unprepared', lastResponse = 0;
   let foregroundPixels, refreshes = 0, check, digitsTyped = false;
   const attempts = [];
   const marker = () => ({ url: PAGE, status: navigationStatus, body: null, headers: {}, truncated: false,
@@ -240,7 +240,9 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
     if (!Number.isFinite(maxTimeout) || maxTimeout < 5000 || combined.aborted) { outcome = 'budget'; return result(); }
     timer = setTimeout(() => ending.abort(), Math.max(1, maxTimeout - 1000));
     const created = await during(async () => {
+      opening = true;
       const target = await handle.browser.newContext();
+      opening = false;
       if (!accepting || combined.aborted) {
         await within(() => target.close(), 1000);
         return null;
@@ -379,6 +381,7 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
     accepting = false; ending.abort(); clearTimeout(timer);
     for (const entry of pending) { entry.truncated = true; entry.error = 'JD domestic response unfinished'; }
     page?.off('response', onResponse); page?.off('requestfailed', onFailed);
+    if (opening) handle.requestBrowserReplacement?.('JD domestic context arrived after its deadline');
     if (context) {
       let closed = false;
       await within(() => context.close().then(() => { closed = true; }), 1000);

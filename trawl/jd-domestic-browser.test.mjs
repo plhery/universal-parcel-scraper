@@ -419,3 +419,13 @@ test('a search with other digits than the given ones is aborted, and a missing d
   assert.equal(absent.state.requests, 0); assert.equal(absent.state.closed, 1);
   assert.equal(without.capturedResponses[0].error, 'jd-domestic-phone_dialog');
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture(), asked = [];
+  stopped.options.handle.browser.newContext = () => new Promise(() => {});
+  stopped.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runJdDomestic({ ...stopped.options, signal: AbortSignal.timeout(20) });
+  assert.deepEqual(asked, ['JD domestic context arrived after its deadline']);
+  const fine = fixture(); fine.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runJdDomestic(fine.options); assert.equal(asked.length, 1);
+});

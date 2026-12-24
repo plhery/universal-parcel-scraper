@@ -57,7 +57,7 @@ export async function runChinaPostBrowser({ url, handle, tier, maxTimeout, captu
   const started = Date.now(), entries = [], reads = [];
   const stopped = new AbortController();
   const operationSignal = signal ? AbortSignal.any([signal, stopped.signal]) : stopped.signal;
-  let context, page, observer, requestObserver, timer, abort, accepting = true, expired = false, statusCode = 0, totalBytes = 0, verificationStatus = 0, phase = 'setup';
+  let context, page, observer, requestObserver, timer, abort, accepting = true, expired = false, opening = false, statusCode = 0, totalBytes = 0, verificationStatus = 0, phase = 'setup';
   let unreadableChallenge = false, trackingStarted = false;
   let promptRefreshed = false, previousPrompt;
   let puzzles = 0, ocrMs = 0, solvingSince = null;
@@ -100,7 +100,9 @@ export async function runChinaPostBrowser({ url, handle, tier, maxTimeout, captu
     signal?.throwIfAborted();
     return await Promise.race([
       (async () => {
+        opening = true;
         const created = await handle.browser.newContext();
+        opening = false;
         handle.noteTemporaryContext?.();
         if (expired) { await close(created); throw new Error('Late browser context'); }
         context = created;
@@ -257,6 +259,7 @@ export async function runChinaPostBrowser({ url, handle, tier, maxTimeout, captu
     expired = true; accepting = false; stopped.abort(); clearTimeout(timer); signal?.removeEventListener('abort', abort);
     if (page && observer) page.off('response', observer);
     if (page && requestObserver) page.off('request', requestObserver);
+    if (opening) handle.requestBrowserReplacement?.('China Post context arrived after its deadline');
     if (context) await close(context);
     if (failedVerification) {
       try { console.warn(JSON.stringify({ level: 'warn', event: 'china-post.verification', host: 'www.ems.com.cn',

@@ -599,3 +599,10 @@ test('cleanup throw or timeout requests replacement once without masking a succe
     assert.doesNotMatch(JSON.stringify(result), new RegExp(SECRET));
   }
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture({ factoryPromise: new Promise(() => {}) });
+  assert.equal((await runPaxelBrowser({ ...stopped.options, maxTimeout: 90 })).diagnostic.category, 'budget_exhausted');
+  assert.deepEqual(stopped.state.replacements, ['Paxel context arrived after its deadline']);
+  const fine = fixture(); await runPaxelBrowser(fine.options); assert.deepEqual(fine.state.replacements, []);
+});
