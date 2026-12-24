@@ -54,7 +54,9 @@ asked; `delivery_tracking_number` holds the number the parcel now has.
   search type in `typ` carry parcel numbers too, so `typ` is not read.
 - The reply must name the requested package in its hidden package field, its
   Package field and its package list. A parcel of several packages lists them
-  all, each with its own history.
+  all, each with its own history: `piece_numbers` names them, and
+  `shipment_number` is the number the page gives the parcel. A parcel sent on
+  to a new address keeps the packages listed beside the number asked.
 - The session keeps its language, English or Polish, and both pages give the
   same dates, times, depots and order of scans. A lookup whose `language` is
   Polish asks for Polish, any other for English; recognition reads English.
@@ -131,10 +133,11 @@ asked; `delivery_tracking_number` holds the number the parcel now has.
 ## Limitations
 
 Reference, dispatch code and order number searches are not supported. Depot
-codes are not places, so events carry no location. The parcel's other packages
-are not read, and the page shows no estimate, sender or weight. It shows more
-of the parcel for the recipient's postcode and a CAPTCHA, which are not sent. Apart from Chronopost and DPD France, the
-destination country's own DPD tracker is named only for a parcel given a new number there.
+codes are not places, so events carry no location. The page shows no estimate,
+sender or weight. It shows more of the parcel for the recipient's postcode and
+a CAPTCHA, which are not sent. Apart from Chronopost and DPD France, the
+destination country's own DPD tracker is named only for a parcel given a new
+number there.
 
 ## Testing
 

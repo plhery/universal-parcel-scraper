@@ -1,0 +1,5 @@
+{
+  "parcelHistory[].status": "The number of the enumeration read from `description`.",
+  "status.eventDateAndTime*": "The clock of the newest scan, which stands in the history.",
+  "status.status": "The number of the enumeration read from `description`."
+}

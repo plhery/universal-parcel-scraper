@@ -92,6 +92,12 @@ function described(html: string): Described {
   };
 }
 
+/** Every package of a parcel of several, as the page's own list names them, this one among them. */
+function shipmentOf(parcel: string, packages: string[], number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const numbered = [parcel, ...packages].every(value => /^\d{13}[A-Z\d]$/.test(value));
+  return numbered && packages.length > 1 && packages.includes(number) ? { shipment_number: parcel, piece_numbers: packages } : {};
+}
+
 /** The stages a scan after the return started shows as the return under way. */
 const RETURN_LEG_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 
@@ -229,21 +235,28 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     ...(abroad ? { destination_country: abroad.destination, ...(abroad.renamed ? { delivery_tracking_number: abroad.renamed } : {}),
       ...(partner ? { delivery_carrier: partner } : {}) } : {}),
     ...(readdressed ? { delivery_carrier: 'dpd-pl', delivery_tracking_number: readdressed } : {}),
+    ...shipmentOf(text(root.find('input.js-waybill').attr('value'), 80), options, number),
     events: events.slice(0, 100),
   };
 }
 
 /**
  * The whole history of a parcel that went on under a new number, `later` being that number's. The parcel had moved by
- * then, so the new number's registration and collection are neither its first step nor its acceptance.
+ * then, so the new number's registration and collection are neither its first step nor its acceptance. The parcel's
+ * packages are those listed beside the number asked.
  */
 export function continuedDpdPl(earlier: CarrierResult, later: CarrierResult): CarrierResult {
   const moving = (stage: string | undefined) => stage === 'registered' || stage === 'accepted' ? 'in_transit' : stage;
   const stage = moving(later.current_stage ?? undefined) as Stage | undefined;
   const events = [...(later.events ?? []).map(event => event.stage ? { ...event, stage: moving(event.stage)! } : event), ...earlier.events ?? []];
   const { delivery_carrier, delivery_tracking_number } = later.delivery_tracking_number ? later : earlier;
+  const { shipment_number, piece_numbers } = earlier;
+  const rest = { ...later };
+  delete rest.shipment_number;
+  delete rest.piece_numbers;
   return {
-    ...later, ...(stage ? { status: languageStageStatus(stage), current_stage: stage } : {}),
+    ...rest, ...(shipment_number ? { shipment_number } : {}), ...(piece_numbers ? { piece_numbers } : {}),
+    ...(stage ? { status: languageStageStatus(stage), current_stage: stage } : {}),
     ...(delivery_carrier ? { delivery_carrier } : {}), ...(delivery_tracking_number ? { delivery_tracking_number } : {}),
     events: events.slice(0, 100),
   };

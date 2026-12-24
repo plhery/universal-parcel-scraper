@@ -63,7 +63,19 @@ describe('DPD Poland direct tracking', () => {
     expect(result.events?.every(event => event.location === undefined)).toBe(true);
     // The delivery's second line names who took the parcel, and the pickup point is the one the parcel was collected from.
     expect(result).toMatchObject({ signed_by: 'JANE EXAMPLE', pickup_point: 'Example Shop\nExample Street 1, 00-000 Example Town' });
-    expect(JSON.stringify(result)).not.toMatch(/PL99001|9999000000002U/);
+    expect(JSON.stringify(result)).not.toMatch(/PL99001/);
+  });
+
+  it('names the packages of a parcel of several, whichever was asked, and none for a parcel of one', () => {
+    const shipment = { shipment_number: NUMBER, piece_numbers: [NUMBER, SECOND] };
+    const second = edit($ => { $('input.js-waybill-paczki').attr('value', SECOND); $('.input-text').eq(1).text(SECOND); });
+    expect(normalizeCarrierResult(parseDpdPl(html, NUMBER))).toMatchObject(shipment);
+    expect(normalizeCarrierResult(parseDpdPl(second, SECOND))).toMatchObject(shipment);
+    for (const body of [edit($ => $(`option[value="${SECOND}"]`).remove()), edit($ => $('select[name="parcel"]').remove()),
+      edit($ => $(`option[value="${SECOND}"]`).attr('value', 'all'))]) {
+      expect(parseDpdPl(body, NUMBER)).not.toHaveProperty('piece_numbers');
+      expect(parseDpdPl(body, NUMBER)).not.toHaveProperty('shipment_number');
+    }
   });
 
   it('binds the reply to the requested package, including a second package of the parcel', () => {
@@ -603,6 +615,8 @@ describe('DPD Poland parcels sent on to a new address', () => {
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'in_transit',
       'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'accepted', 'registered']);
     expect(deliveryHandoff('dpd-pl', NUMBER, result)).toBeNull();
+    // The packages are those listed beside the number asked.
+    expect(result).toMatchObject({ shipment_number: NUMBER, piece_numbers: [NUMBER, SECOND] });
   });
 
   it('keeps what it read when the new number has no history yet, and never follows a number twice', async () => {

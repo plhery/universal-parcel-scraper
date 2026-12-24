@@ -52,11 +52,11 @@
       "delivered_at",
       "signatory",
       "pickup_point",
-      "pickup_point_address"
+      "pickup_point_address",
+      "parcel_count"
     ],
     "discarded": [
-      "depot_code",
-      "parcel_count"
+      "depot_code"
     ],
     "unavailable": [
       "location",
