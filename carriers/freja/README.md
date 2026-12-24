@@ -26,13 +26,15 @@ road tracker's lookups.
 - Rows give a day and a time with no zone and are written in several countries: each keeps its wall clock in
   `local_time`.
 - The estimated day is the one the page shows, until the consignment is delivered.
+- The reply names the sender and the recipient, the delivery postcode and town and who signed the delivery row: all are
+  read, with the gross weight, which the page writes in kilograms.
 
 ## Limitations
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script reads. The live check covers
   the route and its not-found answer.
-- The reply does not repeat the number asked, so its shipment is taken as the number's. It also names the sender and
-  recipient with their addresses, the signer, the sender's reference, postcodes, units and weight; none is read.
+- The reply does not repeat the number asked, so its shipment is taken as the number's. The sender's address and
+  reference, the coordinates and the number of units are not read.
 - Sea and air freight are tracked on a separate page by container or waybill, which the adapter does not ask.
 
 ## Numbers

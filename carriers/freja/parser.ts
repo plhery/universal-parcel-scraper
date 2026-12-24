@@ -8,8 +8,9 @@
  * estimated arrival day (`lastETADate`, `YYYYMMDD`) when `eTAInactive` is `NO`. A number neither lookup holds answers
  * `success: false` with the error `Err001: TrackingId not found` or `Err001: SSCC not found`.
  *
- * The response also names the sender and recipient, their addresses and coordinates, the signer of each row, the
- * sender's reference, postcodes, units and weight. None of these is read.
+ * The response also names the sender and recipient, the delivery postcode and town, who signed the delivery row and
+ * the gross weight, which the page writes in kilograms. The sender's address and reference, the coordinates and the
+ * number of units are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -87,6 +88,32 @@ function estimate(response: Record<string, unknown>): string | null {
   return day ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
 }
 
+/** The weight the page writes in kilograms. */
+function weightOf(value: unknown): number | null {
+  const weight = typeof value === 'string' && /^\d{1,6}(?:\.\d{1,3})?$/.test(value.trim()) ? Number(value) : value;
+  return typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 1_000_000 ? weight : null;
+}
+
+/** Who sent it, who receives it and where, and who signed the delivery row once it is delivered. */
+function detailsOf(response: Record<string, unknown>, rows: readonly unknown[], delivered: boolean): Partial<CarrierResult> {
+  const sender = text(response.pickupName, 120);
+  const receiver = text(response.deliveryName, 120);
+  const address = [text(response.deliveryZipcode, 20), text(response.deliveryCity, 80)].filter(Boolean).join(' ');
+  const country = countryCode(text(response.deliveryCountryCode, 2));
+  const weight = weightOf(response.grossWeight);
+  const signer = delivered
+    ? rows.filter(isRecord).filter((row) => String(row.statusCode) === '21').map((row) => text(row.personToSign, 120)).find(Boolean)
+    : undefined;
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(weight === null ? {} : { weight_kg: weight }),
+    ...(signer ? { signed_by: signer } : {}),
+  };
+}
+
 /** A lookup that holds no such number says so; any other refusal is inconclusive. */
 export type FrejaRefusal = 'not_found' | 'refused';
 
@@ -141,6 +168,7 @@ export function parseFrejaReply(body: string, raw: string): CarrierResult | Frej
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: eta,
+    ...detailsOf(response, rows, stage === 'delivered'),
     events,
   };
 }
