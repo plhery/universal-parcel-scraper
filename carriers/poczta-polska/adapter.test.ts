@@ -274,6 +274,18 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(parsePocztaPolska(value, NUMBER).pickup_point).toBe('Example Post Office\nExample City');
   });
 
+  it('places a scan where Poczta Polska puts its office on the map, but for a system and an office without a position', () => {
+    const value = payload();
+    const at = (index: number, office: object) => Object.assign(value.mailInfo.events[index], { postOffice: office });
+    at(4, { name: 'Example Post Office', officeType: 'UP', description: { latitude: 52.2297, longitude: 21.0122 } });
+    at(3, { name: 'Example Post Office', officeType: 'UP', description: { latitude: 0, longitude: 0 } });
+    at(2, { name: 'Transshipment', officeType: 'CP WER', description: { latitude: 52.2297, longitude: 21.0122 } });
+    const [delivered, round, transshipped] = normalizeCarrierResult(parsePocztaPolska(value, NUMBER)).events!;
+    expect(delivered).toMatchObject({ location: 'Example Post Office', point: { latitude: 52.2297, longitude: 21.0122 } });
+    expect(round).not.toHaveProperty('point');
+    expect(transshipped).not.toHaveProperty('point');
+  });
+
   it('turns the trip around at a return scan, so a final delivery back at the sender reads as returned', () => {
     const value = payload();
     value.mailInfo.events = [...unclaimed(), scan('P_NDZ', 'Returned', 'ZW', '2026-01-13T09:00:00')];

@@ -56,7 +56,8 @@ exchange (`P_WEPL`) after it last left (`P_WYPL`): the post abroad can send it b
 scan here. Weight is provided in
 kilograms. Office names provide locations, except those that name a system or a unit with
 no address: the transshipment terminal of a scan in transport, the sender platform and the
-international postal system. A scan stored with one keeps its row. The office holding an item for
+international postal system. A scan stored with one keeps its row. An office's position on the
+post's map is the scan's point. The office holding an item for
 collection is its pickup point, with the address the page asks for beside each office; a delivered item has none. The destination country is the two-letter code
 the service gives, and the mail type, such as Pocztex or EMS, is the service name; opening hours and payment documents are
 excluded.

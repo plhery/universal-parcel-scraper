@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -64,9 +64,19 @@ function eventClock(value: unknown, polish: boolean, partner: PocztaPolskaPartne
   return raw ? { provider_time_text: raw } : {};
 }
 
+function officeAddress(office: unknown): Record<string, unknown> {
+  return isRecord(office) && isRecord(office.description) ? office.description : {};
+}
+
+/** Where Poczta Polska puts the office on its map. */
+function officePoint(office: unknown): EventPoint | null {
+  const { latitude, longitude } = officeAddress(office);
+  return eventPoint(latitude, longitude);
+}
+
 /** The office that holds an item, by its name, then its address as the page prints it. */
 function pickupOffice(name: string, office: unknown): string {
-  const address = isRecord(office) && isRecord(office.description) ? office.description : {};
+  const address = officeAddress(office);
   const line = (...parts: [unknown, number][]) => parts.map(([value, max]) => clean(value, max)).filter(Boolean).join(' ');
   return [name, [clean(address.street, 160) && line([address.street, 160], [address.houseNumber, 20]), line([address.zipCode, 16], [address.city, 80])]
     .filter(Boolean).join(', ')].filter(Boolean).join('\n');
@@ -122,8 +132,9 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
       || (sentAbroad && left && index > departure && entersPoland(code))) returning = true;
     left ||= leavesPoland(code);
     const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
+    const point = location ? officePoint(raw.postOffice) : null;
     const event: CarrierEvent = { ...eventClock(raw.time, polishOffice(raw.postOffice), left && !returning && !location ? abroad : partner), description, provider_code: code,
-      ...(location ? { location } : {}), ...(stage ? { stage } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
+      ...(location ? { location } : {}), ...(point ? { point } : {}), ...(stage ? { stage } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
     offices.set(event, raw.postOffice);
     return event;
   });

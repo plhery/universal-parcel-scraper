@@ -1,0 +1,14 @@
+{
+  "mailInfo.additionalServices*": "Services the sender bought, such as insurance or an advice of delivery: no field holds them.",
+  "mailInfo.dispatchCountryName": "The country the item was posted in: no field holds an origin.",
+  "mailInfo.dispatchDate": "The day the item was announced or posted, which its own scan tells with its clock.",
+  "mailInfo.dispatchPostOffice*": "The office the item was posted at, which the posting scan names.",
+  "mailInfo.recipientPostOffice*": "The office planned for the delivery, which the page does not show and which can differ from the one that delivers.",
+  "mailInfo.recipientCountryName": "The name of the destination country, read by its code.",
+  "mailInfo.format": "The size class of the price list, no measurement.",
+  "mailInfo.gauge": "The size class of the price list, no measurement.",
+  "mailInfo.events[].state.name": "The broader state the scan belongs to, in words: it can say \"in delivery\" of a failed attempt.",
+  "mailInfo.events[].postOffice.code": "The post's own number of the office, which its name and address tell.",
+  "mailInfo.events[].postOffice.description.openingHours*": "Opening hours of an office: no field holds them.",
+  "mailInfo.events[].postOffice.description.*": "The address of an office the item only passed; the one that holds it is the pickup point."
+}
