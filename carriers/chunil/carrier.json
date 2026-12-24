@@ -57,10 +57,10 @@
       "history",
       "location",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "origin",
       "destination",
       "office_contact_details",

@@ -20,6 +20,7 @@ const MISSING = '결과가 없습니다.';
 // The delivery result's label in the parcel's details.
 const OUTCOME = '배송/출고결과:';
 // The recipient's table, its name, and who took the parcel at its delivery.
+const SENDER = '보내는 사람';
 const RECIPIENT = '받는 사람';
 const NAME = '성명:';
 const SIGNATORY = '인수자:';
@@ -67,9 +68,9 @@ function detail($: CheerioAPI, label: string, section?: string): string {
  * The page `www.chunil.co.kr/HTrace/HTrace.jsp?transNo={number}` answers. The
  * search field keeps the number asked; a parcel's details are headed by it,
  * and its route table lists the scans oldest first, each with its day,
- * branch, the branch's phone number and status. The recipient's and the
- * signer's names are read, masked as the page shows them. The sender, the
- * goods, the parcel count and the branches' phone numbers are not.
+ * branch, the branch's phone number and status. The sender's, the
+ * recipient's and the signer's names are read, masked as the page shows
+ * them. The goods, the parcel count and the branches' phone numbers are not.
  */
 export function parseChunil(html: string, raw: string): CarrierResult {
   const number = normalizeChunilNumber(raw);
@@ -134,6 +135,7 @@ export function parseChunil(html: string, raw: string): CarrierResult {
       : staged ? { stage: staged.stage as Stage, source: staged.stage_source! } : result;
   const newest = events[0];
   const fromOutcome = decided === result && result !== null && !delivery;
+  const sender = detail($, NAME, SENDER);
   const recipient = detail($, NAME, RECIPIENT);
   const signatory = detail($, SIGNATORY);
   return {
@@ -143,6 +145,7 @@ export function parseChunil(html: string, raw: string): CarrierResult {
     last_update: null,
     ...(newest && !fromOutcome ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
     ...(events.length ? {} : { summary_only: true }),
