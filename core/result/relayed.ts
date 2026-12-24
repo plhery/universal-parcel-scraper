@@ -110,5 +110,7 @@ export function relayedFields(
   const point = points.find((one) => one.startsWith(`${points[0]}\n`)) ?? points[0];
   const code = waiting ? first(['ready_for_pickup'], (text) => PICKUP_CODE.exec(text)?.[1] ?? '') : '';
   return { ...(signer ? { signed_by: signer } : {}), ...(point ? { pickup_point: point } : {}), ...(code ? { pickup_code: code } : {}),
-    ...(note ? { delivery_note: note } : {}), ...roundCourierFields(events, sentence) };
+    ...(note ? { delivery_note: note } : {}),
+    // The round of a parcel that went back is its sender's.
+    ...(events.some((event) => event.stage === 'returned') ? {} : roundCourierFields(events, sentence)) };
 }
