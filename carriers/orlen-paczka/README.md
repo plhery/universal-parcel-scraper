@@ -67,7 +67,9 @@ shows the newest scan alone and the result is marked partial.
 
 ## Limitations
 
-The reply has no pickup point, recipient, sender, weight or delivery estimate. It can name a
+The reply has no pickup point, recipient, sender, weight or delivery estimate. The app reads a
+parcel only under the phone number confirmed for it, and the public list of points holds nothing
+that ties one to a parcel. The reply can name a
 return parcel under a number of its own, which the adapter does not follow. The site's firewall
 can refuse a request with an HTML page, which is read as a challenge, not a missing parcel.
 Delivered parcels drop out of the tracker after some months.
