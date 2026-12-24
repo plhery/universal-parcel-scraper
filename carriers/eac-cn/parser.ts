@@ -14,6 +14,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export const PROVIDER = 'EAC';
 export const EAC_MAX_BYTES = 512 * 1024;
@@ -95,6 +96,9 @@ export function parseEacReply(body: string, raw: string): CarrierResult {
   // The page marks a parcel with a signing time as signed for.
   const signedAt = row.sign_time === undefined || row.sign_time === null || row.sign_time === '' ? null : readClock(row.sign_time);
   if (signedAt === null && text(row.sign_time, 40)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid signing time`);
+  // In Chinese, "美国".
+  const country = text(row.to_country, 60);
+  const iso = chineseCountryCode(country);
   const lead = leadingScan(events, statusMap);
   const stage: Stage | undefined = signedAt ? 'delivered' : lead?.stage as Stage | undefined;
   return {
@@ -105,6 +109,7 @@ export function parseEacReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(signedAt?.time ? { delivered_at: signedAt.time } : {}),
     expected_delivery: null,
+    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
     events,
   };
 }

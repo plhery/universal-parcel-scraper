@@ -45,11 +45,11 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "destination_country"
     ],
     "discarded": [
-      "origin_country",
-      "destination_country"
+      "origin_country"
     ],
     "unavailable": []
   },

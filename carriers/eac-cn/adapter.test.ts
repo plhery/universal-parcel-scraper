@@ -23,7 +23,7 @@ describe('EAC', () => {
       ['2026-03-04T11:12:00', 'Shipment information received', undefined, 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-14T16:32:05', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-14T16:32:05', expected_delivery: null, destination_country: 'US' });
     expect(result).not.toHaveProperty('delivered_at');
     // Without a signing time, the scans set the stage; an offset makes the times instants.
     const moving = parseEacReply(withRow({ sign_time: '', tracks: [{ time: '2026-03-10T22:15:00+08:00', location: 'Shenzhen', content: '航班已起飞' },
@@ -31,6 +31,8 @@ describe('EAC', () => {
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-03-10T14:15:00.000Z', last_status_text: '航班已起飞' });
     const signed = parseEacReply(withRow({ sign_time: '2026-03-14T16:32:05-07:00' }), 'EA2026030200001');
     expect(signed).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-14T23:32:05.000Z' });
+    // A country the reader does not know keeps its name.
+    expect(parseEacReply(withRow({ to_country: '某国' }), 'EA2026030200001')).toMatchObject({ destination_country_name: '某国' });
   });
 
   it('reads an empty list as not found, a row without scans as no history and another answer as inconclusive', () => {

@@ -1,0 +1,5 @@
+{
+  "data[].from_country": "The country the parcel leaves from, for which a result has no field.",
+  "data[].tracks[].status": "The state the page files the scan under; the scan's own words give its stage.",
+  "msg": "The service's words for its answer, whose code is read."
+}

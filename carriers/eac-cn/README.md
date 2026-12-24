@@ -24,7 +24,7 @@ number alone. A lookup that fails to reach the tracker or hangs gets one more tr
 
 - Scans carry no codes, so the shared wording rules stage them. A signing time sets the parcel delivered.
 - A time without an offset is kept as a wall clock, as the page shows it.
-- The countries are left out.
+- The destination country is read; the country of departure is not.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads,
   and no rule offers EAC.
 
