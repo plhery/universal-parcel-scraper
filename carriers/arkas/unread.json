@@ -1,0 +1,10 @@
+{
+  "data.data[].finalDestination": "The terminal the container goes to, for which a result has no field; the moves made there name it.",
+  "data.data[].lastRecorded*": "The search's summary of the last move, which can name one that hasn't happened yet; the container's moves are read.",
+  "data.data[].size": "The container's size and type, for which a result has no field.",
+  "data.data[].type": "The container's size and type, for which a result has no field.",
+  "data[].date": "The move's time again, to the minute.",
+  "data[].statusCode": "The move's kind again; its wording is read.",
+  "data[].vesselName": "The ship and its voyage, for which a result has no field.",
+  "data[].voyageNumber": "The ship and its voyage, for which a result has no field."
+}

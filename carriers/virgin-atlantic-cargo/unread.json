@@ -1,0 +1,7 @@
+{
+  "data.order*airCapacity.destination.*": "The airport the freight goes to, without its country; the scans made there name it.",
+  "data.order*airCapacity.documentInfo.documentType": "That the number is an air waybill.",
+  "data.order*airCapacity.origin.*": "The airport the freight leaves from, for which a result has no field.",
+  "data.order*reference.bookingReferenceNumber": "The airline's own number of the booking.",
+  "expires_in": "How long the page's shared sign-in lasts."
+}

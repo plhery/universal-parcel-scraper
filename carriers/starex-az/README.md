@@ -32,9 +32,10 @@ Tracked through the lookup its tracking page makes.
   stay wall clocks. Scans on one clock keep the reply's order, as on the page.
 - A delay notice and a request to pay the delivery fee say nothing of where the parcel is and
   have no stage. The codes of the former parcel page on starex.az are still mapped.
-- The reply also carries the recipient's masked name, which is read, and their phone, personal
-  identification code and chosen branch, and the shop's order number for the leg to Starex's
-  warehouse abroad, which are not. The order number tracks the parcel before Starex has it, so
+- The reply also carries the recipient's masked name, which is read, and the branch they chose,
+  which is the pickup point while the parcel waits there and after it is collected. Their phone
+  and personal identification code and the shop's order number for the leg to Starex's warehouse
+  abroad are not read. The order number tracks the parcel before Starex has it, so
   there is no hand-off.
 
 ## Limitations

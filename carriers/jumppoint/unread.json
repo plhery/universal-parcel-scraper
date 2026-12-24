@@ -1,0 +1,10 @@
+{
+  "data.trackings[].externalOrderNumber": "The merchant's own order number, for which a result has no field.",
+  "data.trackings[].itemType": "The kind of the goods and the temperature they travel at, for which a result has no field.",
+  "data.trackings[].pickUpStoreDetail.monday_*": "The pickup point's opening hours, for which a result has no field.",
+  "data.trackings[].pickUpStoreTrackingNumber": "The pickup point's own number of the parcel, which no tracker is known to take.",
+  "data.trackings[].temperatureType": "The kind of the goods and the temperature they travel at, for which a result has no field.",
+  "data.trackings[].statusLogs[].remarksChi": "The staff's free note on a scan, in Chinese, which can name people and their phones.",
+  "data.trackings[].statusLogs[].remarksEn": "The staff's free note on a scan, in English, which can name people and their phones.",
+  "data.trackings[].statusLogs[].remarks[]": "Only a made-up reply of the tests has a list here."
+}

@@ -36,8 +36,8 @@ site.
 - Each status time carries Magnum's offset and is kept as it is stated.
 - The estimate is the scheduled delivery, `Deliver_by` to `Deliver_by_end`, as days, dropped
   after the delivery or a cancellation. The delivery time is the header's `Actual_Delivery`.
-- The weight is converted from pounds. The postcodes, zones, pickup window and pallet count are
-  not kept.
+- The weight is converted from pounds. The destination's postcode, all the reply gives of it, is the
+  recipient's address. The origin's, the zones, pickup window and pallet count are not kept.
 - The form's other trace types, a Magnum or connecting line pro bill, a bill of lading or a
   booking number, are not looked up: they can bring back other bills.
 - The found fixture is synthetic, built on the layout of live replies.

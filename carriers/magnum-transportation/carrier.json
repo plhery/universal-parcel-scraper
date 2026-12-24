@@ -31,7 +31,8 @@
     "eta_window",
     "delivered_at",
     "offset_timestamps",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://magnumlog.com/track-shipment",
@@ -56,12 +57,12 @@
       "location",
       "eta",
       "delivered_at",
-      "weight"
+      "weight",
+      "destination"
     ],
     "discarded": [
       "departure_date",
       "origin",
-      "destination",
       "parcel_count",
       "event_details"
     ],

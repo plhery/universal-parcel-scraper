@@ -3,8 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { starexStage } from './status.js';
 
@@ -52,9 +54,9 @@ function text(scan: Record<string, unknown>, key: string): string {
  * The reply of `/api/v1/starex/packages/{number}/history`: the parcel's
  * scans, each with a status code, the tracking page's title and sentence for
  * it, and a wall clock. The reply does not repeat the number; the lookup is
- * bound to it by its path. Of the recipient's details only the masked name
- * is read; their phone, code and chosen branch and the shop's order number
- * are not.
+ * bound to it by its path. Of the recipient's details the masked name is read
+ * and, while the parcel waits there and after it is collected, the branch they
+ * chose; their phone and code and the shop's order number are not.
  */
 export function parseStarex(payload: unknown, raw: string): CarrierResult {
   normalizeStarexNumber(raw);
@@ -90,6 +92,9 @@ export function parseStarex(payload: unknown, raw: string): CarrierResult {
   // The recipient's masked name, when the reply gives one as text.
   const user = isRecord(payload.user) && typeof payload.user.name === 'string' ? payload.user : {};
   const receiver = text(user, 'name');
+  const waited = stage === 'ready_for_pickup'
+    || (stage === 'delivered' && lastMovement(events.slice(events.indexOf(current!) + 1)) === 'ready_for_pickup');
+  const branch = waited && isRecord(payload.user) ? cleanScalar(payload.user.pudo_name, 160) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -98,6 +103,7 @@ export function parseStarex(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
+    ...(branch ? { pickup_point: branch } : {}),
     events,
   };
 }

@@ -1,0 +1,10 @@
+{
+  "[].childOrder[].kdzt": "The newest row's state again; the rows are read.",
+  "[].deliveryday": "How many days the waybill has been under way, for which a result has no field.",
+  "[].jcnt": "How many pieces the waybill has, for which a result has no field.",
+  "[].kdzt": "The newest row's state again; the rows are read.",
+  "[].msg": "The refusal's words: any refusal leaves the lookup inconclusive.",
+  "[].po*": "Where the waybill leaves from and goes to. No found waybill has been seen, so whether they are ports, towns or countries isn't known.",
+  "message": "The refusal's words: any refusal leaves the lookup inconclusive.",
+  "request": "The route asked, in a refusal."
+}

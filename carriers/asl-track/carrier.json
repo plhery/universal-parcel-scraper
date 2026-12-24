@@ -27,7 +27,8 @@
     "history",
     "location",
     "destination_country",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://asltrack.com/track/{trackingNumber}",
@@ -49,12 +50,12 @@
       "history",
       "location",
       "destination_country",
-      "provider_code"
+      "provider_code",
+      "destination"
     ],
     "discarded": [
       "delivered_at",
       "origin",
-      "destination",
       "eta"
     ],
     "unavailable": [

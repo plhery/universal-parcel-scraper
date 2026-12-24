@@ -25,7 +25,7 @@ adapter keeps the HTTPS host, which gives the same replies.
 
 - A scan's time is kept as its wall clock in `local_time`: the tracker states no zone, and scans come from
   China, Hong Kong and the destination.
-- A scan's place is a country or city, kept as `location`.
+- A scan's place is a country or city, kept as `location`. The job's destination is a country, by its English name.
 - Scans are staged by the shared wording rules, on their bilingual words.
 
 ## Limitations

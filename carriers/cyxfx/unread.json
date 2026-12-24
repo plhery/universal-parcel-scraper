@@ -1,0 +1,9 @@
+{
+  "?xml.*": "The head of SF's XML answer.",
+  "Data[].count": "How many rows the answer holds.",
+  "Data[].fromcity": "The town the parcel was sent from, for which a result has no field.",
+  "Data[].rows[].Op_storeid": "The tracker's internal key of its warehouse.",
+  "Data[].rows[].Thrd_kdgs_en": "The courier planned for China, named from the first row on: the hand-over row says who has the parcel.",
+  "Response.Head": "Whether SF answered, whose route is read.",
+  "Response._service": "The name of SF's service that was asked."
+}

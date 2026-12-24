@@ -1,0 +1,12 @@
+{
+  "data[].current_status[]": "Only a made-up reply of the tests has a list here.",
+  "data[].estimations": "The delivery time in days: the days it leads to are read.",
+  "data[].histories[].attachment[]": "Pictures of the delivery.",
+  "data[].histories[].description[]": "Only a made-up reply of the tests has a list here.",
+  "data[].histories[].location.city": "Only a made-up reply of the tests has an object here.",
+  "data[].order_created_date": "When the parcel was booked, which its first scan says.",
+  "data[].origin": "The town the parcel was sent from, for which a result has no field.",
+  "data[].product_type.name": "Only a made-up reply of the tests has an object here.",
+  "data[].product_type_img_url": "The picture of the service, whose name is read.",
+  "data[].shipment_id": "The sender's own booking code: the parcel's STT is its number."
+}

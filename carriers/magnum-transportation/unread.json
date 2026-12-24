@@ -1,0 +1,7 @@
+{
+  "OrderRetrievalResponse[].HeaderInfo.Actual_Pickup": "When the freight was picked up, for which a result has no field.",
+  "OrderRetrievalResponse[].HeaderInfo.Origin": "The sender's postcode, for which a result has no field.",
+  "OrderRetrievalResponse[].HeaderInfo.Pickup_by*": "The window for picking the freight up at the sender's, for which a result has no field.",
+  "OrderRetrievalResponse[].HeaderInfo.Total_Pallets": "How many pallets the bill counts, for which a result has no field.",
+  "OrderRetrievalResponse[].StatusHistory[].ZONE_ID": "Magnum's code of the zone; the row's town is read."
+}

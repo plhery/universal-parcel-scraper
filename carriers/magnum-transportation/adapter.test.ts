@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseMagnumReply } from './parser.js';
 
@@ -34,8 +35,10 @@ describe('Magnum Transportation', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'THE TRIP IS DONE', last_update: '2026-03-13T10:42:32.512-05:00', expected_delivery: null,
-      delivered_at: '2026-03-13T10:42:32.512-05:00', weight_kg: 566.99 });
-    expect(JSON.stringify(result)).not.toMatch(/58102|57104|FGO|SXF|Audited|BILLED|NOTES/);
+      delivered_at: '2026-03-13T10:42:32.512-05:00', weight_kg: 566.99, receiver_address: '57104' });
+    expect(viewerText(result)).not.toContain('57104');
+    expect(parseMagnumReply(withBill({}, { Destination: {} }), '10000001')).not.toHaveProperty('receiver_address');
+    expect(JSON.stringify(result)).not.toMatch(/58102|FGO|SXF|Audited|BILLED|NOTES/);
   });
 
   it('gives the delivery window until the delivery, passes over notices, and stages a code it does not know by its wording', () => {

@@ -1,0 +1,10 @@
+{
+  "[].TMACTION": "The milestone's name again; its code is read.",
+  "[].TMACTTIME": "The milestone's time again.",
+  "[].TMAWB.awb": "Only a made-up reply of the tests has an object here.",
+  "[].TMAWBSUFFIX": "The airline's prefix of the waybill, which the number asked has.",
+  "[].TMDESTINATION": "The airport the freight goes to, by its code; the milestones made there name it.",
+  "[].TMEVENTLOCATION": "The milestone's airport again; its station is read.",
+  "[].TMFLIGHTNUMBER": "The flight, for which a result has no field.",
+  "[].TMORIGIN": "The airport the freight leaves from, for which a result has no field."
+}

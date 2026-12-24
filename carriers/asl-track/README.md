@@ -21,8 +21,8 @@ carrier that moves each one, without naming that carrier. Its public API answers
 - Detection suggests ASL Track for `ASL` and eleven digits whose last is a Luhn check over the
   ten before it, the format the documentation gives. The adapter refuses a number that fails the
   check before asking, since the API answers it as it answers an unknown number.
-- The delivery time repeats the delivered scan's wall clock, so only the scan keeps it. The origin
-  and destination towns stay behind.
+- The delivery time repeats the delivered scan's wall clock, so only the scan keeps it. The
+  destination's town is the recipient's address; the origin's stays behind.
 
 ## Limitations
 

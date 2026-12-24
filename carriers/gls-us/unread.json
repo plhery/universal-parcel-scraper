@@ -1,0 +1,7 @@
+{
+  "shipments[].controlNumber": "GLS US's internal key of the shipment.",
+  "shipments[].deliveryAddress.company": "The recipient's company again, read when the shipment names no contact.",
+  "shipments[].reference": "The shipper's own reference, for which a result has no field.",
+  "shipments[].stopId": "GLS US's internal key of the delivery stop.",
+  "statusCode": "The answer's HTTP status again."
+}

@@ -27,7 +27,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.sz-ac56.com/tracking.html",
@@ -40,7 +41,8 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": [

@@ -1,8 +1,9 @@
 /**
  * AC Logistics' tracker. The tracking page at www.sz-ac56.com/tracking.html asks
  * `global.sz-ac56.com/tms-track/tracking/query` for its numbers, which answers code 200 with a row per
- * shipment it holds: the job number (`jobNo`), its references (`referenceNo`, `refNo`) and its scans
- * (`trackingInfoList`), each with a wall clock (`scanDatetime`), a place (`location`) and words
+ * shipment it holds: the job number (`jobNo`), its references (`referenceNo`, `refNo`), its
+ * destination (`englishDestination`, a country) and its scans (`trackingInfoList`), each with a
+ * wall clock (`scanDatetime`), a place (`location`) and words
  * (`remark`). A number it does not hold gets no rows.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -10,6 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -100,6 +102,7 @@ export function parseAochenReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const destination = countryCode(row.englishDestination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -107,6 +110,7 @@ export function parseAochenReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }

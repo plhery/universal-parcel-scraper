@@ -1,0 +1,9 @@
+{
+  "events[].carrierLogoHtml": "The partner's logo and link; its name and its number are read.",
+  "events[].carrierTrackingNumber": "The partner's number again, read from the parcel.",
+  "events[].status.text": "Only a made-up reply of the tests has an object here.",
+  "language": "The language the page is asked in.",
+  "recipient.email": "The recipient's own e-mail and phone.",
+  "recipient.phone": "The recipient's own e-mail and phone.",
+  "recipient.*": "The tracker gives the recipient only to who sends their postcode, which the lookup doesn't."
+}

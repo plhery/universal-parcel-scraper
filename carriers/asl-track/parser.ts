@@ -5,6 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime, mislabeledWallTime } from '../../core/time/index.js';
+import { cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { aslStage } from './status.js';
 
@@ -62,8 +63,8 @@ const statusCode = (value: unknown): string | undefined => {
 };
 
 /**
- * Reads the API's answer for one number, its scans newest first as the API sends them. The origin
- * and destination towns, and the delivery time the delivered scan already gives, stay behind.
+ * Reads the API's answer for one number, its scans newest first as the API sends them, with the
+ * destination's town. The origin's, and the delivery time the delivered scan already gives, stay behind.
  */
 export function parseAsl(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload)) return invalid('ASL Track returned an unreadable reply');
@@ -91,6 +92,7 @@ export function parseAsl(payload: unknown, number: string): CarrierResult {
   const newest = events.find((event) => event.stage);
   const stage = current?.stage ?? newest?.stage as Stage | undefined;
   const destination = countryCode(payload.destination_country);
+  const town = cleanScalar(payload.destination, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current ? current.stage_source : newest!.stage_source! } : {}),
@@ -100,6 +102,7 @@ export function parseAsl(payload: unknown, number: string): CarrierResult {
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: null,
     ...unreadEstimates({ estimated_delivery: payload.estimated_delivery }),
+    ...(town ? { receiver_address: town } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,

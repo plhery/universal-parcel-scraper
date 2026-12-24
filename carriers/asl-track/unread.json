@@ -1,0 +1,6 @@
+{
+  "carrier": "ASL Track's own name, the same in every reply.",
+  "delivered_at": "The delivered scan's clock again.",
+  "last_event_at": "The newest scan's clock again.",
+  "origin": "The town the shipment left from, for which a result has no field."
+}

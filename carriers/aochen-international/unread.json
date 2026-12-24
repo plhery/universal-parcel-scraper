@@ -1,0 +1,7 @@
+{
+  "data[].chineseDestination": "The destination country in Chinese; its English name is read.",
+  "data[].createDatetime": "When the job was entered, which its first scan says.",
+  "data[].pcs": "How many pieces the job counts, for which a result has no field.",
+  "data[].status": "The job's state again, which the scans' wordings give.",
+  "message": "The answer's words, whose code is read."
+}

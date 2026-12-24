@@ -1,0 +1,7 @@
+{
+  "data[].color": "How the page draws the scan.",
+  "data[].icon": "How the page draws the scan.",
+  "data[].name.en": "Only a made-up reply of the tests has an object here.",
+  "user.phone": "The recipient's own phone.",
+  "user.pin": "The recipient's identification code."
+}

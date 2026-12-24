@@ -35,7 +35,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "destination_country"
   ],
   "portal": {
     "url": "https://gls-group.com/US/en/send-and-receive/track-a-parcel/?TrackingNumbers={trackingNumber}",
@@ -64,7 +65,8 @@
       "eta",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [
       "delivered_at",

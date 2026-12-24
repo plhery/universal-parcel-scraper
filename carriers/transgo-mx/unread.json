@@ -1,0 +1,6 @@
+{
+  "details.origin": "The town the guide left from, for which a result has no field.",
+  "items[].oder": "The movement's place in the list, which its date gives.",
+  "message": "How many movements the reply lists.",
+  "total": "How many movements the reply lists."
+}

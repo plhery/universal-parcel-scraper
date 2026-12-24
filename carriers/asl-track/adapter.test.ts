@@ -85,7 +85,7 @@ describe('ASL Track replies', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-09-23T15:22:00', expected_delivery: null,
-      destination_country: 'US',
+      receiver_address: 'Alvin, TX', destination_country: 'US',
     });
     expect(result.delivered_at).toBeUndefined();
     expect(result.summary_only).toBeUndefined();
@@ -98,8 +98,9 @@ describe('ASL Track replies', () => {
     expect(events.at(-1)).toEqual({ local_time: '2026-09-20T23:59:00', description: 'Shipping label created', location: 'Auburn, WA',
       provider_code: 'info_received', stage: 'registered', stage_source: 'carrier_map' });
     expect(events.filter((event) => event.time)).toHaveLength(1);
-    // The origin and destination towns stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/Alvin, TX|origin/);
+    // The origin's town stays behind, and a destination that is no text is left.
+    expect(JSON.stringify(result)).not.toContain('origin');
+    expect(parseAsl(edit({ destination: {} }), NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('dates the wall clocks by their places, the label in Washington on Pacific time', () => {
@@ -118,7 +119,7 @@ describe('ASL Track replies', () => {
   it('reads a shipment without scans as a summary', () => {
     expect(parseAsl(edit({ status: 'info_received' }, () => []), NUMBER)).toEqual({ status: 'pending', current_stage: 'registered',
       current_stage_source: 'carrier_map', provider_code: 'info_received', last_status_text: null, last_update: null, expected_delivery: null,
-      destination_country: 'US', summary_only: true, events: [] });
+      receiver_address: 'Alvin, TX', destination_country: 'US', summary_only: true, events: [] });
   });
 
   it('refuses another shipment’s reply', () => {

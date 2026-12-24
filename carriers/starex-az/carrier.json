@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://starexglobal.com/az/tracking/{trackingNumber}",
@@ -49,7 +51,8 @@
       "status",
       "history",
       "provider_code",
-      "recipient_name"
+      "recipient_name",
+      "pickup_point"
     ],
     "discarded": [
       "recipient_contact",

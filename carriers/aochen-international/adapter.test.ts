@@ -28,7 +28,9 @@ describe('AC Logistics', () => {
     ]);
     expect(result.events?.at(-1)).toMatchObject({ local_time: '2025-11-25T19:00:26', description: '提交预报' });
     expect(result).toMatchObject({ last_status_text: '已交当地快递公司（Shipment despatched to courier）',
-      last_update: null, last_update_local: '2025-12-04T17:11:00' });
+      last_update: null, last_update_local: '2025-12-04T17:11:00', destination_country: 'AU' });
+    // A destination that is no country's name is left out.
+    expect(parseAochenReply(JSON.stringify({ code: 200, data: [{ ...sample, englishDestination: 'FBA ONT8' }] }), 'ACWL25112502711')).not.toHaveProperty('destination_country');
     expect(parseAochenReply(found, 'ACKY3P25112606').events).toEqual(result.events);
     const delivered = parseAochenReply(withScans([{ scanDatetime: '2025-12-05 10:00:00', remark: '已签收(Delivered)', location: 'SYDNEY' }]), 'ACWL25112502711');
     expect(delivered).toMatchObject({ status: 'delivered' });

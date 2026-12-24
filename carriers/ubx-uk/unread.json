@@ -1,0 +1,7 @@
+{
+  "error[].*": "Why the search was refused: any refusal leaves the lookup inconclusive.",
+  "jobs[].addresses.address[].*": "The collection and delivery addresses, which the page shows. No found job has been seen, so what they hold isn't known.",
+  "jobs[].cur_status": "The newest event's status again.",
+  "jobs[].events[].details": "A note on the event; only a made-up reply fills it, so what it says isn't known.",
+  "jobs[].events[].sign_id": "The key of the signature's picture."
+}

@@ -1,0 +1,8 @@
+{
+  "body.message": "The answer's words: whether it is an error is read from its code.",
+  "tracking[].groupedStatus": "The parcel's state at the scan, which other scans repeat: the action is read.",
+  "tracking[].messageBn": "The scan in Bengali: its English wording is read.",
+  "tracking[].messageEn[]": "Only a made-up reply of the tests has a list here.",
+  "tracking[].reason": "Why the parcel is held, in Bengali: the scan's English wording says it.",
+  "tracking[].status": "The parcel's state at the scan, which other scans repeat: the action is read."
+}

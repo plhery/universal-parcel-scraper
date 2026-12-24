@@ -1,0 +1,8 @@
+{
+  "@id": "The reply's own address and type.",
+  "@type": "The reply's own address and type.",
+  "member[].carrierTrackingUrl": "The partner's tracking page for its number, which is read. No real one has been seen, so which partners it names isn't known.",
+  "member[].events[].carrier": "The partner's name, as free text. No real one has been seen, so which carriers it names isn't known.",
+  "search.*": "How the service's address takes a number.",
+  "view.@type": "The reply's own address and type."
+}

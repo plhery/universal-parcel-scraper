@@ -11,8 +11,8 @@
  *
  * The page sorts the history newest first, leaves out the codes of notes, rating, billing queues
  * and credits, and shows each row's description, town and province. The adapter does the same and
- * also drops the back office's audit and billing rows. It leaves out the postcodes, the zone, the
- * rows' notes and the pallets.
+ * also drops the back office's audit and billing rows. The destination's
+ * postcode is the recipient's address. It leaves out the origin's, the zone, the rows' notes and the pallets.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -179,6 +179,7 @@ export function parseMagnumReply(body: string, raw: string): CarrierResult {
   const stage = lead?.stage as Stage | undefined;
   const newest = events[0]!;
   const delivery = stage === 'delivered' ? instantOf(header.Actual_Delivery) : null;
+  const destination = text(header.Destination, 40);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -187,6 +188,7 @@ export function parseMagnumReply(body: string, raw: string): CarrierResult {
     ...(stage && FINAL.has(stage) ? { expected_delivery: null } : estimateOf(header)),
     delivered_at: delivery?.iso ?? null,
     weight_kg: weightKg(header.Total_Weight_LBS),
+    ...(destination ? { receiver_address: destination } : {}),
     events,
   };
 }

@@ -9,6 +9,7 @@ import { normalizeStarexNumber, parseStarex } from './parser.js';
 import { starexStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'STRAZ123456789000';
 const IN_TRANSIT = 'STRAZ000123456789';
@@ -48,7 +49,7 @@ describe('Starex HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a parcel collected at a branch as wall clocks, newest first, without the recipient’s details', () => {
+  it('reads a parcel collected at a branch as wall clocks, newest first, with the branch', () => {
     const result = normalizeCarrierResult(parseStarex(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered: The package has been successfully delivered', last_update: null,
@@ -69,11 +70,18 @@ describe('Starex HTTP adapter', () => {
     ]);
     expect(result.events![1]!.description).toBe('Ready for Pickup: The package is ready for pickup at the branch.');
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map' && !event.location)).toBe(true);
-    // The recipient's masked name is read; their phone and code, their branch and the shop's order number stay out.
+    // The recipient's masked name is read; their phone and code and the shop's order number stay out.
     expect(result.receiver_name).toBe('Te** Re*******');
-    const rest = { ...result, receiver_name: undefined };
+    expect(result.pickup_point).toBe('Starex Sample filialı');
+    expect(viewerText(result)).not.toContain('Te** Re');
+    const rest = { ...result, receiver_name: undefined, pickup_point: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/Te\*\*|\*{5}0000|0\*{6}|Sample|0{16}/);
-    expect(result).not.toHaveProperty('pickup_point');
+    // Before the branch has it, once a courier brings it, or as anything but text, there is no point.
+    for (const change of [(scans: Scan[]) => { scans.splice(0, 2); },
+      (scans: Scan[]) => { scans.splice(1, 0, { status: 'out_for_delivery', name: 'Out for Delivery', description: null, date: '18-09-2026 10:10' }); },
+      (_: Scan[], reply: Reply) => { (reply.user as Record<string, unknown>).pudo_name = {}; }]) {
+      expect(parseStarex(changed('delivered', change), DELIVERED)).not.toHaveProperty('pickup_point');
+    }
   });
 
   it('reads a parcel held at customs until its declaration came, now on its way to the pickup point', () => {

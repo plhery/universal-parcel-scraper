@@ -149,7 +149,8 @@ describe('GLS US HTTP adapter', () => {
       hasPodImage: true, hasSignatureImage: true, controlNumber: 123, stopId: 456,
     });
     const result = parseGlsUs(changed(recipient), NUMBER);
-    expect(result).toMatchObject({ receiver_name: 'Sample Person', receiver_address: 'Sample City, CA 00000', signed_by: 'Sample Signer' });
+    expect(result).toMatchObject({ receiver_name: 'Sample Person', receiver_address: 'Sample City, CA 00000', destination_country: 'US',
+      signed_by: 'Sample Signer' });
     expect(JSON.stringify(result)).not.toMatch(/Sample Company|SAMPLE-REF|123|456/);
     // Without a contact the company is the recipient; before the delivery nobody signed.
     const company = parseGlsUs(changed((shipment) => {
