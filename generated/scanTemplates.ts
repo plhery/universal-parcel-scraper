@@ -3628,6 +3628,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "customs clearance completed": ["customs_cleared","en"],
       "shipment information received": ["shipment_info_received","en"],
+      "warehouse handover, awaiting scanning, extraction, and internet access": ["handed_to_carrier","en"],
+      "your package has been handed over to the courier supplier": ["handed_to_local_carrier","en"],
     },
   },
   "omg-express": {
@@ -7682,6 +7684,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "wa-incorrect street name": ["wrong_address","en"],
   "waiting for cargo pickup and customs clearance at the airport": ["in_customs","en"],
   "waiting for collection from parcelshop": ["ready_at_shop","en"],
+  "warehouse handover, awaiting scanning, extraction, and internet access": ["handed_to_carrier","en"],
   "warehouse scan": ["processing_at_facility","en"],
   "we couldn't deliver your parcel, it will soon be available at a retrieval point. you will be informed of the location upon arrival": ["failed_to_pickup_point","en"],
   "we have collected your parcel": ["picked_up","en"],
