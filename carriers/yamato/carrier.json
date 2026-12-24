@@ -32,7 +32,10 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "eta",
+    "eta_window",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://jizen.kuronekoyamato.co.jp/jizen/servlet/crjz.b.NQ0010?id={trackingNumber}",
@@ -44,16 +47,20 @@
       "history",
       "location",
       "eta",
-      "service_name"
+      "service_name",
+      "eta_window",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "eta",
+      "eta_window",
+      "delivery_comments"
     ],
     "discarded": [
-      "yearless_eta",
       "requested_delivery_window",
       "office_contact_details"
     ],

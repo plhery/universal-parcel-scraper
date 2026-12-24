@@ -8,6 +8,8 @@ until it has the parcel. The summary's planned day (お届け予定日時), with
 names one, is the expected delivery until the parcel arrives or is sent back, unless the day
 has passed, or its round missed and no other was booked; past its hours the slot is its day alone.
 It has no year, so it is the day nearest the read.
+The day or slot somebody asked for (お届け希望日時) stands beside it and is no promise, so it is not read.
+A delivery into the recipient's delivery box (宅配ボックス) says so in `delivery_note`.
 A label that starts with 持戻 is a parcel brought back undelivered, whatever reason
 its brackets give.
 Detection offers a 12-digit number only when the first eleven digits, divided by
@@ -33,7 +35,8 @@ so a history across New Year keeps its order. Scan dates are on Japan's clock, a
 the page's text stays in `provider_time_text`. A shipper's instruction (出荷指示) is
 dated by its day alone, so it keeps only that day. The summary still
 reports the carrier's current state, and its product name (宅急便, ネコポス) becomes
-`service_name`. International TA-Q-BIN uses a separate portal.
+`service_name`. International TA-Q-BIN uses a separate portal. Each office's name links to its own
+page, with its address and telephone, which the adapter does not ask.
 
 ## Live test
 

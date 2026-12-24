@@ -73,6 +73,9 @@ function plannedDelivery(text: string, near: DateTime): WindowEstimate | null {
   return windowEstimate(end(match[3]), end(match[4]));
 }
 
+/** The label of a delivery into the recipient's delivery box, which stands for where the parcel is. */
+const LEFT_IN = /^配達完了（(宅配ボックス)）$/;
+
 export function parse(html: string, trackingNumber: string, now = Date.now()): CarrierResult {
   const number = normalizeYamatoNumber(trackingNumber);
   const $ = load(html);
@@ -161,9 +164,11 @@ export function parse(html: string, trackingNumber: string, now = Date.now()): C
   const since = booked < 0 ? events : events.slice(0, booked + 1);
   const planned = window?.expected_delivery && isDayAhead(window.expected_delivery, [{ ...events[0], ...(current ? { stage: current.stage } : {}) }, ...since], wallOf)
     ? { ...window, expected_delivery: openSlot(window.expected_delivery, wallOf(events[0]!) ?? '') } : null;
+  const box = current?.stage === 'delivered' ? LEFT_IN.exec(wording)?.[1] : undefined;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: wording, last_update: events[0]?.time ?? null,
     ...(current?.stage === 'delivered' && events[0]?.stage === 'delivered' && events[0].time ? { delivered_at: events[0].time } : {}),
+    ...(box ? { delivery_note: box } : {}),
     ...planned, ...(service ? { service_name: service } : {}), timezone: ZONE, events: events.slice(0, 100) };
 }
 

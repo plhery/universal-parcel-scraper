@@ -5,6 +5,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeYamatoNumber, parse, YamatoTracker } from './adapter.js';
 
 const NUMBER = '123456789012';
@@ -105,6 +106,14 @@ describe('Yamato parser', () => {
     const result = parse($.html(), NUMBER);
     expect(result).toMatchObject({ status, current_stage: stage, last_status_text: wording });
     expect(result.events?.[0]!.stage).toBe(stage);
+  });
+
+  it('tells a parcel left in the delivery box, and no place for one handed over', () => {
+    const page = (wording: string) => { const $ = load(fixture()); $('.tracking-invoice-block-state-title').text(wording); return parse($.html(), NUMBER, READ); };
+    const box = page('配達完了（宅配ボックス）');
+    expect(box.delivery_note).toBe('宅配ボックス');
+    expect(viewerText(box)).not.toContain('宅配ボックス');
+    for (const wording of ['配達完了', '持戻（宅配BOX不可）120以上']) expect(page(wording)).not.toHaveProperty('delivery_note');
   });
 
   it('expects the summary\'s planned day, in its slot when it names one, until the parcel arrives or is sent back', () => {
@@ -244,8 +253,10 @@ describe('Yamato parser', () => {
   it('backs declared capabilities with synthetic data', () => {
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
     const result = parse(fixture(), NUMBER);
+    const onItsWay = normalizeCarrierResult(parse(fixture().replaceAll('配達完了', '輸送中').replace('>01/01<', '>01/02 14:00-16:00<'), NUMBER, READ));
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
-      service_name: Boolean(result.service_name) };
+      service_name: Boolean(result.service_name), delivered_at: Boolean(result.delivered_at), eta: Boolean(onItsWay.expected_delivery),
+      eta_window: Boolean(onItsWay.expected_delivery?.includes('14:00–16:00')) };
     for (const capability of capabilities) expect(checks[capability], capability).toBe(true);
   });
 
