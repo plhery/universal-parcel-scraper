@@ -24,7 +24,9 @@ Senpex delivers on-demand and scheduled last-mile orders for businesses in US an
   delivery.
 - History times have no zone and keep their wall clock in `local_time`.
 - An entry that names an id of the kind asked, a GUID or a tracking code, must name the one asked.
-- Names, phones, addresses, photos, prices and the order's contents are not read.
+- The sender, the courier with the phone the page shows, the recipient and the drop-off address are read. An order
+  with several drop-offs has no single recipient. The pick-up address, the parties' phones, photos, prices and the
+  order's contents are not read.
 
 ## Limitations
 

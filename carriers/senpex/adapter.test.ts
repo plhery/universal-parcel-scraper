@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeSenpexNumber, parseSenpexReply, SENPEX_LOOKUP, SenpexTracker } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -31,7 +32,10 @@ describe('Senpex replies', () => {
       expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
         last_status_text: 'Item is delivered', last_update: null, last_update_local: '2026-03-11T10:52:47', expected_delivery: null });
       expect(result.summary_only).toBeUndefined();
-      expect(JSON.stringify(result)).not.toMatch(/Test (?:Receiver|Sender|Street|Avenue|order|description)|Courier"|0000000000|image_list2|20\.00/);
+      expect(result).toMatchObject({ sender_name: 'Test Sender', receiver_name: 'Test Receiver', receiver_address: '2 Test Avenue, Test City',
+        courier_name: 'Test Courier', courier_phone: '0000000000' });
+      expect(viewerText(result)).not.toMatch(/Test (?:Receiver|Avenue|Courier)|0000000000/);
+      expect(JSON.stringify(result)).not.toMatch(/Test (?:Street|order|description)|image_list2|20\.00/);
     }
   });
 

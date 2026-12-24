@@ -10,9 +10,10 @@
  * Senpex's public API documentation lists the order statuses `pack_status` takes, with the text `status_sender`
  * gives for each, and the history an order's details carry when asked for it: `history` rows of `pack_status`,
  * `operation_date` and `operation_name`. The page asks for that history without drawing it; the adapter reads it when
- * it comes. Names, phones, addresses, prices and photos are not read.
+ * it comes. The order's contents, prices and photos are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { cleanScalar } from '../../core/transport/text.js';
@@ -105,6 +106,20 @@ function historyOf(entry: Record<string, unknown>): CarrierEvent[] {
   return kept.map(({ event }) => event);
 }
 
+/**
+ * The sender, the courier the page draws with their phone, and the recipient and drop-off. An order with several
+ * drop-offs has no single recipient.
+ */
+function people(entry: Record<string, unknown>): Partial<CarrierResult> {
+  const sender = text(entry.sender_name, 160);
+  const route: unknown = Array.isArray(entry.routes) && entry.routes.length === 1 ? entry.routes[0] : undefined;
+  const receiver = isRecord(route) ? text(route.rec_name, 160) : '';
+  const address = isRecord(route) ? text(route.route_to_text, 300) : '';
+  const name = text(`${text(entry.accepted_courier_name, 80)} ${text(entry.accepted_courier_surname, 80)}`, 160);
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(name ? courierFields([{ name, phone: text(entry.accepted_courier_cell, 40) }]) : {}) };
+}
+
 /** The service's answer for one id: the page's status, with the history when it comes. */
 export function parseSenpexReply(body: string, raw: string): CarrierResult {
   const id = normalizeSenpexNumber(raw);
@@ -142,6 +157,7 @@ export function parseSenpexReply(body: string, raw: string): CarrierResult {
     last_update: null,
     ...(latest ? { last_update_local: latest.local_time! } : { summary_only: true, ...(current ? { provider_code: current } : {}) }),
     expected_delivery: null,
+    ...people(entry),
     events,
   };
 }
