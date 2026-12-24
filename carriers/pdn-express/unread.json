@@ -1,0 +1,9 @@
+{
+  "data[].destCountry.code": "A changed reply, made up by a test.",
+  "data[].events[].eventDesc[]": "A changed reply, made up by a test.",
+  "data[].events[].pickupSiteId": "The internal key of the pickup point, which the scan names.",
+  "data[].events[].statusCodeConfig.fontColor": "The colour of the page's label.",
+  "data[].events[].statusCodeConfig.iconUrl": "The page's icon for the scan.",
+  "data[].statusCodeConfig.fontColor": "The colour of the page's label.",
+  "data[].statusCodeConfig.iconUrl": "The page's icon for the parcel's state."
+}

@@ -1,0 +1,11 @@
+{
+  "additionalServices[].description": "The extra services paid for, such as a service point's fee, for which a result has no field.",
+  "departureStation": "The station the parcel was sent from, for which a result has no field.",
+  "receiverReference": "The recipient's own reference of the consignment.",
+  "senderReference": "The sender's own reference of the consignment.",
+  "shipmentId": "Matkahuolto's internal key of the consignment.",
+  "trackingEvents[].shipmentId": "Matkahuolto's internal key of the consignment.",
+  "trackingEvents[].latitude": "The coordinates of the terminal or point, whose town the scan names.",
+  "trackingEvents[].longitude": "The coordinates of the terminal or point, whose town the scan names.",
+  "trackingEvents[].officeCode": "Matkahuolto's code of the terminal or point, which the scan names."
+}

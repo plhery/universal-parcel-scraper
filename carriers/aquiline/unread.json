@@ -1,0 +1,6 @@
+{
+  "result.data.events[].status": "The scan's wording again, which `description` gives.",
+  "result.data.lastUpdate": "When the tracker last changed its record; the newest scan's own time is read.",
+  "result.data.origin": "The country of origin, for which a result has no field.",
+  "result.data.statusCode": "The code of the summary, which can lag behind the scans: those are read."
+}

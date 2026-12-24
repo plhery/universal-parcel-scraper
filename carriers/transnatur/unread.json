@@ -1,0 +1,5 @@
+{
+  "connectionId": "The key of the connection; its token is read.",
+  "negotiateVersion": "The version of the connection's protocol.",
+  "key.locationHash": "A key of the page's component, sent back as it came."
+}

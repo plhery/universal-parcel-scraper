@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ENVIALIA_ENDPOINT, EnvialiaTracker, envialiaRequestBody } from './adapter.js';
 import { parseEnvialiaStatusXml } from './parser.js';
 import { envialiaStatus, statusMap } from './status.js';
@@ -37,12 +38,13 @@ describe('Envialia app status adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered shipment as an identity-bound summary, without the recipient\'s side or the agency\'s contacts', () => {
+  it('reads a delivered shipment as an identity-bound summary with the postcode and town it goes to, without the agency\'s contacts', () => {
     const result = parseEnvialiaStatusXml(text('delivered'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Entregado', provider_code: '4', summary_only: true, last_update: null, expected_delivery: null, events: [] });
+      last_status_text: 'Entregado', provider_code: '4', summary_only: true, last_update: null, expected_delivery: null, receiver_address: '99901 Villaejemplo', events: [] });
+    expect(viewerText(result)).not.toContain('Villaejemplo');
     const kept = JSON.stringify(result);
-    for (const dropped of ['99901', 'Villaejemplo', 'PEDIDO', '900000001', 'example.com', '40.1', 'EJEMPLO NORTE', '00000000-0000', '12/03', '14/03', '2026-03-14']) {
+    for (const dropped of ['PEDIDO', '900000001', 'example.com', '40.1', 'EJEMPLO NORTE', '00000000-0000', '12/03', '14/03', '2026-03-14']) {
       expect(kept).not.toContain(dropped);
     }
   });

@@ -1,0 +1,21 @@
+{
+  "partner[].email": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].enablePartnerInfo": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].group": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].id": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].name": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].phone": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].postal": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].routing[]": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].street": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].tstamp": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "partner[].website": "Of the partner list, the same for every shipment: only the depots' towns are read from it.",
+  "result.errors[]": "The text of an error, whatever went wrong.",
+  "result.header.date": "The day the shipment was filed, without a scan to put it on.",
+  "result.header.year": "The year the shipment was filed.",
+  "result.header.start.*": "The sender's town and postcode, for which a result has no field.",
+  "result.header.weight": "The weight, whose unit the reply does not state.",
+  "result.history[].code.id": "A changed reply, made up by a test.",
+  "result.history[].status": "The step of the page's progress bar the scan belongs to; its own code is read.",
+  "text": "A notice made up by a test."
+}

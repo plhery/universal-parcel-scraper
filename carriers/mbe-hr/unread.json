@@ -1,0 +1,5 @@
+{
+  "[].currentCourierStatus": "The code of the courier's state; the scans are read.",
+  "[].histories[].mbeCodeDescr": "MBE's own group of the scan, read only when the courier gives no wording.",
+  "type": "The kind of an error, whatever went wrong."
+}

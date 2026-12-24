@@ -68,6 +68,10 @@ describe('Aquiline tracking adapter', () => {
       ['2026-03-05T22:49:45Z', 'Shipping label created. Carrier awaiting item', undefined, 'registered'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/Synthetic Way|00000|Error/);
+    expect(result).not.toHaveProperty('unread_estimates');
+    const estimated = JSON.parse(JSON.stringify(fixture('shipment')));
+    estimated.result.data.estimatedDelivery = '2026-03-10';
+    expect(parseAquiline(estimated, NUMBER)).toMatchObject({ expected_delivery: null, unread_estimates: ['estimatedDelivery'] });
   });
 
   it('reads the tracker’s Unknown answer as not found, and other answers without scans as no answer', async () => {

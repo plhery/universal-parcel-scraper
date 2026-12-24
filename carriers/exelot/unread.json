@@ -1,0 +1,21 @@
+{
+  "[].buyerObscuredEmail": "The recipient's own contact detail, which stays out.",
+  "[].buyerObscuredPhone": "The recipient's own contact detail, which stays out.",
+  "[].country": "The country of origin, for which a result has no field.",
+  "[].district": "The district of origin, for which a result has no field.",
+  "[].dateReceived": "When Exelot received the parcel's data; the scans' own times are read.",
+  "[].deliveryMethod": "Whether the parcel goes to a pickup point, which is read when there is one.",
+  "[].eddStatus": "The state of an estimate the reply does not give: `unavailable` in every reply seen.",
+  "[].hawb": "The parcel's own number again.",
+  "[].lastMileProvider": "The delivery partner in free text, which no carrier of the catalog is matched to.",
+  "[].lastMileProviderTrackingURL": "The delivery partner's link, which holds an opaque key instead of the partner's number.",
+  "[].parcelStatusBkgColor": "A colour of the page.",
+  "[].parcelStatusIconColor": "A colour of the page.",
+  "[].progressSteps[].*": "The steps of the page's progress bar and their colours: the scans are read.",
+  "[].pudoPoint.additionalInformation": "A free note about the pickup point, whose name and address are read.",
+  "[].pudoPoint.address.coordinates.*": "The coordinates of the pickup point, for which a result has no field: its address is read.",
+  "[].pudoPoint.openingHours[].*": "The pickup point's opening hours, for which a result has no field.",
+  "[].publicRemark": "A free remark about the parcel, which does not say who wrote it or for whom.",
+  "[].statusHistory[].statusAdditionalInfo": "The airport, warehouse or flight number of a scan: its wording names the first two.",
+  "[].statusHistory[].statusSubText": "A second wording of the scan's sub-code, whose code and first wording are read."
+}

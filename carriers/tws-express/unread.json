@@ -1,0 +1,7 @@
+{
+  "response[].ddt": "The number of the sender's own delivery note.",
+  "response[].numOrdine": "The sender's own order number.",
+  "response[].numColli": "How many parcels the waybill has, for which a result has no field.",
+  "response[].stati_tracking[].filiale": "TWS's two-letter code of the branch, which names no place.",
+  "response[].stati_tracking[].stato[]": "A changed reply, made up by a test."
+}

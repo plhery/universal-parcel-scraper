@@ -1,0 +1,13 @@
+{
+  "order.clientKey": "Rhenus's code of the shop, whose name is read.",
+  "order.contactData.orderAddressEmail": "The recipient's own contact detail, which stays out.",
+  "order.contactData.orderAddressPhone": "The recipient's own contact detail, which stays out.",
+  "order.endCustomerPhoneNumber1": "The recipient's own contact detail, which stays out.",
+  "order.deliveryDate": "The day of the delivery window, whose start and end are read.",
+  "order.orderType": "Rhenus's class of the order.",
+  "order.plannedArrivalTime": "The moment the tour plan gives the stop; the delivery window told to the recipient is read.",
+  "order.services[].*": "The work ordered beside the delivery, such as an assembly, for which a result has no field.",
+  "order.tourPlanningCode": "The planning state of the tour; the order's own steps are read.",
+  "order.tourPlanningStatus": "The planning state of the tour; the order's own steps are read.",
+  "order.updated": "When Rhenus last changed its record; the steps' own times are read."
+}

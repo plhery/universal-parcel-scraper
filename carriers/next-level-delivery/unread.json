@@ -1,0 +1,8 @@
+{
+  "[][].description.bg": "A changed reply, made up by a test.",
+  "[][].parcel.awb": "A changed reply, made up by a test.",
+  "[][].status_id.id": "A changed reply, made up by a test.",
+  "[][].original_parcel": "The waybill a return shipment comes from, which is another shipment.",
+  "[][].worker": "Who scanned the parcel, a member of staff the page does not show.",
+  "error.message": "The text of an error, whatever went wrong."
+}

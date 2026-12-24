@@ -1,0 +1,5 @@
+{
+  "movements[].code.code": "A changed reply, made up by a test.",
+  "movements[].locationTypeCode": "The kind of MaltaPost office the scan was made at; its name is read.",
+  "movements[].reasonCode": "The code of the reason that `reasonDescription` words, which is read."
+}

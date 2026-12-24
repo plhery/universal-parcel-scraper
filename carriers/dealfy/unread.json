@@ -1,0 +1,5 @@
+{
+  "api": "The name of the gateway's call.",
+  "v": "The version of the gateway's call.",
+  "data[].fromCountry": "The country of origin, for which a result has no field."
+}

@@ -27,6 +27,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { eosDeliveryDay } from '../swiss-post-cargo/estimate.js';
 import { eosRecipient, eosSigner } from '../swiss-post-cargo/recipient.js';
 import { referenceConsignment } from '../swiss-post-cargo/reference.js';
 import { postlogisticsIdentifier } from './number.js';
@@ -129,9 +130,6 @@ export function parsePostlogisticsTrackingResponse(value: unknown, trackingNumbe
   });
   const latest = orderedHistory[0]?.event ?? {};
   const latestStatus = text(latest.Status);
-  const eta = shipments.map((shipment) => record(shipment.DriveAndArrive))
-    .map((drive) => text(drive.PlannedDeliveryDate) || text(drive.EstimatedArrival))
-    .find(Boolean) ?? '';
   const status = postlogisticsStatus(latestStatus);
   // A reference is not unique, so the consignment it finds can be somebody else's: only a barcode's names people.
   const named = responseType === 1 ? shipments : [];
@@ -141,7 +139,7 @@ export function parsePostlogisticsTrackingResponse(value: unknown, trackingNumbe
     current_stage: postlogisticsStage(latestStatus),
     last_status_text: text(latest.Description) || latestStatus,
     last_update: text(latest.TimeStamp) || null,
-    expected_delivery: eta ? eta.slice(0, 10) : null,
+    expected_delivery: eosDeliveryDay(shipments),
     ...(status === 'delivered' && text(latest.TimeStamp) ? { delivered_at: text(latest.TimeStamp) } : {}),
     ...eosRecipient(named),
     ...(signer ? { signed_by: signer } : {}),

@@ -1,0 +1,15 @@
+{
+  "": "The text of a page answered in place of the reply.",
+  "body": "The text of a page answered in place of the reply.",
+  "head.title": "The title of a page answered in place of the reply.",
+  "Body.Fault.Code.Value": "The code of a fault of the service, whatever went wrong.",
+  "Body.Fault.Reason.Text": "The words of a fault of the service, whatever went wrong.",
+  "Body.buscarEstadoEnvio2Response.return.strEmailDelegacion": "Of the delivering agency, for which a result has no field: no reply shows a parcel waiting there.",
+  "Body.buscarEstadoEnvio2Response.return.strLatitudDelegacion": "Of the delivering agency, for which a result has no field: no reply shows a parcel waiting there.",
+  "Body.buscarEstadoEnvio2Response.return.strLongitudDelegacion": "Of the delivering agency, for which a result has no field: no reply shows a parcel waiting there.",
+  "Body.buscarEstadoEnvio2Response.return.strNombreDelegacion": "Of the delivering agency, for which a result has no field: no reply shows a parcel waiting there.",
+  "Body.buscarEstadoEnvio2Response.return.strTlfDelegacion": "Of the delivering agency, for which a result has no field: no reply shows a parcel waiting there.",
+  "Body.buscarEstadoEnvio2Response.return.strFechaExp": "The day the shipment was sent, without a scan to put it on.",
+  "Body.buscarEstadoEnvio2Response.return.strGuid": "The service's internal key of the shipment.",
+  "Body.buscarEstadoEnvio2Response.return.strReferencia": "The sender's own reference of the shipment."
+}

@@ -39,7 +39,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "sender_name"
   ],
   "portal": {
     "url": "https://my.jetpak.com/app/en/track/awb/{trackingNumber}",
@@ -57,7 +58,8 @@
       "recipient_address",
       "recipient_name",
       "delivery_photo",
-      "customer_reference"
+      "customer_reference",
+      "sender_name"
     ],
     "scraped": [
       "status",

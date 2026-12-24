@@ -1,0 +1,8 @@
+{
+  "items[].activeStep": "The step of the page's progress bar; the scans are read.",
+  "items[].lastEvent.*": "The newest scan again.",
+  "items[].trackedEvents[].category": "The scan's group on the page's progress bar; its own code is read.",
+  "items[].trackedEvents[].eventTypeCode.code": "A changed reply, made up by a test.",
+  "processedItems": "How many numbers were asked.",
+  "wrongItems": "How many of the numbers asked are unknown."
+}

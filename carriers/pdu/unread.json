@@ -1,0 +1,7 @@
+{
+  "data.orderTrackStatus.signed": "How many of the numbers asked are delivered.",
+  "data.orderTrackStatus.total": "How many numbers were asked.",
+  "data.orderTracks[].oriCountry": "The country of origin, for which a result has no field.",
+  "data.orderTracks[].trackUpdateTime": "The newest scan's time again.",
+  "msg": "The reply's own word for a success."
+}

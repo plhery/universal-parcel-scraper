@@ -1,0 +1,4 @@
+{
+  "connectionId": "The key of the connection; its token is read.",
+  "negotiateVersion": "The version of the connection's protocol."
+}

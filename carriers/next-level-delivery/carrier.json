@@ -44,7 +44,8 @@
     "provider_code",
     "delivered_at",
     "delivery_tracking_number",
-    "delivery_partner"
+    "delivery_partner",
+    "signed_by"
   ],
   "portal": {
     "url": "https://nextlevel.delivery/track?awb={trackingNumber}",
@@ -58,7 +59,8 @@
       "postcodes",
       "remarks",
       "delivery_tracking_number",
-      "delivery_partner"
+      "delivery_partner",
+      "signatory"
     ],
     "scraped": [
       "status",

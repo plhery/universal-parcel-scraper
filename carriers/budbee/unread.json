@@ -1,0 +1,20 @@
+{
+  "errorMsg": "The text of an error, whatever went wrong: the answer's code is read.",
+  "payload.address.city": "Of the recipient's home address, which stays out.",
+  "payload.conspectus.address.city": "Of the recipient's home address, which stays out.",
+  "payload.brand": "The brand the page is drawn in.",
+  "payload.conspectus.consumer.email": "The recipient's own contact detail, which stays out.",
+  "payload.conspectus.consumer.phoneNumber": "The recipient's own contact detail, which stays out.",
+  "payload.consumer.email": "The recipient's own contact detail, which stays out.",
+  "payload.consumer.phoneNumber": "The recipient's own contact detail, which stays out.",
+  "payload.conspectus.createdAt": "When the order was made at Budbee; its messages have their own times.",
+  "payload.createdAt": "When the order was made at Budbee; its messages have their own times.",
+  "payload.conspectus.events[].icon": "The page's icon for the message.",
+  "payload.events[].icon": "The page's icon for the message.",
+  "payload.conspectus.events[].sender": "Who wrote the message, whose words are read.",
+  "payload.events[].sender": "Who wrote the message, whose words are read.",
+  "payload.conspectus.identification.id": "Of the identity check at the door, which stays out.",
+  "payload.identification.id": "Of the identity check at the door, which stays out.",
+  "payload.country": "The country of Budbee's order; the delivery address's country is read.",
+  "payload.system": "Which of Budbee's systems holds the order."
+}

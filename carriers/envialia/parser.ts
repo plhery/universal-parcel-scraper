@@ -51,9 +51,9 @@ function day(value: string): string | null {
 const ON_THE_WAY = new Set<Stage>(['registered', 'accepted', 'in_transit', 'out_for_delivery']);
 
 /**
- * The app's guest status reply. Only the agencies, the consignment note, the state and
- * the target day are read: the reply also names the destination postcode and town, the
- * sender's reference, the delivering agency's contacts and a shipment key, which stay out.
+ * The app's guest status reply. The agencies, the consignment note, the state, the target
+ * day and the destination postcode and town are read: the reply also names the sender's
+ * reference, the delivering agency with its contacts and a shipment key, which stay out.
  */
 export function parseEnvialiaStatusXml(xml: string, rawNumber: string): CarrierResult {
   const number = normalizeEnvialiaNumber(rawNumber);
@@ -93,6 +93,7 @@ export function parseEnvialiaStatusXml(xml: string, rawNumber: string): CarrierR
   const wording = clean(field(shipment, 'strDesEstado'), 160) || known.wording || '';
   if (!code && !wording) throw new SchemaError(PROVIDER, 'Envialia returned a shipment without a state');
   const stage = known.stage;
+  const destination = [field(shipment, 'strCpDestino'), field(shipment, 'strPobDestino')].map(part => clean(part, 120)).filter(Boolean).join(' ');
   const target = stage && ON_THE_WAY.has(stage) ? day(field(shipment, 'strFechaEnt')) : null;
 
   return {
@@ -103,6 +104,7 @@ export function parseEnvialiaStatusXml(xml: string, rawNumber: string): CarrierR
     summary_only: true,
     last_update: null,
     expected_delivery: target,
+    ...(destination ? { receiver_address: destination } : {}),
     events: [],
   };
 }

@@ -28,7 +28,8 @@ No account, key, cookie, CAPTCHA or browser is needed.
 ## Limitations
 
 The reply names no service, Amazon number or event code. Amazon's wording is staged by the
-shared rules, apart from the handover and the carrier delay the status map lists.
+shared rules, apart from the handover and the carrier delay the status map lists. Its field for the
+estimated delivery has been empty in every reply seen, so a filled one is named as unread.
 
 ## Numbers
 

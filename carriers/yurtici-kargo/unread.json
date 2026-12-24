@@ -1,0 +1,20 @@
+{
+  "[].Branch": "The name of the branch the scan was made at, whose town and district are read.",
+  "[].BranchId": "Yurtiçi's internal key of the branch.",
+  "DeliveryCityId": "Yurtiçi's internal key of the town, whose name is read.",
+  "DeliveryCountyId": "Yurtiçi's internal key of the district, whose name is read.",
+  "DepartureCityId": "Yurtiçi's internal key of the town, whose name is read.",
+  "DepartureCountyId": "Yurtiçi's internal key of the district, whose name is read.",
+  "DeliveryUnitId": "Yurtiçi's internal key of the branch.",
+  "DepartureUnitId": "Yurtiçi's internal key of the branch.",
+  "DeliveryUnitName": "The delivering branch, read only for a parcel collected there.",
+  "DepartureUnitName": "The branch the parcel left from, for which a result has no field.",
+  "DeliveryDate": "The time of the delivery again, which `LastProcessDate` gives.",
+  "ShipmentDate": "The time of the first scan again, which `Title` gives.",
+  "DocumentNumber": "The number of the sender's own document.",
+  "PaymentType": "Yurtiçi's code for who pays the carriage.",
+  "RejectStatus": "Whether the parcel goes back, read only when the summary words do not say it.",
+  "ShipmentStatusDescription": "The direction of a parcel on its way back, which the summary words say.",
+  "ShipmentStatusCount": "The step of the page's progress bar.",
+  "ShipmentTotalStatusCount": "How many steps the page's progress bar has."
+}

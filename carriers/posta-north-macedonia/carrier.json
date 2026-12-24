@@ -46,7 +46,8 @@
       "history",
       "location",
       "postcodes",
-      "scan_times"
+      "scan_times",
+      "courier_name"
     ],
     "scraped": [
       "status",
@@ -56,7 +57,8 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "driver_name"
+      "driver_name",
+      "courier_name"
     ],
     "discarded": [
       "postcodes"

@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.pduni.com/MV/en/customer-services/waybill-inquiry",

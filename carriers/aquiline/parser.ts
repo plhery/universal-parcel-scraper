@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -115,6 +116,8 @@ export function parseAquiline(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
+    // Every reply seen leaves the field empty.
+    ...unreadEstimates({ estimatedDelivery: data.estimatedDelivery }),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     events,
   };

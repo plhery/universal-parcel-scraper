@@ -1,0 +1,13 @@
+{
+  "[].BROTPR": "The place of the item in its dispatch.",
+  "[].BRZAKL": "The number of the dispatch.",
+  "[].LLOJIZAKL": "The kind of the dispatch.",
+  "[].DESTINACIONI": "The postcode of the delivering office, whose name is read.",
+  "[].DOSTAVA_ZABELESKA_ID": "The number of the delivery's note, whose words are read.",
+  "[].EMRI[]": "A changed reply, made up by a test.",
+  "[].POSTA_FUND": "The next office, by its postcode or code; its own scan names it.",
+  "[].POSBROJ": "Of a delivery record, which the service gives instead of scans: there is no result to hold it.",
+  "[].PRAODREDISTE": "Of a delivery record, which the service gives instead of scans: there is no result to hold it.",
+  "[].PRIMAC_ADRESA": "Of a delivery record, which the service gives instead of scans: there is no result to hold it.",
+  "[].PRIMAC_IME": "Of a delivery record, which the service gives instead of scans: there is no result to hold it."
+}

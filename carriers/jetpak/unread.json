@@ -1,0 +1,15 @@
+{
+  "customerReference": "The customer's own reference of the booking.",
+  "deliveryAddress.doorCode": "The code of the recipient's door, which stays out.",
+  "packageQuantity": "How many packages the booking has, for which a result has no field.",
+  "packageWeight": "The weight, whose unit the reply does not state.",
+  "pickupAddress.city": "The sender's address, which stays out: only the name is read.",
+  "pickupAddress.country": "The sender's address, which stays out: only the name is read.",
+  "pickupAddress.streetAddress": "The sender's address, which stays out: only the name is read.",
+  "pickupAddress.streetNumber": "The sender's address, which stays out: only the name is read.",
+  "podPhotos[].podPhotoUrl": "The photo of the delivery, which stays out.",
+  "transportEvents[].localAlarmDateTime": "When Jetpak's own plan raises an alarm for the event.",
+  "transportInfo.fromCityName": "The town the booking is picked up in, for which a result has no field.",
+  "transportInfo.localPickupDateTime": "The planned pickup, for which a result has no field.",
+  "transportInfo.toCityName": "The town of delivery again, which the recipient's address gives."
+}

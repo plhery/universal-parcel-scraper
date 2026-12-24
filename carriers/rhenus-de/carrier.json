@@ -42,7 +42,11 @@
     "history",
     "eta",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://rhenusmydelivery.com/de",
@@ -57,7 +61,8 @@
       "recipient_contact",
       "coordinates",
       "documents",
-      "delivery_options"
+      "delivery_options",
+      "sender_name"
     ],
     "scraped": [
       "status",

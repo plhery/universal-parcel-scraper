@@ -1,0 +1,6 @@
+{
+  "Data[].History[].FullDescription": "eos's own internal note on the scan, whose wording is read.",
+  "Data[].History[].GeoLocation.*": "The postcode and town the shipment goes to, read for a barcode only: a reference can find somebody else's consignment.",
+  "Data[].History[].Id": "eos's internal key of the scan.",
+  "Data[].History[].NextStatus": "The code of the scan that comes next, which has its own row once it is made."
+}
