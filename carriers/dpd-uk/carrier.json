@@ -59,7 +59,9 @@
       "delivery_partner_reference",
       "proof_of_delivery_images"
     ],
-    "unavailable": []
+    "unavailable": [
+      "pickup_point"
+    ]
   },
   "links": [
     {

@@ -123,7 +123,9 @@ on HTTP.
 Order and collection references that require a postcode are outside this
 adapter's scope. DPD gives a parcel number to a new parcel within months, and
 the lookup then reads the newer parcel. Delivery options and proof of delivery behind the postcode
-form are not queried. A generic HTTP 404 does not establish parcel absence;
+form are not queried, nor is the Pickup shop a parcel waits in: the page names it from
+`parcel.pickupLocationCode` and `/pickupLocations/{code}`, only after that form, which also takes a reCAPTCHA
+token. A generic HTTP 404 does not establish parcel absence;
 only the reference service's explicit unknown-reference response does.
 
 The [UK Android app](https://play.google.com/store/apps/details?id=com.dpd.yourdpd)
