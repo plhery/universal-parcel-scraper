@@ -11,7 +11,8 @@ import { laPosteTunisienneStage } from './status.js';
 
 export const PROVIDER = 'La Poste Tunisienne';
 
-const SIGNATORY = /^Signé par\s*:\s*(\S.*)$/i;
+// "Signé par: " and a name; a dash, "client" or "destinataire" names nobody.
+const SIGNATORY = /^Signé par\s*:\s*(?!(?:\P{L}*|(?:le )?(?:client|destinataire))$)(\S.*)$/iu;
 const HEADINGS = ['Date', 'Pays', 'Lieu', "type d'évenement", 'Autres Informations'];
 const NOT_FOUND = "Veuillez vérifier l'identifiant saisi !";
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment)|requested URL was rejected|_cf_chl_opt/i;

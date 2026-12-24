@@ -214,7 +214,7 @@ export function parseSchoeniMissing(body: string, raw: string): never {
 
 /**
  * The order for one ID: its history and its legs' effective times newest first, its stage by its status code
- * when that closes the order, else by its newest scan, and its expected unloading day until it is delivered.
+ * when that closes the order, else by its newest scan, and its expected unloading day until it is delivered or cancelled.
  */
 export function parseSchoeniReply(body: string, raw: string): CarrierResult {
   normalizeSchoeniNumber(raw);
@@ -245,7 +245,7 @@ export function parseSchoeniReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = coded && FINAL_STAGES.has(coded) ? coded : (lead?.stage as Stage | undefined) ?? coded;
   const source = stage === coded && coded ? 'carrier_map' : lead?.stage_source ?? 'carrier_map';
-  const estimate = stage === 'delivered' ? null : legs.estimate ?? unloadingDate(shipment.unloading);
+  const estimate = stage === 'delivered' || code === 'Cancelled' ? null : legs.estimate ?? unloadingDate(shipment.unloading);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),

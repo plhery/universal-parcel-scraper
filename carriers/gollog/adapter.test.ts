@@ -18,6 +18,7 @@ describe('GOLLOG guest tracking', () => {
       pickup_point: 'DINASE LOGISTICA E DISTRIBUICAO LTDA - ME\nRua. B, 1 (D Aeroporto)\n45051585 VITÓRIA DA CONQUISTA, BA' });
     expect(result).not.toHaveProperty('expected_delivery');
     expect(viewerText(result)).not.toContain('PESSOA EXEMPLO');
+    expect(parseGollogReply(read('picked-up').replaceAll('PESSOA EXEMPLO', 'CLIENTE'), number)).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/FUNCIONARIO|34930608000137|voegol|000002367/);
     expect(result.events).toHaveLength(9);
     expect(result.events?.[0]).toMatchObject({ provider_code: 'DLV', location: 'VDC', stage: 'delivered' });

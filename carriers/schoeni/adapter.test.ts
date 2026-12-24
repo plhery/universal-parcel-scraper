@@ -63,8 +63,8 @@ describe('Schöni Transport', () => {
     expect(dispatching).toMatchObject({ current_stage: 'registered', last_status_text: 'In Warenausgang', last_update: null,
       last_update_local: '2026-03-12T06:00:00' });
     expect(dispatching.events![0]).not.toHaveProperty('stage');
-    // A cancelled order is an exception whatever its scans say.
-    expect(parseSchoeniReply(withShipment({ status: 'Cancelled' }), 'TA20260001')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // A cancelled order is an exception whatever its scans say, and expects no unloading.
+    expect(parseSchoeniReply(withShipment({ status: 'Cancelled', movements: [] }), 'TA20260001')).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
   });
 
   it('reads a note by its own wording, and a status without a label or a note without text not at all', () => {

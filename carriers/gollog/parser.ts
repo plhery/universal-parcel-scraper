@@ -102,8 +102,9 @@ export function parseGollogReply(body: string, number: string): CarrierResult {
   const destination = isRecord(shipment.routing) ? shipment.routing.destination : undefined;
   const country = COUNTRIES.get(isRecord(destination) ? clean(destination.country, 4) : '');
   const point = shipment.isHomeDelivery === false && (stage === 'ready_for_pickup' || stage === 'delivered') ? storeOf(destination) : '';
-  // "1 volume retirado na loja GOLLOG - VDC por …": who collected it.
-  const signer = stage === 'delivered' ? /\bretirado\b.*\spor\s+(\S.*)$/iu.exec(newest?.description ?? wording)?.[1] : undefined;
+  // "1 volume retirado na loja GOLLOG - VDC por …": who collected it; "cliente" or "destinatário" names nobody.
+  const signer = stage === 'delivered'
+    ? /\bretirado\b.*\spor\s+(?!(?:\P{L}*|(?:o\s+)?(?:cliente|destinat[áa]rio))$)(\S.*)$/iu.exec(newest?.description ?? wording)?.[1] : undefined;
   const estimate = cancelled || stage === 'delivered' || stage === 'returned' ? null : estimateOf(shipment.expectedDeliveryDate, events.at(-1)?.time);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

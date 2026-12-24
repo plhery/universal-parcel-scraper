@@ -16,6 +16,8 @@ export type Replies = Record<Part, unknown>;
 const WITHHELD = /not able to show Tracking Information/i;
 // An office's phone number, which the travel rows give in a part of their own.
 const PHONE = /^\+?\d[\d -]{6,}$/;
+// What the receiver's field says when it names nobody: a signature or a company's stamp.
+const NOBODY = /^(?:\P{L}*|n\/?a|sign(?:ature)?|stamp|seal|sign\s*(?:&|and)\s*stamp|receiver|consignee|customer)$/iu;
 
 type Row = Record<string, unknown>;
 type Dated = CarrierEvent & { description: string };
@@ -127,7 +129,7 @@ function handover(rows: readonly unknown[], delivered: boolean): Pick<CarrierRes
   const receiver = delivered ? text(newest.received_by) : '';
   return {
     ...courierFields([courier && !/\boffice\b/i.test(courier) ? { name: courier } : null]),
-    ...(receiver ? { signed_by: receiver } : {}),
+    ...(NOBODY.test(receiver) ? {} : { signed_by: receiver }),
   };
 }
 

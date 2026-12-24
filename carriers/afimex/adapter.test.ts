@@ -117,6 +117,7 @@ describe('Afimex results', () => {
     const result = parseAfimex(DELIVERED, SAMPLE);
     expect(result).toMatchObject({ signed_by: 'PERSONA RECEPTORA', courier_name: 'PERSONA REPARTIDORA', receiver_address: 'CIUDAD VICTORIA' });
     expect(viewerText(result)).not.toMatch(/PERSONA/);
+    for (const nobody of ['.', 'CLIENTE']) expect(parseAfimex(DELIVERED.replaceAll('PERSONA RECEPTORA', nobody), SAMPLE), nobody).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/OPERADORA|LOGIN|UNIDAD|Recibe|Driver|base64|latitud|Observaciones/);
   });
 

@@ -24,6 +24,9 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 // "2026-11-19T13:32:00.000Z", or a clock without an offset.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/;
 
+// What the proof's name says when it names nobody, in Norwegian or English.
+const NOBODY = /^(?:\P{L}*|n\/?a|null|mottaker|kunde|signert|(?:the )?(?:receiver|recipient|customer)|signed)$/iu;
+
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' ? String(value) : '');
 const squeeze = (value: string) => value.toUpperCase().replace(/[\s-]+/gu, '');
 
@@ -106,15 +109,7 @@ function proof(order: Record<string, unknown>, packageId: string): Pick<CarrierR
   if (!step) return {};
   const name = text(step.podName, 160);
   const note = [...new Set([text(step.podDescr, 200), text(step.podComment, 200)])].filter(Boolean).join('; ');
-  return { ...(/\p{L}/u.test(name) ? { signed_by: name } : {}), ...(note ? { delivery_note: note } : {}) };
-}
-
-/** A package's sides, in metres, when their product is the cubic metres stated beside them. */
-function dimensionsOf(item: Record<string, unknown> | undefined): string | undefined {
-  const sides = [item?.width, item?.height, item?.depth].map((side) => (typeof side === 'number' && side > 0 ? side : 0)) as [number, number, number];
-  const volume = item?.m3;
-  if (typeof volume !== 'number' || !(volume > 0) || Math.abs(sides[0] * sides[1] * sides[2] - volume) > Math.max(0.01, volume * 0.05)) return undefined;
-  return `${sides.map((side) => Math.round(side * 1000) / 10).join(' × ')} cm`;
+  return { ...(NOBODY.test(name) ? {} : { signed_by: name }), ...(note ? { delivery_note: note } : {}) };
 }
 
 /** The reply for one number: the shipment or package it names, its steps newest first and its delivery window. */
@@ -176,7 +171,6 @@ export function parseCollicareReply(body: string, raw: string): CarrierResult {
   const lead = partial ? undefined : leadingScan(events, statusMap);
   const stage: Stage | undefined = partial ? 'in_transit' : (lead?.stage as Stage | undefined);
   const weight = typeof details.totalWeight === 'number' && Number.isFinite(details.totalWeight) && details.totalWeight > 0 ? details.totalWeight : undefined;
-  const dimensions = dimensionsOf(pkg ?? (packages.length === 1 ? packages[0] : undefined));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -185,7 +179,6 @@ export function parseCollicareReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(stage === 'delivered' ? { expected_delivery: null } : deliveryWindow(details)),
     ...(weight !== undefined && !pkg ? { weight_kg: weight } : {}),
-    ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...parties(order),
     ...(stage === 'delivered' ? proof(order, pkg ? number : '') : {}),
     events,

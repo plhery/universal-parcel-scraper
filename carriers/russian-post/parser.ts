@@ -125,7 +125,6 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     || (/^(?:12|42)\./.test(event.provider_code ?? '') && Date.parse(event.time!) === Date.parse(kept[delivery]!.time!)));
   const decider = strayAfter ? kept[delivery]! : kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
   const recipient = clean(item.recipient, 160);
-  const sender = clean(item.sender, 160);
   const destination = typeof item.destinationCountryName === 'string'
     ? countryCode(item.destinationCountryName) ?? countryCode(item.destinationCountryName.replace(STATE_FORM, '')) : null;
   const weight = typeof item.weight === 'number' && Number.isFinite(item.weight) && item.weight > 0 ? item.weight / 1000 : null;
@@ -137,7 +136,6 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     ...(destination ? { destination_country: destination } : {}),
     // The last day itself; `endStorageDate` beside it is the midnight that ends it.
     ...collectByDay(decider.stage, item.lastDayInOps),
-    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(decider.stage === 'delivered' ? { delivered_at: decider.time } : {}) };
 }

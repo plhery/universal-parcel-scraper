@@ -49,6 +49,10 @@ describe('Shree Nandan Courier', () => {
     expect(result).toMatchObject({ sender_name: booking.view.booking.s_name, receiver_name: booking.view.booking.r_name,
       courier_name: record.delivery_boy, signed_by: record.received_by });
     expect(viewerText(result)).not.toMatch(new RegExp([booking.view.booking.r_name, record.delivery_boy, record.received_by, '392001 BHARUCH'].join('|')));
+    for (const nobody of ['-', 'SIGN & STAMP']) {
+      const stamped = JSON.parse(fixture('1706262087963-delivery').replaceAll(`"${record.received_by}"`, `"${nobody}"`)) as unknown;
+      expect(parseTracking({ ...replies('1706262087963'), delivery: stamped }, '1706262087963'), nobody).not.toHaveProperty('signed_by');
+    }
     expect(result.events?.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-10-26', 'Delivered', 'BHARUCH', 'delivered'],
       ['2026-10-26T10:33:24', 'Shipment Reached at BHARUCH', 'BHARUCH', 'in_transit'],

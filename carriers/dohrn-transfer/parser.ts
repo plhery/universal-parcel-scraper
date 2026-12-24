@@ -1,7 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -131,20 +130,16 @@ function weightKg(value: string): number | null {
 }
 
 /**
- * When Dohrn expects to deliver: the trace's estimated day with its hours,
- * else the day of the newest delivery appointment. A day before the newest
- * row's is stale.
+ * The day Dohrn expects to deliver: the trace's estimate, else the day of the
+ * newest delivery appointment. A day before the newest row's is stale.
  */
 function estimate(shipment: XmlNode, events: readonly CarrierEvent[]): string | null {
   const appointment = events.map((event) => APPOINTMENT.exec(event.description!)).find(Boolean);
-  const planned = isoDay(text(shipment, 'estdeliverydateiso', 16));
-  const day = planned
+  const day = isoDay(text(shipment, 'estdeliverydateiso', 16))
     ?? (appointment ? calendarDay(2000 + Number(appointment[3]), Number(appointment[1]), Number(appointment[2])) : null);
   const clock = events[0]?.local_time;
   const newest = typeof clock === 'string' ? clock.slice(0, 10) : null;
-  if (!day || (newest && day < newest)) return null;
-  const hours = ['estdeliverytimestart', 'estdeliverytimeend'].map((name) => detail(shipment, name, 8));
-  return planned && hours.every((hour) => TIME.test(hour)) ? windowEstimate(`${day} ${hours[0]}`, `${day} ${hours[1]}`).expected_delivery : day;
+  return day && !(newest && day < newest) ? day : null;
 }
 
 /** The trace's error document: "Invalid pronumber" and the number is the only missing shipment. */

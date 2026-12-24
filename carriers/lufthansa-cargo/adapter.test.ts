@@ -33,7 +33,7 @@ describe('Lufthansa Cargo air waybills', () => {
     expect(headers.has('authorization')).toBe(false);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', provider_code: 'DLV', last_status_text: 'Delivered',
-      last_update: '2026-11-20T09:26:00-06:00', weight_kg: 150, service_name: 'td.Pro',
+      last_update: '2026-11-20T09:26:00-06:00', weight_kg: 150,
     });
     expect(result).not.toHaveProperty('planned_events');
   });

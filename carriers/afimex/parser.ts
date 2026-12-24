@@ -26,6 +26,8 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Req
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 const DRIVER = /^Driver:\s*(\p{L}.*)$/iu;
+// What stands after "Recibió:" when it names nobody.
+const NOBODY = /^(?:\P{L}*|n\/?a|null|cliente|destinatario|titular)$/iu;
 const MAX_SCANS = 300;
 
 /** An Afimex tracking code: eight digits. */
@@ -79,7 +81,7 @@ function details(header: Cheerio<AnyNode>, stage: Stage | undefined): Partial<Ca
     ? body.find('#data p').toArray().map((node) => DRIVER.exec(text(body.find(node), 200))?.[1]).find(Boolean) : undefined;
   return {
     ...(town ? { receiver_address: town } : {}),
-    ...(taker ? { signed_by: taker } : {}),
+    ...(NOBODY.test(taker) ? {} : { signed_by: taker }),
     ...(driver ? { courier_name: driver } : {}),
   };
 }

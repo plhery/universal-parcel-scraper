@@ -52,7 +52,6 @@
       "provider_code",
       "destination_country",
       "pickup_deadline",
-      "sender_name",
       "recipient_name",
       "postcodes"
     ],

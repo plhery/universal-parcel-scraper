@@ -56,6 +56,9 @@ describe('La Poste Tunisienne e-suivi', () => {
     const signed = parseLaPosteTunisienne(page('delivered.html').replace('Sign&eacute; par: ', 'Sign&eacute; par: SAMPLE PERSON'), ABROAD);
     expect(signed.signed_by).toBe('SAMPLE PERSON');
     expect(viewerText(signed)).not.toMatch(/SAMPLE PERSON/);
+    for (const nobody of ['-', 'Destinataire']) {
+      expect(parseLaPosteTunisienne(page('delivered.html').replace('Sign&eacute; par: ', `Sign&eacute; par: ${nobody}`), ABROAD), nobody).not.toHaveProperty('signed_by');
+    }
   });
 
   it('dates a delivery in a country with one clock and leaves a partner network\'s scans as wall clocks', () => {

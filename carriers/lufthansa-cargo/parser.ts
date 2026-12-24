@@ -77,13 +77,12 @@ function rowOf(value: unknown): Row {
   };
 }
 
-/** The weight, when the tracker states it in kilograms, and Lufthansa Cargo's product. */
-function booked(value: unknown): Pick<CarrierResult, 'weight_kg' | 'service_name'> {
+/** The waybill's weight, when the tracker states it in kilograms. */
+function booked(value: unknown): Pick<CarrierResult, 'weight_kg'> {
   if (!isRecord(value)) return {};
   const pieces = isRecord(value.piecesInformation) ? value.piecesInformation : {};
   const weight = pieces.piecesWeightUnit === 'KILOGRAM' && typeof pieces.piecesWeight === 'number' && pieces.piecesWeight > 0 ? pieces.piecesWeight : 0;
-  const product = isRecord(value.product) ? clean(value.product.productName, 80) : '';
-  return { ...(weight && { weight_kg: weight }), ...(product && { service_name: product }) };
+  return weight ? { weight_kg: weight } : {};
 }
 
 /**

@@ -9,8 +9,8 @@
  *
  * The page puts a status that shares its time with the one after it in order, cuts the history
  * after its last final status and drops an early delivery a later final status replaces. The
- * adapter does the same. Of the comments it reads the delivery's, which says where the parcel was
- * left, and of the codes the USPS number of the last leg. The contact facility is not read.
+ * adapter does the same. Of the parcel's codes it reads the USPS number of the last leg. The
+ * comments, which can name who took the parcel, and the contact facility are not read.
  */
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { uspsPackageIdentifier } from '../../core/detection/index.js';
@@ -69,7 +69,6 @@ interface Row {
   utc: string;
   time: ParsedTime;
   location: unknown;
-  comment: string;
 }
 
 /**
@@ -104,7 +103,7 @@ function rowOf(event: unknown): Row {
   const time = instantOf(event.time);
   if (!name || !time) throw new SchemaError(PROVIDER, `${PROVIDER} returned an event without its status or time`);
   const id = typeof event.status.id === 'number' ? event.status.id : null;
-  return { id, name, utc: text(event.time.utc, 40), time, location: event.location, comment: text(event.comment, 200) };
+  return { id, name, utc: text(event.time.utc, 40), time, location: event.location };
 }
 
 /** The index of the last row after `from` that passes, or -1. */
@@ -198,7 +197,6 @@ export function parseMyibReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const newest = events[0]!;
-  const note = stage === 'delivered' ? [...rows].reverse().find((row) => row.comment && myibStage(row.name)?.stage === 'delivered')?.comment : undefined;
   const usps = uspsPackageIdentifier(text(entry.currentTrackingCode, 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -207,7 +205,6 @@ export function parseMyibReply(body: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: estimateOf(entry, rows[rows.length - 1]!, stage),
     delivered_at: stage === 'delivered' ? lead!.time! : null,
-    ...(note ? { delivery_note: note } : {}),
     ...(usps && usps !== number ? { delivery_carrier: 'usps', delivery_tracking_number: usps } : {}),
     events,
   };

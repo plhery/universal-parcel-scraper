@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseMyibReply } from './parser.js';
 
@@ -15,7 +14,7 @@ const row = (id: number, name: string, utc: string, local?: string) => ({ status
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('International Bridge', () => {
-  it("reads the history newest first at each facility's offset, as the page shows it, the delivery's comment and the USPS number, without the contact facility", () => {
+  it("reads the history newest first at each facility's offset, as the page shows it, and the USPS number, without the comments or the contact facility", () => {
     const result = parseMyibReply(found, 'IB1000000001');
     expect(result.events!.map(({ time, description, location, stage }) => [time, description, location ?? null, stage ?? null])).toEqual([
       ['2026-03-13T13:18:00-10:00', 'DELIVERED', 'HONOLULU, HI 96813', 'delivered'],
@@ -32,9 +31,7 @@ describe('International Bridge', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', last_update: '2026-03-13T13:18:00-10:00', expected_delivery: null, delivered_at: '2026-03-13T13:18:00-10:00' });
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|8085550100|5550001|CONFIRMATION/);
-    expect(result).toMatchObject({ delivery_note: 'FRONT DOOR/PORCH' });
-    expect(viewerText(result)).not.toMatch(/FRONT DOOR/);
+    expect(JSON.stringify(result)).not.toMatch(/FRONT DOOR|EXAMPLE|8085550100|9400100000000000000000|5550001|CONFIRMATION/);
     // The fixture's code has a check digit no USPS number has.
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(parseMyibReply(withEntry({ currentTrackingCode: '9400100000000000000006' }), 'IB1000000001'))
@@ -44,7 +41,6 @@ describe('International Bridge', () => {
   it('gives the estimate until a status stops it, reads a final status that replaces an early delivery, and keeps UTC when the local clock says nothing', () => {
     const moving = parseMyibReply(withEntry({ events: entry.events.slice(0, 10) }), 'IB1000000001');
     expect(moving).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', expected_delivery: '2026-03-14', delivered_at: null });
-    expect(moving).not.toHaveProperty('delivery_note');
     const missed = parseMyibReply(withEntry({ events: [...entry.events.slice(0, 10), row(190, 'NOTICE LEFT', '2026-03-13T23:18:00Z')] }), 'IB1000000001');
     expect(missed).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null, last_update: '2026-03-13T23:18:00Z' });
     const returned = parseMyibReply(withEntry({ events: [row(100, 'ORDERED', '2026-03-09T18:22:41Z'), row(1, 'DELIVERED', '2026-03-13T23:18:00Z'),

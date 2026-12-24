@@ -27,6 +27,7 @@ describe('Domesa', () => {
     expect(result.events!.every((event) => !event.time)).toBe(true);
     expect(result).toMatchObject({ receiver_address: 'CARACAS', signed_by: 'PERSONA DE PRUEBA' });
     expect(viewerText(result)).not.toMatch(/CARACAS|PERSONA DE PRUEBA/);
+    for (const nobody of ['-', 'CLIENTE']) expect(parseDomesaReply(withRow({ personaentrega: nobody }), '999000000001'), nobody).not.toHaveProperty('signed_by');
     // The page leaves out the sender and the recipient.
     expect(JSON.stringify(result)).not.toMatch(/REMITENTE|DESTINATARIO|EJEMPLO|:"VALENCIA"/);
   });

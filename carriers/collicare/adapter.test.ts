@@ -29,8 +29,8 @@ describe('ColliCare', () => {
       last_status_text: 'Delivered (1/2)', last_update: '2026-03-12T12:41:00.000Z', expected_delivery: '2026-03-12T15:00:00.000Z',
       expected_delivery_from: '2026-03-11T23:00:00.000Z', weight_kg: 120.5 });
     expect(parsed).toMatchObject({ sender_name: 'Eksempel Avsender AS', receiver_name: 'Eksempel Mottaker', receiver_address: 'Prøvegata 2\n0002 Oslo' });
-    // A package is still on its way, so nobody has signed for the shipment; its two packages have no one size.
-    for (const field of ['signed_by', 'delivery_note', 'dimensions_text']) expect(parsed).not.toHaveProperty(field);
+    // A package is still on its way, so nobody has signed for the shipment.
+    for (const field of ['signed_by', 'delivery_note']) expect(parsed).not.toHaveProperty(field);
     expect(viewerText(parsed)).not.toMatch(/Mottaker|Prøvegata|0002/u);
     expect(JSON.stringify(parsed)).not.toMatch(/Eksempelveien|EKSEMPEL-REF|example\.invalid|døren|59\.91|0001 Oslo/u);
   });
@@ -43,8 +43,9 @@ describe('ColliCare', () => {
     ]);
     expect(first).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', expected_delivery: null });
     expect(first.weight_kg).toBeUndefined();
-    expect(first).toMatchObject({ signed_by: 'Eksempel Mottaker', delivery_note: 'Satt ved døren; Eksempel kommentar', dimensions_text: '80 × 120 × 120 cm' });
+    expect(first).toMatchObject({ signed_by: 'Eksempel Mottaker', delivery_note: 'Satt ved døren; Eksempel kommentar' });
     expect(viewerText(first)).not.toMatch(/Mottaker|døren|kommentar/u);
+    for (const nobody of ['-', 'Mottaker']) expect(parseCollicareReply(found.replaceAll('"podName": "Eksempel Mottaker"', `"podName": "${nobody}"`), '370000000000001011'), nobody).not.toHaveProperty('signed_by');
     const second = parseCollicareReply(found, '370000000000001028');
     expect(second).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Avgangsregistrering Terminal 1000 Oslo',
       last_update: '2026-03-12T05:32:00.000Z', expected_delivery: '2026-03-12T15:00:00.000Z' });

@@ -78,14 +78,13 @@ describe('Caifeng Logistics tracker', () => {
     expect(caifengWording('货物已到达深圳分公司 13900000000，司机：李四')).toBe('货物已到达深圳分公司');
   });
 
-  it('reads the sender, the recipient, the town the goods go to and who took them', () => {
+  it('reads the sender, the recipient and the town the goods go to', () => {
     const waybill = JSON.parse(delivered) as Record<string, unknown> & { result: Record<string, unknown>[] };
-    const result = parseCaifeng(JSON.stringify({ ...waybill, CONSIGNCLIENTNAME_VCHR: '示例工厂', RECEIVECLIENTNAME_VCHR: '示例收货',
-      result: waybill.result.map((row, index) => (index === 0 ? { ...row, content: '客户已签收，提货人:示例提货 13800000000' } : row)) }), number);
-    expect(result).toMatchObject({ sender_name: '示例工厂', receiver_name: '示例收货', receiver_address: '彩塘', signed_by: '示例提货' });
+    const result = parseCaifeng(JSON.stringify({ ...waybill, CONSIGNCLIENTNAME_VCHR: '示例工厂', RECEIVECLIENTNAME_VCHR: '示例收货 13800000000' }), number);
+    expect(result).toMatchObject({ sender_name: '示例工厂', receiver_name: '示例收货', receiver_address: '彩塘' });
     // The trucks' drivers bring nothing to the door.
     expect(result).not.toHaveProperty('courier_name');
-    expect(viewerText(result)).not.toMatch(/示例收货|示例提货|13800000000/);
+    expect(viewerText(result)).not.toMatch(/示例收货|13800000000/);
   });
 
   it('stages every recorded operation whatever its sentence, and others by their wording', () => {

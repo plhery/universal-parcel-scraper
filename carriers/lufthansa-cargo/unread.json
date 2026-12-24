@@ -6,6 +6,7 @@
   "awbDetails.latestAcceptanceTime": "The latest time to hand in the cargo.",
   "awbDetails.latestEvent": "The code of the newest event again.",
   "awbDetails.originAirport.airportCode": "The airport the cargo comes from.",
+  "awbDetails.product.productName": "By its name the product booked: no recorded reply holds it, and no page code shows how the tracker words it.",
   "awbDetails.piecesInformation.piecesCount": "The number of pieces, for which a result has no field.",
   "favoriteDetails.favoriteStatus": "Whether a signed-in visitor can keep the waybill in a list.",
   "lastSegmentDetails.*": "The day and number of the last flight.",

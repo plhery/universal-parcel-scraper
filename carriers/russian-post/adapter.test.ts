@@ -12,7 +12,7 @@ const row = (operationType = 2, operationAttr = 6, humanStatus = 'Delivered to t
   operationType, operationAttr, humanStatus, humanOperationStatus: null, date, cityName: 'Sample City', countryName: 'Russia', description: 'PRIVATE extra detail', index: '000000',
 });
 const fixture = () => [{ userTrackingItemId: 'PRIVATE account field', trackingItem: { barcode: NUMBER, globalStatus: 'ARCHIVED',
-  isReturned: false, lastOperationDateTime: '2026-03-12T16:58:40.000+00:00', sender: 'Example Shop', recipient: 'Jane Example',
+  isReturned: false, lastOperationDateTime: '2026-03-12T16:58:40.000+00:00', sender: 'PRIVATE sender', recipient: 'Jane Example',
   trackingHistoryItemList: [row(), row(8, 18, 'Forwarded to the postman', '2026-03-12T09:41:17.000+07:00')],
   futurePathList: [row(2, 25, 'Delivered', '2027-01-01T00:00:00.000+07:00')], hiddenHistoryList: [],
 } }];
@@ -31,7 +31,7 @@ describe('Russian Post anonymous tracking', () => {
     expect(options).toMatchObject({ signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     for (const header of ['Authorization', 'Cookie', 'csrf-token']) expect(new Headers(options.headers).has(header)).toBe(false);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-03-12T16:58:40.000+07:00', delivered_at: '2026-03-12T16:58:40.000+07:00',
-      sender_name: 'Example Shop', receiver_name: 'Jane Example' });
+      receiver_name: 'Jane Example' });
     expect(result.events?.map(event => event.location)).toEqual(['Sample City, 000000, Russia', 'Sample City, 000000, Russia']);
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });

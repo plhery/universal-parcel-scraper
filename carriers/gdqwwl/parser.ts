@@ -132,7 +132,7 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
-  // The round's row: the driver after the plate, then their phone.
+  // The round's row: the driver after the plate, then their phone. A plate or a dash is neither.
   const round = events.some((event) => event.stage === 'returned') ? undefined : events.find((event) => event.stage === 'out_for_delivery');
   const [driver = '', phone = ''] = round ? cellsOf.get(round)!.slice(5, 7) : [];
   const shipper = field(html, '发货人名称'), consignee = field(html, '收货人名称'), destination = field(html, '目的区域名称');
@@ -149,8 +149,8 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(destination ? { receiver_address: destination } : {}),
     ...(service ? { service_name: service } : {}),
-    ...(driver ? { courier_name: driver } : {}),
-    ...(phone ? { courier_phone: phone } : {}),
+    ...(/^[\p{L}·. ]*\p{L}$/u.test(driver) ? { courier_name: driver } : {}),
+    ...(phone.replace(PHONE, '') === '' && phone ? { courier_phone: phone } : {}),
     ...relayedFields(events, stage, (event) => cellsOf.get(event)?.[2]),
     events,
   };

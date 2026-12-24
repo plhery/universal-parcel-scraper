@@ -64,6 +64,9 @@ describe('Credifin', () => {
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: DELIVERED_WORDING, last_update_local: '2025-04-16T15:10:00',
       signed_by: 'NOMBRE EJEMPLO' });
     expect(viewerText(delivered)).not.toContain('EJEMPLO');
+    for (const recibe of ['-', 'Titular']) {
+      expect(parseCredifinEvents(withHistory({ entrega: { fecha: '2025-04-16T15:10:00', recibe } }), LABEL), recibe).not.toHaveProperty('signed_by');
+    }
     expect(result).not.toHaveProperty('signed_by');
     const state = withHistory({ tracking: [{ ...tracking.data.tracking[0], estado: 'Entregado', fecha: '2025-04-16T15:10:00' }] });
     expect(parseCredifinEvents(state, LABEL)).toMatchObject({ current_stage: 'delivered', last_status_text: 'En Distribución Domiciliaria.' });
