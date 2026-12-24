@@ -2,7 +2,7 @@
 // still serves: FedEx usually refuses a new session, so a fresh worker's first lookups would otherwise fail. Once it
 // serves, a worker with several browsers keeps a spare verified session on each of the others.
 import { fedexSessionNumber } from './fedex-session.mjs';
-import { warmupPeerServing } from './warmup-peer.mjs';
+import { warmupPeerMetrics, warmupPeerServing } from './warmup-peer.mjs';
 
 const PAGE = 'https://www.fedex.com/fedextrack/';
 const API = 'https://api.fedex.com/track/v2/shipments';
@@ -20,6 +20,19 @@ export function fedexWarmupRequest(number) {
   const url = `${PAGE}?trknbr=${encodeURIComponent(String(number ?? '').trim())}`;
   const req = { url, skipHttp: true, maxTier: 3, maxTimeout: 40_000, captureResponses: [API] };
   return fedexSessionNumber(url, req) ? req : null;
+}
+
+/**
+ * The new sessions FedEx refused in a row on the worker still serving under `peerHost`, so the one replacing it keeps
+ * its pace (FEDEX_PACE_AFTER) instead of trying afresh. 0 while that worker holds an accepted session, whose spares
+ * alone were refused, and when no worker serves there or its metrics do not say.
+ */
+export async function replacedRefusals(peerHost, port, { metrics = warmupPeerMetrics } = {}) {
+  let text = null;
+  try { if (peerHost) text = await metrics(peerHost, port); } catch { /* The count starts at 0. */ }
+  const gauge = name => Number(new RegExp(`^${name}\\{[^}]*\\} (\\d+)$`, 'm').exec(text ?? '')?.[1]);
+  const refused = gauge('fedex_retry_unaccepted_sessions');
+  return gauge('fedex_retry_verified_browsers') === 0 && Number.isSafeInteger(refused) ? refused : 0;
 }
 
 /**

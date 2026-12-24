@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { FEDEX_HOLD_MAX_AGE_MS, FEDEX_HOLD_MAX_LOOKUPS, FEDEX_HOLD_MAX_MEMORY_SHARE, FEDEX_SESSION_IDLE_MS,
-  FEDEX_SESSION_MAX_AGE_MS, FedExSessions, fedexBrowserPool, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
+  FEDEX_PACE_AFTER, FEDEX_SESSION_MAX_AGE_MS, FedExSessions, fedexBrowserPool, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
 
 const API = 'https://api.fedex.com/track/v2/shipments';
 const NUMBER = '999999999999';
@@ -79,7 +79,7 @@ function fixture(replies = [], settings = {}) {
   const run = (number = NUMBER, options = {}) => sessions.run({ url: url(number), handle, tier: 3,
     maxTimeout: 1000, capture, installPolicy: async () => { policies++; }, ...options });
   const close = async () => { browser.emit('disconnected'); await tick(); };
-  return { browser, contexts, requests, replacements, run, close, policies: () => policies, navigations: () => navigations };
+  return { browser, sessions, contexts, requests, replacements, run, close, policies: () => policies, navigations: () => navigations };
 }
 
 test('session route requires the exact FedEx page, one number and one capture endpoint', () => {
@@ -343,6 +343,40 @@ test('paces new sessions once a run of them ends unaccepted, until one is accept
   assert.equal((await f.run()).reason, 'fedex-session-new');
   assert.equal((await f.run(OTHER)).reason, 'fedex-session-reused');
   assert.equal(f.contexts.length, 5);
+  await f.close();
+});
+
+test('the retry worker paces new sessions after six refused in a row, and each later one waits twice as long', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const f = fixture(Array.from({ length: 20 }, () => ({ status: 403 })));
+  f.sessions.pace(FEDEX_PACE_AFTER);
+  // A lookup every five seconds for an hour, each refused: seven new sessions, then one per wait.
+  const tried = [];
+  for (let second = 0; second < 3_600; second += 5) {
+    if (!(await f.run()).paced) tried.push(second);
+    t.mock.timers.tick(5_000);
+  }
+  assert.deepEqual(tried, [0, 5, 10, 15, 20, 25, 30, 60, 120, 240, 480, 960, 1_920]);
+  assert.equal(f.contexts.length, tried.length);
+  await f.close();
+});
+
+test('a worker carries on the run of refusals of the one it replaces', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const f = fixture([{ status: 403 }, {}], { paceAfter: 2, paceMs: 1_000, paceMaxMs: 60_000 });
+  f.sessions.resume(NaN); f.sessions.resume(-1); f.sessions.resume(4);
+  assert.equal(f.sessions.unaccepted, 4);
+  // A lower count, read late, does not shorten the run.
+  f.sessions.resume(1);
+  assert.equal(f.sessions.unaccepted, 4);
+  // One new session at once, and the next after the wait four refusals gave.
+  assert.equal((await f.run()).paced, undefined);
+  assert.equal(f.sessions.unaccepted, 5);
+  t.mock.timers.tick(3_999);
+  assert.equal((await f.run()).paced, true);
+  t.mock.timers.tick(1);
+  assert.equal((await f.run()).reason, 'fedex-session-new');
+  assert.equal(f.sessions.unaccepted, 0);
   await f.close();
 });
 

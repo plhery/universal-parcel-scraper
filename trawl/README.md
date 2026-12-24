@@ -634,13 +634,16 @@ while every one is serving a lookup it answers 503 with `Retry-After`. The image
 TRAWL's pool as the primary service's install step does, so a lookup goes to a browser
 holding a verified FedEx session, else to any browser; either way, to the one used least
 recently. Verified browsers thus take turns, and none idles out.
-FedEx's edge accepts about one new session in five while it works. Once 22 in a row end
-unaccepted, a run that chance gives less than once in a hundred, the worker treats its exits as
-refused altogether and paces new sessions: one per wait, from thirty seconds doubling to thirty
-minutes with each further refusal. A lookup that would need a new session in between is
-answered 403 at once, with no context and no tunnel. The consumer receives it as an
+FedEx's edge accepts about one new session in five while it works, and refuses them all in
+spells of hours. Once six in a row end unaccepted, the worker paces new sessions: one per wait,
+from thirty seconds doubling to thirty minutes with each further refusal. Chance alone gives
+such a run about one time in four, so the first waits are short. A lookup that would need a new
+session in between is answered 403 at once, with no context and no tunnel. The consumer receives it as an
 `UpstreamHttpError` of kind `challenge` ("TRAWL while fetching FedEx returned HTTP 403"), which
 the adapter does not retry; kept sessions still serve. The first acceptance ends the pacing.
+`fedex_retry_unaccepted_sessions` gives the run so far. A worker started while another under
+`FEDEX_WARMUP_PEER` serves goes on from that one's run, unless it holds an accepted session; one
+started alone, as after a crash, begins at none.
 The `fedex.session` warning of a paced new session counts the lookups turned away before it, and
 `fedex_retry_requests_total` counts them as `paced`.
 

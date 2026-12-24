@@ -92,13 +92,14 @@ async function bounded(promise, ms, message) {
 // costs one read, as a new one does, so a working session is kept for a long time.
 export const FEDEX_SESSION_IDLE_MS = 2 * 60 * 60_000;
 export const FEDEX_SESSION_MAX_AGE_MS = 8 * 60 * 60_000;
-// The edge accepts about one new session in five while it works, so 22 in a row with none accepted, a run that
-// chance gives less than once in a hundred (0.8 ** 22), is a pool it refuses altogether: forty exits were refused
-// for hours, each new context costing a page load through the proxy and the caller thirteen seconds. Past that run
-// one new session is tried per wait, which doubles to the longest with each further refusal; lookups in between are
-// turned away at once, and the first acceptance ends it. A spell lasts hours, and each try can set a gateway aside for
-// hours more, so the longest wait is long; the adapter's next step reads meanwhile.
-export const FEDEX_PACE_AFTER = 22;
+// The edge accepts about one new session in five while it works, and in spells of hours it refuses them all: forty
+// exits were refused for hours. Each refused context costs a page load through the proxy and its caller thirteen
+// seconds or more, while the adapter's next step answers a lookup turned away at once in half that. So past six in a
+// row with none accepted, one new session is tried per wait, which doubles to the longest with each further refusal;
+// lookups in between are turned away at once, and the first acceptance ends it. Chance alone gives such a run about one
+// time in four (0.8 ** 6), so the first waits are short; a spell lasts hours, and each try can set a gateway aside for
+// hours more, so the longest is long.
+export const FEDEX_PACE_AFTER = 6;
 export const FEDEX_PACE_MS = 30_000;
 export const FEDEX_PACE_MAX_MS = 30 * 60_000;
 const gatewayPosition = value => Number.isSafeInteger(value) && value >= 1 && value <= 1024 ? value : undefined;
@@ -146,6 +147,17 @@ export class FedExSessions {
 
   /** Paces new sessions after `after` in a row ended unaccepted; Infinity turns it off. */
   pace(after) { this.paceAfter = Number.isSafeInteger(after) && after > 0 ? after : Infinity; }
+
+  /** The new contexts, across browsers, that ended without an accepted lookup since one was last accepted. */
+  get unaccepted() { return this.#unaccepted; }
+
+  /**
+   * Carries on the run of refusals counted by the worker this one replaces. The next new session may start at once;
+   * past `paceAfter`, the one after it waits as long as it would have there.
+   */
+  resume(unaccepted) {
+    if (Number.isSafeInteger(unaccepted) && unaccepted > this.#unaccepted) this.#unaccepted = unaccepted;
+  }
 
   /** Gives `score` the gateway position of each new context whose first lookup FedEx's edge accepted or refused. */
   scoreGateways(score) { this.onGatewayScore = typeof score === 'function' ? score : () => {}; }

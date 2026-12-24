@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { FEDEX_SPARE_PAUSE_MS, FEDEX_WARMUP_ATTEMPTS, fedexWarmupRequest, keepFedExSpares, warmFedExSession } from './fedex-warmup.mjs';
+import { FEDEX_SPARE_PAUSE_MS, FEDEX_WARMUP_ATTEMPTS, fedexWarmupRequest, keepFedExSpares, replacedRefusals, warmFedExSession } from './fedex-warmup.mjs';
 
 // Synthetic: twelve digits in FedEx's shape, not a shipment.
 const NUMBER = '123456789012';
@@ -32,6 +32,22 @@ test('the warm-up asks for the lookup the FedEx adapter sends the worker', () =>
     skipHttp: true, maxTier: 3, maxTimeout: 40_000, captureResponses: ['https://api.fedex.com/track/v2/shipments'] });
   assert.equal(fedexWarmupRequest('12345'), null);
   assert.equal(fedexWarmupRequest(undefined), null);
+});
+
+test('a replacement reads the run of refusals from the worker still serving, unless that one holds a session', async () => {
+  const metrics = (refused, verified) => async (host, port) => {
+    assert.deepEqual([host, port], ['fedex-retry', 8192]);
+    return ['# TYPE fedex_retry_verified_browsers gauge', `fedex_retry_verified_browsers{route="datacenter"} ${verified}`,
+      '# TYPE fedex_retry_unaccepted_sessions gauge', ...(refused === null ? [] : [`fedex_retry_unaccepted_sessions{route="datacenter"} ${refused}`]), ''].join('\n');
+  };
+  const read = options => replacedRefusals('fedex-retry', 8192, options);
+  assert.equal(await read({ metrics: metrics(28, 0) }), 28);
+  assert.equal(await read({ metrics: metrics(9, 1) }), 0);
+  // A worker from before the count, one that is gone and none at all.
+  assert.equal(await read({ metrics: metrics(null, 0) }), 0);
+  assert.equal(await read({ metrics: async () => null }), 0);
+  assert.equal(await read({ metrics: async () => { throw new Error('ECONNRESET'); } }), 0);
+  assert.equal(await replacedRefusals(undefined, 8192, { metrics: async () => assert.fail('no peer is asked') }), 0);
 });
 
 test('while another worker serves, the port waits for a verified session', async () => {

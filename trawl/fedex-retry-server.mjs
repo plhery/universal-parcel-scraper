@@ -2,7 +2,7 @@
 // Run with Bun inside the same pinned image as the primary TRAWL service.
 import { BrowserPool } from '../../../browser/src/pool.ts';
 import { FEDEX_PACE_AFTER, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
-import { keepFedExSpares, warmFedExSession } from './fedex-warmup.mjs';
+import { keepFedExSpares, replacedRefusals, warmFedExSession } from './fedex-warmup.mjs';
 import { GatewayRotation, LeaseKeeper, WaitHistogram, containerMemory, createFedExResidentialProxy, retryGateways, retryPoolSize,
   retryRoute } from './fedex-residential-proxy.mjs';
 
@@ -19,7 +19,7 @@ const leases = new LeaseKeeper({ capacity: poolSize });
 let unleasedTunnels = 0;
 let active = 0;
 // Requests taken, those answered 503 because every browser was busy, and those among the taken that were turned away
-// while FedEx refused the whole pool (`FEDEX_PACE_AFTER` in a row).
+// while new sessions were paced (`FEDEX_PACE_AFTER` refused in a row).
 const requests = { accepted: 0, busy: 0, paced: 0 };
 const browserWait = new WaitHistogram();
 
@@ -39,7 +39,7 @@ const pool = new BrowserPool({ poolSize, recycleAfterTemporaryContexts: 0, conte
 // The image's pool is patched to send a lookup to a browser whose FedEx session is verified, else to the one least
 // recently used, so each warm browser keeps its session (fedexBrowserPool); it consults this shared instance.
 const sessions = fedexSessions;
-// A long run of new sessions refused is a pool FedEx refuses altogether: new ones are then paced (fedex-session.mjs).
+// After a run of new sessions refused, new ones are paced (fedex-session.mjs).
 sessions.pace(FEDEX_PACE_AFTER);
 // Each new context's first lookup scores its gateway: one the edge keeps refusing sits out a while (GatewayRotation).
 // The gateway is named by its position, from 1, never by its address or login.
@@ -125,6 +125,7 @@ function metrics() {
     '# TYPE fedex_retry_pool_live gauge', `fedex_retry_pool_live{${labels}} ${stats.live}`,
     '# TYPE fedex_retry_active_lookups gauge', `fedex_retry_active_lookups{${labels}} ${active}`,
     '# TYPE fedex_retry_verified_browsers gauge', `fedex_retry_verified_browsers{${labels}} ${verifiedBrowsers()}`,
+    '# TYPE fedex_retry_unaccepted_sessions gauge', `fedex_retry_unaccepted_sessions{${labels}} ${sessions.unaccepted}`,
     ...browserWait.lines('fedex_retry_browser_wait_seconds', labels),
     ...(memory ? ['# TYPE fedex_retry_memory_working_set_bytes gauge',
       `fedex_retry_memory_working_set_bytes{${labels}} ${memory.workingSetBytes ?? memory.currentBytes}`,
@@ -212,9 +213,11 @@ const port = Number(process.env.PORT ?? 8192);
 // With FEDEX_WARMUP_NUMBER set, a worker started while another under FEDEX_WARMUP_PEER serves opens its port once
 // a warm-up lookup leaves a verified session, or after FEDEX_WARMUP_MS; alone, it opens at once (fedex-warmup.mjs).
 const warmupNumber = process.env.FEDEX_WARMUP_NUMBER?.trim();
+const peerHost = process.env.FEDEX_WARMUP_PEER?.trim();
+sessions.resume(await replacedRefusals(peerHost, port));
 if (warmupNumber) {
   await warmFedExSession({ number: warmupNumber, lookup: body => lookup(body, new AbortController().signal, false),
-    verified: () => verifiedBrowsers() > 0, stopped: () => stopping, peerHost: process.env.FEDEX_WARMUP_PEER?.trim(), port }).catch(() => {});
+    verified: () => verifiedBrowsers() > 0, stopped: () => stopping, peerHost, port }).catch(() => {});
 }
 if (!stopping) server = Bun.serve({ hostname: process.env.HOST ?? '127.0.0.1', port, maxRequestBodySize: 16_384, idleTimeout: 60,
   fetch: respond });
