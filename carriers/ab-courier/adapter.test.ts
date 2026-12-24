@@ -69,8 +69,9 @@ describe('A&B Courier HTTP adapter', () => {
     });
     expect(JSON.stringify(result)).not.toMatch(/4321|BOX|10"|2026-03-08/);
     expect(viewerText(result)).not.toContain('J Sample');
-    const several = fixture('delivered') as { packageDetails: unknown[] };
-    several.packageDetails.push(several.packageDetails[0]);
+    const several = fixture('delivered');
+    const boxes = several.packageDetails as unknown[];
+    boxes.push(boxes[0]);
     expect(parseAbCourier(several, DELIVERED)).not.toHaveProperty('dimensions_text');
     expect(parseAbCourier(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('dimensions_text');
     expect(parseAbCourier(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('signed_by');
