@@ -427,6 +427,31 @@ describe('CTT response parsing', () => {
     expect(statusMap.stage('1', 'o envio foi recolhido. exemplo de motivo')).toBe('accepted');
   });
 
+  it('keeps a failed visit while the parcel is on hold after it, and reads a hold on the way as a move', () => {
+    const scan = (DateTime: string, StateId: number, Event: string) => ({ DateTime, State: 'x', StateId, Event, EventCode: 'EMF', Local: 'Centro operacional Exemplo' });
+    const history = [
+      scan('2026-05-14T08:10:00Z', 11, 'Chegou ao centro operacional'),
+      scan('2026-05-13T09:20:00Z', 8, 'O envio encontra-se em espera.'),
+      scan('2026-05-12T18:30:00Z', 8, 'O envio encontra-se em espera.'),
+      scan('2026-05-12T18:00:00Z', 4, 'Os dados de envio foram alterados.'),
+      scan('2026-05-12T11:40:00Z', 13, 'A entrega do envio não foi conseguida.'),
+      scan('2026-05-12T08:50:00Z', 7, 'O envio saiu para entrega. Será entregue durante o dia.'),
+      scan('2026-05-11T07:01:00Z', 8, 'O envio encontra-se em espera.'),
+      scan('2026-05-11T07:00:00Z', 11, 'Chegou ao centro operacional'),
+    ];
+    const parse = (List: unknown[]) => parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ Events: { List } }) } }, TRACKING_NUMBER);
+    for (const start of [1, 2]) expect(parse(history.slice(start)), String(start)).toMatchObject({
+      status: 'exception', current_stage: 'failed_attempt', last_status_text: 'O envio encontra-se em espera.' });
+    const moved = parse(history);
+    expect(moved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(moved.events!.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', undefined], ['failed_attempt', 'none'], ['failed_attempt', 'none'], [undefined, undefined],
+      ['failed_attempt', undefined], ['out_for_delivery', undefined], ['in_transit', undefined], ['in_transit', undefined],
+    ]);
+    // Without a failed visit before it, a hold is a step on the way.
+    expect(parse(history.slice(6))).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it("reads the scans after a return starts as the way back, and never its sender as the recipient", () => {
     const scan = (DateTime: string, StateId: number, Event: string, EventCode: string, Local: string) => ({ DateTime, State: 'x', StateId, Event, EventCode, Local });
     // A parcel from Spain nobody collected from a locker: the record then gives the sender's name, town and country as the recipient's.

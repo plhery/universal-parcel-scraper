@@ -51,6 +51,9 @@ carrier.
 - State 6 ("Em devolução") starts the way back to the sender. The scans after it are the return
   under way, the round to the sender included, until state 5 says the sender has the parcel. CTT
   can still hand over a parcel it was sending back: a scan of state 14 or 12 ends the way back.
+- State 8 ("Em espera") is a hold. CTT records it as a parcel reaches a centre or waits for its round,
+  where it is in transit. Right after a failed visit the parcel has not moved, so the hold keeps the
+  failed attempt until a scan moves it on.
 - A timestamp's `Z` is no offset: the digits are the wall clock where the scan happened
   (`clock.ts`). The tracker is an OutSystems app whose DateTime values travel as UTC strings,
   and its page shows the digits unconverted in any browser zone. UPU's tracking has the same

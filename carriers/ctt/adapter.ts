@@ -178,6 +178,9 @@ const CANCELLED = 3;
 /** The state "Em devolução": CTT sends the parcel back to its sender. */
 const SENT_BACK = 6;
 
+/** The state "Em espera": the parcel waits where it is. */
+const ON_HOLD = 8;
+
 /** The states of a parcel left for its recipient to collect, and of one delivered. */
 const TO_RECIPIENT: ReadonlySet<string> = new Set(['14', '12']);
 
@@ -272,7 +275,16 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     });
   });
   parsed.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
-  // From that arrival on, the scans are the trip back to the sender: a movement
+  // Put on hold right after a failed visit, the parcel has not moved: the visit stands until it does.
+  const staged = parsed.filter((item) => item.classified);
+  for (let index = staged.length - 2; index >= 0; index -= 1) {
+    const item = staged[index]!;
+    const before = staged[index + 1]!.classified!;
+    if (item.row.StateId !== ON_HOLD || before.stage !== 'failed_attempt') continue;
+    item.classified = before;
+    item.event = { ...item.event, stage: before.stage, stage_source: 'none' };
+  }
+  // From the arrival back at the origin on, the scans are the trip back to the sender: a movement
   // or a delivery among them is the return, not a delivery to the recipient.
   const arrivedBack = parsed.map((item) => item.back).lastIndexOf(true);
   for (const item of parsed.slice(0, arrivedBack + 1)) {
@@ -282,7 +294,6 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
   }
   // From state 6 on, the scans are the way back too, until the parcel waits for
   // its recipient or is delivered: CTT can still hand over one it was sending back.
-  const staged = parsed.filter((item) => item.classified);
   const wayBack = announcedReturn(staged.map(({ event }) => event), {
     starts: (event) => event.provider_code === String(SENT_BACK), toRecipient: (event) => TO_RECIPIENT.has(event.provider_code ?? '') });
   for (const item of staged.slice(0, wayBack?.start ?? 0)) {
