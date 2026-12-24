@@ -1,0 +1,17 @@
+{
+  "cnote.amount": "The price of the shipment, for which a result has no field.",
+  "cnote.city_name": "The destination town, which the recipient's address has.",
+  "cnote.cnote_date": "When the shipment was made: its first scan has the time.",
+  "detail[].cnote_date": "When the shipment was made: its first scan has the time.",
+  "cnote.cnote_pod_date": "The delivery scan's time again.",
+  "cnote.goods_desc": "What the parcel holds, for which a result has no field.",
+  "cnote.photo": "The link of a picture of the delivery.",
+  "cnote.signature": "The link of a signature's picture.",
+  "cnote.pod_code": "JNE's code of the delivery, whose scan is read.",
+  "detail[].cnote_origin": "The town the parcel comes from, for which a result has no field.",
+  "detail[].cnote_shipper_addr1": "The sender's address.",
+  "detail[].cnote_shipper_city": "The sender's address.",
+  "detail[].cnote_weight": "The weight again: `cnote.weight` is read.",
+  "history[].desc[]": "A changed reply made up by a test.",
+  "message": "The words of an error reply."
+}

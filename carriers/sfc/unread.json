@@ -1,0 +1,16 @@
+{
+  "delivered_inr": "How many days the parcel has been under way, in words.",
+  "delivered_inr_en": "How many days the parcel has been under way, in words.",
+  "orderInfo.country.cn_name": "The destination country's name in Chinese: the English one is read.",
+  "orderInfo.customer_order_code": "The shop's own reference of the order.",
+  "orderInfo.numbers": "The number of pieces, for which a result has no field.",
+  "orderInfo.order_code[]": "A changed reply made up by a test.",
+  "orderInfo.proof_delivery": "The link of the proof of delivery.",
+  "orderInfo.sender_country.*": "The country the parcel comes from, for which a result has no field.",
+  "orderInfo.ship_type_code": "SFC's code of the service, without its name.",
+  "order_code.code": "A changed reply made up by a test.",
+  "trackingList.track_status": "A changed reply made up by a test.",
+  "trackingList[].location.city": "A changed reply made up by a test.",
+  "trackingList[].statu[]": "A changed reply made up by a test.",
+  "tracking_len": "The number of scans in the reply."
+}

@@ -1,0 +1,5 @@
+{
+  "data[].status[].location.name": "A changed reply made up by a test.",
+  "data[].status[].status_code[]": "A changed reply made up by a test.",
+  "message": "The state of the reply, not of the parcel."
+}

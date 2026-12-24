@@ -1,0 +1,4 @@
+{
+  "data.trackInfoList[].createTime": "When the scan's record was made: the scan's own time is read.",
+  "data.trackInfoList[].nodeCode": "The number of the scan's step, which most scans leave empty: the words are read."
+}

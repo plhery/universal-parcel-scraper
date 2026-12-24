@@ -1,0 +1,14 @@
+{
+  "Data.BillOfLadings[].ContainersInfo[].ContainerType": "The container's size, for which a result has no field.",
+  "Data.BillOfLadings[].ContainersInfo[].Events[].Detail[]": "The vessel and its voyage, or whether the container is empty, for which a scan has no field.",
+  "Data.BillOfLadings[].ContainersInfo[].Events[].EquipmentHandling.*": "A register's code of the terminal, whose name is read.",
+  "Data.BillOfLadings[].ContainersInfo[].Events[].UnLocationCode": "The code of the port, whose name is read.",
+  "Data.BillOfLadings[].ContainersInfo[].Events[].Vessel.*": "The vessel's year, flag or number, for which a scan has no field.",
+  "Data.BillOfLadings[].ContainersInfo[].LatestMove": "The newest move's port again.",
+  "Data.BillOfLadings[].GeneralTrackingInfo.PriceCalculationDate": "The day MSC sets its price by.",
+  "Data.BillOfLadings[].GeneralTrackingInfo.*": "A port or town of the shipment's route, which its moves name.",
+  "Data.BillOfLadings[].NumberOfContainers": "The number of containers, for which a result has no field.",
+  "Data.PriceCalculationLabel": "A label of the page.",
+  "Data.TrackingResultsLabel": "A label of the page.",
+  "Data.TrackingTitle": "A label of the page."
+}

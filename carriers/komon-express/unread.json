@@ -1,0 +1,10 @@
+{
+  "data[].aging": "The number of days the parcel has been under way.",
+  "data[].destination_country_name": "The name of the destination country, whose code is read.",
+  "data[].destination_country_enname": "The name of the destination country, whose code is read.",
+  "data[].origin_country": "The country the parcel comes from, for which a result has no field.",
+  "data[].shipper_hawbcode": "The shop's own reference of the order.",
+  "data[].track_status": "The parcel's state as the platform sums it up: the rows are read.",
+  "data[].track_status_name": "The name of the parcel's state as the platform sums it up: the rows are read.",
+  "data[].track_status_enname": "The English name of the parcel's state as the platform sums it up: the rows are read."
+}

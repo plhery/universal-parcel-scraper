@@ -1,0 +1,13 @@
+{
+  "history.all_numbers[]": "The parcel's other numbers: the reply doesn't say which one the delivery company knows.",
+  "history.code": "The newest received code again.",
+  "history.history[].code": "The code received from the network, which the event's type names.",
+  "history.history[].code_id": "The key of the received code.",
+  "history.history[].status": "The state the event leaves the shipment in, which the event's type names.",
+  "history.history[].status_hash_id": "The key of the event.",
+  "history.invoice_weight": "The billed weight, without a unit.",
+  "history.status": "The shipment's state again: the headline's is read.",
+  "status": "The state of an error reply.",
+  "status.date": "The newest event's time again.",
+  "status.no": "The network's own number of the shipment."
+}

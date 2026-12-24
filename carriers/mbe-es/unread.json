@@ -1,0 +1,7 @@
+{
+  "[].currentCourierStatus": "The parcel's state as MBE sums it up: the scans are read.",
+  "[].histories[].courierStatus": "The delivery company's code of the scan, whose words are read.",
+  "[].histories[].locationDescription": "A number for the scan's place, not its name.",
+  "[].histories[].mbeCodeDescr": "MBE's own group of the scan: the delivery company's words are read.",
+  "type": "The kind of an error reply."
+}

@@ -1,0 +1,10 @@
+{
+  "BillOfLadingId": "Rodonaves's key of the freight document.",
+  "CTeNumber": "The number of the freight document.",
+  "ListFiscalDocument[].*": "The number of the shop's invoice.",
+  "data[].dados[].cte_numero": "The number of the freight document.",
+  "data[].dados[].data_entrega": "The day of the delivery, which its scan has.",
+  "data[].dados[].hora_entrega": "The time of the delivery, which its scan has.",
+  "data[].dias_entrega": "How many days the delivery takes: the scans are read.",
+  "message": "The state of the reply, not of the parcel."
+}

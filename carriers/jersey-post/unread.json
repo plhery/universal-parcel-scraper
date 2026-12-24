@@ -1,0 +1,10 @@
+{
+  "data[].carrier.carrierLogo": "Jersey Post's logo.",
+  "data[].carrier.carrierName": "Jersey Post's own name.",
+  "data[].currentStatusCode": "The number of the parcel's state as the page sums it up: the scans are read.",
+  "data[].currentStatusText": "The parcel's state as the page sums it up: the scans are read.",
+  "data[].events[].eventDesc[]": "A changed reply made up by a test.",
+  "data[].events[].eventStatusCode": "The same number on every scan.",
+  "data[].pod.podDate": "The delivery scan's time again.",
+  "data[].pod.podTime": "The delivery scan's time again."
+}

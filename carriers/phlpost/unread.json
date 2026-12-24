@@ -1,0 +1,7 @@
+{
+  "[].EventDate": "The scan's clock again, written as if it were UTC.",
+  "[].Event[]": "A changed reply made up by a test.",
+  "[].Location.name": "A changed reply made up by a test.",
+  "[].StatusCode.code": "A changed reply made up by a test.",
+  "[].Status": "The words of the row PHLPost gives for a number it does not know."
+}

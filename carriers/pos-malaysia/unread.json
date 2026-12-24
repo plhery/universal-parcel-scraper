@@ -1,0 +1,10 @@
+{
+  "*recipient_data.receipient_phone": "The recipient's own phone.",
+  "*sender_data.sender_city": "The sender's address.",
+  "*sender_data.sender_postcode": "The sender's address.",
+  "*sender_data.sender_state": "The sender's address.",
+  "*sender_data.sender_phone": "The sender's phone.",
+  "message": "The state of the reply, not of the parcel.",
+  "process_status": "The parcel's state as Pos Malaysia sums it up: the scans are read.",
+  "tracking_data[].epod": "The link of the proof of delivery."
+}

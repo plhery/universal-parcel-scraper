@@ -1,0 +1,12 @@
+{
+  "*Body.Fault.faultstring": "The words of an error reply.",
+  "*TrackingStatus.StatusMessage": "The state of the reply, not of the parcel.",
+  "*ShipperAddress": "The sender's address.",
+  "*TrackingNo.Other": "A changed reply made up by a test.",
+  "*TrackingDetails[].TrackingNo": "A changed reply made up by a test.",
+  "*TrackingDetails[].ConsigneeName": "The recipient of a second shipment in a reply made up by a test, which is refused.",
+  "*Branch.BranchDescr": "The branch of the scan: no recorded reply shows whether it is a town or an internal name.",
+  "*Origin.BranchDescr": "The branch the parcel comes from, for which a result has no field.",
+  "*InternalStatusandLocation": "LBC's internal wording of the scan: the one its page shows is read.",
+  "*Remarks": "A remark on the scan: no recorded reply shows what it holds."
+}
