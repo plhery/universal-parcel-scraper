@@ -41,7 +41,10 @@
       "estimated_delivery",
       "destination",
       "weight",
-      "recipient"
+      "recipient",
+      "pickup_point",
+      "signature",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
@@ -50,10 +53,15 @@
       "estimated_delivery",
       "destination",
       "weight",
-      "recipient"
+      "recipient",
+      "delivery_tracking_number"
     ],
-    "discarded": [],
-    "unavailable": []
+    "discarded": [
+      "signature"
+    ],
+    "unavailable": [
+      "pickup_point"
+    ]
   },
   "links": [
     {

@@ -26,11 +26,18 @@ for freshness checks or the dated timeline. Each scan uses its own event code; u
 codes keep their wording without inheriting an older milestone. The driver's collection at the
 shipper's site, hours before the terminal records the pickup, is already accepted. Pickup availability is
 distinct from parcel delivery. Shipment-level weight is retained only for a single-piece
-shipment. The estimated delivery day is kept while the parcel is on its way and dropped
+shipment. The estimated delivery day, with the time or the evening's hours the page prints after it, is kept while the parcel is on its way and dropped
 once a newer day's scan arrives or the parcel is delivered, returned or waiting at a
-counter. The destination country comes from the shipment, as do the recipient's name and
+counter. Without a day the page can print a number of business days instead (`transitDays`), named as an unread
+estimate since no day says where they start. A parcel handed to Canada Post has the number the page links there
+(`lastEvent.partnerPin`, beside a scan whose reason is "CPC"). The destination country comes from the shipment, as do the recipient's name and
 address, when a reply gives them. Who signed is read from the delivered package's delivery details.
 References and the links to proof of delivery are excluded.
+
+The reply names the counter a parcel waits at by its id alone (`holdForPickupLocationId`). The page asks a location
+service of `www.purolator.com` for its name and address, which answers plain requests with a Cloudflare check, so the
+result has no pickup point. The last day to collect is left out too: the scan's "5 business days" depend on each
+province's holidays.
 
 ## Testing
 

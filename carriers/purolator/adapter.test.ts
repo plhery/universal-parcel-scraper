@@ -84,6 +84,11 @@ describe('Purolator direct tracking', () => {
     expect(parsePurolator(value, NUMBER).expected_delivery).toBe('2026-01-02');
     value.shipment[0].package[0].estimatedDeliveryDate = '2026-01-01';
     expect(parsePurolator(value, NUMBER).expected_delivery).toBeNull();
+    // The hours the page prints after the day: a time, or the evening's.
+    for (const [given, read] of [['2026-01-03 12:00:00', '2026-01-03 12:00'], ['2026-01-03 17:00 - 21:00', '2026-01-03 17:00–21:00'], ['2026-01-03 00:00:00', '2026-01-03']]) {
+      value.shipment[0].package[0].estimatedDeliveryDate = given;
+      expect(parsePurolator(value, NUMBER).expected_delivery).toBe(read);
+    }
     for (const day of ['2026-02-30', '03/01/2026', 20260103]) {
       value.shipment[0].package[0].estimatedDeliveryDate = day;
       expect(parsePurolator(value, NUMBER).expected_delivery).toBeNull();
@@ -93,6 +98,24 @@ describe('Purolator direct tracking', () => {
     expect(parsePurolator(payload(), NUMBER).expected_delivery).toBeNull();
     value.shipment[0].details.receiverCountryCode = 'Canada';
     expect(parsePurolator(value, NUMBER)).not.toHaveProperty('destination_country');
+  });
+
+  it('names the business days the page counts instead of a day, while the parcel is on its way', () => {
+    const value = payload(); value.shipment[0].package[0].events.splice(0, 4);
+    Object.assign(value.shipment[0].package[0], { estimatedDeliveryDate: null, transitDays: 3 });
+    expect(parsePurolator(value, NUMBER)).toMatchObject({ expected_delivery: null, unread_estimates: ['package.transitDays'] });
+    const delivered = payload(); delivered.shipment[0].package[0].transitDays = 3;
+    expect(parsePurolator(delivered, NUMBER)).not.toHaveProperty('unread_estimates');
+  });
+
+  it("gives Canada Post's number for a parcel handed to it, beside the scan the page links it from", () => {
+    const value = payload(); const item = value.shipment[0].package[0]; item.events.splice(0, 4);
+    item.lastEvent = { ...item.events[0], partnerPin: '1000000000000001' };
+    expect(parsePurolator(value, NUMBER)).not.toHaveProperty('delivery_tracking_number');
+    Object.assign(item.events[0], { code: '4100', reasonCode: 'CPC', description: 'Example transfer to Canada Post' });
+    expect(parsePurolator(value, NUMBER)).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: '1000000000000001' });
+    item.lastEvent.partnerPin = 'not a number';
+    expect(parsePurolator(value, NUMBER)).not.toHaveProperty('delivery_carrier');
   });
 
   it('binds the returned search indexes to an exact unique package rather than selecting the first shipment', () => {

@@ -1,8 +1,10 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { classifyPurolatorStatus } from './status.js';
 
@@ -12,22 +14,31 @@ export function normalizePurolatorNumber(raw: string): string {
   return number;
 }
 
-// The calendar day Purolator expects to deliver on. It is kept while the
-// parcel is still on its way and dropped once it is earlier than the newest
-// scan's day, delivered, returned or waiting at a counter.
-function estimatedDay(value: unknown, stage: string | undefined, latest: CarrierEvent): string | null {
-  const day = clean(value, 16);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !DateTime.fromISO(day, { zone: 'UTC' }).isValid) return null;
-  if (stage && ['delivered', 'returned', 'ready_for_pickup'].includes(stage)) return null;
+/**
+ * The day Purolator expects to deliver on, with the time or the evening's hours its page prints after it: "2026-01-03",
+ * "2026-01-03 12:00:00", "2026-01-03 17:00 - 21:00". It is kept while the parcel is still on its way and dropped once it
+ * is earlier than the newest scan's day, or the parcel is delivered, returned or waiting at a counter.
+ */
+function estimate(value: unknown, stage: string | undefined, latest: CarrierEvent): string | null {
+  const [, day, from, to] = /^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2})(?::\d{2}| - (\d{2}:\d{2}))?)?$/.exec(clean(value, 32)) ?? [];
+  if (!day || (stage && ['delivered', 'returned', 'ready_for_pickup'].includes(stage))) return null;
   const clock = latest.local_time ?? latest.time;
   const latestDay = typeof clock === 'string' ? clock.slice(0, 10) : '';
-  return latestDay && day < latestDay ? null : day;
+  if (latestDay && day < latestDay) return null;
+  const timed = from && from !== '00:00';
+  return windowEstimate(timed ? `${day} ${from}` : day, timed ? `${day} ${to ?? from}` : day).expected_delivery ?? null;
 }
 
 // A signer, name or address as text: a string with a letter in it, never a link to a picture.
 function detail(value: unknown, max: number): string {
   const text = clean(value, max);
   return /\p{L}/u.test(text) && !/^(?:https?:|data:)/i.test(text) && !/^n\/?a$/i.test(text) ? text : '';
+}
+
+/** Canada Post's number for a parcel Purolator hands to it, where the page links it: beside a scan whose reason is "CPC". */
+function canadaPostNumber(item: Record<string, unknown>, rows: readonly unknown[]): string {
+  const number = isRecord(item.lastEvent) ? cleanScalar(item.lastEvent.partnerPin, 40).toUpperCase() : '';
+  return /^(?:\d{16}|[A-Z]{2}\d{9}CA)$/.test(number) && rows.some(row => isRecord(row) && /^CPC\b/.test(clean(row.reasonCode, 40))) ? number : '';
 }
 
 export function parsePurolator(payload: unknown, number: string): CarrierResult {
@@ -91,9 +102,14 @@ export function parsePurolator(payload: unknown, number: string): CarrierResult 
   const address = [detail(details.receiverAddress, 240), detail(details.postalCode, 16)].filter(Boolean).join(', ');
   const delivery = isRecord(item.details) && isRecord(item.details.deliveryDetails) ? item.details.deliveryDetails : {};
   const signer = mapped?.status === 'delivered' ? detail(delivery.signature, 120) : '';
+  const expected = estimate(item.estimatedDeliveryDate, mapped?.stage, latest);
+  const partner = canadaPostNumber(item, item.events);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
-    expected_delivery: estimatedDay(item.estimatedDeliveryDate, mapped?.stage, latest),
+    expected_delivery: expected,
+    // Without a day the page prints a number of business days, from no day it states.
+    ...(expected || ['delivered', 'returned', 'ready_for_pickup'].includes(mapped?.stage ?? '') ? {} : unreadEstimates({ 'package.transitDays': item.transitDays })),
+    ...(partner ? { delivery_carrier: 'canada-post', delivery_tracking_number: partner } : {}),
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
