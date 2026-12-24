@@ -1,0 +1,6 @@
+{
+  "msg": "The wording of the reply's code, which is read.",
+  "data[].inDate": "The day the warehouse took the parcel in, which its scans have.",
+  "data[].oriCountry": "The country the parcel leaves.",
+  "data[].status": "A status number without its meaning, which the scans give in words."
+}

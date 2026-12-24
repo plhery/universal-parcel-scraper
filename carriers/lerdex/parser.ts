@@ -25,6 +25,7 @@ const PLACE_PREFIX = /^([^,]+(?:, [^,]+)*),(?=\S)(.+)$/;
 // Four to six digits standing alone in a place are a postcode.
 const POSTCODE_RUN = /(^|[^\p{L}\p{N}])\d{4,6}(?![\p{L}\p{N}])/gu;
 // Who took a delivered parcel, as a delivery line can name them.
+const SIGNER = /^delivered\b.*?\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory)\b\s*[:\-–]?\s*(.+)$/i;
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b.*$/i;
 // Bot checks a CDN or a cloud firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
@@ -79,6 +80,16 @@ export function lerdexWording(row: Record<string, unknown>): { description: stri
   return { description, location: /[\p{L}\p{N}]/u.test(location) ? location : '' };
 }
 
+/** Who the newest delivery line that names someone says took the parcel. */
+function signerOf(rows: unknown[]): string {
+  for (const row of rows) {
+    const content = isRecord(row) ? text(row, 'content') : '';
+    const name = clean(SIGNER.exec(PLACE_PREFIX.exec(content)?.[2]?.trim() ?? content)?.[1], 120);
+    if (/\p{L}{2}/u.test(name)) return name;
+  }
+  return '';
+}
+
 function scans(rows: unknown[]): CarrierEvent[] {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
@@ -128,12 +139,14 @@ export function parseLerdex(payload: unknown, raw: string): CarrierResult {
   const country = countryCode(text(item, 'destCountry', 60));
   const onward = normalizeTrackingNumber(text(item, 'oriNumber', 64));
   const line = text(item, 'oriChannel', 60);
+  const signer = stage === 'delivered' ? signerOf(rows) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
     last_status_text: latest.description!, last_update: null, last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward,
       ...(/^yun\s*express$/i.test(line) && YUNEXPRESS.test(onward) ? { delivery_carrier: 'yunexpress' } : {}) } : {}),
     events,

@@ -38,14 +38,16 @@
       "history",
       "destination_country",
       "location",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [

@@ -26,7 +26,8 @@ tracking page.
   destination, with no zone, so scans keep `local_time`.
 - The reply leaves `location` empty and starts each wording with its place, joined by a comma
   without a space, as `DELANO, MN 55328,Delivered`; commas inside a place or a wording have
-  one. The place drops postcodes, and a delivery's wording drops whoever signed for it.
+  one. The place drops postcodes, and whoever a delivery's wording says signed for it is
+  the signer, not part of the wording.
 - The warehouse's own wordings are in [`statuses.json`](statuses.json); the line's and the
   delivering carrier's scans go through the shared wording rules.
 - `oriNumber` is the line's waybill, kept as `delivery_tracking_number`. A YunExpress waybill on

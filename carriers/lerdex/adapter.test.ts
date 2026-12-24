@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LERDEX_API, LERDEX_KEY, LerdexTracker } from './adapter.js';
 import { lerdexWording, normalizeLerdexNumber, parseLerdex } from './parser.js';
 import { lerdexStage, statusMap } from './status.js';
@@ -48,6 +49,13 @@ describe('Lerdex tracking page lookup', () => {
     expect(lerdexWording({ content: 'US,International flight has arrived' })).toEqual({ description: 'International flight has arrived', location: 'US' });
     expect(lerdexWording({ content: 'Delivered, signed by J. SAMPLE' })).toEqual({ description: 'Delivered', location: '' });
     expect(lerdexWording({ location: 'LOS ANGELES', content: 'Arrived' })).toEqual({ description: 'Arrived', location: 'LOS ANGELES' });
+  });
+
+  it('reads who signed from a delivery line that names them', () => {
+    expect(parseLerdex(fixture('delivered'), NUMBER)).not.toHaveProperty('signed_by');
+    const signed = parseLerdex(changed((r) => { r.data[0].events[0].content = 'DELANO, MN 55328,Delivered, signed by J. SAMPLE'; }), NUMBER);
+    expect(signed).toMatchObject({ last_status_text: 'Delivered', signed_by: 'J. SAMPLE' });
+    expect(viewerText(signed)).not.toMatch(/SAMPLE/);
   });
 
   it('reads the all-null entry as not found and anything else as a failure, never as not found', async () => {
