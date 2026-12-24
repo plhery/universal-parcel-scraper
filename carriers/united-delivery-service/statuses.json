@@ -12,7 +12,7 @@
     {"wording": "Package is loaded and out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Description under the current tracker's third step."},
     {"wording": "Package has been delivered.", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Description under the current tracker's last step, both before and after delivery."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Both tracker versions, as a step and as the status heading; the current one adds proof-of-delivery details such as front or back door."},
-    {"wording": "Delayed", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Tracking help: the package has experienced a delay in shipping."},
+    {"wording": "Delayed", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Tracking help: the package has experienced a delay in shipping."},
     {"wording": "Will-Call", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "official-doc", "note": "Tracking help: the package was sent to will call, to be picked up at a UDS facility."},
     {"wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Tracking help: the order has been returned to the shipping merchant."},
     {"wording": "The shipment information has been sent to UDS. The status will update when UDS receives the package.", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Summary line before the first scan."},

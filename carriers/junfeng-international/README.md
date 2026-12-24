@@ -13,7 +13,7 @@ Postal issuer detection stays unchanged. Explicit carrier selection and tracking
 the adapter; it adds no broad S10 recognition rule or inferred delivery-partner handoff.
 
 The carrier's newest-first order and unoffset wall clocks are preserved across facilities.
-A planned flight notice is administrative, while an explicit airline delay is an exception.
+A planned flight notice is administrative; an explicit airline delay is in transit.
 Clearance completed and handed to post is onward transit. Database row identifiers and contact
 suffixes are omitted. Enabled universal providers remain available for unsupported references.
 

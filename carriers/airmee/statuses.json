@@ -75,7 +75,7 @@
     {
       "code": "POSTPONED_OTHER",
       "wording": "Delivery Delayed",
-      "stage": "exception",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
       "note": "Any other postponement on the way out, such as a parcel missing when the van was loaded."
@@ -194,7 +194,7 @@
     {
       "code": "POSTPONED_ATTEMPT",
       "wording": "Delivery Delayed",
-      "stage": "exception",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "bundle",
       "note": "An operational delay; the delivery date moves."

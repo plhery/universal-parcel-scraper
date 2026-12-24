@@ -25,7 +25,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   [SENT_BACK, 'exception'], // DevolucionCliente: on its way back to the sender.
   ['13', 'out_for_delivery'], // PiezaEnDespacho.
   ['14', 'delivered'], // PiezaEntregada.
-  ['15', 'exception'], // PiezaEnRetencion: held, as for an address out of coverage or a collection deadline passed.
+  ['15', 'exception'], // PiezaEnRetencion: held, as for an address out of coverage or a collection deadline passed; a delay is told by its wording.
   ['16', 'failed_attempt'], // PiezaEnSobrancia: the courier came back with it, as for an unknown recipient or a wrong address.
   ['48', 'customs'], // RecibidaAntesDeAduanaSCL: arrived at Santiago airport before customs.
   ['49', 'in_transit'], // TramiteFinalizadoEnAduana: cleared customs.
@@ -34,6 +34,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['91', 'out_for_delivery'], // PiezaEnDistribucion.
   ['510', 'in_transit'], // Redirected to a branch.
 ]);
+
+// The event of a held parcel also words a delay, as of one sent to the wrong branch: it moves on.
+const DELAYED = 'envio retrasado';
 
 // The dispatch and delivery events also carry the leg back to the sender, in their wording.
 const TO_SENDER = /\bal remitente\b/;
@@ -68,7 +71,7 @@ const WORDINGS: Readonly<Record<string, Stage>> = {
   'direccion sin cobertura': 'exception',
   'direccion sin georeferencia': 'exception',
   'envio con plazo vencido de retiro': 'exception',
-  'envio retrasado': 'exception',
+  [DELAYED]: 'in_transit',
 };
 
 /** A wording in lower case, without accents. */
@@ -81,6 +84,7 @@ export function chilexpressStage(code: string | null, wording: string): Stage | 
   const key = wordingKey(wording);
   const mapped = code === null ? undefined : CODES.get(code);
   if ((code === '13' || code === '14') && TO_SENDER.test(key)) return code === '14' ? 'returned' : 'exception';
+  if (code === '15' && key === DELAYED) return 'in_transit';
   if (mapped) return mapped;
   return Object.hasOwn(WORDINGS, key) ? WORDINGS[key] : undefined;
 }

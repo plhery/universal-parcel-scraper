@@ -30,10 +30,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['115', 'exception'], // ON_HOLD
   ['116', 'exception'], // LOST
   ['117', 'exception'], // DAMAGED
-  ['118', 'exception'], // SHIPMENT_DELAYED
+  ['118', 'in_transit'], // SHIPMENT_DELAYED
   ['119', 'exception'], // SHIPMENT_HELD over documents or the address.
   ['121', 'exception'], // NOT_SERVICEABLE
-  ['190', 'exception'], // AIRLINE_DELAY
+  ['190', 'in_transit'], // AIRLINE_DELAY
   ['191', 'exception'], // LOST_AT_GATEWAY
   ['192', 'exception'], // DAMAGED_AT_GATEWAY
   ['147', 'exception'], // RTO_REQUESTED: a return to the sender is asked for.

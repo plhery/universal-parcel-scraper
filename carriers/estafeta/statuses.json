@@ -53,7 +53,7 @@
     {
       "wording": "CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL",
       "language": "es",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live"
     },
     {

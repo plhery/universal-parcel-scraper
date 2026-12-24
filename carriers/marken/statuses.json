@@ -83,7 +83,7 @@
     {
       "code": "Delayed on",
       "wording": "Delayed on",
-      "stage": "exception",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live"
     },

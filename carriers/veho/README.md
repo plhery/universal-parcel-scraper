@@ -48,7 +48,8 @@ delivery PIN. The operations, their labels and the sentence for each delivery is
 the tracker's script. Each event keeps its operation as `provider_code`, the tracker's label as
 its description, its stated instant and the facility's city and state. A delivery issue the
 driver met at the address is a failed attempt; one of the route or the package is an exception.
-An operation the tracker does not name is kept as "Update received" without a stage.
+A delay, for the weather included, is in transit. An operation the tracker does not name is kept as
+"Update received" without a stage.
 
 The delivery window is given once the package has one, else the order's estimated or expected
 day. A delay for which Veho names no new day withdraws the estimate.

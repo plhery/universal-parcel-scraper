@@ -10,8 +10,8 @@ function key(wording: string): string {
  * UDS's status wordings, which carry no code: the page's status heading, the
  * titles of its four steps and the sentence above them. "Received" is the
  * scan into a UDS terminal, which takes the parcel over from the shipper. The
- * tracking help adds a delay, which is an exception, Will-Call, which waits
- * at a UDS terminal for collection, and a return to the shipper.
+ * tracking help adds a delay, which leaves the parcel on its way, Will-Call,
+ * which waits at a UDS terminal for collection, and a return to the shipper.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment notification', 'registered'],
@@ -22,7 +22,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['package is loaded and out for delivery.', 'out_for_delivery'],
   ['delivered', 'delivered'],
   ['package has been delivered.', 'delivered'],
-  ['delayed', 'exception'],
+  ['delayed', 'in_transit'],
   ['will call', 'ready_for_pickup'],
   ['returned', 'returned'],
   ['the shipment information has been sent to uds. the status will update when uds receives the package.', 'registered'],

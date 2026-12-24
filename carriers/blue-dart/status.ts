@@ -20,13 +20,13 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   // At the delivery office after its cut-off, before the next day's round.
   'delivery scheduled for next working day': { status: 'in_transit', stage: 'in_transit' },
   'delivery on next business day': { status: 'in_transit', stage: 'in_transit' },
-  'delivery delayed': { status: 'exception', stage: 'exception' },
-  'delay caused beyond control': { status: 'exception', stage: 'exception' },
-  // A delay in Blue Dart's network, and a shipment held for its receiver to call Blue Dart: the scan asks for it.
-  'network issues': { status: 'exception', stage: 'exception' },
-  'network issue, will impact delivery': { status: 'exception', stage: 'exception' },
-  'network delay, will impact timely delivery': { status: 'exception', stage: 'exception' },
-  'network delay, will impact delivery': { status: 'exception', stage: 'exception' },
+  'delivery delayed': { status: 'in_transit', stage: 'in_transit' },
+  'delay caused beyond control': { status: 'in_transit', stage: 'in_transit' },
+  // A delay in Blue Dart's network: the shipment is late, and moves on.
+  'network issues': { status: 'in_transit', stage: 'in_transit' },
+  'network issue, will impact delivery': { status: 'in_transit', stage: 'in_transit' },
+  'network delay, will impact timely delivery': { status: 'in_transit', stage: 'in_transit' },
+  'network delay, will impact delivery': { status: 'in_transit', stage: 'in_transit' },
   // The address's postal code is wrong: the shipment goes on to the right one under the same number.
   'wrong pincode, will impact delivery': { status: 'exception', stage: 'exception' },
   'shipment redirected on same awb': { status: 'in_transit', stage: 'in_transit' },
@@ -34,6 +34,7 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'pickup cancelled by customer': { status: 'exception', stage: 'exception' },
   // The pickup moved to the next business day, part of the lot handed over: the parcel is not with Blue Dart yet.
   'p/u on next business day, partial pickup handover': { status: 'pending', stage: 'registered' },
+  // A shipment held for its receiver to call Blue Dart: the scan asks for it.
   'contact customer service': { status: 'exception', stage: 'exception' },
   'cnee refused id/otp not shared-incorrect': { status: 'exception', stage: 'failed_attempt' },
   // The receiver refusing the shipment at the door, which Blue Dart confirms with a code the receiver gives: the

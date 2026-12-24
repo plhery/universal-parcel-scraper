@@ -22,7 +22,7 @@
     {"code": "188", "wording": "Driver is on his way", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "English text of Chauffeur is onderweg."},
     {"code": "188", "wording": "Onderweg met de bezorger", "stage": "out_for_delivery", "language": "nl", "confirmedBy": "live", "note": "A later wording for search code 188."},
     {"wording": "Onze chauffeur is onderweg met uw bestelling.", "stage": "out_for_delivery", "language": "nl", "confirmedBy": "portal", "note": "Sentence on the progress rail while the driver is on the way."},
-    {"wording": "Vertraagd", "stage": "exception", "language": "nl", "confirmedBy": "portal", "note": "Delayed at the delivering depot; shown without a search code."},
+    {"wording": "Vertraagd", "stage": "in_transit", "language": "nl", "confirmedBy": "portal", "note": "Delayed at the delivering depot; shown without a search code."},
     {"code": "39", "wording": "Afgeleverd", "stage": "delivered", "language": "nl", "confirmedBy": "portal", "note": "Delivered; logged under search code 39 and again under 0."},
     {"code": "0", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "English text of Afgeleverd; the English lookup logged it under search code 0."},
     {"wording": "Uw zending is geleverd.", "stage": "delivered", "language": "nl", "confirmedBy": "portal", "note": "Summary sentence under the delivered status."},

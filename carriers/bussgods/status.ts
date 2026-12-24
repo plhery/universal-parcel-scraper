@@ -14,7 +14,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['13', 'delivered'], // Utlämnad: handed out to the receiver at the agent.
   ['14', 'delivered'], // Utkörd: delivered to the door.
   ['18', 'in_transit'], // På väg till ombud/kund: on the way to the agent or the customer.
-  ['19', 'exception'], // Felsorterat, sändningen försenad: missorted and delayed.
+  ['19', 'in_transit'], // Felsorterat, sändningen försenad: missorted and delayed.
   ['20', 'delivered'], // Utkörd: delivered to the door without a signature.
   ['21', 'failed_attempt'], // Utkörning misslyckades: the door delivery failed.
   ['22', 'in_transit'], // Loaded onto a vehicle.
@@ -32,7 +32,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['avsänd', 'in_transit'],
   ['registrerad (distribution)', 'in_transit'],
   ['på väg till ombud/kund', 'in_transit'],
-  ['felsorterat, sändningen försenad', 'exception'],
+  ['felsorterat, sändningen försenad', 'in_transit'],
   ['anländ', 'ready_for_pickup'],
   ['utlämnad', 'delivered'],
   ['utkörd', 'delivered'],

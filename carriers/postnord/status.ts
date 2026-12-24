@@ -14,7 +14,7 @@ const codes: Record<string, ClassifiedStatus> = {
   DELIVERY_REFUSED: { status: 'exception', stage: 'exception' },
   // "The shipment item will be returned", then "is being returned to the sender": on its way back, not back yet.
   RETURNED: { status: 'exception', stage: 'exception' },
-  DELAYED: { status: 'exception', stage: 'exception' },
+  DELAYED: { status: 'in_transit', stage: 'in_transit' },
   EXPECTED_DELAY: { status: 'exception', stage: 'exception' },
   STOPPED: { status: 'exception', stage: 'exception' },
   CUSTOMS_STOPPED_VAT: { status: 'exception', stage: 'customs' },

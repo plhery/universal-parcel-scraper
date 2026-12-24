@@ -19,7 +19,7 @@
     {"code": "14", "wording": "Wrong address", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "15", "wording": "HUB Storage", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "16", "wording": "Rescheduled delivery", "language": "en", "confirmedBy": "portal", "note": "A new delivery date, which moves nothing; the scans around it give the stage."},
-    {"code": "17", "wording": "Missorted or delayed", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "17", "wording": "Missorted or delayed", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "18", "wording": "Undeliverable - Driver ran out of time", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "19", "wording": "Lack of Money", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "20", "wording": "Undeliverable - Obstacle preventing delivery (e.g. gated community, closed entrance etc)", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},

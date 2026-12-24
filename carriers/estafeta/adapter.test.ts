@@ -174,7 +174,7 @@ describe('Estafeta bound history', () => {
     const notice = $('.eventInfo').first().children();
     notice.last().text('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL');
     const summary = { ...lookup(), state: 'En Tránsito', latestClock: '18:00', latestDate: '03/01/2026' };
-    expect(parseEstafetaHistory($.html(), summary)).toMatchObject({ current_stage: 'exception', last_update_local: '2026-01-04T12:00:00' });
+    expect(parseEstafetaHistory($.html(), summary)).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-01-04T12:00:00' });
     notice.last().text('Posible demora en la entrega por lluvias');
     expect(parseEstafetaHistory($.html(), summary).last_update_local).toBe('2026-01-04T12:00:00');
     expect(() => parseEstafetaHistory($.html(), { ...summary, latestClock: '18:01' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -206,7 +206,7 @@ describe('Estafeta bound history', () => {
     const result = parseEstafetaHistory($.html(), held);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'ITEM FRAGIL O DE MANEJO ESPECIAL', last_update_local: '2026-01-04T08:03:00' });
     expect(result).not.toHaveProperty('current_stage');
-    expect(resolveResult(result).current_stage).toBe('exception');
+    expect(resolveResult(result).current_stage).toBe('in_transit');
     // Under way, the summary still dates the step's scan while the mark is the newest scan.
     expect(parseEstafetaHistory($.html(), { ...held, held: undefined, latestClock: '18:00', latestDate: '03/01/2026' }).last_update_local).toBe('2026-01-04T08:03:00');
     expect(() => parseEstafetaHistory($.html(), { ...held, latestClock: '08:04' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -284,7 +284,7 @@ describe('Estafeta bound history', () => {
     expect(signed('SOE:')).toBeUndefined();
   });
   it('keeps external transport delays nonterminal', () => {
-    expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'exception', stage: 'exception' });
+    expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(estafetaStatus('No entregado')).toBeUndefined();
     expect(estafetaStatus('Envio recibido en oficina De Ejemplo 100 A,Centro,Ejemplo')).toEqual({ status: 'in_transit', stage: 'accepted' });
     expect(estafetaStatus('Envio recibido en oficina')).toBeUndefined();

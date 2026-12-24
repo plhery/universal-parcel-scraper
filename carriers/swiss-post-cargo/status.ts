@@ -39,10 +39,12 @@ function namedStatus(code: string, description: string): { status: CarrierStatus
   if (['incident', 'refuse', 'damage'].some((term) => text.includes(term))) {
     return { status: 'exception', stage: 'exception' };
   }
-  if (['echec', 'failed', 'not delivered', 'non livre', 'nicht zugestellt', 'verzoger']
+  if (['echec', 'failed', 'not delivered', 'non livre', 'nicht zugestellt']
     .some((term) => text.includes(term))) {
     return { status: 'exception', stage: 'failed_attempt' };
   }
+  // A delay, with no attempt told.
+  if (text.includes('verzoger')) return { status: 'in_transit', stage: 'in_transit' };
   if (['DLV', 'POD', 'P40', 'IMG', 'SIG'].includes(normalizedCode)
     || ['delivered', 'livre', 'zugestellt', 'consegnat'].some((term) => text.includes(term))) {
     return { status: 'delivered', stage: 'delivered' };

@@ -98,7 +98,7 @@
       "code": "DEVIATION",
       "wording": "DEVIATION",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "note": "Cause code 41: delayed and forwarded with the first possible dispatch."
     },

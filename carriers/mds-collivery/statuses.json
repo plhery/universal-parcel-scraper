@@ -28,7 +28,7 @@
     {"code": "5", "wording": "Collivery Cancelled", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation. The booking was cancelled."},
     {"code": "27", "wording": "On Hold", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation."},
     {"code": "29", "wording": "Pending Investigation", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation."},
-    {"code": "35", "wording": "Delayed", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation."},
+    {"code": "35", "wording": "Delayed", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation."},
     {"code": "6", "wording": "Invoiced", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation. Billing, not a parcel movement."},
     {"code": "22", "wording": "Collivery Modified", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation. The booking was changed."},
     {"code": "33", "wording": "Accounting transferred", "language": "en", "confirmedBy": "official-doc", "note": "Status name in the statuses list of Collivery's API v3 documentation. Billing, not a parcel movement."},

@@ -56,7 +56,7 @@
       "code": "40",
       "wording": "Delayed",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live"
     },
     {

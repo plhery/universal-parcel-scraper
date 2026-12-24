@@ -99,7 +99,7 @@ describe('United Delivery Service tracking adapter', () => {
     expect(parseUds(outForDelivery(), RECEIVED, SEPTEMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
       events: [{ time: '2026-09-17T07:05:10-05:00', location: 'SAMPLE PARK, IL', description: 'Out for Delivery', stage: 'out_for_delivery' }] });
     const delayed = parseUds(page('received').replace("<div class='value'>Received</div>", "<div class='value'>Delayed</div>"), RECEIVED, SEPTEMBER);
-    expect(delayed).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Delayed', events: [{ description: 'Received', stage: 'accepted' }] });
+    expect(delayed).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Delayed', events: [{ description: 'Received', stage: 'accepted' }] });
     const notified = parseUds(page('received').replace("<div class='value'>Received</div>", "<div class='value'>Shipment Notification</div>")
       .replace(/<div class='m'>[^<]*<br>[^<]*<\/div>/, ''), RECEIVED, SEPTEMBER);
     expect(notified).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: null, summary_only: true, events: [] });

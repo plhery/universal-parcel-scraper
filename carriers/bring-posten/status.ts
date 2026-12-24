@@ -28,6 +28,8 @@ export function bringStatus(code: string, cause = '', sentence = ''): Classified
   if (code === 'TRANSPORT_TO_RECIPIENT' && COMING_DAYS.test(sentence)) return { status: 'in_transit', stage: 'in_transit' };
   // A parcel handed in after the day's deadline is accepted and leaves the next working day.
   if (code === 'DEVIATION' && cause === '28') return { status: 'in_transit', stage: 'accepted' };
+  // A delayed parcel goes with the first possible dispatch.
+  if (code === 'DEVIATION' && cause === '41') return { status: 'in_transit', stage: 'in_transit' };
   return codes.get(code);
 }
 

@@ -117,7 +117,7 @@
     {
       "code": "PackageHadDeliveryIssue",
       "wording": "Delivery issue: Unforeseen weather is impacting the speed of your delivery",
-      "stage": "exception",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "source",
       "note": "The label, then the sentence the tracker shows for the issue's reason."
@@ -141,7 +141,7 @@
     {
       "code": "PackageDelayed",
       "wording": "Package delayed",
-      "stage": "exception",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "source"
     },

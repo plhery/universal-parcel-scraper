@@ -16,7 +16,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^at (?:origin|destination):/, 'in_transit'],
   [/^out for delivery\b/, 'out_for_delivery'],
   [/^delivered(?: to customer)?$/, 'delivered'],
-  [/^(?:delayed\/potentially late|shortage\/damage delivered exception)$/, 'exception'],
+  [/^delayed\/potentially late$/, 'in_transit'],
+  [/^shortage\/damage delivered exception$/, 'exception'],
 ];
 
 /**

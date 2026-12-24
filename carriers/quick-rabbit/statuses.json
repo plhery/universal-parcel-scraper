@@ -122,7 +122,7 @@
     {"code": "INTEGRATION", "wording": "System Integration", "language": "en", "confirmedBy": "bundle", "note": "A note on the parcel or its handling, not a movement: the parcel keeps the stage it had."},
     {"code": "ERROR_READY_FOR_DELIVERY", "wording": "Error - Ready for Delivery", "language": "en", "confirmedBy": "bundle", "note": "A note on the parcel or its handling, not a movement: the parcel keeps the stage it had."},
     {"code": "EXTERNAL_INCIDENTS", "wording": "External Incidents", "language": "en", "stage": "exception", "confirmedBy": "bundle"},
-    {"code": "METEOROLOGICAL_FORCE", "wording": "Weather Conditions", "language": "en", "stage": "exception", "confirmedBy": "bundle"},
+    {"code": "METEOROLOGICAL_FORCE", "wording": "Weather Conditions", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "CUSTOMER_CONTACT_FAILED", "wording": "Unable to Contact Customer", "language": "en", "confirmedBy": "bundle", "note": "A note on the parcel or its handling, not a movement: the parcel keeps the stage it had."},
     {"code": "CUSTOMER_CONTACTED_WITH_SOLUTION", "wording": "Customer Contacted - Solution Provided", "language": "en", "confirmedBy": "bundle", "note": "A note on the parcel or its handling, not a movement: the parcel keeps the stage it had."},
     {"code": "CUSTOMER_CONTACTED_WITHOUT_SOLUTION", "wording": "Customer Contacted - No Solution Yet", "language": "en", "confirmedBy": "bundle", "note": "A note on the parcel or its handling, not a movement: the parcel keeps the stage it had."},

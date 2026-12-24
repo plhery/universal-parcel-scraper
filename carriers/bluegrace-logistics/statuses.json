@@ -8,7 +8,7 @@
     {"code": "X4", "wording": "ARRIVED AT TERMINAL LOCATION", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "P1", "wording": "DEPARTED TERMINAL LOCATION", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "AV", "wording": "AVAILABLE FOR DELIVERY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the delivering terminal, before a delivery is booked; later rows show the freight still moving."},
-    {"code": "SD", "wording": "SHIPMENT DELAYED", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The adapter adds the row's late reason, as in SHIPMENT DELAYED: TRAP FOR CUSTOMER."},
+    {"code": "SD", "wording": "SHIPMENT DELAYED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The adapter adds the row's late reason, as in SHIPMENT DELAYED: TRAP FOR CUSTOMER."},
     {"code": "X9", "wording": "DELIVERY APPT SECURED ON DATE/TIME", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "AJ", "wording": "TENDERED FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "J1", "wording": "DELIVERED TO CONNECTING LINE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to another carrier, not to the consignee; XPO sends it beside its tender for delivery."},

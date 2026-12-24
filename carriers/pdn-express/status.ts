@@ -9,7 +9,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['D800', 'registered'], // Pre-alert: the merchant's data, before PDN has the parcel.
   ['D830', 'in_transit'], // In Transit: depot scans, the courier's collection, a parcel back at the depot.
   ['D840', 'out_for_delivery'],
-  ['D850', 'exception'], // Delivery Exception: a delay; an attempt that did not deliver is read from its wording.
+  ['D850', 'exception'], // Delivery Exception: a postponed delivery; an attempt that did not deliver and a holiday closure are read from their wording.
   ['D814', 'exception'], // Incorrect address: the courier gives up on the address, and a return follows.
   ['D860', 'delivered'],
   ['D890', 'returned'], // Returned to Sender: back to the merchant's warehouse.
@@ -19,6 +19,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const RECEIVED = /^we've got your package\b/i;
 // A delivery exception after a visit: the courier found nobody, or not the address. PDN words it both ways.
 const NOT_DELIVERED = /^(?:unable to deliver|delivery failed)\b/i;
+// PDN's own closure: the parcel is late, and nobody has anything to do.
+const HOLIDAY_DELAY = /^delivery delayed - due to holiday closure\b/i;
 // Update Message: a note such as the recipient's confirmed address. It moves nothing.
 const NOTICE = 'D810';
 
@@ -27,6 +29,7 @@ export function pdnExpressMappedStage(code: string, wording: string): Stage | un
   const key = code.toUpperCase();
   if (key === 'D830' && RECEIVED.test(wording.trim())) return 'accepted';
   if (key === 'D850' && NOT_DELIVERED.test(wording.trim())) return 'failed_attempt';
+  if (key === 'D850' && HOLIDAY_DELAY.test(wording.trim())) return 'in_transit';
   return CODES.get(key);
 }
 

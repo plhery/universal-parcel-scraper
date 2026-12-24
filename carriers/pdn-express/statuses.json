@@ -28,6 +28,6 @@
     {"code": "D850", "wording": "Delivery Failed - Not answering phone calls/buzz.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "After a round."},
     {"code": "D850", "wording": "Delivery Failed - Recipient not found.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "After a round."},
     {"code": "D814", "wording": "Delivery Failed - Incorrect Address.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under Incorrect address, after the last attempt; the return to the merchant follows."},
-    {"code": "D850", "wording": "Delivery Delayed - Due to Holiday Closure.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under Delivery Exception: a delay, not an attempt."}
+    {"code": "D850", "wording": "Delivery Delayed - Due to Holiday Closure.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under Delivery Exception: a delay, not an attempt."}
   ]
 }

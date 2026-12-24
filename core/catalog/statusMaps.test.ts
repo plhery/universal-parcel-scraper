@@ -236,7 +236,7 @@ describe('status map answers', () => {
   });
 
   it("answers Blue Dart's network delay, DayOne's origin airport, PostNL's busy notice at Spring GDS, Yanwen's order data, La Poste's pickup point at Shouwu and 360Lion's distribution centre", () => {
-    expect(answer('blue-dart', null, 'Network Delay, Will Impact Timely Delivery')).toEqual(mapped('exception'));
+    expect(answer('blue-dart', null, 'Network Delay, Will Impact Timely Delivery')).toEqual(mapped('in_transit'));
     expect(answer('dayone', null, 'Arrived at the origin international airport')).toEqual(mapped('in_transit'));
     expect(answer('spring-gds', 'G03', 'It’s very busy. Please allow for slightly slower delivery times. We’ll deliver your parcel as soon as we can.')).toEqual(mapped('in_transit'));
     expect(answer('yanwen', null, "Order information received. We're expecting your parcel to arrive with us.")).toMatchObject({ kind: 'intentional_gap' });
@@ -506,7 +506,7 @@ describe('status map answers', () => {
     expect(answer('imile', '1003', 'Traffic, Strike, Bad weather')).toEqual(mapped('failed_attempt'));
     expect(answer('dhlink', null, 'Package received and scanned at warehouse')).toEqual(mapped('accepted'));
     expect(answer('globalpost', null, 'Departed from Origin Country')).toEqual(mapped('in_transit'));
-    expect(answer('globalpost', null, 'Delayed, No Action Required')).toEqual(mapped('exception'));
+    expect(answer('globalpost', null, 'Delayed, No Action Required')).toEqual(mapped('in_transit'));
     expect(answer('globalpost', null, 'Arrived in Destination Country Tracking updates may take time— rest assured, your package is still on its way.')).toEqual(mapped('in_transit'));
     expect(answer('globalpost', null, 'Arrived in Destination Country, Example note')).toEqual(unknown);
     expect(answer('mayiyinfu', null, 'The shipment has been loaded onto the delivery vehicle')).toEqual(mapped('out_for_delivery'));
@@ -1519,7 +1519,7 @@ describe('status map answers', () => {
     expect(answer('bring-posten', 'TRANSPORT_TO_RECIPIENT', 'Out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('bring-posten', 'DELIVERED_SENDER', 'Returned to sender')).toEqual(mapped('returned'));
     expect(answer('bring-posten', 'DEVIATION', 'Handed in after the deadline')).toEqual(mapped('accepted'));
-    expect(answer('bring-posten', 'DEVIATION', 'Delayed')).toEqual(mapped('exception'));
+    expect(answer('bring-posten', 'DEVIATION', 'Delayed')).toEqual(mapped('in_transit'));
     expect(answer('bring-posten', 'DEVIATION', 'Delivery exception')).toEqual(mapped('exception'));
     expect(answer('bring-posten', 'DELIVERY_CHANGED', 'Delivery details changed')).toEqual(gap);
     expect(answer('bring-posten', 'NOTIFICATION_SENT', 'Notification sent')).toEqual(gap);

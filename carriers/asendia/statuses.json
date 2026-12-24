@@ -92,7 +92,7 @@
     {
       "wording": "delivery delayed",
       "language": "en",
-      "stage": "failed_attempt",
+      "stage": "in_transit",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."

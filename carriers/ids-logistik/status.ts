@@ -18,10 +18,13 @@ const AT_DELIVERY_DEPOT = 'Ihre Sendung ist im Zustelldepot eingetroffen und wir
 type Named = { wording: string; stage: Stage };
 const each = (codes: readonly string[], named: Named): [string, Named][] => codes.map((code) => [code, named]);
 
+/** A delivery that comes later than announced: the scan's free text can say why. */
+export const DELAY_CODES: ReadonlySet<string> = new Set(['10', '12']);
+
 export const IDS_CODES: ReadonlyMap<string, Named> = new Map([
   // The page files these at the delivering depot: the parcel is there, with a delivery appointment.
   ...each(['24', '25', '55', '25G', '25 G'], { wording: DELIVERY_PLANNED, stage: 'in_transit' }),
-  ...each(['10', '12'], { wording: DELAYED, stage: 'exception' }),
+  ...each([...DELAY_CODES], { wording: DELAYED, stage: 'in_transit' }),
   ['40', { wording: 'Ihre Sendung befindet sich in der Zustellung.', stage: 'out_for_delivery' }],
   // Refused at the door; the sender decides what happens next.
   ...each(['23', '23A', '23B', '23M', '23P', '23Q', '23U', '23V', '23W', '23X', '23Y', '23Z'], { wording: REFUSED, stage: 'exception' }),

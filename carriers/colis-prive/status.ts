@@ -52,7 +52,6 @@ export const FAILED_ATTEMPT_PHRASES = [
   'n avons pas pu livrer',
   'echec de livraison',
   'n a pas pu etre livre',
-  'subi un retard',
 ] as const;
 
 /** Carrier-reported problems that are neither a missed attempt nor a return. */
@@ -114,6 +113,7 @@ export const IN_TRANSIT_PHRASES = [
   'en cours de distribution par colissimo',
   // A delay between a round and the next, with no attempt told.
   'livraison est retardee',
+  'subi un retard',
 ] as const;
 
 export function classifyStatus(description: string): ClassifiedStatus {

@@ -24,7 +24,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Out for Delivery', 'out_for_delivery'],
   ['Attempted Delivery', 'failed_attempt'],
   ['Exception, No Action Required', 'exception'],
-  ['Delayed, No Action Required', 'exception'],
+  ['Delayed, No Action Required', 'in_transit'],
   ['Delivered', 'delivered'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 

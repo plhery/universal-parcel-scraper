@@ -17,7 +17,7 @@
     {"code": "305", "wording": "ScheduledForDelivery", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 305 in the tracking page's script, in its in-transit milestone, before out for delivery."},
     {"code": "310", "wording": "DeliveryAttempt", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "Code 310 in the tracking page's script, which warns that a delivery was attempted and the carrier will try again or leave pickup instructions."},
     {"code": "315", "wording": "Damaged", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 315 in the tracking page's script, which warns that the parcel was reported damaged."},
-    {"code": "320", "wording": "Delay", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 320 in the tracking page's script, which warns that the shipment is delayed."},
+    {"code": "320", "wording": "Delay", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 320 in the tracking page's script, which warns that the shipment is delayed."},
     {"code": "325", "wording": "DepartedTerminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 325 in the tracking page's script."},
     {"code": "330", "wording": "EnRoute", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 330 in the tracking page's script."},
     {"code": "340", "wording": "Alert", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 340 in the tracking page's script, which warns of an alert on the shipment."},

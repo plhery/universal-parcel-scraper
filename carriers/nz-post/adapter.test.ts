@@ -221,7 +221,7 @@ describe('NZ Post exact-reference projection', () => {
     expect(classifyNzPostStatus('141')).toMatchObject({ status: 'in_transit', stage: 'ready_for_pickup' });
     expect(classifyNzPostStatus('42')).toMatchObject({ status: 'exception', stage: 'failed_attempt' });
     for (const code of ['5214', '5341']) expect(classifyNzPostStatus(code)).toMatchObject({ status: 'in_transit', stage: 'in_transit' });
-    expect(classifyNzPostStatus('40')?.status).toBe('exception');
+    expect(classifyNzPostStatus('40')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(classifyNzPostStatus('new-code')).toBeUndefined();
   });
 

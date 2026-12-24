@@ -57,6 +57,8 @@ const REASONS: ReadonlyMap<string, Stage> = new Map([
   ['405/506', 'in_transit'],
   ['405/508', 'in_transit'],
   ['610/E61', 'in_transit'],
+  // Arrived, late.
+  ['610/E64', 'in_transit'],
   ['810/058', 'in_transit'],
   ['810/059', 'in_transit'],
   // Customs goods a gateway holds back.
@@ -104,7 +106,6 @@ const REASONS: ReadonlyMap<string, Stage> = new Map([
   ['610/E24', 'exception'],
   ['610/E26', 'exception'],
   ['610/E63', 'exception'],
-  ['610/E64', 'exception'],
   ['610/E65', 'exception'],
   ['860/003', 'exception'],
   ['860/011', 'exception'],

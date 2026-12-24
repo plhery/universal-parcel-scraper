@@ -4,6 +4,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 /** "Returned to origin", which NZ Post explains as "The item will be returned to sender": the way back starts. */
 export const RETURNED_TO_ORIGIN = '6043';
 
+/** "Delayed": the longer description can tell why. */
+export const DELAYED = '40';
+
 // EDIFACT groups used by the official consumer tracking client. Pickup requests
 // are pre-advice; they do not establish that NZ Post has collected the parcel.
 const CODES: Record<string, ClassifiedStatus> = {
@@ -13,7 +16,7 @@ const CODES: Record<string, ClassifiedStatus> = {
   '13': { status: 'in_transit', stage: 'accepted' },
   '8': { status: 'in_transit', stage: 'in_transit' },
   '58': { status: 'in_transit', stage: 'in_transit' },
-  '40': { status: 'exception', stage: 'exception' },
+  [DELAYED]: { status: 'in_transit', stage: 'in_transit' },
   [RETURNED_TO_ORIGIN]: { status: 'exception', stage: 'exception' },
   // An item for abroad picked up from its sender.
   '6022': { status: 'in_transit', stage: 'accepted' },

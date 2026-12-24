@@ -73,7 +73,6 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
     'not delivered',
     'undelivered',
     'non livre',
-    'delivery delayed',
   ])) return { status: 'exception', stage: 'failed_attempt' };
   if (includesAny(value, [
     'delivered',
@@ -102,6 +101,7 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
     'departed from asendia',
     'arrived at destination',
     'in transit',
+    'delivery delayed',
     'processed at',
     'customs',
   ])) return {

@@ -19,7 +19,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^\s*IN[\s-]?TRANSIT\b/i, 'in_transit'],
   [/^\s*HOLDING AT HUB\b/i, 'exception'],
   [/^\s*MISROUTE\b/i, 'exception'],
-  [/^\s*VEHICLE DELAY\b/i, 'exception'],
+  [/^\s*VEHICLE DELAY\b/i, 'in_transit'],
   [/^\s*DELIVERED\b/i, 'delivered'],
 ];
 

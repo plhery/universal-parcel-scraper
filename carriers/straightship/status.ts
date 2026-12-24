@@ -34,7 +34,7 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^your order is in progress$/, 'in_transit'],
   // The summary while the parcel is on its delivery round.
   [/^shipped$/, 'in_transit'],
-  [/^shipment delayed$/, 'exception'],
+  [/^shipment delayed$/, 'in_transit'],
   // The driver's round: the parcel comes that day, or an attempt follows.
   [/^package will be delivered before \d{1,2}:\d{2} ?[ap]m$/, 'out_for_delivery'],
   // Followed by the reason and how to arrange another delivery.

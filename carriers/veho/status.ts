@@ -11,7 +11,8 @@ interface VehoOperation {
 export const UPDATE_RECEIVED = 'Update received';
 
 // The operations of the tracker's own script, with its timeline labels. Its error list marks
-// the delay, the issues, the transit errors and the return to a Veho facility as problems.
+// the delay, the issues, the transit errors and the return to a Veho facility as problems; a
+// delayed package is only late, still on its way.
 const OPERATIONS: ReadonlyMap<string, VehoOperation> = new Map<string, VehoOperation>([
   ['created', { wording: 'Order info received', stage: 'registered' }],
   // The tracker names the sender in this label; `vehoEvent` does when the order gives one.
@@ -24,7 +25,7 @@ const OPERATIONS: ReadonlyMap<string, VehoOperation> = new Map<string, VehoOpera
   ['delivered', { wording: 'Delivered', stage: 'delivered' }],
   // Without a reason the driver reached, the package waits for the next route.
   ['PackageHadDeliveryIssue', { wording: 'Delivery issue', stage: 'exception' }],
-  ['PackageDelayed', { wording: 'Package delayed', stage: 'exception' }],
+  ['PackageDelayed', { wording: 'Package delayed', stage: 'in_transit' }],
   ['misdelivered', { wording: 'Issue with order', stage: 'exception' }],
   ['discarded', { wording: 'Issue with order', stage: 'exception' }],
   ['notReceivedFromClient', { wording: 'Issue with order', stage: 'exception' }],
@@ -50,6 +51,7 @@ interface IssueReason {
 
 // A delivery issue's reason, with the sentence the tracker shows for it. A reason the driver
 // met at the address is a failed attempt; one of the route or the package is an exception.
+// Weather that slows the delivery is a delay, in transit.
 const ISSUES: readonly IssueReason[] = [
   { reasons: ['WrongLocation', 'CantLocate - WrongLocation', 'CantLocate - MissingUnitNumber'],
     sentence: 'Driver could not locate delivery address.', stage: 'failed_attempt' },
@@ -63,7 +65,7 @@ const ISSUES: readonly IssueReason[] = [
   { reasons: ['CustomerRefused'], sentence: 'Driver reported delivery was refused', stage: 'failed_attempt' },
   { reasons: ['MilitaryAddress', 'NoAccessClosed - MilitaryBase'], sentence: 'Unable to deliver to military base', stage: 'failed_attempt' },
   { reasons: ['UnsafeConditions - WeatherRelated', 'Weather'],
-    sentence: 'Unforeseen weather is impacting the speed of your delivery', stage: 'exception' },
+    sentence: 'Unforeseen weather is impacting the speed of your delivery', stage: 'in_transit' },
   { reasons: ['UnsafeConditions - DarkOrUnlitArea', 'UnsafeConditions - PetOnSite', 'Safety - AnimalPet', 'Safety - UnlitArea',
     'Safety - HostilePerson'], sentence: 'Driver reported issue during delivery', stage: 'failed_attempt' },
 ];

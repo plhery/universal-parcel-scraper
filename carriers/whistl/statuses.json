@@ -181,14 +181,14 @@
       "code": "Delayed",
       "wording": "Delayed",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "official-doc"
     },
     {
       "code": "Adverse weather",
       "wording": "Adverse weather",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "official-doc"
     },
     {

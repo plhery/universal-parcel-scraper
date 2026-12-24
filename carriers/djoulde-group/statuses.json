@@ -16,7 +16,7 @@
     {"code": "Disponible pour retrait", "wording": "Disponible pour retrait", "language": "fr", "english": "Ready for pickup", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "Waiting for the recipient at the firm's office."},
     {"code": "Livré", "wording": "Livré", "language": "fr", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle"},
     {"code": "Validé", "wording": "Validé", "language": "fr", "english": "Validated", "stage": "delivered", "confirmedBy": "bundle", "note": "The page explains it as the handover confirmed."},
-    {"code": "Retard", "wording": "Retard", "language": "fr", "english": "Delayed", "stage": "exception", "confirmedBy": "bundle", "note": "The page lists it among its problem statuses."},
+    {"code": "Retard", "wording": "Retard", "language": "fr", "english": "Delayed", "stage": "in_transit", "confirmedBy": "bundle", "note": "The page lists it among its problem statuses, but the parcel is only late."},
     {"code": "Incident", "wording": "Incident", "language": "fr", "english": "Incident", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "Annulé", "wording": "Annulé", "language": "fr", "english": "Cancelled", "stage": "exception", "confirmedBy": "bundle", "note": "The page explains it as the shipment cancelled."}
   ]

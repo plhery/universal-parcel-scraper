@@ -10,7 +10,7 @@
     {"wording": "INGRESADO A TRAVES DEL PORTAL MIZOOM", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The sender entered the shipment through MiZOOM, Zoom's online shipping portal, before the origin office processed the parcel."},
     {"wording": "ENVIO PROCESADO EN ORIGEN", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Processed at the origin office."},
     {"wording": "EN TRANSITO A SU DESTINO", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
-    {"wording": "RETRASO NO PROGRAMADO", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "An unscheduled delay at a hub; the parcel moved on afterwards."},
+    {"wording": "RETRASO NO PROGRAMADO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "An unscheduled delay at a hub; the parcel moved on afterwards."},
     {"wording": "PROCESADO EN LA SUCURSAL DE DESTINO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Processed at the destination branch."},
     {"wording": "DESPACHADO AL LUGAR DE ENTREGA", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Sent from the destination branch to the office that hands the parcel over; the destination counter scanned it next."},
     {"wording": "RECIBIDO EN LA TAQUILLA DESTINO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Received at the destination counter, before it was offered for collection."},

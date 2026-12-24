@@ -18,7 +18,7 @@ const STATUSES: readonly (readonly [label: string, description: string, stage: S
   ['Cancelled', 'Shipment was cancelled', 'exception'], // AY-0007
   ['Returned', 'Shipment is returned to shipper', 'returned'], // AY-0008
   ['In Transit', 'Shipment is in transit', 'in_transit'], // AY-0009
-  ['Delayed', 'Shipment is delayed upon customer request', 'exception'], // AY-0010
+  ['Delayed', 'Shipment is delayed upon customer request', 'in_transit'], // AY-0010
   ['Cancelled', 'Shipment cancelled', 'exception'], // AY-0011
   ['Missing Phone / Address', 'Missing consignee information', 'exception'], // AY-0013
   // Back at the warehouse after failed attempts; it goes out again or back to the shipper.

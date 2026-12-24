@@ -34,7 +34,7 @@ describe('JunFeng International history', () => {
     expect(statusMap.gapNote!(null, '头程航班预计03日13:40起飞')).toBeTruthy();
     expect(junfengInternationalStage('已发货，司机正在送到机场')).toBe('in_transit');
     expect(junfengInternationalStage('清关完成，已交邮')).toBe('in_transit');
-    expect(junfengInternationalStage('航司载量不足，头程延误，航班预配中')).toBe('exception');
+    expect(junfengInternationalStage('航司载量不足，头程延误，航班预配中')).toBe('in_transit');
     const data = fixture(), row = data.data.TrackInfo.Data.dataList[0];
     row.Data.Destination.unshift({ Date: '2026-07-05 09:00:00', Details: '头程航班预计06日13:40起飞' });
     row.LatestStatus = row.Data.Destination[0].Details;

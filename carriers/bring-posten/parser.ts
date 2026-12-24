@@ -198,11 +198,12 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
   const recipient = text(parcel.recipientName, 160);
   const address = recipientAddress(consignment.recipientAddress);
   const service = text(parcel.productName, 80);
-  // A deviation, such as a parcel sent to another town first, leaves the day the portal still names ahead of it.
+  // A deviation, such as a delay or a parcel sent to another town first, leaves the day the portal still names ahead of it.
   const estimate = estimatedDay(parcel.domain);
-  const deviated = current?.stage === 'exception' && summary.status === 'DEVIATION' && simple === 'EN_ROUTE'
+  const deviates = summary.status === 'DEVIATION' && current?.stage !== 'accepted';
+  const deviated = deviates && simple === 'EN_ROUTE'
     && events[currentRow]?.provider_leg !== 'return' && estimate !== null && isDayAhead(estimate, events, event => event.time ?? event.local_time);
-  const active = current && ['pending', 'in_transit', 'out_for_delivery'].includes(current.status) && current.stage !== 'ready_for_pickup';
+  const active = current && !deviates && ['pending', 'in_transit', 'out_for_delivery'].includes(current.status) && current.stage !== 'ready_for_pickup';
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: bringDescription(String(summary.status), currentCause, sentenceOf(parcel.eventSet[currentRow])), last_update: currentClock.time ?? null,
     last_update_local: currentClock.local_time ?? null, expected_delivery: active || deviated ? estimate : null,

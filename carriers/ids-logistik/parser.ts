@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { AT_END_DEPOT_CODES, IDS_BORDERED, IDS_CODES, IDS_MP, IDS_STEPS } from './status.js';
+import { AT_END_DEPOT_CODES, DELAY_CODES, IDS_BORDERED, IDS_CODES, IDS_MP, IDS_STEPS } from './status.js';
 
 export const PROVIDER = 'IDS Logistik';
 // A shipment's reply is a few kilobytes.
@@ -173,7 +173,7 @@ export function parseIdsReply(payload: unknown, raw: string, rawPostcode: string
     const appointment = AT_END_DEPOT_CODES.has(code);
     const note = clean(row.text, 200);
     if (coded) {
-      add(time, index, appointment ? end : text(row, 'depotId', 16), coded, code, appointment || NOTED.has(coded.stage) ? note : '');
+      add(time, index, appointment ? end : text(row, 'depotId', 16), coded, code, appointment || DELAY_CODES.has(code) || NOTED.has(coded.stage) ? note : '');
     } else {
       const depot = text(row, 'depotId', 16);
       const marked = IDS_MP.get(text(row, 'mp', 16));

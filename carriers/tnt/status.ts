@@ -34,15 +34,15 @@ const EXPRESS_CODES: Record<string, ClassifiedStatus> = {
   AS: { status: 'in_transit', stage: 'in_transit' },
   IR: { status: 'in_transit', stage: 'in_transit' },
   RC: { status: 'in_transit', stage: 'in_transit' },
-  // A delay TNT expects to make up, beside the parcel's arrival at its delivery depot.
+  // Delays TNT works to make up: beside the parcel's arrival at its delivery depot, then over a routing error.
   MLH: { status: 'in_transit', stage: 'in_transit' },
+  MR: { status: 'in_transit', stage: 'in_transit' },
+  WL: { status: 'in_transit', stage: 'in_transit' },
   OD: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   NH: { status: 'exception', stage: 'failed_attempt' },
   OK: { status: 'delivered', stage: 'delivered' },
   RES: { status: 'delivered', stage: 'delivered' },
   LP: { status: 'exception', stage: 'exception' },
-  MR: { status: 'exception', stage: 'exception' },
-  WL: { status: 'exception', stage: 'exception' },
   // Held until the address is put right; TNT contacts the sender or the receiver.
   WAS: { status: 'exception', stage: 'exception' },
   RTS: { status: 'exception', stage: 'returned' },

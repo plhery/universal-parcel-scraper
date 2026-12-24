@@ -88,26 +88,26 @@
     {
       "wording": "Delivery Delayed",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live"
     },
     {
       "wording": "Delay Caused Beyond Control",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live"
     },
     {
       "wording": "Network Issues",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "note": "A delay in Blue Dart's network, read like its other delay notices; the next arrival scan follows."
     },
     {
       "wording": "Network Delay, Will Impact Timely Delivery",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-26",
       "note": "The same delay in Blue Dart's network, at a hub between two connections; the hub's arrival scan follows."
@@ -115,7 +115,7 @@
     {
       "wording": "Network Delay, Will Impact Delivery",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "The same delay in shorter words, after a hub's onward connection and before the next hub's arrival scan."
@@ -260,7 +260,7 @@
     {
       "wording": "Network Issue, Will Impact Delivery",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "Between a hub's departure and the next hub's arrival."

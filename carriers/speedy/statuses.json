@@ -222,7 +222,7 @@
       "code": "169",
       "wording": "Delivery capacity reached (tour/office)",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "official-doc",
       "note": "The parcel misses its planned delivery because the round or office is full."
     },
@@ -230,7 +230,7 @@
       "code": "181",
       "wording": "Unexpected delay",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "official-doc"
     },
     {

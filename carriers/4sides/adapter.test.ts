@@ -71,7 +71,7 @@ describe('4Sides HTTP adapter', () => {
     expect(result.events!.map((event) => [event.description, event.stage])).toEqual([
       ['Приём (В СЦ)', 'in_transit'],
       ['Отбытие из Москвы (У перевозчика)', 'in_transit'],
-      ['Задержка в а/п (У перевозчика)', 'exception'],
+      ['Задержка в а/п (У перевозчика)', 'in_transit'],
       ['Отправка из СЦ (У перевозчика)', 'in_transit'],
       ['Сбор (В СЦ)', 'accepted'],
       ['Накладная создана', 'registered'],

@@ -27,7 +27,7 @@ transit stage and does not take that office as its place; the item's
 presentation to the border agency after its arrival is customs. So are the codes
 the tracking page's script labels as held for clearance, an import entry required or import
 duty. The depot placeholder for a scan with no place is
-dropped. A delivery, a missed one, a parcel ready to collect and the authority to
+dropped. A delivery, a missed one, a delay, a parcel ready to collect and the authority to
 leave keep their longer description in brackets after the short status,
 "Delivered (Signed for by …)", and the [identity policy](identity.ts) lets such a
 scan take over the row stored under the short status. `signed_by` is the name NZ Post

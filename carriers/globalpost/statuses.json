@@ -16,7 +16,7 @@
     {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
     {"wording": "Attempted Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
     {"wording": "Exception, No Action Required", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "Shown for a final-mile exception that the recipient does not need to act on."},
-    {"wording": "Delayed, No Action Required", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "The tracker's delay, in the same form as its exception the recipient need not act on."},
+    {"wording": "Delayed, No Action Required", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "The tracker's delay, in the same form as its exception the recipient need not act on."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Also ends a return to the sender; the adapter reads a delivery scan at the sender's town as returned."},
     {"wording": "Suppress", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "An internal flag, no scan: the parcel keeps the stage it had."}
   ]

@@ -12,7 +12,7 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   ['en proceso de entrega a oficina', { status: 'in_transit', stage: 'in_transit' }],
   ['disponible en oficina', { status: 'in_transit', stage: 'ready_for_pickup' }],
   ['recibido por estafeta', { status: 'in_transit', stage: 'accepted' }],
-  ['carga demorada por bloqueo o accidente externo en via federal', { status: 'exception', stage: 'exception' }],
+  ['carga demorada por bloqueo o accidente externo en via federal', { status: 'in_transit', stage: 'in_transit' }],
   ['pendiente programacion para salida a ruta (ver fecha programada de entrega )', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 

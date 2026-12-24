@@ -397,6 +397,7 @@ describe('PostNord direct tracking', () => {
     ['STOPPED', 'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.', 'in_transit', 'in_transit'],
     ['STOPPED', 'Your parcel is in our international sorting process and will soon be on its way to the recipient.', 'in_transit', 'in_transit'],
     ['EXPECTED_DELAY', 'The address is incomplete.', 'exception', 'exception'],
+    ['DELAYED', 'The delivery of the shipment item has been delayed with one workday.', 'in_transit', 'in_transit'],
   ])('maps %s independently from final-delivery wording', (code, description, status, stage) => {
     expect(classifyPostnordStatus(code, description)).toEqual({ status, stage });
     const value = payload(); value.items[0].status = { code, header: description };

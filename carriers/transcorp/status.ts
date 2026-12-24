@@ -124,7 +124,7 @@ const TYPES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['PARTIAL_RETURN_DELIVERED', 'exception'], // Some pieces are back with the shipper.
   ['RETURN_DELIVERED', 'returned'], // The return reached the shipper.
   ['ON_HOLD', 'exception'],
-  ['DELAYED', 'exception'],
+  ['DELAYED', 'in_transit'],
   ['DAMAGED', 'exception'],
   ['LOST', 'exception'],
   ['ABANDONED', 'exception'],

@@ -103,7 +103,7 @@ describe('BlueGrace Logistics HTTP adapter', () => {
       ['2024-12-19T08:10:00', 'J1', 'DELIVERED TO CONNECTING LINE', 'in_transit'],
       ['2024-12-16T14:25:00', 'X9', 'DELIVERY APPT SECURED ON DATE/TIME', 'in_transit'],
       // A delay names its late reason.
-      ['2024-12-16T09:45:00', 'SD', 'SHIPMENT DELAYED: TRAP FOR CUSTOMER', 'exception'],
+      ['2024-12-16T09:45:00', 'SD', 'SHIPMENT DELAYED: TRAP FOR CUSTOMER', 'in_transit'],
     ]);
     expect(events[0]).toEqual({ local_time: '2024-12-19T11:35:00', time: '2024-12-19T11:35:00-08:00', time_zone: 'America/Los_Angeles',
       time_zone_basis: 'place', location: 'Mount Vernon, WA', description: 'COMPLETED UNLOADING AT DELIVERY LOCATION', provider_code: 'D1',

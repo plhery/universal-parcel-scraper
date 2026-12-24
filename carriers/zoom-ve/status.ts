@@ -12,7 +12,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['INGRESADO A TRAVES DEL PORTAL MIZOOM', 'registered'],
   ['ENVIO PROCESADO EN ORIGEN', 'accepted'],
   ['EN TRANSITO A SU DESTINO', 'in_transit'],
-  ['RETRASO NO PROGRAMADO', 'exception'],
+  ['RETRASO NO PROGRAMADO', 'in_transit'],
   ['PROCESADO EN LA SUCURSAL DE DESTINO', 'in_transit'],
   ['DESPACHADO AL LUGAR DE ENTREGA', 'in_transit'],
   ['RECIBIDO EN LA TAQUILLA DESTINO', 'in_transit'],

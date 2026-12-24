@@ -40,7 +40,7 @@
     {"code": "124", "wording": "Delivered Back to Sender", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Operation code 124 in DPD Romania's API documentation; not yet seen on the tracker."},
     {"code": "123", "wording": "Refused by recipient", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Operation code 123 in DPD Romania's API documentation; not yet seen on the tracker."},
     {"code": "164", "wording": "Unsuccessful shipment pickup", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Operation code 164 in DPD Romania's API documentation; not yet seen on the tracker."},
-    {"code": "181", "wording": "Unexpected delay", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Operation code 181 in DPD Romania's API documentation; not yet seen on the tracker."},
+    {"code": "181", "wording": "Unexpected delay", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Operation code 181 in DPD Romania's API documentation; not yet seen on the tracker."},
     {"code": "128", "wording": "Canceled", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Operation code 128 in DPD Romania's API documentation; the waybill was cancelled."},
     {"code": "128", "wording": "Expedierea ta a fost anulată.", "stage": "exception", "language": "ro", "confirmedBy": "live"},
     {"code": "CANCELED", "wording": "Canceled", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The shipment's phase, sent beside the scans; the adapter reads a phase only for a reply without scans."},

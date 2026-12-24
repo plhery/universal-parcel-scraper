@@ -30,7 +30,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['TSP', 'in_transit'],
   ['TDP', 'in_transit'],
   ['ARP', 'in_transit'],
-  // Delays the table files as general events, not exceptions.
+  // Delays, whichever type the table gives them: the freight is only late.
+  ['DLY', 'in_transit'],
   ['BRD', 'in_transit'],
   ['TSD', 'in_transit'],
   ['VSD', 'in_transit'],
@@ -57,7 +58,6 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['EXC17', 'exception'],
   ['EXC21', 'exception'],
   ['EXC24', 'exception'],
-  ['DLY', 'exception'],
   ['NSH', 'exception'],
   ['RSH', 'exception'], // Recovered at the destination with pieces missing.
   ['XXX', 'exception'], // The order or the shipment was cancelled.

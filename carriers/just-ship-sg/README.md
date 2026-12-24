@@ -17,8 +17,8 @@ booking and shows JustShip's own history beside the courier's number.
 - A scan's place is the state and country the page prints, never more.
 - The courier JustShip handed the parcel to and its number become the delivery partner and
   delivery number, so the courier's own tracker can take over.
-- The status codes and their labels come from the tracking page's script. A cancelled booking, a
-  delay and a disposed parcel read as exceptions; a delay sits with the issues there.
+- The status codes and their labels come from the tracking page's script. A cancelled booking
+  and a disposed parcel read as exceptions; a delay, which sits with the issues there, is in transit.
 - A Cloudflare or Vercel check page is a challenge, never a missing shipment.
 
 ## Limitations

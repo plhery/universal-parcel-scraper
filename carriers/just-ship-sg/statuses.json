@@ -79,10 +79,10 @@
     {
       "code": "delay",
       "wording": "Delay",
-      "stage": "exception",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "bundle",
-      "note": "The tracking page groups it with the customs hold and the delivery exception as an issue."
+      "note": "The tracking page groups it with the customs hold and the delivery exception as an issue, but the parcel is only late."
     },
     {
       "code": "held_at_customs",

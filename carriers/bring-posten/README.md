@@ -48,8 +48,8 @@ which a newer delivery change notice can sit above. Notifications and delivery
 changes remain in history without a stage. Return transport and completed return
 use different codes: from the first on, a scan is the way back, an exception until the
 sender has the parcel. A parcel handed in after the day's deadline reads as
-accepted; other deviations are exceptions. A delivery due "within the next few days" is
-in transit, not out for delivery. Per-scan offsets establish instants;
+accepted and a delayed one as in transit; other deviations are exceptions. A delivery due
+"within the next few days" is in transit, not out for delivery. Per-scan offsets establish instants;
 incomplete clocks remain local evidence. The sending post's scans of an item from
 abroad, before its arrival in Norway, carry that post's wall clock with Oslo's
 offset: they are read on the sending country's clock, named by the S10 suffix, or

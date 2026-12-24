@@ -38,7 +38,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Onderweg met de bezorger', 'out_for_delivery'],
   ['Onze chauffeur is onderweg met uw bestelling.', 'out_for_delivery'],
   // A delay the delivering depot reports; the parcel waits there.
-  ['Vertraagd', 'exception'],
+  ['Vertraagd', 'in_transit'],
   ['Afgeleverd', 'delivered'],
   ['Bezorgd', 'delivered'],
   ['Delivered', 'delivered'],

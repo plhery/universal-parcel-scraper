@@ -18,7 +18,7 @@
     {"code": "AY-0007", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table. AY-0011 has the same label."},
     {"code": "AY-0008", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table. Returned to the shipper."},
     {"code": "AY-0009", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table."},
-    {"code": "AY-0010", "wording": "Delayed", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table. Delayed at the customer's request."},
+    {"code": "AY-0010", "wording": "Delayed", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table. Delayed at the customer's request."},
     {"code": "AY-0013", "wording": "Missing Phone / Address", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table."},
     {"code": "AY-0017", "wording": "Received Back in Warehouse", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table. Back at the warehouse after failed delivery attempts."},
     {"code": "AY-0028", "wording": "Out for Return to Shipper", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status label in AyMakan's webhook status table."},

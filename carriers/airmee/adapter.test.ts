@@ -116,7 +116,7 @@ describe('Airmee replies', () => {
         { time: '2024-12-03T21:02:30Z', description: 'Delivery in progress', provider_code: 'ON_WAY_TO_DROPOFF', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { time: '2024-12-03T15:41:10Z', description: 'Out for Delivery', provider_code: 'PICKUP_CONFIRMED', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { time: '2024-12-02T07:42:05Z', description: 'In Transit', location: 'Airmee Farsta Warehouse', provider_code: 'SCAN', stage: 'in_transit', stage_source: 'carrier_map' },
-        { time: '2024-12-01T08:09:52Z', description: 'Delivery Delayed (Parcel missing when loading into van)', provider_code: 'POSTPONED_OTHER', stage: 'exception', stage_source: 'carrier_map' },
+        { time: '2024-12-01T08:09:52Z', description: 'Delivery Delayed (Parcel missing when loading into van)', provider_code: 'POSTPONED_OTHER', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2024-11-30T12:19:40Z', description: 'In Transit', location: 'Airmee Farsta Warehouse', provider_code: 'SCAN', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2024-11-30T10:02:22Z', description: 'Delivery Attempt Failed (unreachable customer)', provider_code: 'POSTPONED_UNREACHABLE_CUSTOMER', stage: 'failed_attempt', stage_source: 'carrier_map' },
         { time: '2024-11-30T10:01:33Z', description: 'Delivery in progress', provider_code: 'ON_WAY_TO_DROPOFF', stage: 'out_for_delivery', stage_source: 'carrier_map' },

@@ -101,7 +101,7 @@ const CODES: ReadonlyMap<string, readonly [wording: string, stage: Stage | null]
   ['200009101', 'In the LMC transfer warehouse', 'in_transit'],
   ['200009102', 'In transit', 'in_transit'],
   ['200009301', 'In delivery', 'out_for_delivery'],
-  ['200009302', 'Delivery exception - delay', 'exception'],
+  ['200009302', 'Delivery exception - delay', 'in_transit'],
   ['200009999', 'Information', null],
   ['200012406', 'Return provided by carrier', 'returned'],
   ['200012501', 'Refund received - refused', 'returned'],

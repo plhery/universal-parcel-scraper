@@ -17,7 +17,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['X9', 'in_transit'], // A delivery appointment is booked.
   // Handed to a connecting carrier. The shared rules would read "delivered" in its wording.
   ['J1', 'in_transit'],
-  ['SD', 'exception'], // Shipment delayed, with the late reason.
+  ['SD', 'in_transit'], // Shipment delayed, with the late reason.
   ['AJ', 'out_for_delivery'], // Tendered for delivery.
   ['X1', 'out_for_delivery'], // The truck is at the delivery location.
   ['D1', 'delivered'], // Completed unloading at the delivery location.

@@ -162,16 +162,19 @@ describe('Bring fields, pieces and causes', () => {
   });
 
   it('keeps the day under a deviation on the way, while it is still ahead', () => {
-    const deviated = (day: string, change: Record<string, unknown> = {}, before: Record<string, unknown>[] = []) => {
+    const deviated = (day: string, change: Record<string, unknown> = {}, before: Record<string, unknown>[] = [], cause = '17') => {
       const value = payload(); parcel(value).eventSet.splice(0, 3);
       const row = { ...parcel(value).eventSet[0], status: 'DEVIATION', description: 'The shipment was sent to the wrong address. It has now been forwarded to the correct address.',
-        lmEventCode: 'V', lmCauseCode: '17', dateIso: '2026-01-07T16:09:28+01:00', insignificant: false };
+        lmEventCode: 'V', lmCauseCode: cause, dateIso: '2026-01-07T16:09:28+01:00', insignificant: false };
       parcel(value).eventSet.unshift(row, ...before);
       Object.assign(parcel(value).domain, { currentStatus: 'EN_ROUTE', eta: { status: 'AVAILABLE', dateOfEstimatedDeliveryIso: day }, latestSignificantEvent: { ...row }, ...change });
       return parseBring(value, NUMBER);
     };
     expect(deviated('2026-01-08')).toMatchObject({ current_stage: 'exception', expected_delivery: '2026-01-08' });
     expect(deviated('2026-01-06').expected_delivery).toBeNull();
+    // A delay is one of them, in transit.
+    expect(deviated('2026-01-08', {}, [], '41')).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-08' });
+    expect(deviated('2026-01-06', {}, [], '41')).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
     const returned = { ...payload().consignmentWithDomainAsync.packageSet[0].eventSet[3], status: 'RETURN', dateIso: '2026-01-07T12:00:00+01:00' };
     expect(deviated('2026-01-08', {}, [returned]).expected_delivery).toBeNull();
   });
@@ -287,7 +290,7 @@ describe('Bring fields, pieces and causes', () => {
     latest(value, { status: 'DEVIATION', lmCauseCode: '28' });
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Handed in after the deadline (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'DEVIATION', lmCauseCode: '41' });
-    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Delayed (The parcel was handed to Sam Sample)' });
+    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Delayed (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'DEVIATION', lmCauseCode: '99' });
     expect(parseBring(value, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery exception (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'CUSTOMS', lmCauseCode: '' });

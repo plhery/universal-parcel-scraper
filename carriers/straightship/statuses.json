@@ -13,7 +13,7 @@
     {"wording": "Loading", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "At the station before the delivery round, sometimes twice a few seconds apart."},
     {"wording": "Delivery is in progress", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen after a delivery attempt, before a return; the history row adds the town and province in brackets."},
     {"wording": "Your order is in Progress", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen days after a delivery round that did not deliver, before a return."},
-    {"wording": "Shipment delayed", "stage": "exception", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Shipment delayed", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "Package will be delivered before 9:00pm", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The driver's round: a delivery or an attempt follows the same day. The history row adds the town and province in brackets.", "template": "out_for_delivery_today"},
     {"wording": "An attempt was made to deliver your package-consignee closed (please e-mail SS@straightship.com to make arrangement)", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
     {"wording": "An attempt was made to deliver your package-unable to leave package at safe location (please e-mail SS@straightship.com to make arrangement)", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},

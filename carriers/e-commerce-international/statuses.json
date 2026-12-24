@@ -76,7 +76,7 @@
     {"code": "200009101", "wording": "In the LMC transfer warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"W magazynie transferowym LMC\"."},
     {"code": "200009102", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"W tranzycie\"."},
     {"code": "200009301", "wording": "In delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"W doręczeniu\"."},
-    {"code": "200009302", "wording": "Delivery exception - delay", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"Wyjątek przy dostawie - opóźnienie\"."},
+    {"code": "200009302", "wording": "Delivery exception - delay", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"Wyjątek przy dostawie - opóźnienie\"."},
     {"code": "200012406", "wording": "Return provided by carrier", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"Zwrot dostarczony przez przewoźnika\"."},
     {"code": "200012501", "wording": "Refund received - refused", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"Zwrot otrzymany - odmowa\". Polish \"zwrot\" is both a return and a refund: a return received."},
     {"code": "200012502", "wording": "Return received - undeliverable", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The Polish page reads \"Zwrot otrzymany - nie do doręczenia\"."},

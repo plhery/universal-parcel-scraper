@@ -152,7 +152,7 @@
       "code": "MR",
       "wording": "Delay due to routing error. We're working hard to deliver on time.",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28"
     },
@@ -160,7 +160,7 @@
       "code": "WL",
       "wording": "Delay due to routing error. Recovery actions underway",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28"
     },

@@ -631,7 +631,7 @@
       "code": "RDGW/610/E64",
       "wording": "Arrival not O.K., delayed",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "bundle"
     },
     {

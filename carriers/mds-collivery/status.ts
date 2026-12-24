@@ -68,7 +68,7 @@ const STATUSES: ReadonlyMap<string, Stage> = new Map(([
   ['Collivery Cancelled', 'exception'],
   ['On Hold', 'exception'],
   ['Pending Investigation', 'exception'],
-  ['Delayed', 'exception'],
+  ['Delayed', 'in_transit'],
 ] as const).map(([name, stage]) => [normalizeStatusWording(name), stage]));
 
 /** The stage of the page's current status; billing and booking changes (Invoiced, Collivery Modified) have none. */

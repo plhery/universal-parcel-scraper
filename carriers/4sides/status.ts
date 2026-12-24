@@ -24,11 +24,12 @@ const EVENTS: ReadonlyMap<string, Stage> = new Map([
   ['прибытие', 'in_transit'],
   // Handed to the airline or haulier that carries it between towns.
   ['у перевозчика', 'in_transit'],
+  // Late at the airport, or with its lorry.
+  ['задержка в а/п', 'in_transit'],
+  ['задержка авто', 'in_transit'],
   ['передано в доставку', 'out_for_delivery'],
   ['в доставке', 'out_for_delivery'],
   ['доставлено', 'delivered'],
-  ['задержка в а/п', 'exception'],
-  ['задержка авто', 'exception'],
   ['утеря', 'exception'],
   ['утеряно', 'exception'],
   ['уничтожение', 'exception'],

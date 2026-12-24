@@ -34,7 +34,7 @@ describe('Blue Dart direct tracking', () => {
     // The booked pickup comes before Blue Dart has the parcel.
     expect(statusMapAnswer({ carrier: 'blue-dart', providerCode: null, description: 'Pickup Has Been Registered' })).toEqual({ kind: 'mapped', stage: 'registered' });
     // A delay in Blue Dart's network, in either of its wordings.
-    expect(statusMapAnswer({ carrier: 'blue-dart', providerCode: null, description: 'Network Delay, Will Impact Delivery' })).toEqual({ kind: 'mapped', stage: 'exception' });
+    expect(statusMapAnswer({ carrier: 'blue-dart', providerCode: null, description: 'Network Delay, Will Impact Delivery' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
   it('reads a refusal at the door, with the code that confirms it, as a missed round', () => {
     const value = html
@@ -57,17 +57,17 @@ describe('Blue Dart direct tracking', () => {
       .replace('<td>Example Facility</td><td>Shipment Out For Delivery</td>', '<td>Example Hub</td><td>Network Delay, Will Impact Delivery</td>');
     const result = parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Shipment Arrived At Hub'), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Arrived At Hub' });
-    expect(result.events?.map(e => e.stage)).toEqual(['in_transit', 'exception', 'in_transit']);
+    expect(result.events?.map(e => e.stage)).toEqual(['in_transit', 'in_transit', 'in_transit']);
     // The summary can cut the row's last word, which the row then gives.
     expect(parseBlueDart(delayed('Network Delay, Will Impact', 'Shipment Arrived At Hub'), NUMBER))
       .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Shipment Arrived At Hub' });
     expect(parseBlueDart(delayed('Network Delay, Will Impact', 'Network Delay, Will Impact Delivery'), NUMBER))
-      .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Network Delay, Will Impact Delivery' });
     // The summary stands when it is the newest row's, or when the newest row's wording is unknown.
     expect(parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Network Delay, Will Impact Delivery'), NUMBER))
-      .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Network Delay, Will Impact Delivery' });
     expect(parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Some New Wording'), NUMBER))
-      .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Network Delay, Will Impact Delivery' });
   });
   it('follows a refused shipment back under its new waybill', () => {
     const result = parseBlueDart(returning, NUMBER);
