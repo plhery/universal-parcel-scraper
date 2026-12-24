@@ -4,14 +4,14 @@
  * page draws `trackingEvent`: its order number (`orderId`), its Topnic number (`topnicTracking`), the countries it ships
  * from and to, and its rows (`trackingEventDetails`: `deliveryDateTime`, `trackingStatus`, `deliveryDescription`),
  * newest first. A number the service does not hold leaves `trackingEvent` null, which the page answers with "No tracking
- * data found." The countries are not read.
+ * data found." The country it ships to is read; the one it ships from is not.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { epochMillisTime, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
+import { countryCode, epochMillisTime, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import { clean, escapeRegExp } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -108,6 +108,9 @@ export function parseTopnicReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  // In English, "United Kingdom".
+  const country = text(shipment.shippingToCountryName, 60);
+  const iso = countryCode(country);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -115,6 +118,7 @@ export function parseTopnicReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
     events,
   };
 }

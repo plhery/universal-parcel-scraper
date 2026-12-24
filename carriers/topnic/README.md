@@ -25,7 +25,8 @@ US and Europe, with warehousing and fulfilment. Its site is topnic.com.hk.
   is not seen. The live check covers the route and its not-found answer.
 - A shipment that names its Topnic number or order number but not the number asked is inconclusive, so a lookup by
   another number the service knows the shipment by is too.
-- Rows have no place. No delivery estimate or weight. The order number and countries are not read.
+- Rows have no place. No delivery estimate or weight. The order number and the country it ships from
+  are not read.
 
 ## Numbers
 

@@ -41,12 +41,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "destination_country"
     ],
     "discarded": [
       "order_reference",
-      "origin_country",
-      "destination_country"
+      "origin_country"
     ],
     "unavailable": [
       "location",

@@ -24,7 +24,10 @@ describe('Topnic replies', () => {
       ['2026-03-02T01:30:00Z', 'Order Created: Shipment information received'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered to the recipient',
-      last_update: '2026-03-11T14:20:00Z', expected_delivery: null });
+      last_update: '2026-03-11T14:20:00Z', expected_delivery: null, destination_country: 'GB' });
+    // A country the reader does not know keeps its name.
+    expect(parseTopnicReply(answer({ shippingToCountryName: 'Atlantis', trackingEventDetails: [row('2026-03-10 08:05', 'Out for delivery')] }), NUMBER))
+      .toMatchObject({ destination_country_name: 'Atlantis' });
   });
 
   it('keeps a clock without an offset as the page shows it, and reads counts of milliseconds as instants', () => {
