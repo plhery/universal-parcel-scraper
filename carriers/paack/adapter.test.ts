@@ -5,6 +5,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { carrierScan } from '../../providers/shared/scans.js';
 import {
   adapter,
@@ -236,6 +237,20 @@ describe('Paack status vocabulary', () => {
     expect(statusMap.stage('', normalizeStatusWording(description))).toBe('delivered');
     const scan = (words: string) => ({ stage: 'delivered', description: words, providerCode: '', location: '' });
     expect(sameInstantIdentityPolicy.matches?.(scan(description), scan('Delivered'))).toBe(true);
+  });
+
+  it.each([
+    ['deliveredSafePlace', 'In a safe place'],
+    ['delivered3rdParty', 'With a 3rd party'],
+    ['collectedByCustomer', undefined],
+    ['delivered', undefined],
+  ] as const)('notes where %s left the parcel, for its owner alone', (label, note) => {
+    const route = successRoute();
+    route.activeEvent = { ...(route.activeEvent as object), id: 'SP037', label };
+    const result = parsePaackTrackingResponse(route, OFFICIAL_EXAMPLE_POSTCODE);
+    expect(result.current_stage).toBe('delivered');
+    expect(result.delivery_note).toBe(note);
+    if (note) expect(viewerText(result)).not.toContain(note);
   });
 
   it.each([

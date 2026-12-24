@@ -118,7 +118,8 @@ them, so that shape only suggests Paack as well.
 - Event descriptions are our own English wording. A failed step adds the reason its label
   stands for, in the words of the page's translations
   (`paack.co/shipments/locales/en/tracking.json`): "Delivery issue (Customer absent)". A delivery adds
-  where the parcel is: "Delivered (In a safe place)". An address
+  where the parcel is: "Delivered (In a safe place)", and unless it was collected at its point that is the
+  `delivery_note` too. An address
   that seems wrong and cash on delivery not paid are failed attempts, since the page promises
   another. `integrationError` is a delivery slot Paack corrected, not a failure. Unknown identifiers read "Shipment update" with no stage, so they are no step, and
   keep the identifier as the provider code so the next one can be mapped.

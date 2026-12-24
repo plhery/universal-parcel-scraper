@@ -392,6 +392,9 @@ export function parsePaackTrackingResponse(
   const until = explicitOffsetTime(order.pudo_expiration_date);
   // "Your order from Amazon": the shop that gave Paack the parcel.
   const retailer = clean(order.retailer_name, 120);
+  // Where a delivery left the parcel, or with whom, as its step says: "In a safe place".
+  const left = current.stage !== 'delivered' ? undefined : [current.description, ...events.map((event) => event.description)]
+    .map((words) => /^Delivered \(((?:In|With|To) .+)\)$/.exec(words ?? '')?.[1]).find(Boolean);
   const recipient = clean(order.full_name, 200);
   const street = clean(order.address, 200);
   const deliveryPostcode = typeof address?.post_code === 'string' && !pointPostcode ? clean(address.post_code, 16) : '';
@@ -409,6 +412,7 @@ export function parsePaackTrackingResponse(
     ...(/\p{L}/u.test(retailer) ? { sender_name: retailer } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(recipientAddress ? { receiver_address: recipientAddress } : {}),
+    ...(left ? { delivery_note: left } : {}),
     ...(destination ? { destination_country: destination } : {}),
     timezone: zone,
     events,
