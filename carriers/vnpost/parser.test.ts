@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseVnpost } from './parser.js';
 import { statusMap, vnpostStage } from './status.js';
 
@@ -30,8 +31,9 @@ describe('VNPost tracker reply', () => {
     expect(result.events!.map(event => event.stage ?? null)).toEqual(['delivered', null, 'out_for_delivery', 'in_transit', 'in_transit',
       'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted']);
     for (const event of result.events!) expect(event.description).not.toMatch(/CSKH|\(\d{6}:/);
-    // The delivery rows name the recipient and are not scans.
-    expect(JSON.stringify(result)).not.toMatch(/ubnd|Người nhận/i);
+    // The delivery rows name who took the item and are not scans.
+    expect(result.signed_by).toBe('ubnd phước giang');
+    expect(viewerText(result)).not.toMatch(/ubnd|Người nhận/i);
     expect(JSON.stringify(result)).toBe(JSON.stringify(result).normalize('NFC'));
     expect(resolveResult(result)).toMatchObject({ current_stage: 'delivered' });
   });
@@ -42,6 +44,16 @@ describe('VNPost tracker reply', () => {
       last_status_text: 'EDG - Đã giao bưu tá phát - Item out for physical delivery', last_update: '2026-03-17T08:55:52+07:00' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.slice(0, 2).map(event => event.provider_code)).toEqual(['KT18', 'KT12']);
+  });
+
+  it('names the postman of the latest delivery attempt, and who took the item only once it is delivered', () => {
+    const attempt = (day: string, name: string, text: string) => ({ ...delivered.delivery[0], NGAY_PHAT: `${day} 09:12:00`,
+      NGAY_CN: `Tuyến phát01 / ${name}.ÐT B.Tá:0900000001`, STATUSTEXT: text });
+    const taken = 'Đã phát thành công . Người nhận:()Người Mẫu';
+    const result = parseVnpost({ ...delivered, delivery: [attempt('28/02/2026', 'BƯU TÁ CŨ', 'Chưa phát được'), attempt('17/03/2026', 'BƯU TÁ MẪU', taken)] }, PUBLIC);
+    expect(result).toMatchObject({ signed_by: 'Người Mẫu', courier_name: 'BƯU TÁ MẪU', courier_phone: '0900000001' });
+    expect(viewerText(result)).not.toMatch(/MẪU|Mẫu|0900000001/);
+    expect(parseVnpost({ ...scans(9), delivery: [attempt('17/03/2026', 'BƯU TÁ MẪU', taken)] }, PUBLIC)).not.toHaveProperty('signed_by');
   });
 
   it('keeps a destination abroad and leaves a point outside Vietnam out', () => {

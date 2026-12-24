@@ -34,7 +34,7 @@ The reply holds the item in `info`, its scans oldest first in `locate` and its d
 delivery) and a wording that ends with its office in brackets; the office becomes the scan's
 place and the office's coordinates its point. `KT18`, the routing written in the second of the
 hand-over to the postman, keeps the stage before it. The delivery rows repeat the delivery scans
-with the recipient's name and are not read. A reference to a batch of items (`LO_GUI` 1) is
+and are not scans of their own; they name who took the item and the postman, with their phone. A reference to a batch of items (`LO_GUI` 1) is
 answered as indeterminate.
 
 ## Other entries

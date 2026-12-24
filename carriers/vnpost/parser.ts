@@ -1,4 +1,5 @@
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -15,6 +16,9 @@ const LOOKUP_FAILED = 'Không tra cứu được bưu gửi, vui lòng tra cứu
 // The customer-service line some scans end with, and the office a scan names last: "(571020: Quang Trung - Quảng Ngãi )".
 const HOTLINE = /\s*\(Đầu mối CSKH:[^()]*\)/gu;
 const OFFICE = /\s*\((\d{5,6}): ([^()]+)\)$/u;
+// A delivery row's postman after their round, "<round> / <name>.ÐT B.Tá:<phone>", and who took the item, "… Người nhận:()<name>".
+const POSTMAN = /\/\s*(\p{L}[^/\d:]{1,79}?)\s*\.?\s*[ĐÐ]T B\.\s?Tá\s*:\s*(\+?\d[\d .-]{7,14}\d)?/u;
+const TAKEN_BY = /Người nhận\s*:\s*(?:\([^()]*\))?\s*(\p{L}.{1,99})$/u;
 const FRACTION = /\.\d+(?=(?:Z|[+-]\d{2}:?\d{2})$)/i;
 
 /** A whole S10 number, or another item reference of letters and digits the tracker reads. */
@@ -53,8 +57,23 @@ function country(value: unknown): string | null {
   return /^([A-Z]{2}) - /.exec(clean(value, 80))?.[1] ?? null;
 }
 
+/** What the delivery attempts add to the scans: the postman of the latest, and who took a delivered item. */
+function people(rows: unknown, delivered: boolean): Partial<CarrierResult> {
+  const day = (row: Record<string, unknown>) => clean(row.NGAY_PHAT, 40).replace(/^(\d{2})\/(\d{2})\/(\d{4})/, '$3-$2-$1');
+  const attempts = (Array.isArray(rows) ? rows.slice(0, MAX_EVENTS) : []).filter(isRecord).sort((a, b) => day(b).localeCompare(day(a)));
+  const signer = delivered ? attempts.map((row) => TAKEN_BY.exec(clean(row.STATUSTEXT, 300).normalize('NFC'))?.[1]).find(Boolean) : undefined;
+  return {
+    ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(attempts.map((row) => {
+      const postman = POSTMAN.exec(clean(row.NGAY_CN, 300).normalize('NFC'));
+      return postman ? { name: postman[1], phone: postman[2] } : null;
+    })),
+  };
+}
+
 /**
- * The tracker's reply for one number: the item in `info`, its scans oldest first in `locate`.
+ * The tracker's reply for one number: the item in `info`, its scans oldest first in `locate`, its
+ * delivery attempts in `delivery`.
  * An answer with `errors.captcha` refused the picture's answer before looking the number up.
  */
 export function parseVnpost(payload: unknown, number: string): CarrierResult {
@@ -82,6 +101,7 @@ export function parseVnpost(payload: unknown, number: string): CarrierResult {
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
     last_status_text: shown.description!, last_update: newest.time!, expected_delivery: null,
     ...(staged?.stage === 'delivered' ? { delivered_at: staged.time! } : {}),
+    ...people(payload.delivery, staged?.stage === 'delivered'),
     ...(grams > 0 && grams < 1_000_000 ? { weight_kg: grams / 1000 } : {}),
     ...(destination && destination !== 'VN' ? { destination_country: destination } : {}), events,
   };
