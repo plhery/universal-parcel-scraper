@@ -134,6 +134,11 @@ export function parseBookurier(payload: unknown, raw: string): CarrierResult {
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightOf(payload.weight);
+  // The page's "Destinatar", masked, its "Adresă", a town and county, and its "Expeditor".
+  const party = (value: unknown, key: string) => (isRecord(value) ? clean(value[key], 200) : '');
+  const recipient = party(payload.recipient, 'name');
+  const address = party(payload.recipient, 'address');
+  const sender = party(payload.sender, 'name');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -142,6 +147,9 @@ export function parseBookurier(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

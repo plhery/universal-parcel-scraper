@@ -67,7 +67,8 @@ describe('Bookurier tracking adapter', () => {
     const result = parseBookurier(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Livrat', last_update: '2026-02-11T15:27:08+02:00', expected_delivery: null,
-      delivered_at: '2026-02-11T15:27:08+02:00', weight_kg: 3.5 });
+      delivered_at: '2026-02-11T15:27:08+02:00', weight_kg: 3.5, sender_name: 'EXEMPLU LIBRARIE SRL',
+      receiver_name: 'S******** E****', receiver_address: 'Brasov, Brasov' });
     expect(result.events!.map((event) => [event.time, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-02-11T15:27:08+02:00', 'Livrat', 'delivered', 'delivered'],
       ['2026-02-11T10:01:40+02:00', 'In masina spre livrare', 'out_for_delivery', 'out_for_delivery'],
@@ -79,8 +80,10 @@ describe('Bookurier tracking adapter', () => {
     expect(result.events![0]).toEqual({ time: '2026-02-11T15:27:08+02:00', location: 'BRASOV', description: 'Livrat',
       provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    // The masked recipient, their town, the sender and the reply's next token stay out.
-    expect(JSON.stringify(result)).not.toMatch(/S\*+|Brasov|EXEMPLU|bbbbbbbb/);
+    // The reply's next token stays out.
+    expect(JSON.stringify(result)).not.toMatch(/bbbbbbbb/);
+    const bare = parseBookurier({ ...fixture('delivered') as Record<string, unknown>, recipient: null, sender: { name: '' } }, DELIVERED);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(bare).not.toHaveProperty(field);
   });
 
   it('reads a parcel in transit, dating a repeated hour as its first occurrence', async () => {

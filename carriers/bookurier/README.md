@@ -28,10 +28,10 @@ with GLS Romania, DPD, Sameday and Cargus. Tracked through the lookup its tracki
   the order assigned to a courier, comes under `out_for_delivery`, but a partner's
   registration scan follows it hours later, so it stays registered. The summary's
   `is_delivered` and `is_returned` flags settle a delivery or a return.
-- The masked recipient name, their town, the sender's name and the scans' `details`, which the
-  page does not show, are not kept.
-- Changing a delivery on the page needs the last four digits of the recipient's phone.
-  Tracking does not, and the adapter never makes that request.
+- The recipient's name, masked, their town and county, and the sender's name are read as the page
+  shows them. The scans' `details`, which it does not show, are not kept.
+- Changing a delivery on the page, or seeing the recipient unmasked, needs the last four digits of
+  the recipient's phone. Tracking does not, and the adapter never makes that request.
 - A BOK reply names Bookurier as the courier and carries no partner number, so there is no
   hand-off. A shipment booked with a partner is filed under the partner's own number.
 
