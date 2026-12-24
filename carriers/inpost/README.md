@@ -162,6 +162,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 
 - A delivery estimate for numbers in Yodel's layouts alone. Pickup details depend on ShipX coverage and current
   collection evidence; the hub's place alone names only the town.
+- No pickup point for a parcel in a United Kingdom locker: ShipX does not know Yodel's layouts, the hub and InPost
+  UK's tracker give the town and the kind of point alone, and the postcode-less summary says only that the parcel is there.
 
 ## Testing
 
