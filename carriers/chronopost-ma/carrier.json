@@ -38,6 +38,7 @@
       "location",
       "origin",
       "destination",
+      "destination_country",
       "canonical_tracking_number",
       "parcel_count"
     ],
@@ -45,7 +46,8 @@
       "status",
       "history",
       "location",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "origin",

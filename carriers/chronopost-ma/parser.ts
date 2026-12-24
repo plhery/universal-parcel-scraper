@@ -1,6 +1,7 @@
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { chronopostMaStage } from './status.js';
@@ -101,6 +102,7 @@ export function parseChronopostMa(payload: unknown, rawNumber: string): CarrierR
   const newest = scans[0] ?? last;
   const stage = newest.classified;
   const town = recipientTown(payload.LastEvent);
+  const country = isRecord(payload.LastEvent) ? countryCode(clean(payload.LastEvent.RecipientCountry, 60)) : null;
   return {
     status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
@@ -108,6 +110,7 @@ export function parseChronopostMa(payload: unknown, rawNumber: string): CarrierR
     last_update: null,
     last_update_local: newest.event.local_time,
     ...(town ? { receiver_address: town } : {}),
+    ...(country ? { destination_country: country } : {}),
     events: (scans.length ? scans : [last]).map(scan => scan.event),
   };
 }
