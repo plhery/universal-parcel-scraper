@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CORREOS_PANAMA_ITEM, CorreosPanamaTracker } from './adapter.js';
 import { correosPanamaItemUrl, normalizeCorreosPanamaNumber, parseCorreosPanamaItem } from './parser.js';
 import { correosPanamaStage } from './status.js';
@@ -44,9 +45,9 @@ describe('Correos Panamá tracking adapter', () => {
     // The delivery abroad has no offset, so it gives no delivery instant.
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Deliver item (Inb)', last_update: null, last_update_local: '2026-06-23T09:27:00', expected_delivery: null,
-      destination_country: 'CA', events: expect.any(Array) });
+      signed_by: 'R R', destination_country: 'CA', events: expect.any(Array) });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location, event.description, event.stage])).toEqual([
-      // Who signed is dropped.
+      // Who signed is a field, not part of the scan.
       ['2026-06-23T09:27:00', 'J7V, Canada', 'Deliver item (Inb)', 'delivered'],
       ['2026-06-23T07:21:00', 'J7V, Canada', 'Send item out for physical delivery (Inb)', 'out_for_delivery'],
       ['2026-06-23T00:16:00', 'J7V, Canada', 'Receive item at delivery office (Inb)', 'in_transit'],
@@ -77,6 +78,12 @@ describe('Correos Panamá tracking adapter', () => {
     expect(result.events![1]).toMatchObject({ time: '2026-11-02T09:05:00-05:00', location: 'Panama', stage: 'failed_attempt',
       description: 'Unsuccessful item delivery attempt (Inb): Addressee absent; Item held at the delivery office' });
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON|0815/);
+    // The delivery scan names who took the item; a line without a name gives nobody.
+    const delivered = (extra: string) => parseCorreosPanamaItem(withRows(row('11/03/2026 12:30:00 p. m.', 'Panama', 'PANAMA 0815', 'Deliver item (Inb)', extra)), EMS);
+    const signed = delivered('SIGNED BY : SAMPLE PERSON');
+    expect(signed.signed_by).toBe('SAMPLE PERSON');
+    expect(viewerText(signed)).not.toMatch(/SAMPLE PERSON/);
+    expect(delivered('SIGNED BY : -')).not.toHaveProperty('signed_by');
   });
 
   it('reads the notice for a code the tracker holds nothing for as not found', async () => {

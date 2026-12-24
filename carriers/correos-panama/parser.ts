@@ -29,6 +29,8 @@ const CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2})\s*([ap])
 // The details of the extra information that are kept: why an item was not
 // delivered, what happens next, and why it is held.
 const DETAIL = /^(?:Reason|Measure|Retention reason)\s*:\s*(.+)$/i;
+// The extra information's line that names who took a delivered item.
+const SIGNED = /^-?\s*signed\s+by\s*:\s*(.+)$/i;
 // An inward scan, in the country the item was sent to.
 const INWARD = /\(inb\)$/i;
 // A run of four or more digits, as an office's postcode is written.
@@ -89,22 +91,23 @@ function officeOf(text: string): string {
   return /\p{L}/u.test(office) ? office : '';
 }
 
-/** The extra information's kept details, one a line; anything else, such as who signed, is dropped. */
-function detailsOf(cell: Cheerio<AnyNode>): string[] {
+/** The extra information's lines a pattern reads, one detail a line. */
+function detailsOf(cell: Cheerio<AnyNode>, pattern: RegExp): string[] {
   const copy = cell.clone();
   copy.find('br').replaceWith('\n');
-  return copy.text().split('\n').map((line) => DETAIL.exec(clean(line, 200))?.[1]).filter((detail): detail is string => Boolean(detail))
+  return copy.text().split('\n').map((line) => pattern.exec(clean(line, 200))?.[1]).filter((detail): detail is string => Boolean(detail))
     .map((detail) => clean(detail, 120));
 }
 
-interface Scan { event: CarrierEvent; country: string | null; wording: string }
+interface Scan { event: CarrierEvent; country: string | null; wording: string; signer: string | undefined }
 
-function scanOf(clock: string, countryName: string, office: string, wording: string, details: readonly string[]): Scan {
+function scanOf(clock: string, countryName: string, office: string, wording: string, extra: Cheerio<AnyNode>): Scan {
   if (!wording) throw new SchemaError(PROVIDER, 'Correos Panamá returned a scan without wording');
   const country = countryName ? countryCode(countryName) : null;
   const place = officeOf(office);
   // The office, then its country, which a scan can name alone.
   const location = place.toLowerCase() === countryName.toLowerCase() ? countryName : [place, countryName].filter(Boolean).join(', ');
+  const details = detailsOf(extra, DETAIL);
   const description = details.length ? `${wording}: ${details.join('; ')}` : wording;
   const staged = correosPanamaStage(wording);
   const event: CarrierEvent = {
@@ -113,7 +116,7 @@ function scanOf(clock: string, countryName: string, office: string, wording: str
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, country, wording };
+  return { event, country, wording, signer: detailsOf(extra, SIGNED).find((name) => /\p{L}/u.test(name)) };
 }
 
 /**
@@ -142,7 +145,7 @@ export function parseCorreosPanamaItem(html: string, rawNumber: string): Carrier
     if (cells.length !== CELLS) throw new SchemaError(PROVIDER, 'Correos Panamá returned an invalid history row');
     const text = (index: number, length: number) => clean(cells.eq(index).text(), length);
     // IPS writes some countries' names in ISO's style, "Netherlands (the)".
-    return scanOf(text(0, 40), text(1, 80).replace(/\s*\(the\)$/i, ''), text(2, 120), text(3, 200), detailsOf(cells.eq(6)));
+    return scanOf(text(0, 40), text(1, 80).replace(/\s*\(the\)$/i, ''), text(2, 120), text(3, 200), cells.eq(6));
   });
   const seen = new Set<string>();
   const unique = scans.filter((scan) => {
@@ -158,6 +161,7 @@ export function parseCorreosPanamaItem(html: string, rawNumber: string): Carrier
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? current!.time ?? null : null;
+  const signer = stage === 'delivered' ? unique.find(({ event }) => event === current)?.signer : undefined;
   // An inward scan is recorded in the country the item was sent to.
   const destination = unique.find((scan) => scan.country && INWARD.test(scan.wording))?.country;
   return {
@@ -168,6 +172,7 @@ export function parseCorreosPanamaItem(html: string, rawNumber: string): Carrier
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events,
   };

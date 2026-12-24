@@ -29,8 +29,8 @@ Panama gets Panama's offset, UTC-5 all year; a scan abroad keeps its wall clock.
 
 The tracking server does not answer, Panamanian addresses included, so no parcel can be read.
 
-The next office is a plan, not a scan, and who signed is dropped; the extra information keeps
-only a failed delivery's reason and what happens next.
+The next office is a plan, not a scan, and is dropped. The extra information gives who signed for a
+delivered item, and otherwise only a failed delivery's reason and what happens next.
 
 ## Links
 

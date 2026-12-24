@@ -53,11 +53,11 @@
       "location",
       "scan_times",
       "destination_country",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "signatory"
     ],
     "discarded": [
-      "next_office",
-      "signatory"
+      "next_office"
     ],
     "unavailable": [
       "eta",
