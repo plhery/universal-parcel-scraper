@@ -22,7 +22,8 @@ makes.
   which the page reports as not found. A 404, a 405 or a redirect is a moved route, and the
   detail route answers an identifier it does not know with a 500.
 - The shipment must be the one the lookup named, and its agency code and delivery note number
-  must make the sixteen-digit service number asked.
+  must make the sixteen-digit service number asked. One without a scan yet is a shipment the carrier
+  knows (`listed`).
 - Recognition gets no postcode, so `tracking.recognition.pattern` limits it to the 24-digit
   label. It makes the same requests.
 

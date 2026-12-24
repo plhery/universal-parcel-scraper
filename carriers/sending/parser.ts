@@ -94,7 +94,8 @@ export function parseSending(html: string, raw: string): CarrierResult {
   const table = $('#tracking table');
   if (table.length > 1) throw new SchemaError(PROVIDER, 'Sending returned more than one history');
   const rows = table.find('tr');
-  if (!rows.length) throw new NoHistoryError(PROVIDER);
+  // The page names the shipment before its first scan.
+  if (!rows.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Sending returned an oversized history');
 
   const events: CarrierEvent[] = [];
@@ -118,7 +119,7 @@ export function parseSending(html: string, raw: string): CarrierResult {
     // Some scans carry the day alone, written as midnight.
     events.push({ local_time: clock === '00:00' ? day : `${day}T${clock}:00`, description, ...(location ? { location } : {}) });
   }
-  if (events.every(event => isSendingReceipt(event.description!))) throw new NoHistoryError(PROVIDER);
+  if (events.every(event => isSendingReceipt(event.description!))) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
   // The receipt names whoever took the parcel, beside the delivery's own scan and at its minute.
   const deliveries = new Set(events.filter(event => sendingMappedStage(event.description!) === 'delivered').map(event => event.local_time));

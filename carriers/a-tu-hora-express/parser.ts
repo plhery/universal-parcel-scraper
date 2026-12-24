@@ -183,7 +183,8 @@ export function parseATuHora(payload: unknown, credential: ATuHoraCredential, gu
     seen.add(scan.key);
     events.push(scan.event);
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER);
+  // The tracker named the shipment, which has no scan yet.
+  if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   // Newest first by wall clock; rows of one clock keep the reply's order.
   const ordered = events.map((event, index) => ({ event, index }))
     .sort((left, right) => String(right.event.local_time).localeCompare(String(left.event.local_time)) || left.index - right.index)

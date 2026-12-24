@@ -247,7 +247,7 @@ describe('A Tu Hora Express HTTP adapter', () => {
         .toThrow(expect.objectContaining({ kind: 'schema' }));
     }
     const empty = changed('delivered', (data) => { Object.assign(data, { estados: [], ultEstado: null }); });
-    expect(() => parseATuHora(empty, DELIVERED_CREDENTIAL, DELIVERED_GUID)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    expect(() => parseATuHora(empty, DELIVERED_CREDENTIAL, DELIVERED_GUID)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
     // A newest row missing from `estados` still counts.
     const latest = changed('delivered', (data) => { data.estados.shift(); });
     expect(parseATuHora(latest, DELIVERED_CREDENTIAL, DELIVERED_GUID).events).toHaveLength(8);

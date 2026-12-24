@@ -18,6 +18,7 @@ Tracks Sending shipments through the lookup the search page on sending.es makes.
   reply, and a 403 or a bot check is a challenge.
 - The tracker also finds a shipment by other references, and then names that shipment. The
   page's heading must name the number asked: another shipment is inconclusive.
+- A page that names the number but shows no scan yet is a shipment Sending knows (`listed`).
 - Recognition makes the same lookup.
 
 ## Notes

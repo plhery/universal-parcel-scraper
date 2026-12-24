@@ -148,6 +148,14 @@ describe('Sending tracking adapter', () => {
     expect(() => parseSending(delivered, '123400000012')).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('knows a shipment whose page has no scan yet, but not another shipment without one', async () => {
+    const empty = edit($ => $('#tracking tr').remove());
+    await expect(carrier(tracker(empty)).track({ number: DELIVERED })).rejects.toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
+    await expect(carrier(tracker(empty)).recognize!(DELIVERED)).resolves.toMatchObject({ known: true });
+    const other = edit($ => $('#header-text h2').text('123400000099'), empty);
+    await expect(carrier(tracker(other)).recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'indeterminate', reason: undefined });
+  });
+
   it('refuses a number Sending does not issue without a request', async () => {
     expect(normalizeSendingNumber('1234-0000-0011')).toBe(DELIVERED);
     const fetcher = vi.fn<typeof fetch>();
@@ -189,9 +197,9 @@ describe('Sending tracking adapter', () => {
       expect(() => parseSending(body, DELIVERED)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
     const empty = edit($ => $('#tracking tr').remove());
-    expect(() => parseSending(empty, DELIVERED)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseSending(empty, DELIVERED)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
     const receiptOnly = edit($ => $('#tracking tr').not(':nth-child(1), :nth-child(3)').remove());
-    expect(() => parseSending(receiptOnly, DELIVERED)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseSending(receiptOnly, DELIVERED)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
 
     const session = (response: Response) => vi.fn<typeof fetch>().mockResolvedValueOnce(response).mockResolvedValueOnce(reply(delivered));
     const failures: [Response, string][] = [
