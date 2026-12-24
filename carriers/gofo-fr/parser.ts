@@ -103,6 +103,21 @@ export function gofoPlace(location: string, region: GofoRegion): string {
     FRENCH_PARTICLES.has(word) && !/(?:^|,)\s*$/.test(lower.slice(0, offset)) ? word : word[0]!.toLocaleUpperCase('fr-FR') + word.slice(1)));
 }
 
+/**
+ * GOFO's estimate, read as its client does: `edtType` 2 is a window on one day, from `edtStartTime` to `edtEndTime`;
+ * 3 is a day, that of `edtStartTime`; any other type leaves `expectedDeliveryTime`. A window that is filled under
+ * another type, or not written with its offset, is named as unread. An `ended` parcel has no estimate left.
+ */
+function estimate(item: Record<string, unknown>, ended: boolean): Partial<CarrierResult> {
+  const type = cleanScalar(item.edtType, 8);
+  const instant = (value: unknown) => typeof value === 'string' ? explicitOffsetTime(value.trim())?.iso ?? null : null;
+  const start = instant(item.edtStartTime), end = instant(item.edtEndTime);
+  if (type === '2' && start && end) return ended ? { expected_delivery: null } : { expected_delivery: end, expected_delivery_from: start };
+  if (type === '3' && start) return { expected_delivery: ended ? null : gofoDeliveryDate(item.edtStartTime) };
+  return { expected_delivery: ended ? null : gofoDeliveryDate(item.expectedDeliveryTime),
+    ...unreadEstimates({ edtStartTime: item.edtStartTime, edtEndTime: item.edtEndTime }) };
+}
+
 export function parseRegionalGofo(payload: unknown, rawNumber: string, region: GofoRegion,
   stageOf: (code: string, description: string) => Stage | undefined): CarrierResult {
   const provider = `GOFO ${region}`;
@@ -172,9 +187,8 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
   const service = clean(item.serviceName, 80);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: deliveredAhead ? DELIVERED[region] : latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
-    expected_delivery: stage && GOFO_ENDED_STAGES.has(stage) ? null : gofoDeliveryDate(item.expectedDeliveryTime),
-    // The estimate's window, which the adapter does not read yet, is named when its start or end is filled.
-    ...unreadEstimates({ edtStartTime: item.edtStartTime, edtEndTime: item.edtEndTime }),
+    ...estimate(item, stage !== undefined && GOFO_ENDED_STAGES.has(stage)),
+    ...(typeof item.weight === 'number' && item.weight > 0 ? { weight_kg: item.weight } : {}),
     destination_country: region, canonical_tracking_number: waybill,
     ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), ...(service ? { service_name: service } : {}),
     ...(Number(item.trackEventCount) > rows.length || events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };

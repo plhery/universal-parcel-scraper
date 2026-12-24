@@ -58,9 +58,11 @@ sorting centre after a delivery problem is an exception; France's gives its reas
 text under the scan, `Motif : …`, which joins the scan's sentence as a failed delivery's does. The client's return
 category establishes a return to the sender. The service name is retained as
 the carrier supplies it. `expected_delivery` is GOFO's `expectedDeliveryTime`,
-kept as a date until the parcel is delivered or returned. A filled `edtStartTime`
-or `edtEndTime`, which the adapter does not read yet, is named in
-`unread_estimates`.
+kept as a date until the parcel is delivered or returned. As in the client, `edtType` 2
+replaces it with the window from `edtStartTime` to `edtEndTime` and 3 with the day of
+`edtStartTime`; a window under another type is named in `unread_estimates`.
+`weight` is in kilograms: TopYou states the same figure with its unit for a parcel it
+hands to GOFO. GOFO weighs some parcels again, and its figure then differs from the seller's.
 
 ## Limitations
 
@@ -68,7 +70,6 @@ An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
 inconclusive rather than not-found. Proof images, whether a delivery code was
 asked, the rest of the support text under a scan and unrelated references are excluded.
-Weight has no verified unit.
 
 ## Live test
 

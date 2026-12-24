@@ -32,9 +32,7 @@ Stages follow operation codes, and delivery requires affirmative wording.
 and GOFO has not received it yet. "Bezorging mislukt" is a failed attempt,
 whatever reason follows it; the client's generic alert category stays an
 exception. The client's return category establishes a return to the sender.
-`expected_delivery` is GOFO's `expectedDeliveryTime`, kept as a date until the
-parcel is delivered or returned. A filled `edtStartTime` or `edtEndTime`, which
-the adapter does not read yet, is named in `unread_estimates`.
+The estimate, its window and the weight are read as [GOFO France](../gofo-fr/README.md) describes.
 
 ## Limitations
 

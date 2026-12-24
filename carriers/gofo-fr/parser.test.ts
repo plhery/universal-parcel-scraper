@@ -139,7 +139,7 @@ describe.each(cases)('GOFO $region identity and history', ({ region, number, par
       expected_delivery: null, delivered_at: region === 'fr' ? '2026-01-04T12:00:00+01:00' : '2026-01-05T12:00:00+01:00' });
     expect(result.events).toHaveLength(count);
     expect(result.events?.[0]).toMatchObject({ description: left, provider_code: '205', stage: 'delivered', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE (?:SUPPORT|REFERENCE|SIGNATURE|PROOF|NOTICE)|weight|proof|\bpin\b|reference/i);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE (?:SUPPORT|REFERENCE|SIGNATURE|PROOF|NOTICE)|proof|\bpin\b|reference/i);
   });
 
   it("keeps GOFO's expected delivery date until the parcel is delivered or returned, as a date", () => {
@@ -155,7 +155,31 @@ describe.each(cases)('GOFO $region identity and history', ({ region, number, par
     expect(parse(returned, number)).toMatchObject({ current_stage: 'returned', expected_delivery: null });
   });
 
-  it("names the estimate's window, which the adapter does not read yet, when GOFO fills it", () => {
+  it("reads the estimate's window as GOFO's client does", () => {
+    const windowed = fixture(region); bind(windowed);
+    const latest = { ...item(windowed).trackEventList[0], processCode: '200', mainContent: 'In transit', processContent: 'In transit' };
+    windowed.data[0].trackEventList[0] = latest; bind(windowed);
+    Object.assign(item(windowed), { status: 'Transit', expectedDeliveryTime: '2026-01-09', edtType: '2',
+      edtStartTime: '2026-01-05T09:00:00.000+0100', edtEndTime: '2026-01-05T13:00:00.000+0100' });
+    const result = normalizeCarrierResult(parse(windowed, number));
+    expect(result).toMatchObject({ expected_delivery_from: '2026-01-05T09:00:00+01:00', expected_delivery: '2026-01-05T13:00:00+01:00' });
+    expect(result).not.toHaveProperty('unread_estimates');
+    Object.assign(item(windowed), { edtType: 3, edtEndTime: null });
+    expect(parse(windowed, number)).toMatchObject({ expected_delivery: '2026-01-05' });
+    expect(parse(windowed, number)).not.toHaveProperty('expected_delivery_from');
+    Object.assign(item(windowed), { edtType: '1' });
+    expect(parse(windowed, number)).toMatchObject({ expected_delivery: '2026-01-09', unread_estimates: ['edtStartTime'] });
+  });
+
+  it('reads the weight in kilograms and leaves out an empty one', () => {
+    const weighed = fixture(region);
+    for (const [weight, kilograms] of [[0.213, 0.213], [0, undefined], [null, undefined], ['1.2', undefined]]) {
+      item(weighed).weight = weight;
+      expect(parse(weighed, number).weight_kg).toBe(kilograms);
+    }
+  });
+
+  it("names the estimate's window when GOFO fills it under a type its client does not name", () => {
     expect(parse(fixture(region), number)).not.toHaveProperty('unread_estimates');
     const windowed = fixture(region);
     Object.assign(item(windowed), { edtType: 'RANGE', edtStartTime: '2026-01-05T09:00:00.000+0100', edtEndTime: '2026-01-05T13:00:00.000+0100' });

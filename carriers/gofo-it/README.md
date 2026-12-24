@@ -45,10 +45,7 @@ sorting centre after a delivery problem is an exception; the client's return
 category establishes a return to the sender. The service name is retained as
 the carrier supplies it. A delivery scan keeps GOFO's sentence, which says to whom
 the parcel was handed or where it was left, and the house number.
-`expected_delivery` is GOFO's `expectedDeliveryTime`,
-kept as a date until the parcel is delivered or returned. A filled `edtStartTime`
-or `edtEndTime`, which the adapter does not read yet, is named in
-`unread_estimates`.
+The estimate, its window and the weight are read as [GOFO France](../gofo-fr/README.md) describes.
 
 ## Limitations
 
@@ -56,7 +53,6 @@ An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
 inconclusive rather than not-found. Proof images, whether a delivery code was
 asked, the support text under a scan and unrelated references are excluded.
-Weight has no verified unit.
 
 ## Live test
 
