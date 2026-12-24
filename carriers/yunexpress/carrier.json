@@ -44,7 +44,11 @@
       "history",
       "location",
       "delivery_partner",
-      "order_references"
+      "order_references",
+      "eta",
+      "delivery_tracking_number",
+      "destination_country",
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
@@ -53,15 +57,17 @@
       "delivery_partner",
       "recipient_name",
       "recipient_address",
-      "pickup_point"
+      "pickup_point",
+      "eta",
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "discarded": [
       "order_references",
-      "unlabelled_weight"
+      "unlabelled_weight",
+      "proof_of_delivery"
     ],
-    "unavailable": [
-      "eta"
-    ]
+    "unavailable": []
   },
   "links": [
     {

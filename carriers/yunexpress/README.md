@@ -151,10 +151,15 @@ tried no door and is a delay, as WanbExpress reads it. The parcel back at the st
 ("Back To DS.") after that run is no attempt either, and after the driver's failed
 attempt it is that attempt told again.
 
-The reply carries a weight without a unit and with placeholder values for some
-services, and estimate fields the page never shows, so neither is read. The
-customer's order number only binds a lookup made by it and is never reported. The consignee's name and address become
-`receiver_name` and `receiver_address`. A reply without the consignee gives the
+The reply carries a weight without a unit and with placeholder values for some services, so it is
+not read. The page's "Estimated delivery time" becomes the expected delivery, from its first day to
+its last, until a newer scan passes it; no public sample shows one, so a date in another form than a
+year, a month and a day is only named as unread. Notes that open beside a scan, a proof of
+delivery's pictures and the history of a parcel sent again under a new number have places in the
+page's script, and are not read: no public sample shows what they hold. A delivery of GOFO's can
+carry coordinates, which are the recipient's door and not a facility: they are not told. The
+customer's order number only binds a lookup made by it and is never reported. The consignee's name
+and address become `receiver_name` and `receiver_address`. A reply without the consignee gives the
 name on its latest event.
 
 Scan stages come from [status.ts](status.ts), which compares Yuntrack's wording

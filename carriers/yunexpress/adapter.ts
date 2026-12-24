@@ -6,6 +6,8 @@ import { carrierIdsFromPartnerLinks } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
+import { isDayAhead, isEmptyDate, windowEstimate } from '../../core/result/window.js';
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
@@ -362,6 +364,18 @@ function contactPartner(notes: unknown, reference: string, country: string): str
 // A partner's return: La Poste's of a parcel nobody collected abroad, or one said without its reason.
 const SENT_BACK = /^(?:returned \(unclaimed item\)|shipment has been returned to sender\.?)$/i;
 
+/**
+ * The page's "Estimated delivery time", from `etdFormDate`, spelled so, to `etdToDate`. The page also shows one end alone.
+ * It prints both as they come, so a form this cannot read is named as unread.
+ */
+function plannedDelivery(info: Record<string, unknown>, newestFirst: readonly CarrierEvent[]): Partial<CarrierResult> {
+  const end = (value: unknown) => isEmptyDate(value) ? '' : clean(value, 64).replace(/[T ]00:00(?::00(?:\.0+)?)?$/, '');
+  const [from, to] = [end(info.etdFormDate), end(info.etdToDate)];
+  const estimate = windowEstimate(from, to);
+  if (!estimate.expected_delivery) return unreadEstimates({ 'TrackInfo.etdFormDate': from, 'TrackInfo.etdToDate': to });
+  return isDayAhead(estimate.expected_delivery, newestFirst, (event) => event.time ?? event.local_time) ? estimate : {};
+}
+
 export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const number = normalizeYunExpressNumber(trackingNumber);
   if (isRecord(payload) && [1003, 1004].includes(Number(payload.Code))) throw new ChallengeError('YunExpress', 'YunExpress requires its interactive tracking verification');
@@ -505,12 +519,14 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const consignee = isRecord(info.ConsigneeInfo) ? info.ConsigneeInfo : {};
   const receiverName = clean(consignee.name, 120) || clean(last.ConsigneeName, 120);
   const receiverAddress = clean(consignee.address, 300);
+  const stage = classified?.stage;
   // The first event is the exact latest event, so its code belongs to it.
-  return { ...(ordered ? { canonical_tracking_number: ordered } : {}),
-    status: classified?.status ?? yunExpressCodeStatus(last.TrackingStatus) ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
+  const status = classified?.status ?? yunExpressCodeStatus(last.TrackingStatus) ?? 'unknown';
+  return { ...(ordered ? { canonical_tracking_number: ordered } : {}), status, ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
-    ...(classified?.stage === 'delivered' && decided?.time ? { delivered_at: decided.time } : {}),
+    ...(stage === 'delivered' && decided?.time ? { delivered_at: decided.time } : {}),
+    ...(status === 'delivered' || stage?.startsWith('return') ? {} : plannedDelivery(info, dated)),
     ...(handoff ? { delivery_tracking_number: handoff, ...(partner ? { delivery_carrier: partner } : {}) } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), events: dated.slice(0, 100) };
 }

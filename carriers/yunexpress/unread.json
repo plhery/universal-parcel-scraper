@@ -1,0 +1,8 @@
+{
+  "ResultList[].TrackData.ProcessGroupList[].ProcessGroupDate": "The day the group's scans share; each scan has its own time.",
+  "ResultList[].TrackData.ProcessGroupList[].ProcessDetailList[].Comments[]": "Notes the page opens beside a scan: free text whose sense no public sample shows, and which can name a person.",
+  "ResultList[].TrackInfo.LastTrackEvent.dataCreateTimeZone": "The clock of the database that stored the scan, not of the scan.",
+  "ResultList[].TrackInfo.TrackEventDetails[].ProcessContent": "The same scans again; their count tells whether the history is whole.",
+  "ResultList[].TrackInfo.TrackingStatus": "The newest scan's code again, which is read there.",
+  "ResultList[].TrackNotification[]": "A notice the page's script keeps and never shows."
+}

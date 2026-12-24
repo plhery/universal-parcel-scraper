@@ -149,6 +149,28 @@ describe('YunExpress captured response projection', () => {
     expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null })).not.toContain('PRIVATE');
   });
 
+  it("tells the page's estimated delivery time while it is ahead of the scans", () => {
+    const planned = (from: unknown, to: unknown) => {
+      const payload = fixture();
+      Object.assign(payload.ResultList[0].TrackInfo, { etdFormDate: from, etdToDate: to });
+      const { expected_delivery: until, expected_delivery_from: since, unread_estimates: unread } = parse(payload, NUMBER);
+      return { until, since, unread };
+    };
+    expect(planned('2026-03-24', '2026-03-27')).toEqual({ since: '2026-03-24', until: '2026-03-27' });
+    expect(planned('', '2026-03-27 00:00:00')).toEqual({ until: '2026-03-27' });
+    // The newest scan is of 20 March.
+    expect(planned('2026-03-14', '2026-03-17')).toEqual({});
+    expect(planned('0001-01-01', ' ')).toEqual({});
+    expect(planned('03/04/2026', '')).toEqual({ unread: ['TrackInfo.etdFormDate'] });
+  });
+  it('gives a delivered parcel no estimate', () => {
+    const payload = fixture('la-poste-relay');
+    Object.assign(payload.ResultList[0].TrackInfo, { etdFormDate: '2026-07-08', etdToDate: '2026-07-10' });
+    const result = parse(payload, NUMBER);
+    expect(result.status).toBe('delivered');
+    expect(result.expected_delivery).toBeUndefined();
+  });
+
   it.each(['description', 'location', 'clock', 'missing summary'])('rejects a latest %s mismatch instead of returning older progress', mode => {
     const payload = fixture();
     const item = payload.ResultList[0];
