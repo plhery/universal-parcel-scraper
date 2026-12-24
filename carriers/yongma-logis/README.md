@@ -22,8 +22,9 @@ businesses.
   Korean wording. An order without rows stands on its code alone.
 - Rows give a date, a centre and a status; failed deliveries a reason and a time, and they read as failed attempts.
   Times have no zone: each keeps its wall clock in `local_time`, and a date alone is that day at midnight.
-- The window shows the order's waybill: an answer naming another number is inconclusive. The sender, recipient,
-  addresses, quantities, centre, vehicle, driver, phones and goods are not read.
+- The window shows the order's waybill: an answer naming another number is inconclusive. The sender's name, the
+  recipient and their address are read, and the driver with their phone once the parcel is out for delivery. The
+  sender's address, quantities, vehicle, goods and the centres' phones are not.
 
 ## Limitations
 

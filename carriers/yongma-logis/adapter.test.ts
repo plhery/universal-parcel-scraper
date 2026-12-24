@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeYongmaNumber, parseYongmaReply, yongmaCodeStage, YONGMA_LOOKUP, yongmaPage, yongmaRequest, yongmaStepStage,
   YongmaTracker } from './adapter.js';
 
@@ -28,7 +29,14 @@ describe('Yongma Logis replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '배송완료', last_update: null, last_update_local: '2026-03-12T00:00:00', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/김용마|3333|예시|12가|김포시|송파구|0212345678|2\/2\/0/);
+    expect(result).toMatchObject({ sender_name: '예시제약', receiver_name: '예시약국', receiver_address: '서울특별시 송파구 예시로 2',
+      courier_name: '김용마', courier_phone: '01033334444' });
+    expect(viewerText(result)).not.toMatch(/김용마|3333|예시약국|송파구/);
+    // The sender's address, the vehicle, the goods, the quantities and the centres' phones stay out.
+    expect(JSON.stringify(result)).not.toMatch(/예시상품|12가|김포시|0212345678|2\/2\/0/);
+    // Before the round, the driver may be another leg's.
+    const early = parseYongmaReply(answer({ orders: [{ DELI_STS_CD: '200', DRV_NM: '김용마', MPNO: '01033334444', STOP_NM: '예*약국' }] }), NUMBER);
+    for (const field of ['courier_name', 'courier_phone', 'receiver_name']) expect(early).not.toHaveProperty(field);
   });
 
   it('sorts the codes into the window’s steps and reads rows worded as one', () => {

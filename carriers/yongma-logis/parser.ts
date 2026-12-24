@@ -7,7 +7,7 @@
  * that entry's fields into a form (sender, recipient and their addresses, the waybill `OWR_ORD_NO`, quantities, centre,
  * vehicle, driver and phone), lists the goods of `resultList3` and the failed deliveries of `resultList4` (`ODR_NO`,
  * `NDLVY_RESN_NM`, `NDLVY_DTM`). With all four lists empty it says it found nothing for the number: only that is not
- * found. The adapter reads the rows, the status code, the waybill and the failed deliveries.
+ * found. The adapter reads the rows, the status code, the waybill, the failed deliveries and the order's people.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -98,6 +98,23 @@ function list(reply: Record<string, unknown>, key: string): unknown[] {
   return value;
 }
 
+/** The order's people: the sender, the recipient and their address, and the driver once the parcel is on their round. Masked values are none. */
+function people(entry: Record<string, unknown> | undefined, stage: Stage | undefined): Partial<CarrierResult> {
+  const read = (key: string, max: number) => {
+    const written = text(entry?.[key], max);
+    return written.includes('*') ? '' : written;
+  };
+  const [sender, recipient, address] = [read('OWR_NM', 120), read('STOP_NM', 120), read('ADRES', 300)];
+  const onRound = stage === 'out_for_delivery' || stage === 'failed_attempt' || stage === 'delivered';
+  const [name, phone] = onRound ? [read('DRV_NM', 80), read('MPNO', 40)] : ['', ''];
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(name ? { courier_name: name, ...(phone ? { courier_phone: phone } : {}) } : {}),
+  };
+}
+
 /** The service's answer for one waybill: its rows and failed deliveries newest first, on their wall clocks. */
 export function parseYongmaReply(body: string, raw: string): CarrierResult {
   const number = normalizeYongmaNumber(raw);
@@ -153,7 +170,7 @@ export function parseYongmaReply(body: string, raw: string): CarrierResult {
     // An order without rows stands on its status code, when the window's script sorts it.
     if (!coded) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     return { status: languageStageStatus(coded.stage), current_stage: coded.stage, current_stage_source: 'carrier_map',
-      last_status_text: coded.step, last_update: null, expected_delivery: null, summary_only: true, events: [] };
+      last_status_text: coded.step, last_update: null, expected_delivery: null, ...people(entry, coded.stage), summary_only: true, events: [] };
   }
   // Newest first. Rows of one clock follow the direction the list runs in: oldest first unless its first row is newer
   // than its last. A failed delivery on a row's clock comes after the row.
@@ -177,6 +194,7 @@ export function parseYongmaReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...people(entry, stage),
     events,
   };
 }
