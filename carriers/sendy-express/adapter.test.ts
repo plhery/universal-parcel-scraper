@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SENDY_LOOKUP } from './adapter.js';
 import { normalizeSendyNumber, parseSendy } from './parser.js';
 import { statusMap } from './status.js';
@@ -75,6 +76,8 @@ describe('Sendy Express replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Parcel Delivered', last_update: '2023-03-21T07:39:18Z', expected_delivery: null, weight_kg: 2.4,
+      receiver_name: 'Example Recipient', receiver_address: '1, Jalan Contoh, 47301, Petaling Jaya, Selangor, MY',
+      courier_name: 'EXAMPLE CAPTAIN', courier_phone: '60100000000',
       events: [
         { time: '2023-03-21T07:39:18Z', description: 'Parcel Delivered', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2023-03-21T01:21:28Z', description: 'Parcel Out for Delivery', provider_code: 'out_for_delivery', location: 'Selangor Hub', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -84,7 +87,8 @@ describe('Sendy Express replies', () => {
         { time: '2023-03-14T07:52:32Z', description: 'Parcel Order Placed', provider_code: 'order_placed', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Example|CAPTAIN|60100000000|ZZZ0000|Jalan|attachments|3\.1,101\.6/);
+    expect(viewerText(result)).not.toMatch(/Example|CAPTAIN|60100000000|Jalan/);
+    expect(JSON.stringify(result)).not.toMatch(/ZZZ0000|attachments|3\.1,101\.6/);
   });
 
   it('answers a piece of the shipment or its reference, and no other number', () => {

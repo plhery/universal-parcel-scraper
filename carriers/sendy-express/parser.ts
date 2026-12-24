@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -75,7 +76,15 @@ function wordingOf(text: string, info: unknown): string {
   return text.slice(0, Math.min(...cuts)).replace(LEAD_IN, '').trim();
 }
 
-function eventOf(scan: unknown, index: number): { event: CarrierEvent & { time: string }; timestamp: number; index: number } {
+interface Scan { event: CarrierEvent & { time: string }; timestamp: number; index: number; courier: NamedCourier | null }
+
+/** A person's detail, unless it is masked. */
+const personal = (value: unknown, max: number): string => {
+  const written = typeof value === 'string' ? clean(value, max) : '';
+  return written.includes('*') ? '' : written;
+};
+
+function eventOf(scan: unknown, index: number): Scan {
   if (!isRecord(scan)) return invalid('Sendy returned an invalid scan');
   const code = keyOf(scan.en_name) ?? invalid('Sendy returned an invalid scan key');
   const clock = explicitOffsetTime(scan.created_at) ?? invalid('Sendy returned an invalid scan time');
@@ -93,24 +102,27 @@ function eventOf(scan: unknown, index: number): { event: CarrierEvent & { time: 
     event: { time: clock.iso, description, provider_code: code, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) },
     timestamp: clock.timestamp, index,
+    courier: stage === 'out_for_delivery' ? { name: personal(info.driver_name, 80), phone: personal(info.driver_phone, 40) } : null,
   };
 }
 
 /**
- * Reads the tracker's reply for one number. Its scans carry an instant each. Names, phones, addresses, the
- * van's plate and position, and proof-of-delivery images stay behind.
+ * Reads the tracker's reply for one number. Its scans carry an instant each. The recipient's phone, the van's
+ * plate and position, and proof-of-delivery images stay behind.
  */
 export function parseSendy(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload) || !Array.isArray(payload.trackings) || !isRecord(payload.info)) return invalid('Sendy returned an unreadable reply');
   if (!namesNumber(payload, number)) throw new IndeterminateError(PROVIDER, 'Sendy answered for another parcel');
   if (payload.trackings.length > MAX_SCANS) return invalid('Sendy returned too many scans');
   // Newest first, as the tracker lists them.
-  const events = payload.trackings.map(eventOf)
-    .sort((a, b) => b.timestamp - a.timestamp || a.index - b.index).map(({ event }) => event);
+  const scans = payload.trackings.map(eventOf).sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
+  const events = scans.map(({ event }) => event);
   const status = keyOf(payload.info.status) ?? '';
   if (payload.info.status != null && !status) return invalid('Sendy returned an invalid parcel status');
   const stage = (sendyStage(status) ?? events.find((event) => event.stage)?.stage) as Stage | undefined;
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Sendy lists the parcel without scans', { reason: 'listed' });
+  const to = isRecord(payload.to_address) ? payload.to_address : {};
+  const [recipient, address] = [personal(to.name, 120), personal(to.address, 300)];
   const weight = typeof payload.total_weight === 'number' && payload.total_weight > 0 && payload.total_weight < 10_000
     ? payload.total_weight : undefined;
   return {
@@ -121,6 +133,9 @@ export function parseSendy(payload: unknown, number: string): CarrierResult {
     last_update: events[0]!.time,
     expected_delivery: null,
     ...(weight ? { weight_kg: weight } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...courierFields(scans.map(({ courier }) => courier)),
     events,
   };
 }

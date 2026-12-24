@@ -24,8 +24,8 @@ calls captains. Its tracker at `www.sendy.com.my/en/track` takes the number on a
   theirs. The wordings of the parcel statuses come from the page's script.
 - Scan wordings name the recipient and the captain with his phone: each is cut before the first
   person it names or reaches, so "Parcel Out for Delivery by Captain …" reads "Parcel Out for
-  Delivery". Names, phones, addresses, the van's plate and position, and proof-of-delivery images
-  stay behind.
+  Delivery". The recipient's name and address and the captain's name and phone have fields of their
+  own. The recipient's phone, the van's plate and position, and proof-of-delivery images stay behind.
 - A scan that hands the parcel to another courier names that courier after its wording, as the page
   does. No sample shows its tracking number, so there is no hand-off.
 
