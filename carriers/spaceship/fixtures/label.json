@@ -1,0 +1,81 @@
+{
+  "id": "08f961e8-926f-403f-ac3f-9f7e9294cdbe",
+  "status": "label_created",
+  "deliveryStatus": "preparing",
+  "orderRef": "390828",
+  "senderAddress": {
+    "country": "HK",
+    "city": "Tai Kok Tsui"
+  },
+  "receiverAddress": {
+    "country": "FR",
+    "city": "Plateau des Petites Roches"
+  },
+  "packages": [
+    {
+      "width": 15,
+      "height": 1,
+      "length": 20,
+      "unit": "cm",
+      "weight": 0.05,
+      "weightUnit": "kg"
+    }
+  ],
+  "tracking": {
+    "expectedDeliveryDate": null,
+    "checkpoints": [
+      {
+        "type": "aftership",
+        "tag": "preparing",
+        "subtag": "preparing.info_received",
+        "message": "Shipment information received",
+        "city": null,
+        "state": null,
+        "country": null,
+        "location": null,
+        "checkpointTime": "2026-12-24T18:01:54+08:00"
+      },
+      {
+        "type": "internal",
+        "tag": "preparing",
+        "subtag": "preparing.label_created",
+        "message": "Label created. Last-mile tracking number to be provided in a subsequent update.",
+        "city": null,
+        "state": null,
+        "country": null,
+        "location": null,
+        "checkpointTime": "2026-12-24T10:01:55+00:00"
+      }
+    ],
+    "lastMile": null
+  },
+  "trackingNumber": "SS2819608108860",
+  "carrier": {
+    "slug": "spaceship-air",
+    "name": "Spaceship Air"
+  },
+  "carrierService": {
+    "slug": "spaceship-air-economy",
+    "name": "Spaceship Air - Economy"
+  },
+  "ssid": "SSHK04450990",
+  "freightType": "parcel",
+  "totalWeight": 0.05,
+  "totalWeightUnit": "kg",
+  "isTrackingPageCustomizable": true,
+  "brandingConfig": {
+    "logoUrl": null,
+    "orgName": "",
+    "primaryColor": "#17F082",
+    "secondaryColor": "#7646FF"
+  },
+  "trackingPageConfig": {
+    "logoLinkUrl": null,
+    "faviconUrl": null,
+    "contactPageUrl": null,
+    "email": null,
+    "phoneCountryCode": null,
+    "phone": null,
+    "locale": "en"
+  }
+}

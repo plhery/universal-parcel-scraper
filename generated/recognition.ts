@@ -587,6 +587,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "south-african-post-office": 933,
   "southeastern-freight-lines": 919,
   "sp-express": 839,
+  "spaceship": 184,
   "speedaf": 989,
   "speedex": 938,
   "speedy": 280,

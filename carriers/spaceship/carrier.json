@@ -1,0 +1,116 @@
+{
+  "id": "spaceship",
+  "displayName": "Spaceship",
+  "aliases": [
+    "Spaceship Air",
+    "Spaceship Pro",
+    "Spaceship App"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#17f082"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "spaceship",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 184
+    }
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "provider_code",
+    "delivered_at",
+    "eta",
+    "weight",
+    "dimensions",
+    "service_name",
+    "sender_name",
+    "receiver_address",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "url": "https://ship.spaceshipapp.com/track/{trackingNumber}",
+    "helpUrl": "https://support.spaceshipapp.com/en/tracking-your-shipments",
+    "canaryUrl": "https://ship.spaceshipapp.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "service_name",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "canonical_tracking_number",
+      "sender_name",
+      "origin",
+      "contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "service_name",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "canonical_tracking_number",
+      "sender_name",
+      "provider_code",
+      "delivered_at",
+      "weight",
+      "dimensions",
+      "recipient_address"
+    ],
+    "discarded": [
+      "origin",
+      "contact_details",
+      "order_reference"
+    ],
+    "unavailable": [
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery",
+      "pickup_point"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ship.spaceshipapp.com"
+      ],
+      "path": "^/track/([A-Za-z0-9]{6,40})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "spaceship-1",
+      "pattern": "^SS\\d{13}$",
+      "confidence": "high"
+    },
+    {
+      "id": "spaceship-2",
+      "pattern": "^SSHK\\d{8,9}$",
+      "confidence": "high"
+    }
+  ]
+}

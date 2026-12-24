@@ -2556,6 +2556,7 @@ import { adapter as southeasternFreightLines } from '../carriers/southeastern-fr
 import { adapter as southwestCargo } from '../carriers/southwest-cargo/adapter.js';
 import { adapter as southwesternMotorTransport } from '../carriers/southwestern-motor-transport/adapter.js';
 import { adapter as spExpress } from '../carriers/sp-express/adapter.js';
+import { adapter as spaceship } from '../carriers/spaceship/adapter.js';
 import { adapter as sparkKz } from '../carriers/spark-kz/adapter.js';
 import { adapter as spcWorldwideExpress } from '../carriers/spc-worldwide-express/adapter.js';
 import { adapter as specializedFreightCarriers } from '../carriers/specialized-freight-carriers/adapter.js';
@@ -5895,6 +5896,7 @@ export const REGISTRY: RegistryDefinition = {
     "southwest-cargo": southwestCargo,
     "southwestern-motor-transport": southwesternMotorTransport,
     "sp-express": spExpress,
+    "spaceship": spaceship,
     "spark-kz": sparkKz,
     "spc-worldwide-express": spcWorldwideExpress,
     "specialized-freight-carriers": specializedFreightCarriers,
@@ -10924,6 +10926,7 @@ export const REGISTRY: RegistryDefinition = {
     "southwestern-motor-transport": "southwestern-motor-transport",
     "sp-express": "sp-express",
     "space-express": "universal",
+    "spaceship": "spaceship",
     "spaldex": "universal",
     "span-alaska": "universal",
     "spark-kz": "spark-kz",

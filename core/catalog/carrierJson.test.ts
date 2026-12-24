@@ -69,8 +69,9 @@ describe('carrier.json', () => {
     // Raben gives instants, and days for the delivery rows of its Italian partners.
     // United Cargo gives each milestone's instant beside the station's clock, which stands alone if the two disagree.
     // ASAP Couriers gives instants for the history it keeps, and the wall clock of one it reads elsewhere.
+    // Spaceship gives instants, and the clock alone when the carrier it booked gives no offset.
     // Exelot gives instants; a scan in China keeps the clock beside China's zone, which dates it.
-    const unflagged = ['apd-parcel', 'asap-couriers', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'exelot', 'fan-courier-international', 'fedex', 'fst-express', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'postplus', 'raben', 'shipter', 'solitair', 'tfmxpress', 'united-airlines-cargo', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
+    const unflagged = ['apd-parcel', 'asap-couriers', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'exelot', 'fan-courier-international', 'fedex', 'fst-express', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'postplus', 'raben', 'shipter', 'solitair', 'spaceship', 'tfmxpress', 'united-airlines-cargo', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
     const writes = (folder: string) => readdirSync(path.join(carriersDirectory, folder))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .some((file) => /[{ ,]local_time:/.test(readFileSync(path.join(carriersDirectory, folder, file), 'utf8')));

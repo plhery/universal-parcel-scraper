@@ -3589,6 +3589,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"southwest-cargo":{"trackingSearchUrl":"https://www.swacargo.com/swacargo_com_ui/manage/tracking"}',
   '"southwestern-motor-transport":{"trackingSearchUrl":"https://profoundui.smtl.com/profoundui/start?pgm=profoundui/mwp705c&p1=0&l1=1&p2=none&l2=4&p3=none&l3=4","helpUrl":"https://www.smtl.com/contact-smt"}',
   '"sp-express":{"trackingSearchUrl":"https://sp.express/tt","helpUrl":"https://sp.express/w2/site/contact"}',
+  '"spaceship":{"helpUrl":"https://support.spaceshipapp.com/en/tracking-your-shipments"}',
   '"span-alaska":{"trackingSearchUrl":"https://portal.spanalaska.com/tracker"}',
   '"spark-kz":{"trackingSearchUrl":"https://spark.kz/","helpUrl":"https://spark.kz/en/contacts"}',
   '"sparqle":{"trackingSearchUrl":"https://tracking.sparqle.com/"}',

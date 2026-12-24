@@ -1,0 +1,37 @@
+{
+  "carrier": "spaceship",
+  "records": [
+    {
+      "number": "SS2819608108860",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/plhery/universal-parcel-scraper/issues/35",
+        "date": "2026-12-24"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Spaceship Air - Economy"
+      },
+      "expect": {
+        "carrier": "spaceship",
+        "confidence": "high"
+      },
+      "note": "A reporter's own parcel in the issue that asks for Spaceship; its tracker returns the label it was booked with."
+    },
+    {
+      "number": "SSHK501760666",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://spaceshipapp.readme.io/reference/trackings_get",
+        "date": "2026-12-24"
+      },
+      "expect": {
+        "carrier": "spaceship",
+        "confidence": "high"
+      },
+      "note": "The shipment id of the tracking reply in Spaceship's API documentation."
+    }
+  ]
+}

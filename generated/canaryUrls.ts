@@ -3212,6 +3212,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"southwest-cargo":"https://www.swacargo.com/swacargo_com_ui/manage/tracking"',
   '"southwestern-motor-transport":"https://www.smtl.com/"',
   '"sp-express":"https://sp.express/tt"',
+  '"spaceship":"https://ship.spaceshipapp.com/"',
   '"span-alaska":"https://portal.spanalaska.com/"',
   '"spark-kz":"https://spark.kz/"',
   '"sparqle":"https://www.sparqle.com/"',

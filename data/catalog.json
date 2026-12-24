@@ -129556,6 +129556,46 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "spaceship": {
+    "displayName": "Spaceship",
+    "color": "#17f082",
+    "aliases": [
+      "Spaceship Air",
+      "Spaceship Pro",
+      "Spaceship App"
+    ],
+    "countries": [
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "spaceship",
+      "recognitionRank": 184
+    },
+    "canaryUrl": "https://ship.spaceshipapp.com/",
+    "trackingUrlTemplate": "https://ship.spaceshipapp.com/track/{trackingNumber}",
+    "helpUrl": "https://support.spaceshipapp.com/en/tracking-your-shipments",
+    "linkRules": [
+      {
+        "domains": [
+          "ship.spaceshipapp.com"
+        ],
+        "path": "^/track/([A-Za-z0-9]{6,40})/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^SS\\d{13}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^SSHK\\d{8,9}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "spaldex": {
     "displayName": "Spaldex+",
     "color": "#333333",
