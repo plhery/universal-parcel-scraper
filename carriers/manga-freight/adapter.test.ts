@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MangaFreightTracker, normalizeMangaFreightNumber, parseMangaFreightReply } from './adapter.js';
 
 // A made-up number in a shape the page's form takes. The lookup answers `[]` for a number the firm holds nothing under.
@@ -56,7 +57,9 @@ describe('Manga Freight', () => {
       ['2026-11-18T01:05:00.000Z', 'assign', 'Shipment Assigned to Manga Freight', 'registered'],
       ['2026-11-17T21:00:00.000Z', 'create', 'Shipment Created', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/driver-|Leave at the door/);
+    expect(JSON.stringify(result)).not.toMatch(/driver-/);
+    expect(result.delivery_note).toBe('Leave at the door');
+    expect(viewerText(result)).not.toContain('Leave at the door');
   });
 
   it('keeps an assignment made after a withdrawal of the same driver, titles unnamed events, and keeps clocks without an offset', () => {

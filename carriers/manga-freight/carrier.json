@@ -38,11 +38,10 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "delivery_instructions"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

@@ -16,8 +16,8 @@ embeds a page served from `manga.tsbcentral.co.nz`, which reads the delivery tas
   assignments, and with only the newest assignment not withdrawn after it. Each takes the page's title and the stage
   it tells ([statuses.json](statuses.json)); an event the page does not name is titled from its name and staged by the
   shared wording rules.
-- The events also carry the driver and the task's details, from which the page shows delivery instructions on a
-  failed attempt. Neither is read.
+- The events also carry the task's details, from which the page shows the delivery instructions under a failed
+  attempt. They are read as the delivery note. The driver, an internal id, is not.
 - A time with an offset is kept as an instant; one without is kept as a wall clock.
 
 ## Limitations

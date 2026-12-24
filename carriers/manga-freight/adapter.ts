@@ -83,12 +83,18 @@ function eventTime(value: unknown): { at: number; time?: string; local_time?: st
   return { at, local_time: `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6] ?? '00'}` };
 }
 
+/** The delivery instructions among a task's details. */
+function instructionsOf(event: Record<string, unknown>): string {
+  const details = isRecord(event.task_details) ? event.task_details : {};
+  return isRecord(details.metafields) ? text(details.metafields['instructions:instructions'], 300) : '';
+}
+
 /**
  * The reply for one number. An empty list is a number the firm holds nothing under. The events are read as the page
  * reads them: oldest first, without the driver's position, edits or withdrawn assignments, and with only the newest
  * assignment that was not withdrawn after it. Each takes the page's title and the stage it tells; an event the page
- * does not name is titled from its name and staged by the shared wording rules. The driver and the task's details are
- * not read. A task with no shown event is listed without a history.
+ * does not name is titled from its name and staged by the shared wording rules. The page shows the task's delivery
+ * instructions under a failed attempt. The driver is not read. A task with no shown event is listed without a history.
  */
 export function parseMangaFreightReply(body: string, raw: string): CarrierResult {
   normalizeMangaFreightNumber(raw);
@@ -111,6 +117,9 @@ export function parseMangaFreightReply(body: string, raw: string): CarrierResult
     // The assignee is compared, never kept: it only tells which assignment a withdrawal undoes.
     return { index, name, assignee: text(item.assignee, 200), ...eventTime(item.created_at) };
   }).sort((a, b) => a.at - b.at || a.index - b.index);
+  // The newest event that carries the instructions has them as they stand.
+  const instructions = payload.map((item, index) => ({ at: read.find((one) => one.index === index)!.at, text: instructionsOf(item) }))
+    .filter((item) => item.text).sort((a, b) => b.at - a.at)[0]?.text;
   const withdrawn = new Map<string, number>();
   for (const item of read) if (item.name === 'unassign' || item.name === 'unaccept') withdrawn.set(item.assignee, item.at);
   const assignment = [...read].reverse().find((item) => item.name === 'assign' && !((withdrawn.get(item.assignee) ?? -Infinity) >= item.at));
@@ -137,6 +146,7 @@ export function parseMangaFreightReply(body: string, raw: string): CarrierResult
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(instructions ? { delivery_note: instructions } : {}),
     events,
   };
 }
