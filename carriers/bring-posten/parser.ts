@@ -89,6 +89,17 @@ function sentenceOf(row: unknown): string {
   return isRecord(row) ? textFromHtml(row.description, 500).replace(/\s+([.,;:!?])/g, '$1') : '';
 }
 
+/**
+ * The consignment's number, with its pieces when the reply lists as many as the sender announced. Mail from abroad
+ * counts no items: it is the consignment itself.
+ */
+function shipmentOf(consignment: Record<string, unknown>, pieces: unknown[]): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const announced = consignment.numberOfConsignmentItems;
+  if (typeof announced !== 'number' || announced < 1) return {};
+  return { shipment_number: text(consignment.consignmentId, 64),
+    ...(pieces.length >= announced ? { piece_numbers: pieces.map(piece => isRecord(piece) ? text(piece.packageNumber, 64) : '') } : {}) };
+}
+
 /** The recipient's street, then their postcode and town. */
 function recipientAddress(value: unknown): string {
   if (!isRecord(value)) return '';
@@ -222,6 +233,7 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
     ...collectByDay(current?.stage, parcel.dateOfReturnIso), ...(service ? { service_name: service } : {}),
     ...(typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(normalizeTrackingNumber(rawNumber) !== number ? { canonical_tracking_number: number } : {}),
+    ...shipmentOf(consignment, consignment.packageSet),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(dimensions.every(value => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100_000)
       ? { dimensions_text: `${dimensions.join(' × ')} cm` } : {}), events: unique.slice(0, 100) };

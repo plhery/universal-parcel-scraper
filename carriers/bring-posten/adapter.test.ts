@@ -287,13 +287,16 @@ describe('Bring fields, pieces and causes', () => {
     Object.assign(second, { packageNumber: '370000000000000002', weightInKgs: 2 });
     Object.assign(value.consignmentWithDomainAsync, { numberOfConsignmentItems: 2, domain: { isMultiParcel: true } });
     value.consignmentWithDomainAsync.packageSet.push(second);
-    expect(parseBring(value, '370000000000000002')).toMatchObject({ status: 'delivered', weight_kg: 2 });
-    expect(parseBring(value, 'RR000000005NO')).toMatchObject({ weight_kg: 0.5 });
+    const shipment = { shipment_number: NUMBER, piece_numbers: ['RR000000005NO', '370000000000000002'] };
+    expect(normalizeCarrierResult(parseBring(value, '370000000000000002'))).toMatchObject({ status: 'delivered', weight_kg: 2, ...shipment });
+    expect(parseBring(value, 'RR000000005NO')).toMatchObject({ weight_kg: 0.5, ...shipment });
     expect(() => parseBring(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     // The sender announced another count than the pieces listed: the piece asked for is still the one named.
     for (const announced of [1, 3]) {
       value.consignmentWithDomainAsync.numberOfConsignmentItems = announced;
-      expect(parseBring(value, '370000000000000002')).toMatchObject({ status: 'delivered', weight_kg: 2 });
+      const result = parseBring(value, '370000000000000002');
+      expect(result).toMatchObject({ status: 'delivered', weight_kg: 2, shipment_number: NUMBER });
+      expect(result.piece_numbers).toEqual(announced === 1 ? shipment.piece_numbers : undefined);
       expect(() => parseBring(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     }
   });
@@ -351,6 +354,7 @@ describe('Bring fields, pieces and causes', () => {
       '2026-01-02T22:05:00+08:00', '2026-01-02T20:15:00+08:00']);
     expect(chinese.events?.[3]).toMatchObject({ local_time: '2026-01-02T20:15:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place' });
     expect(chinese.last_update).toBe('2026-01-05T09:30:00+01:00');
+    expect(chinese).not.toHaveProperty('shipment_number');
     // Before it arrives, the summary is the sending post's scan too.
     expect(abroad('RR000000005CN', sent)).toMatchObject({ last_update: '2026-01-03T04:10:00+08:00', last_update_local: '2026-01-03T04:10:00' });
     // A country of several clocks keeps the wall clock alone.

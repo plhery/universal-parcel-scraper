@@ -61,6 +61,9 @@ day, with the hours the portal gives for it, is kept while the parcel travels an
 estimate available. A deviation on the way, such as a parcel sent to a wrong town first, keeps the day
 while it is ahead of the scans.
 
+A result carries its consignment's number, with the pieces' own numbers once the reply lists
+as many as the sender announced: it can list more, and mail from abroad counts none.
+
 The pickup point is named while the parcel waits there, and after it is collected
 there: the delivery, and the movement before it that made the parcel ready for
 pickup, were both scanned at the unit the portal names as the pickup point

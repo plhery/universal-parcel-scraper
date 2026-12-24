@@ -1,0 +1,11 @@
+{
+  "rawResponseFromTrackingInternalApi": "A text for Bring's own developers.",
+  "dateOfEstimatedDeliveryIso": "A decoy a test sets, beside the parcel.",
+  "consignmentWithDomainAsync.packageSet[].dateOfEstimatedDeliveryIso": "The same day as `domain.eta`, which also says whether it is available.",
+  "consignmentWithDomainAsync.packageSet[].brand[]": "A changed reply made up by a test.",
+  "*expectedPickupUnitURL": "A link to Bring's map, not an address.",
+  "consignmentWithDomainAsync.packageSet[].domain.deliveryType.type": "Whether the parcel goes to a door or to a pickup point, which the point's own name tells.",
+  "consignmentWithDomainAsync.packageSet[].domain.latestSignificantEvent.unitId": "The office of the newest scan, whose own row is read.",
+  "consignmentWithDomainAsync.packageSet[].domain.parcelLocker": "The brand of the locker. The point's own name is read.",
+  "consignmentWithDomainAsync.packageSet[].eventSet[].postalCode": "The postcode of the town the scan names."
+}
