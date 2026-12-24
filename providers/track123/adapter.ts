@@ -57,14 +57,20 @@ function cainiaoAbroad(wording: string): boolean {
  * Couriers whose tracker writes each scan on the clock of its place, and whose whole history Track123 labels with one
  * offset: Central Time's for UPS's scans in Washington, Utah and Idaho, Eastern Time's for Purolator's in Alberta, an
  * hour before Purolator's own rows. Once a scan's town is on another clock than that label, the label is not the
- * scans', and they keep their wall clock alone, those that name no town included.
+ * scans', those that name no town included. UPS's scans then take their town's clock, whose offset UPS's own feed
+ * states beside each scan (carriers/ups), and the others keep their wall clock alone.
  */
 const ONE_LABEL: ReadonlySet<string> = new Set(['ups', 'purolator']);
 
+/** The clock of the town a row names, or null for a row with no town or one of several clocks. */
+function townZone(raw: unknown): string | null {
+  const town = isRecord(raw) ? locatePlace(text(raw.address)) : null;
+  return town?.precision === 'city' ? placeTimeZone(town) : null;
+}
+
 function mislabelled(code: string, details: readonly unknown[]): boolean {
   return ONE_LABEL.has(code) && details.some((raw) => {
-    const town = isRecord(raw) ? locatePlace(text(raw.address)) : null;
-    const zone = town?.precision === 'city' ? placeTimeZone(town) : null;
+    const zone = townZone(raw);
     return zone !== null && isRecord(raw) && !labelledAs(raw, zone);
   });
 }
@@ -192,8 +198,9 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
       if (!utc.isValid || utc.toMillis() !== clock.toMillis()) throw new SchemaError(SOURCE, 'Conflicting event clocks');
     }
     if (undatedSteps.has(raw)) continue;
-    const placed = abroad.get(index);
-    const home = wallClocks ? null : homeZone(code, number, raw);
+    const town = wallClocks && code === 'ups' ? townZone(raw) : null;
+    const placed: Abroad | undefined = town ? { zone: town, basis: 'place' } : abroad.get(index);
+    const home = wallClocks ? town : homeZone(code, number, raw);
     const zone = home === undefined ? placed?.zone : home;
     const chosen = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
     const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;

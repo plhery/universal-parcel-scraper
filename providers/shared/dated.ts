@@ -1,4 +1,19 @@
-/** Dates in a provider's rows that stand for none. */
+/**
+ * Which scans of a provider's answer are dated: by an instant, or by the day alone where the answer's carrier gives its
+ * scans no clock by design (`tracking.dateOnlyScans`), as Loggi does: no copy of them has more. A wall clock in no known
+ * zone is no date here, and neither is a date that stands for none.
+ */
+import type { CarrierId } from '../../generated/catalog.js';
+import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function datedScans(result: CarrierResult): CarrierEvent[] {
+  const carrier = result.discovered_carrier ?? '';
+  const byDay = Object.hasOwn(CARRIER_DEFINITIONS, carrier) && CARRIER_DEFINITIONS[carrier as CarrierId].tracking.dateOnlyScans === true;
+  return (result.events ?? []).filter((event) => event.time || (byDay && typeof event.local_time === 'string' && DAY.test(event.local_time)));
+}
 
 // DPD's networks, not DPDEX, another carrier.
 const DPD = /^dpd(?!ex\b)/i;

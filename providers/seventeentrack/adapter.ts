@@ -57,6 +57,7 @@ import { uspsPartnerZone, uspsRowZone, uspsScanZone } from '../../carriers/usps/
 import { ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
 import { capturedBodies, captureFailure, loadCapture, type CaptureSpec } from '../shared/capture.js';
+import { datedScans } from '../shared/dated.js';
 import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilityClock.js';
 import { numberOf, place, result, text, trailingPlace, type UniversalSource } from '../shared/result.js';
 import { seventeenTrackCarrierKeys, seventeenTrackKeyCarrier, seventeenTrackLegName } from './carriers.js';
@@ -1461,8 +1462,6 @@ const settled = (outcome: Outcome): CarrierResult => {
   return outcome.result;
 };
 
-const datedScans = (result: CarrierResult): number => result.events?.filter((event) => event.time).length ?? 0;
-
 /**
  * Whether 17TRACK's own detection left the carrier out: no history, still
  * polling when the page settled, or scans from other carriers only.
@@ -1503,7 +1502,8 @@ export class SeventeenTrackTracker {
         if (!keys || !missesCarrier(detected, keys) || left < MIN_CARRIER_LOOKUP_MS || signal.aborted) return settled(detected);
         try {
           const hinted = await this.lookup(number, postcode, keys[0], left, signal);
-          if (datedScans(hinted) > 0 && ('error' in detected || datedScans(hinted) >= datedScans(detected.result))) return hinted;
+          const dated = datedScans(hinted).length;
+          if (dated > 0 && ('error' in detected || dated >= datedScans(detected.result).length)) return hinted;
         } catch {
           // The carrier's own answer adds nothing; the first one stands.
         }

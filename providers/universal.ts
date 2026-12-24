@@ -29,6 +29,7 @@ import { readLateRegistrations } from '../core/result/registration.js';
 import { nameExchangeOffices } from '../places/index.js';
 import { readPartnerPreAdvice } from '../places/preAdvice.js';
 import { readLateAcceptances } from './shared/acceptance.js';
+import { datedScans } from './shared/dated.js';
 import { withVintedGoDrop } from './shared/hubDrop.js';
 import { withoutMinuteCopies, withoutPlacelessCopies, withoutRepeatedScans } from '../core/result/repeats.js';
 import { withoutSecondWordings } from '../core/result/twoWordings.js';
@@ -240,8 +241,9 @@ export class UniversalTracker {
         carrier: carrier ?? null }, { budgetMs: timeoutMs, signal });
     // A history whose scans all lack an instant can't be placed on a timeline or weighed
     // against another provider's, so it isn't an answer. An answer without scans keeps
-    // its stage and carrier as before. UPU's local clocks are by design.
-    if (source !== 'UPU' && result.events?.length && !result.events.some((event) => event.time)) {
+    // its stage and carrier as before. UPU's local clocks are by design, and so are the
+    // days of a carrier that gives its scans no clock.
+    if (source !== 'UPU' && result.events?.length && !datedScans(result).length) {
       throw new IndeterminateError(source, 'No dated tracking events', { reason: 'undated_history' });
     }
     if (number.length <= SHORT_NUMBER_LENGTH && !carriersParcel(result, carrier!, number)) {

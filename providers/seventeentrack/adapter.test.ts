@@ -2565,6 +2565,15 @@ describe('17TRACK carrier choice', () => {
     expect(lookups(fetcher)[1]).toBe(`https://t.17track.net/en#nums=${number}&fc=100457`);
   });
 
+  it('keeps Loggi\'s scans, which it dates by the day alone', async () => {
+    const days = reply(100457, 'Loggi Express BR', [20, 19]);
+    for (const scan of days.shipments[0]!.shipment.tracking.providers[0]!.events) Object.assign(scan, { time_raw: { ...scan.time_raw, time: null } });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(noHistory()))
+      .mockResolvedValueOnce(captured(days, { url: `https://t.17track.net/en#nums=${number}&fc=100457` }));
+    await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'loggi')).resolves.toMatchObject({
+      discovered_carrier: 'loggi', events: [{ local_time: '2026-09-20' }, { local_time: '2026-09-19' }] });
+  });
+
   it('asks once when the detected carrier is the filed one, none is listed, or 17TRACK did not answer', async () => {
     // Korea Post is asked for its domestic service; its international one is the same carrier.
     for (const [data, carrier] of [[reply(GLS_FR, 'GLS (FR)', [20]), 'gls-fr'], [reply(11051, 'ePOST', [20]), 'korea-post'],

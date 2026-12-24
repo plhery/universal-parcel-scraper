@@ -126,15 +126,20 @@ describe('Track123 public courier history', () => {
     // Its leg in China, up to the departing flight, keeps the offset Track123 gives.
     expect(events.slice(3)).toMatchObject([{ time: '2026-01-05T16:28:00.000Z' }, { time: '2026-01-04T18:26:22.000Z' }]);
   });
-  it("keeps the wall clock alone where Track123 labels UPS's, Purolator's and DHL's scans with another clock than their town's", () => {
-    const read = (code: string, rows: readonly (readonly [eventTime: string, timezone: string, address: string])[]) =>
+  it("reads UPS's scans on their town's clock, and keeps Purolator's and DHL's wall clock alone, where Track123 labels them with another", () => {
+    const history = (code: string, rows: readonly (readonly [eventTime: string, timezone: string, address: string])[]) =>
       parseTrack123Response({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: code, querying: false,
         nodeStatus: 'NORMAL_QUERY', localDetails: rows.map(([eventTime, timezone, address]) => ({ trackingNo: NUMBER, eventTime, timezone,
-          eventDetail: 'Processed', address })) }] } }, NUMBER, code, Date.parse('2026-01-20T00:00:00Z')).events!
-        .map(({ time, local_time }) => time ?? local_time);
-    // One offset for the whole history, Central Time's: a town on another clock shows it is not the scans'.
-    expect(read('ups', [['2026-01-08 10:00:00', '-06:00', 'Boise, ID, US'], ['2026-01-06 17:08:00', '-06:00', 'US']]))
-      .toEqual(['2026-01-08T10:00:00', '2026-01-06T17:08:00']);
+          eventDetail: 'Processed', address })) }] } }, NUMBER, code, Date.parse('2026-01-20T00:00:00Z')).events!;
+    const read = (...asked: Parameters<typeof history>) => history(...asked).map(({ time, local_time }) => time ?? local_time);
+    // One offset for the whole history, Central Time's: a town on another clock shows it is not the scans'. A row that
+    // names no town keeps its wall clock.
+    const ups = history('ups', [['2026-01-08 10:00:00', '-06:00', 'Boise, ID, US'], ['2026-01-07 21:30:00', '-06:00', 'Chicago, IL, US'],
+      ['2026-01-06 17:08:00', '-06:00', 'US']]);
+    expect(ups).toMatchObject([
+      { time: '2026-01-08T17:00:00.000Z', local_time: '2026-01-08T10:00:00', time_zone: 'America/Boise', time_zone_basis: 'place' },
+      { time: '2026-01-08T03:30:00.000Z', time_zone: 'America/Chicago' }, { local_time: '2026-01-06T17:08:00' }]);
+    expect(ups[2]).not.toHaveProperty('time');
     expect(read('ups', [['2026-01-08 10:00:00', '-06:00', 'Chicago, IL, US'], ['2026-01-06 17:08:00', '-06:00', 'US']]))
       .toEqual(['2026-01-08T16:00:00.000Z', '2026-01-06T23:08:00.000Z']);
     expect(read('purolator', [['2026-01-08 15:39:37', '-05:00', 'CALGARY, AB'], ['2026-01-08 11:05:29', '-05:00', 'PUROLATOR']]))
