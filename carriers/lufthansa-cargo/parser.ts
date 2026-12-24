@@ -77,6 +77,15 @@ function rowOf(value: unknown): Row {
   };
 }
 
+/** The weight, when the tracker states it in kilograms, and Lufthansa Cargo's product. */
+function booked(value: unknown): Pick<CarrierResult, 'weight_kg' | 'service_name'> {
+  if (!isRecord(value)) return {};
+  const pieces = isRecord(value.piecesInformation) ? value.piecesInformation : {};
+  const weight = pieces.piecesWeightUnit === 'KILOGRAM' && typeof pieces.piecesWeight === 'number' && pieces.piecesWeight > 0 ? pieces.piecesWeight : 0;
+  const product = isRecord(value.product) ? clean(value.product.productName, 80) : '';
+  return { ...(weight && { weight_kg: weight }), ...(product && { service_name: product }) };
+}
+
 /**
  * Reads `GET /stp/shipments-details/<prefix><serial>`. The reply names the waybill it answers;
  * one the guest tracker does not show comes back unavailable with no history. Each status row
@@ -119,6 +128,7 @@ export function parseLufthansaCargo(data: unknown, number: string): CarrierResul
     ...(current.provider_code && { provider_code: current.provider_code }),
     last_update: current.time ?? null,
     ...(current.local_time && { last_update_local: current.local_time }),
+    ...booked(data.awbDetails),
     events,
     ...(planned.length && { planned_events: planned }),
   };
