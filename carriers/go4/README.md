@@ -33,8 +33,8 @@ page makes.
   which is then summary only.
 - The reply's delivery estimate, which the page does not show, is the expected delivery while
   the parcel is on its way.
-- The name of the person who took the parcel, the client's note and phone numbers in an
-  attempt's reason are not kept.
+- `KontaktDoruc`, the person who took the parcel, is who signed. The client's note and phone
+  numbers in an attempt's reason are not kept.
 - No detection rule claims GO4's numbers, so preflight never asks GO4. Recognition is declared
   because the lookup tells a known number from an unknown one; a number reaches the adapter
   when the caller names GO4 or pastes a tracking link.

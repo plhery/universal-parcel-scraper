@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { go4Stage, GO4_WORDING } from './status.js';
 
@@ -160,6 +160,7 @@ export function parseGo4(payload: unknown, raw: string): CarrierResult {
   const source = settles && summary !== scanned ? 'carrier_map' : current?.stage_source;
   const done = stage === 'delivered' || stage === 'returned';
   const estimate = done ? null : clockOf(record, 'DateEstimatedDelivery');
+  const signer = stage === 'delivered' ? withoutPhones(cleanScalar(record.KontaktDoruc, 120)) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -167,6 +168,7 @@ export function parseGo4(payload: unknown, raw: string): CarrierResult {
     last_update: events[0]?.time ?? null,
     expected_delivery: estimate ? iso(estimate) : null,
     ...(stage === 'delivered' && delivered ? { delivered_at: iso(delivered) } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

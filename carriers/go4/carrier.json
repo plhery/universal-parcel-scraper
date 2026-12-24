@@ -48,10 +48,10 @@
       "status",
       "history",
       "delivered_at",
-      "eta"
+      "eta",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "remarks"
     ],
     "unavailable": [

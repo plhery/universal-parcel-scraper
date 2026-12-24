@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GO4_API, Go4Tracker } from './adapter.js';
 import { normalizeGo4Number, parseGo4 } from './parser.js';
 import { go4Stage, statusMap } from './status.js';
@@ -43,11 +44,11 @@ describe('GO4 tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery after a failed attempt from Bratislava wall clocks, without names, notes or phone numbers', () => {
+  it('reads a delivery after a failed attempt from Bratislava wall clocks, with who took it and without notes or phone numbers', () => {
     const result = parseGo4(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered - in good condition', last_update: '2026-03-30T12:00:00+02:00', expected_delivery: null,
-      delivered_at: '2026-03-30T12:00:00+02:00' });
+      delivered_at: '2026-03-30T12:00:00+02:00', signed_by: 'Sample Recipient' });
     expect(result.events!.map((event) => [event.time, event.description, event.stage, event.stage_source])).toEqual([
       ['2026-03-30T12:00:00+02:00', 'Doručená', 'delivered', 'carrier_map'],
       ['2026-03-29T10:05:00+02:00', 'Pokus o doručenie: adresát nezastihnutý, tel.', 'failed_attempt', 'carrier_map'],
@@ -55,7 +56,9 @@ describe('GO4 tracking adapter', () => {
       ['2026-03-28T13:26:00+01:00', 'Objednaná', 'registered', 'carrier_map'],
     ]);
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/Sample|Synthetic note|\+421|0900|OK"/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic note|\+421|0900|OK"/);
+    expect(viewerText(result)).not.toContain('Sample');
+    expect(parseGo4(edited('in-transit', (record) => { record.KontaktDoruc = 'Sample Recipient'; }), MOVING)).not.toHaveProperty('signed_by');
   });
 
   it('reads a parcel on its way with its estimate, the repeated hour as its first occurrence and a zero date as none', () => {

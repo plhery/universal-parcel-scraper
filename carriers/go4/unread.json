@@ -1,0 +1,7 @@
+{
+  "[].Date_First_Delivery_Trial": "The first failed attempt, which the list of attempts gives with its reason.",
+  "[].PoznamkaKlient": "The client's note on the order, free text that isn't proven to be about the delivery.",
+  "[].Zasielka_Kod[]": "A changed reply made up by a test.",
+  "[].hlavnyStatus.name": "A changed reply made up by a test.",
+  "[].stav": "Whether the lookup itself worked."
+}
