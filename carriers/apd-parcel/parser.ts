@@ -66,8 +66,9 @@ export function parseApdPage(html: string, number: string): CarrierResult {
   return parseApdTracking(data, number);
 }
 
-// The driver may write that the parcel was received in the place of a name.
-const signer = (value: unknown) => clean(value, 120).replace(/^received$/i, '');
+// The driver may write that the parcel was received or left in the place of a name: "Received", "ATL", "Signed by customer".
+const NO_NAME = /^(?:received|receiver|recipient|customer|signed|delivered|ok(?:ay)?|atl|authority to leave|n\/?a|none)?\s*(?:by (?:the )?customer)?[.!]*$/i;
+const signer = (value: unknown) => clean(value, 120).replace(NO_NAME, '');
 
 interface Scan { event: CarrierEvent; at: number; index: number; driver: NamedCourier | null }
 

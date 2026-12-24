@@ -1,4 +1,4 @@
 {
-  "carrier": "Only a made-up reply fills it, so whether it names the forwarder or the carrier that delivers isn't known.",
+  "carrier": "WooliiPorter itself in a public sample's reply; no reply that names another carrier is known.",
   "requestId": "The service's own key of one request, in its answer for an unknown number."
 }

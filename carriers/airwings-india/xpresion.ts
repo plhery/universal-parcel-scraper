@@ -34,8 +34,6 @@ export interface XpresionTenant {
   readonly request?: Readonly<Record<string, string>>;
   /** The shipment fields the page shows as the forwarding carrier's number, tracking link and name. */
   readonly forwarding: { readonly number: string; readonly link: string; readonly name: string };
-  /** Whether the tracking page shows the shipment's `ServiceName`. */
-  readonly showsService?: true;
   /** A scan's stage by its code and wording, or null. */
   readonly stage: (code: string, wording: string) => ClassifiedWording | null;
 }
@@ -56,6 +54,8 @@ const NOT_FOUND = /^AWB (?:No )?(?:does not exist|not found)\b/i;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|g-recaptcha|hcaptcha|<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden)/i;
 const MAX_ROWS = 500;
+// What stands in the receiver's place when nobody is named.
+const NO_NAME = /^(?:self|customer|consignee|recipient|receiver|received|delivered|signed|signature|pod|ok|none|null|nil|unknown|n\/?a)\W*$/i;
 // `Type` A asks by air waybill, as most pages do unless the visitor picks a reference.
 const AIR_WAYBILL: Readonly<Record<string, string>> = { Type: 'A', RequiredUrl: 'yes' };
 
@@ -144,13 +144,19 @@ function destination(tenant: XpresionTenant, shipment: Record<string, unknown>):
   return country ? { destination_country: country } : {};
 }
 
+/** Who took the parcel, or nothing for a value that names nobody. */
+function signerOf(value: unknown): string {
+  const name = clean(value, 120);
+  return /\p{L}.*\p{L}/u.test(name) && !NO_NAME.test(name) ? name : '';
+}
+
 /**
  * The reply of `POST /api/v1/Tracking/Tracking` on a tenant's Xpresion host, the lookup its tracking
  * page makes: `ErrorDisc` "Success" lists the shipment in `Tracking` and its scans in `Events`; an
  * unknown number gets "AWB does not exist" with no shipment. The shipment must be the number asked.
- * `ReceiverName` is who took the parcel: it stays empty until the delivery, which fills it beside the
- * day and time. The shipper's and consignee's names are not read, as no reply shows whether they name
- * the shop and the recipient or an agent, nor is the weight, which has no unit.
+ * `ReceiverName` is who took the parcel, given beside the delivery's day and time. The shipper's and
+ * consignee's names are not read, as no reply shows whether they name the shop and the recipient or an
+ * agent, nor is the weight, which has no unit.
  */
 export function parseXpresion(tenant: XpresionTenant, body: string, raw: string, httpStatus: number): CarrierResult {
   const number = xpresionNumber(tenant, raw);
@@ -191,8 +197,7 @@ export function parseXpresion(tenant: XpresionTenant, body: string, raw: string,
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const signer = stage === 'delivered' ? clean(shipment.ReceiverName, 120) : '';
-  const service = tenant.showsService ? clean(shipment.ServiceName, 80) : '';
+  const signer = stage === 'delivered' ? signerOf(shipment.ReceiverName) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -203,7 +208,6 @@ export function parseXpresion(tenant: XpresionTenant, body: string, raw: string,
     expected_delivery: null,
     ...destination(tenant, shipment),
     ...(signer ? { signed_by: signer } : {}),
-    ...(service ? { service_name: service } : {}),
     ...partner,
     ...(stage === 'delivered' ? {} : unreadEstimates({ 'Tracking.ExpectedDeliveryDate': shipment.ExpectedDeliveryDate })),
     events,

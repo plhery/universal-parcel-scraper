@@ -95,8 +95,7 @@ function waybillEntry(body: string, number: string): Record<string, unknown> {
  * the shared wording rules, and its status label, which gives the current stage when its wording names one.
  */
 export function parseTianshengReply(body: string, raw: string): CarrierResult {
-  const number = normalizeTianshengNumber(raw);
-  const entry = waybillEntry(body, number);
+  const entry = waybillEntry(body, normalizeTianshengNumber(raw));
   const rows = entry.routeList ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid history`);
   const seen = new Set<string>();
@@ -122,8 +121,6 @@ export function parseTianshengReply(body: string, raw: string): CarrierResult {
   const stage = worded && worded.source !== 'none' ? worded.stage : lead?.stage as Stage | undefined;
   const source = worded && worded.source !== 'none' ? worded.source : lead?.stage_source;
   const country = countryCode(text(entry.countryName, 60));
-  const onward = text(entry.wayBillTransferNumber, 64).toUpperCase().replace(/\s+/gu, '');
-  const handedOver = NUMBER.test(onward) && ![number, text(entry.wayBillNo, 64).toUpperCase()].includes(onward);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -132,7 +129,6 @@ export function parseTianshengReply(body: string, raw: string): CarrierResult {
     ...(latest ? { last_update_local: latest.local_time! } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
-    ...(handedOver ? { delivery_tracking_number: onward } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

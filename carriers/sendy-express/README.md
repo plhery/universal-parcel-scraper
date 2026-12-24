@@ -28,9 +28,10 @@ calls captains. Its tracker at `www.sendy.com.my/en/track` takes the number on a
   round, go in fields of their own. The recipient's phone, the van's plate and position, and
   proof-of-delivery images stay behind.
 - While a parcel is out for delivery, the hours its round names ("estimated time of arrival
-  3-4PM") are its estimate, on the Malaysian day the round left.
+  3-4PM") are its estimate, on the Malaysian day the round left, unless they were over by then.
 - The size is in centimetres: each piece's volume beside it, in cubic metres, agrees. A shipment
-  of several pieces gives none.
+  of several pieces gives none, nor does a volume under 0.01 m³, too small to tell the unit.
+- A name, an address or a phone that holds `*` is masked and left out.
 - A scan that hands the parcel to another courier names that courier after its wording, as the page
   does. No sample shows its tracking number, so there is no hand-off.
 

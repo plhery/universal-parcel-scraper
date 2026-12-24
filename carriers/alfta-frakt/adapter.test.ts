@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ALFTA_FRAKT_BASE, AlftaFraktTracker } from './adapter.js';
 import { normalizeAlftaFraktNumber, parseAlftaFrakt } from './parser.js';
 import { alftaFraktStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Alfta Frakt tracking lookup', () => {
       ['2026-05-18T14:05:00', 'Hämtad', 'accepted'],
       ['2026-05-18T10:27:00', 'Order skapad', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Påhittad Grossist AB', receiver_name: 'Sven Testsson' });
-    expect(viewerText(result)).not.toContain('Sven Testsson');
-    expect(JSON.stringify(result)).not.toMatch(/Provgatan 9|Exempelvägen 3|ALF-|TERM-G|Lämnad|iVBOR|7,9/);
+    expect(JSON.stringify(result)).not.toMatch(/Sven|Provgatan|Påhittad|ALF-|TERM-G|Lämnad|iVBOR|7,9/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

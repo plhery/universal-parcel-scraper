@@ -66,17 +66,17 @@ describe('BEX Express HTTP adapter', () => {
     ]);
     expect(result.events!.map((event) => event.location)).toContain('Hubville');
     expect(result.events!.every((event) => event.local_time === undefined && (!event.stage || event.stage_source === 'carrier_map'))).toBe(true);
-    expect(result).toMatchObject({ receiver_name: 'Samp***', receiver_address: 'SAMP***' });
+    expect(result).toMatchObject({ receiver_name: 'Samp***' });
     expect(viewerText(result)).not.toMatch(/Samp\*/i);
-    expect(JSON.stringify(result)).not.toMatch(/060000|žiro|Primalac|Otkup je/i);
+    expect(JSON.stringify(result)).not.toMatch(/SAMP\*|060000|žiro|Primalac|Otkup je/);
   });
 
   it('reads the recipient only from a summary that starts with the three masked parts', () => {
     const read = (eventPrediction: unknown) => parseBex(changed('in-transit', (_rows, body) => { body.eventPrediction = eventPrediction; }), IN_TRANSIT);
-    expect(read('Primalac: Exam***, EXAM***, 060000****')).toMatchObject({ receiver_name: 'Exam***', receiver_address: 'EXAM***' });
+    expect(read('Primalac: Exam***, EXAM***, 060000****')).toMatchObject({ receiver_name: 'Exam***' });
     for (const summary of ['', null, {}, 'Pošiljka je preuzeta, dostavu možete očekivati narednog radnog dana do 16h.', 'Primalac: Exam***, 060000****',
       'Primalac: Exam***, EXAM***, 060000****, 11000']) {
-      for (const field of ['receiver_name', 'receiver_address']) expect(read(summary), String(summary)).not.toHaveProperty(field);
+      expect(read(summary), String(summary)).not.toHaveProperty('receiver_name');
     }
   });
 
@@ -95,7 +95,7 @@ describe('BEX Express HTTP adapter', () => {
       ['-51:103', 'Evidentirano - Stiglo na carinu', 'customs'],
       ['-51', 'Evidentirano – Ino tranzit', 'in_transit'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/060000|Primalac|očekivati/i);
+    expect(JSON.stringify(result)).not.toMatch(/EXAM\*|060000|Primalac|očekivati/);
   });
 
   it('keeps a wall clock without a usable offset local, and a timestamp’s own offset as it is', () => {

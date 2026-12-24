@@ -31,8 +31,8 @@ with AICS's hosts, logins, request fields, forwarding fields and stages.
   rules. The records come from the list of partner wordings the page shows as exceptions.
 - The page's estimated delivery date is computed in the browser from another AICS service and is not
   read.
-- The receiver's name is read as who took the parcel, once it is delivered, and the service is read. The
-  consignee's name, the booking and delivery dates and the shipment mode are in the reply and not read.
+- The receiver's name is read as who took the parcel, once it is delivered. The consignee's name, the
+  service, the booking and delivery dates and the shipment mode are in the reply and not read.
 
 ## Limitations
 

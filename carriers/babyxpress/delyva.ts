@@ -47,10 +47,6 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Req
 const SEPARATOR = ' - ';
 const BRANCH_SCANS = new Set(['Arrived at branch', 'Departed from branch']);
 const STAFF_SCANS = new Set(['Delivery success']);
-// A branch by its code, "BX Kudat (BBXS13)", which the reply also names as who delivered the parcel.
-const BRANCH = /\([A-Z]+\d+\)$/;
-/** The stages of the round, whose staff is the courier; earlier the reply can name who picked the parcel up. */
-const ROUND = new Set<Stage | undefined>(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 /** A number for a Delyva tenant's tracker, in capitals without spaces. */
 export function normalizeDelyvaNumber(raw: string, tenant: DelyvaTenant): string {
@@ -93,42 +89,24 @@ function text(value: unknown, max: number, tenant: DelyvaTenant): string {
 
 /**
  * A scan's wording and place. The platform's own wording names the branch that scanned the parcel,
- * which becomes the place, or the staff who delivered it, whom the wording leaves out. A description in any
+ * which becomes the place, or the staff who delivered it, who stays behind. A description in any
  * other shape is the courier's own note, which can name people, so the scan keeps its status text.
  */
 function wordingOf(description: string, statusText: string, status: number): Pick<CarrierEvent, 'description' | 'location' | 'original_description'> {
-  const head = description.split(SEPARATOR, 1)[0]!;
-  const tail = tailOf(description);
+  const at = description.indexOf(SEPARATOR);
+  const head = at < 0 ? description : description.slice(0, at);
+  const tail = at < 0 ? '' : description.slice(at + SEPARATOR.length).trim();
   if (BRANCH_SCANS.has(head)) return { description: head, ...(tail ? { location: tail, original_description: description } : {}) };
   if (STAFF_SCANS.has(head)) return { description: head };
   return { description: statusText || delyvaWording(status) || String(status) };
-}
-
-/** A description's text after the dash: the branch or the staff it names. */
-const tailOf = (description: string): string => {
-  const at = description.indexOf(SEPARATOR);
-  return at < 0 ? '' : description.slice(at + SEPARATOR.length).trim();
-};
-
-/**
- * Who has the parcel on its round: the reply's `personnel`, whose name and phone the customer tracker
- * shows, or else the staff its delivery scan names. A branch in their place is not a person.
- */
-function courierOf(personnel: unknown, delivery: string, branches: ReadonlySet<string>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
-  const person = (value: string) => (/\p{L}/u.test(value) && !BRANCH.test(value) && !branches.has(value) ? value : '');
-  const staff = isRecord(personnel) ? personnel : {};
-  const named = person(cleanScalar(staff.name, 120));
-  const name = named || person(tailOf(delivery));
-  const phone = named ? cleanScalar(staff.phone, 40) : '';
-  return { ...(name ? { courier_name: name } : {}), ...(/\d{5}/.test(phone.replace(/[\s-]/g, '')) ? { courier_phone: phone } : {}) };
 }
 
 const same = (value: unknown, number: string) => typeof value === 'string' && normalizeTrackingNumber(value) === number;
 
 /**
  * Reads one order of a Delyva tenant. Scans keep the instant the platform wrote them, newest first.
- * The destination gives its town and country, and the round its courier; the map's coordinates, where
- * the order left from and the service's codes stay behind.
+ * The destination gives its town and country; the staff's names and phones, the map's coordinates,
+ * where the order left from and the service's codes stay behind.
  */
 export function parseDelyva(payload: unknown, number: string, tenant: DelyvaTenant): CarrierResult {
   const invalid = (message: string): never => { throw new SchemaError(tenant.provider, `${tenant.name} ${message}`); };
@@ -160,8 +138,6 @@ export function parseDelyva(payload: unknown, number: string, tenant: DelyvaTena
   const place = cleanScalar(order.destination, 200);
   const destination = countryCode(place.split(',').at(-1));
   const town = (destination ? place.slice(0, Math.max(0, place.lastIndexOf(','))) : place).trim();
-  const branches = new Set(events.flatMap((event) => event.location ?? []));
-  const delivery = histories.map((row) => (isRecord(row) ? cleanScalar(row.description, 300) : '')).find((value) => STAFF_SCANS.has(value.split(SEPARATOR, 1)[0]!)) ?? '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -173,7 +149,6 @@ export function parseDelyva(payload: unknown, number: string, tenant: DelyvaTena
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(destination ? { destination_country: destination } : {}),
-    ...(ROUND.has(stage) ? courierOf(order.personnel, delivery, branches) : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

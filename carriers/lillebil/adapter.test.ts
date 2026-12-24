@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LILLEBIL_BASE, LillebilTracker } from './adapter.js';
 import { normalizeLillebilNumber, parseLillebil } from './parser.js';
 import { lillebilStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Lillebil tracking lookup', () => {
       ['2026-08-18T16:07:00', 'Upphämtningsregistrering', 'accepted'],
       ['2026-08-18T13:33:00', 'Order skapad', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Provföretaget AB', receiver_name: 'Erik Testsson' });
-    expect(viewerText(result)).not.toContain('Erik Testsson');
-    expect(JSON.stringify(result)).not.toMatch(/Testgatan 12|Provgränd 2|S56|SKRP|Ställd i trapphuset|iVBOR|9,8/);
+    expect(JSON.stringify(result)).not.toMatch(/Testsson|Testgatan 12|Provföretaget|S56|SKRP|Ställd i trapphuset|iVBOR|9,8/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

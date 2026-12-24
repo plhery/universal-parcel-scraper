@@ -27,7 +27,6 @@
     "offset_timestamps",
     "delivered_at",
     "related_tracking_numbers",
-    "signed_by",
     "delivery_tracking_number"
   ],
   "portal": {

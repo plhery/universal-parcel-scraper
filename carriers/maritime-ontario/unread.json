@@ -17,5 +17,6 @@
   "TLORDER.PICK_UP_BY*": "When the freight was to be picked up.",
   "TLORDER.SERVICE_LEVEL": "The service's code, which has no name in the reply.",
   "TRACE[].*": "The shipper's own references.",
-  "traceResults[].DELIVER_BY*": "The scheduled delivery of each match: the bill's own details have it."
+  "traceResults[].DELIVER_BY*": "The scheduled delivery of each match: the bill's own details have it.",
+  "TLORDER.DEST_zone_desc": "The zone the freight goes to, empty in the recorded replies; a zone can be an area or a terminal."
 }

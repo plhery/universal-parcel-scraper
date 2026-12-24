@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { JANA_POST_LOOKUP, janaPostPage, janaPostRequest, JanaPostTracker, normalizeJanaPostNumber, parseJanaPostReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -26,16 +25,6 @@ describe('Jańa Post replies', () => {
       last_update: null, last_update_local: '2026-03-12T16:40:00', expected_delivery: null,
       pickup_point: 'Exampletown, 1/2 (Example Street)' });
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE CREATOR|EX000000/);
-    expect(result).not.toHaveProperty('signed_by');
-  });
-
-  it('names who signed for a delivered parcel, as its delivery row does', () => {
-    const { data } = JSON.parse(found) as { data: { rows: Record<string, unknown>[] } };
-    const signed = data.rows.map((row) => ({ ...row, signername: 'Айгүл Мысал' }));
-    const result = parseJanaPostReply(reply('TRACKED', signed), CODE);
-    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Айгүл Мысал' });
-    expect(viewerText(result)).not.toContain('Айгүл');
-    expect(parseJanaPostReply(reply('TRACKED', signed.slice(1)), CODE)).not.toHaveProperty('signed_by');
   });
 
   it('says a parcel is ready only once it is on the branch\'s shelf', () => {

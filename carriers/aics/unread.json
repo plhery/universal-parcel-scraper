@@ -4,6 +4,7 @@
   "Response.Tracking[].Status": "The shipment's status in a word, which its scans say with their times.",
   "Response.Tracking[].BookingDate": "The day the shipment was booked, for which a result has no field.",
   "Response.Tracking[].Origin_Country": "Where the shipment comes from, for which a result has no field.",
+  "Response.Tracking[].ServiceName": "The service. Real replies of the same system fill it with the firm's own name or a code, so it may name nothing a recipient knows.",
   "Response.Tracking[].PODImage": "Whether a picture of the delivery exists: pictures stay out.",
   "Response.AdditionalData[].manifest_date": "The day of the courier's manifest, for which a result has no field.",
   "Response.AdditionalData[].CSBType": "The shipment's mode, as the page calls it. Only a made-up reply fills it, so what it says isn't known."

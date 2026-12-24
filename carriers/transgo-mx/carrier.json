@@ -25,10 +25,7 @@
     "localClocks": true
   },
   "capabilities": [
-    "history",
-    "receiver_address",
-    "signed_by",
-    "courier_name"
+    "history"
   ],
   "portal": {
     "searchUrl": "https://www.transgo.mx/",
@@ -47,14 +44,14 @@
     "scraped": [
       "status",
       "history",
-      "scan_times",
-      "signatory",
-      "driver_name",
-      "destination"
+      "scan_times"
     ],
     "discarded": [
       "progress_rail",
-      "origin"
+      "signatory",
+      "driver_name",
+      "origin",
+      "destination"
     ],
     "unavailable": []
   },

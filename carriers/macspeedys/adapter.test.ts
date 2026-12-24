@@ -29,15 +29,14 @@ describe("MacSpeedy's HTTP adapter", () => {
     expect(String(fetcher.mock.calls[1]![0])).toBe(
       'https://www.macspeedys.com/wp-content/plugins/Macspeedys/public/ajax.php?action=track_parcels&token=0a1b2c3d4e&tracking_number=TEST0000000001');
     expect(result).toEqual({ status: 'unknown', provider_code: 'Arrived at Lusaka depot & ready', last_status_text: 'Arrived at Lusaka depot & ready',
-      last_update: null, receiver_address: 'Lusaka', summary_only: true, events: [] });
+      last_update: null, summary_only: true, events: [] });
   });
 
-  it('keeps a destination that is a country as the country, and does without one', () => {
+  it('keeps a destination only when it is a country', () => {
     const parcels = JSON.parse(raw('parcel.json')) as Record<string, unknown>[];
     const to = (destination_name: unknown) => parseMacSpeedysReply([{ ...parcels[0], destination_name }], NUMBER);
     expect(to('Zambia')).toMatchObject({ destination_country: 'ZM' });
-    expect(to('Zambia')).not.toHaveProperty('receiver_address');
-    for (const value of [null, '', 7, {}]) for (const field of ['destination_country', 'receiver_address']) expect(to(value)).not.toHaveProperty(field);
+    for (const value of [null, '', 7, {}, 'Lusaka']) expect(to(value)).not.toHaveProperty('destination_country');
   });
 
   it('reads an empty list as not found', async () => {

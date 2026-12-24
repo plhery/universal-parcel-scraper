@@ -54,19 +54,18 @@ describe('Shengtong International tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/KG|签收人|STIL/);
   });
 
-  it('reads the signer from a signing scan\'s note and the weight from the waybill\'s, and nothing else in their place', () => {
-    const noted = (made: unknown, signed: unknown, last = '签收') => parseShengtong([
-      { ...row('2026/10/15 9:00:00', '制单', '广州仓'), OUTREASON: made }, { ...row('2026/10/20 9:00:00', '签收', '金边仓'), OUTREASON: signed },
+  it('reads the signer from a signing scan\'s note, and nothing else in their place', () => {
+    const noted = (signed: unknown, last = '签收') => parseShengtong([
+      { ...row('2026/10/15 9:00:00', '制单', '广州仓'), OUTREASON: '12KG' }, { ...row('2026/10/20 9:00:00', '签收', '金边仓'), OUTREASON: signed },
       ...(last === '签收' ? [] : [row('2026/10/21 9:00:00', last, '金边仓')])], NUMBER);
-    expect(noted('12.5KG', '签收人：派送签收（样例甲）')).toMatchObject({ weight_kg: 12.5, signed_by: '样例甲' });
-    expect(noted('0800KG', '签收人：派送签收(Sample Person) ')).toMatchObject({ weight_kg: 800, signed_by: 'Sample Person' });
-    for (const [made, signed] of [['0000KG', '签收人：派送签收()'], ['12', '签收人：派送签收(本人)'], ['12件', '签收人：派送签收(13800000000)'],
-      [12, 7], [null, null], ['签收人：派送签收(样例甲)', '12KG']]) {
-      const result = noted(made, signed);
-      expect(result, String([made, signed])).not.toHaveProperty('weight_kg');
-      expect(result, String([made, signed])).not.toHaveProperty('signed_by');
+    expect(noted('签收人：派送签收（样例甲）').signed_by).toBe('样例甲');
+    expect(noted('签收人：派送签收(Sample Person) ').signed_by).toBe('Sample Person');
+    for (const signed of ['签收人：派送签收()', '签收人：派送签收(本人)', '签收人：派送签收(13800000000)', 7, null, '12KG']) {
+      expect(noted(signed), String(signed)).not.toHaveProperty('signed_by');
     }
-    expect(noted('12KG', '签收人：派送签收(样例甲)', '运输中')).not.toHaveProperty('signed_by');
+    expect(noted('签收人：派送签收(样例甲)', '运输中')).not.toHaveProperty('signed_by');
+    // The weight may be a whole load's.
+    expect(noted(null)).not.toHaveProperty('weight_kg');
   });
 
   it('keeps the later row first on equal clocks, and a type the map does not know by the shared wording rules', () => {

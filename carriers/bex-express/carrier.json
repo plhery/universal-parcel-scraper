@@ -34,8 +34,7 @@
     "provider_code",
     "delivered_at",
     "offset_timestamps",
-    "receiver_name",
-    "receiver_address"
+    "receiver_name"
   ],
   "portal": {
     "url": "https://bexexpress.rs/pracenje-posiljke?broj-posiljke={trackingNumber}",
@@ -61,15 +60,15 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
       "eta",
       "contact_details",
       "delivery_comments",
-      "payment_details"
+      "payment_details",
+      "recipient_address"
     ],
     "unavailable": [
       "service_name",

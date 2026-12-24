@@ -91,7 +91,7 @@ describe('Quantium Solutions HTTP adapter', () => {
     const phoned = parseQuantium(changed('in-transit', (shipment) => { shipment.cnee_addr = 'EXAMPLE PERSON\r\nTEL: 0000000000'; }), IN_TRANSIT);
     expect(phoned.receiver_name).toBe('EXAMPLE PERSON');
     expect(phoned).not.toHaveProperty('receiver_address');
-    for (const shpr_addr of [null, 7, 'TEL: 0000000000']) {
+    for (const shpr_addr of [null, 7, 'TEL: 0000000000', 'SAMPLE SHIPPER', 'SAMPLE SHIPPER\r\nTEL: 0000000000', '7 EXAMPLE ROAD\r\nTESTVILLE 00000', '- 7\r\nTESTVILLE 00000']) {
       expect(parseQuantium(changed('in-transit', (shipment) => { shipment.shpr_addr = shpr_addr; }), IN_TRANSIT)).not.toHaveProperty('sender_name');
     }
     const reversed = parseQuantium(changed('in-transit', (shipment) => {

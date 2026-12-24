@@ -39,9 +39,8 @@ No account, cookie or CAPTCHA is needed.
   [statuses.json](statuses.json).
 - A bill's containers move apart. The bill is delivered once every container is back; until then
   the latest open stage leads. Activities the containers share are kept once.
-- The arrival at the port of discharge, while ZIM only estimates it, is a planned step and no
-  delivery estimate. The route legs' dates label the port's wall clock with ZIM's server offset, so
-  it is read in the port's zone.
+- The route legs' dates label the port's wall clock with ZIM's server offset, so the estimated
+  arrival is not read. Vessels, voyages, parties and container sizes are not read either.
 - The destination country is the final destination's when the route goes past the port of
   discharge, else that port's.
 

@@ -123,19 +123,24 @@ describe('Starken HTTP adapter', () => {
     // A masked sender without a letter left is none.
     expect(parseStarken(changed('in-transit', (order) => { order.remitenteNombres = '********'; }), IN_TRANSIT)).not.toHaveProperty('sender_name');
     const waiting = (order: Order) => {
-      order.destinatarioDireccion = 'AGENCIA: SUCURSAL AGENCIA EJEMPLO';
       order.encargos[0]!.encargo[1]!.pinchazos.push({ ...scansOf(order).at(-1)!, senfecha: '03-04-2026 10:52:11', macro_estado: 'DESTINO',
-        estado: 'PENDIENTE ENTREGA', estado_interno: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO' });
+        estado: 'PENDIENTE ENTREGA', estado_interno: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO SUR     ' });
     };
     const ready = parseStarken(changed('in-transit', waiting), IN_TRANSIT);
     expect(ready).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO', expected_delivery: '2026-04-06', pickup_point: 'SUCURSAL AGENCIA EJEMPLO' });
-    // Collected there, the branch stands.
-    expect(parseStarken(changed('in-transit', (order) => {
+      last_status_text: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO SUR', expected_delivery: '2026-04-06', pickup_point: 'EJEMPLO SUR' });
+    // Collected there, the branch stands, past the notes of its wait; brought to the door after all, it doesn't.
+    const after = (...scans: [string, string, string][]) => parseStarken(changed('in-transit', (order) => {
       waiting(order);
-      order.encargos[0]!.encargo[1]!.pinchazos.push({ ...scansOf(order).at(-1)!, senfecha: '03-04-2026 17:20:00', macro_estado: 'ENTREGADO',
-        estado: 'ENTREGADO', estado_interno: 'ENTREGADO A DESTINATARIO' });
-    }), IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', pickup_point: 'SUCURSAL AGENCIA EJEMPLO', signed_by: 'PERSONA*******' });
+      for (const [senfecha, macro_estado, estado_interno] of scans) {
+        order.encargos[0]!.encargo[1]!.pinchazos.push({ ...scansOf(order).at(-1)!, senfecha, macro_estado, estado: macro_estado, estado_interno });
+      }
+    }), IN_TRANSIT);
+    const note: [string, string, string] = ['05-04-2026 04:00:00', 'DESTINO', 'El envío sigue en proceso anterior'];
+    const taken: [string, string, string] = ['06-04-2026 17:20:00', 'ENTREGADO', 'ENTREGADO A DESTINATARIO'];
+    expect(after(note)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'EJEMPLO SUR' });
+    expect(after(note, taken)).toMatchObject({ current_stage: 'delivered', pickup_point: 'EJEMPLO SUR', signed_by: 'PERSONA*******' });
+    expect(after(['06-04-2026 09:10:00', 'EN REPARTO', 'EN REPARTO A DOMICILIO'], taken)).not.toHaveProperty('pickup_point');
     // A missing or placeholder estimate gives none.
     expect(parseStarken(changed('in-transit', (order) => { order.fechaEntEstimada = null; }), IN_TRANSIT).expected_delivery).toBeNull();
     expect(parseStarken(changed('in-transit', (order) => { order.fechaEntEstimada = 'sin fecha'; }), IN_TRANSIT).expected_delivery).toBeNull();

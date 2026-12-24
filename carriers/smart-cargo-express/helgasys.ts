@@ -99,11 +99,14 @@ function deliveryHandoff(record: Record<string, unknown>): { carrier: string; nu
   return carrier && DELIVERY_GUIDE.test(number) ? { carrier, number } : undefined;
 }
 
-/** `Destino`, the destination the page shows, as "Paraguay - Asunción - Asunción": the country, the department and the town. */
-function destination(record: Record<string, unknown>): Pick<CarrierResult, 'destination_country' | 'receiver_address'> {
+/**
+ * `Destino`, the destination the page shows, as "Paraguay - Asunción - Asunción": the country, the department and the
+ * town. Only the country is read: the town may be that of the firm's branch.
+ */
+function destination(record: Record<string, unknown>): Pick<CarrierResult, 'destination_country'> {
   const parts = clean(record.Destino, 200).split(' - ').map((part) => part.trim());
   const country = parts.length === 3 ? countryCode(parts[0]!) : null;
-  return country ? { destination_country: country, ...(parts[2] ? { receiver_address: parts[2] } : {}) } : {};
+  return country ? { destination_country: country } : {};
 }
 
 /** The weight in kilograms, which the record also gives in pounds. A guide nobody weighed has 0. */

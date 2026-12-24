@@ -31,8 +31,7 @@
     "provider_code",
     "delivered_at",
     "offset_timestamps",
-    "receiver_address",
-    "pickup_point"
+    "receiver_address"
   ],
   "portal": {
     "url": "https://rastreo.coordinadora.com/?guia={trackingNumber}",
@@ -57,12 +56,12 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "destination",
-      "pickup_point"
+      "destination"
     ],
     "discarded": [
       "origin",
       "progress_rail",
+      "pickup_point",
       "office_opening_hours",
       "office_contact_details",
       "related_tracking_numbers",

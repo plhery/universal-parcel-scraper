@@ -44,7 +44,7 @@ describe('Chijie Cross-border', () => {
     await expect(adapter(environment(answering(NOT_FOUND))).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('reads the rows newest first as instants, with the destination, the estimate and the delivering carrier’s number', async () => {
+  it('reads the rows newest first as instants, with the destination and the estimate', async () => {
     const result = await adapter(environment(answering(seal(FOUND)))).track({ number: UNKNOWN });
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.provider_code, event.stage])).toEqual([
       ['2025-11-21T08:00:00.000Z', 'Departed from origin facility', 'Hong Kong', '100', 'in_transit'],
@@ -52,23 +52,13 @@ describe('Chijie Cross-border', () => {
       ['2025-11-18T08:00:00.000Z', 'Shipment information received', undefined, '10', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2025-11-21T08:00:00.000Z',
-      expected_delivery: '2025-11-28T08:00:00.000Z', destination_country: 'US', delivery_tracking_number: 'TEST0000000099' });
-    expect(result).not.toHaveProperty('delivery_carrier');
+      expected_delivery: '2025-11-28T08:00:00.000Z', destination_country: 'US' });
   });
 
   it('takes the waybill’s delivered and exception states over the rows', () => {
     const delivered = parseLinklResults(CHIJIE, withWaybill({ status: 200, info: { deliverTime: 1763798400000 } }), UNKNOWN);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2025-11-22T08:00:00.000Z', expected_delivery: null });
     expect(parseLinklResults(CHIJIE, withWaybill({ status: 230 }), UNKNOWN)).toMatchObject({ current_stage: 'exception' });
-  });
-
-  it('hands on no transfer number that is missing, malformed, the waybill’s own or the number asked', () => {
-    for (const trackNo of ['', null, 'N/A', 'pending', {}, UNKNOWN, 'test-0000000001']) {
-      expect(parseLinklResults(CHIJIE, withWaybill({ trackNo }), UNKNOWN), String(trackNo)).not.toHaveProperty('delivery_tracking_number');
-    }
-    expect(parseLinklResults(CHIJIE, withWaybill({ waybillNo: 'TEST0000000002', trackNo: UNKNOWN }), UNKNOWN)).not.toHaveProperty('delivery_tracking_number');
-    expect(() => parseLinklResults(CHIJIE, withWaybill({}, { trackItems: [] }), UNKNOWN))
-      .toThrow(expect.objectContaining({ name: 'NoHistoryError', deliveryTrackingNumber: 'TEST0000000099' }));
   });
 
   it('reads a waybill found by its transfer number, and nothing for another number', () => {

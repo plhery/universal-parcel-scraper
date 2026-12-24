@@ -1,4 +1,5 @@
 {
+  "PRODOTTO.Destinatario": "The recipient. Only a made-up reply fills it, so whether it holds a person's name, an office or an address isn't known.",
   "PRODOTTO.ListaMovimenti.Movimento[].Coordinate": "A map point; the movements name no place to put it beside.",
   "PRODOTTO.UrlAttestatoDiConsegna": "A picture of the delivery certificate."
 }

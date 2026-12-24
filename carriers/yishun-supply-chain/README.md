@@ -23,8 +23,7 @@ imports back to China. Its site, flashexp.com.cn, tracks waybills on its own pag
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
   the route and its not-found answer.
-- The destination is read only when it is a country, and the summary line is not. No delivery estimate, weight or
-  delivery carrier.
+- The destination and the summary line are not read. No delivery estimate, weight or delivery carrier.
 
 ## Numbers
 

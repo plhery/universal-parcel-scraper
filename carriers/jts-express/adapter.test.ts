@@ -33,6 +33,9 @@ describe('JTS Express tracking service', () => {
     const shop = fixture('delivered');
     shop.objShipper.name = 'EXEMPLU LAMPS CO';
     expect(parseJts(shop, PRO).sender_name).toBe('EXEMPLU LAMPS CO');
+    // Whoever ships to themselves is the consignee, whose name only the parcel's owner reads.
+    shop.objShipper.name = 'Sample Consignee.';
+    expect(parseJts(shop, PRO)).not.toHaveProperty('sender_name');
     // A shipment to Florida keeps wall clocks: only one within Pacific states is read in Pacific time.
     expect(result.events).toEqual([
       { local_time: '2004-06-15T08:00:00', description: 'DELIVERED (CLEAR)', stage: 'delivered', stage_source: 'carrier_map' },

@@ -5,8 +5,8 @@
  * deliveries for retailers, so its response is about a delivery slot rather than
  * a parcel journey: it carries the retailer's name, the recipient block and the
  * booked time window next to three milestone timestamps. `parse()` keeps the
- * milestones, the step, the booked slot, the retailer's name and the
- * recipient's name and address.
+ * milestones, the step, the booked slot and the retailer's name; anything
+ * describing the recipient is dropped.
  */
 
 import { DateTime } from 'luxon';
@@ -61,12 +61,6 @@ function bookedSlot(startsAt: unknown, endsAt: unknown, newest: number): WindowE
   if ((end ?? start).timestamp < newest) return { expected_delivery: null };
   const clock = (time: ParsedTime) => DateTime.fromMillis(time.timestamp, { zone: TIMEZONE }).toFormat('yyyy-MM-dd HH:mm');
   return windowEstimate(clock(start), end && end.timestamp > start.timestamp ? clock(end) : null);
-}
-
-/** A line about the recipient, which may be missing; anything but words is left out. */
-function recipientText(value: unknown, max: number): string {
-  const text = typeof value === 'string' ? clean(value, max) : '';
-  return /\p{L}/u.test(text) ? text : '';
 }
 
 function saysNotFound(value: unknown): boolean {
@@ -143,9 +137,6 @@ export function parseColiswebTrackingResponse(
   const planned = current.stage !== undefined && PLANNED_STAGES.has(current.stage)
     && payload.haveReschedule !== true && payload.inRescheduleProcess !== true;
   const sender = clean(payload.clientName, 120);
-  const recipient = isRecord(payload.recipient) ? payload.recipient : {};
-  const receiver = recipientText(recipient.name, 120);
-  const address = recipientText(recipient.address, 300);
 
   return {
     status: current.status,
@@ -154,8 +145,6 @@ export function parseColiswebTrackingResponse(
     last_update: lastUpdate,
     ...(planned ? bookedSlot(payload.startsAt, payload.endsAt, newest) : { expected_delivery: null }),
     ...(sender ? { sender_name: sender } : {}),
-    ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address ? { receiver_address: address } : {}),
     timezone: TIMEZONE,
     events,
   };

@@ -1,5 +1,7 @@
 {
-  "data.dateType": "Which of the shipment's dates the page shows; each date is judged on its own.",
+  "data.dateType": "Which of the shipment's dates the page shows.",
   "data.*Port": "The port the shipment leaves from or arrives at, for which a result has no field.",
+  "data.destination": "Where the shipment goes. Only a made-up reply fills it, so whether it is the recipient's place, a port or a depot isn't known.",
+  "data.estDelivery": "A day the shipment is expected. Only a made-up reply fills it, so whether it is the day of the delivery or of the ship's arrival isn't known.",
   "data.shipDate": "When the shipment was sent, for which a result has no field."
 }

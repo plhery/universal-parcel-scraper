@@ -10,7 +10,6 @@ import { createCipheriv, createDecipheriv } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -43,8 +42,6 @@ const MAX_ROWS = 300;
 // One number of 5 to 40 letters, digits and hyphens with a digit; the page splits what is typed at commas.
 const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{5,40}$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|Attention Required|acw_sc__v2|aliyun_waf|_waf_/i;
-// A delivering carrier's number, as the catalog's hand-offs take one.
-const TRANSFER = /^(?=[A-Z]*\d)[A-Z0-9]{5,40}$/;
 // A clock in epoch milliseconds, from 2000 to 2100.
 const EPOCH_MS = /^\d{12,13}$/;
 // The waybill states the page marks: delivered and exception. Only these outrank the rows.
@@ -93,13 +90,6 @@ function instantOf(site: LinklSite, value: unknown): { time: string; key: number
   throw new SchemaError(site.carrier, `${site.provider} returned an invalid row time`);
 }
 
-/** The delivering carrier's number for the parcel, unless it is the waybill's own or the one asked. The reply doesn't name that carrier. */
-function transferOf(waybill: Record<string, unknown>, asked: string): Pick<CarrierResult, 'delivery_tracking_number'> {
-  const transfer = normalizeTrackingNumber(text(waybill.trackNo, 80));
-  const own = [asked, sameNumber(waybill.waybillNo)].some((number) => normalizeTrackingNumber(number) === transfer);
-  return !own && TRANSFER.test(transfer) ? { delivery_tracking_number: transfer } : {};
-}
-
 /**
  * The results opened from the reply, read for the number. The entry is the one whose `no` is the number. An entry
  * with no waybill and no rows is the system's answer for a number it holds no waybill under; a waybill must name the
@@ -141,8 +131,7 @@ export function parseLinklResults(site: LinklSite, results: unknown, raw: string
       ...(mapped ? { stage: mapped, stage_source: 'carrier_map' }
         : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) } });
   }
-  const transfer = transferOf(waybill, number);
-  if (!read.length) throw new NoHistoryError(carrier, undefined, { deliveryTrackingNumber: transfer.delivery_tracking_number });
+  if (!read.length) throw new NoHistoryError(carrier);
   // Newest first, as the page lists them; rows of one moment keep the reply's order.
   const events = read.map((item, index) => ({ ...item, index }))
     .sort((a, b) => b.key - a.key || a.index - b.index).map((item) => item.event);
@@ -166,7 +155,6 @@ export function parseLinklResults(site: LinklSite, results: unknown, raw: string
     expected_delivery: estimate,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(/^[A-Z]{2}$/.test(recipient) ? { destination_country: recipient } : {}),
-    ...transfer,
     events,
   };
 }

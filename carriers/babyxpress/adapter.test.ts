@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { DELYVA_TRACK, DelyvaTracker } from './delyva.js';
 import { BABYXPRESS, normalizeBabyXpressNumber, parseBabyXpress } from './parser.js';
@@ -102,28 +101,7 @@ describe('BabyXpress replies', () => {
       'Baby Xpress Sdn.Bhd', 'Baby Xpress Sdn.Bhd', 'BX Penampang (BBXS02)', 'BX Penampang (BBXS02)', null, null]);
   });
 
-  it('reads the staff on the round as the courier, and neither a branch nor who picked the parcel up', () => {
-    const personnel = { name: 'Example Driver', phone: '+60 12-000 0000', vehicleName: '-' };
-    const round = parseBabyXpress(order({ statusCode: 600, histories: [scan(600, '2023-01-04T01:00:00.000Z')], personnel }), NUMBER);
-    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Example Driver', courier_phone: '+60 12-000 0000' });
-    expect(viewerText(round)).not.toContain('Example Driver');
-    expect(viewerText(round)).not.toContain('000 0000');
-    const delivered = (description: string, staff: unknown) => parseBabyXpress(order({ histories: [scan(700, '2023-01-04T03:54:47.625Z', { description }),
-      scan(555, '2023-01-03T03:54:47.625Z', { description: 'Arrived at branch - Baby Xpress Sdn.Bhd' })], personnel: staff }), NUMBER);
-    // Without `personnel` the delivery scan names who delivered; its wording stays without the name.
-    const signed = delivered('Delivery success - Example Driver', null);
-    expect(signed).toMatchObject({ courier_name: 'Example Driver', events: [{ description: 'Delivery success' }, {}] });
-    expect(signed).not.toHaveProperty('courier_phone');
-    for (const [description, staff] of [['Delivery success - BX Kudat (BBXS13)', { name: 'BX Kudat (BBXS13)', phone: '088000000' }],
-      ['Delivery success - Baby Xpress Sdn.Bhd', { name: 'Baby Xpress Sdn.Bhd', phone: '088000000' }], ['Delivery success', { name: '-', phone: 7 }], ['Delivery success', 'x']] as const) {
-      const branch = delivered(description, staff);
-      expect(branch, description).not.toHaveProperty('courier_name');
-      expect(branch, description).not.toHaveProperty('courier_phone');
-    }
-    expect(parseBabyXpress(order({ statusCode: 500, histories: [scan(500, '2023-01-04T01:00:00.000Z')], personnel }), NUMBER)).not.toHaveProperty('courier_name');
-  });
-
-  it('leaves the delivering staff and any other note out of the scans, and keeps the status text', () => {
+  it('leaves the delivering staff and any other note behind, and keeps the status text', () => {
     const result = parseBabyXpress(order({ statusCode: 650, statusText: 'Failed', histories: [
       scan(650, '2023-01-05T02:00:00.000Z', { statusText: 'Failed', description: 'Recipient Example Person not at home - Example Street' }),
       scan(700, '2023-01-04T03:54:47.625Z', { statusText: 'Delivered', description: 'Delivery success - Example Driver' }),
@@ -136,8 +114,7 @@ describe('BabyXpress replies', () => {
       { time: '2023-01-04T03:54:47Z', description: 'Delivery success', provider_code: '700', stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2023-01-04T01:00:00Z', description: 'In transit / delivery start', provider_code: '600', stage: 'out_for_delivery', stage_source: 'carrier_map' },
     ]);
-    expect(viewerText(result)).not.toMatch(/Example/);
-    expect(JSON.stringify(result)).not.toMatch(/Example Person|Example Street|coord/);
+    expect(JSON.stringify(result)).not.toMatch(/Example|phone|coord/);
   });
 
   it('reads a consignment on its way back until its sender has it, whatever its status text says', () => {

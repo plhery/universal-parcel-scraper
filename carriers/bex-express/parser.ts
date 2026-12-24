@@ -122,12 +122,12 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 }
 
 // The summary's first line, "Primalac: <name>, <town>, <phone>" ("Recipient:"), each part masked with asterisks.
-const RECIPIENT = /^Primalac:\s*([^,\r\n]{2,120}),\s*([^,\r\n]{2,120}),\s*\+?[\d*\s/-]{5,30}(?:$|[\r\n])/i;
+const RECIPIENT = /^Primalac:\s*([^,\r\n]{2,120}),\s*[^,\r\n]{2,120},\s*\+?[\d*\s/-]{5,30}(?:$|[\r\n])/i;
 
-/** The recipient's name and town as the summary masks them, never the phone number after them. */
-function recipientOf(summary: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const [, name, town] = (typeof summary === 'string' ? RECIPIENT.exec(summary.trim()) : null) ?? [];
-  return name && town ? { receiver_name: clean(name), receiver_address: clean(town) } : {};
+/** The recipient's name as the summary masks it, never the phone number. The town is a stub that names no place. */
+function recipientOf(summary: unknown): Pick<CarrierResult, 'receiver_name'> {
+  const name = typeof summary === 'string' ? RECIPIENT.exec(summary.trim())?.[1] : undefined;
+  return name ? { receiver_name: clean(name) } : {};
 }
 
 /**

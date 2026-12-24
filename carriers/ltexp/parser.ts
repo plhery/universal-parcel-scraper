@@ -82,7 +82,7 @@ function row(item: unknown): CarrierEvent | undefined {
  * `cpInfo`, newest first, or exactly `NOT_FOUND` for a waybill the tracker does not hold. The reply must name
  * the whole waybill asked in `server_hawbcode`. Its numbers have the names of the rtb56 platform's reply, and
  * `NOT_FOUND` is that platform's answer: as there, `channel_hawbcode` is the delivering network's number,
- * without naming the network. The shipper's reference is never read.
+ * without naming the network, unless it only repeats the shipper's reference, which is never told.
  */
 export function parseLtexp(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLtexpNumber(raw);
@@ -97,7 +97,9 @@ export function parseLtexp(payload: unknown, raw: string): CarrierResult {
   if (cpInfo !== null && cpInfo !== undefined && (!Array.isArray(cpInfo) || cpInfo.length > MAX_ROWS)) {
     throw new SchemaError(PROVIDER, 'Letian returned an invalid history');
   }
-  const onward = typeof payload.channel_hawbcode === 'string' ? normalizeTrackingNumber(payload.channel_hawbcode.slice(0, 64)) : '';
+  const code = (value: unknown) => typeof value === 'string' ? normalizeTrackingNumber(value.slice(0, 64)) : '';
+  const onward = code(payload.channel_hawbcode);
+  const partner = ONWARD.test(onward) && onward !== number && onward !== code(payload.shipper_hawbcode);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const event of (cpInfo ?? []).map(row)) {
@@ -117,7 +119,7 @@ export function parseLtexp(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
-    ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
+    ...(partner ? { delivery_tracking_number: onward } : {}),
     events,
   };
 }

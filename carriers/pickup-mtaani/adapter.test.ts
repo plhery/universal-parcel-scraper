@@ -62,6 +62,7 @@ describe('Pickup Mtaani replies', () => {
       ['2024-09-14T08:47:59+03:00', 'Order submitted', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', sender_name: 'Example Shop', receiver_address: 'Example Estate' });
+    expect(viewerText(result)).not.toContain('Example Estate');
     expect(result).not.toHaveProperty('pickup_point');
   });
 

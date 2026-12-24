@@ -25,10 +25,7 @@
     ]
   },
   "capabilities": [
-    "history",
-    "receiver_name",
-    "receiver_address",
-    "courier_name"
+    "history"
   ],
   "portal": {
     "url": "https://hk.pickupp.io/en/tracking?orderNumber={trackingNumber}",
@@ -44,24 +41,20 @@
       "origin",
       "destination",
       "map",
-      "recipient_name",
-      "recipient_address",
       "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
-      "offset_timestamps",
-      "recipient_name",
-      "recipient_address",
-      "driver_name"
+      "offset_timestamps"
     ],
     "discarded": [
       "eta",
       "origin",
       "destination",
-      "map"
+      "map",
+      "driver_name"
     ],
     "unavailable": [
       "location",

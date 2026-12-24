@@ -28,8 +28,7 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at",
-    "eta"
+    "delivered_at"
   ],
   "portal": {
     "url": "https://tt.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
@@ -42,8 +41,7 @@
       "location",
       "delivered_at",
       "recipient_name",
-      "recipient_address",
-      "eta"
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -53,8 +51,7 @@
       "delivered_at",
       "recipient_name",
       "recipient_address",
-      "signatory",
-      "eta"
+      "signatory"
     ],
     "discarded": [],
     "unavailable": []

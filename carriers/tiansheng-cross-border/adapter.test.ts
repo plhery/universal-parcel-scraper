@@ -38,21 +38,17 @@ describe('Tiansheng Cross-border', () => {
     await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('reads the entry for the number newest first as wall clocks, its status label, its destination and its forwarding number, without its references', async () => {
+  it('reads the entry for the number newest first as wall clocks, its status label and its destination, without its references', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(found([entry({ currentNo: 'OTHER123', routeList: [] }), entry()])));
     const result = await new TianshengTracker({ fetcher }).fetch(UNKNOWN, { budgetMs: 5000 });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
-      last_update_local: '2026-11-24T14:05:00', expected_delivery: null, destination_country: 'US', delivery_tracking_number: '1Z999AA10123456784' });
+      last_update_local: '2026-11-24T14:05:00', expected_delivery: null, destination_country: 'US' });
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
       ['2026-11-24T14:05:00', 'Delivered', 'delivered'],
       ['2026-11-10T22:40:00', 'Departed from origin airport', 'in_transit'],
       ['2026-11-02T10:15:00', 'Received at Guangzhou warehouse', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/91761|FBA-REF-1|TS2611020001/);
-    // Its own numbers are no other carrier's, and a value in another form is left.
-    for (const wayBillTransferNumber of [UNKNOWN, 'TS2611020001', '', null, {}, 'see invoice']) {
-      expect(parseTianshengReply(found([entry({ wayBillTransferNumber })]), UNKNOWN)).not.toHaveProperty('delivery_tracking_number');
-    }
+    expect(JSON.stringify(result)).not.toMatch(/91761|FBA-REF-1|1Z999AA10123456784|TS2611020001/);
   });
 
   it('keeps a waybill listed with its status alone, and one with neither rows nor status as without a history', () => {

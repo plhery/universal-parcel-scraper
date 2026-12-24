@@ -183,11 +183,12 @@ class Reader {
     return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
   }
 
-  /** The shipper's name, unless the carrier itself is the shipper. */
+  /** The shipper's name, unless the carrier itself is the shipper or the consignee ships to themselves. */
   shipperOf(payload: Record<string, unknown>): Pick<CarrierResult, 'sender_name'> {
     const shipper = this.text(this.record(payload, 'objShipper'), 'name', 120);
-    const carrier = [this.tenant.provider, this.tenant.name].some((own) => nameKey(own) === nameKey(shipper));
-    return shipper && !carrier ? { sender_name: shipper } : {};
+    const consignee = this.text(this.record(payload, 'objConsignee'), 'name', 120);
+    const known = [this.tenant.provider, this.tenant.name, consignee].some((name) => nameKey(name) === nameKey(shipper));
+    return shipper && !known ? { sender_name: shipper } : {};
   }
 
   /** Who signed for a delivered shipment, as the reply names them. */

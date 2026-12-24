@@ -31,10 +31,7 @@ one's code and time. A lookup that fails to reach the tracker or hangs gets one 
 - The page reads an event's time as an instant and shows it in Buenos Aires time. A time without an
   offset is kept as a wall clock.
 - The reply does not repeat the number, so it cannot be checked against the one asked for.
-- Who received a delivered parcel is read, and the delivery window while the parcel is on its way,
-  when both its ends are instants. No reply has shown how a window is written, so one in another form
-  is named as an estimate not read.
-- The long remark, how the receiver is related to the recipient, the map point, and the carrier and
+- The delivery window, the long remark, who received the parcel, the map point, and the carrier and
   number a parcel was handed to are not read.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script
   reads, and no rule offers E-Pick.

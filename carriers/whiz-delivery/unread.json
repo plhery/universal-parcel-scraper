@@ -3,5 +3,6 @@
   "carrier": "Whiz Delivery itself; no reply that names another carrier is known.",
   "origin.*": "The sender's town, for which a result has no field.",
   "package_count": "How many pieces the shipment has, for which a result has no field.",
-  "status.*": "The newest event again."
+  "status.*": "The newest event again.",
+  "eta": "A delivery estimate by its name, empty in every recorded reply, so its form and what it covers aren't known."
 }

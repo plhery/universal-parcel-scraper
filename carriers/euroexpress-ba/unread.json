@@ -11,5 +11,6 @@
   "path": "The address the lookup was asked at.",
   "sifra[]": "Only a made-up reply of the tests has a list here.",
   "tezina.kg": "Only a made-up reply of the tests has an object here.",
-  "timestamp": "When the reply was made."
+  "timestamp": "When the reply was made.",
+  "posiljkuPreuzeo": "Who took the parcel over, by its name; no recorded reply or page code shows what it holds."
 }

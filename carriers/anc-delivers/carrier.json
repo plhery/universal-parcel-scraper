@@ -35,7 +35,6 @@
     "eta_window",
     "sender_name",
     "receiver_address",
-    "service_name",
     "courier_name"
   ],
   "portal": {
@@ -62,12 +61,12 @@
       "recipient_address",
       "eta_window",
       "sender_name",
-      "service_name",
       "driver_name"
     ],
     "discarded": [
       "progress_rail",
       "customer_reference",
+      "service_name",
       "remarks"
     ],
     "unavailable": [

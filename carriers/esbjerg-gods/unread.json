@@ -1,13 +1,15 @@
 {
   "Data.NamePrefix": "The letters the company's numbers start with, from its key and not from a parcel.",
   "Data[].Collies*": "The packages, their count and what is in them; no field holds them.",
+  "Data[].DeliveryPoint*": "The postcode, town and country the shipment goes to. Only a made-up reply fills them, so what a real one holds isn't known.",
+  "Data[].Events[].Signature": "A picture of the signature.",
+  "Data[].Events[].SignatureName": "Whoever signed. Only a made-up reply fills it, so whether it names the recipient or the driver isn't known.",
   "Data[].Events[].Image": "A picture of the delivery.",
   "Data[].Events[].Latitude": "Where a picture was taken; no field holds it.",
   "Data[].Events[].Longitude": "Where a picture was taken; no field holds it.",
   "Data[].Events[].LocationText": "Where a picture was taken; no field holds it.",
   "Data[].Events[].Note": "Only a made-up reply fills it, so whether it is for the recipient isn't known.",
   "Data[].Note": "Only a made-up reply fills it, so whether it is for the recipient isn't known.",
-  "Data[].Events[].Signature": "A picture of the signature; the signer's name is read.",
   "Data[].PickupPoint*": "The sender's postcode, town and country.",
   "JsonRequestBehavior": "A setting of the tracker's own program."
 }

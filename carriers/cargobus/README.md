@@ -30,14 +30,9 @@ not know. A page, a browser check, a redirect or a refused request keeps its fai
 - Rows keep their wall clocks with no instant, as the reply gives no zone. Times are read in Opter's
   documented year-first layout and the day-first layout Cargobus's page declares; any other layout
   is a schema failure.
-- The sender's name, the recipient's name and address and the name on the delivery's proof of
-  delivery are kept. The office's settings can hide the recipient, the addresses, or the addresses
-  of a delivered order on its page; what they hide is not read.
-- The weight is left out because the reply states no unit, and the driver or vehicle because the
-  reply does not tell the two apart. The proof of delivery's comment and remark are left out until a
-  real reply shows what offices write there. The sender's address, scan positions and the proof of
-  delivery's signature and photo are never kept, and the office's estimate is named in
-  `unread_estimates`.
+- The name on the delivery's proof of delivery is kept as the signatory. Names, addresses, weight,
+  volume, the driver or vehicle, the proof of delivery's signature, photo and notes, scan positions
+  and the office's estimate are not kept; a filled estimate is named in `unread_estimates`.
 - The page's requests to change a delivery date or entry code, sign or rate a delivery are never
   made.
 

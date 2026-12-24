@@ -30,7 +30,7 @@ No account, cookie, CAPTCHA or browser is needed.
 
 - No Mingyu waybill has been seen found under a public number: the found reply is read in the layout the tracking
   page's script reads. The live check covers the route and its not-found answer.
-- The delivering carrier behind a transfer number is not named, so its number is handed on without one.
+- The delivering carrier behind a transfer number is not named, so no hand-over is followed.
 
 ## Numbers
 

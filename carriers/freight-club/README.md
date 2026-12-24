@@ -14,8 +14,7 @@ The adapter takes the current stage from the portal's progress summary when
 available and keeps the carrier's event wording, locations and timestamps with
 their published offsets. For example, the portal can report delivered with a
 later pickup appointment or damage report still present in the activity log.
-A delivery activity whose words name who signed gives the signatory. Street
-addresses, map coordinates and partner contact details are omitted.
+Street addresses, map coordinates and partner contact details are omitted.
 
 The fixtures retain the parser fields from three indexed, carrier-hosted results
 listed in `numbers.json` and a missing-reference control.

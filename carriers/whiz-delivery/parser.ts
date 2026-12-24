@@ -3,7 +3,6 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { whizMappedStage } from './status.js';
 
@@ -45,15 +44,6 @@ function instant(value: unknown): string {
     throw new SchemaError(PROVIDER, 'Whiz Delivery returned an invalid event time');
   }
   return `${new Date(time).toISOString().slice(0, 19)}Z`;
-}
-
-/** The expected delivery: a day, or an instant when it states one; a midnight is a day. Anything else is none. */
-function estimate(value: unknown): string | null {
-  const raw = text(value);
-  if (/^\d{4}-\d{2}-\d{2}(?:T00:00:00(?:\.0+)?(?:Z|\+00:00)?)?$/.test(raw)) {
-    return calendarDay(Number(raw.slice(0, 4)), Number(raw.slice(5, 7)), Number(raw.slice(8, 10)));
-  }
-  try { return raw ? instant(raw) : null; } catch { return null; }
 }
 
 interface Scan { time: string; event: CarrierEvent }
@@ -107,7 +97,7 @@ export function parseWhiz(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(payload.eta),
+    expected_delivery: null,
     ...(stage === 'delivered' && payload.delivered_at ? { delivered_at: instant(payload.delivered_at) } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(town ? { receiver_address: town } : {}),

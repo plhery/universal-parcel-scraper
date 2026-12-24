@@ -4,10 +4,13 @@
   "clientRef1": "The retailer's own reference.",
   "email": "The recipient's e-mail.",
   "phone": "The recipient's phone.",
-  "options.services[].description": "What a service includes: its name is read.",
+  "options.services[].description": "What a service of the page's options includes; no recorded reply or page code shows what it holds.",
   "options.services[].group": "Sorts the services on the page.",
   "scheduledDate": "The delivery's own time once it is done, and without a zone: the window comes from the scheduled step.",
   "statuses[].icon": "The step's picture.",
   "statuses[].mobileDescription": "The step's text for a small screen: the longer one is read.",
-  "statuses[].photoBlock.photos[]": "Pictures of the delivery."
+  "statuses[].photoBlock.photos[]": "Pictures of the delivery.",
+  "serviceCode": "The booking's service by its code; no recorded reply or page code shows what it holds.",
+  "options.services[].code": "A service the page's options list, by its code; no recorded reply or page code shows what it holds.",
+  "options.services[].title": "The title of a service the page's options list; no recorded reply or page code shows what it holds."
 }

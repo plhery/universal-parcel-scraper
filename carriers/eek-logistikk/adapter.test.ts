@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EEK_LOGISTIKK_BASE, EekLogistikkTracker } from './adapter.js';
 import { normalizeEekLogistikkNumber, parseEekLogistikk } from './parser.js';
 import { eekLogistikkStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Eek Logistikk tracking lookup', () => {
       ['2026-06-09T15:58:00', 'Hentet', 'accepted'],
       ['2026-06-09T11:16:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Prøvefirma Bygg AS', receiver_name: 'Per Eksempelsen' });
-    expect(viewerText(result)).not.toContain('Per Eksempelsen');
-    expect(JSON.stringify(result)).not.toMatch(/Eksempelgata 9|Byggveien 11|L42|HJUK|Levert på rampen|iVBOR|18,3/);
+    expect(JSON.stringify(result)).not.toMatch(/Eksempelsen|Eksempelgata 9|Prøvefirma|L42|HJUK|Levert på rampen|iVBOR|18,3/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones only, and the page\'s delivery progress over the newest row', () => {

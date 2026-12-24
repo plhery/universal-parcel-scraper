@@ -3,5 +3,6 @@
   "data.rows[].creator": "The account that entered the scan.",
   "data.rows[].operatorid": "The number of the staff member who entered the scan, which stays out.",
   "data.rows[].tracecode": "The tracking number again, on every row.",
-  "result_msg": "The service's words about the query, whose code is read."
+  "result_msg": "The service's words about the query, whose code is read.",
+  "data.rows[].signername": "Who signed, by its name; no recorded reply or page code shows what it holds."
 }

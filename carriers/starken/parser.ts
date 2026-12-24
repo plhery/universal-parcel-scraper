@@ -18,6 +18,8 @@ const NUMBER = /^\d{1,9}$/;
 // A scan's wall clock, day first.
 const CLOCK = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2}:\d{2})$/;
 const DAY = /^\d{4}-\d{2}-\d{2}T/;
+// The scan of a parcel ready to collect names its branch.
+const READY_AT = /^LISTO PARA RETIRO EN AGENCIA\s+(.+)$/i;
 const NOT_FOUND = /no se encuen\w* datos/i;
 const INVALID = /orden de flete invalida/i;
 const MAX_PACKAGES = 50;
@@ -152,8 +154,8 @@ function detail(payload: Record<string, unknown>, key: string): string {
 
 /**
  * The home delivery address, `DOMICILIO: street, flat - commune`, as the
- * street then the commune. A branch delivery's address is the branch's, the
- * pickup point.
+ * street then the commune. A branch delivery's address is the branch's and
+ * is not the recipient's.
  */
 function homeAddress(payload: Record<string, unknown>): string {
   const match = /^DOMICILIO\s*:\s*(.+)$/i.exec(detail(payload, 'destinatarioDireccion'));
@@ -163,21 +165,23 @@ function homeAddress(payload: Record<string, unknown>): string {
 }
 
 /**
- * The branch an order addressed to one, `AGENCIA: name`, waits at, or was
- * collected from.
+ * The branch a parcel waits at or was collected from, as the scan that makes
+ * it ready to collect names it. A waiting note after that scan moves nothing.
  */
-function branch(payload: Record<string, unknown>, stage: Stage | undefined, events: readonly CarrierEvent[]): string {
-  if (stage !== 'ready_for_pickup' && !(stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')) return '';
-  const name = /^AGENCIA\s*:\s*(.+)$/i.exec(detail(payload, 'destinatarioDireccion'))?.[1]?.trim() ?? '';
+function branch(stage: Stage | undefined, events: readonly CarrierEvent[]): string {
+  const moves = events.filter((event) => normalizeStatusWording(event.description ?? '') !== STARKEN_WAITING);
+  if (stage !== 'ready_for_pickup' && !(stage === 'delivered' && lastMovement(moves) === 'ready_for_pickup')) return '';
+  const ready = events.find((event) => event.stage === 'ready_for_pickup');
+  const name = READY_AT.exec(ready?.description ?? '')?.[1]?.trim() ?? '';
   return /\p{L}/u.test(name) ? name : '';
 }
 
 /**
  * The opened reply of the tracking page's `historialClOfs` for one order: its
  * summary and, per package, its days of scans. It must name the order asked,
- * both as the order consulted and as the order found. Of the
- * masked details, both names, the recipient's address and who took the parcel
- * are read.
+ * both as the order consulted and as the order found. Of the recipient's
+ * masked details, the name, the home address and who took the parcel are read,
+ * and of the sender's the name.
  */
 export function parseStarken(payload: unknown, raw: string): CarrierResult {
   const number = normalizeStarkenNumber(raw);
@@ -198,10 +202,10 @@ export function parseStarken(payload: unknown, raw: string): CarrierResult {
   const source = closed === null ? scanned?.stage_source : 'carrier_map';
   const expected = ended || closed !== null ? null : estimate(payload);
   const receiver = [detail(payload, 'destinatarioNombres'), detail(payload, 'destinatarioApellidos')].filter(Boolean).join(' ');
+  const sender = detail(payload, 'remitenteNombres');
   const address = homeAddress(payload);
   const taker = stage === 'delivered' ? detail(payload, 'nombreEntregado') : '';
-  const sender = detail(payload, 'remitenteNombres');
-  const point = branch(payload, stage, events);
+  const point = branch(stage, events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),

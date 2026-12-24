@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, APOLLO_BUDBILER_BASE, ApolloBudbilerTracker } from './adapter.js';
 import { normalizeApolloBudbilerNumber, parseApolloBudbiler } from './parser.js';
 import { apolloBudbilerStage, statusMap } from './status.js';
@@ -40,9 +39,7 @@ describe('Apollo Budbiler tracking lookup', () => {
       ['2026-06-08T13:25:00', 'Hentet', 'accepted'],
       ['2026-06-08T08:41:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Oppdiktet Leverandør AS', receiver_name: 'Nora Testesen' });
-    expect(viewerText(result)).not.toContain('Nora Testesen');
-    expect(JSON.stringify(result)).not.toMatch(/Eksempelbakken 3|Prøvevegen 12|AB31|AB12|MJD|garasjen|iVBOR|22,5/);
+    expect(JSON.stringify(result)).not.toMatch(/Nora|Eksempelbakken|Oppdiktet|AB31|AB12|MJD|garasjen|iVBOR|22,5/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

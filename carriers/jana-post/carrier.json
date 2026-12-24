@@ -29,8 +29,7 @@
   },
   "capabilities": [
     "history",
-    "pickup_point",
-    "signed_by"
+    "pickup_point"
   ],
   "portal": {
     "url": "https://janapost.kz/en/track-order?code={trackingNumber}",
@@ -46,8 +45,7 @@
       "status",
       "history",
       "scan_times",
-      "pickup_point",
-      "signatory"
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": []

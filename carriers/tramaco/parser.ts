@@ -3,7 +3,6 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
-import { clean } from '../../core/transport/text.js';
 import { ignoredTramacoWording, publicTramacoWording, tramacoSigner, tramacoStage } from './status.js';
 
 export const PROVIDER = 'Tramaco Express';
@@ -22,9 +21,6 @@ export function tramacoTrackingUrl(raw: string): string {
   url.searchParams.set('valor', normalizeTramacoNumber(raw));
   return url.href;
 }
-
-/** The name of the sender or the recipient, without the telephone beside it. */
-const nameOf = (party: unknown) => (record(party) && typeof party.nombres === 'string' ? clean(party.nombres, 160) : '');
 
 function scanClock(raw: unknown): string {
   if (typeof raw !== 'string' || !/^\d{2}\/\d{2}\/20\d{2} \d{2}:\d{2}$/.test(raw)) {
@@ -71,9 +67,9 @@ export function parseTramaco(text: string, raw: string, httpStatus = 200): Carri
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Tramaco returned no parcel milestones');
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const newest = events[0]!, staged = tramacoStage(newest.description!)!;
-  const signer = signers.get(newest), sender = nameOf(data.remitente), recipient = nameOf(data.destinatario);
+  const signer = signers.get(newest);
   return { status: languageStageStatus(staged.stage), current_stage: staged.stage, current_stage_source: staged.source,
     last_status_text: newest.description, last_update: null, last_update_local: newest.time, expected_delivery: null,
-    ...(recipient ? { receiver_name: recipient } : {}), ...(signer ? { signed_by: signer } : {}), ...(sender ? { sender_name: sender } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

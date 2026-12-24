@@ -14,8 +14,8 @@ guide, so there is no rule.
 ## How it works
 
 The tracker is a single-page app whose script asks `GET /analytics-api/tracking/<guide>` on its own host,
-without a session or CAPTCHA. The adapter asks the same and reads the guide's status, service and
-destination and its scans: their date, time and description. A lookup that fails to reach the tracker or hangs gets one more try.
+without a session or CAPTCHA. The adapter asks the same and reads the guide's status and scans: their date,
+time and description. A lookup that fails to reach the tracker or hangs gets one more try.
 
 - HTTP 404 with `valid` false and the message "No se encontró información para esta guía" is a guide the
   tracker does not hold: not found.
@@ -31,8 +31,7 @@ destination and its scans: their date, time and description. A lookup that fails
   example shows. Another guide is sent as given, and the reply's guide is matched without hyphens.
 - A scan's date and time come without an offset and are kept as a wall clock, as the app shows them.
 - The app's estimated delivery is its own guess, the creation date plus five working days, so the adapter
-  gives none. The service and the destination's town and state are read. The origin, the destination's name,
-  the tags and the carrier stay out.
+  gives none. The origin's and destination's names, the tags and the carrier and service stay out.
 - No public guide is known, so the found reply is synthetic, in the layout the app's script reads, and no rule
   offers Dylo Express.
 

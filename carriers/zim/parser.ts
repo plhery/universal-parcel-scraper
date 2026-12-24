@@ -1,7 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { canadaProvinceTimeZone, countryTimeZone, isoTime, usStateTimeZone } from '../../core/time/index.js';
 import { zimStage } from './status.js';
@@ -177,26 +176,6 @@ function destinationCountry(legs: readonly Row[]): string {
   return to('DEL') ?? to('POD') ?? '';
 }
 
-/**
- * The vessel's arrival at the port of discharge while ZIM only estimates it (`ETA`; `ATA` is an
- * actual one), in the words of the activity it becomes. Its offset is ZIM's server's: the wall
- * clock is the port's. An estimate the activities have passed says nothing.
- */
-function expectedArrival(legs: readonly Row[], newest: CarrierEvent): CarrierEvent[] {
-  return legs.flatMap(leg => {
-    const reading = legText(leg, 'arrivalDateDt');
-    const place = legText(leg, 'portNameTo').slice(0, 100);
-    if (legText(leg, 'portToType') !== 'POD' || legText(leg, 'arrivalInd') !== 'ETA' || !place || !validTime(reading)) return [];
-    const local = reading.slice(0, 19);
-    const country = legCountry(leg);
-    const zone = placeZone(place, country);
-    const time = zone ? isoTime(local, zone)?.iso : undefined;
-    const step: CarrierEvent = { ...(time ? { time } : { local_time: local }), location: [place, country].filter(Boolean).join(', '),
-      description: 'Vessel arrival to Port of Discharge', stage: 'in_transit' };
-    return instant(step) > instant(newest) ? [step] : [];
-  });
-}
-
 const containerNumber = (row: Row) => `${text(row, 'unitPrefix', 10)}${text(row, 'unitNo', 20)}`;
 
 /**
@@ -265,16 +244,14 @@ export function zimResult(reply: unknown, query: ZimQuery): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER, 'ZIM lists the shipment without activities', { reason: 'listed' });
   const newest = events[0]!;
   const stage = currentStage(histories);
-  const legs = routeLegs(reply, query);
-  const country = destinationCountry(legs);
-  const planned = stage === 'delivered' ? [] : plannedEvents(expectedArrival(legs, newest));
+  const country = destinationCountry(routeLegs(reply, query));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
     expected_delivery: null, ...(country ? { destination_country: country } : {}), ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
-    events: events.slice(0, MAX_EVENTS), ...(planned.length ? { planned_events: planned } : {}),
+    events: events.slice(0, MAX_EVENTS),
   };
 }
 

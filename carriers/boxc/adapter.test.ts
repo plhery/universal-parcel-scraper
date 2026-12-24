@@ -95,17 +95,17 @@ describe('BoxC tracking adapter', () => {
 });
 
 describe('BoxC replies', () => {
-  it('reads the delivered sample: its status alone, with the service and the destination country', () => {
+  it('reads the delivered sample: its status alone, with the service and the destination', () => {
     expect(parseBoxc(JSON.parse(DELIVERED), DELIVERED_SAMPLE)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
-      last_update: null, expected_delivery: null, service_name: 'BoxC Parcel', destination_country: 'CA', summary_only: true, events: [],
+      last_update: null, expected_delivery: null, service_name: 'BoxC Parcel', destination_country: 'CA', receiver_address: 'Exampleton, XX', summary_only: true, events: [],
     });
   });
 
   it('reads the en-route sample, whose final-mile carrier the catalog cannot follow under that number', () => {
     expect(parseBoxc(JSON.parse(EN_ROUTE), EN_ROUTE_SAMPLE.toLowerCase())).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'En Route',
-      last_update: null, expected_delivery: null, service_name: 'BoxC Parcel', destination_country: 'ES', summary_only: true, events: [],
+      last_update: null, expected_delivery: null, service_name: 'BoxC Parcel', destination_country: 'ES', receiver_address: 'Example Town, Example Province', summary_only: true, events: [],
     });
   });
 

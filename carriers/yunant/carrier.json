@@ -28,9 +28,7 @@
     "history",
     "location",
     "delivery_partner",
-    "delivery_tracking_number",
-    "service_name",
-    "destination_country"
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.yunant56.com/track?nos={trackingNumber}",
@@ -51,11 +49,12 @@
       "location",
       "scan_times",
       "delivery_partner",
-      "delivery_tracking_number",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
       "service_name",
       "destination_country"
     ],
-    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

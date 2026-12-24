@@ -36,9 +36,10 @@ job numbers, which the adapter does not.
 - The page's summary has picked up, in depot, out for delivery, an attempted delivery and
   delivered. A driver's `accept` is out for delivery and `carriermanifest`, a handover to another
   carrier, in transit. Other actions keep their wording without a stage.
-- The delivery's `signatureName` is the name taken with the signature. The courier is the driver of
-  the newest scan of the round, not the one who collected the parcel. The scan's coordinates, the
-  comments and the signature image are left out.
+- The delivery's `signatureName` is the name taken with the signature, unless the driver wrote a word
+  such as "Received" or "ATL" in its place. The courier is the driver of the newest scan of the round,
+  not the one who collected the parcel. The scan's coordinates, the comments and the signature image
+  are left out.
 
 ## Limitations
 

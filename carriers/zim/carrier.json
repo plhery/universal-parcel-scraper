@@ -38,20 +38,22 @@
       "history",
       "location",
       "origin",
+      "destination",
       "vehicle",
-      "destination_country",
-      "future_milestones"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country",
-      "future_milestones"
+      "destination_country"
     ],
     "discarded": [
       "origin",
-      "vehicle"
+      "destination",
+      "vehicle",
+      "eta"
     ],
     "unavailable": [
       "sender_name",

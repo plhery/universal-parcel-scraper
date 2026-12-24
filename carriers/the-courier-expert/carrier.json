@@ -23,7 +23,6 @@
   "capabilities": [
     "history",
     "destination_country",
-    "receiver_address",
     "weight"
   ],
   "portal": {

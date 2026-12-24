@@ -23,7 +23,8 @@ through the order tracking page's search.
 
 - The origin, destination, weight and piece count are shown only to the booking account.
 - The step lists the page draws as progress rails are not kept, but for the day the cargo rail gives a
-  step still ahead, the ship's arrival, which is a planned step. It is no delivery estimate.
+  step still ahead, the ship's arrival, which is a planned step until that day has passed. It is no
+  delivery estimate.
 - The tracker takes about twenty seconds to answer for a number it does not hold, so the first
   search gets the whole budget and no retry fits after a hang.
 

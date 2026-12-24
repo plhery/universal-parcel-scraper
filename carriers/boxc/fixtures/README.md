@@ -1,7 +1,7 @@
 # Fixtures
 
-Replies of `POST boxc.com/api/track`, the lookup BoxC's tracking page posts the number to, without the
-destination's town and province.
+Replies of `POST boxc.com/api/track`, the lookup BoxC's tracking page posts the number to, with the
+destination's town and province replaced by placeholders.
 
 - `delivered.json`: the reply for the first public sample in [`numbers.json`](../numbers.json), a delivered
   shipment without events.

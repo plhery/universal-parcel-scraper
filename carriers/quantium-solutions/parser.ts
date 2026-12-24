@@ -154,8 +154,9 @@ function block(shipment: Record<string, unknown>, key: 'shpr_addr' | 'cnee_addr'
 /** The recipient's name and address, and the shipper's name alone. */
 function people(shipment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
   const recipient = block(shipment, 'cnee_addr');
-  // The shipper's block is an extra: one in another shape names nobody.
-  const sender = typeof shipment.shpr_addr === 'string' && shipment.shpr_addr.length <= 1_000 ? block(shipment, 'shpr_addr').name : '';
+  // The shipper's block is an extra: one in another shape names nobody, nor does a line alone or one that is itself an address.
+  const shipper = typeof shipment.shpr_addr === 'string' && shipment.shpr_addr.length <= 1_000 ? block(shipment, 'shpr_addr') : { name: '', address: '' };
+  const sender = shipper.address && /^\D*\p{L}/u.test(shipper.name) ? shipper.name : '';
   return {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient.name ? { receiver_name: recipient.name } : {}),

@@ -30,8 +30,7 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country",
-    "receiver_address"
+    "destination_country"
   ],
   "portal": {
     "url": "https://neighbourexpress.com/track?no={trackingNumber}",
@@ -51,8 +50,7 @@
       "Shipment milestones",
       "Scan cities",
       "Scan clocks and offsets",
-      "destination_country",
-      "recipient_address"
+      "destination_country"
     ],
     "discarded": [
       "Recipient details",

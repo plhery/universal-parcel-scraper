@@ -10,18 +10,19 @@ describe('Faster Shipe public tracking', () => {
     expect(result.current_stage).toBe('delivered');
     expect(result.events?.length).toBe(0);
   });
-  it('names the recipient, their town and the driver who has the parcel', () => {
+  it('names the recipient, their town and the driver who delivered the parcel', () => {
     const reply = { ...JSON.parse(fixture('found')), receiverName: 'Ana Exemplu', receiverCity: 'Sample Town', driver: 'Mihai Exemplu' };
     const result = parseTracking(JSON.stringify(reply), 'FS877284074', 200);
     expect(result).toMatchObject({ receiver_name: 'Ana Exemplu', receiver_address: 'Sample Town', courier_name: 'Mihai Exemplu' });
     for (const name of ['Ana Exemplu', 'Mihai Exemplu']) expect(viewerText(result)).not.toContain(name);
     expect(JSON.stringify(result)).not.toContain('get-photo');
-    // The driver named before the round may be the one who collects the parcel.
-    const waiting = { ...reply, status: 'received', receiverName: null, receiverCity: 7,
-      timeline: reply.timeline.map((step: { status: string }) => ({ ...step, current: step.status === 'received' })) };
-    const early = parseTracking(JSON.stringify(waiting), 'FS877284074', 200);
-    expect(early.current_stage).toBe('registered');
-    for (const field of ['receiver_name', 'receiver_address', 'courier_name']) expect(early).not.toHaveProperty(field);
+    // The driver named before the delivery may be the one who collects the parcel.
+    const at = (status: string) => parseTracking(JSON.stringify({ ...reply, status, receiverName: null, receiverCity: 7,
+      timeline: reply.timeline.map((step: { status: string }) => ({ ...step, current: step.status === status })) }), 'FS877284074', 200);
+    expect(at('received').current_stage).toBe('registered');
+    for (const status of ['received', 'picked_up', 'transit']) {
+      for (const field of ['receiver_name', 'receiver_address', 'courier_name']) expect(at(status), status).not.toHaveProperty(field);
+    }
   });
   it('rejects a different identity', () => {
     expect(() => parseTracking(fixture('found'), 'FS000000000', 200)).toThrow();

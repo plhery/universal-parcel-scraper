@@ -24,13 +24,7 @@ describe('Yishun Supply Chain replies', () => {
       ['2026-03-02T18:30:00', 'Shipment picked up', 'Shenzhen', 'accepted'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
-      last_update_local: '2026-03-07T16:45:00', delivery_tracking_number: 'PK0000000001', expected_delivery: null, destination_country: 'PK' });
-  });
-
-  it('takes a destination only when it is a country', () => {
-    const to = (destination: unknown) => parseYishunReply(answer({ destination, items: [{ date: '2026-03-02 18:30', detail: 'Shipment picked up' }] }), NUMBER);
-    expect(to('巴基斯坦').destination_country).toBe('PK');
-    for (const value of ['Lahore', '', null, {}]) expect(to(value)).not.toHaveProperty('destination_country');
+      last_update_local: '2026-03-07T16:45:00', delivery_tracking_number: 'PK0000000001', expected_delivery: null });
   });
 
   it('reads the firm’s unknown answer as not found, and its other failures as inconclusive', () => {

@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DNIPRO_LOOKUP } from './adapter.js';
 import { normalizeDniproNumber, parseDnipro } from './parser.js';
 import { statusMap } from './status.js';
@@ -94,23 +93,21 @@ describe('Dnipro LLC replies', () => {
     });
   });
 
-  it('reads events newest first by code with the recipient, and never the origin, the events’ postcodes or the container', () => {
+  it('reads events newest first by code, and never the recipient, the postcodes or the container', () => {
     const result = parseDnipro(parcel(), SAMPLE);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-06-02T14:10:00',
-      receiver_name: 'SYNTHETIC RECIPIENT', receiver_address: 'SYNTHETIC TOWN, 00000' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-06-02T14:10:00' });
     expect(result).not.toHaveProperty('destination_country');
-    expect(viewerText(result)).not.toMatch(/SYNTHETIC (?:RECIPIENT|TOWN)/);
     expect((result.events ?? []).map((event) => [event.provider_code, event.stage ?? null])).toEqual([['8', 'delivered'], ['999', null], ['2', 'in_transit'], ['1', 'registered']]);
     expect(result.events?.[0]).toEqual({ local_time: '2026-06-02T14:10:00', description: 'Delivered', location: 'Kyiv', provider_code: '8', stage: 'delivered', stage_source: 'carrier_map' });
     const text = JSON.stringify(result);
-    for (const hidden of ['07203', '33010', 'SYNT0000000', 'SYNTHETIC LINE']) expect(text).not.toContain(hidden);
+    for (const hidden of ['SYNTHETIC RECIPIENT', 'SYNTHETIC TOWN', '00000', '07203', '33010', 'SYNT0000000', 'SYNTHETIC LINE']) expect(text).not.toContain(hidden);
   });
 
-  it('does without a destination it cannot read', () => {
-    for (const destination of [null, 'Kyiv', { city: null, zip: '00000', name: 7 }]) {
+  it('does without a destination that names no country', () => {
+    for (const destination of [null, 'Kyiv', { city: null, zip: '00000', name: 7 }, { city: 'Kyiv', zip: '', name: 'UKRAINE, KYIV' }]) {
       const result = parseDnipro(parcel({ destination }), SAMPLE);
       expect(result.current_stage).toBe('delivered');
-      for (const field of ['receiver_name', 'receiver_address', 'destination_country']) expect(result).not.toHaveProperty(field);
+      expect(result).not.toHaveProperty('destination_country');
     }
   });
 

@@ -74,15 +74,6 @@ describe('Whiz Delivery tracking', () => {
     expect(JSON.stringify(result)).not.toMatch(/Synthetic Origin/);
   });
 
-  it('reads the expected delivery of a parcel on its way, and none from a value it does not know', () => {
-    const moving = (eta: unknown) => parseWhiz(edited((reply) => { reply.events.splice(0, 4); Object.assign(reply, { delivered_at: null, eta }); }), NUMBER);
-    expect(moving('2026-03-10T21:00:00Z')).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-10T21:00:00Z' });
-    for (const day of ['2026-03-10', '2026-03-10T00:00:00Z', '2026-03-10T00:00:00']) expect(moving(day).expected_delivery, day).toBe('2026-03-10');
-    for (const other of [null, 'soon', '2026-02-30', '2026-02-30T21:00:00Z', 7]) expect(moving(other).expected_delivery, String(other)).toBeNull();
-    // Once delivered, an estimate says nothing.
-    expect(parseWhiz(edited((reply) => { Object.assign(reply, { eta: '2026-03-10' }); }), NUMBER).expected_delivery).toBeNull();
-  });
-
   it('reads an instant without an offset as UTC, as the tracking page does, and sorts events out of order', () => {
     const result = parseWhiz(edited((reply) => {
       reply.events.reverse();

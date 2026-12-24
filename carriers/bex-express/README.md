@@ -32,9 +32,9 @@ from abroad and clear customs. Tracked through the history lookup its tracking p
   label and no stage. The cash on delivery waiting for or paid out to the sender comes after
   the delivery and moves nothing. The page hides status -41, and so does the adapter.
 - The summary, `eventPrediction`, starts with the recipient's masked name, town and phone number:
-  the name and the town are kept as masked. The phone number, the courier's notes, a delivery
-  estimate in words without a day ("the next working day") and the bank account the cash on
-  delivery was paid to are not.
+  the name is kept as masked. The town, a stub of four letters that names no place, the phone
+  number, the courier's notes, a delivery estimate in words without a day ("the next working day")
+  and the bank account the cash on delivery was paid to are not.
 - The reply names no partner network or partner number, so there is no hand-off.
 
 ## Limitations

@@ -16,8 +16,8 @@ page treats a 900 row, or a 203 row in a history without one, as completion; the
 reads both codes as delivered. Its services number their other steps differently: 520 is the delivery round in one
 history and the delivery in another. So the map reads a row's words before its code, and a code used for two steps
 only by its words. Rows it does not know are read by their English wording. Cities are kept as places,
-and the shipment's destination, a path of country, province and town, gives the destination country and
-the recipient's town; scan addresses, photos and signatures are left out.
+and the shipment's destination, a path of country, province and town, gives the destination country;
+scan addresses, photos and signatures are left out.
 
 Scan clocks keep each event's stated offset, including when it differs from the destination's
 seasonal clock. A row whose zone is blank, as a shipment's first notice can be, keeps its wall clock,

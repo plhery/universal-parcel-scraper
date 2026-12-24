@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SVENNS_BASE, SvennsTracker } from './adapter.js';
 import { normalizeSvennsNumber, parseSvenns } from './parser.js';
 import { svennsStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Svenns Transport tracking lookup', () => {
       ['2026-08-16T15:03:00', 'Henteregistrering', 'accepted'],
       ['2026-08-16T09:58:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Prøve Import AS', receiver_name: 'Tor Eksempelvik' });
-    expect(viewerText(result)).not.toContain('Tor Eksempelvik');
-    expect(JSON.stringify(result)).not.toMatch(/Eksempelvikveien 2|Importveien 18|SV3|BOO|Lagt i|iVBOR|5,6/);
+    expect(JSON.stringify(result)).not.toMatch(/Tor|Eksempelvikveien|Prøve|SV3|BOO|Lagt i|iVBOR|5,6/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

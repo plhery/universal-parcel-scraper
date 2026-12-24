@@ -8,13 +8,13 @@ import { scanStage } from './status.js';
 const provider = 'faster-shipe';
 
 /**
- * The recipient's name and town, and the driver once the parcel is on its way to the recipient: the
- * driver named before that may be the one who collects it. One in another shape is left out.
+ * The recipient's name and town, and the driver of a delivered parcel: the driver named before that
+ * may be the one who collects it or takes it to a hub. One in another shape is left out.
  */
 function people(reply: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'courier_name'> {
   const text = (key: string) => typeof reply[key] === 'string' ? clean(reply[key], 120) : '';
   const name = text('receiverName'), town = text('receiverCity');
-  const driver = reply.status === 'transit' || reply.status === 'delivered' ? text('driver') : '';
+  const driver = reply.status === 'delivered' ? text('driver') : '';
   return { ...(name ? { receiver_name: name } : {}), ...(town ? { receiver_address: town } : {}), ...(driver ? { courier_name: driver } : {}) };
 }
 

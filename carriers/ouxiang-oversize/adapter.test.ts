@@ -59,13 +59,12 @@ describe('Ouxiang tracking adapter', () => {
 describe('Ouxiang replies', () => {
   it('reads the view’s layout: the status, the destination and the rows, newest first', () => {
     const result = parseOuxiang(fixture('waybill'), NUMBER);
-    expect(result).toMatchObject({ last_status_text: '运输中', destination_country: 'DE', service_name: '铁路卡航超大件', last_update: null, expected_delivery: null });
-    for (const channel_entity of [null, '', {}]) expect(parseOuxiang(waybill({ channel_entity }), NUMBER)).not.toHaveProperty('service_name');
+    expect(result).toMatchObject({ last_status_text: '运输中', destination_country: 'DE', last_update: null, expected_delivery: null });
     expect(result.events).toMatchObject([
       { local_time: '2026-11-20T08:15:00', description: 'Departed from origin terminal' },
       { local_time: '2026-11-18T10:20:00', description: '深圳仓已收货', location: 'SZ' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/PO-TEST|test\.pdf/);
+    expect(JSON.stringify(result)).not.toMatch(/PO-TEST|test\.pdf|铁路卡航/);
   });
 
   it('answers for the warehouse or customer order number too, and only for the waybill asked', () => {

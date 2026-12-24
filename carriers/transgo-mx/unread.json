@@ -2,5 +2,8 @@
   "details.origin": "The town the guide left from, for which a result has no field.",
   "items[].oder": "The movement's place in the list, which its date gives.",
   "message": "How many movements the reply lists.",
-  "total": "How many movements the reply lists."
+  "total": "How many movements the reply lists.",
+  "details.destination": "The destination by its name; no recorded reply or page code shows what it holds.",
+  "details.reception": "Who or what received the parcel, by its name; no recorded reply or page code shows what it holds.",
+  "details.delivery_person": "Who delivers the parcel, by its name; no recorded reply or page code shows what it holds."
 }

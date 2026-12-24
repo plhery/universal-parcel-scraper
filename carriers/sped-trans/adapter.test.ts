@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPED_TRANS_BASE, SpedTransTracker } from './adapter.js';
 import { normalizeSpedTransNumber, parseSpedTrans } from './parser.js';
 import { spedTransStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Sped Trans tracking lookup', () => {
       ['2026-11-10T16:36:00', 'Henteregistrering', 'accepted'],
       ['2026-11-10T12:03:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Prøve Import AS', receiver_name: 'Lise Testrud' });
-    expect(viewerText(result)).not.toContain('Lise Testrud');
-    expect(JSON.stringify(result)).not.toMatch(/Testbakken 8|Havneveien 17|F84|BORG|Levert til resepsjonen|iVBOR|31,4/);
+    expect(JSON.stringify(result)).not.toMatch(/Testrud|Testbakken 8|Prøve|F84|BORG|Levert til resepsjonen|iVBOR|31,4/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones only, and the page\'s delivery progress over the newest row', () => {

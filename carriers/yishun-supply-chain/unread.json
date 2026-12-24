@@ -1,4 +1,5 @@
 {
   "results[].date": "The day of the waybill's summary; its rows give each scan's own clock.",
-  "results[].follow.date": "The day of the linked waybill's summary; its rows give each scan's own clock."
+  "results[].follow.date": "The day of the linked waybill's summary; its rows give each scan's own clock.",
+  "results[].destination": "Where the waybill goes. Only a made-up reply fills it, so whether it holds a country, a town or a depot isn't known."
 }

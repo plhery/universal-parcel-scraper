@@ -27,8 +27,7 @@
     "history",
     "location",
     "offset_timestamps",
-    "provider_code",
-    "receiver_name"
+    "provider_code"
   ],
   "portal": {
     "searchUrl": "https://www.asianacargo.com/tracking/viewTraceAirWaybill.do",
@@ -52,8 +51,7 @@
       "history",
       "location",
       "offset_timestamps",
-      "flight",
-      "recipient_name"
+      "flight"
     ],
     "discarded": [
       "origin",
@@ -61,7 +59,8 @@
       "parcel_count",
       "weight",
       "order_contents",
-      "future_milestones"
+      "future_milestones",
+      "recipient_name"
     ],
     "unavailable": [
       "eta",

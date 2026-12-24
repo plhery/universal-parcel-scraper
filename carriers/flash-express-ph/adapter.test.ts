@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLASH_EXPRESS_PH_API, FlashExpressPhTracker } from './adapter.js';
 import { normalizeFlashExpressPhNumber, parseFlashExpressPh } from './parser.js';
 import { flashExpressPhStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'P0101000000DA';
 const RETURNED = 'P0202000000RB';
@@ -107,6 +107,20 @@ describe('Flash Express Philippines HTTP adapter', () => {
       [null, null, null, 'Sender Not at Pickup Location'],
     ]);
     expect(JSON.stringify(result)).not.toContain('Sample Shop');
+    // The courier of the failed round no longer has the parcel, and the one of the trip back goes to the sender.
+    expect(result).not.toHaveProperty('courier_name');
+    expect(result).not.toHaveProperty('courier_phone');
+    const named = (rows: number, state?: number) => parseFlashExpressPh(changed('returned', (_body, entry) => {
+      Object.assign(entry.parcel_routes[1]!, { staff_info_name: 'Sample Returner', staff_phones: ['09000000009'] });
+      entry.parcel_routes.splice(0, rows);
+      entry.state = state ?? entry.state;
+    }), RETURNED);
+    for (const rows of [0, 1]) {
+      for (const field of ['courier_name', 'courier_phone']) expect(named(rows)).not.toHaveProperty(field);
+    }
+    // Before the trip back the failed round's courier is the one who has it.
+    expect(named(6, 1)).toMatchObject({ current_stage: 'failed_attempt', courier_name: 'Sample Courier' });
+    expect(named(6)).not.toHaveProperty('courier_name');
     // A delivery after the system sends a parcel back is the return too, whatever its wording.
     const auto = parseFlashExpressPh(changed('returned', (_body, entry) => {
       entry.parcel_routes[0]!.message = 'Synthetic handover';

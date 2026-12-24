@@ -1,7 +1,7 @@
 /**
  * ChessYoung International's tracking page, `chessyoung.com/wuliu2.html` (物流查询(新版)), asks
  * `GET http://route.chessyoung.com/Home/GetRoute?QYCode=<number>` with no cookie or token. The reply is
- * `{code, message, data}`: `code` "200" with the rows in `data` (`destination`, `createDate`, `detail`; every row repeats the shipment's destination), or "400" with
+ * `{code, message, data}`: `code` "200" with the rows in `data` (`destination`, `createDate`, `detail`; the destination is left out), or "400" with
  * 找不到该单号信息！ ("no information for this number") when the number is unknown.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
@@ -15,7 +15,6 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
-import { chineseCountryCode } from '../linhan/countries.js';
 
 const CARRIER = 'chessyoung';
 const PROVIDER = 'ChessYoung International';
@@ -112,10 +111,6 @@ export function parseChessYoungReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, NO_CODES);
   const stage = lead?.stage as Stage | undefined;
-  // The rows repeat one destination; rows that disagree name none.
-  const places = new Set((payload.data as Record<string, unknown>[]).map((row) => text(row.destination, 120)).filter(Boolean));
-  const destination = places.size === 1 ? [...places][0]! : '';
-  const country = chineseCountryCode(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'wording' } : {}),
@@ -123,7 +118,6 @@ export function parseChessYoungReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
-    ...(country ? { destination_country: country } : destination ? { receiver_address: destination } : {}),
     events,
   };
 }

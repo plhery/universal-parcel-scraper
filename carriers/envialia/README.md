@@ -36,10 +36,10 @@ published, so no detection rule claims these numbers.
 - The target day is kept as the expected delivery while the shipment is open. The app calls it
   the network's target day, and a delivery can come after it, so it is dropped once the
   shipment has ended or has a problem. The reply has no clock.
-- The destination postcode and town are the recipient's address, the only part of it the reply
-  names. The sender's reference, a shipment key and the delivering agency's name, phone, email
-  and position are not read. The app's detail operation, which adds the proof of delivery with
-  the recipient's name, address and phone, is not called.
+- The reply also names the destination postcode and town, the sender's reference, a shipment key
+  and the delivering agency's name, phone, email and position. None is read. The app's detail
+  operation, which adds the proof of delivery with the recipient's name, address and phone, is
+  not called.
 
 ## Limitations
 

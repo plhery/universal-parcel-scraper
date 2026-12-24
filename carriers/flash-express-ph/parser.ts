@@ -140,12 +140,14 @@ export function parseFlashExpressPh(payload: unknown, raw: string): CarrierResul
     return projectRow(row) ?? [];
   });
   const returning = markReturnLeg(scans);
+  // Once the parcel goes back, the courier who tried to deliver it no longer has it.
+  const back = scans.some(({ event }) => event.provider_leg === 'return') || RETURNED_STATES.has(entry.state as number);
   // A returned state over a trip back that goes on leaves the stage to the newest scan.
   const state = typeof entry.state === 'number' && !(returning && RETURNED_STATES.has(entry.state)) ? entry.state : undefined;
   // The recipient's name, town and province, who signed, the sender's name and the service's.
   const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_content', 160) : '';
   const service = text(entry, 'express_category_text', 80);
-  return { ...flashExpressResult(PROVIDER, scans, state, {
+  return { ...flashExpressResult(PROVIDER, back ? scans.map(({ event, at }) => ({ event, at })) : scans, state, {
     name: text(entry, 'dst_name', 160),
     address: [text(entry, 'dst_city_name', 120), text(entry, 'dst_province_name', 120)].filter(Boolean).join(', '),
     signer: signed,

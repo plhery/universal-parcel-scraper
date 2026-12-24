@@ -1,5 +1,7 @@
 {
   "items[].events[].zip": "The postcode of the scan's town, which is read.",
   "items[].origin.*": "Where the parcel is sent from, for which a result has no field.",
+  "items[].destination.city": "The town of the destination. Real replies leave it empty, and at the origin beside it the town is a depot's.",
+  "items[].destination.zip": "The ZIP code of the destination. Real replies leave it empty, and at the origin beside it the code is a depot's.",
   "items[].transport": "Whether the parcel goes by air or sea, for which a result has no field."
 }

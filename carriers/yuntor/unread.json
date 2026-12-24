@@ -1,6 +1,7 @@
 {
   "at": "The moment the lookup was answered.",
   "results[].days": "How many days the shipment has been under way.",
+  "results[].destination": "Where the shipment goes. Only a made-up reply fills it, so whether it is the recipient's town or Takealot's warehouse isn't known.",
   "results[].po": "The seller's purchase order at Takealot, for which a result has no field.",
   "results[].stage": "The step on the page's bar; the status code gives the stage."
 }

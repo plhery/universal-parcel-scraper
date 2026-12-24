@@ -5,7 +5,6 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { PROGRESS } from '../../core/result/partial.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { glsUsScanStatus, glsUsShipmentStatus, statusMap } from './status.js';
@@ -111,8 +110,8 @@ function deliveryTown(record: Record<string, unknown>): string {
 
 /**
  * GLS US's tracking summaries for one number. Only the shipments filed under the whole number
- * are read. The recipient's contact or company, the delivery address's town and country and who
- * signed are read; the shipper's reference, proof-of-delivery and signature flags and the delivery-route
+ * are read. The recipient's contact or company, the delivery address's town and who signed are
+ * read; the shipper's reference, proof-of-delivery and signature flags and the delivery-route
  * widget are not.
  */
 export function parseGlsUs(payload: unknown, raw: string): CarrierResult {
@@ -141,7 +140,6 @@ export function parseGlsUs(payload: unknown, raw: string): CarrierResult {
   const source = current && current !== summary ? staged?.stage_source ?? 'carrier_map' : 'carrier_map';
   const receiver = clean(record.deliveryContact, 160) || clean(record.deliveryCompany, 160);
   const address = deliveryTown(record);
-  const country = isRecord(record.deliveryAddress) ? countryCode(record.deliveryAddress.country) : null;
   const signedBy = current?.status === 'delivered' ? clean(record.signedBy, 160) : '';
   return {
     status: current?.status ?? 'unknown',
@@ -152,7 +150,6 @@ export function parseGlsUs(payload: unknown, raw: string): CarrierResult {
     expected_delivery: open ? estimateDay(record.estimatedDeliveryDate) : null,
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...(country ? { destination_country: country } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(newest ? {} : { summary_only: true }),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

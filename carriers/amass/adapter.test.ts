@@ -61,18 +61,31 @@ describe('AMASS HTTP adapter', () => {
     const result = await carrier(search()).track({ number: DOCUMENTED });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'HBL Sent', last_update: '2026-04-02T04:07:43Z' });
     expect(result.events!.find(event => event.stage)).toMatchObject({ description: 'Released By Customs' });
-    // The only step of the cargo rail with a day of its own is the ship's arrival, which is no delivery estimate.
-    expect(result.planned_events).toEqual([{ local_time: '2026-04-09', description: 'Vessel Arrival', stage: 'in_transit' }]);
     expect(result.expected_delivery).toBeNull();
+  });
+
+  it('plans the ship’s arrival, the only step of the cargo rail with a day of its own, until that day has passed', () => {
+    const at = (day: string, body = fixture(DOCUMENTED)) => parseAmass(body, amassQuery(DOCUMENTED), Date.parse(`${day}T12:00:00Z`));
+    for (const day of ['2026-04-03', '2026-04-09']) {
+      const result = at(day);
+      expect(result.planned_events).toEqual([{ local_time: '2026-04-09', description: 'Vessel Arrival', stage: 'in_transit' }]);
+      expect(result.expected_delivery).toBeNull();
+    }
+    expect(at('2026-04-10')).not.toHaveProperty('planned_events');
+    // The newest step is of 2 April: a day before it is over, whatever the clock says.
+    const planned = (day: string) => at('2026-04-01', fixture(DOCUMENTED).replace('2026-04-09', day));
+    expect(planned('2026-04-02').planned_events).toHaveLength(1);
+    expect(planned('2026-04-01')).not.toHaveProperty('planned_events');
   });
 
   it('plans no step that is over or has no day, and none on a delivered order', () => {
     const withRail = (name: string, cargoStatusList: unknown) => {
       const body = JSON.parse(fixture(name)) as { data: Record<string, unknown> };
       body.data.cargoStatusList = cargoStatusList;
-      return parseAmass(JSON.stringify(body), amassQuery(name));
+      return parseAmass(JSON.stringify(body), amassQuery(name), Date.parse('2026-04-03T00:00:00Z'));
     };
     const arrival = { nameEn: 'Vessel Arrival', on: false, eta: '2026-05-09' };
+    expect(withRail(DOCUMENTED, [arrival])).toHaveProperty('planned_events');
     for (const rail of [null, [{ ...arrival, on: true }], [{ ...arrival, eta: 'soon' }], [{ ...arrival, nameEn: '' }], ['x']]) {
       expect(withRail(DOCUMENTED, rail)).not.toHaveProperty('planned_events');
     }

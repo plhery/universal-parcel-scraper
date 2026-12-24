@@ -35,21 +35,24 @@ export function amassQuery(raw: string): AmassQuery {
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
-/** The steps the page's cargo rail still waits for that AMASS gives a day, such as the ship's arrival. */
-function stepsAhead(rail: unknown): PlannedEvent[] {
+/**
+ * The steps the page's cargo rail still waits for that AMASS gives a day, such as the ship's arrival.
+ * The rail keeps a day that has passed, so one before `from` is left out.
+ */
+function stepsAhead(rail: unknown, from: string): PlannedEvent[] {
   if (!Array.isArray(rail) || rail.length > 100) return [];
   return plannedEvents(rail.flatMap((step): PlannedEvent[] => {
     if (!isRecord(step) || step.on === true) return [];
     const description = text(step.nameEn, 200) || text(step.name, 200);
     const day = text(step.eta, 20);
-    if (!description || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+    if (!description || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day < from) return [];
     const stage = amassStage(description);
     return [{ local_time: day, description, ...(stage ? { stage } : {}) }];
   }));
 }
 
-/** The order's steps from the tracker's reply, the newest first. */
-export function parseAmass(body: string, query: AmassQuery): CarrierResult {
+/** The order's steps from the tracker's reply, the newest first, and those ahead on the day of `now`. */
+export function parseAmass(body: string, query: AmassQuery, now = Date.now()): CarrierResult {
   let reply: unknown;
   try {
     reply = JSON.parse(body);
@@ -89,7 +92,9 @@ export function parseAmass(body: string, query: AmassQuery): CarrierResult {
   const newest = events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const ahead = stage === 'delivered' ? [] : stepsAhead(data.cargoStatusList);
+  // The later of the newest step's day and today, both in UTC.
+  const from = [newest.time!, new Date(now).toISOString()].map((time) => time.slice(0, 10)).sort().at(-1)!;
+  const ahead = stage === 'delivered' ? [] : stepsAhead(data.cargoStatusList, from);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),

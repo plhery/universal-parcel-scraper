@@ -30,9 +30,6 @@
   "capabilities": [
     "history",
     "location",
-    "eta",
-    "destination_country",
-    "receiver_address",
     "delivery_tracking_number"
   ],
   "portal": {
@@ -52,11 +49,12 @@
       "status",
       "history",
       "location",
-      "scan_times",
+      "scan_times"
+    ],
+    "discarded": [
       "eta",
       "destination_country"
     ],
-    "discarded": [],
     "unavailable": [
       "weight",
       "signature"

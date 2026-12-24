@@ -22,7 +22,6 @@ import { runSteps } from '../../core/runner/index.js';
 import { networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { countryCode } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -72,33 +71,7 @@ function readInstant(value: unknown, provider: string): string | null {
   return new Date(ms).toISOString();
 }
 
-/** What a company holds for a number: the events, where the shipment goes, and who signed for it. */
-export interface AliceShipment {
-  readonly events: readonly CarrierEvent[];
-  readonly facts: Pick<CarrierResult, 'receiver_address' | 'destination_country' | 'signed_by'>;
-}
-
-const optional = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
-
-/**
- * The recipient's postcode, town and country, which the page shows, and the signer's name on an event
- * the shared rules read as the delivery: a signature at the pickup is the sender's.
- */
-function readFacts(shipment: Record<string, unknown>): AliceShipment['facts'] {
-  const point = isRecord(shipment.DeliveryPoint) && isRecord(shipment.DeliveryPoint.Address) ? shipment.DeliveryPoint.Address : {};
-  const address = [optional(point.Zipcode, 20), optional(point.City, 100)].filter(Boolean).join(' ');
-  const country = countryCode(optional(point.Country, 60));
-  const scans: readonly unknown[] = Array.isArray(shipment.Events) ? shipment.Events : [];
-  const signed = [...scans].reverse().find((scan) => isRecord(scan) && optional(scan.SignatureName, 120)
-    && classifyWording(optional(scan.EventTypeName, 200), 'in_transit').stage === 'delivered');
-  return {
-    ...(address ? { receiver_address: address } : {}),
-    ...(country ? { destination_country: country } : {}),
-    ...(isRecord(signed) ? { signed_by: optional(signed.SignatureName, 120) } : {}),
-  };
-}
-
-/** A shipment's events with their name and time: notes, places and photos stay out. */
+/** A shipment's events with their name and time: notes, places, photos and signatures stay out. */
 function readEvents(shipment: Record<string, unknown>, provider: string): CarrierEvent[] {
   const scans = shipment.Events ?? [];
   if (!Array.isArray(scans) || scans.length > MAX_EVENTS) throw new SchemaError(provider, `${provider} returned an invalid list of events`);
@@ -115,10 +88,10 @@ function readEvents(shipment: Record<string, unknown>, provider: string): Carrie
 }
 
 /**
- * What one company holds for the number: null for nothing, else its shipment that names the whole
+ * What one company holds for the number: null for nothing, else the events of its shipment that names the whole
  * number. Of several such shipments the page keeps those handed in from another company on the platform.
  */
-export function parseAliceTrace(body: string, raw: string, provider: string): AliceShipment | null {
+export function parseAliceTrace(body: string, raw: string, provider: string): CarrierEvent[] | null {
   const number = aliceNumber(raw, provider);
   let reply: unknown;
   try {
@@ -135,7 +108,7 @@ export function parseAliceTrace(body: string, raw: string, provider: string): Al
   if (!named.length) throw new IndeterminateError(provider, `${provider} answered for another shipment`);
   const kept = named.length > 1 ? named.filter((shipment) => shipment.FK_Omex_In_ID !== null && shipment.FK_Omex_In_ID !== undefined) : named;
   if (kept.length !== 1) throw new IndeterminateError(provider, `${provider} holds several shipments under the number`);
-  return { events: readEvents(kept[0]!, provider), facts: readFacts(kept[0]!) };
+  return readEvents(kept[0]!, provider);
 }
 
 /** Whether the platform knows the company: its License call answers the company's key. */
@@ -149,12 +122,12 @@ export function aliceCompanyKnown(body: string): boolean {
 }
 
 /** The haulier's answer from what each company holds: the events of every shipment found, newest first, once each. */
-export function aliceResult(held: readonly (AliceShipment | null)[], provider: string): CarrierResult {
-  const shipments = held.filter((shipment): shipment is AliceShipment => shipment !== null);
+export function aliceResult(held: readonly (readonly CarrierEvent[] | null)[], provider: string): CarrierResult {
+  const shipments = held.filter((events): events is readonly CarrierEvent[] => events !== null);
   if (!shipments.length) throw new NotFoundError(provider);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  for (const event of shipments.flatMap((shipment) => shipment.events)) {
+  for (const event of shipments.flat()) {
     const key = JSON.stringify([event.time, event.description]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -166,15 +139,12 @@ export function aliceResult(held: readonly (AliceShipment | null)[], provider: s
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const { signed_by: signer, ...place } = Object.assign({}, ...shipments.map((shipment) => shipment.facts)) as AliceShipment['facts'];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
-    ...place,
-    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     events,
   };
 }

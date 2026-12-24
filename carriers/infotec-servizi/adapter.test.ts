@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseInfotecReply } from './parser.js';
 
@@ -25,12 +24,10 @@ describe('Infotec Servizi', () => {
       ['2026-03-10T09:15:00', 'Accettazione', undefined],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_status_text: 'Consegnato', last_update: null, last_update_local: '2026-03-12T11:05:00', expected_delivery: null, receiver_name: 'DESTINATARIO DI ESEMPIO' });
-    expect(viewerText(result)).not.toContain('DESTINATARIO DI ESEMPIO');
-    for (const Destinatario of [null, '', {}]) expect(parseInfotecReply(withItem({ Destinatario }), 'ISZZ00000017')).not.toHaveProperty('receiver_name');
+      last_status_text: 'Consegnato', last_update: null, last_update_local: '2026-03-12T11:05:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location && !event.point)).toBe(true);
-    // The coordinates and the certificate stay out of the result.
-    expect(JSON.stringify(result)).not.toMatch(/39\.0|ESEMPIO\.jpg/);
+    // The recipient, the coordinates and the certificate stay out of the result.
+    expect(JSON.stringify(result)).not.toMatch(/DESTINATARIO|39\.0|ESEMPIO/);
   });
 
   it('reads a single movement, the date formats a page writes, and a time it does not know as the day alone', () => {

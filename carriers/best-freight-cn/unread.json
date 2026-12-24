@@ -1,6 +1,6 @@
 {
-  "data[].count": "Only a made-up reply fills it, so what it counts isn't known.",
-  "data[].destination": "Only a made-up reply fills it, so how it writes the destination isn't known.",
+  "data[].count": "The number of pieces, for which a result has no field.",
+  "data[].destination": "The province the shipment goes to, for which a result has no field.",
   "data[].fileList[]": "Files put beside the shipment.",
   "data[].sendAddress": "Where the sender ships from.",
   "data[].sendTime": "When the shipment was sent, for which a result has no field."

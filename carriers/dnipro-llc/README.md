@@ -29,10 +29,9 @@ behind its tracking page.
   "Out for delivery in the destination country" covers four codes, hand-overs to the local network
   among them, so it stays in transit. A code the page does not group is staged by its message, if
   at all.
-- The destination's name is shown by the page as the recipient's, and a public sample gives the country
-  there: a country is kept as the destination's, any other name as the recipient's. The destination's
-  town is kept with its postcode. The origin, the transport, the events' postcodes and the container,
-  line, voyage and booking are not read.
+- The destination's name is shown by the page as the recipient's, and the public samples give the
+  country there: only a country is kept. The destination's town, the postcodes, the origin, the transport
+  and the container, line, voyage and booking are not read.
 
 ## Limitations
 

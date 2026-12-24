@@ -29,8 +29,7 @@
   },
   "capabilities": [
     "provider_code",
-    "eta",
-    "receiver_address"
+    "eta"
   ],
   "portal": {
     "canaryUrl": "https://app.ontime.es/axis2/services/EnvialiaMobileService2.00.02.EnvialiaMobileService2.00.02HttpSoap12Endpoint",
@@ -57,12 +56,12 @@
     "scraped": [
       "status",
       "provider_code",
-      "eta",
-      "postcodes",
-      "destination"
+      "eta"
     ],
     "discarded": [
       "departure_date",
+      "postcodes",
+      "destination",
       "customer_reference",
       "delivery_office",
       "office_contact_details",

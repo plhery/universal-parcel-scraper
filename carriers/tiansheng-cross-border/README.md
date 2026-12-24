@@ -20,7 +20,7 @@ site's "轨迹查询" (track query) link opens its own tracking page, track.tian
 - The status label gives the current stage when its wording names one, else the newest staged row does. The
   destination is kept when its name is one the shared country names know.
 - Rows are read newest first. Their times carry no zone, so they are kept as wall clocks.
-- The forwarding number is kept as the last-mile carrier's. The postcode and the customer's order number are not kept.
+- The postcode, the customer's order number and the forwarding number are not kept.
 
 ## Limitations
 

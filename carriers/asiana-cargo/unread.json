@@ -17,5 +17,6 @@
   "data[].trackingHistoryVoList[].origin": "Where the row's flight comes from: its own row names the airport it is made at.",
   "data[].trackingHistoryVoList[].weight": "A weight without a unit.",
   "data[].trackingNodeList[].*": "The points of the page's route diagram.",
-  "message": "The site's own words about an error, made up by a test."
+  "message": "The site's own words about an error, made up by a test.",
+  "data[].trackingHistoryVoList[].consigneeName": "Who receives the freight, by its name; no recorded reply or page code shows what it holds."
 }

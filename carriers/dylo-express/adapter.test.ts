@@ -24,8 +24,7 @@ describe('Dylo Express', () => {
       ['2026-03-02T09:14:00', 'Guía creada', undefined],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-05T13:22:00', expected_delivery: null,
-      receiver_address: 'SALTILLO, COAHUILA', service_name: 'TERRESTRE' });
+      last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-05T13:22:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
   });
 
@@ -33,11 +32,7 @@ describe('Dylo Express', () => {
     const named = { origin: { name: 'Example Sender', city: 'MONTERREY', state: 'NUEVO LEON' }, destination: { name: 'Example Receiver', city: 'SALTILLO', state: 'COAHUILA' } };
     const reparto = parseDyloReply(withData({ ...named, guide: { ...reply.data.guide, estatus: ' en  reparto ' } }), 'DYL-26030201');
     expect(reparto).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
-    expect(JSON.stringify(reparto)).not.toMatch(/Example|MONTERREY|PAQUETE/);
-    const bare = parseDyloReply(withData({ destination: { city: null, state: 'COAHUILA' }, guide: { ...reply.data.guide, servicio: {} } }), 'DYL-26030201');
-    expect(bare.receiver_address).toBe('COAHUILA');
-    expect(bare).not.toHaveProperty('service_name');
-    expect(parseDyloReply(withData({ destination: 'x' }), 'DYL-26030201')).not.toHaveProperty('receiver_address');
+    expect(JSON.stringify(reparto)).not.toMatch(/Example|MONTERREY|SALTILLO|PAQUETE|TERRESTRE/);
     expect(parseDyloReply(withGuide({ estatus: 'DEVOLUCION' }), 'DYL-26030201')).toMatchObject({ current_stage: 'returned' });
     expect(parseDyloReply(withGuide({ estatus: 'CANCELADA' }), 'DYL-26030201')).toMatchObject({ current_stage: 'exception' });
     expect(parseDyloReply(withGuide({ estatus: 'OTRO' }), 'DYL-26030201')).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language' });

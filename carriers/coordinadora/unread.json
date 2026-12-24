@@ -13,5 +13,7 @@
   "message": "The service's words about the query, whose answer is read.",
   "statusCode": "The status of the reply, which its transport gives.",
   "timestamp": "When the reply was made.",
-  "timestap": "When the reply was made."
+  "timestap": "When the reply was made.",
+  "data[].nombre_droop": "The name of the pickup point, by its key; no recorded reply or page code shows what it holds.",
+  "data[].direccion_droop": "The address of the pickup point, by its key; no recorded reply or page code shows what it holds."
 }

@@ -2,6 +2,7 @@
   "data[].consumerOrderId": "The customer's own order number, for which a result has no field.",
   "data[].id": "The tracker's internal id of the waybill.",
   "data[].postCode": "The recipient's postcode; the entry gives no address to put it in.",
+  "data[].wayBillTransferNumber": "The number the waybill was forwarded under. Only a made-up reply fills it, so whether a delivering carrier tracks it isn't known.",
   "data[].wayStatus": "The code of the status whose label is read; the page doesn't explain it.",
   "message": "The words of the reply's code, which is read.",
   "requestDate": "The moment the lookup was answered."

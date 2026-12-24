@@ -1,5 +1,8 @@
 {
   "data.destination.name": "Only a made-up reply fills it, so whether it is a person or a branch isn't known.",
+  "data.destination.city": "The town the parcel goes to. Only a made-up reply fills it, so whether it is the recipient's or that of Dylo's branch isn't known.",
+  "data.destination.state": "The state the parcel goes to. Only a made-up reply fills it, so whether it is the recipient's or that of Dylo's branch isn't known.",
+  "data.guide.servicio": "The service. Only a made-up reply fills it, so whether Dylo gives its name or a code isn't known.",
   "data.origin*": "Where the parcel leaves from; no field holds it.",
   "data.guide.carrier": "Dylo's own name in the only reply known, which is made up; which partners it can name isn't known.",
   "data.guide.eta_real": "The day of the delivery, which its scan says with the time.",

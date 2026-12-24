@@ -8,7 +8,6 @@ import { adapter, pickuppSgOrderUrl } from './adapter.js';
 import { normalizePickuppSgNumber, parsePickuppSg } from './parser.js';
 import { pickuppSgAction, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { viewerText } from '../../testing/viewerText.js';
 
 // The order is synthetic, in the shape the merchant portal reads; the not-found reply is the gateway's for an invented number.
 const NUMBER = 'PU000000000027SG';
@@ -56,12 +55,11 @@ describe('Pickupp Singapore tracking', () => {
       .toMatchObject({ id: 'pickupp-sg', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads the timeline newest first with the portal’s labels, leaving the pick-up and the phones unread', async () => {
+  it('reads the timeline newest first with the portal’s labels, leaving the waypoints and the courier unread', async () => {
     const result = parsePickuppSg(delivered(), NUMBER);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: '2026-12-02T05:05:00Z', expected_delivery: null, timezone: 'Asia/Singapore',
-      receiver_name: 'Synthetic Recipient', receiver_address: '2 Synthetic Avenue\nSingapore', courier_name: 'Synthetic Agent',
       events: [
         { time: '2026-12-02T05:05:00Z', description: 'Delivered', provider_code: 'deliver', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-12-02T01:30:00Z', description: 'Out For Delivery', provider_code: 'enroute', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -71,21 +69,7 @@ describe('Pickupp Singapore tracking', () => {
       ],
     });
     await expect(carrier(replying(() => json(delivered()))).track({ number: NUMBER })).resolves.toEqual(result);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Sender|Road)|\+65|L3_|103\.|agent-1|SYNTHETIC/);
-  });
-
-  it('names the recipient of the one drop-off, and the courier of the newest assignment', () => {
-    const stops = (change: (stops: Record<string, unknown>[]) => void) => parsePickuppSg(order((value) => change(value.waypoints as Record<string, unknown>[])), NUMBER);
-    const result = stops((all) => Object.assign(all[1]!, { contact_name: 'Ana Exemplu', address_line_1: '7 Exemplu Road' }));
-    expect(result).toMatchObject({ receiver_name: 'Ana Exemplu', receiver_address: '7 Exemplu Road\nSingapore' });
-    for (const theirs of ['Ana Exemplu', 'Exemplu Road', 'Synthetic Agent']) expect(viewerText(result)).not.toContain(theirs);
-    for (const unread of [stops((all) => { all.push(all[1]!); }), stops((all) => Object.assign(all[1]!, { contact_name: 5, address_line_1: null, city: '-' }))]) {
-      expect(unread).not.toHaveProperty('receiver_name');
-      expect(unread).not.toHaveProperty('receiver_address');
-    }
-    const again = parsePickuppSg(timeline((entries) => { entries.push({ ...entries.find(({ action }) => action === 'assign')!, time: '2026-12-04T01:00:00+00:00', object_name: 'Dan Exemplu' }); }), NUMBER);
-    expect(again.courier_name).toBe('Dan Exemplu');
-    expect(parsePickuppSg(timeline((entries) => { for (const entry of entries) entry.object_name = 7; }), NUMBER)).not.toHaveProperty('courier_name');
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic|\+65|L3_|103\.|agent-1|SYNTHETIC/);
   });
 
   it('keeps the offset the gateway states and orders entries by their instant', () => {
@@ -128,7 +112,6 @@ describe('Pickupp Singapore tracking', () => {
   it('reads an order without timeline entries as pending without events', () => {
     expect(parsePickuppSg(timeline((entries) => entries.splice(0)), NUMBER)).toEqual({
       status: 'pending', last_status_text: null, last_update: null, expected_delivery: null, timezone: 'Asia/Singapore', summary_only: true, events: [],
-      receiver_name: 'Synthetic Recipient', receiver_address: '2 Synthetic Avenue\nSingapore',
     });
   });
 

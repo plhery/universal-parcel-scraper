@@ -24,9 +24,7 @@
     "localClocks": true
   },
   "capabilities": [
-    "history",
-    "receiver_address",
-    "service_name"
+    "history"
   ],
   "portal": {
     "searchUrl": "https://dashboard-parner.dylo.com/rastreo",
@@ -42,20 +40,18 @@
       "destination",
       "eta",
       "delivered_at",
-      "remarks",
-      "recipient_address"
+      "remarks"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times",
-      "recipient_address",
-      "service_name",
-      "destination"
+      "scan_times"
     ],
     "discarded": [
       "progress_rail",
+      "service_name",
       "origin",
+      "destination",
       "eta",
       "delivered_at",
       "remarks"

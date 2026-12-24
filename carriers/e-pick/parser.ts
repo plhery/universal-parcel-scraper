@@ -9,7 +9,6 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -51,23 +50,6 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
 }
 
 /**
- * The delivery window of the newest event that has one, while the parcel is on its way and the window ends after its
- * newest event. No reply has shown how a window is written: two instants are read, and another form is named as an
- * estimate not read.
- */
-function deliveryWindow(entries: readonly Record<string, unknown>[], stage: Stage | undefined, latest: CarrierEvent):
-Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'unread_estimates' | 'unread_estimate_values'> {
-  const moving = !stage || ['pending', 'in_transit', 'out_for_delivery'].includes(languageStageStatus(stage));
-  const at = (entry: Record<string, unknown>) => readClock(entry.created_at)?.time ?? '';
-  const [newest] = entries.filter((entry) => entry.eta_start || entry.eta_end).sort((a, b) => at(b).localeCompare(at(a)));
-  if (!moving || !newest) return { expected_delivery: null };
-  const from = readClock(newest.eta_start)?.time;
-  const to = readClock(newest.eta_end)?.time;
-  if (!from || !to) return { expected_delivery: null, ...unreadEstimates({ 'events.eta_start': newest.eta_start, 'events.eta_end': newest.eta_end }) };
-  return latest.time && from < to && to > latest.time ? { expected_delivery: to, expected_delivery_from: from } : { expected_delivery: null };
-}
-
-/**
  * The reply for one number: its events newest first, each worded by the page's label for its code
  * and staged by the code, and the parcel's stage from the newest event that moves it. The reply does
  * not echo the number.
@@ -92,12 +74,8 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  const entries: Record<string, unknown>[] = [];
-  // Who received the parcel, by the event of its delivery.
-  const receivers = new Map<CarrierEvent, string>();
   for (const entry of reply.events) {
     if (!isRecord(entry)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid event`);
-    entries.push(entry);
     const code = epickCode(text(entry.estado, 80));
     if (!code) throw new SchemaError(PROVIDER, `${PROVIDER} returned an event without a code`);
     const when = readClock(entry.created_at);
@@ -105,14 +83,12 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([when, code]);
     if (seen.has(key)) continue;
     seen.add(key);
-    // The short remark says why, as for a failed delivery; the long remark and the map point are not read.
+    // The short remark says why, as for a failed delivery; the long remark, the receiver and the map point are not read.
     const label = epickLabel(code) ?? code;
     const remark = text(entry.short_description, 200);
     const stage = epickStage(code);
-    const event: CarrierEvent = { ...when, description: remark && remark !== label ? `${label}: ${remark}` : label, provider_code: code,
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
-    if (stage === 'delivered') receivers.set(event, text(entry.delivered_to_name, 120));
-    events.push(event);
+    events.push({ ...when, description: remark && remark !== label ? `${label}: ${remark}` : label, provider_code: code,
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
 
   // Newest first, as the page sorts them; the reply's own order breaks ties.
@@ -121,15 +97,13 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const signer = stage === 'delivered' ? receivers.get(lead!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    ...deliveryWindow(entries, stage, latest),
-    ...(signer ? { signed_by: signer } : {}),
+    expected_delivery: null,
     events,
   };
 }

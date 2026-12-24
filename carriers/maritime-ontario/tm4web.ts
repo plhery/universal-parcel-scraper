@@ -58,8 +58,9 @@ const GONE = [404, 410];
 const FINAL = new Set<Stage>(['delivered', 'returned']);
 // TruckMate's detail line id, the key the viewer opens a bill by.
 const LINE_ID = /^\d{1,12}$/;
-// A zone described by its town and province, "MONCTON, NB"; a zone can be an area or a terminal too.
-const TOWN = /^\p{L}[\p{L}\p{M}'’. -]*, ?[A-Z]{2}$/u;
+// A weight as the database writes it, "1.50000000000000E+003", or in plain digits.
+const WEIGHT = /^\d{1,7}(?:\.\d{1,16})?(?:E[+-]\d{1,3})?$/i;
+const MAX_WEIGHT = 10_000_000;
 const KILOGRAMS: Readonly<Record<string, number>> = { LB: 0.45359237, LBS: 0.45359237, KG: 1, KGS: 1 };
 // "2026-03-05 14:40:00", or with a 12-hour clock, "2026-03-05 02:40:00 PM", as the page's script reads them.
 // A database's fraction of a second, or a "T" in place of the space, is taken too; a zone is not.
@@ -195,10 +196,11 @@ function weightOf(lines: unknown): number | null {
   if (!Array.isArray(lines) || !lines.length || lines.length > MAX_ROWS) return null;
   let total = 0;
   for (const line of lines) {
-    const weight = isRecord(line) ? cleanScalar(line.WEIGHT, 16) : '';
+    const written = isRecord(line) ? cleanScalar(line.WEIGHT, 40) : '';
+    const weight = WEIGHT.test(written) ? Number(written) : NaN;
     const unit = isRecord(line) ? KILOGRAMS[cleanScalar(line.WEIGHT_UNITS, 8).toUpperCase()] : undefined;
-    if (!unit || !/^\d{1,7}(?:\.\d{1,4})?$/.test(weight)) return null;
-    total += Number(weight) * unit;
+    if (!unit || !(weight < MAX_WEIGHT)) return null;
+    total += weight * unit;
   }
   return total > 0 ? Math.round(total * 1000) / 1000 : null;
 }
@@ -208,9 +210,9 @@ function weightOf(lines: unknown): number | null {
  * status history, among the sections the carrier shows. The order's bill
  * number must be the whole number asked. The parser reads the status codes
  * with their clocks, the order's current status when the carrier shows it, the
- * scheduled delivery, the town of the destination zone and the freight's weight;
- * the parties' names and addresses, the person who signed, the trace numbers
- * and the rest of the freight details are not kept.
+ * scheduled delivery and the freight's weight; the parties' names and
+ * addresses, the person who signed, the trace numbers and the rest of the
+ * freight details are not kept.
  */
 export function parseTM4WebBill(reply: unknown, rawNumber: string, site: TM4WebSite): CarrierResult {
   const number = site.normalize(rawNumber);
@@ -228,7 +230,6 @@ export function parseTM4WebBill(reply: unknown, rawNumber: string, site: TM4WebS
   const source = summary?.source ?? scanned?.stage_source;
   if (!events.length && !summary) throw new NoHistoryError(site.provider);
   const newest = events[0];
-  const town = cleanScalar(order.DEST_zone_desc, 120);
   const weight = weightOf(reply.TLDTL);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -237,7 +238,6 @@ export function parseTM4WebBill(reply: unknown, rawNumber: string, site: TM4WebS
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : { provider_code: current, summary_only: true }),
     ...estimateOf(order, stage),
-    ...(TOWN.test(town) ? { receiver_address: town } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     events,
   };

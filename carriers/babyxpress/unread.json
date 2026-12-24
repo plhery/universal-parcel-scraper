@@ -8,5 +8,7 @@
   "data.service.code": "The service's code.",
   "data.service.name": "Another code for the service, not a name the tracker shows.",
   "data.service.logo": "The service's logo.",
-  "error.message": "The error of a request that named no courier."
+  "error.message": "The error of a request that named no courier.",
+  "data.personnel.name": "Who had the parcel last: the recorded replies name the branch that delivered it.",
+  "data.personnel.phone": "The phone of that branch."
 }

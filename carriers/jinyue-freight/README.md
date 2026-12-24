@@ -30,9 +30,8 @@ tracker or hangs gets one more try.
   shared wording rules.
 - A scan time with an offset is kept as that instant. A time without one keeps its wall clock, and a day its day:
   the lanes cross several countries, and the reply does not say whose clock it is.
-- The onward number is kept for the last-mile carrier. The destination is a place name: it is kept as given, with
-  its country when it starts with one. The estimated delivery is a bare day, kept until the shipment is delivered or
-  returned.
+- The onward number is kept for the last-mile carrier. The destination is a place name and the estimated delivery
+  a bare day, so both are left out.
 - No public number is known, so the found reply is synthetic, in the layout the page's script reads.
 
 ## Links

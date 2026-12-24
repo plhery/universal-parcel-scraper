@@ -19,7 +19,7 @@ export declarations and Hong Kong warehousing. Its site's 物流查询(新版) p
   would stay an instant.
 - The tracker gives no status codes: rows are staged by the shared wording rules, and a row they do not read has no
   stage.
-- Each row repeats the shipment's destination, a place name rather than a country; it is kept when the rows agree.
+- Each row repeats the shipment's destination, a place name rather than a country; it is left out.
 - The older 物流查询 page asks `http://47.112.206.26:8010/api/Logistics`, the same server, and answers in HTML; the
   adapter reads the JSON route of the newer page.
 

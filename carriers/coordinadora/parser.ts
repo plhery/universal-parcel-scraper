@@ -2,7 +2,6 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -95,25 +94,13 @@ function readRow(row: Record<string, unknown>, order: number): Row | null {
   return { event, at: when.at, order };
 }
 
-/** A detail of the guide as text, or nothing; these never fail a lookup. */
-const detail = (entry: Record<string, unknown>, key: string): string => {
-  const value = typeof entry[key] === 'string' ? clean(entry[key], 200) : '';
-  return /\p{L}/u.test(value) ? value : '';
-};
-
-/** The Droop point the parcel waits at, or was collected from: its name, then its address. */
-function droopPoint(entry: Record<string, unknown>, stage: Stage | undefined, events: readonly CarrierEvent[]): string {
-  const collected = stage === 'delivered' && lastMovement(events.slice(events.findIndex((event) => event.stage === 'delivered') + 1)) === 'ready_for_pickup';
-  if (stage !== 'ready_for_pickup' && !collected) return '';
-  return [detail(entry, 'nombre_droop'), detail(entry, 'direccion_droop')].filter(Boolean).join('\n');
-}
-
 /**
  * The reply of the tracker's `tracking/rastreo` for one guide. `estado`
  * holds the guide's states, the newest of each step, and `novedad` its
  * incidents, both newest first. A guide Coordinadora does not know has the
  * single state `0`, which the tracker reports as not found. A full record
- * names the guide; a short one, kept for an old or unused guide, does not.
+ * names the guide and its towns; a short one, kept for an old or unused
+ * guide, does not. The destination, "TOWN (DEP)", is the recipient's.
  */
 export function parseCoordinadora(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCoordinadoraNumber(raw);
@@ -153,6 +140,8 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
       return true;
     }).sort((a, b) => b.at - a.at || a.order - b.order);
   const events = ordered.map(({ event }) => event);
+  const destination = text(entry, 'destino');
+  const town = /\p{L}{2}/u.test(destination) ? { receiver_address: destination } : {};
 
   if (!events.length) {
     // An undated state alone: a guide made and never handed over, or an unused one.
@@ -166,6 +155,7 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
       provider_code: code,
       last_update: null,
       expected_delivery: null,
+      ...town,
       summary_only: true,
       events: [],
     };
@@ -177,8 +167,6 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
   const delivery = latestState?.provider_code === DELIVERED && latestState.stage === 'delivered' ? latestState : undefined;
   const current = delivery ?? events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const town = detail(entry, 'destino');
-  const point = droopPoint(entry, stage, events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -186,8 +174,7 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
-    ...(town ? { receiver_address: town } : {}),
-    ...(point ? { pickup_point: point } : {}),
+    ...town,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

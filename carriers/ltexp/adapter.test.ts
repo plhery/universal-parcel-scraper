@@ -82,6 +82,9 @@ describe('Letian Express guest adapter', () => {
     for (const channel of [DELIVERED, 'CHANNEL-REFERENCE', '12345', '', null, undefined, 9400000000]) {
       expect(onward(channel), String(channel)).toBeUndefined();
     }
+    // The shop's own number of the order, repeated in the partner's place.
+    const repeated = parseLtexp(edited(reply => { reply.shipper_hawbcode = 'sm 0000000001'; reply.channel_hawbcode = 'SM0000000001'; }), DELIVERED);
+    expect(repeated).not.toHaveProperty('delivery_tracking_number');
   });
 
   it('drops a row repeated whole, and reads an unknown wording by the shared rules or not at all', () => {

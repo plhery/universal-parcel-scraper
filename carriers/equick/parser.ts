@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnState } from '../../core/status/returnState.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -104,6 +105,18 @@ function scans(rows: unknown[], number: string): { events: CarrierEvent[]; count
 }
 
 /**
+ * The driver's phone of the newest round, from its delivery or the scan that starts it, newest first. The driver of an
+ * earlier round no longer has the parcel, and once it goes back the round is the sender's.
+ */
+function driverPhone(newestFirst: readonly CarrierEvent[]): string | undefined {
+  const turn = newestFirst.find((event) => event.stage === 'returned' || returnState(event));
+  if (turn && returnState(turn) !== 'called_off') return undefined;
+  const start = newestFirst.findIndex((event) => event.stage === 'out_for_delivery');
+  return newestFirst.slice(0, start + 1).filter((event, index) => index === start || event.stage === 'delivered')
+    .map((event) => DRIVER.exec(event.description!)?.[1]).find(Boolean);
+}
+
+/**
  * The reply of the tracker's `POST /api/traceQuery` for one number:
  * `{"code":1,"msg":"success","data":{…}}`, where `data` keys each number asked,
  * as it was sent, to its scans. A number the tracker does not know has no key,
@@ -139,7 +152,7 @@ export function parseEquick(payload: unknown, raw: string): CarrierResult {
   const stage = scanned?.stage as Stage | undefined;
   const destination = country ? countryCode(country) : null;
   const [partner] = partners;
-  const driver = newestFirst.map((event) => DRIVER.exec(event.description!)?.[1]).find(Boolean);
+  const driver = driverPhone(newestFirst);
   const signedBy = stage === 'delivered' ? signers.get(scanned!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

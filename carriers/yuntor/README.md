@@ -17,8 +17,7 @@ sea. Its site is yuntuoex.cn and its tracker track.yuntuoex.cn.
   Chinese by default. A time that states its offset keeps it; one without is kept as a wall clock.
 - Status codes are staged by Yuntor's map, taken from the page's own groups. UPDATED, the page's catch-all, is
   left to the shared wording rules. The shipment's own status code leads its stage.
-- The destination is kept as the page shows it, or as its country when it is one. The Takealot purchase order and the
-  delivery photo are not kept.
+- The destination, the Takealot purchase order and the delivery photo the page shows are not kept.
 
 ## Limitations
 

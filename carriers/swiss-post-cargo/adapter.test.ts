@@ -125,22 +125,12 @@ describe('Swiss Post Cargo tracking', () => {
     expect(read(first, row('Other Town', 'RFS', '2026-08-29T09:15:00'))).not.toHaveProperty('receiver_address');
   });
 
-  it('reads the planned delivery day of a shipment on its way, else the arrival eos estimates', () => {
-    const read = (DriveAndArrive: unknown, Status = 'RFS', Description = 'Shipment accepted') => parseSwissPostCargoResponse({ Type: 1, Data: [
-      { Identifier: '1234ABC789', DriveAndArrive, History: [{ Status, TimeStamp: '2026-08-29T07:15:00', Description, City: 'Dintikon' }] }] }, '1234ABC789').expected_delivery;
-    expect(read({ PlannedDeliveryDate: '2026-09-02T00:00:00', EstimatedArrival: '2026-09-03T10:00:00' })).toBe('2026-09-02');
-    expect(read({ PlannedDeliveryDate: null, EstimatedArrival: '2026-09-03T10:00:00' })).toBe('2026-09-03');
-    for (const block of [null, 'soon', {}, { PlannedDeliveryDate: '2026-02-31', EstimatedArrival: { day: 3 } }]) expect(read(block)).toBeNull();
-    // A delivered shipment has none.
-    expect(read({ PlannedDeliveryDate: '2026-09-02T00:00:00' }, 'DLV', 'Delivered')).toBeNull();
-  });
-
   it('covers every capability declared in carrier.json', () => {
     const result = parseSwissPostCargoResponse(delivered(), '1234ABC789');
     const capabilities: string[] = (JSON.parse(
       readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'),
     ) as { capabilities: string[] }).capabilities;
-    expect(capabilities).toEqual(['history', 'location', 'provider_code', 'delivered_at', 'eta']);
+    expect(capabilities).toEqual(['history', 'location', 'provider_code', 'delivered_at']);
     expect(result.delivered_at).toBe('2026-08-30T12:30:00.777+02:00');
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);

@@ -56,14 +56,14 @@ export function parseMacSpeedysReply(body: unknown, raw: string): CarrierResult 
   if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} answered for another number`);
   const status = text(row.status);
   if (!status) throw new SchemaError(PROVIDER, `${PROVIDER} returned a parcel without a status`);
-  const destination = clean(row.destination_name, 120);
-  const country = countryCode(destination);
+  // A town may be a depot's, so only a country is read.
+  const country = countryCode(clean(row.destination_name, 120));
   return {
     status: 'unknown',
     provider_code: status,
     last_status_text: status,
     last_update: null,
-    ...(country ? { destination_country: country } : destination ? { receiver_address: destination } : {}),
+    ...(country ? { destination_country: country } : {}),
     summary_only: true,
     events: [],
   };

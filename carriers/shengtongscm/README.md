@@ -24,14 +24,14 @@ adapter reads.
   as a date. Such scans keep their date only. Other scans keep their wall clock alone, as the warehouses in
   Guangzhou and Phnom Penh do not share a zone.
 - The scan type gives the stage; `statuses.json` records each type.
-- The note of a signing scan names the signer, and the note of the scan that makes the waybill is its weight in
-  kilograms. Other notes are not read.
+- The note of a signing scan names the signer. The scan that makes the waybill notes a weight, over a tonne for the
+  public sample: it may be a whole load's and not the parcel's, so the adapter leaves it out, as it does other notes.
 
 ## Limitations
 
 - No delivery estimate. Loading and customs scans can carry an expected arrival at the destination warehouse, which
   the adapter does not read.
-- No service name, sender or recipient.
+- No weight, service name, sender or recipient.
 
 ## Numbers
 

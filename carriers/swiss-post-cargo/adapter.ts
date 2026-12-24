@@ -6,7 +6,6 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { explicitOffsetTime, isoTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { eosDeliveryDay } from './estimate.js';
 import { eosRecipient, eosSigner } from './recipient.js';
 import { referenceConsignment } from './reference.js';
 import { statusFor } from './status.js';
@@ -182,7 +181,7 @@ export function parseSwissPostCargoResponse(
     current_stage: latest.event.stage,
     last_status_text: latest.event.description,
     last_update: latest.event.time,
-    expected_delivery: latest.status === 'delivered' || latest.event.stage === 'returned' ? null : eosDeliveryDay(shipments),
+    expected_delivery: null,
     ...(latest.status === 'delivered' && latest.event.time ? { delivered_at: latest.event.time } : {}),
     ...eosRecipient(named),
     ...(signer ? { signed_by: signer } : {}),

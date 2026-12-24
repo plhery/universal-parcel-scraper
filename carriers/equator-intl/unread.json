@@ -2,6 +2,7 @@
   "data[].department": "The desk of the firm that handles the step.",
   "data[].icon": "The page's picture for the row.",
   "data[].week*": "The weekday of the row's date, which is read.",
+  "ddInfo.channel_type": "The line the shipment goes by. Only a made-up reply fills it, so whether it names a service or is a code of the firm isn't known.",
   "ddInfo.end_place": "The code of the warehouse the goods go to, which is no address.",
   "ddInfo.shipment_id": "The seller's own number for the shipment to that warehouse.",
   "tdInfo.td_goalport": "The port the ship goes to, which is not where the parcel is addressed.",

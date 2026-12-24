@@ -62,9 +62,7 @@ its published source map).
   the picture would sit on top of the scan it shares an instant with and become
   the status text. Without a delivery scan they stay, as the only sign of the
   delivery, behind any scan of the same instant.
-- The newest delivery scan's time is the delivery time. Until then, the day in the shipment's
-  `DriveAndArrive` block is the delivery day: the planned one, else the arrival eos estimates
-  ([estimate.ts](estimate.ts), shared with PostLogistics).
+- The newest delivery scan's time is the delivery time.
 - Times arrive as Swiss wall-clock without an offset. They are read in
   `Europe/Zurich` (`isoTime`), never in the server's zone, and so are the
   `dd.MM.yyyy HH:mm[:ss]` and `dd/MM/yyyy HH:mm:ss` fallbacks. An explicit offset
@@ -82,7 +80,8 @@ its published source map).
 
 ## Limitations
 
-- A shipment without a `DriveAndArrive` block has no delivery day.
+- No delivery estimate: `expected_delivery` is always `null`. eos's `DriveAndArrive`
+  block, which has room for a planned day, is empty in every real reply seen.
 - No delivery picture or signature. The public endpoint and tracker carry only
   the `IMG` and `SIG` labels, with no link, id or image data; eos serves the
   images to signed-in portal accounts (`GET /api/trackandtrace/signature/{id}`

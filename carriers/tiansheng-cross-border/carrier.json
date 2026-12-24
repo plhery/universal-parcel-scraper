@@ -30,8 +30,7 @@
   },
   "capabilities": [
     "history",
-    "destination_country",
-    "delivery_tracking_number"
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "http://track.tiansheng.vip/",
@@ -39,18 +38,17 @@
     "shows": [
       "status",
       "history",
-      "destination_country",
-      "partner_tracking_number"
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "destination_country",
-      "partner_tracking_number"
+      "destination_country"
     ],
     "discarded": [
       "postcode",
-      "customer_reference"
+      "customer_reference",
+      "partner_tracking_number"
     ],
     "unavailable": [
       "eta",

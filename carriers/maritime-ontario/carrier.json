@@ -30,7 +30,6 @@
     "provider_code",
     "eta",
     "eta_window",
-    "receiver_address",
     "weight"
   ],
   "portal": {
@@ -63,7 +62,6 @@
       "provider_code",
       "eta",
       "eta_window",
-      "destination",
       "weight"
     ],
     "discarded": [
@@ -71,6 +69,7 @@
       "departure_date",
       "delivered_at",
       "origin",
+      "destination",
       "service_name",
       "customer_reference",
       "staff_details",

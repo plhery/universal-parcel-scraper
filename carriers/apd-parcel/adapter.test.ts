@@ -60,13 +60,14 @@ describe('APD guest adapter', () => {
     expect(summer.events!.at(-1)!.time).toBe('2025-01-23T11:18:20+10:30');
   });
 
-  it('names who signed the delivery, unless the driver wrote that it was received', () => {
+  it('names who signed the delivery, unless the driver wrote that it was received or left', () => {
     const signed = (signatureName: unknown) => parseApdTracking(changed(query => {
       Object.assign(query.track.find(row => row['@attributes'].action === 'deliver')!['@attributes'], { signatureName });
     }), NUMBER);
     expect(signed('ION EXEMPLU').signed_by).toBe('ION EXEMPLU');
     expect(viewerText(signed('ION EXEMPLU'))).not.toContain('ION EXEMPLU');
-    for (const word of ['Received', 'RECEIVED ', '', null]) expect(signed(word), String(word)).not.toHaveProperty('signed_by');
+    expect(signed('OKSANA').signed_by).toBe('OKSANA');
+    for (const word of ['Received', 'RECEIVED ', 'Received by customer', 'Signed by the customer', 'Customer', 'Recipient', 'OK', 'ATL', 'Signed', 'Delivered.', 'N/A', '', null]) expect(signed(word), String(word)).not.toHaveProperty('signed_by');
   });
 
   it('binds the reply to the label without its check letter, and a label given without it', () => {

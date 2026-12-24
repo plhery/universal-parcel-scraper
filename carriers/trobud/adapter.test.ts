@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TROBUD_BASE, TrobudTracker } from './adapter.js';
 import { normalizeTrobudNumber, parseTrobud } from './parser.js';
 import { trobudStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Trobud tracking lookup', () => {
       ['2026-04-14T17:12:00', 'Henteregistrering', 'accepted'],
       ['2026-04-14T10:25:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Testmann Handel AS', receiver_name: 'Ola Testmann' });
-    expect(viewerText(result)).not.toContain('Ola Testmann');
-    expect(JSON.stringify(result)).not.toMatch(/Testveien 4|Handelsveien 3|V17|TNORD|Lagt i gangen|iVBOR|4,7/);
+    expect(JSON.stringify(result)).not.toMatch(/Testmann|Testveien 4|Testmann|V17|TNORD|Lagt i gangen|iVBOR|4,7/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones only, and the page\'s delivery progress over the newest row', () => {

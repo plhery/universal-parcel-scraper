@@ -72,16 +72,10 @@ function eventOf(row: unknown): CarrierEvent {
   };
 }
 
-/** Where the parcel goes: the country or the recipient its name gives, and the town with its postcode. */
-function destinationOf(value: unknown): Pick<CarrierResult, 'destination_country' | 'receiver_name' | 'receiver_address'> {
-  if (!isRecord(value)) return {};
-  const name = clean(value.name, 160);
-  const country = countryCode(name);
-  const address = [clean(value.city, 80), clean(value.zip, 40)].filter(Boolean).join(', ');
-  return {
-    ...(country ? { destination_country: country } : name ? { receiver_name: name } : {}),
-    ...(value.city && address ? { receiver_address: address } : {}),
-  };
+/** The country the parcel goes to, when the destination's name is one. */
+function destinationOf(value: unknown): Pick<CarrierResult, 'destination_country'> {
+  const country = isRecord(value) ? countryCode(clean(value.name, 160)) : null;
+  return country ? { destination_country: country } : {};
 }
 
 /** The lookup's refusal: a JSON `code` such as the page's `rate_limited` or `invalid_number`. */
@@ -98,8 +92,9 @@ export function dniproRefusal(payload: unknown, status: number): never {
  * destination, container and events, newest first. An empty list is the page's "Parcel not
  * found".
  *
- * The page shows the destination's name as the recipient's; a real parcel gives the country there. The
- * transport, the origin, the events' postcodes and the container, line, voyage and booking are not read.
+ * The page shows the destination's name as the recipient's; a real parcel gives the country there, and
+ * only a country is read. The destination's town, the transport, the origin, the postcodes and the
+ * container, line, voyage and booking are not.
  */
 export function parseDnipro(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDniproNumber(raw);

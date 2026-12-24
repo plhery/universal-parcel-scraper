@@ -106,7 +106,7 @@ const minutes = (hour: string, minute: string | undefined, half: string) =>
   (Number(hour) % 12 + (half.toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(minute ?? 0);
 const clockOf = (value: number) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
 
-/** The hours the round expects to reach the recipient in, on the day it left, both on Malaysian time. */
+/** The hours the round expects to reach the recipient in, on the day it left, both on Malaysian time; none when they were over by then. */
 function roundWindow(eta: unknown, left: string): string | null {
   const match = HOURS.exec(clean(eta, 40));
   if (!match || [match[1], match[4]].some((hour) => Number(hour) < 1 || Number(hour) > 12)
@@ -114,15 +114,22 @@ function roundWindow(eta: unknown, left: string): string | null {
   const end = minutes(match[4]!, match[5], match[6]!);
   // "3-4PM" gives its half of the day once: the start is the last such hour before the end.
   const start = (match[3] ? [match[3]] : ['PM', 'AM']).map((half) => minutes(match[1]!, match[2], half)).find((value) => value < end);
-  const day = firstOccurrence(DateTime.fromISO(left, { zone: 'Asia/Kuala_Lumpur' })).toISODate();
-  return start === undefined || !day ? null : windowEstimate(`${day} ${clockOf(start)}`, `${day} ${clockOf(end)}`).expected_delivery;
+  const departure = firstOccurrence(DateTime.fromISO(left, { zone: 'Asia/Kuala_Lumpur' }));
+  const day = departure.toISODate();
+  return start === undefined || !day || end <= departure.hour * 60 + departure.minute ? null : windowEstimate(`${day} ${clockOf(start)}`, `${day} ${clockOf(end)}`).expected_delivery;
 }
+
+/** A person's detail, unless it is masked. */
+const personal = (value: unknown, max: number): string => {
+  const written = typeof value === 'string' ? clean(value, max) : '';
+  return written.includes('*') ? '' : written;
+};
 
 /** Who the parcel goes to and where, the street first and the town under it when the address has a postcode. */
 function recipient(to: unknown): Partial<CarrierResult> {
   if (!isRecord(to)) return {};
-  const name = clean(to.name, 200);
-  const parts = clean(to.address, 400).split(/\s*,\s*/).filter(Boolean);
+  const name = personal(to.name, 200);
+  const parts = personal(to.address, 400).split(/\s*,\s*/).filter(Boolean);
   const country = parts.length > 1 ? countryCode(parts.at(-1)) : undefined;
   if (country) parts.pop();
   const postcode = parts.findIndex((part, index) => index > 0 && /^\d{5}$/.test(part));
@@ -132,13 +139,13 @@ function recipient(to: unknown): Partial<CarrierResult> {
     ...(country ? { destination_country: country } : {}) };
 }
 
-/** The size of a parcel of one piece. The volume beside it, in cubic metres, shows the sides are centimetres. */
+/** The size of a parcel of one piece. The volume beside it, in cubic metres, shows the sides are centimetres, unless it is too small to tell. */
 function dimensions(pieces: unknown): string | undefined {
   const piece: unknown = Array.isArray(pieces) && pieces.length === 1 ? pieces[0] : undefined;
   if (!isRecord(piece)) return undefined;
   const sides = [piece.length, piece.width, piece.height].map((side) => typeof side === 'number' && side > 0 ? side : NaN);
   const volume = typeof piece.volume === 'number' ? piece.volume : NaN;
-  return Math.abs(sides.reduce((product, side) => product * side, 1) / 1e6 - volume) <= 0.001 ? `${sides.join(' × ')} cm` : undefined;
+  return volume >= 0.01 && Math.abs(sides.reduce((product, side) => product * side, 1) / 1e6 - volume) <= 0.001 ? `${sides.join(' × ')} cm` : undefined;
 }
 
 /**
@@ -159,8 +166,8 @@ export function parseSendy(payload: unknown, number: string): CarrierResult {
   const weight = typeof payload.total_weight === 'number' && payload.total_weight > 0 && payload.total_weight < 10_000
     ? payload.total_weight : undefined;
   const round = scans.find((scan) => scan.round);
-  const courier = clean(round?.round?.driver_name, 120);
-  const phone = clean(round?.round?.driver_phone, 40);
+  const courier = personal(round?.round?.driver_name, 120);
+  const phone = personal(round?.round?.driver_phone, 40);
   const size = dimensions(payload.parcel_json);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

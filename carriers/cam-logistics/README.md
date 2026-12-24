@@ -28,7 +28,7 @@ referencia …", is not found. Any other status, page or reply is a failure.
   [Smart Cargo Express's status.ts](../smart-cargo-express/status.ts). The firm's wording of the
   state is the description.
 - A Servientrega, TCC or Coordinadora guide the page names becomes the delivery hand-off.
-- The destination's country and town and the weight in kilograms are read. The remarks and places beside the
+- The destination's country and the weight in kilograms are read. The remarks and places beside the
   states are not, nor the client, photos and values.
 
 ## Limitations

@@ -57,7 +57,7 @@ describe('Airwings India Xpresion lookup', () => {
     expect(result.unread_estimates).toBeUndefined();
   });
 
-  it('reads who took a delivered parcel, and nobody before the delivery or from another kind of value', () => {
+  it('reads who took a delivered parcel, and nobody before the delivery, from a stock word or from another kind of value', () => {
     const delivered = (receiver: unknown) => parseAirwings(changed((d) => {
       d.Response.Events.unshift({ EventDate: '06/03/2026', EventTime: '0901', Location: 'LONDON', Status: 'DELIVERED' });
       Object.assign(d.Response.Tracking[0], { DeliveryDate: '06/03/2026', DeliveryTime: '0901', ReceiverName: receiver });
@@ -65,9 +65,9 @@ describe('Airwings India Xpresion lookup', () => {
     const result = delivered(' Ana  Exemplu ');
     expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Ana Exemplu' });
     expect(viewerText(result)).not.toContain('Ana Exemplu');
-    for (const receiver of ['', null, 7, {}]) expect(delivered(receiver)).not.toHaveProperty('signed_by');
+    expect(delivered('Selfridge Exemplu')).toMatchObject({ signed_by: 'Selfridge Exemplu' });
+    for (const receiver of ['', null, 7, {}, '-', 'X', '12/3', 'SELF', 'Received.', 'ok', 'N/A', 'Customer']) expect(delivered(receiver)).not.toHaveProperty('signed_by');
     expect(parseAirwings(changed((d) => { d.Response.Tracking[0].ReceiverName = 'Ana Exemplu'; }), NUMBER)).not.toHaveProperty('signed_by');
-    expect(parseAirwings(changed((d) => { d.Response.Tracking[0].ServiceName = 'Synthetic Express'; }), NUMBER)).not.toHaveProperty('service_name');
   });
 
   it('names a forwarding carrier only when its number has that carrier’s shape', () => {

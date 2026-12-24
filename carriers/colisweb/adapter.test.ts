@@ -11,7 +11,6 @@ import {
   parseColiswebTrackingResponse,
 } from './adapter.js';
 import { classifyStatus } from './status.js';
-import { viewerText } from '../../testing/viewerText.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // 10000000 is Colisweb's own documented UI example, not a real shipment.
@@ -19,7 +18,7 @@ const OFFICIAL_SYNTHETIC_NUMBER = '10000000';
 const CAPABILITIES: readonly string[] = JSON.parse(
   readFileSync(path.join(here, 'carrier.json'), 'utf8'),
 ).capabilities;
-const RECIPIENT = { receiver_name: 'PRIVATE RECIPIENT', receiver_address: '10 PRIVATE STREET' };
+const PRIVATE_PLACEHOLDERS = ['PRIVATE RECIPIENT', 'PRIVATE STREET'];
 
 function successPayload(overrides: Record<string, unknown> = {}): unknown {
   const payload = JSON.parse(
@@ -64,7 +63,7 @@ describe('Colisweb step mapping', () => {
 });
 
 describe('Colisweb response normalization', () => {
-  it('parses the provider response shape: its milestones, its retailer and its recipient', () => {
+  it('parses the provider response shape and retains only coarse shipment milestones', () => {
     const result = parseColiswebTrackingResponse(successPayload(), OFFICIAL_SYNTHETIC_NUMBER);
 
     expect(result).toMatchObject({
@@ -74,7 +73,6 @@ describe('Colisweb response normalization', () => {
       last_update: '2026-08-29T14:15:00+02:00',
       expected_delivery: null,
       sender_name: 'EXAMPLE RETAILER',
-      ...RECIPIENT,
       timezone: 'Europe/Paris',
     });
     expect(result.events).toEqual([
@@ -94,15 +92,9 @@ describe('Colisweb response normalization', () => {
         stage: 'registered',
       },
     ]);
-    for (const value of Object.values(RECIPIENT)) expect(viewerText(result)).not.toContain(value);
-  });
-
-  it('leaves out a recipient the reply does not describe', () => {
-    for (const recipient of [undefined, null, 'x', [], { name: 7, address: {} }, { name: ' ', address: '-' }]) {
-      const result = parseColiswebTrackingResponse(successPayload({ recipient }), OFFICIAL_SYNTHETIC_NUMBER);
-      expect(result.status).toBe('delivered');
-      expect(result).not.toHaveProperty('receiver_name');
-      expect(result).not.toHaveProperty('receiver_address');
+    const serialized = JSON.stringify(result);
+    for (const privateValue of PRIVATE_PLACEHOLDERS) {
+      expect(serialized).not.toContain(privateValue);
     }
   });
 
@@ -115,8 +107,6 @@ describe('Colisweb response normalization', () => {
       history: () => (pending.events?.length ?? 0) > 0,
       eta: () => pending.expected_delivery != null,
       sender_name: () => Boolean(pending.sender_name),
-      receiver_name: () => Boolean(pending.receiver_name),
-      receiver_address: () => Boolean(pending.receiver_address),
     };
     expect(CAPABILITIES.length).toBeGreaterThan(0);
     for (const capability of CAPABILITIES) {

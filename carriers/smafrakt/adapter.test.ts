@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SMAFRAKT_BASE, SmafraktTracker } from './adapter.js';
 import { normalizeSmafraktNumber, parseSmafrakt } from './parser.js';
 import { smafraktStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Småfrakt tracking lookup', () => {
       ['2026-03-24T16:08:00', 'Hämtad', 'accepted'],
       ['2026-03-24T10:41:00', 'Order skapad', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Exempel Grossist AB', receiver_name: 'Anna Provsson' });
-    expect(viewerText(result)).not.toContain('Anna Provsson');
-    expect(JSON.stringify(result)).not.toMatch(/Provgatan 11|Exempelvägen 3|S18|VST|Ställd vid|iVBOR|7,3/);
+    expect(JSON.stringify(result)).not.toMatch(/Anna|Provgatan|Exempel|S18|VST|Ställd vid|iVBOR|7,3/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

@@ -37,16 +37,7 @@ describe('ChessYoung International', () => {
       ['2026-11-18T09:30:00', undefined, '包裹已到达香港仓'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
-      last_update_local: '2026-11-21T18:40:12', last_status_text: '已签收', receiver_address: '深圳' });
-  });
-
-  it('keeps a destination the rows agree on, as the country when it is one', () => {
-    const to = (...destinations: unknown[]) => parseChessYoungReply(rows(...destinations.map((destination, hour) => ({ destination, createDate: `2026-11-21 1${hour}:00:00`, detail: '清关完成' }))), UNKNOWN);
-    expect(to('深圳', '')).toMatchObject({ receiver_address: '深圳' });
-    expect(to('中国', '中国')).toMatchObject({ destination_country: 'CN' });
-    expect(to('中国')).not.toHaveProperty('receiver_address');
-    expect(to('深圳', '广州')).not.toHaveProperty('receiver_address');
-    expect(to(null, {})).not.toHaveProperty('receiver_address');
+      last_update_local: '2026-11-21T18:40:12', last_status_text: '已签收' });
   });
 
   it('keeps an instant written with an offset, and reads a reply without rows as no history', () => {

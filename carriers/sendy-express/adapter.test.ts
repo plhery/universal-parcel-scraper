@@ -101,11 +101,27 @@ describe('Sendy Express replies', () => {
     expect(round('11AM-1PM', '2023-03-21T16:30:00.000000Z')).toBe('2023-03-22 11:00–13:00');
     expect(round('11-12PM')).toBe('2023-03-21 11:00–12:00');
     for (const eta of ['soon', '', null, 4, '13-14PM', '4PM', '5PM-4PM']) expect(round(eta), String(eta)).toBeNull();
+    // A round that left at 17:00 is past its hours.
+    expect(round('3-4PM', '2023-03-21T09:00:00.000000Z')).toBeNull();
+    expect(round('3-6PM', '2023-03-21T09:00:00.000000Z')).toBe('2023-03-21 15:00–18:00');
+  });
+
+  it('leaves out a person’s detail the tracker masks', () => {
+    const [, out, ...before] = fixture(SAMPLE).trackings;
+    const read = (driver: Record<string, unknown>, to = fixture(SAMPLE).to_address) => parseSendy({ ...reply({ trackings: [
+      { ...out, full_info: { ...(out!.full_info as object), info: driver } }, ...before] }), to_address: to }, OTHER);
+    const phone = read({ driver_name: 'EXAMPLE CAPTAIN', driver_phone: '6010****000' });
+    expect(phone.courier_name).toBe('EXAMPLE CAPTAIN');
+    expect(phone).not.toHaveProperty('courier_phone');
+    const masked = read({ driver_name: 'EXA*** CAP***', driver_phone: '60100000000' }, { name: 'Exa*** Rec***', address: '1, Jalan ******, 47301, Petaling Jaya' });
+    for (const field of ['courier_name', 'courier_phone', 'receiver_name', 'receiver_address']) expect(masked).not.toHaveProperty(field);
   });
 
   it('leaves out a size whose volume does not agree or that is one of several pieces’, and a recipient the reply does not give', () => {
     const piece = (fixture(SAMPLE).parcel_json as Record<string, unknown>[])[0]!;
     expect(parseSendy({ ...reply(), parcel_json: [{ ...piece, volume: 26 }] }, OTHER)).not.toHaveProperty('dimensions_text');
+    // So small a volume would agree with sides in millimetres too.
+    expect(parseSendy({ ...reply(), parcel_json: [{ ...piece, length: 20, width: 10, height: 5, volume: 0.001 }] }, OTHER)).not.toHaveProperty('dimensions_text');
     expect(parseSendy({ ...reply(), parcel_json: [piece, piece] }, OTHER)).not.toHaveProperty('dimensions_text');
     for (const to of [null, 'x', {}, { name: 4, address: [] }]) {
       const result = parseSendy({ ...reply(), to_address: to }, OTHER);

@@ -56,14 +56,6 @@ const DRIVER = /\bdelivered by,?\s+(\p{L}[^,.<>\d]{1,79}?)\s*[,.]/iu;
 // The scheduled step's: "Scheduled delivery: 6 January 2026 8:00 AM - 6:00 PM", or its day alone.
 const SCHEDULED = /\bscheduled delivery:\s*(\d{1,2} [a-z]+ \d{4})(?:\s+(\d{1,2}:\d{2} [ap]m)\s*[-–]\s*(\d{1,2}:\d{2} [ap]m))?/i;
 
-/** The name the retailer's service goes under, from the list the page picks a service from. */
-function serviceOf(payload: Record<string, unknown>): string {
-  const code = field(payload, 'serviceCode', 20);
-  const services = isRecord(payload.options) && Array.isArray(payload.options.services) ? payload.options.services as unknown[] : [];
-  const service = code ? services.find((entry) => isRecord(entry) && entry.code === code) : undefined;
-  return isRecord(service) ? field(service, 'title', 120) : '';
-}
-
 interface Step { event: CarrierEvent; driver?: NamedCourier; window?: WindowEstimate }
 
 /** The delivery day a step's text plans, with its hours when it gives them. */
@@ -110,8 +102,8 @@ function addressOf(payload: Record<string, unknown>): string {
  * in their order, each with its title and, once reached, a wall-clock stamp
  * without a zone, and the job's status. It does not repeat the number. The
  * steps' longer texts give the day and hours planned and name the driver who
- * delivered; the reply also holds the retailer's name, its service and the
- * recipient's address. The recipient's contacts and the delivery's photos are not read.
+ * delivered; the reply also holds the retailer's name and the recipient's
+ * address. The recipient's contacts and the delivery's photos are not read.
  */
 export function parseAnc(payload: unknown, raw: string): CarrierResult {
   normalizeAncNumber(raw);
@@ -130,7 +122,6 @@ export function parseAnc(payload: unknown, raw: string): CarrierResult {
   const job = typeof payload.jobStatus === 'string' ? payload.jobStatus.trim().toLowerCase() : '';
   const address = addressOf(payload);
   const retailer = field(payload, 'deliveryFrom', 120);
-  const service = serviceOf(payload);
   const window = steps.find((step) => step.window)?.window;
   const ahead = stage !== 'delivered' && window?.expected_delivery && isDayAhead(window.expected_delivery, events, (event) => event.local_time);
   return {
@@ -142,7 +133,6 @@ export function parseAnc(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     ...(ahead ? window : { expected_delivery: null }),
     ...(retailer ? { sender_name: retailer } : {}),
-    ...(service ? { service_name: service } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...courierFields(steps.map((step) => step.driver)),
     events,

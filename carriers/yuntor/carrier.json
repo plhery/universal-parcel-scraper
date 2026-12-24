@@ -29,9 +29,7 @@
   },
   "capabilities": [
     "history",
-    "provider_code",
-    "destination_country",
-    "receiver_address"
+    "provider_code"
   ],
   "portal": {
     "url": "https://track.yuntuoex.cn/",
@@ -49,10 +47,10 @@
     "scraped": [
       "status",
       "history",
-      "provider_code",
-      "destination"
+      "provider_code"
     ],
     "discarded": [
+      "destination",
       "customer_reference",
       "delivery_photo"
     ],

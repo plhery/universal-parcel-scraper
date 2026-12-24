@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ENSET_BASE, EnsetTracker } from './adapter.js';
 import { normalizeEnsetNumber, parseEnset } from './parser.js';
 import { ensetStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Enset tracking lookup', () => {
       ['2026-09-08T15:47:00', 'Noudettu', 'accepted'],
       ['2026-09-08T09:18:00', 'Tilaus on luotu', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Kuvitteellinen Tukku Oy', receiver_name: 'Matti Esimerkki' });
-    expect(viewerText(result)).not.toContain('Matti Esimerkki');
-    expect(JSON.stringify(result)).not.toMatch(/Keksitty katu 7|Testitie 4|R14|R21|TRM|vastaanottoon|iVBOR|12,4/);
+    expect(JSON.stringify(result)).not.toMatch(/Matti|Keksitty|Kuvitteellinen|R14|R21|TRM|vastaanottoon|iVBOR|12,4/);
   });
 
   it('reads its page\'s day-first dates, with or without leading zeros, and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

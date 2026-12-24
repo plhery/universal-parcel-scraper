@@ -31,9 +31,7 @@
     "delivered_at",
     "destination_country",
     "offset_timestamps",
-    "receiver_address",
-    "courier_name",
-    "courier_phone"
+    "receiver_address"
   ],
   "portal": {
     "url": "https://kawanhantar.delyva.app/customer/track?trackingNo={trackingNumber}",
@@ -57,13 +55,13 @@
       "delivered_at",
       "destination_country",
       "offset_timestamps",
-      "destination",
-      "driver_name",
-      "driver_phone"
+      "destination"
     ],
     "discarded": [
       "origin",
-      "coordinates"
+      "coordinates",
+      "driver_name",
+      "driver_phone"
     ],
     "unavailable": [
       "eta",

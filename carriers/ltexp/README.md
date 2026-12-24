@@ -15,7 +15,7 @@ JSON the server labels text/html: the waybill with its rows in `cpInfo`, newest 
 other refusal is inconclusive.
 
 The reply must name the whole waybill asked in `server_hawbcode`. The shipper's reference is never
-read.
+told.
 
 ## Certificate
 
@@ -36,7 +36,8 @@ without probing it.
 - A US place ends with its ZIP code, which the adapter drops.
 - The lookup names a parcel's numbers as the rtb56 platform does, which
   [YYPOST](../yypost/README.md) describes, and answers an unknown waybill in its words. As there,
-  `channel_hawbcode` is the delivering network's number.
+  `channel_hawbcode` is the delivering network's number; one that repeats the shipper's reference is
+  left out.
 - The destination's arrival reads the same whether customs or the last-mile carrier comes next:
   in transit, not a hold.
 

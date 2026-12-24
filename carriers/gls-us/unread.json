@@ -3,5 +3,6 @@
   "shipments[].deliveryAddress.company": "The recipient's company again, read when the shipment names no contact.",
   "shipments[].reference": "The shipper's own reference, for which a result has no field.",
   "shipments[].stopId": "GLS US's internal key of the delivery stop.",
-  "statusCode": "The answer's HTTP status again."
+  "statusCode": "The answer's HTTP status again.",
+  "shipments[].deliveryAddress.country": "The country of the delivery address, empty in a public sample's reply beside its town."
 }

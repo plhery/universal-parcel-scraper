@@ -16,11 +16,10 @@ tracking page does, without a session. The reply's order status says `NOT_FOUND`
 not hold, which the adapter reads as not found. An order still on its way to the warehouse has no
 history, and the page shows none for it. A tracked order's rows carry a message and a time.
 
-The adapter keeps each row's message and time, and who signed from the delivery's row; the staff names
-are left out. A time without an offset is kept as a wall clock. `Delivered to branch` is a branch
-receiving the parcel, which it still has to sort: only the row that puts it on the shelf makes it ready,
-and names the pickup point. The status map lists the messages without the names they carry in 【】, and
-the shared wording rules stage the others.
+The adapter keeps each row's message and time and drops the rest of the row. A time without an offset
+is kept as a wall clock. `Delivered to branch` is a branch receiving the parcel, which it still has to
+sort: only the row that puts it on the shelf makes it ready, and names the pickup point. The status map
+lists the messages without the names they carry in 【】, and the shared wording rules stage the others.
 
 ## Limitations
 

@@ -29,7 +29,6 @@
   "capabilities": [
     "history",
     "provider_code",
-    "eta",
     "sender_name",
     "receiver_address",
     "delivered_at",
@@ -61,10 +60,10 @@
       "recipient_address",
       "sender_name",
       "service_name",
-      "eta",
       "destination"
     ],
     "discarded": [
+      "eta",
       "origin"
     ],
     "unavailable": [

@@ -41,7 +41,7 @@ describe('Helgasys guest tracker', () => {
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'CONSOLIDADO',
       last_update: '2025-04-22T19:23:13-05:00', last_update_local: '2025-04-22T19:23:13', expected_delivery: null,
-      destination_country: 'PY', receiver_address: 'Asunción', weight_kg: 0.3,
+      destination_country: 'PY', weight_kg: 0.3,
     });
     expect(result.events).toEqual([
       { time: '2025-04-22T19:23:13-05:00', time_zone: 'America/Bogota', time_zone_basis: 'carrier', local_time: '2025-04-22T19:23:13',
@@ -54,14 +54,14 @@ describe('Helgasys guest tracker', () => {
     expect(result).not.toHaveProperty('delivery_carrier');
   });
 
-  it('reads a destination of three parts that names a country, and a weight above nothing', () => {
+  it('reads the country of a destination of three parts, and a weight above nothing', () => {
     const read = (changes: Record<string, unknown>) => parseHelgasys(JSON.stringify(record({ Sello: NUMBER, ...changes })), NUMBER, TENANT, READ_AT);
-    expect(read({ Destino: 'Colombia - Antioquia - Medellín', Peso_kg: '12.50' }))
-      .toMatchObject({ destination_country: 'CO', receiver_address: 'Medellín', weight_kg: 12.5 });
+    const sent = read({ Destino: 'Colombia - Antioquia - Medellín', Peso_kg: '12.50' });
+    expect(sent).toMatchObject({ destination_country: 'CO', weight_kg: 12.5 });
+    // The town may be that of the firm's branch.
+    expect(JSON.stringify(sent)).not.toContain('Medellín');
     for (const Destino of ['', null, 7, 'Asunción', 'Colombia', 'Bodega - Miami - Doral', 'Colombia - Medellín']) {
-      const result = read({ Destino });
-      expect(result, String(Destino)).not.toHaveProperty('destination_country');
-      expect(result, String(Destino)).not.toHaveProperty('receiver_address');
+      expect(read({ Destino }), String(Destino)).not.toHaveProperty('destination_country');
     }
     for (const Peso_kg of ['0.00', '', null, 'N/A', '1,5', {}]) expect(read({ Peso_kg }), String(Peso_kg)).not.toHaveProperty('weight_kg');
   });

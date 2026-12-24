@@ -24,8 +24,8 @@ tracker refuses. The page takes up to ten numbers at once; the adapter asks for 
   which zone it is in.
 - Scans are free text in Chinese or English, staged by the shared wording rules; the page's own
   delivered wording counts as a delivery.
-- The item names the destination, kept when it is a country, the line (`channel`), kept as the
-  service, and the last-mile number (`transNo`). The result names the last-mile carrier when the line's name holds a carrier the catalog knows and the number fits one
+- The item names the line (`channel`) and the last-mile number (`transNo`). The result names the
+  last-mile carrier when the line's name holds a carrier the catalog knows and the number fits one
   of its formats.
 
 ## Limitations

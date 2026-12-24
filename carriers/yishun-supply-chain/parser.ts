@@ -2,8 +2,8 @@
  * Yishun Supply Chain's tracking page on flashexp.com.cn. The page posts `{bills}` to `/api/track`, which answers
  * `{results}`: per number its `billid`, and either `error` with a `description` or the waybill's transfer number
  * (`transbillid`), its rows (`items`: `date`, `location`, `detail`) and a linked waybill (`follow`) with rows of its
- * own. A number the firm does not hold gets `error` and "查询不到" ("not found"). The destination is read when it is
- * a country; the summary wording is not read.
+ * own. A number the firm does not hold gets `error` and "查询不到" ("not found"). The destination and summary
+ * wording are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -12,7 +12,6 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { chineseCountryCode } from '../linhan/countries.js';
 
 export const PROVIDER = 'Yishun Supply Chain';
 export const YISHUN_MAX_BYTES = 512 * 1024;
@@ -99,7 +98,6 @@ export function parseYishunReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
   const onward = squeeze(text(result.transbillid, 64));
-  const destination = chineseCountryCode(text(result.destination, 80));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -108,7 +106,6 @@ export function parseYishunReply(body: string, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
-    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BERGEN_TRANSPORT_SENTRAL_BASE, BergenTransportSentralTracker } from './adapter.js';
 import { normalizeBergenTransportSentralNumber, parseBergenTransportSentral } from './parser.js';
 import { bergenTransportSentralStage, statusMap } from './status.js';
@@ -41,9 +40,7 @@ describe('Bergen Transport Sentral tracking lookup', () => {
       ['2026-06-30T12:37:00', 'Hentet', 'accepted'],
       ['2026-06-30T09:05:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Testfirma Vest AS', receiver_name: 'Lars Prøvik' });
-    expect(viewerText(result)).not.toContain('Lars Prøvik');
-    expect(JSON.stringify(result)).not.toMatch(/Bryggesmauet 5|Kaiveien 8|BTS|nabo|iVBOR|4,6/);
+    expect(JSON.stringify(result)).not.toMatch(/Lars|Bryggesmauet|Testfirma|BTS|nabo|iVBOR|4,6/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

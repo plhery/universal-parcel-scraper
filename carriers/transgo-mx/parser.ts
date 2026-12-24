@@ -3,7 +3,7 @@
  * which answers the guide's movements oldest first (`items`: the step `oder`, the status `code`, its wording
  * `text`, and `created_at` and `updated_at`), their count (`total`) and a summary (`details`). The page reads
  * the last movement's code for its progress rail and, for a delivered guide, who took it, who delivered it and
- * the origin and destination from `details` (`reception`, `delivery_person`, `origin`, `destination`). A guide it holds nothing for gets no movements and the
+ * the origin and destination from `details`. A guide it holds nothing for gets no movements and the
  * `details.info` "Records not found for provided tracking number". The reply does not repeat the guide.
  *
  * The page shows a movement's dates as they come, so a date without an offset is a wall clock.
@@ -13,7 +13,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { clean, cleanScalar } from '../../core/transport/text.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -71,7 +71,7 @@ function stageOf(description: string, code: string): { stage: Stage; source: str
   return mapped ? { stage: mapped, source: 'carrier_map' } : null;
 }
 
-/** The guide's movements newest first, staged by their wording or code, with the summary's destination and, once delivered, who took it and who brought it. */
+/** The guide's movements newest first, staged by their wording or code. Names in the summary stay out. */
 export function parseTransgoReply(body: string, raw: string): CarrierResult {
   normalizeTransgoNumber(raw);
   let reply: unknown;
@@ -115,11 +115,6 @@ export function parseTransgoReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const details = isRecord(reply.details) ? reply.details : {};
-  const destination = cleanScalar(details.destination, 120);
-  // The page names both for a delivered guide.
-  const signer = stage === 'delivered' ? cleanScalar(details.reception, 120) : '';
-  const courier = stage === 'delivered' ? cleanScalar(details.delivery_person, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -127,9 +122,6 @@ export function parseTransgoReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
-    ...(destination ? { receiver_address: destination } : {}),
-    ...(signer ? { signed_by: signer } : {}),
-    ...(courier ? { courier_name: courier } : {}),
     events,
   };
 }

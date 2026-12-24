@@ -22,8 +22,7 @@ tracks its air waybills through the waybill trace on its cargo site, asianacargo
   stage leads.
 - A waybill the airline does not hold comes back without an item, read as not found. One it lists without a history
   row, as it lists some without a booking, is known without history.
-- The consignee a history row names is the recipient. The shipper, the goods, the booked flights and the weights,
-  which carry no unit, are not read.
+- The shipper, the consignee, the goods, weights and the booked flights are not read.
 
 ## Limitations
 

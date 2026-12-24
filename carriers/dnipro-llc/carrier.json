@@ -31,9 +31,7 @@
     "history",
     "location",
     "provider_code",
-    "destination_country",
-    "receiver_name",
-    "receiver_address"
+    "destination_country"
   ],
   "portal": {
     "url": "https://dniprollc.com/en/packages-tracking/?tracking={trackingNumber}",
@@ -58,14 +56,14 @@
       "location",
       "scan_times",
       "provider_code",
-      "destination",
-      "recipient_name"
+      "destination"
     ],
     "discarded": [
       "origin",
       "postcodes",
       "container_number",
-      "vessel"
+      "vessel",
+      "recipient_name"
     ],
     "unavailable": [
       "eta",

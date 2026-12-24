@@ -9,7 +9,6 @@ const AICS: Omit<XpresionTenant, 'endpoint' | 'visitor'> = {
   request: { Type: 'R', ShowAllFields: 'Yes' },
   // The page's "Delivery Number" is the delivering partner's number; it shows no link for it.
   forwarding: { number: 'VendorAWBNo2', link: 'VendorLinkURL', name: 'VendorName' },
-  showsService: true,
   stage: aicsStage,
 };
 

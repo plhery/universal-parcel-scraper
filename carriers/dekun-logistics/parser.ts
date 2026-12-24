@@ -68,8 +68,19 @@ export function dekunWording(info: string): string {
     .trim();
 }
 
+// The recipient, or a signature, without a name.
+const NO_NAME = /^(?:本人|收件人|收货人|客户|已?签收|无)$/u;
+// A city, county, district, prefecture or banner; another ending is a branch's, which is no recipient's town.
+const TOWN = /^\p{Script=Han}{1,20}[市县区州盟旗]$/u;
+
 /** Who signed for the freight, "货物已由【…】签收", as a delivery's row names them. */
-const signerOf = (info: string): string => clean(/货物已由【([^】]{1,40})】签收/.exec(info)?.[1] ?? '', 80);
+const signerOf = (info: string): string => clean(/货物已由【([^】]{1,40})】签收/.exec(info)?.[1] ?? '', 80).replace(NO_NAME, '');
+
+/** The town the freight goes to. */
+const townOf = (value: unknown): string => {
+  const town = typeof value === 'string' ? clean(value, 80) : '';
+  return TOWN.test(town) ? town : '';
+};
 
 interface Row { readonly event: CarrierEvent; readonly at: number; readonly code: string; readonly city: string; readonly vehicle: boolean;
   readonly signer: string; readonly destination: string }
@@ -98,7 +109,7 @@ function row(item: unknown, number: string): Row | undefined {
     // ZHONG_JIAO's GPS pings and positions typed in (MANUAL) carry their source; Dekun's own rows carry none.
     vehicle: text(item, 'trackingSource', 40) !== '',
     signer: stage === 'delivered' ? signerOf(info) : '',
-    destination: typeof item.destinationStationName === 'string' ? clean(item.destinationStationName, 80) : '',
+    destination: townOf(item.destinationStationName),
   };
 }
 

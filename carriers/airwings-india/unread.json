@@ -4,10 +4,10 @@
   "Response.Tracking[].Status": "The shipment's status in a word, which its scans say with their times.",
   "Response.Tracking[].BookingDate": "The day the shipment was booked, for which a result has no field.",
   "Response.Tracking[].Origin": "Where the shipment comes from, for which a result has no field.",
-  "Response.Tracking[].Shipper_Name": "The shipper's name. Only made-up replies fill it, so whether it names the shop, an agent or an account isn't known.",
-  "Response.Tracking[].Consignee": "The consignee's name. Only made-up replies fill it, so whether it names the recipient or an agent isn't known.",
+  "Response.Tracking[].Shipper_Name": "The shipper's name. A real reply fills it, but doesn't show whether it names the shop, an agent or an account.",
+  "Response.Tracking[].Consignee": "The consignee's name. A real reply fills it, but doesn't show whether it names the recipient or an agent.",
   "Response.Tracking[].RefNo": "The customer's own reference for the shipment, for which a result has no field.",
   "Response.Tracking[].Weight": "The weight, for which the reply states no unit. The page doesn't show it.",
-  "Response.Tracking[].ServiceName": "The service, which the courier's page doesn't show.",
+  "Response.Tracking[].ServiceName": "The service, where a real reply gives Airwings' own name.",
   "Response.Tracking[].PODImage": "Whether a picture of the delivery exists: pictures stay out."
 }

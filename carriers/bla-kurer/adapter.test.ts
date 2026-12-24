@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BLA_KURER_BASE, BlaKurerTracker } from './adapter.js';
 import { normalizeBlaKurerNumber, parseBlaKurer } from './parser.js';
 import { blaKurerStage, statusMap } from './status.js';
@@ -40,9 +39,7 @@ describe('Blå Kurér tracking lookup', () => {
       ['2026-08-23T14:52:00', 'Hentet', 'accepted'],
       ['2026-08-23T11:38:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Eksempelhandel AS', receiver_name: 'Ingrid Fiktivsen' });
-    expect(viewerText(result)).not.toContain('Ingrid Fiktivsen');
-    expect(JSON.stringify(result)).not.toMatch(/Prøvestien 14|Industrivegen 21|BK05|BK11|PGR|porten|iVBOR|9,1/);
+    expect(JSON.stringify(result)).not.toMatch(/Ingrid|Prøvestien|Eksempelhandel|BK05|BK11|PGR|porten|iVBOR|9,1/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

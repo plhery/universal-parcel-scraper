@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter as airzeta, AIRZETA } from '../airzeta/adapter.js';
 import { adapter, ASIANA_CARGO } from './adapter.js';
 import { statusMap } from './status.js';
@@ -76,14 +75,13 @@ describe('Asiana Cargo and AirZeta tracking adapters', () => {
 });
 
 describe('Asiana Cargo trace replies', () => {
-  it('reads the history newest first on UTC clocks, with flights and stations, and names the consignee', () => {
+  it('reads the history newest first on UTC clocks, with flights and stations, and leaves the consignee behind', () => {
     const result = parse(fixture('found'));
     const icn = 'INCHEON (ICN)', lax = 'LOS ANGELES (LAX)';
     const at = (code: string, stage: string) => ({ provider_code: code, stage, stage_source: 'carrier_map' });
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-10T20:30:00Z', expected_delivery: null,
-      receiver_name: 'EXAMPLE CONSIGNEE CO',
       events: [
         { time: '2026-03-10T20:30:00Z', description: 'Delivered', location: lax, ...at('DLV', 'delivered') },
         { time: '2026-03-10T05:00:00Z', description: 'Consignee Notified', location: lax, ...at('NFD', 'ready_for_pickup') },
@@ -95,11 +93,8 @@ describe('Asiana Cargo trace replies', () => {
         { time: '2026-03-08T02:00:00Z', description: 'Booked on OZ201', location: icn, ...at('BKD', 'registered') },
       ],
     });
-    expect(viewerText(result)).not.toContain('EXAMPLE CONSIGNEE');
-    // The goods, the weight and the stations' own clocks stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/CONSOLIDATION|120\.5|16:45/);
-    // A name that isn't text is left out, not a changed reply.
-    expect(parse(sample((item) => { row(item, 'DLV').consigneeName = []; }))).not.toHaveProperty('receiver_name');
+    // The consignee, the goods, the weight and the stations' own clocks stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE CONSIGNEE|CONSOLIDATION|120\.5|16:45/);
   });
 
   it('words a row without a message by its code, and leaves an unknown code without a stage', () => {

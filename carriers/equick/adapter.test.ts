@@ -97,6 +97,25 @@ describe('Equick HTTP adapter', () => {
     ]);
   });
 
+  it('gives the phone of the newest round\'s driver, and none once the parcel goes back', () => {
+    const ROUND = 'Out for delivery. Driver +49 (0) 170 0000000';
+    /** The phone read from scans told newest first. */
+    const phone = (...said: string[]) => parseEquick(transitWith((rows) => said.map((traceContent, index) =>
+      ({ ...rows[0], traceContent, traceDateTime: `2029-12-20 ${String(20 - index)}:00:00` }))), TRANSIT).courier_phone;
+    expect(phone(ROUND)).toBe('+49 (0) 170 0000000');
+    expect(phone('Delivery attempt failed', ROUND)).toBe('+49 (0) 170 0000000');
+    expect(phone('Out for delivery. Driver +49 (0) 170 0000001', ROUND)).toBe('+49 (0) 170 0000001');
+    expect(phone('Delivered. Driver +49 (0) 170 0000001', 'Out for delivery', ROUND)).toBe('+49 (0) 170 0000001');
+    // A round that names nobody, and a phone outside a round.
+    expect(phone('Out for delivery', ROUND)).toBeUndefined();
+    expect(phone('Delivered', 'Out for delivery', ROUND)).toBeUndefined();
+    expect(phone('In transit. Driver +49 (0) 170 0000000')).toBeUndefined();
+    // The way back, and a round to the sender on it.
+    expect(phone('Returned to sender', ROUND)).toBeUndefined();
+    expect(phone('The parcel is on its way back to the sender', ROUND)).toBeUndefined();
+    expect(phone(ROUND, 'The parcel is on its way back to the sender')).toBeUndefined();
+  });
+
   it('turns an oldest-first history round and takes the newest staged scan', () => {
     const result = parseEquick(transitWith((rows) => [...rows].reverse()), TRANSIT);
     expect(result.events![0]!.local_time).toBe('2029-12-17T14:40:56');

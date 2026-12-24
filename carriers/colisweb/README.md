@@ -44,7 +44,7 @@ Tracked through the public recipient search.
   reschedule is under way, when the page shows a message instead. A slot that ended before the
   newest milestone is dropped.
 - The sender is the retailer (`clientName`), which the page names in its messages. The
-  recipient's name and address are the ones the page shows; only the parcel's owner reads them.
+  recipient block is never retained; a test asserts it.
 
 ## Limitations
 
