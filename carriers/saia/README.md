@@ -19,8 +19,8 @@ indeterminate. Challenges, firewall blocks, rate limits and malformed replies st
 
 Scan clocks have no offsets and remain local. The shipment's status can be newer than its
 history. The adapter keeps terminal locations, the estimate and weight, the consignee's name and
-address, and the signature once the freight is delivered. It excludes the shipper, document links
-and driver details.
+address, the shipper's name, and the signature once the freight is delivered. It excludes the
+shipper's address, document links and driver details.
 
 ## Numbers
 

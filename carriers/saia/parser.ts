@@ -140,8 +140,8 @@ function consigneeOf(payload: Record<string, unknown>): Pick<CarrierResult, 'rec
  * The reply of `find-full-details` on Saia's tracking service: the shipment
  * named by its PRO, its status and estimate, and its history newest first,
  * kept in the service's order since the clocks are each terminal's own. The
- * consignee and, once the freight is delivered, the signature are read. The
- * shipper, the line items, references, the driver and trailer, the terminals'
+ * consignee, the shipper's name and, once the freight is delivered, the
+ * signature are read. The shipper's address, the line items, references, the driver and trailer, the terminals'
  * addresses and contacts and the partner carriers' details are not.
  */
 export function parseSaia(payload: unknown, raw: string): CarrierResult {
@@ -175,6 +175,7 @@ export function parseSaia(payload: unknown, raw: string): CarrierResult {
   const source = summaryStage ? 'carrier_map' : scanned?.stage_source;
   const newestDay = typeof newest?.local_time === 'string' ? newest.local_time.slice(0, 10) : null;
   const weight = weightKg(shipment);
+  const sender = isRecord(payload.shipper) ? text(payload.shipper, 'name', 160) : '';
   const signer = stage === 'delivered' ? text(delivery, 'signature', 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -187,6 +188,7 @@ export function parseSaia(payload: unknown, raw: string): CarrierResult {
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(number !== pro ? { canonical_tracking_number: pro } : {}),
     ...consigneeOf(payload),
+    ...(sender ? { sender_name: sender } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(newest ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),

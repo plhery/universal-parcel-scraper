@@ -60,7 +60,8 @@
       "signature",
       "delivery_partner",
       "office_contact_details",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -73,7 +74,8 @@
       "canonical_tracking_number",
       "recipient_address",
       "signature",
-      "recipient_name"
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "delivered_at",
