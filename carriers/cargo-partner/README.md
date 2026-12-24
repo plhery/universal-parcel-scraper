@@ -33,8 +33,8 @@ number, so the found fixture is synthetic.
 - The shipment's status code sets the stage. Closed and merged shipments say nothing of the cargo, so their
   milestones set it.
 - Milestone times are UTC instants; the page shows only their dates. A milestone not reached yet is the plan and is
-  not read, nor is who entered a milestone. The shipper's and consignee's countries, the reference, the mode and the
-  route are not read.
+  not read, nor is who entered a milestone. The consignee's country is the destination; the shipper's, the reference,
+  the mode and the route are not read.
 - The same backend serves other forwarders' SPOT trackers under their own tenants; the adapter asks only `CP`.
 
 ## Limitations

@@ -15,6 +15,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { CODES, statusMap, WORDINGS } from './status.js';
@@ -114,12 +115,14 @@ export function parseCargoPartnerReply(body: string, raw: string): CarrierResult
   const lead = coded ? undefined : leadingScan(events, statusMap);
   const stage = coded ?? (lead?.stage as Stage | undefined);
   const source = coded ? 'carrier_map' : lead?.stage_source ?? 'carrier_map';
+  const destination = countryCode(general.consigneeCountryCode);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }
