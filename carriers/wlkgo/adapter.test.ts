@@ -57,7 +57,7 @@ describe('WLKGO tracking lookup', () => {
 
   it('reads the courier and the signer a text names', () => {
     const reply = json('delivered');
-    const tracks = reply.packages![0]!.tracks!;
+    const tracks = reply.packages![0]!.tracks;
     tracks[0]!.action = '配送完毕,客户已签收,签收人：示例乙';
     tracks[1]!.action = '【古荡站】已出库,配送中,配送员为：示例甲, 联系电话： 13800000000';
     const result = parseWlkgo(reply, NUMBER, READ_AT);

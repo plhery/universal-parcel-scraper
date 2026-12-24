@@ -197,7 +197,7 @@ function lqfastScans(rows: readonly unknown[], tenant: LqfastTenant, readAt: num
  * freight. Their phones and the branches' contacts are not read.
  */
 function lqfastPeople(record: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
-  const text = (...keys: string[]) => keys.map((key) => (typeof record[key] === 'string' ? clean(record[key] as string, 200) : ''))
+  const text = (...keys: string[]) => keys.map((key) => (typeof record[key] === 'string' ? clean(record[key], 200) : ''))
     .find((value) => /[\p{L}\d]/u.test(value)) ?? '';
   const [sender, recipient, address, town] = [text('shipper', 'shippercompany'), text('consignee', 'consigneecompany'), text('address'), text('esite')];
   const collector = delivered ? text('fetchman') : '';

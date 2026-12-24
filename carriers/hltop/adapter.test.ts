@@ -63,7 +63,7 @@ describe('Hailian Express tracking lookup', () => {
 
   it('reads the delivery address of the summary and the courier with their phone', () => {
     const page = html('delivered').replace('正在派送途中联系', '正在派送途中（联系电话：13800000000）')
-      .replace(/(<\/font>)\s*(　<\/b><\/td>\s*<td class="section" height="1" bgcolor="#99CCFF" width="200" align="center"><b><font color=red size=4><\/font>)\*/, '$1上海$2某路1号');
+      .replace(/(<\/font>)\s*(\u3000<\/b><\/td>\s*<td class="section" height="1" bgcolor="#99CCFF" width="200" align="center"><b><font color=red size=4><\/font>)\*/, '$1上海$2某路1号');
     const result = parseHltop(page, NUMBER, READ_AT);
     expect(result).toMatchObject({ receiver_address: '某路1号\n上海', courier_name: '某人', courier_phone: '13800000000' });
     expect(viewerText(result)).not.toMatch(/某路|某人|13800000000/);
