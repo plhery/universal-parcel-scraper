@@ -180,6 +180,8 @@ export async function runEvriUkBrowser({ url, handle, tier, maxTimeout, capture,
     page.on('request', onRequest); page.on('response', onResponse); page.on('requestfailed', onFailed);
     const navigation = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: remaining() });
     statusCode = navigation?.status() ?? 0;
+    // A page that is out of order, or that asks for a pause, never looks the parcel up. A check does, once it passes.
+    if ((statusCode === 429 || statusCode >= 500) && !entries.length && !pending.size) return result();
     await terminal;
     return result();
   });

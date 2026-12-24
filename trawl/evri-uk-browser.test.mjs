@@ -99,6 +99,28 @@ test('Evri retains a soft WAF wall and lets the page retry without exposing its 
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
 });
 
+test('Evri leaves a page that is out of order or asks for a pause, and stays on a check', async () => {
+  for (const status of [429, 500, 503]) {
+    const f = fixture(), started = Date.now();
+    f.page.goto = async () => ({ status: () => status });
+    const result = await runEvriUkBrowser({ ...f.options, maxTimeout: 5000 });
+    assert.equal(result.statusCode, status);
+    assert.deepEqual(result.capturedResponses, []);
+    assert.ok(Date.now() - started < 2000, String(status));
+    assert.equal(f.state.closed, 1);
+  }
+  for (const status of [202, 403, 405]) {
+    const f = fixture();
+    f.page.goto = async () => {
+      setTimeout(() => { f.emit(searchUrl, search()); f.emit(historyUrl, history()); }, 10);
+      return { status: () => status };
+    };
+    const result = await runEvriUkBrowser({ ...f.options, maxTimeout: 5000 });
+    assert.equal(result.statusCode, 200, String(status));
+    assert.equal(result.capturedResponses.length, 2);
+  }
+});
+
 test('Evri keeps pending later history explicit instead of returning stale success', async () => {
   const f = fixture(); f.page.goto = async () => {
     f.emit(searchUrl, search()); f.emit(historyUrl, history()); f.handlers.request(f.request(historyUrl));
