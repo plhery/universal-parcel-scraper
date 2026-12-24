@@ -117,7 +117,8 @@ them, so that shape only suggests Paack as well.
   The history keeps its own per-event stages.
 - Event descriptions are our own English wording. A failed step adds the reason its label
   stands for, in the words of the page's translations
-  (`paack.co/shipments/locales/en/tracking.json`): "Delivery issue (Customer absent)". An address
+  (`paack.co/shipments/locales/en/tracking.json`): "Delivery issue (Customer absent)". A delivery adds
+  where the parcel is: "Delivered (In a safe place)". An address
   that seems wrong and cash on delivery not paid are failed attempts, since the page promises
   another. `integrationError` is a delivery slot Paack corrected, not a failure. Unknown identifiers read "Shipment update" with no stage, so they are no step, and
   keep the identifier as the provider code so the next one can be mapped.
@@ -144,9 +145,10 @@ them, so that shape only suggests Paack as well.
 - The recipient's name (`full_name`), street (`address`) and delivery postcode are read, and
   the PaackGo Point's pickup code (`pudo_passcode`) while the parcel waits there. The delivery
   postcode must also agree with the requested one, and is not the recipient's when it is the
-  point's. Retailer, e-mail, phone and per-event
-  `variables` (which interpolate them) are never read; a test asserts it. The point's QR link
-  is not read either; its last day to collect is, while the parcel waits. The delivery country
+  point's. The retailer (`retailer_name`) is the sender. E-mail, phone and per-event
+  `variables` (which interpolate them) are never read; a test asserts it. The point's QR link, its
+  opening hours, the number of parcels and the delivery `passcode`, which opens no locker or point,
+  are not read either; its last day to collect is, while the parcel waits. The delivery country
   is the destination. It picks the clock too, with the postcode's province in Spain.
 
 ## Limitations

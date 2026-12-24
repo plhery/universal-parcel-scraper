@@ -775,6 +775,40 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Delivered (In a safe place)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_safe_place",
+      "note": "The adapter's wording for deliveredSafePlace."
+    },
+    {
+      "wording": "Delivered (With a 3rd party)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-24",
+      "note": "The adapter's wording for delivered3rdParty."
+    },
+    {
+      "wording": "Delivered (To a household member)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-24",
+      "note": "The adapter's wording for deliveredHousehold."
+    },
+    {
+      "wording": "Delivered (Collected from PaackGo Point)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_by_recipient",
+      "note": "The adapter's wording for collectedByCustomer."
     }
   ]
 }

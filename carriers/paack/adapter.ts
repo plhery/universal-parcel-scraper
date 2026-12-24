@@ -19,7 +19,7 @@
  * phone and address, the PaackGo Point pickup code and QR link, and per-event
  * `variables` that repeat them. Each event is rebuilt from its timestamp, our
  * own description and the mapped stage. The order-level fields read are the
- * recipient's name, street and delivery postcode, which must also agree with
+ * retailer's name, which is the sender, the recipient's name, street and delivery postcode, which must also agree with
  * the requested one, the delivery country, which is the destination and picks
  * the window's clock, the delivery window, and the PaackGo Point's name,
  * address and pickup code while the parcel waits there.
@@ -390,6 +390,8 @@ export function parsePaackTrackingResponse(
   const code = waiting ? cleanScalar(order.pudo_passcode, 32) : '';
   // The point's last day, as a midnight in UTC or the last second of the day there.
   const until = explicitOffsetTime(order.pudo_expiration_date);
+  // "Your order from Amazon": the shop that gave Paack the parcel.
+  const retailer = clean(order.retailer_name, 120);
   const recipient = clean(order.full_name, 200);
   const street = clean(order.address, 200);
   const deliveryPostcode = typeof address?.post_code === 'string' && !pointPostcode ? clean(address.post_code, 16) : '';
@@ -404,6 +406,7 @@ export function parsePaackTrackingResponse(
     ...(pickup ? { pickup_point: pickup } : {}),
     ...collectBy(current.stage, until && DateTime.fromMillis(until.timestamp, { zone }).toISODate()),
     ...(code ? { pickup_code: code } : {}),
+    ...(/\p{L}/u.test(retailer) ? { sender_name: retailer } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(recipientAddress ? { receiver_address: recipientAddress } : {}),
     ...(destination ? { destination_country: destination } : {}),

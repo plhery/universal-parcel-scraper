@@ -21,8 +21,8 @@
  * when a label the map does not know comes with it. `SI014`, `SP016`, `SP031`, `SP036` and `SP043` come with no
  * label either, and the page shows nothing for them: they are gaps.
  * Each mapped entry supplies the English description we display. A step whose
- * label says why it failed adds the reason in brackets, in the words of Paack's
- * own page (`REASONS`).
+ * label says why it failed, or where a delivery was left, adds that in brackets,
+ * in the words of Paack's own page (`REASONS`).
  *
  * Aggregators relay the English text of Paack's timeline instead of its
  * identifiers, or its French text for a French lookup. `paackScan` maps those
@@ -84,8 +84,8 @@ export const PAACK_RESCHEDULED = RESCHEDULED.description;
  */
 const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled', 'integrationerror'];
 /**
- * Why a step failed, by the label the page keys its words on: the page's short status ("Customer absent"), or what its
- * text adds. `attemptedOther` and `logisticIssueOpen` give none.
+ * Why a step failed or who has the parcel, by the label the page keys its words on: the page's short status ("Customer
+ * absent"), or what its heading or text adds ("With a 3rd party"). `attemptedOther`, `logisticIssueOpen` and `delivered` give none.
  */
 const REASONS = new Map<string, string>([
   ['absent', 'Customer absent'],
@@ -106,6 +106,10 @@ const REASONS = new Map<string, string>([
   ['inpudotoreturncodnotaccepted', 'Missing cash on delivery'],
   ['inpudotoreturndamaged', 'Logistic issue'],
   ['lostbypudo', 'Logistic issue'],
+  ['delivered3rdparty', 'With a 3rd party'],
+  ['deliveredsafeplace', 'In a safe place'],
+  ['deliveredhousehold', 'To a household member'],
+  ['collectedbycustomer', 'Collected from PaackGo Point'],
 ]);
 
 function withReason(read: ClassifiedPaackStatus, reason: string | undefined): ClassifiedPaackStatus {
@@ -176,7 +180,7 @@ export function paackScan(label: string): { stage: Stage; wording: string; partO
   return entry && { stage: entry.stage, wording: entry.description, ...(entry === NEW_ATTEMPT ? { partOf: entry.stage } : {}) };
 }
 
-/** The stage of a step, and its wording with the reason its label gives. */
+/** The stage of a step, and its wording with the reason or the place its label gives. */
 export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
   return withReason(classify(value), REASONS.get(statusKey(value.label)));
 }

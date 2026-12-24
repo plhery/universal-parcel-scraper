@@ -227,6 +227,18 @@ describe('Paack status vocabulary', () => {
   });
 
   it.each([
+    ['deliveredSafePlace', 'Delivered (In a safe place)'],
+    ['delivered3rdParty', 'Delivered (With a 3rd party)'],
+    ['deliveredHousehold', 'Delivered (To a household member)'],
+    ['collectedByCustomer', 'Delivered (Collected from PaackGo Point)'],
+  ] as const)('tells who has the parcel after %s, in the words of the page', (label, description) => {
+    expect(classifyPaackEvent({ id: 'SP037', label })).toEqual({ status: 'delivered', stage: 'delivered', description });
+    expect(statusMap.stage('', normalizeStatusWording(description))).toBe('delivered');
+    const scan = (words: string) => ({ stage: 'delivered', description: words, providerCode: '', location: '' });
+    expect(sameInstantIdentityPolicy.matches?.(scan(description), scan('Delivered'))).toBe(true);
+  });
+
+  it.each([
     ['Customer absent', 'Delivery issue (Customer absent)', 'failed_attempt'],
     ['Incorrect address', 'Delivery issue (Incorrect address)', 'failed_attempt'],
     ['Rejected by customer', 'Shipment exception (Rejected by customer)', 'exception'],
@@ -313,9 +325,15 @@ describe('Paack response normalization', () => {
       last_update: '2024-07-28T13:02:00.000Z',
       expected_delivery: null,
       timezone: 'Europe/Paris',
+      sender_name: 'Example Shop',
       receiver_name: 'Sample Recipient',
       receiver_address: '10 Sample Street',
     });
+    for (const retailer_name of [null, '', '-', 12]) {
+      const unnamed = successRoute();
+      Object.assign(unnamed.orderTrackData as object, { retailer_name });
+      expect(parsePaackTrackingResponse(unnamed, OFFICIAL_EXAMPLE_POSTCODE)).not.toHaveProperty('sender_name');
+    }
     expect(result.events).toEqual([
       {
         time: '2024-07-28T13:02:00.000Z',
@@ -336,7 +354,6 @@ describe('Paack response normalization', () => {
     const serialized = JSON.stringify(result);
     for (const privateValue of [
       'PRIVATE INTERNAL ORDER',
-      'PRIVATE RETAILER',
       'PRIVATE RECIPIENT',
       'private@example.test',
       'PRIVATE PHONE',
@@ -579,6 +596,7 @@ describe('Paack label barcode lookup', () => {
       // The page shows the day's window, 07:00 to 20:00 UTC, on the Paris clock.
       expected_delivery: '2024-07-28 09:00–22:00',
       // The reply names no recipient; its delivery postcode is the address.
+      sender_name: 'Example Shop',
       receiver_address: LABEL_POSTCODE,
       destination_country: 'FR',
       timezone: 'Europe/Paris',

@@ -50,6 +50,7 @@
     "eta",
     "pickup_point",
     "pickup_deadline",
+    "sender_name",
     "destination_country"
   ],
   "portal": {
@@ -68,7 +69,9 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "destination_country"
+      "destination_country",
+      "parcel_count",
+      "office_opening_hours"
     ],
     "scraped": [
       "status",
@@ -78,12 +81,14 @@
       "pickup_point",
       "pickup_deadline",
       "pickup_code",
+      "sender_name",
       "recipient_name",
       "recipient_address",
       "destination_country"
     ],
     "discarded": [
-      "sender_name"
+      "parcel_count",
+      "office_opening_hours"
     ],
     "unavailable": []
   },
