@@ -41,6 +41,19 @@ describe('Peddler guest tracker', () => {
     expect(parsePeddler({ data: { ...fixture.data, package: { ...fixture.data.package, events } } }, NUMBER)).not.toHaveProperty('delivery_note');
   });
 
+  it('reads the courier of the newest round for the owner alone', () => {
+    const named = (code: number, name: unknown) => (event: Record<string, unknown>) => event.code === code
+      ? { ...event, details: { ...event.details as object, courierName: name } } : event;
+    const reply = (...changes: ((event: Record<string, unknown>) => Record<string, unknown>)[]) => ({ data: { ...fixture.data, package: { ...fixture.data.package,
+      events: fixture.data.package.events.map(event => changes.reduce((e, change) => change(e), event as Record<string, unknown>)) } } });
+    const result = parsePeddler(reply(named(603, 'EARLIER EXAMPLE'), named(502, 'EXAMPLE COURIER')), NUMBER);
+    expect(result.courier_name).toBe('EXAMPLE COURIER');
+    expect(viewerText(result)).not.toContain('EXAMPLE');
+    // A depot's scan names nobody on a round.
+    expect(parsePeddler(reply(named(310, 'DEPOT EXAMPLE')), NUMBER).courier_name).toBeUndefined();
+    expect(parsePeddler(fixture, NUMBER).courier_name).toBeUndefined();
+  });
+
   it('keeps a missing number, an empty record and another number apart', () => {
     expect(() => parsePeddler({ error: 'Consignment not found' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePeddler({ error: 'Something else' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

@@ -51,12 +51,12 @@
       "eta",
       "offset_timestamps",
       "delivered_at",
-      "remarks"
+      "remarks",
+      "driver_name"
     ],
     "discarded": [
       "eta_window",
-      "recipient_address",
-      "driver_name"
+      "recipient_address"
     ],
     "unavailable": [
       "location",

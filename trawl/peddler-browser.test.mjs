@@ -8,9 +8,9 @@ const capture = { captureResponses: [loader] }, frame = {};
 const payload = { data: { inquiryNumber: number, deliveryOptions: { token: 'PRIVATE' }, carrier: { name: 'Cainiao' }, package: { status: 'DELIVERED',
   trackingNumber: number, estimatedDeliveryDate: '2026-03-18T11:32:17.374Z', events: [
     { code: 603, status: 'FAILED_ATTEMPT', ts: '2026-03-16T15:10:04.239Z', failedStatus: 'INCOMPLETE_ADDRESS', lang: { en: 'Incomplete address', nl: 'PRIVATE' },
-      details: { lang: { en: { headline: 'Delivery attempt failed', description: 'At destination' }, nl: { headline: 'PRIVATE' } }, courierName: 'PRIVATE', reason: 'PRIVATE' },
+      details: { lang: { en: { headline: 'Delivery attempt failed', description: 'At destination' }, nl: { headline: 'PRIVATE' } }, courierName: 'Example Courier', reason: 'PRIVATE' },
       gps: { lat: 52.1, lng: 5.1 } },
-    { code: 502, status: 'DELIVERED', ts: '2026-03-18T11:32:17.374Z', details: { lang: { en: { headline: 'Delivered' } }, courierName: 'PRIVATE', deliveredInMailbox: 'PRIVATE' } },
+    { code: 502, status: 'DELIVERED', ts: '2026-03-18T11:32:17.374Z', details: { lang: { en: { headline: 'Delivered' } }, courierName: { first: 'PRIVATE' }, deliveredInMailbox: 'PRIVATE' } },
   ] } }, ENV: { GOOGLE_MAP_API_KEY: 'PRIVATE' } };
 const form = (n = number, token = 'PRIVATE') => new URLSearchParams({ __rvfInternalFormId: 'trackingForm', inquiryNumber: n, 'cf-turnstile-response': token }).toString();
 const action = (extra = {}) => ({ method: () => 'POST', url: () => `${PEDDLER_ORIGIN}/?index=&inquiryNumber=${number}&_data=routes%2F_index`,
@@ -67,7 +67,8 @@ test('passes on tracking fields only', () => {
   assert.equal(JSON.stringify(x).includes('PRIVATE'), false);
   assert.equal(JSON.stringify(x).includes('gps'), false);
   assert.deepEqual(x.data.package.events[0], { code: 603, status: 'FAILED_ATTEMPT', ts: '2026-03-16T15:10:04.239Z', failedStatus: 'INCOMPLETE_ADDRESS',
-    details: { lang: { en: { headline: 'Delivery attempt failed', description: 'At destination' } } }, lang: { en: 'Incomplete address' } });
+    details: { lang: { en: { headline: 'Delivery attempt failed', description: 'At destination' } }, courierName: 'Example Courier' }, lang: { en: 'Incomplete address' } });
+  assert.equal(x.data.package.events.some(e => e.code === 502 && 'courierName' in e.details), false);
   assert.deepEqual(JSON.parse(projectPeddlerReply({ error: 'Consignment not found', ENV: { KEY: 'PRIVATE' } })), { error: 'Consignment not found' });
   assert.deepEqual(JSON.parse(projectPeddlerReply({ data: { inquiryNumber: number } })), { data: { inquiryNumber: number } });
   for (const x of [null, [], 'x']) assert.equal(projectPeddlerReply(x), 'null');

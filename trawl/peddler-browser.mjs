@@ -30,7 +30,7 @@ export function boundPeddlerLoader(request, number, page) {
   return request.method() === 'GET' && request.url() === peddlerLoaderUrl(number) && (!page || request.frame() === page.mainFrame());
 }
 
-/** Tracking fields only: couriers, their positions, the mailbox's address and the page's settings stay behind. */
+/** Tracking fields only, the courier's name with them: the couriers' positions, the mailbox's address and the page's settings stay behind. */
 export function projectPeddlerReply(payload) {
   const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const pick = (x, keys) => record(x) ? Object.fromEntries(keys.filter(k => Object.hasOwn(x, k))
@@ -44,7 +44,8 @@ export function projectPeddlerReply(payload) {
       ...(Object.hasOwn(d, 'package') ? { package: record(p) ? { ...pick(p, ['status', 'trackingNumber', 'estimatedDeliveryDate', 'deliveryDate']),
         ...(Object.hasOwn(p, 'events') ? { events: Array.isArray(p.events) ? p.events.slice(0, 201).map(e => record(e) ? {
           ...pick(e, ['code', 'status', 'ts', 'failedStatus']),
-          details: record(e.details) ? { lang: { en: pick(e.details.lang?.en, ['headline', 'description', 'subheading']) } } : null,
+          details: record(e.details) ? { lang: { en: pick(e.details.lang?.en, ['headline', 'description', 'subheading']) },
+            ...(typeof e.details.courierName === 'string' ? { courierName: e.details.courierName.slice(0, 100) } : {}) } : null,
           ...(Object.hasOwn(e, 'lang') ? { lang: { en: record(e.lang) && typeof e.lang.en === 'string' ? e.lang.en.slice(0, 500) : null } } : {}),
         } : null) : null } : {}) } : null } : {}) } : null;
   }

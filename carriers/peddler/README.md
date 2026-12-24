@@ -17,9 +17,9 @@ The helper opens the form with the number filled in, lets the page's widget give
 submits and captures the data request bound to the whole number.
 
 The reply lists the events oldest first, each with its instant in UTC, a code and its wording in
-English and Dutch. The adapter reads the English headline and adds a failed attempt's reason; a
-delivery's longer wording says where the parcel was left. The helper leaves out the courier's name,
-their position and the address of a delivery to a mailbox. A number
+English and Dutch. The adapter reads the English headline, adds a failed attempt's reason and reads
+the round's courier into `courier_name`; a delivery's longer wording says where the parcel was left.
+The helper leaves out the courier's position and the address of a delivery to a mailbox. A number
 the tracker does not know gets a 404 with `Consignment not found`. A reply with the number alone
 and no events is not a missing parcel: older parcels come back that way.
 

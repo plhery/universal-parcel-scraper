@@ -10,6 +10,8 @@ export const PROVIDER = 'Peddler';
 export const MAX_BYTES = 256_000;
 const MAX_EVENTS = 200;
 const MISSING = 'Consignment not found';
+// The events of a round: out for delivery, delivered and a failed attempt.
+const ROUND = new Set(['405', '502', '603']);
 
 /** A number as the tracker's form takes it: letters and digits, upper case. */
 export function normalizePeddlerNumber(raw: string): string {
@@ -38,6 +40,13 @@ function leftOf(event: unknown): string {
   return /^Package delivered (in .{2,60})$/i.exec(clean(details.description, 200))?.[1] ?? '';
 }
 
+/** The courier an event of the round names. */
+function courierOf(value: unknown): { time: string; name: string } | null {
+  if (!isRecord(value) || !isRecord(value.details) || !ROUND.has(cleanScalar(value.code, 8))) return null;
+  const name = clean(value.details.courierName, 100);
+  return name ? { time: explicitOffsetTime(value.ts)?.iso ?? '', name } : null;
+}
+
 /**
  * The tracker's reply for one number, as the browser service passes it on: the events oldest
  * first, each with its instant and its wording in English and Dutch. A number the tracker does
@@ -63,6 +72,7 @@ export function parsePeddler(payload: unknown, number: string): CarrierResult {
   const staged = events.find(event => event.stage);
   const delivered = staged?.stage === 'delivered';
   const left = delivered ? list.map(leftOf).filter(Boolean).at(-1) : undefined;
+  const courier = list.map(courierOf).filter(c => c !== null).sort((a, b) => b.time.localeCompare(a.time))[0]?.name;
   const eta = delivered ? null : explicitOffsetTime(parcel.estimatedDeliveryDate)?.iso ?? null;
   return {
     status: staged ? languageStageStatus(staged.stage as Stage) : 'unknown',
@@ -70,6 +80,7 @@ export function parsePeddler(payload: unknown, number: string): CarrierResult {
     last_status_text: newest.description, last_update: newest.time, expected_delivery: eta,
     ...(delivered ? { delivered_at: staged.time } : {}),
     ...(left ? { delivery_note: left } : {}),
+    ...(courier ? { courier_name: courier } : {}),
     timezone: 'Europe/Amsterdam', events,
   };
 }
