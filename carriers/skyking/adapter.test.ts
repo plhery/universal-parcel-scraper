@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SKYKING_KEY_URL, SKYKING_TRACK_URL, SkykingTracker } from './adapter.js';
 import { normalizeSkykingNumber, parseSkyking, skykingWording } from './parser.js';
@@ -71,10 +72,14 @@ describe('SkyKing HTTP adapter', () => {
     expect(parseSkyking(edited('delivered', (rows) => { rows.at(-1)!.DateTime = '5/1/2027 - 9:05:07'; }), DELIVERED)).toMatchObject({ last_update: '2027-01-05T03:35:07Z' });
   });
 
-  it('keeps no courier, delivery area, phone number, reference, id or image link', () => {
+  it('names the courier out of the wording, and keeps no delivery area, reference, id or image link', () => {
+    expect(parseSkyking(fixture('delivered'), DELIVERED)).toMatchObject({ courier_name: 'ASHA SAMPLE' });
+    expect(parseSkyking(fixture('delivered'), DELIVERED)).not.toHaveProperty('courier_phone');
+    expect(parseSkyking(fixture('in-transit'), IN_TRANSIT)).toMatchObject({ courier_name: 'RAVI SAMPLE', courier_phone: '98765 43210' });
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
-      const text = JSON.stringify(parseSkyking(fixture(name), number));
-      expect(text, name).not.toMatch(/ASHA|RAVI|SAMPLE"|Area|Boy|GREEN PARK|LAKE VIEW|98765|43210|SMPL|0412|MNF|DRS|pod\.example|BKG|View POD/);
+      const result = parseSkyking(fixture(name), number);
+      expect(viewerText(result), name).not.toMatch(/ASHA|RAVI|SAMPLE"|98765|43210/);
+      expect(JSON.stringify(result), name).not.toMatch(/Area|Boy|GREEN PARK|LAKE VIEW|SMPL|0412|MNF|DRS|pod\.example|BKG|View POD/);
     }
     // How a delivery was signed for names no one.
     expect(parseSkyking(fixture('delivered'), DELIVERED)).not.toHaveProperty('signed_by');

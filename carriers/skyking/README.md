@@ -35,10 +35,12 @@ across India. Tracked through the lookup its tracking page makes.
   wording rules would read as a delivery. A return to origin, worded `RTO …`, is an exception
   until it is delivered back, then returned.
 - The location is the branch or hub the scan names.
-- An out-for-delivery scan loses the delivery area and the courier's name listed after its
-  wording, and every wording loses phone numbers. A delivery keeps how it was signed for and its
-  run sheet item number, and the name after "received by" or "signed by" is `signed_by`. The reference, branch and location ids, manifest kinds and the
-  proof of delivery and booking images in the reply are not kept.
+- An out-for-delivery scan loses the delivery area and the courier listed after its wording, and
+  every wording loses phone numbers. The courier's name, and the phone some scans put beside it,
+  are the parcel's courier. A delivery keeps how it was signed for and its run sheet item number,
+  and the name after "received by" or "signed by" is `signed_by`. The reference, branch and
+  location ids, manifest kinds and the proof of delivery and booking images in the reply are not
+  kept.
 
 ## Limitations
 

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -23,6 +24,8 @@ const DETAILS = /,\s*[^,:]{1,60}:[\s\S]*$/;
 const SIGNER = /\b(?:received|signed(?:\s+for)?)\s+by\s*[:\-–]?\s*([^,;()]+)/i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone numbers are written.
 const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){8,}(?!\d)/g;
+// The courier an out-for-delivery wording lists, with a phone beside some names.
+const DELIVERY_BOY = /\bDelivery Boy:\s*(\p{L}[^,;:\d+(]{1,79})([^,;:]*)/iu;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -66,12 +69,19 @@ export function skykingSigner(wording: string): string | undefined {
   return /\p{L}/u.test(name) ? name : undefined;
 }
 
+/** The courier an out-for-delivery wording names, and their phone when it gives one. */
+export function skykingCourier(status: string): NamedCourier | null {
+  const match = DELIVERY_BOY.exec(status);
+  const phone = match?.[2]!.match(PHONE)?.[0].trim();
+  return match ? { name: match[1]!.replace(/[\s.\-–]+$/, ''), ...(phone ? { phone } : {}) } : null;
+}
+
 /** The branch or hub a scan names, as "SAMPLE MARKET, SAMPLE CITY". */
 function place(value: string): string {
   return clean(value.replace(/\s*,\s*/g, ', '), 120).replace(/^[\s,]+|[\s,]+$/g, '');
 }
 
-interface Scan { event: CarrierEvent; at: string; index: number }
+interface Scan { event: CarrierEvent; at: string; index: number; courier: NamedCourier | null }
 
 function projectRow(row: unknown, index: number, number: string): Scan & { key: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'SkyKing returned an invalid scan');
@@ -92,7 +102,7 @@ function projectRow(row: unknown, index: number, number: string): Scan & { key: 
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at: time, index, key: JSON.stringify([time, description, location]) };
+  return { event, at: time, index, courier: staged?.stage === 'out_for_delivery' ? skykingCourier(status) : null, key: JSON.stringify([time, description, location]) };
 }
 
 /**
@@ -118,7 +128,8 @@ export function parseSkyking(payload: unknown, raw: string): CarrierResult {
   });
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first; of two scans on one second, the one listed later is newer, as the reply lists them oldest first.
-  const events = scans.sort((a, b) => (a.at === b.at ? b.index - a.index : a.at < b.at ? 1 : -1)).map(({ event }) => event);
+  scans.sort((a, b) => (a.at === b.at ? b.index - a.index : a.at < b.at ? 1 : -1));
+  const events = scans.map(({ event }) => event);
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
@@ -132,6 +143,7 @@ export function parseSkyking(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(scans.map(({ courier }) => courier)),
     timezone: ZONE,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
