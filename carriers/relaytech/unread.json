@@ -1,0 +1,18 @@
+{
+  "destination.county": "The county, which the address's town and postcode already place.",
+  "destination.coordinates*": "The recipient's front door on a map, which the address already tells.",
+  "safe_place_preference.building_entry_code": "The code that opens the recipient's building.",
+  "events[].pods[].image": "The courier's photo of the parcel at the door, for which a result has no field.",
+  "pitstop_name": "The shop the seller dropped the parcel off at; read when the parcel is collected at one.",
+  "pitstop_address": "The shop the seller dropped the parcel off at; read when the parcel is collected at one.",
+  "pitstop_postcode": "The shop the seller dropped the parcel off at; read when the parcel is collected at one.",
+  "pitstop_geo_lat": "The shop on a map; its address is read when the parcel is collected at one.",
+  "pitstop_geo_long": "The shop on a map; its address is read when the parcel is collected at one.",
+  "pitstop_uid": "Relay's own key of the shop.",
+  "shipper_uid": "Relay's own key of the shipper, whose name `brand_name` gives.",
+  "service_type": "A code the app only uses to look for shops.",
+  "pickup_option": "Whether the app offers to collect the parcel at a shop instead.",
+  "viewer": "Whether the postcode asked with is the recipient's or the sender's.",
+  "n_stops_away": "How many stops the courier has before this one at the moment of the lookup, for which a result has no field.",
+  "estimated_network_arrival_window.*": "How many days the retailer's parcels usually take to reach Relay, not this parcel's day."
+}

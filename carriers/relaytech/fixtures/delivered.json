@@ -21,7 +21,8 @@
     "postal_code": "ZZ1 1ZZ",
     "coordinates": { "lat": 51.5, "lon": -0.1 }
   },
-  "safe_place_preference": { "type": "neighbour", "neighbour_door_number": "3", "building_entry_code": "0000" },
+  "courier_note": "Please ring twice",
+  "safe_place_preference": { "safe_place_type": "neighbour", "neighbour_door_number": "3", "building_entry_code": "0000" },
   "pitstop_name": "Example Drop-off Shop",
   "pitstop_address": "9 Sample Road, Sampletown",
   "pitstop_postcode": "ZZ9 9ZZ",

@@ -50,8 +50,13 @@ collected. Tracked through the lookup its tracking app makes, with the delivery 
 - The recipient's address is read: its street lines, then the town and postcode, and its country,
   the destination. A courier's note
   on a scan, such as where the parcel was left, follows its words in brackets.
-- The address's coordinates, the safe place the recipient asked for with its door codes,
-  proof-of-delivery photos and the shipper's name are not kept.
+- The delivery note is the courier's note on the delivery, else the safe place the recipient asked
+  for (`safe_place_preference`) and their note to the courier, the shipment's own `courier_note`.
+- `brand_name`, the retailer the app names, is the sender, except on a parcel its seller dropped off
+  at a shop: there it is the marketplace.
+- The address's coordinates, where the courier stood at the delivery, the building's entry code and
+  proof-of-delivery photos are not kept. The code the courier asks for at the door
+  (`delivery_code`) isn't a pickup code and has no field.
 - The sender's postcode opens a parcel too; the reply's `viewer` says which side asked.
 
 ## Limitations

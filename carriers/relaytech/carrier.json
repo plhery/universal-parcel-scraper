@@ -80,13 +80,13 @@
       "eta_window",
       "delivered_at",
       "pickup_point",
+      "sender_name",
       "recipient_address",
+      "delivery_instructions",
       "pickup_deadline",
       "destination_country"
     ],
     "discarded": [
-      "sender_name",
-      "delivery_instructions",
       "proof_of_delivery",
       "coordinates"
     ],

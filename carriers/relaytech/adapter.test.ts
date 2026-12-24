@@ -9,6 +9,7 @@ import { InputRequiredError, InvalidInputError, NoHistoryError } from '../../cor
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, RELAYTECH_API, RelaytechTracker, relaytechShipmentUrl } from './adapter.js';
 import { normalizeRelaytechNumber, normalizeRelaytechPostcode, parseRelaytech } from './parser.js';
 import { relaytechStage, statusMap } from './status.js';
@@ -51,7 +52,7 @@ describe('Relay HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a delivery with the courier’s notes, without the safe place, the coordinates, the photo or the repeated scan', () => {
+  it('keeps a delivery with the courier’s notes, without the entry code, the coordinates, the photo or the repeated scan', () => {
     const result = normalizeCarrierResult(parseRelaytech(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered (Left with neighbour at number 3)', last_update: '2026-03-31T13:42:10+01:00', expected_delivery: null,
@@ -74,12 +75,38 @@ describe('Relay HTTP adapter', () => {
     expect(result.last_status_text).toBe('Delivered (Left with neighbour at number 3)');
     expect(result.events!.find((event) => event.stage === 'failed_attempt')?.description).toBe('Delivery attempted (Nobody at Flat 2, card left with Sam)');
     const kept = JSON.stringify(result);
-    for (const value of ['Exampleshire', '0000"', 'door_number', 'example.invalid', 'Example Shop', 'Drop-off', '51.5']) {
+    for (const value of ['Exampleshire', '0000"', 'door_number', 'example.invalid', 'Drop-off', '51.5']) {
       expect(kept, value).not.toContain(value);
     }
     for (const note of [null, '', '-', 'Delivered']) {
       expect(parseRelaytech(changed('delivered', (shipment) => { shipment.events.at(-1)!.courier_note = note; }), DELIVERED).last_status_text).toBe('Delivered');
     }
+  });
+
+  it('names the retailer as the sender, but not the marketplace of a parcel its seller dropped off', () => {
+    expect(parseRelaytech(fixture('delivered'), DELIVERED).sender_name).toBe('Example Shop');
+    expect(parseRelaytech(changed('delivered', (shipment) => { shipment.brand_name = null; }), DELIVERED)).not.toHaveProperty('sender_name');
+    expect(parseRelaytech(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('sender_name');
+  });
+
+  it('tells the owner where the courier left the parcel, else the safe place and the note the recipient left', () => {
+    const delivered = parseRelaytech(fixture('delivered'), DELIVERED);
+    expect(delivered.delivery_note).toBe('Left with neighbour at number 3');
+    expect(viewerText(delivered)).not.toContain('neighbour');
+    const asked = (change: Row) => parseRelaytech(changed('in-transit', (shipment) => { Object.assign(shipment, change); }), IN_TRANSIT);
+    const note = 'Please ring twice';
+    for (const [change, expected] of [
+      [{ courier_note: note, safe_place_preference: { safe_place_type: 'neighbour', neighbour_door_number: '24B', building_entry_code: '0000' } }, `Neighbour 24B, ${note}`],
+      [{ courier_note: note, safe_place_preference: { safe_place_type: 'other' } }, note],
+      [{ courier_note: null, safe_place_preference: { safe_place_type: 'covered_porch', neighbour_door_number: null } }, 'Covered porch'],
+    ] as [Row, string][]) {
+      const result = asked(change);
+      expect(result.delivery_note).toBe(expected);
+      expect(viewerText(result)).not.toContain(expected);
+    }
+    expect(asked({ courier_note: '', safe_place_preference: null })).not.toHaveProperty('delivery_note');
+    const unnoted = changed('delivered', (shipment) => { delete shipment.events.at(-1)!.courier_note; });
+    expect(parseRelaytech(unnoted, DELIVERED).delivery_note).toBe('Neighbour 3, Please ring twice');
   });
 
   it('reads today’s window while the parcel is on its way, and stages a delay by the scan before it', () => {

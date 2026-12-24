@@ -153,6 +153,27 @@ function destinationOf(data: Record<string, unknown>): Pick<CarrierResult, 'rece
   return { ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
+/**
+ * Where the parcel was left, in the courier's note on the delivery, else the safe place the recipient asked for
+ * and their note to the courier, which the shipment carries beside its scans.
+ */
+function deliveryNote(data: Record<string, unknown>, stage: Stage | undefined): string {
+  const delivery = stage === 'delivered' && Array.isArray(data.events)
+    ? data.events.filter(isRecord).find((row) => code(row, 'status') === 'delivered') : undefined;
+  const left = delivery ? text(delivery, 'courier_note') : '';
+  if (/\p{L}/u.test(left) && !/^delivered$/i.test(left)) return left;
+  const asked = isRecord(data.safe_place_preference) ? data.safe_place_preference : {};
+  const type = code(asked, 'safe_place_type');
+  // The app words `other` "As Described in Your Note".
+  const place = type && type !== 'other' ? [words(type), text(asked, 'neighbour_door_number', 60)].filter(Boolean).join(' ') : '';
+  return [place, text(data, 'courier_note')].filter(Boolean).join(', ');
+}
+
+/** The retailer whose parcel it is. A parcel its seller dropped off carries the marketplace's name, which didn't send it. */
+function retailer(data: Record<string, unknown>, events: readonly CarrierEvent[]): string {
+  return events.some((event) => event.provider_code === 'awaiting_parcel_drop_off') ? '' : text(data, 'brand_name', 120);
+}
+
 /** The day in Britain of an instant or a bare day the reply gives. */
 function britishDay(value: string): string | null {
   const at = explicitOffsetTime(value);
@@ -202,9 +223,8 @@ function giveReasons(data: Record<string, unknown>, events: readonly CarrierEven
  * The tracker's reply for one tracking ID and postcode: the shipment, with its
  * scans in `events`. Relay answers an unknown ID and a wrong postcode alike
  * with a 404 the adapter reads, so a reply here is a shipment. It must answer
- * to the number asked. Its recipient's address and the courier's notes are read;
- * its coordinates, the safe place asked for with its door codes and
- * proof-of-delivery photos are not.
+ * to the number asked. The address's coordinates, the door code of the building and
+ * proof-of-delivery photos are not read.
  */
 export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRelaytechNumber(raw);
@@ -245,6 +265,8 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
   const deliveredAt = stage === 'delivered'
     ? instant(payload, 'parcel_delivered_at')?.iso ?? (deliveredScan?.time || null) : null;
   const pickup = pickupPoint(payload);
+  const sender = retailer(payload, events);
+  const note = deliveryNote(payload, stage);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -255,7 +277,9 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
     ...estimate(payload, stage, newestInstant, shown),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...keptUntil(payload, stage),
+    ...(sender ? { sender_name: sender } : {}),
     ...destinationOf(payload),
+    ...(note ? { delivery_note: note } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
