@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GofoTracker } from './adapter.js';
 import { GOFO_CANADA, GOFO_US, normalizeGofoNumber, parseGofo } from './parser.js';
 import { gofoStatus, gofoSummaryStatus } from './status.js';
@@ -90,6 +91,16 @@ describe('GOFO US history', () => {
     const evidence: Record<string, boolean> = { history: !!result.events?.length, location: !!result.events?.some(event => event.location), delivered_at: !!result.delivered_at,
       service_name: !!result.service_name, eta: !!parseGofo(active, NUMBER).expected_delivery, weight: !!result.weight_kg, canonical_tracking_number: !!parseGofo(paired, 'CR000000000001').canonical_tracking_number };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);
+  });
+
+  it('gives where the parcel was left as the note only the owner reads', () => {
+    const result = normalizeCarrierResult(parseGofo(fixture(), NUMBER));
+    expect(result.delivery_note).toBe('Door/Yard');
+    expect(viewerText(result)).not.toMatch(/Door\/Yard|PRIVATE_SYNTHETIC_DETAIL/);
+    for (const [wording, left] of [['Delivered, Mail Room.', 'Mail Room'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered', undefined]] as const) {
+      const value = fixture(); item(value).trackEventList[0].processContent = wording; bind(value);
+      expect(parseGofo(value, NUMBER).delivery_note, wording).toBe(left);
+    }
   });
 
   it('rejects mismatched, duplicate and per-scan identities', () => {

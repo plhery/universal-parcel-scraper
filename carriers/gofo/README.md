@@ -72,9 +72,9 @@ to some scans.
 `service_name` is the `serviceName` GOFO gives, as written.
 `expected_delivery` is GOFO's `estimatedArrivalTime`, kept as a date until the
 parcel is delivered or returned.
-A delivery keeps GOFO's wording, such as where the parcel was left. Proof images are
-excluded, and their lookup, which requires a postcode, is not queried. The weight is in kilograms:
-it equals the one Nova Poshta states for a parcel GOFO delivers. A parcel asked by its CR, `MGP` or
+A delivery keeps GOFO's wording, and where it says the parcel was left ("Door/Yard") is the
+`delivery_note`. Proof images are excluded, and their lookup, which requires a postcode, is not
+queried. The weight is in kilograms: it equals the one Nova Poshta states for a parcel GOFO US delivers. A parcel asked by its CR, `MGP` or
 DHLink number gives its GFUS waybill as `canonical_tracking_number`. The station's own name, beside
 the town, is not read.
 

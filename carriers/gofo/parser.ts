@@ -95,6 +95,9 @@ export function gofoDeliveryDate(value: unknown): string | null {
   return date && DateTime.fromISO(date, { zone: 'UTC' }).isValid ? date : null;
 }
 
+/** Where a delivery's fixed wording says the parcel was left: "Delivered, Door/Yard.", "Delivered, Mail Room.". */
+const LEFT_AT = /^Delivered, ([^.]{2,60})(?:\.|$)/;
+
 /** The weight GOFO gives with a parcel, in kilograms: Nova Poshta's figure for the same parcel is the same. */
 function gofoWeight(value: unknown): number | undefined {
   const weight = typeof value === 'number' ? value : /^\d+(?:\.\d+)?$/.test(clean(value, 20)) ? Number(value) : NaN;
@@ -194,12 +197,14 @@ export function parseGofo(payload: unknown, rawNumber: string, site: GofoSite = 
   const current = gofoStatus(String(latest.provider_code), latest.description) ?? gofoSummaryStatus(item.status);
   const service = clean(item.serviceName, 80);
   const weight = gofoWeight(item.weight);
+  const leftAt = current?.stage === 'delivered' ? LEFT_AT.exec(latest.description)?.[1]!.trim() : undefined;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: current && GOFO_ENDED_STAGES.has(current.stage) ? null : gofoDeliveryDate(item.estimatedArrivalTime),
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(item.toCountry === site.toCountry ? { destination_country: site.country } : {}), ...(service ? { service_name: service } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     // The GFUS waybill of a parcel asked by its CR, MGP or DHLink number.
     ...(waybill !== number && typeof waybill === 'string' ? { canonical_tracking_number: waybill } : {}),
     events: events.slice(0, 100) };
