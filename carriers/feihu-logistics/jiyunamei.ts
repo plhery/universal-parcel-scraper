@@ -97,7 +97,8 @@ function handoff(summary: Record<string, unknown>): Pick<CarrierResult, 'deliver
  * gives a time, a place and words, or a time and words. Without a history, its latest status and that
  * status's time make one row. Rows are staged by the shared wording rules. The waybill number is canonical
  * when another of the parcel's numbers was asked. The courier, the signer and the pickup point are the ones a
- * row's sentence names, the destination its country (`CountryEn`).
+ * row's sentence names. The destination is the row's country (`CountryEn`) beside the city the page shows under 目的地;
+ * China, where the forwarders send from, is never taken for it.
  */
 export function parseJiyunameiReply(body: string, raw: string, tenant: JiyunameiTenant): CarrierResult {
   const { provider } = tenant;
@@ -164,7 +165,7 @@ export function parseJiyunameiReply(body: string, raw: string, tenant: Jiyunamei
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const waybill = held.numbers[1]!;
-  const destination = countryCode(text(held.row.CountryEn, 80));
+  const country = countryCode(text(held.row.CountryEn, 80)), destination = country === 'CN' ? null : country;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
