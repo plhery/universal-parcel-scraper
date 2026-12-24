@@ -1,0 +1,10 @@
+{
+  "data[].data.createdAt": "When the consignment was entered in the system, which is no scan.",
+  "data[].data.description": "The newest scan's wording again.",
+  "data[].data.lastUpdateAt": "The newest scan's time again.",
+  "data[].data.location": "The newest scan's place again.",
+  "data[].data.status": "The newest scan's status again.",
+  "data[].updatedAt": "When GDEX last refreshed its record, which is no scan.",
+  "data.*": "A changed reply made up by a test.",
+  "updatedAt": "A changed reply made up by a test."
+}

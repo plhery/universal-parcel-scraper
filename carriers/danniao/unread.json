@@ -1,0 +1,6 @@
+{
+  "data[].cpCode": "Danniao's own code, the same for every parcel.",
+  "data[].errorMsg": "The wording of an error whose code is read.",
+  "data[].logisticsStatusDesc": "The parcel's state in words, whose code is read.",
+  "msg": "The service's words about the query, whose code is read."
+}

@@ -1,0 +1,5 @@
+{
+  "data.{}[].bookingTraceId": "An internal key of the row.",
+  "data.{}[].traceStatus": "The label of the page's status column, which can call a pick-up long passed `Hold`: the wording gives the stage.",
+  "msg": "The service's words about the query, whose code is read."
+}

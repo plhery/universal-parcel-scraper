@@ -26,8 +26,7 @@ The request, the reply's checks and the reading of its scans are in [`outtrack.t
   China warehouse's intake come days after HYE's receipt: the order is a late registration and the intake the
   hand-over, not the acceptance BUFFALO's own map reads it as. [status.ts](status.ts) reads these rows and HYE's
   own; other wordings take the shared rules.
-- A scan's wording is written from its code as the page writes it; the destination, order date and child waybills
-  are not read.
+- A scan's wording is written from its code as the page writes it; the order date and child waybills are not read.
 
 ## Limitations
 

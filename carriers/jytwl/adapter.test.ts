@@ -6,7 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { HualeiTracker, parseHualeiPage, parseHualeiTrack } from '../gzyl/hualei.js';
-import { adapter } from './adapter.js';
+import { adapter, withPostiPoint } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
 import { JYTWL, JYTWL_ORIGIN } from './parser.js';
 import { statusMap } from './status.js';
@@ -91,6 +91,18 @@ describe('JYTWL tracking adapter', () => {
     // The copies from Europe keep their wall clock without a zone.
     expect(events[0]).not.toHaveProperty('time');
     expect(JSON.stringify(result)).not.toMatch(/signperson|customer_code/);
+  });
+
+  it('names the pick-up point Posti’s rows are placed at, while the parcel waits there and once it was collected', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(own('delivered.json')));
+    const result = await adapter(environment(fetcher)).track({ number: NUMBER });
+    expect(result.pickup_point).toBe('Pakettipiste-noutopiste K-Market Kumpula');
+    const events = result.events!;
+    const point = (rows: typeof events) => withPostiPoint({ events: rows }).pickup_point;
+    expect(point(events.slice(1))).toBe('Pakettipiste-noutopiste K-Market Kumpula');
+    // On the round to it, and for a delivery that follows the round, no point is named.
+    expect(point(events.slice(3))).toBeUndefined();
+    expect(point([events[0]!, ...events.slice(3)])).toBeUndefined();
   });
 
   it('keeps the expected flight as a notice whatever its day, and the stage of the scan before it', () => {

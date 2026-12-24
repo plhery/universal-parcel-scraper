@@ -20,6 +20,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone
 // numbers are written; a date stays.
 const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+// The driver's phone on a delivery round: "Out for delivery. Driver +49 (0) 170 0000000".
+const DRIVER = /\bdriver\s*:?\s*(\+?\d(?:[\s().-]{0,2}\d){8,})(?![A-Z\d])/i;
 // Who took a delivered parcel, after the delivery's own words.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:signed(?: for)? by|signatory|received by)\b\s*:?\s*([\s\S]*)$/i;
 const MAX_NUMBERS = 50;
@@ -137,6 +139,7 @@ export function parseEquick(payload: unknown, raw: string): CarrierResult {
   const stage = scanned?.stage as Stage | undefined;
   const destination = country ? countryCode(country) : null;
   const [partner] = partners;
+  const driver = newestFirst.map((event) => DRIVER.exec(event.description!)?.[1]).find(Boolean);
   const signedBy = stage === 'delivered' ? signers.get(scanned!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -149,6 +152,7 @@ export function parseEquick(payload: unknown, raw: string): CarrierResult {
     // The delivering carrier's number, when the scans carry one; the reply does not name the carrier.
     ...(partners.size === 1 && PARTNER_NUMBER.test(partner!) ? { delivery_tracking_number: partner! } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(driver ? { courier_phone: driver } : {}),
     events: newestFirst,
   };
 }

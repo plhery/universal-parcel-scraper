@@ -30,7 +30,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://tms.hyexp.net/outtrack?companyId=34&companyNo=HYE",
@@ -45,10 +46,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [
-      "destination_country",
       "related_tracking_numbers"
     ],
     "unavailable": [

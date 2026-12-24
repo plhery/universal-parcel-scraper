@@ -1,0 +1,15 @@
+{
+  "data.items[].carrier": "A label for the goods, not the company that delivers.",
+  "data.items[].customerOrderNo": "The sender's own reference of the order.",
+  "data.items[].flowLayout[].*": "The page's diagram of the process, which sums up the scans.",
+  "data.items[].nodeStatusName": "The state in words, whose code is read.",
+  "data.items[].number": "An internal number: the parcel's own and its transfer number are read.",
+  "data.items[].orderId": "Profit Fields' internal key of the order.",
+  "data.items[].origin": "The warehouse the order left, for which a result has no field.",
+  "data.items[].phone": "The recipient's telephone number, which stays out.",
+  "data.items[].productLine": "A code of the line, which names no service.",
+  "data.items[].signDate": "The day of the signature, which the delivery scan gives.",
+  "data.items[].statusDays": "How many days the state has lasted, which the scans tell.",
+  "data.items[].timeline[].recipient": "The recipient again, whose name the record gives.",
+  "message": "The service's words about the query, whose code is read."
+}

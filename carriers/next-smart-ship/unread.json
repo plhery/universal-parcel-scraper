@@ -1,0 +1,8 @@
+{
+  "data.list[].last_mile_phone[]": "The last-mile carrier's hotline, which reaches no courier.",
+  "data.list[].last_mile_website": "The last-mile carrier's site: its name and number are read.",
+  "data.list[].origin_country": "The country of origin, for which a result has no field.",
+  "data.list[].track_detail.key_items[].*": "The page's steps with their times, which the scans give.",
+  "data.list[].transport_cost_time": "How many days the parcel was on its way, which the scans tell.",
+  "message": "The service's words about the query, whose code is read."
+}

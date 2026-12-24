@@ -37,7 +37,8 @@
     "history",
     "location",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "courier_phone"
   ],
   "portal": {
     "url": "http://www.equick.cn/#/support/supportWay?nums={trackingNumber}",
@@ -48,7 +49,8 @@
       "history",
       "location",
       "destination_country",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -56,7 +58,8 @@
       "location",
       "destination_country",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

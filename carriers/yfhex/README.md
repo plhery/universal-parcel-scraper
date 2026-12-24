@@ -44,8 +44,9 @@ label, stated on US Central time, falls after the station's scans in China that 
 Its network rows name scanners and collectors, and the domestic courier's rows name the courier with a phone, who
 took the parcel, a hotline and an app. The adapter keeps each row's place and sentence without the scanners and
 collectors, the transfer number, an empty note and the clauses that advertise the app or thank the reader. Who took
-the parcel is also `signed_by`. The postcode FedEx adds to a place is a part of its own. When `AgentName` is FedEx, `SecondBillID` is read as FedEx's number for the delivery; a line partner
-named only as other is not.
+the parcel is also `signed_by`. The postcode FedEx adds to a place is a part of its own. `SecondBillID` is the number
+for the delivery: FedEx's when `AgentName` names FedEx, and given without a carrier for a line partner named only as
+other.
 
 The scans are staged by `statuses.json`, matched by the first code a sentence holds without the people it names; other sentences by the shared
 wording rules.

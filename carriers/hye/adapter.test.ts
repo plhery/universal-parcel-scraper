@@ -43,7 +43,7 @@ describe('HYE International Logistics on the 跨境V5 TMS', () => {
   it('reads the waybill’s scans newest first on their wall clocks, worded from their codes as the page words them', () => {
     const result = parseOuttrackReply(FOUND, UNKNOWN, HYE);
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-11-20T08:15:00', expected_delivery: null,
-      last_status_text: '快件已离开【深圳】，下一网点是【洛杉矶】，转运单号【TN0000000001】' });
+      destination_country: 'US', last_status_text: '快件已离开【深圳】，下一网点是【洛杉矶】，转运单号【TN0000000001】' });
     expect(result.events!.map((event) => [event.local_time, event.location, event.description])).toEqual([
       ['2026-11-20T08:15:00', '深圳', '快件已离开【深圳】，下一网点是【洛杉矶】，转运单号【TN0000000001】'],
       ['2026-11-18T09:05:00', '深圳', '【深圳】已收到快件'],
@@ -51,6 +51,8 @@ describe('HYE International Logistics on the 跨境V5 TMS', () => {
     ]);
     for (const event of result.events!) expect(event).not.toHaveProperty('time');
     expect(JSON.stringify(result)).not.toMatch(/REF12345|2026-11-16/u);
+    const bound = (destName: unknown) => parseOuttrackReply(answer([waybill([scan('2026-11-18 09:05', { remark: '已收货' })], { destName })]), UNKNOWN, HYE).destination_country;
+    expect(['AU-澳大利亚', '南非', '', null].map(bound)).toEqual(['AU', 'ZA', undefined, undefined]);
   });
 
   it('reads its own rows and the line it hands parcels for South Africa to by its map, and places no status row at the destination it carries', () => {
@@ -80,7 +82,7 @@ describe('HYE International Logistics on the 跨境V5 TMS', () => {
       ['操作中心处理中', undefined, 'in_transit', 'carrier_map'],
       ['【EXAMPLE】已收到快件', 'EXAMPLE', 'accepted', 'carrier_map'],
     ]);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', destination_country: 'ZA' });
     expect(statusMapAnswer({ carrier: 'hye', providerCode: null, description: 'Order Confirmed' })).toEqual({ kind: 'mapped', stage: 'registered' });
     // Another firm on the system keeps a status row's station, and takes the shared wording rules alone.
     const other = parseOuttrackReply(body, UNKNOWN, { ...HYE, statusMap: undefined, destinationStations: undefined });

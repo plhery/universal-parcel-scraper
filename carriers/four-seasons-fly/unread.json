@@ -1,0 +1,5 @@
+{
+  "content[].frtType": "The kind of freight, as a code seen only in a made-up reply.",
+  "content[].orderTime": "When the order was made, which is no scan.",
+  "content[].originCountry": "The country of origin, for which a result has no field."
+}

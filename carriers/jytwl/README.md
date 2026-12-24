@@ -32,6 +32,8 @@ Recognition asks the same lookup: a row says JYTWL holds the number.
 - On the Spanish line, the hand-over to the local agent (已交服务商) after import clearance starts
   the last leg with CTT Express; it is not the acceptance.
 - The record carries no Posti number, so no delivery carrier is named for the last leg.
+- The place of Posti's rows for a parcel at its pick-up point is `pickup_point`, while it waits there and
+  once it was collected.
 
 ## Limitations
 

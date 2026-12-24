@@ -1,0 +1,7 @@
+{
+  "payload.eventDetailList[].eventLocation.*": "The address and key of the hub, whose name is read.",
+  "payload.shipmentDetails.createdAt": "When the shipment was entered in the system, which is no scan.",
+  "payload.shipmentDetails.parcelCount": "How many parcels the shipment holds, for which a result has no field.",
+  "payload.shipmentDetails.shipmentStatus": "The shipment's state, which its newest scan gives.",
+  "payload.shipmentDetails.shipmentType": "The kind of shipment, which names no service: every known reply says `Standard`."
+}

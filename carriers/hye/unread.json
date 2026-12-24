@@ -1,0 +1,6 @@
+{
+  "body[].sdDate": "The day of the order, which is no scan.",
+  "message": "The service's words about the query, whose code is read.",
+  "solution": "The service's words about the query, whose code is read.",
+  "traceId": "The service's own key of the query."
+}

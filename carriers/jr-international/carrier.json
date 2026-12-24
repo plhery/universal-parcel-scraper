@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "http://39.108.124.3:20000/outtrack?companyId=32",
@@ -41,10 +42,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [
-      "destination_country",
       "related_tracking_numbers"
     ],
     "unavailable": [

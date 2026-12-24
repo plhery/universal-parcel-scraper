@@ -1,0 +1,8 @@
+{
+  "[].data[].businessId": "Hualei's internal key of the order.",
+  "[].data[].businessStatus*": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "[].data[].customer_code": "The sender's account with the line.",
+  "[].data[].trackLocation": "The newest row's place again.",
+  "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
+  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row."
+}

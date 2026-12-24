@@ -9,6 +9,7 @@ import { equickSigner, equickWording, normalizeEquickNumber, parseEquick } from 
 import { equickScanStage, equickStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // Synthetic Equick numbers.
 const TRANSIT = 'EQKPT9000000001YQ';
@@ -76,8 +77,9 @@ describe('Equick HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered. Signed by SAMPLE NAME', last_update_local: '2029-12-22T13:05:00',
-      destination_country: 'DE', delivery_tracking_number: '09000000000002', signed_by: 'SAMPLE NAME',
+      destination_country: 'DE', delivery_tracking_number: '09000000000002', signed_by: 'SAMPLE NAME', courier_phone: '+49 (0) 170 0000000',
     });
+    for (const theirs of ['SAMPLE NAME', '170 0000000']) expect(viewerText(result)).not.toContain(theirs);
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivered_at');
     expect(summary(result)).toEqual([

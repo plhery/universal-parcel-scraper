@@ -18,6 +18,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export interface OuttrackTenant {
   /** The catalog id. */
@@ -60,6 +61,9 @@ const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 const STATION_CODES = new Set(['DF', 'AF', 'DA', 'PK', 'PU', 'BC']);
 // The scan codes whose wording is the scan's status text, as the page shows them.
 const STATUS_CODES = new Set(['ST', 'SJ', 'JS', 'JSC', 'RR', 'RS', 'RTR', 'RTC']);
+
+// The system can write the destination's code before its name: "AU-澳大利亚".
+const DESTINATION = /^([A-Z]{2})-/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' && Number.isFinite(value) ? String(value) : '');
@@ -123,8 +127,8 @@ export function outtrackScanText(scan: Record<string, unknown>): string {
 /**
  * The reply for one number. A `result_code` other than 0 is the system's own failure; an empty `body` is a number
  * the firm does not hold. The waybill whose `jobno`, `refno` or `referenceno` is the number asked is read, as the
- * page picks it; its scans are kept newest first on their wall clocks and staged by the firm's map, then by the shared
- * wording rules. The destination, order date and child waybills are not read.
+ * page picks it, with its destination; its scans are kept newest first on their wall clocks and staged by the firm's
+ * map, then by the shared wording rules. The order date and child waybills are not read.
  */
 export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTenant): CarrierResult {
   const { provider } = tenant;
@@ -173,6 +177,8 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
   const latest = events[0]!;
   const lead = leadingScan(events, map);
   const stage = lead?.stage as Stage | undefined;
+  const named = text(waybill.destName, 80);
+  const destination = chineseCountryCode(DESTINATION.exec(named)?.[1] ?? named);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -180,6 +186,7 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }

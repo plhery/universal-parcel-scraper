@@ -18,8 +18,7 @@ The request, the reply's checks and the reading of its scans are in [`outtrack.t
 - A number the firm does not hold leaves the reply's `body` empty: only that is not found. A `result_code` other
   than 0 is inconclusive, and a reply whose waybills do not carry the number asked is refused.
 - Scans give no zone and are made at stations in several countries: each keeps its wall clock in `local_time`.
-- A scan's wording is written from its code as the page writes it; the destination, order date and child waybills
-  are not read.
+- A scan's wording is written from its code as the page writes it; the order date and child waybills are not read.
 
 ## Limitations
 

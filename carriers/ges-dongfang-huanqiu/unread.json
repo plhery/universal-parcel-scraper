@@ -1,0 +1,9 @@
+{
+  "data.shipment.parcel_count": "How many parcels the shipment holds, for which a result has no field.",
+  "data.shipment.postcode": "Not read yet: the delivery's postcode, which the reader shared with Hosto leaves out.",
+  "data.shipment.status": "The shipment's state, which its rows tell.",
+  "cost_time": "How long the service took to answer.",
+  "info": "The wording of the service's one failure, whose status is read.",
+  "request_time": "When the service was asked.",
+  "show_time": "How long the page shows its message."
+}

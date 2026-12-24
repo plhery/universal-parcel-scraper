@@ -44,8 +44,9 @@ describe('YFHEX replies', () => {
     const result = parseYfhexReply(line, '262265267342', READ_AT);
     expect(result).toMatchObject({ status: 'delivered', provider_code: '派送成功', last_update: '2026-08-27T13:51:20+08:00',
       delivered_at: '2026-08-27T13:51:20+08:00' });
-    // Its line partner is named only as other.
+    // Its line partner is named only as other: the number it was handed over under is given alone.
     expect(result.delivery_carrier).toBeUndefined();
+    expect(result.delivery_tracking_number).toBe('870000000000');
     const events = result.events!;
     expect(events).toHaveLength(20);
     expect(events.slice(1, 3)).toEqual([

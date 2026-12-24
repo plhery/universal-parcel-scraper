@@ -1,0 +1,11 @@
+{
+  "data.all_data[].end_track_date": "The time of the last answer, which can be the lookup's own: the rows give theirs.",
+  "data.all_data[].track_date": "The time of the last answer, which can be the lookup's own: the rows give theirs.",
+  "data.all_data[].track_info[].day": "The row's day as the page writes it, whose time is read.",
+  "data.all_data[].track_info[].time": "The row's hour as the page writes it, whose time is read.",
+  "data.all_data[].track_info[].is_en": "Whether the row is worded in English.",
+  "data.all_data[].track_last[].day": "The row's day as the page writes it, whose time is read.",
+  "data.all_data[].track_last[].time": "The row's hour as the page writes it, whose time is read.",
+  "data.all_data[].track_last[].is_en": "Whether the row is worded in English.",
+  "data.all_data[].number.value": "A changed reply made up by a test."
+}

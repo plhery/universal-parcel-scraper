@@ -13,7 +13,7 @@
  *
  * The reader keeps each row's place and sentence, with the courier, their phone and who took the
  * parcel, less its scanners' and collectors' names, the transfer number and advertising. It reads
- * the international carrier as the delivery partner when it names FedEx.
+ * the international carrier as the delivery partner when it names FedEx, and the number alone when it names none.
  */
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -167,7 +167,8 @@ export function parseYfhexReply(body: string, raw: string, readAt = Date.now()):
   const stage = lead?.stage as Stage | undefined;
   const handed = own.find((row) => PARTNERS.has(text(row, 'AgentName', 40).toUpperCase()));
   const onward = normalizeTrackingNumber(text(own[0]!, 'SecondBillID', 64));
-  const partner = handed && /^[A-Z0-9]{8,30}$/.test(onward) && onward !== number ? PARTNERS.get(text(handed, 'AgentName', 40).toUpperCase()) : undefined;
+  const relayed = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/.test(onward) && onward !== number;
+  const partner = handed && relayed ? PARTNERS.get(text(handed, 'AgentName', 40).toUpperCase()) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -180,7 +181,8 @@ export function parseYfhexReply(body: string, raw: string, readAt = Date.now()):
     ...relayedFields(events, stage),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
-    ...(partner ? { delivery_carrier: partner, delivery_tracking_number: onward } : {}),
+    ...(partner ? { delivery_carrier: partner } : {}),
+    ...(relayed ? { delivery_tracking_number: onward } : {}),
     events,
   };
 }

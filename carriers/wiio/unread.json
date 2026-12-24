@@ -1,0 +1,13 @@
+{
+  "[].data[].businessId": "Hualei's internal key of the order.",
+  "[].data[].businessStatus*": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "[].data[].business_*weight*": "Filled only in a made-up reply: every real record leaves the weights empty.",
+  "[].data[].business_pieces": "Filled only in a made-up reply: every real record leaves it empty.",
+  "[].data[].customer_code": "The sender's account with the line.",
+  "[].data[].product_id": "Hualei's internal key of the service, whose name is read.",
+  "[].data[].shipper_name": "Filled only in a made-up reply: every real record leaves it empty.",
+  "[].data[].track_cid": "An internal key of Hualei's.",
+  "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
+  "[].data[].trackDetails[].system_id": "An internal key of Hualei's.",
+  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row."
+}
