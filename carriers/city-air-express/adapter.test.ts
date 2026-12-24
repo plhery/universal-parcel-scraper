@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { isCityAirExpressReference } from '../../core/detection/cityAirExpress.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { CityAirExpressTracker, adapter } from './adapter.js';
 import { MAX_BYTES, normalizeCityAirExpressNumber, parseCityAirExpress, TRACKING_BASE } from './parser.js';
 import { cityAirExpressStage } from './status.js';
@@ -20,13 +21,14 @@ describe('City Air Express guest history', () => {
   it('binds the full heading, deduplicates and preserves minute wall clocks without protected details', () => {
     const result = parseCityAirExpress(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
-      last_update_local: '2026-07-15T13:42', expected_delivery: null });
+      last_update_local: '2026-07-15T13:42', expected_delivery: null, signed_by: 'SYNTHETIC RECIPIENT' });
     expect(result.events).toHaveLength(3);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'accepted', 'registered']);
     expect(result.events!.map(event => event.local_time)).toEqual(['2026-07-15T13:42', '2026-07-14T09:12', '2026-07-13T18:05']);
     expect(result.events!.every(event => !event.time && !event.location)).toBe(true);
     expect(result).not.toHaveProperty('delivered_at'); expect(result.history_truncated).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|RECIPIENT|POSTCODE|SIGNATURE/);
+    expect(JSON.stringify(result)).not.toMatch(/ADDRESS|POSTCODE|SIGNATURE/);
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC|RECIPIENT/);
   });
 
   it('requires one exact heading in its history panel', () => {

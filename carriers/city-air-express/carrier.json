@@ -40,14 +40,15 @@
     "canaryUrl": "https://www.cityairexpress.com/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
-      "recipient_details",
       "signature",
       "postcode_protected_details",
       "progress_rail"

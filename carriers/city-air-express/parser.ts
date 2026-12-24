@@ -37,19 +37,23 @@ function clock(value: string): string {
   return day + 'T' + match[4] + ':' + match[5];
 }
 
-function publicWording(wording: string, localTime: string): string {
+const DELIVERED_TO = /^Delivered to (.{1,400}) at ([01]\d|2[0-3]):([0-5]\d) on (\d{2})-(\d{2})-(\d{4})$/i;
+
+/** A scan's wording for anyone, and who took the parcel when a delivery names them. */
+function publicWording(wording: string, localTime: string): { description: string; signer?: string } {
   const known = KNOWN_WORDING.get(wording.toLowerCase());
-  if (known) return known;
-  const delivery = /^Delivered to .{1,400} at ([01]\d|2[0-3]):([0-5]\d) on (\d{2})-(\d{2})-(\d{4})$/i.exec(paddedDate(wording));
-  if (!delivery) return 'Tracking update';
-  const day = calendarDay(Number(delivery[5]), Number(delivery[4]), Number(delivery[3]));
-  if (!day || day + 'T' + delivery[1] + ':' + delivery[2] !== localTime) {
+  if (known) return { description: known };
+  const delivery = DELIVERED_TO.exec(paddedDate(wording));
+  if (!delivery) return { description: 'Tracking update' };
+  const day = calendarDay(Number(delivery[6]), Number(delivery[5]), Number(delivery[4]));
+  if (!day || day + 'T' + delivery[2] + ':' + delivery[3] !== localTime) {
     throw new SchemaError(PROVIDER, 'City Air Express returned contradictory delivery clocks');
   }
-  return 'Delivered';
+  const signer = clean(delivery[1], 120);
+  return { description: 'Delivered', ...(/\p{L}/u.test(signer) ? { signer } : {}) };
 }
 
-/** Public logistics rows only; recipient prose and postcode-protected details stay on the page. */
+/** Public logistics rows and who took the parcel; postcode-protected details stay on the page. */
 export function parseCityAirExpress(html: string, raw: string): CarrierResult {
   const number = normalizeCityAirExpressNumber(raw);
   if (html.length > MAX_BYTES || new TextEncoder().encode(html).byteLength > MAX_BYTES) {
@@ -81,7 +85,7 @@ export function parseCityAirExpress(html: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'City Air Express returned unrelated or excessive scan rows');
   }
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'City Air Express knows the waybill but returned no dated history', { reason: 'parcel_found' });
-  const events: CarrierEvent[] = [], seen = new Set<string>();
+  const events: CarrierEvent[] = [], seen = new Set<string>(), signers = new Map<CarrierEvent, string>();
   for (const row of rows.toArray()) {
     const content = $(row).children('.event-content'), status = content.children('.event-status');
     const date = content.children('.event-date-time'), time = date.children('.event-time');
@@ -92,20 +96,24 @@ export function parseCityAirExpress(html: string, raw: string): CarrierResult {
     const wording = clean(status.text(), 1001);
     if (!wording || wording.length > 1000) throw new SchemaError(PROVIDER, 'City Air Express returned an invalid scan description');
     const local_time = clock(clean(time.text(), 80));
-    const description = publicWording(wording, local_time);
+    const { description, signer } = publicWording(wording, local_time);
     const stage = cityAirExpressStage(null, description);
     const key = JSON.stringify([local_time, wording]);
     if (!seen.has(key)) {
       seen.add(key);
-      events.push({ local_time, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+      const event: CarrierEvent = { local_time, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      events.push(event);
+      if (signer) signers.set(event, signer);
     }
   }
   const newest = events[0]!, stage = cityAirExpressStage(null, newest.description!);
+  const signer = stage === 'delivered' ? signers.get(newest) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}),
     events: events.slice(0, 100),
   };
