@@ -1,0 +1,6 @@
+{
+  "parcel_id": "The record's id in Postmedia's system.",
+  "parcel_ordered_date": "The day of the order at the shop. It is no scan, and no field takes it.",
+  "statuses[].parcel_status_id": "The scan's id in Postmedia's system.",
+  "statuses[].pickup_information.shipping_country": "Always Canada, the only country Postmedia delivers in."
+}
