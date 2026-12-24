@@ -21,8 +21,9 @@ the lookup.
 Event clocks preserve their stated GMT offsets. A clock without an offset keeps its wall
 time. The timeline supplies the latest activity and delivery time; refresh and summary
 clocks can disagree with it. A summary without scans, a conflicting delivery summary or a
-capped history stays partial so an enabled provider can complete it. Combined partner labels
-remain unattributed, and partner references never become canonical Shipter numbers.
+capped history stays partial so an enabled provider can complete it. The delivering partner's
+number is `delivery_tracking_number`. Its label can join several partners, so no partner is
+named with it, and a partner's number never becomes a canonical Shipter number.
 
 ## Testing
 

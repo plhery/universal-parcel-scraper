@@ -78,7 +78,14 @@ describe('Shipter native tracking', () => {
       'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered',
     ]);
     expect(result).not.toHaveProperty('history_truncated');
-    for (const field of ['canonical_tracking_number', 'delivery_tracking_number', 'delivery_carrier', 'receiver_name']) expect(result).not.toHaveProperty(field);
+    // The partner's number is read without a partner: the label joins two.
+    expect(result.delivery_tracking_number).toBe('SYNTHETICPARTNER4817');
+    for (const field of ['canonical_tracking_number', 'delivery_carrier', 'receiver_name']) expect(result).not.toHaveProperty(field);
+    for (const value of [NUMBER, '', null, 'PENDING', { number: 'MP00' }]) {
+      const other = fixture();
+      other.result[0]!.out_track_no = value;
+      expect(parseShipter(other, NUMBER), String(value)).not.toHaveProperty('delivery_tracking_number');
+    }
     expect(JSON.stringify(result)).not.toContain('Synthetic private address');
   });
 

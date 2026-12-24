@@ -3,7 +3,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { isShipterNotice, shipterStage } from './status.js';
 
@@ -104,7 +104,10 @@ export function parseShipter(payload: unknown, raw: string): CarrierResult {
   const summaryStage = summary === 'delivered' ? 'delivered' : undefined;
   const destination = field(row, 'destination', 200).toUpperCase();
   const country = /^[A-Z]{2}$/.test(destination) ? destination : '';
-  const facts = { expected_delivery: null, ...(country ? { destination_country: country } : {}) };
+  // The delivering partner's own number. `carrier` can join several partners, so none is named with it.
+  const partner = cleanScalar(row.out_track_no, 64).replace(/\s+/g, '').toUpperCase();
+  const facts = { expected_delivery: null, ...(country ? { destination_country: country } : {}),
+    ...(/^(?=.*\d)[A-Z0-9]{8,40}$/.test(partner) && !NUMBER.test(partner) ? { delivery_tracking_number: partner } : {}) };
   if (!row.events.length) {
     if (!summaryStage) throw new NoHistoryError(PROVIDER, 'Shipter has no scans for the shipment');
     return { ...facts, status: 'delivered', current_stage: summaryStage, current_stage_source: 'carrier_map',
