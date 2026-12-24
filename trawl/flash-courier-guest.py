@@ -2,9 +2,11 @@
 import base64
 import gc
 import hashlib
+import http.client
 import io
 import json
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -270,7 +272,8 @@ def run(number, budget_ms, fetcher=None, solver=recognize):
     except TimeoutError:
         result['diagnostic'] = {'kind': 'budget'}
         return result
-    except urllib.error.URLError:
+    except (urllib.error.URLError, ConnectionError, ssl.SSLError, http.client.HTTPException):
+        # A connection that breaks once the request is sent reaches here as itself, not as a URLError.
         result['diagnostic'] = {'kind': 'transport'}
         return result
     except Exception as error:

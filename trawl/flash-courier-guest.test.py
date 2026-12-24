@@ -100,6 +100,17 @@ class Cases(unittest.TestCase):
         self.assertEqual(result['counts']['submits'], 1)
         self.assertEqual(result['diagnostic']['kind'], 'stale_challenge')
 
+    def test_broken_connection_is_not_a_changed_form(self):
+        import http.client, ssl
+        for error in [http.client.RemoteDisconnected('closed'), http.client.IncompleteRead(b'', 5), ConnectionResetError(), ssl.SSLError('eof')]:
+            def fetch(url, phase, data, headers, timeout):
+                if phase == 'page': return 200, None, page().encode()
+                raise error
+            result = m.run(N, 2000, fetcher=fetch, solver=lambda _: self.fail('no picture'))
+            self.assertEqual(result['diagnostic'], {'kind': 'transport'})
+        def slow(url, phase, data, headers, timeout): raise TimeoutError('read')
+        self.assertEqual(m.run(N, 2000, fetcher=slow, solver=None)['diagnostic'], {'kind': 'budget'})
+
     def test_bad_input_makes_no_request(self):
         with self.assertRaisesRegex(ValueError, 'number_shape'):
             m.run('https://evil.invalid/', 2000, fetcher=lambda *a: self.fail('unexpected egress'))
