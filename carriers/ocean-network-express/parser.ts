@@ -112,12 +112,16 @@ export function validatedBooking(body: string, booking: string): string {
   return after;
 }
 
-/** A container of the search reply: its booking, its number, and the name and wall clock of its latest event. */
+/** A container of the search reply: its booking, its number, the name and wall clock of its latest event, its weight and where it goes. */
 export interface OneContainer {
   readonly booking: string;
   readonly container: string;
   readonly latest: string;
   readonly latestDate: string;
+  /** The container's weight in kilograms, 0 when ONE gives none. */
+  readonly kilograms: number;
+  /** The country of the place of delivery, or an empty text. */
+  readonly country: string;
 }
 
 export interface OneSearch {
@@ -139,7 +143,10 @@ export function oneSearch(body: string, query: OneQuery, booking?: string): OneS
   if (total !== undefined && (typeof total !== 'number' || !Number.isInteger(total) || total < rows.length)) throw new SchemaError(PROVIDER, 'ONE returned an invalid total');
   const containers = rows.map((row): OneContainer => {
     const container: OneContainer = { booking: text(row, 'bookingNo', 20), container: text(row, 'containerNo', 20),
-      latest: text(recordOf(row, 'latestEvent'), 'eventName', 300), latestDate: text(recordOf(row, 'latestEvent'), 'date', 40) };
+      latest: text(recordOf(row, 'latestEvent'), 'eventName', 300), latestDate: text(recordOf(row, 'latestEvent'), 'date', 40),
+      // "17,040.000 KGS", and a UN/LOCODE, whose first two letters are the country.
+      kilograms: Number(/^(\d[\d,]{0,11}(?:\.\d{1,4})?) KGS$/.exec(text(row, 'weight', 40))?.[1]?.replaceAll(',', '') ?? 0),
+      country: /^([A-Z]{2})[A-Z\d]{3}$/.exec(text(recordOf(row, 'pod'), 'code', 10))?.[1] ?? '' };
     if (!BOOKING.test(container.booking) || container.container && !CONTAINER.test(container.container)) throw new SchemaError(PROVIDER, 'ONE returned a container without its numbers');
     return container;
   });
@@ -250,11 +257,16 @@ export function oneResult(search: OneSearch, read: readonly OneEvents[]): Carrie
   }
   const newest = events[0]!;
   const stage = currentStage(read, unread);
+  // The shipment's weight is its containers', when the reply lists them all with theirs.
+  const weights = search.containers.map(item => item.kilograms);
+  const kilograms = search.more || weights.some(weight => !(weight > 0)) ? 0 : weights.reduce((sum, weight) => sum + weight, 0);
+  const country = search.containers.find(item => item.country)?.country;
   const truncated = search.more || unread.length > 0 || events.length > MAX_EVENTS;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: newest.time ?? null, expected_delivery: null,
+    ...(kilograms > 0 ? { weight_kg: Math.round(kilograms * 1000) / 1000 } : {}), ...(country ? { destination_country: country } : {}),
     ...(truncated ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
     ...(planned.length ? { planned_events: planned } : {}),
   };

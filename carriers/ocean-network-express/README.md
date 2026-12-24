@@ -36,7 +36,8 @@ challenge page as a challenge.
   shipments. The container's check digit is checked before the lookup.
 - The page's script lists a booking ONE moved to its earlier tracker in `bkgBefore` and links
   there. The adapter reads such a booking as inconclusive.
-- The vessel, the ports, the weight, the customs dates and the free-time deadlines are not read.
+- The containers' weights together and the country of the place of delivery are read. The vessel, the
+  ports, the customs dates and the free-time deadlines are not.
 
 ## Limitations
 

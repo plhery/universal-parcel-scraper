@@ -49,7 +49,8 @@ describe('Ocean Network Express HTTP adapter', () => {
     const result = normalizeCarrierResult(oneResult(oneSearch(fixture('search-szpgt8264411'), oneQuery(BILL), BOOKING),
       [containerEvents(fixture('events-szpgt8264411-oneu5068798'))]));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty Container Returned from Customer', last_update: '2026-11-11T22:25:00-08:00', expected_delivery: null });
+      last_status_text: 'Empty Container Returned from Customer', last_update: '2026-11-11T22:25:00-08:00', expected_delivery: null,
+      weight_kg: 17040, destination_country: 'US' });
     expect(result).not.toHaveProperty('planned_events');
     expect(result.events?.map(event => [event.time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-11T22:25:00-08:00', 'E138', 'Empty Container Returned from Customer', 'APM TERMINALS LA (MARINE), LOS ANGELES, CA, UNITED STATES', 'delivered'],
