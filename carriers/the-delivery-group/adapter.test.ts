@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { TheDeliveryGroupTracker } from './adapter.js';
 import { normalizeTdgNumber, parseTdg, TDG_TRACKING_URL } from './parser.js';
 import { RELAYED_DELAY, tdgStage, tdgWording } from './status.js';
@@ -19,11 +20,13 @@ describe('The Delivery Group guest item history', () => {
   it('binds TDG ownership and one whole item, preserving all native local milestones', () => {
     const result = parse();
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
-      last_update_local: '2026-09-30T09:26:00', expected_delivery: null });
+      last_update_local: '2026-09-30T09:26:00', expected_delivery: null,
+      receiver_name: 'SYNTHETIC RECIPIENT', receiver_address: 'SYNTHETIC ADDRESS' });
     expect(result.events).toHaveLength(10);
     expect(result.events?.[0]).toMatchObject({ time: '2026-09-30T09:26:00', description: 'Delivered', stage: 'delivered' });
     expect(result.delivered_at).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC RECIPIENT|SYNTHETIC ADDRESS|SYNTHETIC POD|Synthetic relay note|EffectiveFromUtc|08:26:00Z/);
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|SYNTHETIC ADDRESS/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC POD|Synthetic relay note|EffectiveFromUtc|08:26:00Z/);
   });
 
   it('reads the explicit partner delay instead of the relay’s generic delivery-attempt template', () => {

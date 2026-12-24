@@ -49,15 +49,18 @@
     "shows": [
       "Tracking reference",
       "Item milestones",
-      "Local scan clocks"
+      "Local scan clocks",
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "Tracking reference",
       "Item milestones",
-      "Local scan clocks"
+      "Local scan clocks",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "Recipient and address details",
       "Proof of delivery and images",
       "Map coordinates",
       "Free relay notes",

@@ -12,7 +12,7 @@ Unsupported milestones leave provider fallback available.
 
 Minute scan clocks remain local and offset-free. The SDK can infer a summary zone from the
 catalog; item scans state no zone. Aggregate progress timestamps do not replace item clocks.
-Contacts, proof-of-delivery images, coordinates, linked shipments and free relay notes are omitted.
+The recipient's name and address are kept. Proof-of-delivery images, coordinates, linked shipments and free relay notes are omitted.
 
 The existing DocketHub link opens its guest form. No number rule is added for references shared
 with other issuers.

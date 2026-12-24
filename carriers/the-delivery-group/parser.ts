@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { clean } from '../../core/transport/text.js';
 import { tdgStage, tdgWording } from './status.js';
 
 export const PROVIDER = 'The Delivery Group';
@@ -67,7 +68,8 @@ export function parseTdg(text: string, raw: string): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER, 'TDG returned no dated parcel milestones');
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const latest = events[0]!, stage = tdgStage(latest.description!)!;
+  const receiver = clean(shipment.RecipientName, 160), address = clean(shipment.RecipientAddress, 300);
   return { status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
     last_status_text: latest.description, last_update: null, last_update_local: latest.time,
-    expected_delivery: null, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    expected_delivery: null, ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
