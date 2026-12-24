@@ -25,8 +25,7 @@ its vouchers, so the adapter reads them through [ASAP Couriers' lookup](../asap-
 
 ## Limitations
 
-- No location, delivery estimate, weight, service or sender. The recipient who signed, the address, the cash on
-  delivery and the driver are not kept.
+- No location, delivery estimate, weight, service or sender. The cash on delivery is not kept.
 
 ## Numbers
 

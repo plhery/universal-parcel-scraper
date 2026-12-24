@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AsapTracker, normalizeAsapNumber, parseAsapEvents, readAsapPage } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -33,7 +34,7 @@ describe('ASAP Couriers', () => {
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET', redirect: 'manual' });
   });
 
-  it('asks the events of the serial the card names and reads them newest first, leaving people and cash out', async () => {
+  it('asks the events of the serial the card names and reads them newest first, with who took the parcel, its address and the driver', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(async () => html(FOUND)).mockImplementationOnce(async () => json(EVENTS));
     const result = await adapter(environment(fetcher)).track({ number: UNKNOWN });
     expect(String(fetcher.mock.calls[1]![0])).toBe(`https://asapcouriers.gr/api/public/tracking-events.php?serial=${UNKNOWN}`);
@@ -45,7 +46,8 @@ describe('ASAP Couriers', () => {
       ['2026-11-18T15:02:12', '500', 'Παρελήφθη από οδηγό', 'accepted'],
       ['2026-11-18T09:00:00', '100', 'Δημιουργήθηκε', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΟΣ|ΟΔΗΓΟΣ|25\.50/);
+    expect(viewerText(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΟΣ|ΟΔΗΓΟΣ|25\.50/);
+    expect(result).toMatchObject({ signed_by: 'Π. ΠΑΡΑΛΗΠΤΗΣ', receiver_address: 'ΟΔΟΣ 1, ΑΘΗΝΑ', courier_name: 'ΟΔΗΓΟΣ' });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '700', last_update: null,
       last_update_local: '2026-11-19T13:22:05' });
   });
@@ -62,7 +64,12 @@ describe('ASAP Couriers', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '700',
       last_update: '2026-07-24T12:53:39+03:00', delivered_at: '2026-07-24T12:53:39+03:00' });
     expect(result).not.toHaveProperty('last_update_local');
-    expect(JSON.stringify(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΟΣ|ΟΔΗΓΟΣ|25\.50/);
+    expect(viewerText(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΟΣ|ΟΔΗΓΟΣ|25\.50/);
+    expect(result).toMatchObject({ signed_by: 'Π. ΠΑΡΑΛΗΠΤΗΣ', receiver_address: 'ΟΔΟΣ 1, ΑΘΗΝΑ', courier_name: 'ΟΔΗΓΟΣ' });
+    // The driver who only collected the parcel is not the round's, and nobody signed before a delivery.
+    const collected = parseAsapEvents(events([{ reason_code: '500', event_datetime: '2026-11-18 15:02:12', delivered_to: 'Π. ΠΑΡΑΛΗΠΤΗΣ', driver_name: 'ΟΔΗΓΟΣ' }]));
+    expect(collected).not.toHaveProperty('courier_name');
+    expect(collected).not.toHaveProperty('signed_by');
     // Two hours on in winter.
     expect(parseAsapEvents(STORED.replaceAll('2026-07-24', '2026-01-15')).events![0]!.time).toBe('2026-01-15T11:53:39+02:00');
     // A 302 under another wording has no stage, and under the script's label is a failed delivery.

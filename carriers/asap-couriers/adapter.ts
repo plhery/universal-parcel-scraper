@@ -9,6 +9,7 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { DateTime } from 'luxon';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -87,8 +88,8 @@ function storedTime(clock: string): string {
  * The events reply for a shipment's serial. `ok: false` is the page's "history could not be loaded", never not found.
  * Each event keeps the page's label (its `description`, else the script's wording for its reason code), staged by its
  * wording and code, newest first. The history the tracker keeps, `source: "db"`, is on UTC: the page renders it on
- * Athens' clock, three hours on in summer. Another source's clock, which no page shows, stays a wall clock. The
- * signer, the address, the cash on delivery and the driver stay behind.
+ * Athens' clock, three hours on in summer. Another source's clock, which no page shows, stays a wall clock. Who
+ * took the parcel, its address and the driver of the round are read; the cash on delivery has no field.
  */
 export function parseAsapEvents(body: string): CarrierResult {
   const reply = body.replace(/^\uFEFF/, '').trim();
@@ -106,7 +107,7 @@ export function parseAsapEvents(body: string): CarrierResult {
   if (payload.events.length > MAX_EVENTS) throw new SchemaError(CARRIER, `${PROVIDER} returned too many events`);
   const stored = payload.source === 'db';
   const seen = new Set<string>();
-  const events = payload.events.map((row, index) => {
+  const rows = payload.events.map((row, index) => {
     if (!isRecord(row)) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid event`);
     const raw = typeof row.reason_code === 'number' || typeof row.reason_code === 'string' ? String(row.reason_code) : '';
     // The script reads the code with parseInt, 0 when it has none.
@@ -117,15 +118,18 @@ export function parseAsapEvents(body: string): CarrierResult {
     const stage = statusMap.stage(code, description);
     const event: CarrierEvent = { ...(stored ? { time: storedTime(clock) } : { local_time: clock }), description, provider_code: code,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
-    return { index, clock, event };
+    return { index, clock, event, takenBy: text(row.delivered_to, 120), address: text(row.delivery_address, 200), driver: text(row.driver_name, 120) };
   }).filter(({ clock, event }) => {
     const key = `${clock}|${event.provider_code}|${event.description}`;
     return !seen.has(key) && Boolean(seen.add(key));
-  }).sort((a, b) => b.clock.localeCompare(a.clock) || a.index - b.index).map(({ event }) => event);
+  }).sort((a, b) => b.clock.localeCompare(a.clock) || a.index - b.index);
+  const events = rows.map(({ event }) => event);
   if (!events.length) throw new NoHistoryError(CARRIER, `${PROVIDER} lists the shipment without updates yet`, { reason: 'listed' });
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? rows.find(({ event }) => event.stage === 'delivered')?.takenBy : '';
+  const address = rows.find((row) => row.address)?.address;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -135,6 +139,9 @@ export function parseAsapEvents(body: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && lead!.time ? { delivered_at: lead!.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...courierFields(rows.map(({ event, driver }) => event.stage === 'registered' || event.stage === 'accepted' ? null : { name: driver })),
     events,
   };
 }

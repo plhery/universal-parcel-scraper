@@ -25,8 +25,8 @@ tracker holds [Pack-Man](../pack-man/README.md)'s vouchers.
   clock stays a wall clock, as no page shows one.
 - A Pack-Man voucher is found only with the hyphen after its letter, which normalized numbers drop, so the adapter
   puts it back.
-- The recipient who signed, the delivery address, the cash on delivery and the driver's name are not read. Neither
-  is the card's summary, which the server renders.
+- Who took the parcel, the delivery address and the driver of the newest event past the collection are read. The
+  cash on delivery and the card's summary, which the server renders, are not.
 - The events reply does not repeat the number; the page's card names the serial asked.
 
 ## Limitations
