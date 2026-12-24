@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NCS_CARD_LOOKUP, NCS_CARD_PAGE, NCS_GENERAL_PAGE, ncsGeneralLookup, ncsStage, NcsTracker, normalizeNcsNumber, parseNcsCardReply,
   parseNcsGeneralReply } from './adapter.js';
 import { statusMap } from './status.js';
@@ -27,10 +28,10 @@ const found = (body: string, number: string) => {
 };
 
 describe('NCS card tracker replies', () => {
-  it("reads the public delivery's row with its station, and nothing of the recipient", () => {
+  it("reads the public delivery's row with its station and the bank that sent the card", () => {
     expect(found(fixture('delivered.json'), DELIVERED)).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Kiriman berhasil diterima oleh penerima.', last_update: null, last_update_local: '2025-09-22T16:37:00', expected_delivery: null,
-      destination_country: 'ID', events: [{ local_time: '2025-09-22T16:37:00', description: 'Kiriman berhasil diterima oleh penerima.',
+      destination_country: 'ID', sender_name: 'BANK MAYAPADA INTERNASIONAL (PUSAT)', events: [{ local_time: '2025-09-22T16:37:00', description: 'Kiriman berhasil diterima oleh penerima.',
         location: 'KAB. SUMENEP', provider_code: 'OK', stage: 'delivered', stage_source: 'carrier_map' }] });
   });
 
@@ -47,13 +48,17 @@ describe('NCS card tracker replies', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update_local: '2026-04-19T12:56:00' });
   });
 
-  it("never keeps the bank's reference, the recipient, their relation, the signature, the photo or the coordinates", () => {
+  it("reads who took the card, and never the bank's reference, their relation, the signature, the photo or the coordinates", () => {
     const result = found(reply([row(), row({ Status: 'OD', TimeStamp: '2026-02-01 08:00:00', Comment: 'On Delivery', Description: '' })]), '831300000000');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2026-02-01T10:00:00', 'Kiriman berhasil diterima oleh penerima.', 'delivered'],
       ['2026-02-01T08:00:00', 'On Delivery', 'out_for_delivery'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE REFERENCE|EXAMPLE BANK|Example Person|Example Relation|example\.com|-6\.0|106\.0/);
+    expect(result).toMatchObject({ sender_name: 'EXAMPLE BANK', signed_by: 'Example Person' });
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE REFERENCE|Example Relation|example\.com|-6\.0|106\.0/);
+    expect(viewerText(result)).not.toMatch(/Example Person/);
+    const refused = found(reply([row({ Status: 'UN', ReasonNote: 'Alamat Tidak Lengkap' })]), '831300000000');
+    expect(refused).not.toHaveProperty('signed_by');
   });
 
   it('shows a reason only on a failed delivery or a return, and keeps a status the map does not know without a stage', () => {

@@ -6,9 +6,9 @@
  * a reason. It answers a waybill it does not hold with `code` 400. Its page writes every clock with
  * WIB whatever the station, and a pickup row carries its day with a midnight clock.
  *
- * The rows also carry the bank's reference, which can hold the cardholder's name, the name of whoever
- * took the card and their relation to the cardholder, a signature, a photo and coordinates. The parser
- * reads none of them; it compares the waybill alone.
+ * The rows also carry the bank that sent the card and, on a delivery, the name of whoever took it, which
+ * are read. The bank's reference, which can hold the cardholder's name, the taker's relation to them, a
+ * signature, a photo and coordinates are not.
  *
  * The general tracker (`ncskurir/home/ajaxTracking`) answers `code` 450 for a waybill it does not hold
  * and 451 for a number it takes for a business waybill by its shape alone, which it will not show
@@ -107,7 +107,15 @@ export function parseNcsCardReply(body: string, raw: string): NcsCardAnswer {
   read.sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || b.index - a.index);
   const events = read.map(({ event }) => event);
   const newest = events[0]!;
-  const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
+  const current = read.find(({ event }) => event.stage);
+  const stage = current?.event.stage as Stage | undefined;
+  const field = (index: number, key: string) => {
+    const row = (reply.data as Record<string, unknown>[])[index]!;
+    const value = clean(row[key], 120);
+    return /\p{L}/u.test(value) ? value : '';
+  };
+  const sender = field(read[0]!.index, 'ShipperName');
+  const signer = stage === 'delivered' ? field(current!.index, 'Recipient') : '';
   return {
     found: {
       status: stage ? languageStageStatus(stage) : 'unknown',
@@ -117,6 +125,8 @@ export function parseNcsCardReply(body: string, raw: string): NcsCardAnswer {
       last_update_local: newest.local_time,
       expected_delivery: null,
       destination_country: 'ID',
+      ...(sender ? { sender_name: sender } : {}),
+      ...(signer ? { signed_by: signer } : {}),
       events,
     },
   };

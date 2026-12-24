@@ -30,9 +30,9 @@ the payment and debit cards banks send their customers. Its site is ncskurir.com
   as the day alone.
 - The reason of a failed delivery or a return, such as a name the address does not know, follows
   the sentence, as the page shows it.
-- The rows also carry the bank's reference, which can hold the cardholder's name, the name of
-  whoever took the card and their relation to the cardholder, and fields for a signature, a photo
-  and coordinates. The parser reads none of them. The sender, a bank, is not read either.
+- The sender, a bank, is read, and who took the card once it is delivered. The rows also carry
+  the bank's reference, which can hold the cardholder's name, the taker's relation to them, and
+  fields for a signature, a photo and coordinates. The parser reads none of those.
 
 ## Limitations
 
