@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeCarrierResult, type CarrierEvent } from '../result/index.js';
 import { finishAdapterAnswer } from '../adapter/run.js';
+import { resolveResult } from '../result/resolve.js';
 import { onReturnLeg, readAnnouncedReturn, readReturnLeg } from './returnLeg.js';
 import { returnState, withReturnStates, wordedReturnState } from './returnState.js';
 
@@ -175,6 +176,28 @@ describe('withReturnStates', () => {
     const answer = { status: 'exception', events: [{ time: '2026-01-02T10:00:00Z', description: 'Return to sender', stage: 'exception' }] };
     expect(finishAdapterAnswer('ups', answer).events![0]!.return_state).toBe('under_way');
     expect(normalizeCarrierResult({ status: 'exception', events: [{ description: 'Held', stage: 'exception', return_state: 'soon' }] }).events![0]).not.toHaveProperty('return_state');
+  });
+});
+
+describe('a scan the adapter leaves without a stage', () => {
+  const resolved = (description: string, answer = {}) => resolveResult(resolveResult(finishAdapterAnswer('example',
+    { status: 'unknown', expected_delivery: '2026-01-05', events: [{ time: '2026-01-02T10:00:00Z', description }], ...answer })));
+
+  it.each(['Out for delivery to sender', 'RTO Out for Delivery', 'Objeto saiu para entrega ao remetente', 'Colis en cours de retour vers l\'expéditeur',
+    'Return Out for Delivery', 'Your return shipment is out for delivery', 'Devolución disponible en punto de entrega', 'Return ready to collect',
+  ])('%s: is staged by its words and read for the way back with them', (wording) => {
+    expect(resolved(wording)).toMatchObject({ expected_delivery: null, events: [{ stage: 'exception', return_state: 'under_way', stage_inferred: true }] });
+  });
+
+  it('takes the answer\'s own round with it, and leaves the recipient\'s round and wait alone', () => {
+    expect(resolved('Out for delivery to sender', { status: 'out_for_delivery', last_status_text: 'Out for delivery to sender' }))
+      .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    for (const [wording, stage] of [['Out for delivery', 'out_for_delivery'], ['Ready for pickup', 'ready_for_pickup']] as const) {
+      const answer = resolved(wording);
+      expect(answer.events[0]).toMatchObject({ stage });
+      expect(answer.events[0]).not.toHaveProperty('return_state');
+      expect(answer.expected_delivery).toBe('2026-01-05');
+    }
   });
 });
 

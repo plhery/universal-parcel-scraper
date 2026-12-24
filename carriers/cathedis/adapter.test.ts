@@ -36,10 +36,10 @@ describe('Cathedis replies', () => {
     const result = parseCathedisReply(answer([{ id: 1, status: 'COLLECTED', city: 'Fès', date: 1772443800000 },
       { id: 2, status: 'RETURNED_TO_AGENCY', city: 'Fès', date: '2026-03-04 10:15' }]), NUMBER);
     expect(result.events!.map(({ time, local_time, description, stage }) => [time ?? null, local_time ?? null, description, stage ?? null])).toEqual([
-      [null, '2026-03-04T10:15:00', 'RETURNED_TO_AGENCY', 'returned'],
+      [null, '2026-03-04T10:15:00', 'RETURNED_TO_AGENCY', null],
       ['2026-03-02T09:30:00Z', null, 'Colis ramassé', 'accepted'],
     ]);
-    expect(result).toMatchObject({ current_stage: 'returned', last_update: null, last_update_local: '2026-03-04T10:15:00' });
+    expect(result).toMatchObject({ current_stage: 'accepted', last_update: null, last_update_local: '2026-03-04T10:15:00' });
   });
 
   it('reads notFound as not found, other kinds and other numbers as inconclusive', () => {

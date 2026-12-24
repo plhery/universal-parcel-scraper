@@ -9,6 +9,7 @@
  */
 import type { Stage } from '../../generated/catalog.js';
 import { deliveryForecastRemainder, trackingLanguageStage } from './language.js';
+import { comparable, ITS, SENT_BY, wordedReturnState } from './returnState.js';
 
 // A German delivery booked, chosen, planned, being arranged, simplified, put off, delayed or stopped, which no round has
 // started, one for a later day ("Zustellung am nächsten Werktag"), and a van still to be loaded.
@@ -22,6 +23,17 @@ const GERMAN_ROUND = /(?:^|\b(?:ist|sind|befindet sich|befinden sich) (?:(?:bere
 const DEPOSITED_AT_ADDRESS = /^(?!.*\b(?:notice|card|slip|advice|notification|avis)\b)(?!.*\bby (?:the )?(?:sender|shipper|seller|merchant)\b).*\bdeposited\b[^.;]*\b(?:mail ?box|letter ?box|front door|door ?step|door|porch|safe place)\b/;
 // One deposited in a locker or a pickup station waits for the recipient there, unless the sender put it in.
 const DEPOSITED_FOR_COLLECTION = /^(?!.*\bby (?:the )?(?:sender|shipper|seller|merchant)\b).*\bdeposited\b[^.;]*\b(?:(?:parcel )?lockers?|parcel ?box|(?:pick ?up )?parcel station|pick ?up (?:point|station)|packstation|citibox)\b/;
+
+// A parcel returned is back with its sender only where the scan says no more or names who has it. Depots, stations and
+// partners take a parcel back between two rounds ("Returned to hub", "Retourné au centre"), and "will be returned" is still to come.
+const RETURNED = new RegExp([
+  String.raw`^(?:(?:the|your|a|this|our) )?(?:(?:parcel|package|order|shipment|item) )?(?:(?:has|have) been |was )?(?:partially )?returned(?: successfully| finished| signed| received)?(?:$|[.!])`,
+  String.raw`(?<!\b(?:not|never|to|be|being) )\breturned (?:(?:the|your) (?:parcel|package|shipment|item|order) )?(?:successfully )?(?:back )?to ${ITS}(?:${SENT_BY}|(?:customer|client|business|origin|source|fulfil+ment cent(?:er|re)|overseas return processing cent(?:er|re))\b)`,
+  String.raw`\breturned (?:parcel|package|shipment|item|order) (?:has been |was )?(?:received|recieved)\b|\breceived the returned\b|^returnedtosender$|^rto returned$`,
+  String.raw`^(?:(?:le |votre )?(?:colis|envoi) )?(?:a ete |est )?retournee?(?:$|[.!])|^retour (?:recu|valide|bij klant|vendeur)\b|(?<!\b(?:pas|sera|etre) )\bretour(?:nee?)? (?:au |(?:a|chez) (?:l'|l |le |la |votre |son |adresse de )*)(?:expediteur|vendeur)\b|^colis mis a disposition du vendeur\b`,
+].join('|'));
+// A return that says why or where it goes on, without who has the parcel: "Retour - Annahme verweigert", "Shipment returned - storage period exceeded".
+const RETURNING = /^retour ?[:/]? |^(?:(?:parcel|package|shipment|item) )?returned (?:storage|unclaimed|undeliver)|^die retoure wurde\b.*\b(?:sortiert|weitertransport|vorbereitet)\b/;
 
 export interface ClassifiedWording {
   stage: Stage;
@@ -50,9 +62,9 @@ export function classifyWording(text: string, fallback: Stage = 'in_transit'): C
   if (value === 'reported') return matched('registered', 'reported');
   if (['will shortly be handed over', 'shipment information received', 'electronic shipment information']
     .some((term) => value.includes(term))) return matched('registered', 'pre_advice');
-  if (['return to sender', 'returned', 'retour'].some((term) => value.includes(term))) {
-    return matched('returned', 'returned');
-  }
+  const plain = comparable(value);
+  if (RETURNED.test(plain)) return matched('returned', 'returned');
+  if (RETURNING.test(plain) || wordedReturnState(value) === 'under_way') return matched('exception', 'returning');
   // A notice the carrier failed to send says nothing about the parcel.
   if (/\b(?:reminder|notification|notice|e ?mail|sms|text message|message)s?\b(?: \w+){0,4}? (?:failed|not sent|could not be sent|undeliverable|bounced)\b|\bfailed to (?:send|notify)\b/.test(value)) {
     return { stage: fallback, source: 'none' };

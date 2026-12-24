@@ -94,6 +94,21 @@ describe('classifyWording', () => {
     },
   );
 
+  it('takes a parcel for back with its sender only where the scan names them or says no more', () => {
+    for (const [wording, stage, source] of [
+      ['Returned', 'returned', 'wording:returned'], ['Your parcel has been returned.', 'returned', 'wording:returned'], ['Returned to Merchant', 'returned', 'wording:returned'],
+      ['Order returned to vendor', 'returned', 'wording:returned'], ['Retourné au vendeur', 'returned', 'wording:returned'], ['We have returned the parcel back to the sender.', 'returned', 'wording:returned'],
+      // A depot, a station or a partner that took it back between two rounds.
+      ['Returned to hub', 'in_transit', 'none'], ['Returned To Station', 'in_transit', 'none'], ['Shipment Returned to Warehouse', 'in_transit', 'none'], ['Returned by Airline', 'in_transit', 'none'],
+      ['Your order was successfully returned to Example for redelivery.', 'in_transit', 'none'], ['Retourné au centre', 'in_transit', 'none'],
+      // The way back that starts, or goes on.
+      ['The shipment item will be returned.', 'exception', 'wording:returning'], ['Your parcel is being returned to seller', 'exception', 'wording:returning'],
+      ['The Parcel was returned due to aviation security', 'exception', 'wording:returning'], ['Shipment returned - storage period exceeded.', 'exception', 'wording:returning'],
+      ['Retour - Empfängeradresse ungenügend', 'exception', 'wording:returning'], ['Le retour du colis a commencé', 'exception', 'wording:returning'],
+      ['Возвращается отправителю', 'exception', 'wording:returning'], ['Vrácená (odepřeno přijetí)', 'exception', 'wording:returning'],
+    ] as const) expect(classifyWording(wording), wording).toEqual({ stage, source });
+  });
+
   it('reads no return in a pickup at the sender', () => {
     expect(wordingStage('Ripresa al mittente')).not.toBe('returned');
   });
@@ -369,7 +384,7 @@ describe('classifyWording', () => {
       ['Le colis ne peut pas être remis au point relais', 'pending'],
       ["Le suivi n'a pas été remis à jour", 'pending'],
       ['Le colis ne sera pas remis au transporteur', 'in_transit'],
-      ['Retour : colis pas remis au point relais', 'returned'],
+      ['Retour : colis pas remis au point relais', 'exception'],
       ['Il pacco non è stato affidato al corriere: mancata consegna', 'failed_attempt'],
       // DPD's round that missed the recipient, as YunExpress relays it, with the day agreed for the next one.
       ['Unfortunately we have not been able to deliver your parcel. New delivery date agreed upon.', 'failed_attempt'],
@@ -1773,7 +1788,8 @@ describe('classifyWording', () => {
     // A centre sending the item back, a return under way, a note about after the signature, an abnormal
     // signature, a parcel waiting for a courier, a courier's pickup from the sender and cash on delivery
     // are no final scan.
-    for (const wording of ['【示例市处理中心】退回', '退回中', '签收后第一时间开箱', 'PDA异常签收扫描',
+    for (const wording of ['【示例市处理中心】退回', '退回中']) expect(classifyWording(wording, 'pending').stage, wording).toBe('exception');
+    for (const wording of ['签收后第一时间开箱', 'PDA异常签收扫描',
       '待签收', '待取件', '已出库待取件', '待确认收货', '未确认收货', '请确认收货', '京东快件已取件', '已下单，待取件', '代收货款', '如需退回请联系派件员',
       '範例中心國際快捷股, 到達出口互換局, 後續處理方式:退回', '签收人：示例', '开始长途运输前请确认地址', 'Landed in 3 days?',
       // Nor is an arrival at the hub in brackets.

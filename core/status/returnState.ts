@@ -28,9 +28,9 @@ export function comparable(wording: string): string {
 
 /** The parcel, as English scans name it. */
 const PARCEL = '(?:(?:the|this|your) )?(?:item|package|parcel|shipment item|shipment|consignment|order)';
-const ITS = '(?:the |its |your |our |their |original )*';
+export const ITS = '(?:the |its |your |our |their |original )*';
 /** Who sent the parcel, as English scans name them. */
-const SENT_BY = String.raw`(?:sender|shipper|consignor|seller|merchant|retailer|vendor|shop|e ?commerce|return address)\b`;
+export const SENT_BY = String.raw`(?:sender|shipper|consignor|seller|merchant|retailer|vendor|shop|e ?commerce|return address)\b`;
 /** Where a parcel sent back goes. */
 const SENDER = String.raw`${ITS}(?:${SENT_BY}|(?:point of |country of )?origin\b)`;
 
@@ -86,7 +86,7 @@ const OTHER_LANGUAGES: Wordings[] = [
       String.raw`\b(?:geht|wird|wurde|ist|befindet sich)\b[^.;]*\bzuruck (?:an|zum|zur) (?:den |die |das )?(?:ab|ver)sender|\b(?:geht|wird|wurde|ist|befindet sich)\b[^.;]*\b(?:an|zum|zur) (?:den |die |das )?(?:ab|ver)sender\w*(?: in\b)?(?: \w+)? (?:zuruck|retour)\w*|\bauf dem (?:ruck)?weg (?:zuruck )?zu(?:m|r) (?:ab|ver)sender`,
       String.raw`\b(?:zuruck|retoure|rucksendung) (?:an|zu|zum) (?:den )?(?:ab|ver)sender|\brucksendung (?:der lieferung hat begonnen|wurde bei\b.* erfasst|sendung|zustellversuch|eingeleitet)|\bwird\b[^.;]* (?:retourniert|zuruckgeschickt|zuruckgesandt|zuruckgesendet)\b|\bim ruckversand\b|\bauf dem ruckweg\b`,
     ],
-    unless: [String.raw`\b(?:wenn|falls|sofern|sonst|andernfalls|nach ablauf\b.*\bwird|wird nach ablauf|beantragt|angefordert|storniert|(?:kann|konnte|nicht) (?:an den (?:ab|ver)sender )?(?:zuruck|retour)\w*|(?:e ?mail|information|nachricht|benachrichtigung|nachnahme\w*|betrag)\b.*\b(?:an|zuruck)|(?:depot|filiale|zustellbasis|lager|niederlassung) (?:zuruck|retour)\w*)\b`],
+    unless: [String.raw`\b(?:wenn|falls|sofern|sonst|andernfalls|nach ablauf\b.*\bwird|wird nach ablauf|beantragt|angefordert|storniert|abzuholen|(?:kann|konnte|nicht) (?:an den (?:ab|ver)sender )?(?:zuruck|retour)\w*|(?:e ?mail|information|nachricht|benachrichtigung|nachnahme\w*|betrag)\b.*\b(?:an|zuruck)|(?:depot|filiale|zustellbasis|lager|niederlassung) (?:zuruck|retour)\w*)\b`],
   },
   { // Italian.
     says: [String.raw`\b(?:in restituzione|in fase di restituzione|in ritorno|in rientro|reso|restituit[oa]|rinviat[oa]|rispedit[oa]|di ritorno) al mittente\b|^reso mittente$|\bin restituzione$|\b(?:rientro|in consegna) al mittente\b|\binviata a mittente\b|\bil reso del pacco e iniziato\b`],
@@ -97,7 +97,7 @@ const OTHER_LANGUAGES: Wordings[] = [
       String.raw`\b(?:devolver|devolvera|devuelt[oa]|devolvid[oa]|devolv[ie]ndo|devolucion|devolucao|retorno|retornando|retornad[oa]|regresando)(?: del envio| do envio)? (?:al?|a la|ao|a sua|ao endereco do) (?:remitente|remetente|expedidor|vendedor|origen?|origem)\b`,
       String.raw`\b(?:en|em|inicio(?: de)?|inicia la|ha comenzado la|en ruta de|recibido para|bodega(?: para)?|ordenada|para iniciar el) (?:proceso (?:de )?|processo de )?(?:devolucion|devolucao)\b|\bdevolu(?:cion|cao) (?:(?:en|em) (?:andamento|camino|curso|transito|almacen|ruta)|recebida)\b|\bprogramado la devolucion\b|\bnotificacion de devolucion\b|\bla devolucion del paquete ha comenzado\b|\bprocedera a (?:su devolucion|devolverlo)\b|^devolu(?:cion|cao)$|^pieza devuelta por`,
       String.raw`\bpedido (?:de devolucao (?:esta a caminho|chegou)|sera devolvido)\b|\bpara devolucao\.?$|^retorno (?:\[|pedidos)`,
-      String.raw`\bdevolucao iniciada\b|\b(?:pedido|objeto|pacote|encomenda|produto|envio|ele|ela) sera devolvid[oa]\b|\bretornara (?:ao|para o) remetente\b|\ben despacho al remitente\b|\bdevolucion en (?:bodega|proceso)\b|\bde regreso al negocio de origen\b|\bdevolver el paquete al origen\b|\bpara entrega ao remetente\b`,
+      String.raw`\bdevolucao iniciada\b|\b(?:pedido|objeto|pacote|encomenda|produto|envio|ele|ela) sera devolvid[oa]\b|\bretornara (?:ao|para o) remetente\b|\ben despacho al remitente\b|\bdevolucion en (?:bodega|proceso)\b|\bde regreso al negocio de origen\b|\bdevolver el paquete al origen\b|\bpara entrega ao remetente\b|^devolucion disponible en\b`,
     ],
     unless: [
       String.raw`\b(?:si|de lo contrario|de no|en caso|em caso|caso (?:o|a|nao|contrario)|se nao|senao|proximamente|antes de|para evitar|(?:apos|despues de|tras) (?:\d+ dias|(?:este|esse|o) (?:prazo|plazo)))\b|\b(?:ao|no) cd\b`,
@@ -109,7 +109,7 @@ const OTHER_LANGUAGES: Wordings[] = [
     unless: [String.raw`\b(?:als|indien|anders|wanneer|na \d+ dagen|verzoek|aangevraagd|geannuleerd|(?:kan|niet) (?:retour|terug)\w*)\b`],
   },
   { // Polish, Czech and Slovak.
-    says: [String.raw`\bzwracan[aeoy] do wysylajacego\b|\b(?:zwrocon[aeoy]|zwracan[aeoy]|wraca|zwrot(?: przesylki)?|zwrotu|odeslan[aeoy]|drodze(?: powrotnej)?) (?:ona )?do nadawcy\b|\bvracen[aoiy]\b(?! na depo)|\bvratenie$|\bodoslan[aey] spat\b|\bzpet (?:k )?odesilateli\b|\bse vraci (?:k )?odesilateli\b|\bspat odosielatelovi\b`],
+    says: [String.raw`\bzwracan[aeoy] do wysylajacego\b|\b(?:zwrocon[aeoy]|zwracan[aeoy]|wraca|zwrot(?: przesylki)?|zwrotu|odeslan[aeoy]|drodze(?: powrotnej)?) (?:ona )?do nadawcy\b|\bvracen[aoiy]\b(?! na depo| u magacin)|\bvratenie$|\bodoslan[aey] spat\b|\bzpet (?:k )?odesilateli\b|\bse vraci (?:k )?odesilateli\b|\bspat odosielatelovi\b`],
     unless: [String.raw`\b(?:jesli|jezeli|gdy|w przypadku|po uplywie\b.*\bzostanie|w przeciwnym|moze (?:zostac |byc )?zwroc\w*|nie (?:\w+ )?zwroc\w*|zwrot (?:przesylki )?(?:zostal )?anulowan\w*|pokud|v pripade|ak|jinak|inak|(?:nebyl|nebol)\w* vracen\w*)\b`],
   },
   { // Ukrainian, Russian and Bulgarian.
@@ -172,6 +172,9 @@ const NAMES_SENDER = new RegExp([
   '寄件人|发件人|發件人|差出人|відправник|отправител|αποστολεα',
 ].join('|'), 'u');
 
+/** The return itself out or waiting: that round and that wait are the sender's, though no sender is named. */
+const RETURN_ITSELF = /^(?:your )?return(?: shipment| parcel| package)? (?:is )?(?:out for delivery|ready (?:to collect|for (?:pick ?up|collection)))\b|^devolucion disponible en\b/u;
+
 /** What a carrier says of a parcel it destroys, which then goes back to nobody. */
 const DESTROYED = /\b(?:(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)|detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy])\b|(?:已|被)销毁|廃棄/u;
 
@@ -211,11 +214,18 @@ export function returnState(scan: ReturnScan): ReturnState | undefined {
   if (stage === 'exception' && (worded || scan.provider_leg === 'return')) return 'under_way';
   if (scan.provider_code === PROVIDER_RETURNING && (stage === 'exception' || stage === 'in_transit')
     && !WORDINGS[0]!.unless.test(comparable(scan.description ?? ''))) return 'under_way';
-  return worded && WORDED.has(stage) && NAMES_SENDER.test(comparable(scan.description!)) ? worded : undefined;
+  if (!worded) return undefined;
+  const text = comparable(scan.description!);
+  return WORDED.has(stage) && NAMES_SENDER.test(text) || MOVEMENT.has(stage) && RETURN_ITSELF.test(text) ? worded : undefined;
 }
 
 /** The stages that call the recipient to act. On the way back the round and the wait are the sender's. */
 const FOR_RECIPIENT: ReadonlySet<string> = new Set(['out_for_delivery', 'ready_for_pickup']);
+
+/** A stage on the way back, where a round or a wait that would call the recipient is an `exception`. */
+export function stageGoingBack<S extends string>(stage: S): S | 'exception' {
+  return FOR_RECIPIENT.has(stage) ? 'exception' : stage;
+}
 
 /** A scan that only says somebody asked for the return: the parcel has not turned back. */
 const ASKED = /\b(?:request\w*|asked)\b/;
@@ -261,7 +271,7 @@ export function withReturnStates({ return_state: said, ...result }: CarrierResul
   const read: CarrierResult = { ...result, events };
   for (const [index, event] of events.entries()) {
     if (event.return_state !== 'under_way' || !FOR_RECIPIENT.has(event.stage ?? '')) continue;
-    events[index] = { ...event, stage: 'exception' };
+    events[index] = { ...event, stage: stageGoingBack(event.stage!) };
     if (index === 0 && result.current_stage === event.stage) Object.assign(read, { status: 'exception', current_stage: 'exception' });
   }
   const newest = events[0]!;
