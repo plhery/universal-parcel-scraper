@@ -23,7 +23,8 @@ moved route.
 - Rows give a wall clock to the minute and no zone; each keeps it as `local_time` and is dated on China's clock with
   `carrier` as the basis.
 - The loading row is written 配载运单,车辆…,司机:…, with the truck's plate and the driver's name after the labels.
-  The wording stops before them; a signer or phone a row may name is dropped too.
+  The wording stops before them, and that driver, of the line haul, is not the recipient's courier. A signer a row
+  names is taken out of the wording too and is the result's signer.
 - Branch staff can withdraw a row: a delivery can be followed by 撤回到已到达 and a later delivery. The rows keep that
   order, so the stage follows the newest.
 - An expected delivery day (预计8/26送) gets no stage.

@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -81,23 +82,27 @@ export function parseIkyi(payload: unknown, raw: string, readAt = Date.now()): C
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Kuaiyi Logistics returned an oversized history');
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, row] of rows.entries()) {
     if (!isRecord(row) || (row.Remark !== null && row.Remark !== undefined && typeof row.Remark !== 'string')) {
       throw new SchemaError(PROVIDER, 'Kuaiyi Logistics returned an invalid row');
     }
     const local = wallClock(row.OperationOn);
-    const { description, location } = ikyiWording(typeof row.Remark === 'string' ? row.Remark.slice(0, 2000) : '');
+    const sentence = typeof row.Remark === 'string' ? row.Remark.slice(0, 2000) : '';
+    const { description, location } = ikyiWording(sentence);
     if (!description) continue;
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const time = isoTime(local, IKYI_ZONE);
     const staged = ikyiStage(description);
-    scans.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: IKYI_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, sentence);
+    scans.push({ local, index, event });
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'Kuaiyi Logistics lists the waybill without a row', { reason: 'listed' });
   // Newest first; rows at one clock keep the reply's order, which lists the newest first.
@@ -112,6 +117,7 @@ export function parseIkyi(payload: unknown, raw: string, readAt = Date.now()): C
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

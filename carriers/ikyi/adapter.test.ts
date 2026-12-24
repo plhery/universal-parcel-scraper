@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ikyiLookupUrl } from './adapter.js';
 import { ikyiWording, normalizeIkyiNumber, parseIkyi } from './parser.js';
 import { ikyiStage, statusMap } from './status.js';
@@ -70,6 +71,14 @@ describe('Kuaiyi Logistics tracker', () => {
       { OperationOn: '2023-08-17 09:45', Remark: '配载运单,车辆沪A00000,司机:某某' },
     ] } });
     expect(JSON.stringify(parse(body))).not.toMatch(/沪A00000|某某|司机/);
+  });
+
+  it('reads who signed', () => {
+    const result = parse(JSON.stringify({ IsSuccess: true, Message: '', StatusCode: 200, Data: { Tracks: [
+      { OperationOn: '2023-08-26 17:08', Remark: '已签收，签收人：某某 13800000000' },
+    ] } }));
+    expect(result.signed_by).toBe('某某');
+    expect(viewerText(result)).not.toMatch(/某某|13800000000/);
   });
 
   it('stages every recorded wording', () => {
