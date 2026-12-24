@@ -19,7 +19,8 @@
  * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
  * nine carriers in ten give its stage. So does a single word only one carrier's entry templates, and
- * "Arrival" or "Departure" alone, whose entries can agree and still not say what arrives.
+ * "Arrival" or "Departure" alone, whose entries can agree and still not say what arrives, and "Payment required", which
+ * does not say for what.
  *
  * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them, and a sentence in another language
  * that names its sites so, "【…】Arrived.", with the brackets left empty. Results show the brackets no more
@@ -76,8 +77,8 @@ const given = (wording, language, stage) => {
 
 /** A word alone, such as "Departure", which can be a flight's with one carrier and a truck's with another. */
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
-/** The words alone that stay with the carriers that template them, however many do: a facility's scan or a flight's. */
-const eitherWay = new Set(['arrival', 'departure']);
+/** The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import charges or cash on delivery. */
+const eitherWay = new Set(['arrival', 'departure', 'payment required']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -191,7 +192,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   }
 }
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: stated }]) => {
-  if (!wording || keys.size !== 1 || (oneWord.test(wording) && (named.size < 2 || eitherWay.has(wording)))) return [];
+  if (!wording || keys.size !== 1 || eitherWay.has(wording) || (named.size < 2 && oneWord.test(wording))) return [];
   const [template, language] = JSON.parse([...keys][0]);
   // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
   const agree = new Set([...stated].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));

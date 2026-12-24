@@ -97,7 +97,7 @@ keys the template by its wording, and by its code too where the same wording has
 under another code; one with a placeholder by the words around it, and one without a wording by its
 code. The same words then take that template with every other carrier, unless the entries that hold
 them differ in template or stage, or the wording is one word that a single carrier's entry
-templates, or "Arrival" or "Departure" alone. When a
+templates, or "Arrival", "Departure" or "Payment required" alone. When a
 carrier publishes a scan in several languages, each translation is an entry with the same
 template. `scanTemplate()` in the app entry names a scan's template;
 `node scripts/generate-scan-templates.mjs` checks the entries and indexes them.

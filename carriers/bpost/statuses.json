@@ -381,7 +381,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "note": "Mail from abroad whose import charges the addressee has to pay before bpost brings it, where \"No extra costs\" says there are none."
+      "note": "Mail from abroad whose import charges the addressee has to pay before bpost brings it, where \"No extra costs\" says there are none.",
+      "template": "duties_due"
     }
   ]
 }

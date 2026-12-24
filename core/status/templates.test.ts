@@ -222,6 +222,9 @@ describe('scan templates', () => {
     expect(scanTemplate('china-post', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
     expect(scanTemplate('kuehne-nagel', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
     expect(scanTemplate('la-poste', { description: 'Departure' })).toBeUndefined();
+    // Import charges at bpost; with another carrier it could be cash on delivery.
+    expect(scanTemplate('bpost', { description: 'Payment required' })).toEqual({ id: 'duties_due', language: 'en' });
+    expect(scanTemplate('la-poste', { description: 'Payment required' })).toBeUndefined();
   });
 
   it('tells an entry apart from the code or the pattern of another entry that would take it', () => {
