@@ -26,7 +26,8 @@ the platform's tracking box loads.
   them to the second; all are in China and dated on China's clock, with `carrier` as the basis.
 - The rows are read newest first.
 - Qunhang's rows go on to name the operator's contact and the customs line, and YTO's name couriers, mobiles,
-  hotlines and the pickup point's address and phone. Those, and the courtesy after them, are taken out.
+  hotlines and the pickup point's address and phone. Those, and the courtesy after them, are taken out of the wording.
+  The courier of the round, their phone, the pickup point and who took the parcel are fields of the result.
 - The clearance row ends on the airport that cleared the parcel, as 中国天津滨海国际机场/TSN(CN), which becomes
   the location without the country's name in front. A YTO row's first bracketed place is the location.
 - The heading's country is the origin, and China the destination.

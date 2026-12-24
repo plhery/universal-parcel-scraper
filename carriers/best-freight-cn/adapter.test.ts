@@ -5,6 +5,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { BestFreightCnTracker } from './adapter.js';
 import { normalizeBestFreightCnNumber, parseBestFreightCn } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { bestFreightCnConsensus } from './ocr-consensus.mjs';
 
 const NUMBER = '97468251036';
@@ -60,6 +61,19 @@ describe('BEST China freight guest tracking', () => {
     expect(r.events![1]).toMatchObject({ stage: 'out_for_delivery' });
     p.data[0].detailList[0].memo = '本次签收(12/13)，剩余1件未签。';
     expect(parseBestFreightCn(p, NUMBER).events![0]).not.toHaveProperty('stage');
+  });
+  it('names the courier with their phone, and the branch the recipient collects it from with its address', () => {
+    const p = fixture();
+    const [first] = p.data[0].detailList;
+    p.data[0].detailList.unshift({ ...first, scanType: '派件', time: '2026-11-20 16:43:28', memo: '快件在【示例】做了派件,派件员【示例甲】【13800000000】' });
+    const round = parseBestFreightCn(p, NUMBER);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '示例甲', courier_phone: '13800000000' });
+    expect(viewerText(round)).not.toMatch(/示例甲|13800000000/);
+    p.data[0].detailList[0] = { ...first, scanType: '到件', time: '2026-11-20 16:43:28',
+      memo: '您的快件已派送至【示例网点】,该票订单为网点自提,提货地址【示例路1号】,提货电话【00000000000】,请您及时联系派站沟通取件' };
+    const waiting = parseBestFreightCn(p, NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例网点\n示例路1号' });
+    expect(waiting).not.toHaveProperty('courier_name');
   });
   it('never treats a child sign-off or unfamiliar latest type as whole-consignment delivery', () => {
     const p = fixture(); p.data[0].traceList[0].scanType = '签收'; p.data[0].traceList[0].memo = '部分货物已签收';

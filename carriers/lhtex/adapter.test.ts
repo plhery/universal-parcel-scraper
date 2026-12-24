@@ -4,6 +4,7 @@ import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { normalizeLhtexNumber, parseLhtex } from './parser.js';
 
@@ -21,6 +22,16 @@ describe('LHT Express guest history', () => {
     expect(result.events![0]).toMatchObject({ location: '清远市', description: '【清远市】快件已签收', stage_source: 'carrier_map' });
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|SYNTHETIC_REQUEST|signImage/);
+  });
+
+  it('names the courier who brings the parcel, not the one who collected it', () => {
+    const p = fixture();
+    p.data[0].details[1].desc = '【清远市】示例网点派件员：示例甲正在为您派件';
+    p.data[0].details[6].desc = '业务员 (示例乙) 13800000000 即将上门揽收';
+    const result = parseLhtex(p, NUMBER);
+    expect(result).toMatchObject({ courier_name: '示例甲' });
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(viewerText(result)).not.toContain('示例甲');
   });
 
   it('keeps a successful empty reply inconclusive, separately from malformed and denied replies', () => {

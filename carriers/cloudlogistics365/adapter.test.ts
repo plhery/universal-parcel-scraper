@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, QUNHANG_TRACK, QunhangTracker, qunhangLookupUrl } from './adapter.js';
 import { normalizeQunhangNumber, parseQunhang, qunhangText } from './parser.js';
 import { qunhangStage, statusMap } from './status.js';
@@ -60,7 +61,10 @@ describe('Qunhang tracking lookup', () => {
     expect(events.at(-1)).toEqual({ time: '2026-10-22T12:54:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier',
       local_time: '2026-10-22T12:54:00', description: '国际运输环节中', stage: 'in_transit', stage_source: 'carrier_map' });
     expect(events[11]).toMatchObject({ original_description: '审验完毕海关放行 中国天津滨海国际机场/TSN(CN)' });
-    expect(JSON.stringify(result)).not.toMatch(/\*|13800000000|02200000000|联系|电话|致电|某小区|揽收人/);
+    expect(JSON.stringify(events)).not.toMatch(/\*|13800000000|02200000000|联系|电话|致电|某小区|揽收人/);
+    // YTO's sentences give the shop it was collected from and the courier's phone.
+    expect(result).toMatchObject({ pickup_point: '某某苑快递点\n某小区某栋中国邮政', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toContain('13800000000');
   });
 
   it('takes the operator\'s contact, couriers, phones and the pickup point\'s address out of a row\'s text', () => {

@@ -17,13 +17,11 @@ const NUMBER = /^FED20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{8}$/;
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 const CODE = /^[A-Z0-9]{1,12}$/;
-// Delivery rows append the recipient and their identity document to this label.
+// Delivery rows append who took the parcel and the number of their identity document: "Delivered To :NAME ID:<number>".
+const DOCUMENT = /\s*\bID\s*:.*$/i;
 const RECIPIENT = /\b(?:delivered\s+to|signed\s+(?:for\s+)?by|received\s+by)\b.*$/i;
-// "Delivered To :NAME ID:12345678901234", the person who took the parcel.
-const DELIVERED_TO = /^delivered\s+to\s*:\s*(.+?)(?:\s+ID\s*:\s*\S*)?$/i;
-
-// The national identity number after that name.
-const IDENTITY = /\s*\bID\s*:\s*\d*/gi;
+// "Delivered To :NAME", the person who took the parcel.
+const DELIVERED_TO = /^delivered\s+to\s*:\s*(.+)$/i;
 
 export function normalizeEgxpressNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -39,6 +37,11 @@ function invalid(message: string): never {
 function text(value: unknown, field: string, maxLength = 500): string {
   if (value !== null && value !== undefined && typeof value !== 'string') invalid(`EGXPRESS returned an invalid ${field}`);
   return clean(value, maxLength);
+}
+
+/** A row's words without the number of a person's identity document. */
+function wording(value: unknown, field: string): string {
+  return clean(text(value, field).replace(DOCUMENT, ''), 500);
 }
 
 /** The page only changes the clock's presentation to AM/PM; the feed states no zone. */
@@ -64,7 +67,7 @@ function scan(value: unknown): CarrierEvent {
   const rawCode = typeof value.status === 'number' && Number.isSafeInteger(value.status) && value.status >= 0
     ? String(value.status) : text(value.status, 'scan code', 40).toUpperCase();
   if (!CODE.test(rawCode)) invalid('EGXPRESS returned a scan without its status code');
-  const remarks = text(value.remarks, 'scan description').replace(IDENTITY, '');
+  const remarks = wording(value.remarks, 'scan description');
   const description = remarks || (rawCode === 'POD' ? 'Delivered' : '');
   if (!description) invalid('EGXPRESS returned a scan without its description');
   const location = text(value.location, 'scan location', 160);
@@ -82,16 +85,21 @@ function scan(value: unknown): CarrierEvent {
 function signatory(rows: readonly unknown[]): string {
   for (const row of rows) {
     if (!isRecord(row) || row.status !== 'POD') continue;
-    const name = DELIVERED_TO.exec(text(row.deliveredTo, 'delivery recipient') || text(row.remarks, 'scan description'))?.[1];
+    const name = DELIVERED_TO.exec(wording(row.deliveredTo, 'delivery recipient') || wording(row.remarks, 'scan description'))?.[1];
     if (name) return clean(name, 160);
   }
   return '';
 }
 
-/** The consignee's address, which the reply writes after their name and a comma, without the phones at its end. */
+/**
+ * The consignee's address. The reply writes their name, the street twice, the town and their phones run together:
+ * "<name>,<street>,<street>,<town>,<phones>".
+ */
 function addressOf(details: string, receiver: string): string {
   if (!receiver || !details.toUpperCase().startsWith(receiver.toUpperCase())) return '';
-  return clean(details.slice(receiver.length).replace(/^\s*,/, '').replace(/(?:[\s,;/-]*\+?\d{10,})+[\s,;/-]*$/, ''), 300);
+  const parts = details.slice(receiver.length).split(',').map((part) => part.trim()).filter(Boolean);
+  if (/^[\d\s+()/-]+$/.test(parts.at(-1) ?? '')) parts.pop();
+  return clean([...new Set(parts)].join(', '), 300);
 }
 
 /**

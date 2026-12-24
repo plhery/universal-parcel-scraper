@@ -7,7 +7,7 @@ only a network failure within the lookup budget. No account, phone or CAPTCHA is
 
 The response must contain exactly one matching waybill. Scan clocks stay local because
 the carrier states no offset. An empty successful list remains inconclusive so enabled
-providers can still answer. Signature images are omitted.
+providers can still answer. The delivery round's sentence names its courier. Signature images are omitted.
 
 The supported numeric shape overlaps other carriers, so it does not establish ownership
 or enter automatic recognition. The homepage renders results in place and has no tracking link.

@@ -27,6 +27,8 @@ carrier explicitly.
   transit.
 - Code 610 is both a destination pre-alert and a customs inspection, so it is read with its
   wording.
+- J&T's delivery round names its courier, who is `courier_name`. Its delivery says only whether the recipient or
+  somebody else took the parcel, which is no `signed_by`.
 
 ## Limitations
 

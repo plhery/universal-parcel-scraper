@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, arkLookup, arkStage, ArkTracker, arkWording, normalizeArkNumber, parseArkPage } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -16,7 +17,7 @@ ${rows.map(([clock, text, place]) => `<tr class=""><td><i class="yes"></i><span>
 <tr><td></td><td></td><td></td></tr></table></div>`;
 
 describe('ARK Express pages', () => {
-  it("reads the public sample's rows newest first, without the recipient, couriers, phones or the parcel point's address", () => {
+  it("reads the public sample's rows newest first, cut to what happened, and who has the parcel from the head and the whole sentences", () => {
     const result = parseArkPage(waiting, NUMBER);
     expect(result.events!.map(({ local_time, description, provider_code, location, stage, stage_source }) =>
       [local_time, description, provider_code ?? null, location ?? null, stage ?? null, stage_source ?? null])).toEqual([
@@ -43,8 +44,27 @@ describe('ARK Express pages', () => {
     ]);
     expect(result).toEqual({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', provider_code: '代为保管',
       last_status_text: '【代收点】由于您长时间未能取件，包裹将继续由【示例快递驿站】为您代为保管，请您及时取件', last_update: null,
-      last_update_local: '2026-11-27T21:13:00', expected_delivery: null, events: result.events });
-    expect(JSON.stringify(result)).not.toMatch(/示例[甲乙]|示例路|\*\*例|\d{5,}|送达/u);
+      last_update_local: '2026-11-27T21:13:00', expected_delivery: null, receiver_name: '**例', courier_name: '示例乙',
+      pickup_point: '示例快递驿站\n示例路1号', delivery_carrier: 'yunda', delivery_tracking_number: '0000000000000', events: result.events });
+    expect(JSON.stringify(result.events)).not.toMatch(/示例[甲乙]|示例路|\*\*例|\d{5,}|送达/u);
+    expect(viewerText(result)).not.toMatch(/示例乙|\*\*例|10000000000/);
+    // The letter of the name the page hides, and ARK's own state, stay out.
+    expect(JSON.stringify(result)).not.toMatch(/示\*|送达/u);
+  });
+
+  it('names who signed for a delivered parcel from the head, and the courier who takes the number only when one does', () => {
+    const head = (signer: string, onward: string) => `<li><div class="left"><p>签收人：</p></div><div class="right"><span>${signer}</span></div></li>
+<li><div class="left"><p>国内转运单号：</p></div><div class="right"><span id='zinvoiceAll' style="display:none">${onward}</span></div></li>`;
+    const answer = (rows: Parameters<typeof page>[0], signer: string, onward: string) =>
+      parseArkPage(page(rows).replace('id="tracks0">', `id="tracks0">${head(signer, onward)}`), NUMBER);
+    const round = ['2026-11-23 15:02', '【示例市】示例公司 快递员 示例乙(13800000000) 正在为您派送', ''] as const;
+    const signed = answer([round, ['2026-11-23 18:00', '【示例市】您的快件已签收', '']], '示例甲', 'A1000000000000');
+    expect(signed).toMatchObject({ current_stage: 'delivered', signed_by: '示例甲', courier_name: '示例乙', delivery_tracking_number: 'A1000000000000' });
+    expect(signed).not.toHaveProperty('delivery_carrier');
+    expect(viewerText(signed)).not.toMatch(/示例[甲乙]|13800000000/);
+    const waiting = answer([round], '示例甲', NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '示例乙' });
+    for (const field of ['signed_by', 'delivery_tracking_number']) expect(waiting).not.toHaveProperty(field);
   });
 
   it('takes out asides, couriers, phones, addresses and advice, and keeps places without phones', () => {

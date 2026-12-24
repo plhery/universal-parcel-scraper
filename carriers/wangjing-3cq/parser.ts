@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -16,6 +17,9 @@ const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2
 // Bot checks a CDN or firewall could put in place of the reply, Alibaba Cloud's among them.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|g-recaptcha|hcaptcha|acw_sc__v2|aliyun_waf|_____tmd_____|AliyunCaptcha|<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden)/i;
 const MAX_ROWS = 2_000;
+// J&T Express Brazil's sentence on the round: "【<site>】J&T courier<name>Delivering", the name straight after the word. The
+// delivery's, "Recceived by【<who>】", says the recipient in person or another ("outros"), never a name.
+const COURIER = /\bJ&T courier\s*(\p{L}[^\d，,【】]{1,60}?)\s*Delivering\b/u;
 
 /** The number as the tracker takes it, without spaces or dashes and in capitals. */
 export function normalizeWangjingNumber(raw: string): string {
@@ -113,6 +117,9 @@ export function parseWangjing(body: string, number: string, httpStatus: number):
     ...(newest.provider_code ? { provider_code: newest.provider_code } : {}),
     last_update: newest.time!,
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    // The round of a parcel that went back is its sender's.
+    ...(ordered.some((event) => event.stage === 'returned') ? {} : courierFields(sinceLastMove(ordered)
+      .map((event) => (event.stage === 'out_for_delivery' ? { name: COURIER.exec(event.description!)?.[1] } : null)))),
     events: ordered,
   };
 }

@@ -8,9 +8,10 @@ account or CAPTCHA. The returned waybill must match before its history is read.
 
 The scan list supplies the current state; empty summary fields do not create events. Clocks keep the
 carrier's local date and time without an asserted offset. The delivery row keeps the carrier's wording,
-which names who took the parcel, without the identity number after it; that name is `signed_by`. The sender, the
-recipient's name, the address written after it in the consignee details, without the phones at its end, and the weight, which the page gives in
-kilograms, are read; account, cash, instruction and package-content fields are discarded.
+which names who took the parcel, without the number of their identity document; that name is `signed_by`. The
+sender's and the recipient's names are read, the weight, which the page gives in kilograms, and the recipient's
+address from the consignee details, which write the street twice and the recipient's phones after the town.
+Account, cash, instruction and package-content fields are discarded.
 An empty history is inconclusive. Only the carrier's explicit missing-waybill reply counts as not found;
 browser checks, malformed JSON and HTTP failures keep their own error kinds.
 

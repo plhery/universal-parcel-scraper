@@ -79,6 +79,24 @@ describe('Lion Parcel HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE PICKUP|storage\.example|SAMPLE01|Kecamatan Sampel|Daerah Sampel|SAMPLE KELURAHAN, SAMPLE KECAMATAN, SAMPLE KOTA/);
   });
 
+  it('names who took the parcel from an English wording too, and no courier once the parcel has moved on or gone back', () => {
+    const english = parseLionParcel(changed('delivered', (shipment) => {
+      shipment.histories.find((row) => row.status === 'POD')!.description = 'Received by Sample Recipient (YBS) Yang Bersangkutan';
+    }), DELIVERED);
+    expect(english).toMatchObject({ current_stage: 'delivered', signed_by: 'Sample Recipient' });
+    expect(viewerText(english)).not.toContain('Sample Recipient');
+    // The day after the round, a warehouse scans the parcel again, or the sender has it back.
+    for (const [status, description] of [['STI-DEST', 'Paket tiba di gudang tujuan'], ['RTS', 'Returned to Sender']] as const) {
+      const later = parseLionParcel(changed('delivered', (shipment) => {
+        const signed = shipment.histories.find((row) => row.status === 'POD')!;
+        Object.assign(signed, { status, description, status_label: description });
+        shipment.current_status = status;
+      }), DELIVERED);
+      expect(later.events![0], status).toMatchObject({ provider_code: status });
+      expect(later, status).not.toHaveProperty('courier_name');
+    }
+  });
+
   it('reads a parcel on its way with its delivery window, in eastern Indonesia’s zone at the destination', () => {
     const result = parseLionParcel(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
@@ -153,6 +171,10 @@ describe('Lion Parcel HTTP adapter', () => {
     expect(lionParcelWording('Paketmu telah sampai di tujuan & diterima oleh  Sample Person (KAR)')).toBe('Paketmu telah sampai di tujuan & diterima oleh Sample Person (KAR)');
     expect(lionParcelReceiver('Paketmu telah sampai di tujuan & diterima oleh Sample Person (KAR)')).toBe('Sample Person');
     expect(lionParcelReceiver('Paketmu telah sampai di tujuan & diterima oleh Sample Person')).toBe('Sample Person');
+    // In English, with the relation's Indonesian words after its code.
+    expect(lionParcelReceiver('Received by Sample Person (YBS) Yang Bersangkutan')).toBe('Sample Person');
+    expect(lionParcelReceiver('Received by Sample Person (KAR) Karyawan')).toBe('Sample Person');
+    for (const nobody of ['Received by (YBS) Yang Bersangkutan', 'Received at warehouse Sample City', 'Received by']) expect(lionParcelReceiver(nobody), nobody).toBe('');
     expect(lionParcelReceiver('Paketmu diantar ke alamat penerima oleh kurir.')).toBe('');
     expect(lionParcelWording('Hubungi 0812-0000-0000 untuk info')).toBe('Hubungi untuk info');
     expect(lionParcelWording('Paket sedang menunggu kurir untuk diantar')).toBe('Paket sedang menunggu kurir untuk diantar');

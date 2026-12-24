@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name"
   ],
   "portal": {
     "searchUrl": "https://www.lhtex.com.cn/",
@@ -42,7 +43,8 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name"
     ],
     "discarded": [
       "signature images"

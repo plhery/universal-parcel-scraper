@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseWangjing } from './parser.js';
 import { wangjingStage } from './status.js';
@@ -37,6 +38,21 @@ describe('Wangjing 3CQ tracking', () => {
     expect(result.events!.find((event) => event.description === 'Objeto postado')).toMatchObject({ time: '2026-10-02T16:45:09.585+08:00' });
     const times = result.events!.map((event) => Date.parse(event.time!));
     expect(times).toEqual([...times].sort((left, right) => right - left));
+  });
+
+  it('names the courier of the round J&T Express Brazil quotes, and nobody for a category of who took it', () => {
+    const result = parseWangjing(fixture('delivered-contagem'), '888002598569574', 200);
+    expect(result).toMatchObject({ courier_name: 'EXAMPLE COURIER' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toContain('EXAMPLE COURIER');
+    // Back at a centre after the round, or on its way home, the parcel has no courier.
+    for (const words of ['【Contagem】Arrival【JDI-MG】', 'Returned to sender']) {
+      const reply = JSON.parse(fixture('delivered-contagem'));
+      Object.assign(reply.data[0].trackingItems[0], { description: words, scanCode: words.includes('Arrival') ? '92' : '' });
+      const later = parseWangjing(JSON.stringify(reply), '888002598569574', 200);
+      expect(later.last_status_text).toBe(words);
+      expect(later, words).not.toHaveProperty('courier_name');
+    }
   });
 
   it('reads one code by its wording where 3CQ gives it two stages', () => {

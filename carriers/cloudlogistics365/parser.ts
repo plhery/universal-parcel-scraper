@@ -5,6 +5,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
@@ -119,7 +120,8 @@ function ytoHandoff(number: string): Pick<CarrierResult, 'delivery_carrier' | 'd
  * `_track.jsp?oids=<number>`, one accordion group per shipment, headed by its origin country and its
  * number, with its rows oldest first. Qunhang's own rows (transport, customs, clearance) come first,
  * to the minute, then the rows of YTO, which delivers the parcel in China under the same waybill, to
- * the second. Every clock is China's. The operator's contact, couriers, phones and hotlines are left out.
+ * the second. Every clock is China's. The operator's contact, couriers, phones and hotlines are left out of the
+ * wording; YTO's whole sentences give the courier, the pickup point and who took the parcel.
  */
 export function parseQunhang(body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeQunhangNumber(raw);
@@ -129,11 +131,13 @@ export function parseQunhang(body: string, raw: string, readAt = Date.now()): Ca
   if (items.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const item of items) {
     const label = $(item).children('label');
     if (label.length !== 1) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const local = wallClock(label.text());
-    const text = qunhangText($(item).clone().children('label').remove().end().text());
+    const sentence = clean($(item).clone().children('label').remove().end().text(), 2000);
+    const text = qunhangText(sentence);
     if (!text) continue;
     const cleared = CLEARED_AT.exec(text);
     const description = cleared ? clean(text.slice(0, cleared.index), 300) || text : text;
@@ -143,7 +147,7 @@ export function parseQunhang(body: string, raw: string, readAt = Date.now()): Ca
     seen.add(key);
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: ZONE }));
     const staged = qunhangStage(description);
-    events.push({
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local,
@@ -151,7 +155,9 @@ export function parseQunhang(body: string, raw: string, readAt = Date.now()): Ca
       description,
       ...(description !== text ? { original_description: text } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, sentence);
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // The fragment lists the rows oldest first.
@@ -171,6 +177,7 @@ export function parseQunhang(body: string, raw: string, readAt = Date.now()): Ca
     ...(origin && origin !== 'CN' ? { origin_country: origin } : {}),
     destination_country: 'CN',
     ...ytoHandoff(number),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

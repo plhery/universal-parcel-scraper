@@ -32,6 +32,8 @@ without a login, and the adapter does the same.
 - With one waybill, its status is the status, as the page shows it; with several, the latest row.
 - A waybill of another courier, such as YTO, names it: that courier and its number are the delivery carrier's when
   the number is one it issues and the parcel has no other waybill.
+- The remarks name the courier of the round with their phone, the point a parcel waits at and who took it. They are read
+  when the rows are one parcel's.
 - The public number's order has one waybill with one row, so a synthetic reply in the layout the page's script
   draws covers several orders, waybills and rows.
 

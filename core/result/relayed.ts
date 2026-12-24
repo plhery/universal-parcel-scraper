@@ -46,8 +46,8 @@ const HOURS = String.raw`(?:\s*[（(][^（）()]*\d点[^（）()]*[)）])?`;
 const NO_ADDRESS = /电话|手机|联系|\d{7,}|签收/u;
 // The station, shop or locker that holds a parcel, then the address the wording gives with it.
 const POINTS = [
-  // "已暂存至<station>(<hours>)(<address>)，请及时领取", "已存放至【<point>】，请您及时取件".
-  new RegExp(String.raw`(?:暂存|存放)[至到在于]\s*【?\s*${SITE}】?${HOURS}(?:\s*[（(]([^（）()]{2,160})[)）])?`, 'u'),
+  // "已暂存至<station>(<hours>)(<address>)，请及时领取", "已存放至【<point>】，请您及时取件", "已存入【<point>】，地址：【<address>】".
+  new RegExp(String.raw`(?:(?:暂存|存放)[至到在于]|存入)\s*【?\s*${SITE}】?${HOURS}(?:\s*[（(]([^（）()]{2,160})[)）])?`, 'u'),
   // "已由<station>(<address>)暂存".
   new RegExp(String.raw`由\s*${SITE}(?:[（(]([^（）()]{2,160})[)）])?\s*暂存`, 'u'),
   // "已交接给顺丰合作点(<shop>，联系电话：…，地址：<address>）".
@@ -60,7 +60,7 @@ const POINTS = [
   /\[[^[\]]{1,40}\]\s*[（(]([^（）()]{2,120})[)）]\s*([^，,。；;]{0,160}?)(?:[，,]\s*请您?及时取件|取件)/u,
   /已到达\s*\[([^[\]]{2,40})\]\s*([^（()），,。；;]{0,160}?)[，,]\s*请您?及时取件/u,
 ];
-const ADDRESS = /地址\s*[:：]\s*([^，,。；;【】（）()]{2,160})/u;
+const ADDRESS = /地址\s*(?:[:：]\s*【?|【)\s*([^，,。；;【】（）()]{2,160})/u;
 // What a courier calls any point, which names none.
 const UNNAMED = /^(?:快递)?(?:代收点|自提点|快递柜|智能柜|驿站|寄存点|合作点|柜)$/u;
 

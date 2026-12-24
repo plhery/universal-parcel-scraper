@@ -30,7 +30,7 @@ Indonesia and an international service. Tracked through the lookup its tracking 
   zone, such as `GMT+8:00` in central Indonesia. The page shows the moment in that zone, so
   scans are returned at that offset. Scans before an agent or a courier takes the parcel name no
   zone and keep the reply's own offset, usually UTC.
-- Scans have a code and Indonesian wording. The codes are staged by what their scans say,
+- Scans have a code and an Indonesian or English wording. The codes are staged by what their scans say,
   because the tracker's own summaries group them coarsely: arrival at the destination's
   warehouse and customs sit with out for delivery there, and a claim with returns. The summary
   code decides the stage, then the newest staged scan. A price adjustment for the parcel's

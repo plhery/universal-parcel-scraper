@@ -33,7 +33,12 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "courier_name",
+    "courier_phone",
+    "pickup_point",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.danniao.com/?mailNoList={trackingNumber}",
@@ -52,8 +57,10 @@
       "scan_times",
       "contact_details",
       "signatory",
+      "pickup_point",
       "courier_name",
-      "pickup_point"
+      "courier_phone",
+      "delivery_instructions"
     ],
     "discarded": [],
     "unavailable": []

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ANNTO_CAPTCHA, ANNTO_PAGE, anntoLookup, AnntoTracker, normalizeAnntoNumber, parseAnntoReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
@@ -47,6 +48,24 @@ describe('ANNTO replies', () => {
     expect(result.events!.map(({ local_time, provider_code, stage }) => [local_time, provider_code, stage]))
       .toEqual([['2026-11-01T18:55:43', 'SIGN', 'delivered']]);
     expect(result.events![0]!.description).toMatch(/^您的快件已领取/);
+    // Of the two phones its sentence gives, the station's stays in the sentence.
+    const phone = /快递员:(\d{11})/.exec(result.events![0]!.description!)![1]!;
+    expect(result).toMatchObject({ pickup_point: '北祝村公共服务站', courier_phone: phone });
+    expect(viewerText(result)).not.toContain(phone);
+  });
+
+  it("names who has the parcel from one waybill's remarks, never from those of several parcels", () => {
+    const signed = { stage: 'SIGN', acceptTime: '2026-03-03 15:22:00', remark: '您的订单已签收，签收人：示例甲' };
+    const round = { stage: 'DISTRIBUTING', acceptTime: '2026-03-03 08:05:30', remark: '您的订单正在派送中，派送员：示例乙（13800000000）' };
+    const waybill = (expressNo: string) => ({ expressNo, orderStatus: '已签收', trackings: [signed, round] });
+    const one = parseAnntoReply(reply({ customerOrderNo: ORDER, waybills: [waybill(WAYBILL)] }), ORDER);
+    expect(one).toMatchObject({ signed_by: '示例甲', courier_name: '示例乙', courier_phone: '13800000000' });
+    expect(viewerText(one)).not.toMatch(/示例甲|示例乙|13800000000/);
+    const orders = [{ customerOrderNo: ORDER, trackings: [signed, round] }, { customerOrderNo: 'OM1000000002', trackings: [round] }];
+    for (const several of [parseAnntoReply(reply({ customerOrderNo: ORDER, waybills: [waybill(WAYBILL), waybill('AN1000000002')] }), ORDER),
+      parseAnntoReply(reply(...orders), 'ZZ1000000001')]) {
+      for (const field of ['signed_by', 'courier_name', 'courier_phone']) expect(several).not.toHaveProperty(field);
+    }
   });
 
   it('names the courier of the only waybill, when it is another one with a number of its own', () => {

@@ -34,7 +34,10 @@
     "location",
     "provider_code",
     "sender_name",
-    "weight"
+    "weight",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.egyptexpress.com.eg/en-us/tracking-shipment/?trackingID={trackingNumber}",

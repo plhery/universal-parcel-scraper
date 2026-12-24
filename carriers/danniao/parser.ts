@@ -151,8 +151,9 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     expected_delivery: null,
-    // The courier of the round with their phone, and what else the sentences name.
-    ...relayedFields(events, stage),
+    // The courier of the round with their phone, and what else the sentences name. The round back to the sender is
+    // nobody's the recipient waits for.
+    ...(turned ? {} : relayedFields(events, stage)),
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...((stage === 'delivered' || stage === 'ready_for_pickup') && point ? { pickup_point: point } : {}),
     timezone: ZONE,

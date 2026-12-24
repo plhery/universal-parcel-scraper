@@ -13,6 +13,13 @@ describe('names and addresses in a result', () => {
     for (const name of ['Na', 'Nunn Example', 'Nullmeier', '本人', 'З.Э.', 'E---- T----', '李']) expect(tidied('signed_by', name)).toBe(name);
   });
 
+  it("reads a doorstep in the signer's place as where the parcel was left", () => {
+    expect(normalizeCarrierResult({ signed_by: '家门口' })).toMatchObject({ delivery_note: '家门口' });
+    expect(normalizeCarrierResult({ signed_by: '家门口' })).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult({ signed_by: '门口', delivery_note: '例楼 2 单元' }).delivery_note).toBe('例楼 2 单元');
+    expect(tidied('signed_by', '门口保安')).toBe('门口保安');
+  });
+
   it("drops a sender that is the parcel's kind or the field's heading", () => {
     for (const nobody of ['C2C', 'B2C', 'SHIPPER', 'Sender']) expect(tidied('sender_name', nobody)).toBeUndefined();
     expect(tidied('sender_name', 'C2C Example Shop')).toBe('C2C Example Shop');

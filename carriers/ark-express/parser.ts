@@ -9,16 +9,19 @@
  *
  * The reader keeps each row's clock, its sentence less the asides in brackets, the couriers' names
  * and any clause that names a person, a phone or an address or begins with advice, and its place: the
- * city a Chinese courier's row begins with, else the row's place without phones. It leaves out the
- * whole head.
+ * city a Chinese courier's row begins with, else the row's place without phones. The whole sentences
+ * give the courier, the parcel point and who took the parcel; the head gives the recipient's
+ * part-masked name, the Chinese courier's number and the signatory. ARK's own state is left out.
  */
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/text.js';
+import { handoffOf } from '../jdxexpress/flowlink.js';
 import { arkStage, statusMap } from './status.js';
 
 export const PROVIDER = 'ARK Express';
@@ -31,6 +34,12 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 const ORDER = /<em>\s*订单号[:：]\s*<\/em>\s*<span>([^<]{0,80})<\/span>/g;
 const ROW = /<tr\b[^>]*>\s*<td>\s*<i\b[^>]*><\/i>\s*<span>([^<]{0,40})<\/span>\s*<\/td>\s*<td>\s*<span>([^<]{0,4000})<\/span>\s*<\/td>\s*<td>\s*<span>([^<]{0,400})<\/span>/gi;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d)(?::([0-5]\d))?$/;
+// The head's labels, each beside its value.
+const HEAD = /<p>\s*([^<>：:]{2,20})[：:]\s*<\/p>\s*<\/div>\s*<div class="right">([\s\S]{0,1500}?)<\/div>/g;
+// What the page doesn't show: the part of the recipient's name it masks.
+const UNSHOWN = /<span\b[^>]*display:\s*none[^>]*>[^<]*<\/span>/gi;
+// The Chinese courier's number, which the page shows in full behind its button.
+const ONWARD = /\bid=["']zinvoiceAll["'][^>]*>([^<]{0,64})</;
 // A clause that names or reaches a person, a phone or an address.
 const CONTACT = /电话|电联|手机|热线|投诉|联系|地址|快递员|业务员|派件员|派送员|配送员|司机[:：]|签收人|代收人|收件人[:：]|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
 const CITY = /^【([^【】]{1,30})】/u;
@@ -74,6 +83,16 @@ function arkPlace(value: string): string | undefined {
   return place && !/\d{5,}/u.test(place) ? place : undefined;
 }
 
+/** The Chinese courier's number, with the courier the rows name or whose own number it is beyond doubt. */
+function onwardOf(cell: string, sentences: readonly string[], number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const onward = normalizeTrackingNumber(ONWARD.exec(cell)?.[1] ?? '');
+  if (!/^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/.test(onward) || onward === number) return {};
+  const named = handoffOf({ OtherName: sentences.join(' '), OtherNum: onward }, number)?.carrier;
+  const match = detectCarrierMatch(onward);
+  const carrier = named ?? (match.carrier !== 'unknown' && match.confidence === 'high' ? match.carrier : undefined);
+  return { ...(carrier ? { delivery_carrier: carrier } : {}), delivery_tracking_number: onward };
+}
+
 /** The order's rows, newest first. */
 export function parseArkPage(html: string, raw: string): CarrierResult {
   const number = normalizeArkNumber(raw);
@@ -98,11 +117,13 @@ export function parseArkPage(html: string, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned too many rows`);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [, stamp, sentence, site] of rows) {
     const clock = CLOCK.exec(textFromHtml(stamp!, 40));
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
-    const description = arkWording(textFromHtml(sentence!, 4000));
+    const whole = textFromHtml(sentence!, 4000);
+    const description = arkWording(whole);
     if (!description) continue;
     const code = SCANS.exec(description.replace(/【[^】]*】/gu, ''))?.[0];
     const staged = arkStage(code, description);
@@ -115,6 +136,7 @@ export function parseArkPage(html: string, raw: string): CarrierResult {
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;
     seen.add(key);
+    sentences.set(event, whole);
     events.push(event);
   }
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without wording`);
@@ -125,6 +147,10 @@ export function parseArkPage(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const head = new Map([...block.matchAll(HEAD)].map(([, label, cell]) => [label!.trim(), cell!]));
+  const shown = (label: string) => textFromHtml((head.get(label) ?? '').replace(UNSHOWN, ''), 100);
+  const recipient = shown('收件人姓名');
+  const signer = stage === 'delivered' ? shown('签收人') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -133,6 +159,10 @@ export function parseArkPage(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
+    ...(signer ? { signed_by: signer } : {}),
+    ...onwardOf(head.get('国内转运单号') ?? '', [...sentences.values()], number),
     events,
   };
 }

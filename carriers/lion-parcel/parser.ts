@@ -1,7 +1,7 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import { courierFields, type NamedCourier } from '../../core/result/courier.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -32,8 +32,10 @@ const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8
 const CLAUSE = String.raw`(?:dalam|telah|sedang|akan|sudah|karena|untuk|ke|di|dan|pada|yang)\b`;
 // The courier's name after "kurir", up to the next sentence or clause.
 const COURIER = new RegExp(String.raw`(\bkurir)\s+(?!${CLAUSE})[\s\S]+?(?=\.\s+Pastikan\b|\s+${CLAUSE}|\.?\s*$)`, 'gi');
-// Who took a delivered parcel, and their relation to the recipient: "diterima oleh NAME (YBS)".
-const RECEIVER = /(\bditerima)\s+oleh\b\s*([\s\S]*)$/i;
+// Who took a delivered parcel, and their relation to the recipient: "diterima oleh NAME (YBS)", in English
+// "Received by NAME (YBS) Yang Bersangkutan".
+const RECEIVER = /\b(diterima|received)\s+(?:oleh|by)\b\s*([\s\S]*)$/i;
+const RELATION = /\s*\((?:[^()]*\)|[A-Z]{2,5}\)[^()]*)\s*$/;
 
 /** A Lion Parcel STT, in capitals; anything else is not one Lion Parcel issues. */
 export function normalizeLionParcelNumber(raw: string): string {
@@ -82,7 +84,7 @@ function lionParcelCourier(description: string): string {
 
 /** Who took a delivered parcel, as its wording names them, without their relation to the recipient. */
 export function lionParcelReceiver(wording: string): string {
-  return clean(RECEIVER.exec(wording)?.[2]?.replace(/\s*\([^()]*\)\s*$/, ''), 120).replace(/[\s,;:.\-–]+$/, '');
+  return clean(RECEIVER.exec(wording)?.[2]?.replace(RELATION, ''), 120).replace(/[\s,;:.\-–]+$/, '');
 }
 
 /**
@@ -228,7 +230,9 @@ export function parseLionParcel(payload: unknown, raw: string): CarrierResult {
     ...estimate(shipment, stage, newest),
     ...(delivered ? { delivered_at: delivered.time! } : {}),
     ...(receiver ? { signed_by: receiver } : {}),
-    ...courierFields(scans.map((scan) => scan.courier)),
+    // The courier of the round it is on; the round of a parcel that went back is its sender's.
+    ...(events.some((event) => event.stage === 'returned') ? {}
+      : courierFields(scans.slice(0, sinceLastMove(events).length).map((scan) => scan.courier))),
     ...facts,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

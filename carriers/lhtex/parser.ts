@@ -2,6 +2,7 @@ import { isLhtexReference } from '../../core/detection/lhtex.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -59,5 +60,5 @@ export function parseLhtex(payload: unknown, raw: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!, last_update: null, last_update_local: latest.local_time,
-    expected_delivery: null, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    expected_delivery: null, ...relayedFields(events, stage), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

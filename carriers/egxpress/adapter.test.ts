@@ -5,6 +5,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EGXPRESS_API, EgxpressTracker } from './adapter.js';
 import { normalizeEgxpressNumber, parseEgxpress } from './parser.js';
 import { egxpressStage, statusMap } from './status.js';
@@ -63,8 +64,9 @@ describe('EGXPRESS domestic HTTP adapter', () => {
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('history_truncated');
     expect(JSON.stringify(result)).not.toMatch(COMMERCIAL);
-    // The recipient's identity number and phones stay out, and an unread sender costs nothing.
-    expect(JSON.stringify(result)).not.toMatch(/ID:|98765012345678|01000000000/);
+    // The number of the identity document that was shown at the door and the phones stay out, and the names are the owner's to see.
+    expect(JSON.stringify(result)).not.toMatch(/98765012345678|01000000000|\bID\b/);
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|Example Road/);
     expect(parseEgxpress(changed((body) => { Object.assign(body.trackInfo[0]!.shipmentInformation, { sender: { name: 'X' } }); }), NUMBER)).not.toHaveProperty('sender_name');
   });
 
@@ -80,6 +82,18 @@ describe('EGXPRESS domestic HTTP adapter', () => {
     expect([result.events![1]!.stage, result.events![1]!.stage_source]).toEqual([label?.stage, label?.source]);
     expect(result).toMatchObject({ signed_by: 'SYNTHETIC RECIPIENT' });
     expect(result).not.toHaveProperty('receiver_address');
+  });
+
+  it('gives the street once with the town, and never the phones written after them', () => {
+    const address = (rest: string) => parseEgxpress(changed((body) => {
+      body.trackInfo[0]!.shipmentInformation.consigneeDetails = `SYNTHETIC RECIPIENT,${rest}`;
+    }), NUMBER).receiver_address;
+    const street = '100 Example Road   floor 2';
+    for (const phones of ['0000000000000000000000', '00000000000', '000']) {
+      expect(address(`${street},${street},Sample Town,${phones}`), phones).toBe('100 Example Road floor 2, Sample Town');
+    }
+    expect(address(`Block 5,Example Road,Block 5,Example Road,Sample Town,`)).toBe('Block 5, Example Road, Sample Town');
+    expect(address('00000000000')).toBeUndefined();
   });
 
   it('uses each scan’s own code rather than applying the delivery summary to the history', () => {

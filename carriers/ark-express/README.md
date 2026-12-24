@@ -29,9 +29,13 @@ hotlines and a parcel point's address. The adapter keeps each sentence without t
 couriers' names and the clauses that name a person, a phone or an address or begin with advice. A Chinese
 courier's row takes the city it begins with as its place, as its place column names the next stop on a
 departure; ARK's own rows keep their place column. The rows are staged by their scan words (`statuses.json`)
-before the shared wording rules. The adapter leaves out the whole head: ARK's state reads 送达 ("delivered")
-while the parcel still waits at a parcel point, and the Chinese courier's number, which the page shows in full
-behind a button, goes with the recipient's name.
+before the shared wording rules. The whole sentences give the courier of the round with their phone, the parcel
+point with its address and who took the parcel.
+
+Of the head the adapter reads the recipient's name as the page masks it, the signatory once the parcel is
+delivered, and the Chinese courier's number, which the page shows in full behind a button. The courier is the one
+the rows name, or the one whose number it is beyond doubt. ARK's own state is left out: it reads 送达
+("delivered") while the parcel still waits at a parcel point.
 
 A second tracker, `GET express.arkexpress.com.au/q?s={number}`, answers over HTTPS but does not find kuaidi100's
 example.

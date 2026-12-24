@@ -13,6 +13,9 @@ const LONG_NUMBER = /[\s,;:/|(#-]{0,4}(?<![\p{L}\p{N}])(?:(?:cpf|cnpj|rg|id|dni|
 // A phone in an address: with its country's code or a label, or a run of digits longer than any postcode.
 const PHONE = /[ \t,;(]{0,4}(?:(?:(?<!\p{L})(?:tel|telephone|phone|mobile|тел)(?!\p{L})|电话|手机)[ \t.:：#-]{0,4}\+?\d(?:[ \t.()/-]{0,2}\d){6,}|\+\d(?:[ \t.()-]{0,2}\d){8,}|(?<![\p{L}\p{N}-])\d{11,15}(?![\p{L}\p{N}-]))\)?/giu;
 
+// Where a courier in China left the parcel, written where the signer's name goes: "签收人：家门口".
+const DOORSTEP = /(?:门口|门前|门外)$/u;
+
 const PEOPLE = ['receiver_name', 'signed_by', 'courier_name'] as const;
 const NAMING = ['sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'courier_name', 'courier_phone', 'delivery_note', 'pickup_point'] as const;
 
@@ -32,9 +35,13 @@ function plainAddress(address: string): string {
 /**
  * Leaves out of a result's names, addresses and notes what says nothing or isn't theirs: one masked whole or filled in
  * with signs, a form's stand-in, an e-mail address, and the phone or the document's number beside a person's name or in
- * their address.
+ * their address. A doorstep in the signer's place is the delivery's note.
  */
 export function tidyNames(result: CarrierResult): void {
+  if (result.signed_by && DOORSTEP.test(result.signed_by.trim())) {
+    result.delivery_note ||= result.signed_by.trim();
+    delete result.signed_by;
+  }
   for (const field of NAMING) {
     const told = result[field];
     if (!told) continue;

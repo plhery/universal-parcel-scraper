@@ -12,7 +12,8 @@ its cookies and challenge, with at most two fresh puzzles inside its deadline. T
 The reply must identify one whole waybill. Main and child-consignment scans retain their
 local clocks and wording. Unknown scan types remain unresolved. A sign-off is a delivery
 once its text leaves no piece to sign for; a part of the pieces does not establish it. Empty successful results use the official view's
-not-found contract. Address, count and attachment fields are omitted.
+not-found contract. The scans name the courier of the round with their phone, and the branch a parcel waits at when
+the recipient collects it, with its address. The reply's address, count and attachment fields are omitted.
 
 The supported numeric shape overlaps other carriers and supplies no automatic recognition.
 The homepage renders results in place and has no shipment-specific link.

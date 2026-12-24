@@ -32,7 +32,8 @@
     "location",
     "provider_code",
     "offset_timestamps",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://track.wjdrop.com/tracking/index?nums={trackingNumber}",
@@ -49,7 +50,8 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",

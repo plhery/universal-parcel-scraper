@@ -8,11 +8,12 @@
  *
  * A waybill of another courier names it (`expressName`, `expressNo`), as the parcels ANNTO hands to YTO do.
  *
- * The reader keeps the rows' stage, time and remark and that courier. It reads nothing else, such as the map's
- * positions.
+ * The reader keeps the rows' stage, time and remark, that courier, and who its remarks say took or holds the parcel.
+ * It reads nothing else, such as the map's positions.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -162,6 +163,8 @@ export function parseAnntoReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    // Rows of several waybills or orders belong to different parcels.
+    ...(rows.length > 1 ? {} : relayedFields(events, stage)),
     ...(courier ? { delivery_carrier: courier.carrier, delivery_tracking_number: courier.number } : {}),
     events,
   };

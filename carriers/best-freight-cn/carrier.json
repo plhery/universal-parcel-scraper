@@ -26,7 +26,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name",
+    "courier_phone",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "https://www.800best.com/freight/track",
@@ -38,7 +41,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
       "address fields",
