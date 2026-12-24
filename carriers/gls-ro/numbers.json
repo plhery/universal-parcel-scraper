@@ -28,7 +28,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-ro"
         ]
       },
       "note": "Archived overview of GLS Romania's tracking service (national owner RO01) for a national parcel number, which the group path answers as unknown."

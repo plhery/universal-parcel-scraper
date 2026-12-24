@@ -283,6 +283,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "gls-hu": 607,
   "gls-it": 930,
   "gls-pl": 606,
+  "gls-ro": 558,
   "gls-si": 613,
   "gls-sk": 597,
   "gls-us": 652,

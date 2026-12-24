@@ -59369,6 +59369,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "gls-ro",
+      "recognitionRank": 558,
+      "recognitionServedCountriesOnly": true,
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
@@ -59393,7 +59395,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^62\\d{8}$",
+        "confidence": "low"
+      }
+    ]
   },
   "gls-si": {
     "displayName": "GLS Slovenia",
@@ -71531,6 +71538,11 @@
       {
         "pattern": "^SE[A-Z]{2}\\d{10}YQ$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^188\\d{6}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },

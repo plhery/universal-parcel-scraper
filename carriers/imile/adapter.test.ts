@@ -858,6 +858,17 @@ describe('iMile HTTP adapter', () => {
     }
   });
 
+  it('suggests iMile for nine digits from 188, a reference its tracker answers with its own waybill, and is asked about them only from its countries', () => {
+    expect(detectCarrierMatch('188999998')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['imile']) });
+    expect(recognitionAskedCarriers('188999998', { countryHint: 'BR' })).toContain('imile');
+    for (const countryHint of [undefined, 'US', 'FR', 'IN']) {
+      expect(recognitionAskedCarriers('188999998', { countryHint }), countryHint ?? 'no hint').not.toContain('imile');
+    }
+    for (const number of ['189000001', '18800001', '1880000001']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('imile');
+    }
+  });
+
   it("suggests iMile alone for SE, two letters, ten digits and YQ, a sender's reference its tracker answers with its own waybill", () => {
     expect(detectCarrierMatch('SEZZ9999999901YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['imile'] });
     expect(recognitionAskedCarriers('SEZZ9999999901YQ', { countryHint: 'ES' })).toEqual(['imile']);

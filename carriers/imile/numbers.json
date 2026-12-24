@@ -550,6 +550,25 @@
       "note": "Made-up number in the shape of a sender's reference for parcels to Spain the app tracked: SE, two letters, ten digits and YQ, which iMile's tracker answered with its own thirteen-digit waybill and its scans. Other senders end their references in YQ too, so iMile is only a suggestion. No public page shows a whole number in this shape. Its letters and serial sit beyond the range in use."
     },
     {
+      "number": "188999998",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "imile",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "Made-up number in the shape of a sender's reference for parcels in Brazil the app tracked: nine digits from 188, which iMile's tracker answered with its own thirteen-digit waybill and its scans. Nine digits are shared with TNT, Jadlog and others, so iMile is only a suggestion. No public page shows a whole number in this shape. Its serial sits beyond the ones in use."
+    },
+    {
       "number": "6041626393572",
       "role": "shipment",
       "evidence": "public_shipment_report",

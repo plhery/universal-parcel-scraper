@@ -160,6 +160,12 @@
       "id": "imile-7",
       "pattern": "^SE[A-Z]{2}\\d{10}YQ$",
       "confidence": "low"
+    },
+    {
+      "id": "imile-9",
+      "pattern": "^188\\d{6}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

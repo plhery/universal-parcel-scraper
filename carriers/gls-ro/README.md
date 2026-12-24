@@ -21,10 +21,15 @@ Romania, through the group's tracking service under Romania's own path.
 - Links to `gls-group.com/RO/` or `gls-group.eu/RO/` name this carrier, whatever the number,
   since that page tracks the same parcels as the adapter.
 
-## Detection
+## Detection and recognition
 
-No rule offers GLS Romania: its numbers are bare runs of digits that other carriers print too.
-A parcel is reached by link, name or the carrier picker.
+GLS Romania numbers its national parcels in ten digits from 62, as the archived parcel in
+[numbers.json](numbers.json) shows, so `gls-ro-1` suggests it for them at low confidence. Other
+carriers' numbers fill that range too, so recognition asks GLS Romania about such a number
+beside the others when the lookup comes from Romania, and otherwise, or without a
+country, only once every other candidate has missed it, as it asks GLS Hungary. The same
+number written in eleven digits with a leading zero is left to GLS's international
+numbers, which share that shape.
 
 ## Limitations
 

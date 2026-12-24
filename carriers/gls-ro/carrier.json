@@ -20,6 +20,10 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 558,
+      "servedCountriesOnly": true
+    },
     "refresh": {
       "minMinutes": 60,
       "afterFailureMinutes": 240
@@ -65,5 +69,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "gls-ro-1",
+      "pattern": "^62\\d{8}$",
+      "confidence": "low"
+    }
+  ]
 }

@@ -32834,6 +32834,24 @@
     ]
   },
   {
+    "input": "188999998",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tnt",
+      "dpd-ie",
+      "imile",
+      "jadlog",
+      "nationex"
+    ],
+    "preferred": [
+      "tnt"
+    ],
+    "asked": [
+      "tnt"
+    ]
+  },
+  {
     "input": "1890000107",
     "carrier": "unknown",
     "confidence": "low",
@@ -77762,7 +77780,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "dpd-uk"
+      "dpd-uk",
+      "gls-ro"
     ],
     "asked": [
       "packeta"
@@ -78261,7 +78280,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "dpd-uk"
+      "dpd-uk",
+      "gls-ro"
     ],
     "asked": [
       "packeta"
