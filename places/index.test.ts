@@ -427,6 +427,10 @@ describe('locatePlace', () => {
     expect(placesForEvents(['Milan center', 'CAN 01'], { destinationCountry: 'IT', carriers: ['imile'] })).toEqual([
       expect.objectContaining({ country: 'IT', name: 'Milan' }), null]);
     expect(place('CAN 01', ['IT', 'TR'])).toBeNull();
+    // Copied by a carrier from China, it is no station of Guangzhou's once the parcel is in Italy, and one before it leaves.
+    expect(placesForEvents(['Shenzhen', 'Milan center', 'CAN 01', 'CAN 01'], { destinationCountry: 'IT', carriers: ['four-px'] })
+      .map((found) => found?.name ?? null)).toEqual(['Shenzhen', 'Milan', null, null]);
+    expect(placesForEvents(['Shenzhen', 'CAN 01', 'Milan center'], { destinationCountry: 'IT', carriers: ['four-px'] })[1]).toMatchObject({ country: 'CN' });
     // J&T Express Germany's depot in Bavaria is in no town called Bay.
     expect(place('C.BAY018', ['DE'])).toBeNull();
     expect(placesForEvents(['Milan center', 'Milan center', 'BLQ 01', 'BLQ 01'], { destinationCountry: 'IT', carriers: ['imile'] })
@@ -1173,6 +1177,8 @@ describe('placesForEvents', () => {
     const ock = { destinationCountry: 'CA', carriers: ['ock-cn'] };
     expect(route(['RICHMOND CA', 'KENNEDY CA', 'TORONTO CA'], ock)).toEqual(['Richmond, CA', 'Canada, CA', 'Toronto, CA']);
     expect(route(['RICHMOND CA', 'LOS ANGELES CA', 'TORONTO CA'], ock)[0]).toBe('Richmond, US');
+    // So it is where the reply names no destination and nothing puts the parcel in either country.
+    expect(route(['RICHMOND CA', 'KELOWNA CA'], { carriers: ['ock-cn'] })).toEqual(['Richmond, CA', 'Kelowna, CA']);
   });
 
   it("reads an Australian state after its town, and keeps a town nobody lists in that state", () => {

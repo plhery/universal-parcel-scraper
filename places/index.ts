@@ -1610,8 +1610,9 @@ function stateNamesake(index: number, locations: readonly (string | null | undef
 }
 
 /**
- * A town read in a state whose code is also that of a country the parcel is in, on a parcel whose other scans write that
- * country after their towns and none in the state's: 4PX's "RICHMOND,CA" beside "VANCOUVER,CA" is in British Columbia. A
+ * A town read in a state whose code is also that of a country the parcel is in, or of one where nothing puts it in the
+ * state's country either, on a parcel whose other scans write that country after their towns and none in the state's:
+ * 4PX's "RICHMOND,CA" beside "VANCOUVER,CA" is in British Columbia. A
  * scan written so says the state's country only by a city the other has none of: OCK's "RICHMOND CA" and "KENNEDY CA"
  * beside "TORONTO CA" are Canada's, but not beside "LOS ANGELES CA".
  */
@@ -1619,7 +1620,8 @@ function countryNamesake(index: number, locations: readonly (string | null | und
   const code = writtenCountry(locations[index]);
   const own = found[index];
   const text = locations[index]?.trim();
-  if (!code || !text || !base.includes(code) || own?.place.precision !== 'city' || own.place.country === code || !ADMIN_CODES[own.place.country]?.[code]) return null;
+  if (!code || !text || own?.place.precision !== 'city' || own.place.country === code || !ADMIN_CODES[own.place.country]?.[code]
+    || (!base.includes(code) && base.includes(own.place.country))) return null;
   const others = found.flatMap((other, at) => (other && locations[at]?.trim() !== text ? [{ other, location: locations[at]!.trim(), written: writtenCountry(locations[at]) }] : []));
   const inCountry = (location: string) => cachedPlace(location.slice(0, -2).replace(/[\s,]+$/u, ''), [code], carriers);
   const either = (location: string) => { const town = inCountry(location); return town?.place.precision === 'city' && town.place.country === code; };
@@ -2264,6 +2266,13 @@ export function placesForEvents(
     const before = nearest(first, index, -1, telling)?.place.country;
     const after = nearest(first, index, 1, telling)?.place.country;
     const neighbours = [...new Set([before, after].filter((code): code is string => Boolean(code)))];
+    // A station's code is an airport of the carrier's own country only while the parcel is there: iMile's "BAR 03" between
+    // scans in Italy, copied by a carrier from China, is not Bo'ao's.
+    if (STATION.test(location.trim()) && first[index] && first[index].place.country !== destinationCountry) {
+      const other = (entry: Located | null, at: number) => telling(entry, at) && !STATION.test(locations[at]?.trim() ?? '');
+      const around = [nearest(first, index, -1, other), nearest(first, index, 1, other)].flatMap((entry) => entry?.place.country ?? []);
+      if (around.length && !around.includes(first[index].place.country)) return null;
+    }
     if (!neighbours.length || neighbours.every((code) => base.includes(code))) return ownPlace(location, first[index]!, index);
     return ownPlace(location, coded(cachedPlace(location, [...neighbours, ...base.filter((code) => !neighbours.includes(code))], carriers), index)
       ?? (telling(first[index]!, index) ? first[index]! : null), index);
