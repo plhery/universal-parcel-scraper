@@ -1,0 +1,7 @@
+{
+  "result.BookingDate": "When the item was handed in, which its first scan tells.",
+  "result.DeliveredDate": "The clock of the delivery, which its scan tells.",
+  "result.ExpiredOn": "When the lookup's token ends.",
+  "result.SenderAddress": "The sender's address, which a result does not keep.",
+  "userMessage": "The tracker's sentence for a missing item, whose code is read."
+}

@@ -1,0 +1,18 @@
+{
+  "courier": "The company that carries the parcel: Bookurier itself on its own waybills.",
+  "courier_id": "The company that carries the parcel: Bookurier itself on its own waybills.",
+  "events[].color": "How the page draws the status.",
+  "events[].icon": "How the page draws the status.",
+  "status_color": "How the page draws the status.",
+  "status_icon": "How the page draws the status.",
+  "events[].date_formatted": "The scan's clock written out for the page; the full one is read.",
+  "events[].details": "A town or a country that the page does not show; nothing says how it belongs to the scan.",
+  "events[].is_final": "Whether the scan ends the parcel's way, which its code tells.",
+  "events[].status_unified": "The label of the group whose code is read.",
+  "status_unified": "The label of the group whose code is read.",
+  "new_token": "The token for the page's next lookup.",
+  "recipient.city": "The town and county again, which are read as one address.",
+  "recipient.county": "The town and county again, which are read as one address.",
+  "status": "The wording of the newest scan again.",
+  "status_code": "The group of the newest scan again."
+}

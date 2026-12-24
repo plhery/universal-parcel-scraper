@@ -1,0 +1,12 @@
+{
+  "inTime": "When the service took the lookup and answered it.",
+  "outTime": "When the service took the lookup and answered it.",
+  "result.shipmentDetails.createddate": "When the shop's order was entered; the scans have their own clocks.",
+  "result.trackingDetails[].orderCreationDate": "When the shop's order was entered; the scans have their own clocks.",
+  "result.shipmentDetails.deliveryAttempts": "The number of delivery rounds, which the scans show.",
+  "result.shipmentDetails.estimateddateofdelivery": "Two internal estimates that disagree; the one the page shows the buyer is read.",
+  "result.trackingDetails[].estimatedDeliveryDate": "Two internal estimates that disagree; the one the page shows the buyer is read.",
+  "result.trackingDetails[].awb": "The parcel's own number again.",
+  "result.trackingDetails[].shippingPartner": "Blitz itself in every reply.",
+  "result.trackingDetails[].tracking[].remarks": "The rider's free text, which can name people."
+}

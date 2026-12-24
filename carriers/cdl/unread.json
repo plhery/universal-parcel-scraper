@@ -1,0 +1,12 @@
+{
+  "trackingEvents[].eventCity.name": "A changed reply made up by a test.",
+  "trackingEvents[].trackingEvent.text": "A changed reply made up by a test.",
+  "trackingInformation.referenceNumber[]": "A changed reply made up by a test.",
+  "trackingEvents[].vpod": "The proof-of-delivery photo.",
+  "trackingInformation.deliveryDate": "The clock of the delivery, which its scan tells.",
+  "trackingInformation.driverName": "Three capitals or nothing, not proven to be a name.",
+  "trackingInformation.exception": "The newest exception's headline and wording, which its scan tells.",
+  "trackingInformation.exceptionDetails": "The newest exception's headline and wording, which its scan tells.",
+  "trackingInformation.latestUpdate": "The wording of the newest scan again.",
+  "trackingInformation.ordertrackingid": "CDL's key for the order."
+}

@@ -1,0 +1,11 @@
+{
+  "origin.city": "Where the shipment comes from, for which a result has no field.",
+  "origin.country_code": "Where the shipment comes from, for which a result has no field.",
+  "origin.postal_code": "Where the shipment comes from, for which a result has no field.",
+  "packages[].detail.pickup_point_url": "The pickup point's page; its name is read.",
+  "packages[].detail.pod_image_urls[]": "Pictures of the delivery and of the signature, which a result does not keep.",
+  "packages[].detail.signature_image_url": "Pictures of the delivery and of the signature, which a result does not keep.",
+  "packages[].events[].country_code": "The country and the postcode of the scan, whose town is read.",
+  "packages[].events[].postal_code": "The country and the postcode of the scan, whose town is read.",
+  "packages[].status": "The parcel's own status, which its scans tell; the shipment's is read."
+}

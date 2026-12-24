@@ -1,0 +1,11 @@
+{
+  "maxResults": "How many shipments the search returns at most.",
+  "response[].general.consignee": "The name of a party's country, not of the party.",
+  "response[].general.shipper": "The name of a party's country, not of the party.",
+  "response[].general.modality": "By air, sea or road, not a service's name.",
+  "response[].general.routingPoints[].*": "The planned route with its dates; the milestones tell what happened.",
+  "response[].general.shipmentId": "The backend's key for the record.",
+  "response[].general.uuid": "The backend's key for the record.",
+  "response[].general.shipperCountryCode": "The country the shipment comes from, for which a result has no field.",
+  "response[].milestones[].user": "Who entered the milestone."
+}

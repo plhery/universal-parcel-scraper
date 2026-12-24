@@ -1,0 +1,7 @@
+{
+  "[].createdAt": "When the parcel's record was made; the scans have their own clocks.",
+  "[].events[].id": "The tracker's key for a record.",
+  "[].id": "The tracker's key for a record.",
+  "[].externalTrackingNumber": "Another carrier's number, of the first or the last mile, without that carrier's name.",
+  "error": "The text of an error reply, whose HTTP status is read."
+}

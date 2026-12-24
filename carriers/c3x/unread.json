@@ -1,0 +1,10 @@
+{
+  "data.AirwayBillTrackList[].ShipmentProgress": "How far the page draws its progress rail.",
+  "data.AirwayBillTrackList[].ShipperReference": "The shipper's own reference.",
+  "data.AirwayBillTrackList[].TrackingLogDetails[].Remarks.en": "A changed reply made up by a test.",
+  "data.AirwayBillTrackList[].Weight": "A weight without a unit.",
+  "data.Description": "The service's own word on the call, whose code is read.",
+  "data.POAImages.Code": "The service's own word on the call, whose code is read.",
+  "data.POAImages.Description": "The service's own word on the call, whose code is read.",
+  "data.POAImagesFilter[]": "The headings of the page's proof-of-delivery pictures."
+}

@@ -1,0 +1,9 @@
+{
+  "events[].formattedDate": "The event's clock written out for the page; the one with its offset is read.",
+  "events[].timezone": "The event's clock written out for the page; the one with its offset is read.",
+  "referenceNo": "The shop's order reference.",
+  "sender.city": "The sender's town and country, for which a result has no field.",
+  "sender.countryCode": "The sender's town and country, for which a result has no field.",
+  "traceId": "What an error reply says beside its title and status.",
+  "type": "What an error reply says beside its title and status."
+}

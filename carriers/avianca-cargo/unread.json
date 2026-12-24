@@ -1,0 +1,23 @@
+{
+  "businessDto[].shipment_history*[].flight_*": "A flight's own clock, often a planned one; the milestones have theirs.",
+  "businessDto[].shipment_summary*.flights[].*_date*": "A flight's own clock, often a planned one; the milestones have theirs.",
+  "businessDto[].shipment_history*[].segment_*": "The flight's two airports; the milestone names its own.",
+  "businessDto[].shipment_history*[].transaction_date_*": "The milestone's time again, in another writing; the one with the station's offset is read.",
+  "businessDto[].shipment_history*[].uld_number[]": "The container or pallet the pieces fly in.",
+  "businessDto[].shipment_history*[].weight": "The weight of the pieces in the milestone; the waybill's own weight is read.",
+  "businessDto[].shipment_summary.awb": "The waybill's number again; the reply's fuller summary is read.",
+  "businessDto[].shipment_summary.destination": "Stated twice; the reply's fuller summary is read.",
+  "businessDto[].shipment_summary.stated_*": "Stated twice; the reply's fuller summary is read.",
+  "businessDto[].shipment_summary*.unit_of_measure.weight": "Stated twice; the reply's fuller summary is read.",
+  "businessDto[].shipment_summary*.booking_status": "Whether the space on a flight is confirmed; the milestones stage the waybill.",
+  "businessDto[].shipment_summary*.flights[].aircraft_type": "The flight booked and what it carries; a milestone names its own flight.",
+  "businessDto[].shipment_summary*.flights[].flight_*": "The flight booked and what it carries; a milestone names its own flight.",
+  "businessDto[].shipment_summary*.flights[].*_airport": "The flight booked and what it carries; a milestone names its own flight.",
+  "businessDto[].shipment_summary*.latest_acceptance_time*": "Until when the airline takes the goods in.",
+  "businessDto[].shipment_summary.origin": "The airport of departure, for which a result has no field.",
+  "businessDto[].shipment_summary*.product": "A product code, whose name the page does not give.",
+  "businessDto[].shipment_summary*.shipment_description": "What the goods are.",
+  "businessDto[].shipment_summary*.special_handling_codes[]": "Cargo handling codes, for which a result has no field.",
+  "businessDto[].shipment_summary*.unit_of_measure.volume": "The unit of a volume that is not read.",
+  "totalRecords": "The number of waybills in the reply, which holds the one asked."
+}

@@ -1,0 +1,18 @@
+{
+  "CreateDate": "When the merchant made the order; the scans have their own clocks.",
+  "ScheduleDate": "The day Bosta plans the round; the estimate follows the promised day the page shows.",
+  "TrackingNumber.number": "A changed reply made up by a test.",
+  "TransitEvents[].state[]": "A changed reply made up by a test.",
+  "Type[]": "A changed reply made up by a test.",
+  "TransitEvents[].exceptionCode": "The number of the reason a round failed; the scan's wording says it.",
+  "exceptionCode": "The number of the reason a round failed; the scan's wording says it.",
+  "TransitEvents[].msg": "The delivery window in a sentence the page never shows.",
+  "businessId": "The merchant's key.",
+  "collectedFromBusiness": "When the merchant handed the order over, which a scan tells.",
+  "message": "The words of an error reply, whose HTTP status or error text is read.",
+  "status": "The words of an error reply, whose HTTP status or error text is read.",
+  "nextWorkingDay[].*": "The working day after the promised one; the page ends its range with another value, which is read.",
+  "provider": "Bosta itself.",
+  "retryAfter": "How long an error reply asks to wait, in its body; the header is the one read.",
+  "timezone": "The zone of the reply's clocks, which are instants with their own offset."
+}
