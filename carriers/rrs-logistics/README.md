@@ -28,7 +28,8 @@ picture with the shared text model.
 
 - The rows' times have no offset and are kept as wall clocks.
 - The courier's round names the courier with a mobile, and a branch's arrival its phone: both are kept, and a row
-  is staged without them, as for [360 Zebra](../360zebra/README.md).
+  is staged without them, as for [360 Zebra](../360zebra/README.md). The courier and a named signer are result
+  fields.
 - B2C rows carry a stage heading the page shows when it changes. The heading stands in for an empty message, and
   stages a row whose message the shared wording rules leave without one.
 - The found reply in the tests is synthetic, in the layout the page's script draws.

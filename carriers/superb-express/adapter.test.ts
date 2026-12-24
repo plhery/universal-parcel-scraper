@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP, PAGE } from './adapter.js';
 import { parseSuperbReply } from './parser.js';
 
@@ -58,7 +59,8 @@ describe('Superb Express HTTP adapter', () => {
     expect(parseSuperbReply(bracketed, SAMPLE).events!.slice(0, 2)).toMatchObject([
       { description: '您的快件已妥收【本人签收，示例甲】，如有疑问请电联快递员【示例乙，电话：13800000000】', stage: 'delivered' },
       { description: '快件正在派送中，保持电话畅通，准备签收，如有疑问请电联快递员【示例乙，電話：13800000000】', stage: 'out_for_delivery' }]);
-    expect(parseSuperbReply(bracketed, SAMPLE)).toMatchObject({ signed_by: '示例甲' });
+    expect(parseSuperbReply(bracketed, SAMPLE)).toMatchObject({ signed_by: '示例甲', courier_name: expect.any(String), courier_phone: expect.any(String) });
+    expect(viewerText(parseSuperbReply(bracketed, SAMPLE))).not.toContain('示例甲');
     const unstaged = changed((parcel) => { parcel.data[0]!.context = 'Example notice'; });
     expect(parseSuperbReply(unstaged, SAMPLE)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Example notice' });
     const nothing = changed((parcel) => { parcel.data = [{ time: '2024-03-15 22:10', context: 'Example notice' }]; });

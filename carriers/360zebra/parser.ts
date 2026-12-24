@@ -17,6 +17,7 @@ import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
@@ -159,6 +160,7 @@ export function parseZebraReply(html: string, raw: string, readAt = Date.now()):
   const seen = new Set<string>();
   const sentences: string[] = [];
   const events: CarrierEvent[] = [];
+  const whole = new Map<CarrierEvent, string>();
   // A row that only names a courier leaves the parcel where the row before it put it.
   const moving: CarrierEvent[] = [];
   for (const [, stamp, body] of rows) {
@@ -188,6 +190,7 @@ export function parseZebraReply(html: string, raw: string, readAt = Date.now()):
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
+    whole.set(event, text);
     if (words) moving.push(event);
   }
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without wording`);
@@ -208,6 +211,7 @@ export function parseZebraReply(html: string, raw: string, readAt = Date.now()):
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
+    ...relayedFields(events, stage, (event) => whole.get(event)),
     ...(signer ? { signed_by: signer } : {}),
     ...(handoff ? { destination_country: 'CN', delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeZebraNumber, parseZebraReply, zebraLookup, zebraSentence, zebraSigner, zebraStage, ZebraTracker, zebraWording } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -58,6 +59,15 @@ describe('360 Zebra replies', () => {
     expect(zebraSigner('您的快件已派送成功（家门口）')).toBeUndefined();
     const result = parseZebraReply(reply([['2026-12-07 12:00:00', '[示例市]快件交给【示例乙】，联系电话13800000000'], ['2026-12-07 10:00:00', '[示例市]您的快件已由示例甲签收']]), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', signed_by: '示例甲', last_status_text: '快件交给【示例乙】，联系电话13800000000' });
+  });
+
+  it('reads the courier, where the parcel was left, and the point it waits at with its code', () => {
+    const left = parseZebraReply(reply([['2026-12-07 12:00:00', '[示例市]您的快件已派送成功（家门口），如有疑问请电联快递员【示例乙，电话：13800000000】']]), NUMBER, READ_AT);
+    expect(left).toMatchObject({ courier_name: '示例乙', courier_phone: '13800000000', delivery_note: '家门口' });
+    expect(viewerText(left)).not.toMatch(/示例乙|13800000000|家门口/);
+    const waiting = parseZebraReply(reply([['2026-12-07 12:00:00', '[示例市]快件已暂存至示例驿站（示例路1号），请凭取件码:12-3-4567领取']]), NUMBER, READ_AT);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例驿站\n示例路1号', pickup_code: '12-3-4567' });
+    expect(viewerText(waiting)).not.toContain('12-3-4567');
   });
 
   it('stages a row by its words without asides, couriers, phones, a parcel point address, advice and courtesies', () => {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeRrsNumber, parseRrsReply, RRS_CAPTCHA, RRS_LOOKUP, RRS_PAGE, rrsRequest, RrsLogisticsTracker } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -35,6 +36,11 @@ describe('RRS Logistics replies', () => {
     expect(result.events!.map(({ description, stage }) => [description, stage])).toEqual([
       ['【示例市】日日顺小哥：【示例甲】【13800000000】正在为您派件', 'out_for_delivery'],
       ['货物已到达网点,服务电话:13800000000', 'in_transit']]);
+    expect(result).toMatchObject({ courier_name: '示例甲', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/示例甲/);
+    const signed = parseRrsReply(reply({ gdstatus: '已签收', ddlist: [row('您的订单已签收，签收人：示例乙', '2026-03-04 15:22:00')] }), NUMBER);
+    expect(signed.signed_by).toBe('示例乙');
+    expect(viewerText(signed)).not.toContain('示例乙');
   });
 
   it('reads a B2C order\'s headings, the map of several orders and a time without seconds', () => {

@@ -13,12 +13,13 @@
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { zebraSentence, zebraWording } from '../360zebra/parser.js';
+import { zebraSentence, zebraSigner, zebraWording } from '../360zebra/parser.js';
 
 export const PROVIDER = 'RRS Logistics';
 export const RRS_MAX_BYTES = 512 * 1024;
@@ -134,6 +135,7 @@ export function parseRrsReply(body: string, raw: string): CarrierResult {
   // A row that only names a person or a phone moves nothing.
   const lead = leadingScan(events.filter((event) => zebraWording(event.description!)), statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? zebraSigner(lead!.description!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'wording:language' } : {}),
@@ -141,6 +143,8 @@ export function parseRrsReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage),
+    ...(signer ? { signed_by: signer } : {}),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     events,
   };

@@ -36,10 +36,11 @@ The rows run on three clocks, and the page sorts them by the instants they stand
 The Chinese courier's rows name couriers with their phones, a parcel point's address, who signed and where the
 parcel was left, and add courtesies. The adapter keeps each row's place and sentence with all of these, less
 one-time codes and the advice and courtesies that give no courier or phone (`zebraSentence`). Whoever took a
-delivered parcel is `signed_by`. A row is staged by its words without the people and phones (`zebraWording`).
-Yousheng, Superb Express and RRS Logistics read the courier rows they relay the same way. The clearance row gives the number the parcel gets for
-its last leg; it is left out of the wording and read as the delivery partner when detection names its courier
-with high confidence.
+delivered parcel, where it was left, the courier with their phone, and the point it waits at with its code are
+result fields too. A row is staged by its words without the people and phones (`zebraWording`). Yousheng, Superb
+Express and RRS Logistics read the courier rows they relay the same way. The clearance row gives the number the
+parcel gets for its last leg; it is left out of the wording and read as the delivery partner when detection
+names its courier with high confidence.
 
 Its own scans and the courier's deliveries are staged by `statuses.json`; the courier's other rows by the shared
 wording rules.

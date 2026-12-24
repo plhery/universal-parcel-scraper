@@ -40,7 +40,7 @@ describe('Yousheng International Express', () => {
       ['2026-07-13T15:38:00', '示例市', '快件交给示例丙，正在派送途中（联系电话：13800000000，顺丰已开启“安全呼叫”保护您的电话隐私,请放心接听！）（主单总件数：1件）', 'out_for_delivery'],
       ['2026-07-09T10:42:00', undefined, '正在办理清关手续。具体问题请联系国际件运营,联系人示例丁:13800000000.海关咨询电话:02100000000 (工作日 9:00-12:00,13:00-18:00)', undefined],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', signed_by: '示例乙' });
+    expect(result).toMatchObject({ status: 'delivered', signed_by: '示例乙', courier_name: expect.any(String), courier_phone: expect.any(String) });
   });
 
   it('reads its no-such-number answer as not found, an empty list as no history and another answer as inconclusive', () => {
