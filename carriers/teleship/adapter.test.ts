@@ -9,6 +9,7 @@ import { normalizeTeleshipNumber, parseTeleship, parseTeleshipNotFound, teleship
 import { statusMap, teleshipStage, teleshipStatusStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'TSGBUSSMPL01000000001';
 const IN_TRANSIT = 'TSGBBESMPL02000000002';
@@ -51,6 +52,7 @@ describe('Teleship HTTP adapter', () => {
       last_status_text: 'Delivered, signed for by SAMPLE PERSON', last_update: '2026-03-09T18:44:00Z', expected_delivery: null,
       delivered_at: '2026-03-09T18:44:00Z', delivery_carrier: 'usps', delivery_tracking_number: '9400100000000000000001',
       signed_by: 'SAMPLE PERSON', receiver_name: 'Sample Recipient', receiver_address: '1 Sample Street\n00000 Sample City', destination_country: 'US' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE PERSON|Sample Recipient|1 Sample Street/);
     expect(parseTeleship(changed('delivered', (data) => { delete (data.shipTo as { address: Row }).address.country; }), DELIVERED)).not.toHaveProperty('destination_country');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-03-09T18:44:00Z', 'L_901', 'delivered', 'Sample City, US'],

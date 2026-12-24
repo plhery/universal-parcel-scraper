@@ -25,12 +25,15 @@ form posts an order number to.
   the station. The first bracket names the place, except on the import row, which names no hub.
 - The station keys its arrival, its courier taking the parcel out, the delivery and its check of the
   delivery within seconds; the check moves nothing, so the delivery stands under it.
-- The rows give hub and courier phones, the supplier and remarks, and may name the courier or the
-  person who checked. Those, and the operator column, are left out; station names stay.
+- The rows name the supplier (供货商), who is the sender, and the courier with their phone. These are
+  result fields and no part of a scan's words. Where the courier is the station's own account, its
+  name and phone are nobody's and are left out. The hubs' phones, the remarks, the person who checked and the operator
+  column are left out; station names stay.
+- A failed round's 再次配送时间 is the estimate.
 
 ## Limitations
 
-- No delivery estimate, weight, service or recipient.
+- No delivery estimate before a failed round, and no weight, service or recipient.
 
 ## Numbers
 

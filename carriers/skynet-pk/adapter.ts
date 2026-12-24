@@ -3,11 +3,12 @@
  * tracker's answer into its own script as `var data={...};`: the waybill, its service and destination, and its events
  * newest first. Each event's clock is an ASP.NET `/Date(ms)/` that holds the scanning place's wall clock as if it were
  * UTC, which the page prints as it comes. The page shows each event's name and details, never the free-text
- * `TrackDetails1`, which can carry phone numbers and names: it is not read.
+ * `TrackDetails1`, which can carry phone numbers and names: only the message to the recipient is read there, for the
+ * shipper and the duties it names.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -30,6 +31,10 @@ const MAX_EVENTS = 300;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,30}$/;
 const DATA = /\bvar data=(\{.*\});[ \t]*$/m;
 const CLOCK = /^\/Date\((\d{12,14})\)\/$/;
+// The message to the recipient of a parcel from abroad: "Your Shipment No. <number> from <shipper> is in transit to …",
+// then "CAD 15.28 Duty and Tax will need to be paid".
+const SHIPPER = /\bYour Shipment No\. ?([A-Z0-9]+) from (.{1,120}?) is in transit to /i;
+const DUTIES = /\b([A-Z]{3}) (\d{1,6}(?:\.\d{1,2})?) Duty and Tax will need to be paid\b/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|<title>\s*Attention Required/i;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -50,6 +55,15 @@ function eventClock(value: unknown): string {
     throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid event time`);
   }
   return date.toISOString().slice(0, 19);
+}
+
+/** The shipper and the duties that the message to the recipient names; the newest message counts. */
+function messageFields(history: readonly unknown[], number: string): Pick<CarrierResult, 'sender_name' | 'import_charges'> {
+  const notes = history.map((row) => (isRecord(row) ? text(row.TrackDetails1, 2000) : ''));
+  const sender = notes.map((note) => SHIPPER.exec(note)).find((match) => match?.[1]!.toUpperCase() === number)?.[2]!.trim();
+  const duties = notes.map((note) => DUTIES.exec(note)).find(Boolean);
+  const charges: ImportCharges | null = duties && Number(duties[2]) > 0 ? { currency: duties[1]!, customs: Number(duties[2]) } : null;
+  return { ...(sender ? { sender_name: sender } : {}), ...(charges ? { import_charges: charges } : {}) };
 }
 
 /**
@@ -76,7 +90,9 @@ export function parseSkynetPkPage(body: string, raw: string): CarrierResult {
   const history = data.tracksHistory ?? [];
   if (!Array.isArray(history) || history.length > MAX_EVENTS) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid event list`);
   const service = text(data.Service, 120);
-  const country = text(text(data.Destination, 200).split(',').at(-1), 80);
+  const destination = text(data.Destination, 200).split(',').map((part) => part.trim());
+  const country = text(destination.at(-1), 80);
+  const town = destination.slice(0, -1).filter(Boolean).join(', ');
   if (!history.length) {
     if (!service && !country && !text(data.Reference, 120)) throw new NotFoundError(CARRIER, `${PROVIDER} has no parcel under this number`);
     throw new NoHistoryError(CARRIER, `${PROVIDER} lists the parcel without a history`, { reason: 'listed' });
@@ -106,6 +122,8 @@ export function parseSkynetPkPage(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // The town says more than the scans only until one names it.
+  const elsewhere = town && !events.some((event) => event.location?.toUpperCase().startsWith(`${town.toUpperCase()},`));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -115,6 +133,8 @@ export function parseSkynetPkPage(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(country ? { destination_country_name: country } : {}),
+    ...(elsewhere ? { receiver_address: town } : {}),
+    ...messageFields(history, number),
     events,
   };
 }

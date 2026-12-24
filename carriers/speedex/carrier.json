@@ -33,7 +33,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.speedex.gr/isapohi.asp?voucher_code={trackingNumber}",
@@ -52,10 +53,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "office_addresses",
       "office_contact_details",
       "coordinates"

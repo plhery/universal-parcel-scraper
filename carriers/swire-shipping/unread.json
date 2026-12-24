@@ -1,0 +1,5 @@
+{
+  "connectionId": "The server's name for the connection the page is read over.",
+  "key.locationHash": "Where a component sits in the page, which the server asks back to start it.",
+  "negotiateVersion": "The version of the connection's handshake."
+}

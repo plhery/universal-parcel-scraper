@@ -26,7 +26,8 @@ is rejected instead of being given a zone. The planned delivery keeps its wall c
 A number reaches the adapter without its hyphen. One the service does not find that way, of the
 layout the form's placeholder writes, is asked once more with the hyphen restored.
 
-The pickup and delivery addresses and the name of whoever took the shipment are left out.
+The delivery address, one line as the page prints it, and the name of whoever took the shipment
+are read; the pickup address is not. A cancelled shipment's `visierName` is a note, not a name.
 
 ## Numbers
 

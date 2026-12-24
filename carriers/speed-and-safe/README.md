@@ -15,7 +15,7 @@ tracking page's script makes.
   page words another `statusCode` as an invalid number, but an unknown number never gets one, so
   the adapter reads it as inconclusive.
 - Every row's `consignmentno` is the route, then the number, as `Origin-Destination( Area )-{number}`.
-  Each row must end with the number asked.
+  Each row must end with the number asked. The destination and its area are the consignee's address.
 - Sucuri's firewall sits in front of the ERP. A firewall page in place of the reply, or a 403,
   is a challenge. A redirect or a 404 is a moved route, and a reply that is not the expected JSON
   is a schema failure.
@@ -29,14 +29,14 @@ tracking page's script makes.
 - A dispatch goes from `source` to `dest` and an arrival is at `dest`. As the page does, their
   wording names that other branch, as `Dispatched to …` and `Arrived at …`. A scan's place is
   the branch it was made at: an arrival's `dest`, else its `source`. The `dest` of an
-  out-for-delivery or delivery row is the delivery's area, which is not kept.
+  out-for-delivery or delivery row is the delivery's area, which the route gives.
 - A status ends with a dash, as `Arrived- `. What the ERP writes after the dash is not kept.
 - The page's second call, for the consignee's name, is not made. The branch's phone and the
   row's remarks are not kept.
 
 ## Limitations
 
-- No expected delivery, booking time, origin, destination, weight or sender.
+- No expected delivery, booking time, weight or sender.
 
 ## Numbers
 

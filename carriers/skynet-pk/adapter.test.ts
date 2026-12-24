@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeSkynetPkNumber, PAGE, parseSkynetPkPage, SkynetPkTracker } from './adapter.js';
 
 // The tracking page's data line for two public samples, cut from the page around it: a delivered parcel
 // (ParcelPanel's sample) and the empty answer for an archived link's number. The rest of the page is boilerplate.
-// In the unread TrackDetails1 notes, the recipient's phone numbers, the shipper's name and the courier's name
+// In the TrackDetails1 notes, the recipient's phone numbers, the shipper's name and the courier's name
 // are replaced by placeholders.
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const DELIVERED = '000349325410';
@@ -41,6 +42,21 @@ describe('SkyNet Pakistan', () => {
       ['2026-10-06T22:20:30', 'Shipment Information Received', 'Karachi, Pakistan', 'registered'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/SMS|collected by|ILACE/);
+  });
+
+  it('reads the destination’s town, and the shipper and the duties the message to the recipient names', () => {
+    const line = fixture('delivered.txt');
+    const result = parseSkynetPkPage(page(line), DELIVERED);
+    expect(result).toMatchObject({ receiver_address: 'MISSISSAUGA', sender_name: 'THE SHIPPER', import_charges: { currency: 'CAD', customs: 15.28 } });
+    expect(viewerText(result)).not.toContain('MISSISSAUGA');
+    // A town a scan names is left to the scan, and a destination may be its country alone.
+    for (const destination of ['VAUGHAN,Canada', 'Canada', '']) {
+      expect(parseSkynetPkPage(page(line.replace('MISSISSAUGA,Canada', destination)), DELIVERED), destination).not.toHaveProperty('receiver_address');
+    }
+    const silent = parseSkynetPkPage(page(line.replace('from THE SHIPPER is', 'is').replace('CAD 15.28', 'CAD 0.00')), DELIVERED);
+    for (const field of ['sender_name', 'import_charges']) expect(silent, field).not.toHaveProperty(field);
+    // A message about another shipment names nobody of this one.
+    expect(parseSkynetPkPage(page(line.replace(`Your Shipment No. ${DELIVERED}`, `Your Shipment No. ${EMPTY}`)), DELIVERED)).not.toHaveProperty('sender_name');
   });
 
   it('asks the tracking page for the number, and reads its empty answer as not found', async () => {

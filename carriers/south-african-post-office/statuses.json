@@ -32,7 +32,7 @@
     {"wording": "TO DOH", "stage": "customs", "language": "en", "confirmedBy": "official-doc", "note": "Listed on the Post Office's Tracking Comments page. At the Department of Health for inspection at the International Mail Centre."},
     {"wording": "Item accepted by branch", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Seen in archived lookups on the earlier tracker."},
     {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in archived lookups on the earlier tracker, and as a comment in archived lookups on the current one."},
-    {"wording": "Item delivered to:", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Seen in archived lookups on the earlier tracker, followed by the name of the person who signed, which is not kept."},
+    {"wording": "Item delivered to:", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Seen in archived lookups on the earlier tracker, followed by the name of the person who signed."},
     {"wording": "Receive item at delivery office (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A comment seen in an archived lookup on the current tracker, which now words the same scan Receive item at location. Inb marks an inbound leg."},
     {"wording": "Acceptance", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A scan type, shown with the comment Receive item from customer (Otb)."},
     {"wording": "Receive item from customer (Otb)", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The counter took the item from its sender. Otb marks an outbound leg."},
@@ -51,6 +51,6 @@
     {"wording": "Returned from Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Customs handed the item back to the post, which delivered it."},
     {"wording": "Handed over to customs authority for final delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Despite its words, the release: the origin post and UPU's copy call the scan at the same minute a release from customs, and the mail centre dispatches the item next."},
     {"wording": "Delivered/Collected", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A scan type, for a delivery and for a collection at the office."},
-    {"wording": "Delivered to :", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Followed by the name of the person who took the item, which is not kept."}
+    {"wording": "Delivered to :", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Followed by the name of the person who took the item."}
   ]
 }

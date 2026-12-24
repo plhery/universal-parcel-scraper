@@ -26,7 +26,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.speedeedelivery.com/track/?tracking={trackingNumber}",
@@ -46,11 +48,11 @@
       "status",
       "history",
       "location",
-      "recipient_address"
+      "recipient_address",
+      "signature"
     ],
     "discarded": [
       "delivered_at",
-      "signature",
       "route_number"
     ],
     "unavailable": [

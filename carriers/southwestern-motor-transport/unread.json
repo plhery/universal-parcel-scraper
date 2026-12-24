@@ -1,0 +1,23 @@
+{
+  "layers[].formats[].data.DLVDATE": "The day of the delivery, which the delivery's row gives.",
+  "layers[].formats[].data.DLVTIME": "The time of the delivery, which the delivery's row gives.",
+  "layers[].formats[].data.FHPRO": "The number typed into the search box; the shipment's own is read.",
+  "layers[].formats[].data.FOCUSPRO": "Which box of the screen has the cursor.",
+  "layers[].formats[].data.PICKDATE": "The day of the pickup, which the pickup's row gives.",
+  "layers[].formats[].data.S1SHIPSTAT": "The summary sentence, whose delivery day and signer the rows give.",
+  "layers[].formats[].data.SHIPCITY": "The shipper's town. No result field holds the origin.",
+  "layers[].formats[].data.SHOWIMG": "Whether the screen offers the delivery's scanned papers.",
+  "layers[].formats[].data.SHPBL": "The shipper's bill of lading number.",
+  "layers[].formats[].data.SHPHU": "How many handling units the freight has. No result field holds a count.",
+  "layers[].formats[].data.SHPPCS": "How many pieces the freight has. No result field holds a count.",
+  "layers[].formats[].data.SHPPO": "The shipper's purchase order number.",
+  "layers[].formats[].data.TITLE": "The screen's title.",
+  "layers[].formats[].file": "Where the server keeps the screen's layout.",
+  "layers[].formats[].library": "Where the server keeps the screen's layout.",
+  "layers[].formats[].subfiles.TRACEBL.*": "The empty list for a search by bill of lading, which the adapter doesn't make.",
+  "layers[].formats[].subfiles.TRACEIL.*": "The empty list for a search by partner's number, which the adapter doesn't make.",
+  "layers[].formats[].subfiles.TRACEPICK.*": "The empty list for a search by pickup number, which the adapter doesn't make.",
+  "layers[].formats[].subfiles.TRACEPO.*": "The empty list for a search by purchase order, which the adapter doesn't make.",
+  "timeout": "How long the server keeps the session.",
+  "version": "The version of the server's software."
+}

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SUTONGST_API, SutongstTracker, sutongstLookupUrl } from './adapter.js';
 import { normalizeSutongstNumber, parseSutongst, placeClock, sutongstText } from './parser.js';
 import { statusMap, sutongstStage } from './status.js';
@@ -35,7 +36,7 @@ describe('Sutong International Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'sutongst', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the sample newest first, Shenzhen on China\'s clock, California on its own and the rest as wall clocks, without the signer', () => {
+  it('reads the sample newest first, Shenzhen on China\'s clock, California on its own and the rest as wall clocks, an asterisk naming nobody', () => {
     const result = parseSutongst(json('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '[Ontario]Have been delivered', last_update: null, last_update_local: '2026-11-19T16:59:24',
@@ -60,6 +61,21 @@ describe('Sutong International Express tracking lookup', () => {
     expect(result.events![8]).toMatchObject({ time_zone: 'Asia/Shanghai', time_zone_basis: 'place' });
     expect(result.events![0]).not.toHaveProperty('time_zone');
     expect(JSON.stringify(result)).not.toMatch(/\*|Delivered \S/);
+  });
+
+  it('reads who signed for a delivered parcel, and nobody from a row without a name', () => {
+    const signed = (context: string) => {
+      const reply = json('delivered');
+      reply.data[0]!.context = context;
+      return parseSutongst(reply, NUMBER, READ_AT);
+    };
+    const result = signed('[Ontario]Have been delivered, Delivered Sample Person');
+    expect(result).toMatchObject({ signed_by: 'Sample Person', last_status_text: '[Ontario]Have been delivered' });
+    expect(viewerText(result)).not.toContain('Sample Person');
+    for (const context of ['[Ontario]Have been delivered', '[Ontario]Have been delivered, Delivered to front door', '[Ontario]Have been delivered, Delivered successfully',
+      '[Ontario]Have been delivered, Delivered 1380000000']) {
+      expect(signed(context), context).not.toHaveProperty('signed_by');
+    }
   });
 
   it('chooses a row\'s clock from its place only when the place names one zone', () => {

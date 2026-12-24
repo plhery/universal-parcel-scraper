@@ -1,0 +1,7 @@
+{
+  "code": "The number of the answer, which the HTTP status gives too.",
+  "data.cashSum": "The money to collect or already paid for the order, in tenge; no import charge, and no result field holds it.",
+  "data.orderId": "The service's own record number.",
+  "data.paymentStatus.*": "Whether the sender's order is paid.",
+  "data.statusHistory[].predictDate": "The day the service had planned for each step; the delivery's own is `predictedDate`, which is read."
+}

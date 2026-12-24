@@ -53,6 +53,13 @@ export function southAfricanPostWording(type: string, comment: string): string {
   return clean(own.replace(PHONE, '')).replace(/[\s,;:-]+$/, '') || clean(type);
 }
 
+/** Who took a delivered or collected item, as its comment names them after "to :", "by :" or a colon alone. */
+function receiverOf(type: string, comment: string): string {
+  if (!/deliver|collect/i.test(type)) return '';
+  const name = clean(/:([\s\S]*)$/.exec(comment)?.[1]?.replace(PHONE, ''), 120);
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /** A scan's date ("2026/05/04") and 12-hour time ("3:43 PM"): the office's wall clock, read on South Africa's. */
 function scanTime(date: string, time: string): string {
   // Parsing in UTC checks the calendar fields only; the zone comes after.
@@ -63,7 +70,7 @@ function scanTime(date: string, time: string): string {
   return instant;
 }
 
-interface Scan { event: CarrierEvent; index: number }
+interface Scan { event: CarrierEvent; receiver: string; index: number }
 
 function scanOf($: CheerioAPI, row: Cheerio<Element>, index: number): Scan {
   const cells = row.children('td').map((_, cell) => $(cell).text()).get();
@@ -82,7 +89,7 @@ function scanOf($: CheerioAPI, row: Cheerio<Element>, index: number): Scan {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, index };
+  return { event, receiver: receiverOf(type, comment), index };
 }
 
 /** The labelled values of the summary above the history, by label in lower case. */
@@ -159,6 +166,7 @@ export function parseSouthAfricanPost(html: string, rawNumber: string): CarrierR
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
   const point = waiting?.location ?? '';
+  const receiver = stage === 'delivered' ? scans.find(({ event }) => event === current)!.receiver : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -167,6 +175,7 @@ export function parseSouthAfricanPost(html: string, rawNumber: string): CarrierR
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(receiver ? { signed_by: receiver } : {}),
     events,
   };
 }

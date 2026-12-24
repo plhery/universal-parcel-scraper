@@ -17,7 +17,7 @@ const NUMBER = /^(?:\d{12}|JJD\d{18})$/;
 const STAMP = /^(\d{2})\/(\d{2})\/(\d{4}) στις (\d{2}):(\d{2})$/;
 const NOT_FOUND = 'Δεν βρέθηκαν αποτελέσματα';
 // The delivery card names whoever took the parcel after its wording.
-const RECIPIENT = /\s*ΠΑΡΑΛΗΠΤΗΣ\s*:[\s\S]*$/u;
+const RECIPIENT = /\s*ΠΑΡΑΛΗΠΤΗΣ\s*:([\s\S]*)$/u;
 // A firewall or bot check's page in place of the tracker, which can come with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|challenge-platform|_Incapsula_Resource|requested URL was rejected|captcha/i;
 const MAX_ROWS = 300;
@@ -61,13 +61,15 @@ function branch(text: string): string {
 
 interface Scan {
   readonly index: number;
+  /** Who took the parcel, on the delivery card. */
+  readonly receiver: string;
   readonly event: CarrierEvent;
 }
 
 /**
  * One card: its wording, then lines for the clock, the place and the branch's
- * phone, and a map link for a branch. The phone and the map are not read; nor
- * is the delivery card's line naming who took the parcel.
+ * phone, and a map link for a branch. The phone and the map are not read. The
+ * delivery card's wording is followed by the name of who took the parcel.
  */
 function card($: CheerioAPI, node: Cheerio<Element>, index: number): Scan {
   const title = node.find('h4.card-title').first();
@@ -79,7 +81,8 @@ function card($: CheerioAPI, node: Cheerio<Element>, index: number): Scan {
   const local = wallClock(lines[0] ?? '');
   const location = branch(lines[1] ?? '');
   const stage = speedexStage(description);
-  return { index, event: {
+  const receiver = clean(RECIPIENT.exec(title.text())?.[1], 120);
+  return { index, receiver: /\p{L}/u.test(receiver) ? receiver : '', event: {
     local_time: local,
     ...(location ? { location } : {}),
     description,
@@ -130,6 +133,7 @@ export function parseSpeedex(html: string, raw: string): CarrierResult {
     || right.index - left.index).map((scan) => scan.event);
 
   const newest = events[0]!;
+  const receiver = scans.find((scan) => scan.receiver)?.receiver;
   // The delivery card settles a delivery; otherwise the newest scan with a stage.
   const stage = (delivery.length ? 'delivered' : events.find((event) => event.stage)?.stage) as Stage | undefined;
   return {
@@ -139,6 +143,7 @@ export function parseSpeedex(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(stage === 'delivered' && receiver ? { signed_by: receiver } : {}),
     events,
   };
 }

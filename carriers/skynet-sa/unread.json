@@ -1,0 +1,5 @@
+{
+  "connectionId": "The connection's own number, which the SignalR service gives beside the token that is read.",
+  "negotiateVersion": "The version of the SignalR handshake.",
+  "key.locationHash": "Where the server marked a component of its page; it goes back to the server as it came."
+}

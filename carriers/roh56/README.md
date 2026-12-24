@@ -25,7 +25,8 @@ tracking server, a Neoman GInfo system on roh56.com, which HGD, SRJ and the othe
 - Every row is written in China by Ronghui's network and states no zone, so each is dated on China's clock,
   with `carrier` as the basis.
 - The network's hub scans name the clerk who scanned, the courier and who signed, in brackets after the
-  sentence. Those are left out, with anything after a phone.
+  sentence. Those are left out of the wording, with anything after a phone. Who signed is `signed_by`, but
+  not a signature on a picture (图片签收) or the signing site's own.
 - `STATE` 3 is what the tracking page shows as delivered (送达！), with `ADATE` as the delivery time, and the
   parcel reads as delivered from it.
 - `statuses.json` writes the facility in a sentence as `…`.
@@ -34,7 +35,7 @@ tracking server, a Neoman GInfo system on roh56.com, which HGD, SRJ and the othe
 
 ## Limitations
 
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name, sender or recipient's name.
 
 ## Numbers
 

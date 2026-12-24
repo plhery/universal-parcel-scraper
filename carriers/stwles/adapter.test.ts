@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeStwlesNumber, parseStwles, STWLES_TRACK, StwlesTracker, stwlesText } from './adapter.js';
 import { statusMap, stwlesStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -35,7 +36,7 @@ describe('Shengtai Logistics tracking lookup', () => {
     const result = parseStwles(page('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '货物已由[杭州站]审核', last_update: '2023-06-06T19:26:12+08:00', last_update_local: '2023-06-06T19:26:12',
-      expected_delivery: null });
+      expected_delivery: null, sender_name: '百度' });
     const events = result.events!;
     expect(events.map((event) => event.description)).toEqual(['货物已由[杭州站]审核', '货物已由[杭州站]反馈为[配送成功]',
       '货物已从[杭州站]分站领货', '从[杭州站]到错货入库', '从[上海分拨中心]出库；下一站[杭州分拨中心]', '从[上海分拨中心]入库',
@@ -47,7 +48,21 @@ describe('Shengtai Logistics tracking lookup', () => {
       stage_source: 'carrier_map' });
     // The import row names no hub.
     expect(events.at(-1)).not.toHaveProperty('location');
-    expect(JSON.stringify(result)).not.toMatch(/13800000000|电话|供货商|百度|备注|小件员|管理员/);
+    // The station's own account is no courier, and its phone nobody's.
+    expect(JSON.stringify(result)).not.toMatch(/13800000000|电话|供货商|备注|小件员|管理员|courier/);
+  });
+
+  it('reads the courier with their mobile, the supplier and the next round’s day', () => {
+    const named = page('delivered').replaceAll('的小件员<font color ="red">[杭州站]', '的小件员<font color ="red">[示例甲]');
+    const result = parseStwles(named, NUMBER, READ_AT);
+    expect(result).toMatchObject({ courier_name: '示例甲', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toContain('示例甲');
+    expect(parseStwles(named.replaceAll('[13800000000]', '[]').replace('[百度]', '[]'), NUMBER, READ_AT)).not.toHaveProperty('courier_phone');
+    expect(parseStwles(page('delivered').replace('[百度]', '[]'), NUMBER, READ_AT)).not.toHaveProperty('sender_name');
+    const failed = (day: string) => page('delivered').replace('[配送成功]', '[滞留]').replace('再次配送时间：<font color="red">[]', `再次配送时间：<font color="red">[${day}]`);
+    expect(parseStwles(failed('2023-06-08'), NUMBER, READ_AT).expected_delivery).toBe('2023-06-08');
+    expect(parseStwles(failed(''), NUMBER, READ_AT).expected_delivery).toBeNull();
+    expect(parseStwles(failed('2023-06-31'), NUMBER, READ_AT).expected_delivery).toBeNull();
   });
 
   it('reads the recent example the same way', () => {

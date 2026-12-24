@@ -7,6 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, StCourierTracker } from './adapter.js';
 import { normalizeStCourierNumber, parseStCourier, ST_COURIER_CHECK, ST_COURIER_RESULT, stCourierWording } from './parser.js';
 import { stCourierStage, statusMap } from './status.js';
@@ -66,7 +67,7 @@ describe('ST Courier tracking adapter', () => {
     const result = parseStCourier(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-05T14:39:00Z', delivered_at: '2026-03-05T14:39:00Z',
-      expected_delivery: null, timezone: 'Asia/Kolkata' });
+      expected_delivery: null, signed_by: 'MR.SAMPLE RECIPIENT', timezone: 'Asia/Kolkata' });
     expect(result).not.toHaveProperty('summary_only');
     expect(result.events!.map((event) => [event.time, event.location ?? null, event.description, event.stage])).toEqual([
       ['2026-03-05T14:39:00Z', null, 'Delivered', 'delivered'],
@@ -76,8 +77,13 @@ describe('ST Courier tracking adapter', () => {
       ['2026-03-02T13:17:00Z', 'Exampleton hub, KA', 'Received at Hub', 'in_transit'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.local_time)).toBe(true);
-    // Who took the parcel and the phone number after it stay out.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE RECIPIENT|9876543210|MR\./);
+    // Who took the parcel is no part of the scan, and the phone number after the name stays out.
+    expect(viewerText(result)).not.toContain('SAMPLE RECIPIENT');
+    expect(JSON.stringify(result)).not.toContain('9876543210');
+    for (const wording of ['Delivered', 'Delivered to 9876543210']) {
+      expect(parseStCourier(edited('delivered', (body) => body.replace('Delivered to MR.SAMPLE RECIPIENT 9876543210', wording)), DELIVERED), wording)
+        .not.toHaveProperty('signed_by');
+    }
   });
 
   it('takes a booked summary’s delivery and its delivery time over a sparse history, and keeps its branches and kind out', async () => {

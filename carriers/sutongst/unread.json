@@ -1,0 +1,4 @@
+{
+  "fromCountry": "The country the parcel comes from. No result field holds the origin.",
+  "state": "The tracker's own code for the parcel, which stays at one value after the delivery; the rows give the stage."
+}

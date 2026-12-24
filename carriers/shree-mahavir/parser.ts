@@ -217,7 +217,7 @@ function projectJob($: CheerioAPI, row: Element): CarrierEvent {
   }, job);
 }
 
-/** One row of the delivery details: its day and clock, the delivering branch and the status. The receiver is not read. */
+/** One row of the delivery details: its day and clock, the delivering branch and the status. */
 function projectDelivery($: CheerioAPI, row: Element): CarrierEvent {
   const cells = $(row).children('td');
   if (cells.length !== 4) throw new SchemaError(PROVIDER, 'Shree Mahavir returned an incomplete delivery');
@@ -225,6 +225,13 @@ function projectDelivery($: CheerioAPI, row: Element): CarrierEvent {
   if (!description) throw new SchemaError(PROVIDER, 'Shree Mahavir returned a delivery without its status');
   const branch = office(cells.eq(1).text());
   return staged({ ...wallTimeOf(clean(cells.eq(0).text(), 60)), ...(branch ? { location: branch } : {}), description }, null);
+}
+
+/** Who took a delivered parcel, from the Receiver cell of the newest delivery row; the page lists the rows oldest first. */
+function receiver($: CheerioAPI, rows: readonly Element[]): string {
+  const newest = rows.at(-1);
+  const name = newest ? office($(newest).children('td').eq(2).text()) : '';
+  return /\p{L}/u.test(name) ? name : '';
 }
 
 /** The status line's own first line; an office's address and phone numbers can follow it, and are not read. */
@@ -244,8 +251,8 @@ const sameWording = (a: unknown, b: string) => clean(a, 200).toLowerCase() === b
  * nothing for gets the same page with the number and every field empty. Some
  * numbers show only their booking office and a status line, or an office to
  * contact in place of a status and no tables. The page must name the number
- * asked. The consignee is kept; the destination, the delivery's receiver and
- * the offices' addresses and phone numbers are not.
+ * asked. The consignee is kept, and the receiver of a delivered parcel; the
+ * destination office and the offices' addresses and phone numbers are not.
  */
 export function parseMahavir(html: string, raw: string): CarrierResult {
   const number = normalizeMahavirNumber(raw);
@@ -321,6 +328,7 @@ export function parseMahavir(html: string, raw: string): CarrierResult {
   const latest = events.find((event) => event.stage);
   const stage = summed?.stage ?? (latest?.stage as Stage | undefined);
   const source = summed?.source ?? latest?.stage_source;
+  const signer = stage === 'delivered' ? receiver($, deliveries) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: String(source) } : {}),
@@ -330,6 +338,7 @@ export function parseMahavir(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     timezone: ZONE,
     ...(/\p{L}/u.test(consignee) ? { receiver_name: consignee } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

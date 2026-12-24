@@ -118,6 +118,7 @@ export function parseReliablePage(html: string, raw: string): CarrierResult {
   const delivered = clean(box.attr('data-delivered') ?? '', 40) !== '';
   const lead = leadingScan(events, statusMap);
   const stage: Stage | undefined = delivered ? 'delivered' : lead?.stage as Stage | undefined;
+  const town = [clean(box.attr('data-dest-city') ?? '', 80), clean(box.attr('data-dest-province') ?? '', 40)].filter(Boolean).join(', ');
   const estimate = delivered ? null : readDay(box.attr('data-est')) ?? readDay(box.attr('data-est2'));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -126,6 +127,8 @@ export function parseReliablePage(html: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: estimate,
+    // A town a scan already names says nothing more.
+    ...(town && !events.some((event) => event.location === town) ? { receiver_address: town } : {}),
     events,
   };
 }

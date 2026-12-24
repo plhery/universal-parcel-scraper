@@ -3,6 +3,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { canadaProvinceTimeZone, countryCode, firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
@@ -47,6 +48,8 @@ const LOCAL_CARRIERS: readonly (readonly [RegExp, string])[] = [
 ];
 // A clause that names who took the parcel in, or gives a phone.
 const SIGNER = /^\s*(?:(?:Delivered|Signed(?:\s+by)?|Received\s+by|Recipient)\s*[:：]?\s+\S|(?:签收人|收件人|代收人)\s*[:：]?\s*\S)/iu;
+// The name after the row that says the parcel was delivered, or after a label for it.
+const SIGNED_BY = /(?:Have been delivered\s*[,，;；]\s*Delivered|(?:Signed|Received)\s+by)\s*[:：]?\s+(?!(?:to|at|in|on|by|with|successfully)\b)([^,，;；]{1,80})/iu;
 const SIGNER_WORD = /^\s*(?:Delivered|Signed|Received)/iu;
 const CONTACT = /电话|手机|联系|快递员|派送员|派件员|Tel\b|Phone|(?<![A-Z\d])\+?\d[\d\s-]{7,}\d/iu;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
@@ -78,6 +81,12 @@ export function sutongstText(value: string): string {
   // A row that is nothing but its signer keeps the word that says so.
   const said = kept.length ? kept.join('') : SIGNER_WORD.exec(clauses[0] ?? '')?.[0] ?? '';
   return said ? clean(`${prefix}${said}`, 300).replace(/[\s,，;；:：。]+$/gu, '') : '';
+}
+
+/** Who took the parcel in, as an English row names them. */
+function signerOf(sentence: string): string {
+  const name = clean(SIGNED_BY.exec(sentence)?.[1], 80);
+  return /\p{L}/u.test(name) && !CONTACT.test(name) ? name : '';
 }
 
 interface Clock {
@@ -147,13 +156,14 @@ function rowsOf(payload: unknown): { readonly reply: Record<string, unknown>; re
  * China's clock, a US state or a Canadian province on its zone; a leg between two places, or a place that names
  * no one zone, keeps its wall clock alone. A zone that would date a row after the lookup leaves it its wall
  * clock. `LatestState` stays InTransit after the delivery, so the stage is read from the rows. Who took the
- * parcel in is taken out.
+ * parcel in is a field, not a part of the row's words.
  */
 export function parseSutongst(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeSutongstNumber(raw);
   const { reply, rows } = rowsOf(payload);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   let destination = countryCode(reply.toCountry);
   for (const entry of rows) {
     if (!isRecord(entry) || typeof entry.context !== 'string' || entry.context.length > 4000) {
@@ -172,17 +182,21 @@ export function parseSutongst(payload: unknown, raw: string, readAt = Date.now()
     const instant = clock ? firstOccurrence(DateTime.fromISO(local, { zone: clock.zone })) : null;
     const dated = instant && instant.toMillis() <= readAt + CLOCK_SKEW_MS;
     const staged = sutongstStage(description);
-    events.push({
+    const event: CarrierEvent = {
       ...(dated ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: clock!.zone, time_zone_basis: 'place' } : {}),
       local_time: local, ...(place && !ROUTE.test(place) ? { location: place } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    events.push(event);
+    sentences.set(event, entry.context.replace(/<[^>]*>/gu, ' '));
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const handoff = handoffOf(reply, number);
+  const signer = stage === 'delivered'
+    ? events.map((event) => (event.stage === 'delivered' ? signerOf(sentences.get(event)!) : '')).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -192,6 +206,8 @@ export function parseSutongst(payload: unknown, raw: string, readAt = Date.now()
     expected_delivery: null,
     ...(destination && destination !== 'CN' ? { destination_country: destination } : {}),
     ...(handoff ? { delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

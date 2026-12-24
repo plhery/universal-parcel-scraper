@@ -32,7 +32,10 @@
     "provider_code",
     "location",
     "eta",
-    "weight"
+    "weight",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://rpx.co.id/tracking",
@@ -63,11 +66,11 @@
       "weight",
       "recipient_name",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "delivery_detail",
+      "destination"
     ],
     "discarded": [
-      "destination",
-      "delivery_detail",
       "proof_of_delivery",
       "coordinates",
       "remarks"

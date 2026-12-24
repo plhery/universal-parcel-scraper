@@ -35,15 +35,17 @@ consignment number from the public tracker on its website, over plain HTTP.
   not found.
 - Some numbers show only their booking office with "Booked By" or with an office to contact,
   without a day or rows. They fail as listed without history.
-- The consignee is kept as `receiver_name`. The destination center, the delivery receiver and the
+- The consignee is kept as `receiver_name`, and the delivery's Receiver as `signed_by` once the
+  parcel is delivered. The destination center is an office, not the consignee's town; it and the
   offices' addresses and phone numbers in the tooltips and the status line are not kept.
 - Old tracking links carry the plain number after `docno=`, and only a twelve-digit value is read
   from them. The current site's links carry the encrypted key, which names no number.
 
 ## Limitations
 
-- Delivery rows have not been seen on the current page. They are read as a day and clock, the
-  delivering branch and a status, and are staged by that status.
+- Delivery rows have not been seen on the current page. They are read by the
+  page's column titles as a day and clock, the delivering branch, the receiver and a status, and
+  are staged by that status.
 - Older consignments lose their rows and fields, and then read as not found.
 - The company's other site, `smespl.in`, now serves only an account login and is not used.
 

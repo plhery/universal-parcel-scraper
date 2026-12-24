@@ -25,7 +25,13 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "location",
+    "service_name",
+    "destination_country",
+    "receiver_address",
+    "sender_name",
+    "import_charges"
   ],
   "portal": {
     "url": "https://www.snwwe.com/pk-en/track-shipment?AWB={trackingNumber}",
@@ -37,14 +43,18 @@
       "history",
       "location",
       "service",
-      "destination"
+      "destination",
+      "sender_name",
+      "import_charges"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "service",
-      "destination"
+      "destination",
+      "sender_name",
+      "import_charges"
     ],
     "discarded": [
       "reference",

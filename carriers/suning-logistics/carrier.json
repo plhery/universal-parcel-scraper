@@ -26,7 +26,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "courier_name",
+    "courier_phone",
+    "eta"
   ],
   "portal": {
     "searchUrl": "https://wuliu.suning.com/home/toLogisticsDetail.htm",

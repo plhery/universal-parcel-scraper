@@ -1,0 +1,9 @@
+{
+  "collectDate": "The day of the collection, which the collection event gives with its time.",
+  "events[].speedCode": "SUUS's own system code for the event, whose number is read.",
+  "origins[].country": "The country the order leaves from. No result field holds the origin.",
+  "stageId": "The step of the page's progress bar.",
+  "statusId": "The number of the order's current status, which the events carry too.",
+  "timings[].tier": "The browser service's own note on how it opened the page.",
+  "transportType": "The mode of transport, \"road\", not a service's name."
+}

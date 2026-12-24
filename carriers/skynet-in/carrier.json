@@ -32,7 +32,9 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.skynetww.com/in-en/tracking?awb={trackingNumber}",
@@ -65,7 +67,9 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "service_name"
     ],
     "discarded": [
       "progress_rail",
@@ -73,9 +77,7 @@
       "awb_date",
       "delivered_at",
       "parcel_count",
-      "service_name",
       "customer_reference",
-      "recipient_name",
       "remarks",
       "proof_of_delivery"
     ],

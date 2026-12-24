@@ -1,15 +1,16 @@
 /**
  * ShaQ Express's tracker, `GET iam.shaqexpress.com/v2/en/tracking/<number>`. Its package page's script reads the
- * package from `data` (or the reply itself): its number (`trackingNumber`), a status, the customer, the sender's
- * address, a delivery window (`eta`) and its steps (`trackingHistory`, each a `name`, a `description` and a
+ * package from `data` (or the reply itself): its number (`trackingNumber`), a status, the shop that sends it
+ * (`partner`), the customer, the sender's address, a delivery window (`eta`) and its steps (`trackingHistory`, each a `name`, a `description` and a
  * `date`; steps not reached yet have no date). A number it holds nothing for gets HTTP 400 with the message
  * "Package not found".
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { statusMap } from './status.js';
@@ -22,6 +23,8 @@ const MAX_STEPS = 200;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{4,32}$/;
 const NOT_FOUND = /^package not found\.?$/i;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|captcha/i;
+// "2024-08-16 - 2024-08-19": the first and the last day of the delivery window.
+const WINDOW = /^(\d{4})-(\d{2})-(\d{2})\s+-\s+(\d{4})-(\d{2})-(\d{2})$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/;
 
 const squeeze = (value: string) => value.toUpperCase().replace(/[\s-]+/g, '');
@@ -94,6 +97,15 @@ function history(parcel: Record<string, unknown>): CarrierEvent[] {
   return events.sort((a, b) => order(b) - order(a));
 }
 
+/** The delivery window's days. A window written otherwise is named as unread. */
+function estimate(value: unknown): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'unread_estimates' | 'unread_estimate_values'> {
+  const [fromYear, fromMonth, fromDay, toYear, toMonth, toDay] = WINDOW.exec(clean(value, 60))?.slice(1).map(Number) ?? [];
+  const from = calendarDay(fromYear!, fromMonth!, fromDay!);
+  const to = calendarDay(toYear!, toMonth!, toDay!);
+  if (!from || !to || from > to) return { expected_delivery: null, ...unreadEstimates({ 'data.eta': value }) };
+  return { expected_delivery: to, ...(from < to ? { expected_delivery_from: from } : {}) };
+}
+
 /** The package the tracker returned for the number, bound to that number. */
 export function parseShaqReply(body: string, raw: string): CarrierResult {
   const number = normalizeShaqNumber(raw);
@@ -113,13 +125,17 @@ export function parseShaqReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = (own.stage ?? lead?.stage) as Stage | undefined;
   const source = own.stage ? own.stage_source : lead?.stage_source;
+  const recipient = clean(parcel.customerName, 200);
+  const shop = clean(parcel.partner, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: status || latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    expected_delivery: null,
+    ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(parcel.eta)),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(shop ? { sender_name: shop } : {}),
     events,
   };
 }

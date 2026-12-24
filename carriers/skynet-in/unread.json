@@ -1,0 +1,12 @@
+{
+  "results[].bookedOn": "The day of the booking, which the booking scan gives.",
+  "results[].deliveredOn": "The day of the delivery, which the delivery scan gives with its clock.",
+  "results[].events[].icon": "The name of the icon the page draws beside the scan.",
+  "results[].pieces": "How many pieces the shipment has. No result field holds a count.",
+  "results[].podImage": "The link of the proof of delivery's picture. No result field holds one.",
+  "results[].progressStep": "The step of the page's progress bar.",
+  "results[].route.from": "The country the shipment leaves from. No result field holds the origin.",
+  "results[].route.fromCode": "The country the shipment leaves from. No result field holds the origin.",
+  "results[].route.toCode": "The code of the destination country, whose name is read.",
+  "results[].status": "The status in capitals, which stands in only when the label key is missing."
+}

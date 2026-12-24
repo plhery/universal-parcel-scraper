@@ -38,8 +38,8 @@ Coordinadora. Tracked through its tracking page's own form.
 - `Tipo de Servicio` is the service name, and the country the destination country. The
   commitment date (`Fecha Compromiso`) is the estimate until the delivery, when the page fills
   it.
-- The recipient's name, state, city and postcode, who received the parcel, the guía's type, the
-  kind of shipment and the documentation date are not kept.
+- The recipient's name, their postcode, city and state, and who received a delivered parcel
+  (`Recibió`) are read. The guía's type, the kind of shipment and the documentation date are not.
 - The former site on `www.sendex.mx` still answers `/Home/RastreoRapido?guias={number}` with
   the guía as JSON, movement ids included, without a cookie or token. The adapter reads Sendex
   by Coordi's tracker instead.

@@ -29,7 +29,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "https://www.ste56.com/",

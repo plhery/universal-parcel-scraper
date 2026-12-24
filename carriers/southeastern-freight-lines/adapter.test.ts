@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SeflTracker, seflTracingUrl } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeSeflNumber, parseSefl, seflSigner, seflWording } from './parser.js';
 import { seflStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -14,7 +15,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const DELIVERED = '9100007';
 const IN_TRANSIT = '910000009';
 const UNKNOWN = '999999999';
-// The shipper, its ZIP code and the service centers', the phones and the appointment's hours.
+// The shipper, its ZIP code and the service centers', and the phones.
 const PRIVATE = /SHIPPERVILLE|\b\d{5}\b|1\(000\)|\b(?:SMC|HBT|DSC)\b|08:00 AM|05:00 PM/;
 /** A result without the consignee's address and the delivery's signer, which it keeps. */
 const unsigned = (result: CarrierResult) => ({ ...result, receiver_address: undefined, signed_by: undefined,
@@ -53,11 +54,11 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps each scan’s clock with its service center’s offset, and the appointment’s day as the estimate', () => {
+  it('keeps each scan’s clock with its service center’s offset, and the appointment’s hours as the estimate', () => {
     const result = parseSefl(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Closed Trailer SOR530004 to HUB TOWN service center Hold for Appointment',
-      last_update: '2026-10-13T10:02:00-05:00', expected_delivery: '2026-10-15', weight_kg: 172.365, receiver_address: 'CONSIGNEETON, TN 00094' });
+      last_update: '2026-10-13T10:02:00-05:00', expected_delivery: '2026-10-15 08:00–17:00', weight_kg: 172.365, receiver_address: 'CONSIGNEETON, TN 00094' });
     expect(result).not.toHaveProperty('signed_by');
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('summary_only');
@@ -78,6 +79,7 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered - Signed By: SAMPLE SIGNER', last_update: '2026-07-08T10:42:00-05:00', delivered_at: '2026-07-08T10:42:00-05:00',
       expected_delivery: null, weight_kg: 566.99, receiver_address: 'CONSIGNEETON, AL 00092', signed_by: 'SAMPLE SIGNER' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE SIGNER|AL 00092/);
     expect(result.events!.map((event) => [event.time, event.stage, event.provider_code])).toEqual([
       ['2026-07-08T10:42:00-05:00', 'delivered', 'DLV'],
       ['2026-07-08T06:30:00-05:00', 'out_for_delivery', 'CDY'],
@@ -112,7 +114,7 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
       expected_delivery: null });
     expect(parseSefl(edited('in-transit', ['At destination: HUB TOWN', 'Delivered to Customer']), IN_TRANSIT)).not.toHaveProperty('delivered_at');
     expect(parseSefl(withScan({ message: 'Out for Delivery on Trailer 530005', statusCode: 'CDY' }), IN_TRANSIT))
-      .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery on Trailer 530005', expected_delivery: '2026-10-15' });
+      .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery on Trailer 530005', expected_delivery: '2026-10-15 08:00–17:00' });
     // A wording the map does not know falls to its code, then to the shared wording rules.
     expect(parseSefl(withScan({ statusCode: 'OSD' }), IN_TRANSIT)).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
     const unknown = parseSefl(withScan({}), IN_TRANSIT);
@@ -126,7 +128,7 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
     // Without a history, the location alone.
     const summaryOnly = edited('in-transit', [/<detailInformation>[\s\S]*<\/detailInformation>/, '<detailInformation></detailInformation>']);
     expect(parseSefl(summaryOnly, IN_TRANSIT)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'At destination: HUB TOWN', last_update: null, summary_only: true, events: [], expected_delivery: '2026-10-15' });
+      last_status_text: 'At destination: HUB TOWN', last_update: null, summary_only: true, events: [], expected_delivery: '2026-10-15 08:00–17:00' });
     expect(() => parseSefl(summaryOnly.replace('At destination: HUB TOWN', 'Synthetic place'), IN_TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
     // A reply without the history's element reads the same.
@@ -139,6 +141,8 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
     expect(wall.events![0]).toMatchObject({ local_time: '2026-10-13T11:30:00' });
     expect(wall.events![0]).not.toHaveProperty('time');
     expect(parseSefl(withScan({ time: '' }), IN_TRANSIT).events![0]).toMatchObject({ local_time: '2026-10-13' });
+    // An appointment without its hours is its day.
+    expect(parseSefl(fixture('in-transit').replace('<appointmentEndTime>05:00 PM', '<appointmentEndTime>'), IN_TRANSIT)).toMatchObject({ expected_delivery: '2026-10-15' });
     // Without an appointment, the committed day; a day before the newest scan's is no estimate.
     const committed = edited('in-transit', [/<status>[^<]*<\/status>/, '<status></status>']);
     expect(parseSefl(committed, IN_TRANSIT)).toMatchObject({ expected_delivery: '2026-10-14' });

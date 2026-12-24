@@ -1,0 +1,9 @@
+{
+  "Reference": "The shipper's own reference, which identifies no parcel.",
+  "tracksHistory[].AmPmTime": "The scan's time in words, which its clock gives.",
+  "tracksHistory[].TrackDate": "The scan's day in words, which its clock gives.",
+  "tracksHistory[].TrackDateTime1": "The scan's day at midnight, which its clock gives.",
+  "tracksHistory[].TrackGeoLocation": "The map point of the branch that made the scan, whose town and country are read.",
+  "tracksHistory[].TracksEventTypeCode": "The step of the page's progress bar the scan falls under.",
+  "tracksHistory[].TracksEventTypeName": "The step of the page's progress bar the scan falls under."
+}

@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
@@ -61,6 +62,12 @@ function dayOf(value: string): string | null {
   return match ? calendarDay(Number(match[3]), Number(match[1]), Number(match[2])) : null;
 }
 
+/** A twelve-hour clock ("08:00 AM") as "08:00", or null. */
+function clockTime(value: string): string | null {
+  const match = CLOCK.exec(value);
+  return match ? `${String((Number(match[1]) % 12) + (match[3]!.toUpperCase() === 'P' ? 12 : 0)).padStart(2, '0')}:${match[2]}` : null;
+}
+
 /**
  * A scan's clock: its date and twelve-hour time, with the offset the reply
  * gives each scan for its service center's zone. A time without an offset
@@ -70,10 +77,9 @@ function clockOf(date: string, time: string, offset: string): { time?: string; l
   const day = dayOf(date);
   if (!day) throw new SchemaError(PROVIDER, 'Southeastern Freight Lines returned an invalid scan date');
   if (!time) return { local_time: day };
-  const match = CLOCK.exec(time);
-  if (!match) throw new SchemaError(PROVIDER, 'Southeastern Freight Lines returned an invalid scan time');
-  const hour = (Number(match[1]) % 12) + (match[3]!.toUpperCase() === 'P' ? 12 : 0);
-  const wall = `${day}T${String(hour).padStart(2, '0')}:${match[2]}:00`;
+  const clock = clockTime(time);
+  if (!clock) throw new SchemaError(PROVIDER, 'Southeastern Freight Lines returned an invalid scan time');
+  const wall = `${day}T${clock}:00`;
   if (!offset) return { local_time: wall };
   const instant = OFFSET.test(offset) ? explicitOffsetTime(`${wall}${offset}`) : null;
   if (!instant) throw new SchemaError(PROVIDER, 'Southeastern Freight Lines returned an invalid scan offset');
@@ -133,13 +139,16 @@ function weightKg(value: string): number | null {
 }
 
 /**
- * The delivery day SEFL expects: an appointment's day when the status names
- * one, else the committed day. A day before the newest scan's is stale.
+ * The delivery SEFL expects: an appointment's day, with its hours when given,
+ * when the status names one, else the committed day. A day before the newest
+ * scan's is stale.
  */
 function estimate(shipment: XmlNode, newestDay: string | null): string | null {
   const appointment = APPOINTMENT.exec(paddedDate(text(shipment, 'status', 500)))?.[1];
   const day = dayOf(appointment ?? text(shipment, 'committedDate', 16));
-  return day && !(newestDay && day < newestDay) ? day : null;
+  if (!day || (newestDay && day < newestDay)) return null;
+  const [from, to] = appointment ? [clockTime(text(shipment, 'appointmentStartTime', 16)), clockTime(text(shipment, 'appointmentEndTime', 16))] : [];
+  return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`).expected_delivery : day;
 }
 
 /** The wall day of a scan's clock, in its own zone. */
@@ -153,8 +162,7 @@ function dayOfScan(event: CarrierEvent | undefined): string | null {
  * form, without a MySEFL login: the condensed shipment with its scans, oldest
  * first. An unknown PRO gets an `error` naming it. The consignee's town, state
  * and ZIP code are read; the shipper, the pieces, the delay reason, the
- * appointment's hours, the service centers' phones and the interline fields
- * are not.
+ * service centers' phones and the interline fields are not.
  */
 export function parseSefl(xml: string, raw: string): CarrierResult {
   const pro = normalizeSeflNumber(raw);

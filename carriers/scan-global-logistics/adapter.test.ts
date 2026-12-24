@@ -25,7 +25,7 @@ describe('Scan Global Logistics replies', () => {
   it('reads the booking under the number, one row per name, place and instant, at the offset its two clocks differ by', () => {
     expect(parseScanGlobalReply(found, NUMBER)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
-      last_status_text: 'ARRIVED DESTINATION TERMINAL', last_update: '2026-03-04T15:50:00-06:00', expected_delivery: null,
+      last_status_text: 'ARRIVED DESTINATION TERMINAL', last_update: '2026-03-04T15:50:00-06:00', expected_delivery: null, weight_kg: 240,
       events: [
         { time: '2026-03-04T15:50:00-06:00', description: 'ARRIVED DESTINATION TERMINAL', location: 'CHICAGO, IL, US', stage: 'in_transit', stage_source: 'wording:language' },
         { time: '2026-03-04T11:15:00+01:00', description: 'DEPARTED ORIGIN AIRPORT/PORT/TERMINAL', location: 'COPENHAGEN, DK', stage: 'in_transit', stage_source: 'wording:language' },
@@ -56,6 +56,7 @@ describe('Scan Global Logistics replies', () => {
 
   it('reads only the booking whose shipment or house number is the number', () => {
     const rows = [milestone('PICKED UP', { actualUtc: '2026-03-03T12:40:00+00:00' })];
+    expect(parseScanGlobalReply(reply([{ ...booking(rows), goods: { totalWeightInKg: 0 } }]), NUMBER)).not.toHaveProperty('weight_kg');
     expect(parseScanGlobalReply(reply([booking(rows, { backboneRef: 'SGL0000000043', houseNo: NUMBER })]), NUMBER))
       .toMatchObject({ current_stage: 'accepted', last_update: '2026-03-03T12:40:00Z' });
     for (const results of [[booking(rows, { backboneRef: `${NUMBER}0`, houseNo: null, masterNo: NUMBER })], [booking(rows), booking(rows)]]) {

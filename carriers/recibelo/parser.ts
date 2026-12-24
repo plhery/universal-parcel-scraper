@@ -77,7 +77,7 @@ function parcelOf(rows: readonly unknown[], number: string): Record<string, unkn
 /**
  * The reply of `GET app.recibelo.cl/api/check-package-internal-id`, the lookup Recíbelo's
  * tracking page makes: a list of parcels under the number, each with its current status and its
- * statuses, newest first, on Chile's wall clock. The recipient's name is never read.
+ * statuses, newest first, on Chile's wall clock, and the recipient's name.
  */
 export function parseRecibelo(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRecibeloNumber(raw);
@@ -89,12 +89,14 @@ export function parseRecibelo(payload: unknown, raw: string): CarrierResult {
   const events = parcel.history_statuses.map(eventOf);
   const current = wording(parcel.current_status, 'parcel');
   const stage = recibeloStage(current);
+  const recipient = typeof parcel.contact_full_name === 'string' ? clean(parcel.contact_full_name, 120) : '';
+  const receiver = recipient ? { receiver_name: recipient } : {};
   const newest = events[0];
   if (!newest) {
     if (!stage) throw new NoHistoryError(PROVIDER, 'Recíbelo lists the parcel without its statuses', { reason: 'listed' });
     return {
       status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
-      last_status_text: current, last_update: null, expected_delivery: null, summary_only: true, events: [],
+      last_status_text: current, last_update: null, expected_delivery: null, ...receiver, summary_only: true, events: [],
     };
   }
   // The parcel's current status leads; it is the newest entry of its statuses.
@@ -105,6 +107,7 @@ export function parseRecibelo(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...receiver,
     events,
   };
 }

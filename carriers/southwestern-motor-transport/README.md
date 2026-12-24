@@ -26,19 +26,20 @@ Antonio, Texas. Its site is smtl.com. The adapter traces a PRO on SMT's Shipment
 
 - Each trace row has a town, a day, a status and a time. Clocks carry no zone and SMT runs across
   more than one time zone, so they stay local times. A row without a time keeps its day.
-- The row after a delivery gives the signer's name where the others give the town, and is left
-  out. The summary line, which repeats the signer, is not read.
+- The row after a delivery gives the signer's name where the others give the town: it is
+  `signed_by`, not a scan. The summary line, which repeats the signer, is not read.
 - The status line above the rows settles a delivery. Otherwise the newest staged row leads, and
   the status line stands in when no row has a stage.
-- The estimate is the delivery appointment's day, else the due day. It is dropped once it is
+- The estimate is the delivery appointment with its hours, else the due day. It is dropped once it is
   behind the history or the freight is delivered.
 - The weight is given in pounds and kept in kilograms.
-- The bill of lading, the purchase order, the handling units and pieces, the towns of the shipper
-  and consignee, the delivery's day and time on the summary and the delivery images are not read.
+- The consignee's town is the address until a row names it.
+- The bill of lading, the purchase order, the handling units and pieces, the shipper's town, the
+  delivery's day and time on the summary and the delivery images are not read.
 
 ## Limitations
 
-- No offsets, no sender, recipient or signer, and no proof of delivery.
+- No offsets, no sender's or recipient's name, and no proof of delivery.
 - An unknown PRO is never reported as not found.
 - A PRO reaches the adapter when it is filed under SMT: its digits are shared by many carriers, so
   no rule claims them and preflight does not ask it.

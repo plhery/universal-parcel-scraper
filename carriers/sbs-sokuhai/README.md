@@ -27,6 +27,8 @@ parcel's history for two months after collection. The adapter reads the tracker'
   配達中です. A status the map does not know falls back to the newest staged step.
 - Wordings carry no code. Statuses and step labels are mapped in [statuses.json](statuses.json);
   others fall to the shared wording rules.
+- A parcel left without a signature says where in the delivery step's label, 配達(置配(玄関ドア前)): the spot is
+  the delivery note.
 - Offices are written in full-width letters and digits and are normalized, as ＴＭ摂津１ to TM摂津1.
 - The page also gives the collecting and delivering offices' addresses and phones, which are not
   read.

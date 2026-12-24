@@ -25,7 +25,7 @@ delivery for online shops.
 - Status times are Chile's wall clock without a zone and are kept in `local_time`.
 - Statuses carry no code and are staged by their whole wording from [`statuses.json`](statuses.json);
   the page's script lists its steps and the statuses it hides.
-- The recipient's name is never read.
+- The recipient's name is read; the page shows it for the visitor to pick theirs.
 
 ## Limitations
 

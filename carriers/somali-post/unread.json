@@ -1,0 +1,8 @@
+{
+  "destination": "The destination country's name, beside its code, which is read.",
+  "history[].explanation": "The page's own gloss of the scan's UPU event code, the same for every item.",
+  "latestEventCode": "The newest scan's event code, which that scan gives.",
+  "message": "The sentence of an empty reply, whose `status` is read.",
+  "origin": "The country the item comes from. No result field holds the origin.",
+  "originCode": "The country the item comes from. No result field holds the origin."
+}

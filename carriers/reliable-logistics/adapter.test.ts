@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PAGE } from './adapter.js';
 import { parseReliablePage } from './parser.js';
 
@@ -26,8 +27,16 @@ describe('Reliable Logistics', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'Out for delivery', last_update: null, last_update_local: '2026-03-14T08:02:11', expected_delivery: '2026-03-16' });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    // The consignee's city on the block is not read.
-    expect(JSON.stringify(result)).not.toContain('"Burnaby"');
+    // An event already names the consignee's city.
+    expect(result).not.toHaveProperty('receiver_address');
+  });
+
+  it('reads the consignee’s city from the block when no event names it', () => {
+    const bound = parseReliablePage(found.replace('data-dest-city="Burnaby"', 'data-dest-city="Sampletown"'), NUMBER);
+    expect(bound.receiver_address).toBe('Sampletown, BC');
+    expect(viewerText(bound)).not.toContain('Sampletown');
+    const bare = found.replace('data-dest-city="Burnaby" data-dest-province="BC"', 'data-dest-city="" data-dest-province=""');
+    expect(parseReliablePage(bare, NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('reads a delivery from the block, an unknown code by its words, and an offset as an instant', () => {

@@ -23,7 +23,8 @@
   "capabilities": [
     "history",
     "location",
-    "offset_timestamps"
+    "offset_timestamps",
+    "weight"
   ],
   "portal": {
     "url": "https://tracking.scangl.com/{trackingNumber}",
@@ -51,7 +52,8 @@
       "status",
       "history",
       "location",
-      "offset_timestamps"
+      "offset_timestamps",
+      "weight"
     ],
     "discarded": [
       "service_name",
@@ -63,8 +65,7 @@
       "flight",
       "container_number",
       "related_tracking_numbers",
-      "parcel_count",
-      "weight"
+      "parcel_count"
     ],
     "unavailable": [
       "provider_code",

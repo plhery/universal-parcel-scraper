@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SPEED_AND_SAFE_API, speedAndSafeLookupUrl, SpeedAndSafeTracker } from './adapter.js';
 import { normalizeSpeedAndSafeNumber, parseSpeedAndSafe, speedAndSafeWording } from './parser.js';
@@ -49,12 +50,13 @@ describe('Gokulam Speed & Safe tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery with its scans at India’s offset, newest first, without the branch’s phone or the delivery’s area', () => {
+  it('reads a delivery with its scans at India’s offset, newest first, and the area it goes to, without the branch’s phone', () => {
     const result = parseSpeedAndSafe(fixture('delivered'), NUMBER);
+    expect(viewerText(result)).not.toContain('Example Nagar');
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-05-06T18:42:10+05:30', expected_delivery: null,
-      delivered_at: '2026-05-06T18:42:10+05:30', timezone: 'Asia/Kolkata',
+      delivered_at: '2026-05-06T18:42:10+05:30', receiver_address: 'Example Nagar, Testpur', timezone: 'Asia/Kolkata',
       events: [
         { time: '2026-05-06T18:42:10+05:30', location: 'Testpur-Franchisee', description: 'Delivered', provider_code: 'D',
           stage: 'delivered', stage_source: 'carrier_map' },
@@ -75,7 +77,16 @@ describe('Gokulam Speed & Safe tracking adapter', () => {
           stage: 'in_transit', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/0000000000|Example Nagar|Testpur\b(?!-)|Exampur|branchcontact|remarks/);
+    expect(JSON.stringify(result)).not.toMatch(/0000000000|branchcontact|remarks/);
+  });
+
+  it('names a town and its area once, and neither when the route gives none', () => {
+    expect(parseSpeedAndSafe(fixture('in-transit'), NUMBER).receiver_address).toBe('Exampur');
+    expect(parseSpeedAndSafe(changed('in-transit', (rows) => { rows[0]!.dest = 'Exampur-Franchisee'; }), NUMBER)).not.toHaveProperty('receiver_address');
+    for (const route of ['Sampleton-Testpur', 'Sampleton-( )', '']) {
+      expect(parseSpeedAndSafe(changed('in-transit', (rows) => { for (const row of rows) row.consignmentno = `${route}-${NUMBER}`; }), NUMBER), route)
+        .not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads a parcel on its way', () => {

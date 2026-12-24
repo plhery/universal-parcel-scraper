@@ -1,0 +1,6 @@
+{
+  "result.from": "The address the shipment was picked up at, which is the sender's.",
+  "result.pickupFrom.*": "The start of the window planned for the pickup; the pickup itself is an event.",
+  "result.pickupTo.*": "The end of the window planned for the pickup; the pickup itself is an event.",
+  "result.startTime.*": "When the pickup was planned; the pickup itself is an event."
+}

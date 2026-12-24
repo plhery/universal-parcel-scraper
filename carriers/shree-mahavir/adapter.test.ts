@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MAHAVIR_DETAIL, MAHAVIR_FORM, MahavirTracker } from './adapter.js';
 import { MAHAVIR_ORIGIN, mahavirDetailUrl, mahavirLookupFields, normalizeMahavirNumber, parseMahavir } from './parser.js';
 import { mahavirMappedStage, mahavirStage } from './status.js';
@@ -109,14 +110,20 @@ describe('Shree Mahavir HTTP adapter', () => {
     expect(older.events).toHaveLength(5);
   });
 
-  it('reads delivery rows by their status, at the delivering branch, without the receiver', () => {
+  it('reads delivery rows by their status, at the delivering branch, and who received a delivered parcel', () => {
     const delivered = parseMahavir(page({ status: 'DELIVERED Dated 22/08/26',
       deliveries: [['22/08/26 - 11:30 AM', 'HAZIRA SURAT', 'ASHA EXAMPLE', 'DELIVERED']] }), IN_TRANSIT);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-08-22T11:30:00' });
     expect(delivered.events![0]).toEqual({ local_time: '2026-08-22T11:30:00', location: 'HAZIRA SURAT', description: 'DELIVERED',
       stage: 'delivered', stage_source: expect.stringMatching(/^wording:/) });
     expect(delivered.events).toHaveLength(6);
-    expect(JSON.stringify(delivered)).not.toContain('ASHA');
+    expect(delivered.signed_by).toBe('ASHA EXAMPLE');
+    expect(JSON.stringify(delivered.events)).not.toContain('ASHA');
+    expect(viewerText(delivered)).not.toContain('ASHA');
+    for (const [name, status] of [['', 'DELIVERED'], ['-', 'DELIVERED'], ['ASHA EXAMPLE', 'RETURN TO ORIGIN']] as const) {
+      expect(parseMahavir(page({ status: '', deliveries: [['22/08/26 - 11:30 AM', 'HAZIRA SURAT', name, status]] }), IN_TRANSIT), `${name} ${status}`)
+        .not.toHaveProperty('signed_by');
+    }
     const returned = parseMahavir(page({ deliveries: [
       ['22/08/26 - 11:30 AM', 'HAZIRA SURAT', '', 'DELIVERY ATTEMPTED BY HAZIRA SURAT BUT NOT SUCCEED...'],
       ['23/08/26', 'HAZIRA SURAT', '', 'RETURN TO ORIGIN'],

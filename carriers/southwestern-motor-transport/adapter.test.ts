@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SMT_SCREEN } from './adapter.js';
 import { normalizeSmtNumber, parseSmtSession, parseSmtTrace } from './parser.js';
 import { statusMap } from './status.js';
@@ -105,11 +106,12 @@ describe('Southwestern Motor Transport screens', () => {
     expect(parseSmtSession(JSON.parse(OPENED))).toBe(PSID);
   });
 
-  it('reads the delivered sample: its rows from the pickup in Houston on their wall clocks, without the signer', () => {
+  it('reads the delivered sample: its rows from the pickup in Houston on their wall clocks, and the signer', () => {
     const result = parseSmtTrace(JSON.parse(DELIVERED), SAMPLE);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: null, last_update_local: '2026-10-22T10:55:00', expected_delivery: null, weight_kg: 46.72,
+      signed_by: 'SIGNER NAME',
       events: [
         { local_time: '2026-10-22T10:55:00', description: 'Delivered', location: 'ANGLETON, TX', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-10-22T08:30:00', description: 'Out for Delivery', location: 'HOUSTON, TX', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -118,15 +120,30 @@ describe('Southwestern Motor Transport screens', () => {
         { local_time: '2026-10-14T12:57:00', description: 'Pickup', location: 'HOUSTON, TX', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    // The signer, the bill of lading and the purchase order are never read.
-    for (const hidden of ['SIGNER', 'Signed by', 'SHIPPER']) expect(JSON.stringify(result)).not.toContain(hidden);
+    // The bill of lading and the purchase order are never read, and the signer's row is no scan.
+    for (const hidden of ['Signed by', 'SHIPPER']) expect(JSON.stringify(result)).not.toContain(hidden);
+    expect(viewerText(result)).not.toContain('SIGNER NAME');
+    for (const rows of [[['', '10/22/2026', 'Signed by', '10:55:00'], ['ANGLETON, TX', '10/22/2026', 'Delivered', '10:55:00']],
+      [['ANGLETON, TX', '10/22/2026', 'Delivered', '10:55:00']]]) {
+      expect(parseSmtTrace(screen({}, rows), PRO)).not.toHaveProperty('signed_by');
+    }
+  });
+
+  it('gives the consignee’s town until a row names it, and the appointment’s hours', () => {
+    const pickup = [['HOUSTON, TX', '10/14/2026', 'Pickup', '12:57:00']];
+    expect(parseSmtTrace(screen({ $STAT: 'In transit' }, pickup), PRO)).toMatchObject({ receiver_address: 'ANGLETON, TX', expected_delivery: '2026-10-21 12:00–16:00' });
+    expect(parseSmtTrace(JSON.parse(DELIVERED), SAMPLE)).not.toHaveProperty('receiver_address');
+    expect(parseSmtTrace(screen({ $STAT: 'In transit', DESTCITY: '' }, pickup), PRO)).not.toHaveProperty('receiver_address');
+    for (const [APPTTIME, APPTWNDW] of [['', ''], ['00:00:00', '00:00:00'], ['12:00:00', '']]) {
+      expect(parseSmtTrace(screen({ $STAT: 'In transit', APPTTIME: APPTTIME!, APPTWNDW: APPTWNDW! }, pickup), PRO).expected_delivery).toBe('2026-10-21');
+    }
   });
 
   it('leads with the newest staged row before a delivery, with the appointment or due day as the estimate', () => {
     const rows = [['HOUSTON, TX', '10/21/2026', 'Out for Delivery', '8:00:00'], ['HOUSTON, TX', '10/14/2026', 'Pickup', '']];
     const moving = parseSmtTrace(screen({ $STAT: 'Out for delivery' }, rows), PRO);
     expect(moving).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery',
-      last_update_local: '2026-10-21T08:00:00', expected_delivery: '2026-10-21' });
+      last_update_local: '2026-10-21T08:00:00', expected_delivery: '2026-10-21 12:00–16:00' });
     expect(moving.events?.at(-1)).toMatchObject({ local_time: '2026-10-14', description: 'Pickup' });
     expect(parseSmtTrace(screen({ $STAT: 'In transit', APPTDATE: '' }, rows.slice(1)), PRO)).toMatchObject({ expected_delivery: '2026-10-15' });
     // A day behind the newest row is stale.

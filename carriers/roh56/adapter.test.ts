@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ROH56_API, ROH56_SITE, Roh56Tracker, roh56LookupUrl } from './adapter.js';
 import { normalizeRoh56Number, parseRoh56, roh56Row } from './parser.js';
 import { roh56Stage, statusMap } from './status.js';
@@ -74,10 +75,21 @@ describe('Ronghui Supply Chain tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/某某|扫描员|收件员|派件员|签收人|管理员/);
   });
 
+  it('reads who signed for the parcel, for the owner alone', () => {
+    const result = parseRoh56(raw('network').replace('签收人是【图片签收】', '签收人是【张样本】'), NETWORK, READ_AT);
+    expect(result).toMatchObject({ signed_by: '张样本', last_status_text: '快件已【签收】,签收网点是【西安港务站】' });
+    expect(viewerText(result)).not.toContain('张样本');
+    expect(parseRoh56(raw('network'), NETWORK, READ_AT)).not.toHaveProperty('signed_by');
+  });
+
   it('leaves out the staff a row names and anything after a phone', () => {
     expect(roh56Row('快件到达【广州分拨】,上一站是【广州神山站】,扫描员是【某某】')).toEqual({ description: '快件到达【广州分拨】,上一站是【广州神山站】' });
     expect(roh56Row('【西安港务站】已做派件扫描，扫描员是【某某】,派件员是【某某】')).toEqual({ description: '【西安港务站】已做派件扫描' });
-    expect(roh56Row('快件已【签收】,签收网点是【西安港务站】签收人是【某某】')).toEqual({ description: '快件已【签收】,签收网点是【西安港务站】' });
+    expect(roh56Row('快件已【签收】,签收网点是【西安港务站】签收人是【某某】')).toEqual({ description: '快件已【签收】,签收网点是【西安港务站】', signedBy: '某某' });
+    // A signature on a picture, or by the site itself, names nobody.
+    for (const nobody of ['图片签收', '西安港务站(管理员)']) {
+      expect(roh56Row(`快件已【签收】,签收网点是【西安港务站】签收人是【${nobody}】`)).toEqual({ description: '快件已【签收】,签收网点是【西安港务站】' });
+    }
     expect(roh56Row('您的货物已到达派送网点，联系电话13800000000')).toEqual({ description: '您的货物已到达派送网点' });
     expect(roh56Row('已签收')).toEqual({ description: '已签收' });
   });

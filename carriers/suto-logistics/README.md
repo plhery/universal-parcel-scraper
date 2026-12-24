@@ -20,8 +20,9 @@ intermediate.
 
 The adapter keeps each row's sentence and the first place it names, and stages the rows by their
 scan words (`statuses.json`); the shared wording rules come first, so a return signed for at the
-sender's branch stays a return. It takes the signatory out of a delivery row, and any clause naming a
-courier or a phone.
+sender's branch stays a return. It takes the signatory, and any clause naming a courier or a
+phone, out of the row; the signatory and the courier of the round are result fields. A delivery
+signed for with a picture (图片签收) names nobody.
 
 ## Links
 

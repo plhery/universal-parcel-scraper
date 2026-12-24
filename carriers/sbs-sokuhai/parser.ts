@@ -38,6 +38,8 @@ const STEPS = [
   { label: 'txtMotidasi', clock: 'txtChiYmd', office: 'txtChiShop' },
   { label: 'txtHaitatu', clock: 'txtHaiymd', office: 'txtHaiShop' },
 ] as const;
+// Where a parcel was left without a signature, in the delivery step's label: "配達(置配(玄関ドア前))".
+const LEFT = /^配達\(置配\((.+)\)\)$/;
 // The tracker keeps a history for two months; a clock more than a day after the read is last year's.
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -114,6 +116,7 @@ export function parseSbs(html: string, raw: string, readAt = Date.now()): Carrie
   // The page's status is the parcel's; a step's label tells less, as 持出 beside 配達中です.
   const current = sbsStage(status) ?? events.map((event) => sbsStage(event.description ?? '')).find(Boolean) ?? null;
   const newest = events[0];
+  const left = current?.stage === 'delivered' ? LEFT.exec(field($, 'txtHaitatu') ?? '')?.[1] : undefined;
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -121,6 +124,7 @@ export function parseSbs(html: string, raw: string, readAt = Date.now()): Carrie
     last_update: newest?.time ?? null,
     expected_delivery: null,
     timezone: TIMEZONE,
+    ...(left ? { delivery_note: left } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

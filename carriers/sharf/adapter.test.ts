@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseSharfReply } from './parser.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -32,8 +33,23 @@ describe('Sharf', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'SE ENTREGO PAQUETE', last_update: null, last_update_local: '2026-03-05T10:32:00', expected_delivery: null,
       unread_estimates: ['data.entrega_estimada'] });
-    // The contacts, addresses, motives and photos are never read.
-    expect(JSON.stringify(result)).not.toMatch(/EJEMPLO|example\.com|AUSENTE/);
+    // The rows name nobody; the sender's address, the motives and the photos are never read.
+    expect(JSON.stringify(result.events)).not.toMatch(/EJEMPLO/);
+    expect(JSON.stringify(result)).not.toMatch(/AV\. EJEMPLO|ALMACEN|MIRAFLORES|example\.com|AUSENTE/);
+  });
+
+  it('reads the sender’s name and the recipient’s name and address from the order’s two ends', () => {
+    const result = parseSharfReply(found, NUMBER);
+    expect(result).toMatchObject({ sender_name: 'EJEMPLO REMITENTE', receiver_name: 'EJEMPLO DESTINATARIO', receiver_address: 'JR. EJEMPLO 200\nSURCO' });
+    for (const own of ['EJEMPLO DESTINATARIO', 'JR. EJEMPLO 200']) expect(viewerText(result), own).not.toContain(own);
+    const ends = (to: Record<string, unknown> | null) => parseSharfReply(withData({ pedido_saio: { ...reply.data.pedido_saio,
+      detallePedido: to ? [{ orden: 2, ...to }] : null } }), NUMBER);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) {
+      expect(ends(null), field).not.toHaveProperty(field);
+      expect(ends({ contacto: '', direccion: ' ', distrito: null }), field).not.toHaveProperty(field);
+    }
+    // The parcel waits at a Punto Sharf: its address isn't the recipient's.
+    expect(ends({ direccion: 'JR. EJEMPLO 200', puntoScharff: {} })).not.toHaveProperty('receiver_address');
   });
 
   it('reads EAG as the drop-off at the origin Punto Sharf until the parcel moves, then as its arrival at the destination one', () => {

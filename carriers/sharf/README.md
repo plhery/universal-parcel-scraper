@@ -34,7 +34,9 @@ of worded rows. A lookup that fails to reach the tracker or hangs gets one more 
 - Like the page, the adapter shows the order's creation as its first row.
 - Rows carry a date and an hour without a zone, kept as wall clocks.
 - The delivery estimate's format is unknown, so it is named in `unread_estimates` rather than read.
-  The contacts, addresses, Punto Sharf details, motives and delivery photos are not read.
+  The
+  order's two ends give the sender's name and the recipient's name and address. The sender's address,
+  Punto Sharf details, motives and delivery photos are not read.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's
   script reads, and no rule offers Sharf.
 

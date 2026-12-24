@@ -23,8 +23,9 @@ Pakistan page of the network's site, snwwe.com.
 - Events are staged by their name, with the page's details as the description. `Held in Branch` is an exception, as
   the page shows it. A message sent to the recipient keeps the stage of the scan before it.
 - The second details field, which the page shows only in its delivered banner, is free text that can carry phone
-  numbers and names; it is not read. Nor are the shipper's reference or the proof of delivery, which asks for the
-  destination postcode.
+  numbers and names. Only the message sent to the recipient is read there, for the shipper it names and the duties
+  to pay. The shipper's reference is not read, nor the proof of delivery, which asks for the destination postcode.
+- The destination's town is the address until a scan names it.
 
 ## Limitations
 

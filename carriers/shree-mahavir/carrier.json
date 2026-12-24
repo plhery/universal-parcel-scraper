@@ -30,7 +30,8 @@
     "history",
     "location",
     "provider_code",
-    "receiver_name"
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.shreemahavircourier.com/",
@@ -58,11 +59,11 @@
       "origin",
       "awb_date",
       "recipient_name",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "discarded": [
       "destination",
-      "signatory",
       "office_addresses",
       "office_contact_details"
     ],

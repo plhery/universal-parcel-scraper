@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPEEDEX_TRACKER, SpeedexTracker } from './adapter.js';
 import { normalizeSpeedexNumber, parseSpeedex } from './parser.js';
 import { speedexStage, statusMap } from './status.js';
@@ -36,10 +37,10 @@ describe('Speedex HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery newest first on the branches’ wall clocks, without the recipient or the branches’ details', () => {
+  it('reads a delivery newest first on the branches’ wall clocks, with who took it and without the branches’ details', () => {
     const result = parseSpeedex(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Η ΑΠΟΣΤΟΛΗ ΠΑΡΑΔΟΘΗΚΕ', last_update: null, last_update_local: '2026-03-04T11:30:00', expected_delivery: null });
+      last_status_text: 'Η ΑΠΟΣΤΟΛΗ ΠΑΡΑΔΟΘΗΚΕ', last_update: null, last_update_local: '2026-03-04T11:30:00', expected_delivery: null, signed_by: 'ΔΕΙΓΜΑ ΠΑΡΑΛΗΠΤΗ' });
     expect(scans(DELIVERED, 'delivered')).toEqual([
       ['2026-03-04T11:30:00', 'Η ΑΠΟΣΤΟΛΗ ΠΑΡΑΔΟΘΗΚΕ', 'delivered', 'ΝΕΑ ΔΟΚΙΜΗ'],
       // A message to the recipient moves nothing.
@@ -59,7 +60,11 @@ describe('Speedex HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && !('point' in event))).toBe(true);
     expect(result.events![0]).toMatchObject({ stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗ|ΔΟΚΙΜΗΣ 1|ΠΑΡΑΔΕΙΓΜΑΤΟΣ|210|Google|38\.0000/);
+    expect(viewerText(result)).not.toContain('ΔΕΙΓΜΑ ΠΑΡΑΛΗΠΤΗ');
+    for (const empty of ['ΠΑΡΑΛΗΠΤΗΣ: ', 'ΠΑΡΑΛΗΠΤΗΣ: -', '']) {
+      expect(parseSpeedex(fixture('delivered').replace('ΠΑΡΑΛΗΠΤΗΣ: ΔΕΙΓΜΑ ΠΑΡΑΛΗΠΤΗ', empty), DELIVERED), empty).not.toHaveProperty('signed_by');
+    }
+    expect(JSON.stringify({ ...result, signed_by: '' })).not.toMatch(/ΠΑΡΑΛΗΠΤΗ|ΔΟΚΙΜΗΣ 1|ΠΑΡΑΔΕΙΓΜΑΤΟΣ|210|Google|38\.0000/);
   });
 
   it('reads a parcel held at the branch after a missed delivery', () => {

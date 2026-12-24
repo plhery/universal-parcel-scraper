@@ -65,8 +65,10 @@ function commitment(text: string): string | null {
   return match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
 }
 
-/** The card's fields this adapter reads, by their label. The recipient's are not read. */
-const FIELDS = new Set(['numero de guia', 'pais', 'tipo de servicio', 'fecha compromiso']);
+/** The card's fields this adapter reads, by their label. */
+const FIELDS = new Set(['numero de guia', 'destinatario', 'pais', 'estado', 'ciudad', 'codigo postal', 'tipo de servicio', 'fecha compromiso']);
+// Under the movements: "Recibió: <name>".
+const RECEIVED_BY = /^Recibi[óo]\s*:\s*(.*)$/iu;
 
 function fields($: CheerioAPI, card: Cheerio<AnyNode>): Map<string, string> {
   const found = new Map<string, string>();
@@ -150,6 +152,10 @@ export function parseSendex(html: string, raw: string): CarrierResult {
   const service = shown.get('tipo de servicio');
   const destination = shown.get('pais');
   const country = destination ? countryCode(destination) : null;
+  const recipient = shown.get('destinatario');
+  const town = [shown.get('codigo postal'), shown.get('ciudad')].filter(Boolean).join(' ');
+  const address = shown.get('ciudad') ? [town, shown.get('estado')].filter(Boolean).join(', ') : '';
+  const receivedBy = stage === 'delivered' ? value(RECEIVED_BY.exec(clean(card.find('.sdx-recibio').first().text(), 200))?.[1] ?? '') : '';
   const expected = stage === 'delivered' || stage === 'returned' ? null : commitment(shown.get('fecha compromiso') ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -159,6 +165,9 @@ export function parseSendex(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(receivedBy ? { signed_by: receivedBy } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

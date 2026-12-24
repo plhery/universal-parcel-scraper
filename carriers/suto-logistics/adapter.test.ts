@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fetchTrusting } from '../../core/transport/https.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { SECTIGO_DV_R36 } from '../homexpress/certificate.js';
 import { adapter, normalizeSutoNumber, parseSutoPage, SUTO_PAGE, sutoLookup, sutoStage, SutoTracker, sutoWording } from './adapter.js';
 
@@ -24,7 +25,7 @@ const page = (rows: readonly (readonly [string, string])[], number = NUMBER, aft
 <div class="txtbox">${rows.map(([time, text]) => `<ul>\n<li>${time}</li>\n<li>${text}</li>\n</ul>`).join('\n')}</div>${after}</section>`;
 
 describe('Suto Logistics pages', () => {
-  it("reads the public sample's rows newest first on their wall clocks, without the signatory", () => {
+  it("reads the public sample's rows newest first on their wall clocks, a signature by picture naming nobody", () => {
     const result = parseSutoPage(delivered, NUMBER);
     expect(result.events!.map(({ local_time, description, provider_code, location, stage, stage_source }) =>
       [local_time, description, provider_code ?? null, location ?? null, stage ?? null, stage_source ?? null])).toEqual([
@@ -42,6 +43,17 @@ describe('Suto Logistics pages', () => {
       last_status_text: '快件已签收，签收站点【绍兴孙端分部】', last_update: null, last_update_local: '2026-12-08T13:00:59',
       expected_delivery: null, events: result.events });
     expect(JSON.stringify(result)).not.toContain('图片签收');
+  });
+
+  it('reads who signed and the courier of the round, and neither once the parcel went back', () => {
+    const rows: [string, string][] = [['2026-11-03 10:00:00', '快件已签收，签收人【示例甲】，签收站点【示例分部】'],
+      ['2026-11-03 09:00:00', '派件中【示例分部】，派件员【示例乙 13800000000】']];
+    const result = parseSutoPage(page(rows), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '示例甲', courier_name: '示例乙', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/示例甲|示例乙|1380000/);
+    const none = parseSutoPage(page([['2026-11-03 10:00:00', '快件已签收，签收人【】，签收站点【示例分部】'], ['2026-11-03 09:00:00', '派件中【示例分部】']]), NUMBER);
+    expect(none).not.toHaveProperty('signed_by');
+    expect(none).not.toHaveProperty('courier_name');
   });
 
   it("takes out signatories, couriers and phones, keeps a return as one, and orders rows by their clocks", () => {

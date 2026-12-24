@@ -74,6 +74,15 @@ function namedNumber(row: Record<string, unknown>): string {
   return named.slice(named.lastIndexOf('-') + 1).trim();
 }
 
+// The route's end, "-Testpur( Example Nagar )-00000000": the consignee's town, then the area of it the ERP delivers in.
+const DESTINATION = /-\s*([^-()]{1,80}?)\s*\(\s*([^()]{0,80}?)\s*\)\s*-[^-]*$/;
+
+/** Where a row's route ends, as "Example Nagar, Testpur", or an empty string. */
+function destinationOf(row: Record<string, unknown>): string {
+  const [, town = '', area = ''] = DESTINATION.exec(String(row.consignmentno)) ?? [];
+  return [...new Set([clean(area, 80), clean(town, 80)])].filter((part) => /\p{L}/u.test(part)).join(', ');
+}
+
 interface Scan { at: number; key: string; event: CarrierEvent; staged: ClassifiedWording | null }
 
 /**
@@ -81,7 +90,8 @@ interface Scan { at: number; key: string; event: CarrierEvent; staged: Classifie
  * arrival (`I`) is at `dest`, and the page words them "Dispatched to …" and
  * "Arrived at …"; the scan's place is the branch it was made at. An out for
  * delivery (`O`) or delivery (`D`) row is at its `source` branch: its `dest`
- * is the delivery's area. The branch's phone and the remarks are not read.
+ * is the delivery's area, which the route gives too. The branch's phone and the
+ * remarks are not read.
  */
 function projectRow(row: unknown, number: string): Scan {
   if (!isRecord(row)) invalid('Gokulam Speed & Safe returned an invalid scan');
@@ -140,6 +150,9 @@ export function parseSpeedAndSafe(reply: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = scans.find((scan) => scan.staged);
   const staged = current?.staged;
+  // Once a scan names the place, the scans say it.
+  const destination = destinationOf(rows[0] as Record<string, unknown>);
+  const named = events.some(({ location, description }) => `${location ?? ''}\n${description}`.toLowerCase().includes(destination.toLowerCase()));
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -147,6 +160,7 @@ export function parseSpeedAndSafe(reply: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(staged?.stage === 'delivered' ? { delivered_at: current!.event.time! } : {}),
+    ...(destination && !named ? { receiver_address: destination } : {}),
     timezone: 'Asia/Kolkata',
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

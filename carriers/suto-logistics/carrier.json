@@ -26,7 +26,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.sut56.com/service-query?no={trackingNumber}",
@@ -37,16 +40,19 @@
       "status",
       "history",
       "location",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
-    "discarded": [
-      "signatory"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

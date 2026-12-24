@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SOUTH_AFRICAN_POST_TRACKER, SouthAfricanPostTracker } from './adapter.js';
 import { normalizeSouthAfricanPostNumber, parseSouthAfricanPost, southAfricanPostWording } from './parser.js';
 import { southAfricanPostCommentStage, southAfricanPostStage, southAfricanPostTypeStage, statusMap } from './status.js';
@@ -39,11 +40,11 @@ describe('South African Post Office tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery newest first with each scan on South Africa’s clock and its branch, without the person who took it', () => {
+  it('reads a delivery newest first with each scan on South Africa’s clock and its branch, and the person who took it', () => {
     const result = parseSouthAfricanPost(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-05-12T12:05:00+02:00', delivered_at: '2026-05-12T12:05:00+02:00',
-      expected_delivery: null, pickup_point: 'SAMPLE TOWN' });
+      expected_delivery: null, pickup_point: 'SAMPLE TOWN', signed_by: 'A SAMPLE PERSON' });
     expect(result.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
       ['2026-05-12T12:05:00+02:00', 'SAMPLE TOWN', 'Delivered', 'delivered'],
       ['2026-05-08T09:14:00+02:00', 'SAMPLE TOWN', 'First Notification to recipient', 'ready_for_pickup'],
@@ -56,7 +57,16 @@ describe('South African Post Office tracking adapter', () => {
     ]);
     expect(result.events!.every(event => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('last_update_local');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON/);
+    expect(JSON.stringify(result.events)).not.toMatch(/SAMPLE PERSON/);
+    expect(viewerText(result)).not.toContain('SAMPLE PERSON');
+  });
+
+  it('names nobody for a delivery without a name, nor for an item not delivered', () => {
+    for (const [type, comment] of [['Delivered/Collected', 'Delivered to :'], ['Delivered/Collected', 'Delivered to : 000 000 0000'],
+      ['Delivered/Collected', 'Delivered'], ['Held In customs', 'Detention notice: invoice needed']] as const) {
+      expect(parseSouthAfricanPost(withRows(row(1, type, '2026/05/12', '12:05 PM', 'SAMPLE TOWN', comment)), DELIVERED), comment)
+        .not.toHaveProperty('signed_by');
+    }
   });
 
   it('names the office that sent the notice as the pickup point, and none for an item that moved on from it', () => {

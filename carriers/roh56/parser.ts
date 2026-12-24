@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { namedSigner } from '../../core/result/relayed.js';
 import { parseGinfo, type GinfoRowText, type GinfoRowZone, type GinfoTenant } from '../hgd/ginfo.js';
 import { roh56Stage, statusMap } from './status.js';
 
@@ -15,6 +16,8 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
 const HOME = 'Asia/Shanghai';
 // A member of staff a row names in brackets: "扫描员是【…】", "派件员是【…】", "签收人是【…】".
 const STAFF = /[,，]?\s*(?:扫描员|收件员|派件员|揽收员|快递员|操作员|司机|签收人)\s*(?:是|为)?\s*[:：]?\s*【[^【】]*】/gu;
+// The site that signed a parcel off, which can stand for the person too: "签收网点是【…】签收人是【…(管理员)】".
+const SIGNING_SITE = /签收网点是【([^【】]*)】/u;
 // Anything else that names a phone: the wording stops before it.
 const CONTACT = /(?:联系)?(?:电话|手机)(?:号码?)?[:：]?\s*\d|1[3-9]\d{9}|\d{3,4}-\d{7,8}/u;
 
@@ -25,11 +28,13 @@ export function normalizeRoh56Number(raw: string): string {
   return number;
 }
 
-/** A row's wording, without the staff who scanned, delivered or signed for the parcel, or a phone. */
+/** A row's wording, without the staff who scanned or delivered the parcel, who signed for it, or a phone. */
 export function roh56Row(info: string): GinfoRowText {
   const text = info.replace(STAFF, '');
   const contact = CONTACT.exec(text);
-  return { description: (contact ? text.slice(0, contact.index) : text).replace(/[\s,，；;：:]+$/u, '').trim() };
+  const signer = namedSigner(info);
+  return { description: (contact ? text.slice(0, contact.index) : text).replace(/[\s,，；;：:]+$/u, '').trim(),
+    ...(signer && signer !== SIGNING_SITE.exec(info)?.[1] ? { signedBy: signer } : {}) };
 }
 
 /** Every row is written in China by Ronghui's network, on China's clock. */

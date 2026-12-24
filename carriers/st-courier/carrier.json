@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.stcourier.com/",
@@ -51,15 +52,15 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
       "destination",
       "service_name",
       "parcel_count",
-      "awb_date",
-      "recipient_name"
+      "awb_date"
     ],
     "unavailable": [
       "eta",

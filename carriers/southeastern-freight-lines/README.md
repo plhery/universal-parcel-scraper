@@ -33,11 +33,11 @@ Tracked through the Web Connect tracing service behind its tracer's live tracing
   scan with a stage decides, since the location stays "At destination" through the delivery run.
 - A delivery keeps "Delivered - Signed By:" and the signer's name in its wording, and is staged
   without it. The name is `signed_by`, from the delivery or else from the shipment's status.
-- The estimate is the appointment's day when the status names one, else the committed day. It
+- The estimate is the appointment with its hours when the status names one, else the committed day. It
   is dropped once the freight is delivered, or when it falls before the newest scan's day.
 - The weight in pounds becomes kilograms.
 - The consignee's town, state and ZIP code are `receiver_address`. The shipper's, the piece
-  count, the delay reason, the appointment's hours, the service centers' phones and the interline
+  count, the delay reason, the service centers' phones and the interline
   fields are not read.
 
 ## Limitations

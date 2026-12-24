@@ -1,0 +1,12 @@
+{
+  "configHash": "The page's own build number, beside the reply.",
+  "data_list[].dest_city": "The city of the airport the waybill flies to, not where a parcel is addressed.",
+  "data_list[].origin_city": "The city of the airport the waybill leaves from.",
+  "data_list[].flights[].*": "The flight's number, aircraft, pieces and planned times: a schedule, not a promise for the parcel. Its real departure and arrival are rows.",
+  "data_list[].gross_weight": "The weight of the whole waybill, which the page prints without a unit.",
+  "data_list[].id": "The tracker's own record number.",
+  "data_list[].messages[].stage": "The step of the page's progress bar the row falls under.",
+  "data_list[].messages_stages[]": "The steps of the page's progress bar.",
+  "data_list[].pcs": "How many pieces the waybill has. No result field holds a count.",
+  "data_list[].status": "The waybill's current status in a word, which its newest row says with its time."
+}

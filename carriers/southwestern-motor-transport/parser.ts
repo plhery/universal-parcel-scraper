@@ -1,5 +1,6 @@
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -25,6 +26,7 @@ const COLUMNS = ['SHPCTY', 'SHPDATE', 'SHPSTS', 'SHPTIME'] as const;
 // "10/22/2026", and "8:30:00" or "10:55:00": the terminal's wall clock, without a zone.
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const CLOCK = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+const MIDNIGHT = /^0?0:00(?::00)?$/;
 // A town and its state, as "ANGLETON, TX".
 const PLACE = /^\p{L}[\p{L} .'-]{0,59}, [A-Z]{2}$/u;
 // The row after a delivery that gives the signer's name where the others give the town.
@@ -100,10 +102,10 @@ function wallClock(day: string, time: string): string {
   return `${date}T${clock[1]!.padStart(2, '0')}:${clock[2]}:${clock[3] ?? '00'}`;
 }
 
-/** The trace's rows, newest first, without the signer's row. */
-function history(subfiles: Record<string, unknown>): CarrierEvent[] {
+/** The trace's rows, newest first, and the name in the signer's row, which is no scan. */
+function history(subfiles: Record<string, unknown>): { events: CarrierEvent[]; signer: string } {
   const subfile = subfiles[HISTORY];
-  if (subfile === undefined) return [];
+  if (subfile === undefined) return { events: [], signer: '' };
   if (!isRecord(subfile) || !Array.isArray(subfile.data) || !Array.isArray(subfile['field names'])) {
     return invalid('Southwestern Motor Transport returned an invalid trace');
   }
@@ -112,13 +114,17 @@ function history(subfiles: Record<string, unknown>): CarrierEvent[] {
   if (at.some((index) => index < 0)) return invalid('Southwestern Motor Transport returned a trace without its columns');
   const rows = subfile.data as unknown[];
   if (rows.length > MAX_ROWS) return invalid('Southwestern Motor Transport returned an oversized trace');
+  let signer = '';
   const events = rows.flatMap((row): CarrierEvent[] => {
     if (!Array.isArray(row) || row.length !== names.length || row.some((cell) => typeof cell !== 'string')) {
       return invalid('Southwestern Motor Transport returned an invalid trace row');
     }
     const [place, day, status, time] = at.map((index) => clean(row[index], 120)) as [string, string, string, string];
     if (!status) return invalid('Southwestern Motor Transport returned a trace row without its status');
-    if (SIGNED.test(status)) return [];
+    if (SIGNED.test(status)) {
+      signer ||= place;
+      return [];
+    }
     const staged = smtStage(status);
     return [{
       local_time: wallClock(day, time),
@@ -128,7 +134,8 @@ function history(subfiles: Record<string, unknown>): CarrierEvent[] {
     }];
   });
   // The trace lists the newest first; a list the other way round is turned round.
-  return events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time! ? events.reverse() : events;
+  if (events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time!) events.reverse();
+  return { events, signer };
 }
 
 /** The shipment's weight in pounds, as kilograms. */
@@ -137,11 +144,16 @@ function weightKg(value: string): number | null {
   return pounds > 0 ? Math.round(pounds * POUNDS_TO_KG * 1000) / 1000 : null;
 }
 
-/** The delivery appointment's day, else the due day; a day before the newest row's is stale. */
+/** The delivery appointment, its hour and its window's end when given, else the due day; a day before the newest row's is stale. */
 function estimate(data: Record<string, unknown>, events: readonly CarrierEvent[]): string | null {
-  const day = isoDay(field(data, 'APPTDATE', 10)) ?? isoDay(field(data, 'DUEDATE', 10));
+  const appointment = isoDay(field(data, 'APPTDATE', 10));
+  const day = appointment ?? isoDay(field(data, 'DUEDATE', 10));
   const newest = events[0]?.local_time?.slice(0, 10);
-  return day && !(newest && day < newest) ? day : null;
+  if (!day || (newest && day < newest)) return null;
+  const [from, to] = [field(data, 'APPTTIME', 10), field(data, 'APPTWNDW', 10)];
+  // Midnight is the screen's empty time.
+  return appointment && CLOCK.test(from) && CLOCK.test(to) && !MIDNIGHT.test(from)
+    ? windowEstimate(wallClock(field(data, 'APPTDATE', 10), from), wallClock(field(data, 'APPTDATE', 10), to)).expected_delivery : day;
 }
 
 /**
@@ -150,8 +162,8 @@ function estimate(data: Record<string, unknown>, events: readonly CarrierEvent[]
  * with its town, day, status and time. A PRO the trace does not find clears the entry and shows
  * the empty screen without a message, which proves nothing.
  *
- * The signer's name, in its own row and in the summary line, the bill of lading, the purchase
- * order and the towns of the shipper and consignee are never read.
+ * The signer's name comes from its own row; the summary line repeats it. The bill of lading, the
+ * purchase order and the shipper's town are never read.
  */
 export function parseSmtTrace(payload: unknown, raw: string): CarrierResult {
   const number = normalizeSmtNumber(raw);
@@ -160,7 +172,7 @@ export function parseSmtTrace(payload: unknown, raw: string): CarrierResult {
   if (!/^\d{1,11}$/.test(shown)) return invalid('Southwestern Motor Transport returned a screen without its PRO');
   const pro = shown.replace(/^0+/, '');
   const status = field(data, '$STAT', 60);
-  const events = history(subfiles);
+  const { events, signer } = history(subfiles);
   if (!pro) {
     if (status || events.length) return invalid('Southwestern Motor Transport showed a trace without its PRO');
     throw new IndeterminateError(PROVIDER, 'Southwestern Motor Transport showed no shipment for the PRO and gave no reason');
@@ -176,6 +188,8 @@ export function parseSmtTrace(payload: unknown, raw: string): CarrierResult {
     : headline;
   const newest = events[0];
   const weight = weightKg(field(data, 'SHPWGT', 10));
+  const town = field(data, 'DESTCITY');
+  const elsewhere = PLACE.test(town) && !events.some((event) => event.location === town);
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
@@ -184,6 +198,8 @@ export function parseSmtTrace(payload: unknown, raw: string): CarrierResult {
     ...(newest ? { last_update_local: newest.local_time! } : {}),
     expected_delivery: decided?.stage === 'delivered' ? null : estimate(data, events),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(elsewhere ? { receiver_address: town } : {}),
+    ...(signer && decided?.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

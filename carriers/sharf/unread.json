@@ -1,0 +1,8 @@
+{
+  "transactionId": "The number of this lookup, new at every request.",
+  "data.entrega_estimada_original": "The first delivery estimate, before the one in `entrega_estimada`, which the result names as unread.",
+  "data.pedido_saio.descripcionMotivacion": "Why a delivery failed, in a word; the failed attempt is already an event, and its wording comes from the state's code.",
+  "data.pedido_saio.estado": "The order's status word, which the newest workflow state says with a date.",
+  "data.pedido_saio.detallePedido[].distrito.provinciaId": "The site's own number for the district's province.",
+  "data.workflow_saio[].imageUrl": "Links to photos taken at the delivery."
+}

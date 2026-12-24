@@ -23,8 +23,8 @@ The adapter reads the service behind its [tracking page](https://www.skynetww.co
   `documentation` move nothing. An unknown key is read by its wording.
 - The service names no zone and the page shows the clock as it comes, so scans keep their wall clock
   as `local_time` on the carrier's clock; a scan without a time keeps its day.
-- The receiver, references, remarks, service name and proof of delivery image are not read. Wording
-  that names who took the parcel keeps only the verb, and the receiver's name and phone numbers are
+- The detail rows give the receiver and the service name. References, remarks and the proof of
+  delivery image are not read. Wording that names who took the parcel keeps only the verb, and the receiver's name and phone numbers are
   taken out of it.
 - The page names a forwarding carrier only through its "Track on carrier" link. It becomes the
   delivery partner when that link is one catalog carrier's and the forwarding number, or else the

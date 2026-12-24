@@ -7,6 +7,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SENDEX_TRACKER, SendexTracker } from './adapter.js';
 import { normalizeSendexNumber, parseSendex } from './parser.js';
 import { sendexMappedStage, sendexStage, statusMap } from './status.js';
@@ -20,9 +21,8 @@ const reply = (body: string, status = 200) => new Response(body, { status, heade
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const rows = (result: ReturnType<typeof parseSendex>) => result.events!.map((event) => [event.local_time, event.location ?? null, event.description, event.stage ?? null]);
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType: \'interactive\'};</script></body></html>';
-// What the fixtures hold about the recipient, the destination and the guía that the result must not.
-const PRIVATE = ['MARIA', 'EJEMPLO', 'JUAN', 'INVENTADO', 'MUESTRA', 'ESTADO DE PRUEBA', 'CIUDAD INVENTADA', 'VILLA INVENTADA', '00000', '99999',
-  'Recibió', 'ANTICIPADA', 'CONTRATO', 'PAQUETE', '03/03/2026', '14/09/2026'];
+// What the fixtures hold about the guía that the result must not.
+const UNREAD = ['Recibió', 'ANTICIPADA', 'CONTRATO', 'PAQUETE', '03/03/2026', '14/09/2026'];
 /** A page whose movement rows, as markup, an edit rearranged. */
 const movements = (name: string, edit: (rows: string[]) => string[]) => {
   const $ = load(page(name));
@@ -52,13 +52,14 @@ describe('Sendex tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery newest first as wall clocks at their offices, once each, without the recipient, the receiver or the destination', () => {
+  it('reads a delivery newest first as wall clocks at their offices, once each, with the recipient and who received it', () => {
     const result = parseSendex(page('delivered'), DELIVERED);
     const at = 'SUCURSAL DESTINO DE PRUEBA (SDX)';
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADO', last_update: null, last_update_local: '2026-03-05T13:47:00', expected_delivery: null,
-      service_name: 'REGULAR', destination_country: 'MX',
+      service_name: 'REGULAR', receiver_name: 'MARIA EJEMPLO PRUEBA', receiver_address: '00000 CIUDAD INVENTADA, ESTADO DE PRUEBA',
+      signed_by: 'MARIA EJEMPLO', destination_country: 'MX',
       events: [
         { local_time: '2026-03-05T13:47:00', location: at, description: 'ENTREGADO', stage: 'delivered', stage_source: 'carrier_map' },
         // The page lists the round's two movements of one minute in the order they happened.
@@ -72,14 +73,27 @@ describe('Sendex tracking adapter', () => {
           stage_source: 'carrier_map' },
       ],
     });
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    for (const kept of UNREAD) expect(JSON.stringify(result), kept).not.toContain(kept);
+  });
+
+  it('keeps the recipient and the receiver out of a viewer’s text, and leaves out what the page doesn’t fill', () => {
+    const text = viewerText(parseSendex(page('delivered'), DELIVERED));
+    for (const own of ['MARIA', 'CIUDAD INVENTADA', '00000']) expect(text, own).not.toContain(own);
+    const bare = parseSendex(page('delivered').replace('>MARIA EJEMPLO PRUEBA<', '>—<').replace('>CIUDAD INVENTADA<', '>—<')
+      .replace('Recibió: MARIA EJEMPLO', 'Recibió: —'), DELIVERED);
+    for (const field of ['receiver_name', 'receiver_address', 'signed_by']) expect(bare, field).not.toHaveProperty(field);
+    // Nobody has received a parcel still on its round.
+    const early = page('in-transit').replace('</div></div></div>', '<div class="sdx-recibio">Recibió: MARIA EJEMPLO</div></div></div></div>');
+    expect(early).toContain('sdx-recibio');
+    expect(parseSendex(early, TRANSIT)).not.toHaveProperty('signed_by');
   });
 
   it('reads an older guía’s sentences and takes the commitment date as the estimate until the delivery', () => {
     const result = parseSendex(page('in-transit'), TRANSIT);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'EL ENVÍO SE ENCUENTRA EN EL VEHÍCULO PARA SU ENTREGA', last_update: null, last_update_local: '2026-09-17T09:02:00',
-      expected_delivery: '2026-09-18', service_name: 'REGULAR', destination_country: 'MX' });
+      expected_delivery: '2026-09-18', service_name: 'REGULAR', destination_country: 'MX',
+      receiver_name: 'JUAN INVENTADO MUESTRA', receiver_address: '99999 VILLA INVENTADA, ESTADO DE PRUEBA' });
     expect(rows(result).map(([local, , description, stage]) => [local, description, stage])).toEqual([
       ['2026-09-17T09:02:00', 'EL ENVÍO SE ENCUENTRA EN EL VEHÍCULO PARA SU ENTREGA', 'out_for_delivery'],
       ['2026-09-16T14:38:00', 'ENVÍO CON INTENTO DE ENTREGA NO EXITOSO', 'failed_attempt'],
@@ -93,7 +107,7 @@ describe('Sendex tracking adapter', () => {
       ['2026-09-14T17:05:00', 'EL ENVÍO FUE RECOLECTADO EN ORIGEN POR SENDEX', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    for (const kept of UNREAD) expect(JSON.stringify(result), kept).not.toContain(kept);
     // A commitment with a clock gives its day; an empty field or another layout gives none.
     expect(parseSendex(page('in-transit').replace('18/09/2026', '18/09/2026 18:00'), TRANSIT).expected_delivery).toBe('2026-09-18');
     for (const committed of ['—', '', '2026-09-18', '31/09/2026']) {
@@ -229,7 +243,7 @@ describe('Sendex tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(page('delivered')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'sendex' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'sendex', source: 'sendex', result: { current_stage: 'delivered' } });
-    expect(answer.result.receiver_name).toBeUndefined();
+    expect(answer.result.receiver_name).toBe('MARIA EJEMPLO PRUEBA');
     expect(fetcher.mock.calls.every(([url]) => String(url) === SENDEX_TRACKER)).toBe(true);
   });
 });

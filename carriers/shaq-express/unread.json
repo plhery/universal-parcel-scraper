@@ -1,0 +1,14 @@
+{
+  "*.id": "The tracker's own record number.",
+  "id": "The tracker's own record number.",
+  "*.partnerRef": "The shop's order number, which identifies no parcel.",
+  "partnerRef": "The shop's order number, which identifies no parcel.",
+  "*.sourceAddressLine1": "The sender's address, which the result has no place for.",
+  "sourceAddressLine1": "The sender's address, which the result has no place for.",
+  "*.sourceCountry": "The country the parcel is sent from; the result only gives where it goes.",
+  "sourceCountry": "The country the parcel is sent from; the result only gives where it goes.",
+  "*.trackingHistory[].description": "A sentence for the step, whose name the event already shows; the README says it can name the rider, but no recorded reply shows how.",
+  "trackingHistory[].description": "A sentence for the step, whose name the event already shows; the README says it can name the rider, but no recorded reply shows how.",
+  "*.type": "What kind of shipment it is, as \"parcel\" for a parcel.",
+  "type": "What kind of shipment it is, as \"parcel\" for a parcel."
+}

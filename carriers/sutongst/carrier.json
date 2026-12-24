@@ -36,7 +36,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.sutongst.com/list-1793.html",
@@ -44,17 +45,17 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
-    "discarded": [
-      "recipient_name"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

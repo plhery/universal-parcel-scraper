@@ -5,11 +5,13 @@
  * instead of the rows.
  *
  * The reader keeps each row's clock, its sentence and the branch or hub the sentence names first. It
- * takes the signatory out of a delivery row, and any clause that names a courier or a phone.
+ * takes the signatory, and any clause that names a courier or a phone, out of the sentence and gives
+ * them as fields.
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -78,11 +80,13 @@ export function parseSutoPage(html: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [, stamp, sentence] of rows) {
     const clock = CLOCK.exec(textFromHtml(stamp, 40));
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
-    const description = sutoWording(textFromHtml(sentence, 2000));
+    const words = textFromHtml(sentence, 2000);
+    const description = sutoWording(words);
     if (!description) continue;
     const code = codeOf(description);
     const staged = sutoStage(code, description);
@@ -94,6 +98,7 @@ export function parseSutoPage(html: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
+    sentences.set(event, words);
   }
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without wording`);
 
@@ -111,6 +116,7 @@ export function parseSutoPage(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

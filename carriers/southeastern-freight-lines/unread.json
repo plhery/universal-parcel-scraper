@@ -1,0 +1,16 @@
+{
+  "body": "The whole reply as text, before it is taken apart.",
+  "error.b": "A changed reply made up by a test.",
+  "pro.detailInformation.detail.message.b": "A changed reply made up by a test.",
+  "pro.currentStatusDateOnly": "The day of the newest scan, which the scan gives.",
+  "pro.currentStatusTime": "The time of the newest scan, which the scan gives.",
+  "pro.delay": "Why the freight is late. No result field holds it.",
+  "pro.destination.*": "The delivering service center and its phone, not the consignee's town.",
+  "pro.origin.*": "The service center the freight started from and its phone.",
+  "pro.detailInformation.detail.zip": "The ZIP code of the scan's service center, whose town and state are read.",
+  "pro.pickupDate": "The day of the pickup, which the pickup's scan gives.",
+  "pro.pickupTime": "The time of the pickup, which the pickup's scan gives.",
+  "pro.utcOffsetPU": "The offset of the pickup's time, which the pickup's scan gives.",
+  "pro.pieces": "How many pieces the freight has. No result field holds a count.",
+  "pro.shipper.*": "The shipper's town, state and ZIP code. No result field holds the origin."
+}

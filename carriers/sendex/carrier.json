@@ -33,7 +33,10 @@
     "location",
     "eta",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://sendex.coordi.com/rastreo/",
@@ -60,13 +63,13 @@
       "location",
       "eta",
       "service_name",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
+      "recipient_name",
       "destination",
       "postcodes",
-      "recipient_name",
-      "signatory",
+      "signatory"
+    ],
+    "discarded": [
       "item_category",
       "payment_details",
       "awb_date"

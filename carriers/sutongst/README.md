@@ -26,7 +26,8 @@ Shenzhen, sends parcels from Shenzhen to the US and Canada. It is not [Suto Logi
   city with the carriers' hubs, and the sample's rows before it are Californian.
 - `LatestState` stays InTransit after the delivery, so the stage comes from the rows. `statuses.json` records each
   text with its place as 【…】, in either bracket.
-- The delivery row goes on to name the signer; that clause, and any phone a row gives, is taken out.
+- The delivery row goes on to name the signer, who is `signed_by`; that clause, and any phone a row gives,
+  is taken out of the row's words.
 - `localCarrier` and `localNumber` become the delivery carrier and its number when they name a North American
   courier the catalog has and its rules offer the number. The public sample fills them with placeholders, which
   name no one.
@@ -37,7 +38,7 @@ Shenzhen, sends parcels from Shenzhen to the US and Canada. It is not [Suto Logi
 
 - No public sample shows a hand-off to a local courier or a parcel to Canada.
 - The page reads the number from the window that opened it, so the catalog gives no tracking link.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name, sender or recipient's address.
 
 ## Numbers
 

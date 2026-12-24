@@ -4,6 +4,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { carrierTrackingNumber, normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, postaBezHranicDetailUrl } from './adapter.js';
 import { normalizePostaBezHranicNumber, parsePostaBezHranic } from './parser.js';
 import { statusMap } from './status.js';
@@ -39,6 +40,7 @@ describe('Pošta bez hranic parser', () => {
       last_status_text: 'Your package was delivered!', last_update: null, last_update_local: '2026-05-09T10:49:00',
       weight_kg: 0.58, delivery_carrier: 'speedy', delivery_tracking_number: '63573409970', receiver_address: 'TARGET CITY',
     });
+    expect(viewerText(result)).not.toContain('TARGET CITY');
     expect(parsePostaBezHranic(fixture('delivered-speedy').replace('TARGET CITY', ''), SPEEDY)).not.toHaveProperty('receiver_address');
     expect(result.events!).toHaveLength(8);
     expect(result.events![0]).toEqual({ local_time: '2026-05-09T10:49:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });

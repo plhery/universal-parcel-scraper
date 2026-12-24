@@ -1,0 +1,5 @@
+{
+  "result.country": "The country the cargo is in now, without a time, so no scan. It is not the destination.",
+  "result.flight_numder": "The number of the truck's trip, as the site spells the key. No result field holds one.",
+  "result.phones.*": "The firm's own phones."
+}

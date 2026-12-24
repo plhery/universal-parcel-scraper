@@ -28,7 +28,11 @@
   "capabilities": [
     "history",
     "location",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name",
+    "courier_name",
+    "courier_phone",
+    "eta"
   ],
   "portal": {
     "searchUrl": "http://www.stwles.com/",
@@ -39,20 +43,25 @@
       "location",
       "sender_name",
       "office_contact_details",
-      "staff_details"
+      "staff_details",
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "sender_name",
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "discarded": [
-      "sender_name",
       "office_contact_details",
       "staff_details"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "service_name",
       "recipient_name",

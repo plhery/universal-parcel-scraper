@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeSkynetInNumber, parseSkynetIn, parseSkynetInReply, SKYNET_IN_API, SkynetInTracker, withoutPeople } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -121,10 +122,20 @@ describe('Skynet Express India replies', () => {
       ['2026-03-02T11:00:00', 'booked', 'registered', 'Shipment Created', 'NEW DELHI'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    // The receiver, references, remarks, service and proof of delivery stay out.
+    // The references, remarks and proof of delivery stay out, and the scans name nobody.
     const text = JSON.stringify(result);
-    for (const kept of ['Alex', 'Example,', '07700', 'REF-0001', 'Synthetic remark', 'SYNTHETIC EXPRESS', 'example.com', 'EXAMPLE HUB']) {
-      expect(text, kept).not.toContain(kept);
+    for (const kept of ['07700', 'REF-0001', 'Synthetic remark', 'example.com', 'EXAMPLE HUB']) expect(text, kept).not.toContain(kept);
+    expect(JSON.stringify(result.events)).not.toContain('Alex');
+  });
+
+  it('reads the receiver and the service from the detail rows', () => {
+    const result = parseSkynetIn(fixture('synthetic-delivered'), NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'Alex Example', service_name: 'SYNTHETIC EXPRESS' });
+    expect(viewerText(result)).not.toContain('Alex Example');
+    for (const rows of [[], [{ label: 'receiver', value: '' }, { label: 'service', value: null }]]) {
+      const bare = parseSkynetIn(changed((reply) => { reply.detailRows = rows; }), NUMBER);
+      expect(bare).not.toHaveProperty('receiver_name');
+      expect(bare).not.toHaveProperty('service_name');
     }
   });
 

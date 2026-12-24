@@ -66,10 +66,10 @@
       "provider_code",
       "offset_timestamps",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "eta_window"
     ],
     "discarded": [
-      "eta_window",
       "parcel_count",
       "sender_address",
       "office_contact_details",

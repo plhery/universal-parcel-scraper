@@ -29,7 +29,8 @@
     "location",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.gokulamspeedandsafe.com/speedandsafe-tracking/",
@@ -39,7 +40,8 @@
       "history",
       "location",
       "scan_times",
-      "recipient_name"
+      "recipient_name",
+      "destination"
     ],
     "scraped": [
       "status",
@@ -48,7 +50,8 @@
       "scan_times",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination"
     ],
     "discarded": [
       "recipient_name"
@@ -59,7 +62,6 @@
       "service_name",
       "sender_name",
       "origin",
-      "destination",
       "proof_of_delivery",
       "delivery_partner",
       "delivery_tracking_number"

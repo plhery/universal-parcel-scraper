@@ -36,7 +36,7 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention
 // A branch or hub and its state's code, as "Sample hub, TN". A line of another shape can name a person, so it is not kept.
 const PLACE = /^[A-Za-z][A-Za-z0-9 .&()'/-]{0,80}, [A-Z]{2}$/;
 // "Delivered to SAMPLE NAME": the name of who took the parcel follows the wording.
-const DELIVERED_TO = /^(Delivered)\s+to\b[\s\S]*$/i;
+const DELIVERED_TO = /^(Delivered)\s+to\b([\s\S]*)$/i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone numbers are written.
 const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){8,}(?!\d)/g;
 const MAX_ROWS = 300;
@@ -74,7 +74,13 @@ export function stCourierWording(wording: string): string {
   return clean(wording.replace(DELIVERED_TO, '$1').replace(PHONE, ''), 200).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
-interface Scan { event: CarrierEvent; at: string; index: number; key: string }
+/** Who took the parcel, as a delivery's wording names them, without the phone number after the name. */
+function signerOf(wording: string): string {
+  const name = clean(DELIVERED_TO.exec(wording)?.[2]?.replace(PHONE, ''), 120).replace(/^[\s:.,-]+|[\s:,-]+$/g, '');
+  return /\p{L}/u.test(name) ? name : '';
+}
+
+interface Scan { event: CarrierEvent; signer: string; at: string; index: number; key: string }
 
 /** One row of the timeline: its clock, an icon, then the wording over the branch or hub. */
 function projectRow($: CheerioAPI, row: Element, index: number): Scan {
@@ -98,7 +104,7 @@ function projectRow($: CheerioAPI, row: Element, index: number): Scan {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at: time, index, key: JSON.stringify([time, description, location]) };
+  return { event, signer: signerOf(wording), at: time, index, key: JSON.stringify([time, description, location]) };
 }
 
 /** The summary table's rows, by label. */
@@ -189,6 +195,7 @@ export function parseStCourier(html: string, raw: string): CarrierResult {
   }
 
   const newest = events[0]!;
+  const signer = scans.find((scan) => scan.signer)?.signer;
   const ending = final ? events.find((event) => event.stage === final.stage) : undefined;
   const current = final ? undefined : events.find((event) => event.stage);
   const stage = (final?.stage ?? current?.stage ?? summed?.stage) as Stage | undefined;
@@ -201,6 +208,7 @@ export function parseStCourier(html: string, raw: string): CarrierResult {
     last_update: deliveredOn && deliveredOn > newest.time! ? deliveredOn : newest.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     timezone: ZONE,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

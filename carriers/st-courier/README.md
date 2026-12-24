@@ -43,9 +43,9 @@ its tracking page makes.
   A booked summary's delivery or return stands over the scans, which can stop at a hub scan,
   and its delivery time is the delivery time. A booked summary without scans is a summary-only
   answer.
-- A delivery's wording loses the name of who took the parcel, and every wording loses phone
-  numbers. The branches, the consignment's kind and count, the booking time and the complaint
-  form are not kept.
+- A delivery's wording names who took the parcel, which is `signed_by` and no part of the scan;
+  every wording loses phone numbers. The branches, the consignment's kind and count, the booking
+  time and the complaint form are not kept.
 
 ## Limitations
 

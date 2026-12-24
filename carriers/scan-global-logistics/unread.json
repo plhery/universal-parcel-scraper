@@ -1,0 +1,22 @@
+{
+  "errors[].errorCode": "Why the service refused the search. Any error leaves the answer open.",
+  "errors[].message": "Why the service refused the search. Any error leaves the answer open.",
+  "requestId": "The service's own number for the request.",
+  "result.pageNumber": "The page of the search's list.",
+  "result.pageSize": "The page length of the search's list.",
+  "result.results[].allRoutes[].*": "A planned leg between ports or airports; the milestones tell the ones made.",
+  "result.results[].goods.totalPackages": "The number of packages. No result field holds a count.",
+  "result.results[].goods.totalVolumeInCbm": "The volume. No result field holds one.",
+  "result.results[].header.masterNo": "The airline's or shipping line's waybill for the whole load, not a delivery carrier's number.",
+  "result.results[].header.shipmentType": "The kind of waybill, \"House\", not a service's name.",
+  "result.results[].header.status": "The page's word for the booking, which has no time; the milestones tell more.",
+  "result.results[].header.transportMode": "\"Air\" or \"Sea\", not a service's name.",
+  "result.results[].milestones.allMilestones[].containerNo": "The container a milestone concerns. The page draws one row for all of them.",
+  "result.results[].milestones.allMilestones[].location.actualCode": "The code of the port or airport, whose name is read.",
+  "result.results[].milestones.allMilestones[].time.estimatedUtc": "The planned time of a freight milestone; the page shows a milestone once it has happened.",
+  "result.results[].milestones.lastStatus.*": "The newest milestone again, which the list of milestones holds.",
+  "result.results[].routing.carrierName": "The airline or shipping line of the main leg, not the carrier that delivers.",
+  "result.results[].routing.destination*": "The port or airport the booking ends at, with its arrival there. The recipient's address stands nowhere.",
+  "result.results[].routing.originC*": "The port or airport the booking leaves from. No result field holds the origin.",
+  "result.results[].routing.vesselFlight": "The vessel or flight. No result field holds one."
+}

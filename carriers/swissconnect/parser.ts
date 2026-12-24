@@ -114,9 +114,12 @@ export function parseSwissconnect(payload: unknown, rawNumber: string): CarrierR
       if (end) estimate = from && to ? windowEstimate(`${end.day} ${from.minute}`, `${end.day} ${to.minute}`) : windowEstimate(`${end.day} ${end.minute}`, `${end.day} ${end.minute}`);
     }
   }
+  // The page prints the delivery's address as one line, and "to {name}" under a delivery.
+  const [address, signer] = [name === 'annullated' ? '' : clean(result.to, 300), name === 'delivered' ? clean(result.visierName, 120) : ''];
+  const people = { ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}), ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}) };
   const delivered = name === 'delivered' ? events.find(event => event.provider_code === 'delivered')?.time : undefined;
   const summary = { status: languageStageStatus(state.stage), current_stage: state.stage, current_stage_source: 'carrier_map',
     last_status_text: state.wording, ...(events[0]?.provider_code === name ? {} : { provider_code: name }) };
-  if (!events.length) return { ...summary, last_update: null, ...estimate, summary_only: true, events: [] };
-  return { ...summary, last_update: events[0]!.time ?? null, ...estimate, ...(delivered ? { delivered_at: delivered } : {}), events };
+  if (!events.length) return { ...summary, last_update: null, ...estimate, ...people, summary_only: true, events: [] };
+  return { ...summary, last_update: events[0]!.time ?? null, ...estimate, ...(delivered ? { delivered_at: delivered } : {}), ...people, events };
 }

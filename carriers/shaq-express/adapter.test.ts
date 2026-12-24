@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseShaqReply } from './parser.js';
 
@@ -35,8 +36,19 @@ describe('ShaQ Express HTTP adapter', () => {
       ['2024-08-15T10:05:00Z', 'Picked Up'],
       ['2024-08-15T09:12:00Z', 'Created'],
     ]);
-    // The customer, the sender's address and the rider stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Kofi|Example Street|Example Rider|ORDER-1001/);
+    // The sender's address and the rider stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Example Street|Example Rider|ORDER-1001/);
+  });
+
+  it('reads the shop, the customer and the days of the delivery window', () => {
+    const result = parseShaqReply(raw('found'), SAMPLE);
+    expect(result).toMatchObject({ sender_name: 'Example Shop', receiver_name: 'Kofi Example', expected_delivery_from: '2024-08-16', expected_delivery: '2024-08-19' });
+    expect(viewerText(result)).not.toContain('Kofi Example');
+    const empty = parseShaqReply(changed((parcel) => { parcel.partner = ''; parcel.customerName = null; parcel.eta = null; }), SAMPLE);
+    for (const field of ['sender_name', 'receiver_name', 'expected_delivery_from', 'unread_estimates']) expect(empty, field).not.toHaveProperty(field);
+    expect(empty.expected_delivery).toBeNull();
+    expect(parseShaqReply(changed((parcel) => { parcel.eta = '16 Aug'; }), SAMPLE)).toMatchObject({ expected_delivery: null, unread_estimates: ['data.eta'] });
+    expect(parseShaqReply(changed((parcel) => { parcel.status = 'delivered'; }), SAMPLE).expected_delivery).toBeNull();
   });
 
   it('keeps a wall clock without an offset as one, and reads the newest staged step when the status is not staged', () => {

@@ -24,7 +24,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://envia.holasharf.com/tracking/{trackingNumber}",
@@ -46,15 +49,15 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "sender_name",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "eta",
       "progress_rail",
-      "sender_name",
-      "recipient_name",
       "origin",
-      "destination",
       "pickup_point",
       "proof_of_delivery"
     ],

@@ -8,7 +8,7 @@
  * delivery estimate. A guide it does not hold gets HTTP 404 and "No se encontró el pedido".
  *
  * The page shows each row at its date and hour unchanged, Lima's wall clock, so a row's time is kept as
- * a wall clock. The order's contacts, addresses, motives and the photos are never read.
+ * a wall clock. The order's motives and the photos are never read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -112,6 +112,24 @@ function rowsOf(data: Record<string, unknown>): Row[] {
 }
 
 /**
+ * The order's two ends (`detallePedido`): the sender is the first (`orden` 1) and the recipient the last. The
+ * sender's address is not read, nor the recipient's when a Punto Sharf stands in for it.
+ */
+function parties(order: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const ends = Array.isArray(order.detallePedido) ? order.detallePedido.filter(isRecord) : [];
+  const [from, to] = [1, 2].map((place) => ends.find((end) => end.orden === place));
+  const sender = text(from?.contacto, 200);
+  const recipient = text(to?.contacto, 200);
+  const address = to && !to.puntoScharff
+    ? [text(to.direccion, 300), isRecord(to.distrito) ? text(to.distrito.nombre, 100) : ''].filter(Boolean).join('\n') : '';
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+  };
+}
+
+/**
  * The reply for one guide: its rows newest first, staged by the script's reading of each state, with
  * EAG read as the drop-off at the origin Punto Sharf until the parcel moves and as its arrival at the
  * destination one after.
@@ -170,6 +188,7 @@ export function parseSharfReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...unreadEstimates({ 'data.entrega_estimada': data.entrega_estimada }),
+    ...parties(order),
     events,
   };
 }

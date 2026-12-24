@@ -9,7 +9,7 @@
  * bookings, is refused with an error code (`MinimumLengthValidator`, `ErrorTooManyRecords`).
  *
  * The booking's routing ETA is its arrival at the destination port or airport, not a delivery estimate, and is not
- * read; nor are its goods, containers, vessel or flight, master number and the page's status word.
+ * read; nor are its containers, vessel or flight, master number and the page's status word. Of its goods, the weight is.
  */
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -150,12 +150,14 @@ export function parseScanGlobalReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const weight = isRecord(booking.goods) ? booking.goods.totalWeightInKg : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time,
     expected_delivery: null,
+    ...(typeof weight === 'number' && weight > 0 ? { weight_kg: weight } : {}),
     events,
   };
 }

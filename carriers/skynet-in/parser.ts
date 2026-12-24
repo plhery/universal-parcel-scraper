@@ -153,8 +153,8 @@ function resultFor(payload: unknown, number: string): Record<string, unknown> {
  * asked. A result found is Skynet India's booking, `provider` `skynetapi`, with its status, label
  * key, route and scans newest first, each with its English date and wall clock. A number it does
  * not know is `found: false` with the `not-found` badge and no scans; a lookup its partners did not
- * answer in time is `found: false` with `timedOut`. The recipient's name, the references, the
- * remarks and the proof of delivery image are not read.
+ * answer in time is `found: false` with `timedOut`. The references, the remarks and the proof of
+ * delivery image are not read.
  */
 export function parseSkynetIn(payload: unknown, raw: string): CarrierResult {
   const number = normalizeSkynetInNumber(raw);
@@ -172,7 +172,9 @@ export function parseSkynetIn(payload: unknown, raw: string): CarrierResult {
   if (awb && awb !== number) throw new IndeterminateError(PROVIDER, 'Skynet India found the number under another air waybill');
 
   const rows = rowsOf(result.detailRows, MAX_DETAIL_ROWS, 'details');
-  const names = [detail(rows, 'receiver')].filter(Boolean);
+  const receiver = detail(rows, 'receiver');
+  const service = detail(rows, 'service');
+  const names = [receiver].filter(Boolean);
   const scans = events.map((row) => scanOf(row, names));
   // Newest first, as the page lists them; an oldest-first history is turned round.
   if (listsNewestFirst(scans) === false) scans.reverse();
@@ -193,6 +195,8 @@ export function parseSkynetIn(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(service ? { service_name: service } : {}),
     ...destinationOf(result.route),
     ...partner(result, number),
     events: scans,

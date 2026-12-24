@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, RECIBELO_LOOKUP } from './adapter.js';
 import { normalizeRecibeloNumber, parseRecibelo } from './parser.js';
 import { statusMap } from './status.js';
@@ -77,7 +78,7 @@ describe('Recíbelo replies', () => {
   it('reads the delivered sample, newest first, on Chile’s wall clock', () => {
     expect(parseRecibelo(JSON.parse(COMPLETED), COMPLETED_SAMPLE)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Completado',
-      last_update: null, last_update_local: '2024-06-21T18:36:31', expected_delivery: null,
+      last_update: null, last_update_local: '2024-06-21T18:36:31', expected_delivery: null, receiver_name: 'RECIPIENT NAME',
       events: [
         { local_time: '2024-06-21T18:36:31', description: 'Completado', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2024-06-21T14:28:37', description: 'En ruta', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -94,9 +95,12 @@ describe('Recíbelo replies', () => {
     });
   });
 
-  it('never reads the recipient’s name', () => {
-    for (const reply of [COMPLETED, CREATED]) expect(JSON.stringify(parseRecibelo(JSON.parse(reply), JSON.parse(reply)[0].internal_id))).not.toContain('RECIPIENT');
-    expect(JSON.stringify(parseRecibelo([parcel()], OTHER))).not.toContain('SYNTHETIC');
+  it('reads the recipient’s name, for the owner alone', () => {
+    const answer = parseRecibelo([parcel()], OTHER);
+    expect(answer.receiver_name).toBe('SYNTHETIC RECIPIENT');
+    expect(viewerText(answer)).not.toContain('SYNTHETIC RECIPIENT');
+    expect(parseRecibelo([parcel({ history_statuses: [] })], OTHER).receiver_name).toBe('SYNTHETIC RECIPIENT');
+    for (const contact_full_name of [null, ' ']) expect(parseRecibelo([parcel({ contact_full_name })], OTHER)).not.toHaveProperty('receiver_name');
   });
 
   it('keeps a status the map does not know visible', () => {

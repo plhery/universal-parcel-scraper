@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "url": "http://www.roh56.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
@@ -42,12 +43,14 @@
       "destination",
       "parcel_count",
       "delivered_at",
-      "staff_details"
+      "staff_details",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "origin",

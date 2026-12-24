@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { SwissconnectTracker } from './adapter.js';
 import { hyphenatedSwissconnectNumber, normalizeSwissconnectNumber, parseSwissconnect, SWISSCONNECT_ENDPOINT, swissconnectJson } from './parser.js';
 import { statusMap, SWISSCONNECT_STEPS, swissconnectState } from './status.js';
@@ -16,6 +17,7 @@ const changed = (edit: (data: ReturnType<typeof fixture>) => void) => { const da
 const response = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(typeof data === 'string' ? data : JSON.stringify(data), { status, headers });
 const statuses = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')) as { entries: { code: string; wording: string; stage: string }[] };
 const zurich = (wall: string) => ({ date: `${wall}.000000`, timezone_type: 3, timezone: 'Europe/Zurich' });
+const TO = 'PRIVATE Synthetic Recipient, Synthetic Street 2';
 const missing = { success: false, error: 'tracking.error.noresult' };
 const delivered = () => changed(d => {
   d.result.state = 'delivered'; d.result.visierName = 'PRIVATE SIGNATORY'; d.result.deliveryTime = zurich('2026-03-02 14:12:00');
@@ -62,8 +64,11 @@ describe('swissconnect guest adapter', () => {
     const result = parseSwissconnect(fixture(), NUMBER);
     expect(result).toEqual({ status: languageStageStatus('out_for_delivery'), current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'In Zustellung', provider_code: 'inDelivery', last_update: '2026-03-02T09:24:00+01:00', expected_delivery: '2026-03-02 13:00–15:00',
+      receiver_address: TO,
       events: [{ time: '2026-03-02T09:24:00+01:00', description: 'Abgeholt', provider_code: 'pickedUp', stage: 'accepted', stage_source: 'carrier_map' }] });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Synthetic/);
+    expect(viewerText(result)).not.toContain(TO);
+    expect(JSON.stringify(result)).not.toContain('Synthetic Sender');
+    expect(parseSwissconnect(changed(d => { d.result.to = ' '; }), NUMBER)).not.toHaveProperty('receiver_address');
     const picked = parseSwissconnect(changed(d => { d.list.inDelivery = false; d.result.dropFrom = d.result.dropTo = null; }), NUMBER);
     expect(picked).toMatchObject({ current_stage: 'accepted', last_status_text: 'Abgeholt', expected_delivery: '2026-03-02 15:00' });
     expect(picked.provider_code).toBeUndefined();
@@ -72,7 +77,7 @@ describe('swissconnect guest adapter', () => {
   it('answers a shipment without a dated step from its state alone', () => {
     const created = changed(d => { d.list = { created: true, pickedUp: false, inDelivery: false, delivered: false }; d.result.state = 'created'; d.result.pickupTime = null; });
     expect(parseSwissconnect(created, NUMBER)).toEqual({ status: languageStageStatus('registered'), current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_status_text: 'In Vorbereitung', provider_code: 'created', last_update: null, expected_delivery: '2026-03-02 13:00–15:00', summary_only: true, events: [] });
+      last_status_text: 'In Vorbereitung', provider_code: 'created', last_update: null, expected_delivery: '2026-03-02 13:00–15:00', receiver_address: TO, summary_only: true, events: [] });
     // A pickup clock is the plan until the step is reached.
     const planned = changed(d => { d.list.pickedUp = d.list.inDelivery = false; });
     expect(parseSwissconnect(planned, NUMBER)).toMatchObject({ current_stage: 'registered', summary_only: true, events: [] });
@@ -80,13 +85,19 @@ describe('swissconnect guest adapter', () => {
     expect(parseSwissconnect(bare, NUMBER)).toMatchObject({ current_stage: 'registered', expected_delivery: null, summary_only: true });
   });
 
-  it('dates a delivery, drops the plan and never reads the places or who took it', () => {
+  it('dates a delivery, names who took it and drops the plan', () => {
     const result = parseSwissconnect(delivered(), NUMBER);
     expect(result).toEqual({ status: languageStageStatus('delivered'), current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Persönlich zugestellt', last_update: '2026-03-02T14:12:00+01:00', expected_delivery: null, delivered_at: '2026-03-02T14:12:00+01:00',
+      receiver_address: TO, signed_by: 'PRIVATE SIGNATORY',
       events: [{ time: '2026-03-02T14:12:00+01:00', description: 'Persönlich zugestellt', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-03-02T09:24:00+01:00', description: 'Abgeholt', provider_code: 'pickedUp', stage: 'accepted', stage_source: 'carrier_map' }] });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Synthetic/);
+    expect(viewerText(result)).not.toContain('PRIVATE SIGNATORY');
+    for (const name of [null, '', '-']) {
+      const unsigned = delivered();
+      unsigned.result.visierName = name;
+      expect(parseSwissconnect(unsigned, NUMBER)).not.toHaveProperty('signed_by');
+    }
   });
 
   it('reads a cancelled shipment as an exception without its dates', () => {

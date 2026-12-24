@@ -210,7 +210,8 @@ describe('Spee-Dee package progress', () => {
   it('proves each declared capability with a synthetic page', () => {
     const result = parseSpeeDee(DELIVERED, NUMBER);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length),
-      location: Boolean(result.events?.some((event) => event.location)) };
+      location: Boolean(result.events?.some((event) => event.location)),
+      signed_by: Boolean(result.signed_by), receiver_address: Boolean(result.receiver_address) };
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
     for (const capability of capabilities) expect(checks[capability], capability).toBe(true);
   });

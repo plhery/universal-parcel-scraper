@@ -9,6 +9,7 @@ import { normalizeTaxydemaNumber, parseTaxydema, taxydemaTaker, taxydemaWording 
 import { statusMap, taxydemaStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '400000000017';
 const IN_TRANSIT = '400000000024';
@@ -49,6 +50,7 @@ describe('Taxydema HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ΑΠΟΣΤΟΛΗ ΕΝΗΜΕΡΩΣΗΣ ΠΑΡΑΛΗΠΤΗ', last_update: '2026-10-26T13:58:27+02:00', expected_delivery: null,
       delivered_at: '2026-10-26T13:27:05+02:00', receiver_address: 'ΠΡΟΟΡΙΣΜΟΣ', signed_by: 'ΔΕΙΓΜΑΤΟΣ', sender_name: 'SAMPLE SENDER' });
+    expect(viewerText(result)).not.toMatch(/ΠΡΟΟΡΙΣΜΟΣ|ΔΕΙΓΜΑΤΟΣ/);
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result.events!.map((event) => [event.time, event.stage ?? null, event.location ?? null, event.description])).toEqual([
       // A message to the recipient moves nothing and names no place the parcel is.

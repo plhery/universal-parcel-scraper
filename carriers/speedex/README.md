@@ -23,7 +23,7 @@ DHL hands over in Greece. Tracked through the page its tracking search frames.
 - A scan names a branch's street address, phone and map link, or a sorting centre. Only the
   branch's name after the address is kept.
 - A delivered parcel gets a card under the scans, `Η ΑΠΟΣΤΟΛΗ ΠΑΡΑΔΟΘΗΚΕ`, which settles the
-  delivery. Its line naming who took the parcel is not kept.
+  delivery and names who took the parcel.
 - The page's view state repeats the history with the recipient's name. The adapter does not
   read it.
 - The scans are Greek wording without codes, mapped in [`status.ts`](status.ts). Messages to

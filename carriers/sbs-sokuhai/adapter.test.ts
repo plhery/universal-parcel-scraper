@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, sbsTrackingUrl } from './adapter.js';
 import { normalizeSbsNumber, parseSbs } from './parser.js';
 import { sbsStage, statusMap } from './status.js';
@@ -70,6 +71,7 @@ describe('SBS Sokuhai tracking', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '配達完了しています(置配)', last_update: '2026-01-23T16:48:00+09:00', expected_delivery: null, timezone: 'Asia/Tokyo',
+      delivery_note: '玄関ドア前',
       events: [
         { time: '2026-01-23T16:48:00+09:00', description: '配達(置配(玄関ドア前))', location: 'TM摂津1', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-01-23T09:57:00+09:00', description: '持出', location: 'TM摂津1', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -78,6 +80,8 @@ describe('SBS Sokuhai tracking', () => {
       ],
     });
     await expect(at(DELIVERED_AT, () => carrier(replying(() => html(delivered()))).track({ number: DELIVERED }))).resolves.toEqual(result);
+    expect(viewerText(result)).not.toContain('配達(置配(玄関ドア前))');
+    expect(parseSbs(input(delivered(), 'txtHaitatu', '配達'), DELIVERED, DELIVERED_AT)).not.toHaveProperty('delivery_note');
     const detailed = input(input(delivered(), 'txtMhaiAdd1', '大阪府摂津市'), 'txtMhaiTel', '06-0000-0000');
     expect(JSON.stringify(parseSbs(detailed, DELIVERED, DELIVERED_AT))).not.toMatch(/摂津市|06-0000|株式会社/);
   });

@@ -30,7 +30,7 @@ Asia-Pacific, for air, sea and road freight. The adapter tracks a booking on its
 - The tracker follows bookings and containers, not parcels: its rows are freight milestones at terminals, ports and
   airports.
 - The booking's ETA is its arrival at the destination port or airport, not a delivery estimate, and is not read. Nor
-  are its goods, containers, vessel or flight, related numbers and the page's status word.
+  are its packages, volume, containers, vessel or flight, related numbers and the page's status word.
 - TranStatus, a second tracker for air and sea waybills, container numbers and references, is not asked.
 
 ## Numbers

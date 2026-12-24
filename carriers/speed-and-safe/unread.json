@@ -1,0 +1,10 @@
+{
+  "data[].branchcontact": "The branch's phone number. No result field holds an office's.",
+  "data[].consignmentno.number": "A changed reply made up by a test.",
+  "data[].source.name": "A changed reply made up by a test.",
+  "data[].status[]": "A changed reply made up by a test.",
+  "data[].destbranchid": "The service's own record number of the delivering branch.",
+  "data[].destinationid": "The service's own record number of the branch the scan goes to.",
+  "data[].id": "The service's own record number of the scan.",
+  "status": "Whether the request worked, as `statusCode` says too."
+}

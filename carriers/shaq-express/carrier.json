@@ -25,7 +25,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "eta",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking.shaqexpress.com/packages/{trackingNumber}",
@@ -39,17 +42,19 @@
       "eta_window",
       "recipient_name",
       "sender_address",
-      "merchant_reference"
+      "merchant_reference",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "eta_window",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "descriptions",
-      "eta_window",
-      "recipient_name",
       "sender_address",
       "merchant_reference"
     ],

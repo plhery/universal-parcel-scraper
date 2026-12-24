@@ -21,9 +21,9 @@ lookup its tracking page makes.
 - Each scan has a broad type and a comment. The comment is the scan's wording: the adapter maps
   it, passes unknown wording to the shared rules and stages a scan neither knows by its type. A
   scanner's `COMMENT` note has no stage.
-- A delivery's comment and the page's summary name the person who collected the item. The
-  adapter drops the name, and phone numbers in any comment. It reads only the item number from
-  the summary.
+- A delivery's comment names the person who took the item: `signed_by`. The scan's wording is
+  kept without the name, and every comment without phone numbers. The summary repeats the name;
+  only the item number is read from it.
 - A scan's date and time are the office's wall clock to the minute, with no zone. Every scan is
   the Post Office's own, made in South Africa, which keeps one civil time all year, so the adapter
   reads them on South Africa's clock. Royal Mail's tracker and ParcelsApp give an item's scans in
