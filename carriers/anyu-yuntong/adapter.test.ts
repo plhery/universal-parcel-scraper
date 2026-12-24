@@ -23,7 +23,20 @@ describe('Anyu Yuntong International Logistics replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered / 已签收', last_update: null,
       last_update_local: '2026-03-12T15:20:00', expected_delivery: null });
+    expect(result).toMatchObject({ destination_country: 'AE', delivery_tracking_number: '1Z0000000000000003' });
     expect(JSON.stringify(result)).not.toContain('DUBAI');
+  });
+
+  it('gives an onward number only when it is another than the waybill, and a country only when it is one', () => {
+    const read = (fields: Record<string, unknown>, asked = NUMBER) => {
+      const reply = JSON.parse(found) as { Data: Record<string, unknown>[] };
+      Object.assign(reply.Data[0]!, fields);
+      return parseAnyuYuntongReply(JSON.stringify(reply), asked);
+    };
+    for (const oriNumber of ['', NUMBER, null, '转单中', 7]) expect(read({ oriNumber }), String(oriNumber)).not.toHaveProperty('delivery_tracking_number');
+    expect(read({}, '1Z0000000000000003')).not.toHaveProperty('delivery_tracking_number');
+    expect(read({ destCountry: '沙特阿拉伯' }).destination_country).toBe('SA');
+    for (const destCountry of ['', '中东', null]) expect(read({ destCountry }), String(destCountry)).not.toHaveProperty('destination_country');
   });
 
   it('finds the waybill by its transfer number too', () => {

@@ -1,0 +1,4 @@
+{
+  "Data[].events[].location": "A place of each row, which the page's script keeps from showing.",
+  "Data[].timeCost": "How many days the parcel has been on its way, which the rows tell."
+}

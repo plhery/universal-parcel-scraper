@@ -19,13 +19,15 @@ East. The tracking page on its site, www.ayyt56.com/trank.html, asks a lookup on
   yet is listed without a history.
 - Rows carry an English and a Chinese wording, which the page shows side by side; the adapter keeps both and stages
   rows by the shared wording rules, the English first. The page hides the rows' place, so it is not read.
+- The page shows the destination country and, as 转单号, the number the parcel goes on under, whose carrier it
+  doesn't name. Both are read.
 - Rows give no zone: each keeps its wall clock in `local_time`.
 
 ## Limitations
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
   the route and its not-found answer.
-- No place, delivery estimate or weight; the transfer number and destination are not kept.
+- No place, delivery estimate or weight.
 
 ## Numbers
 

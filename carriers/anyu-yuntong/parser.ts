@@ -2,8 +2,8 @@
  * 安宇运通's tracking page, ayyt56.com/trank.html, asks the lookup its script names on a bare address:
  * `GET http://106.13.216.234:5553/api/track/GetTrackDetailByP?tracking_number=<number>&token=<site token>`. The lookup
  * answers `{Code, Msg, Data}`: code 1 with one waybill per number in `Data`, each with its number (`number`), its
- * transfer number (`oriNumber`), its latest state (`newTrack`) and its rows in `events` (`time`, `content`,
- * `en_content`); code 0 with `未查询到此单号的轨迹数据` for a number it does not hold.
+ * transfer number (`oriNumber`, 转单号 on the page), its destination (`destCountry`), its latest state (`newTrack`) and
+ * its rows in `events` (`time`, `content`, `en_content`); code 0 with `未查询到此单号的轨迹数据` for a number it does not hold.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -12,6 +12,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export const PROVIDER = 'Anyu Yuntong International Logistics';
 export const ANYU_YUNTONG_MAX_BYTES = 512 * 1024;
@@ -100,6 +101,8 @@ export function parseAnyuYuntongReply(body: string, raw: string): CarrierResult 
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const destination = chineseCountryCode(text(waybill.destCountry, 80));
+  const onward = squeeze(text(waybill.oriNumber, 64));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -107,6 +110,8 @@ export function parseAnyuYuntongReply(body: string, raw: string): CarrierResult 
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
+    ...(NUMBER.test(onward) && onward !== number && onward !== squeeze(text(waybill.number, 64)) ? { delivery_tracking_number: onward } : {}),
     events,
   };
 }

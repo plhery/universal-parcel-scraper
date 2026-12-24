@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "http://www.ayyt56.com/trank.html?track_number={trackingNumber}",
@@ -38,12 +40,11 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "related_tracking_numbers",
       "destination_country"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "location",
