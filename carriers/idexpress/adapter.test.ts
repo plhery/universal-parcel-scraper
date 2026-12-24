@@ -73,6 +73,13 @@ describe('ID Express HTTP adapter', () => {
     }
   });
 
+  it('takes the lookup’s own word that it does not show the waybill, without asking the check', async () => {
+    const message = (checked('invalid').data as unknown as Record<string, Row[]>).invalid![0]!.errorMessage;
+    const fetcher = site(() => reply({ message }, { status: 400 }));
+    await expect(carrier(fetcher).track({ number: DELIVERED, phoneDigits: DIGITS })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    expect(urls(fetcher)).toEqual([`${IDEXPRESS_ATTEST_API}/${DELIVERED},${DIGITS}`]);
+  });
+
   it('asks for the digits again when the lookup refuses them for a waybill the check holds, without repeating them', async () => {
     const fetcher = site(refused);
     const failure = await carrier(fetcher).track({ number: DELIVERED, phoneDigits: DIGITS }).catch((error: unknown) => error);

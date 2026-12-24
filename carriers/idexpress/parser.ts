@@ -22,6 +22,9 @@ export const IDEXPRESS_REQUEST_ZONE = 'GMT+0000';
 const SHOWN_ZONE = 'Asia/Jakarta';
 // The lookups' generic refusal: "Terdapat kesalahan pada sistem, pastikan input sudah sesuai".
 const REFUSED = /pastikan input sudah sesuai/i;
+// The check's sentence for a waybill it lists as `invalid`, which the lookup gives as its refusal: "Waybill yang tidak ditampilkan
+// berarti sudah selesai dan melewati batas waktu pelacakan…".
+const NOT_SHOWN = /waybill yang tidak ditampilkan/i;
 const THROTTLED = /too many|too frequent|rate limit|terlalu (?:banyak|sering)/i;
 // Seven digits in a row are a phone, not a place or a reason.
 const PHONE = /\d(?:[\s().-]?\d){6}/u;
@@ -47,6 +50,7 @@ export function isIdExpressRefusal(payload: unknown): boolean {
 export function idExpressFailure(payload: unknown, status: number): Error {
   const message = isRecord(payload) ? clean(payload.desc || payload.message, 200) : '';
   if (THROTTLED.test(message)) return new RateLimitedError(PROVIDER, undefined, 'ID Express refused more lookups for now');
+  if (NOT_SHOWN.test(message)) return idExpressNotShown();
   // A refusal other than its generic one: the route no longer takes the request as sent.
   if (status === 400) return new SchemaError(PROVIDER, 'ID Express refused the lookup’s request');
   return new IndeterminateError(PROVIDER, 'ID Express did not complete the lookup');

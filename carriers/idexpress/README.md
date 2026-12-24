@@ -19,10 +19,11 @@ sender's phone that its tracker asks for.
   `input_required` with the reason `parcel_found`: ID Express holds it, and other sources are
   asked without the digits. The check costs one request and tells a parcel ID Express holds from
   one it does not show, which asking for the digits before any request could not.
-- Both lookups answer an unknown waybill, refused digits and missing digits with the same HTTP
-  400 "pastikan input sudah sesuai". The check tells them apart: refused digits for a `valid`
-  waybill are `input_required` with the reason `phone_digits_mismatch`.
-- `invalid` is inconclusive (`portal_not_found`), not not-found: the check says alike that the
+- For a waybill the check lists as `invalid`, the lookup says so itself, with HTTP 400 and the
+  check's sentence ("Waybill yang tidak ditampilkan…"), whatever the digits. Its other HTTP 400,
+  "pastikan input sudah sesuai", names no cause, so the check follows it: refused digits for a
+  `valid` waybill are `input_required` with the reason `phone_digits_mismatch`.
+- `invalid` is inconclusive (`portal_not_found`), not not-found: ID Express says alike that the
   waybill is unknown or that it finished and passed ID Express's tracking window.
 - Recognition asks the check: `valid` is known, without a last scan.
 - A 404 or a redirect is a moved route, a page in place of JSON a challenge, and a refusal
