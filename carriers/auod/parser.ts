@@ -3,6 +3,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -122,6 +123,8 @@ interface Read {
   readonly local: string;
   readonly tie: number;
   readonly event: CarrierEvent & { local_time: string };
+  /** The row's whole text, when the courier in China wrote it. */
+  readonly sentence: string;
 }
 
 /**
@@ -130,7 +133,8 @@ interface Read {
  * warehouse, flight and clearance rows keep their wall clock alone, as the tracker's own clock runs on China
  * time while the warehouse is in Sydney. The courier's rows relayed after clearance (`您的快件…`, `【…】…`) are
  * dated on China's clock. The waybill's courier in China and its number become the delivery carrier and its tracking
- * number when that courier's rules offer the number. Couriers, collectors and phones are taken out.
+ * number when that courier's rules offer the number. Couriers, collectors and phones are taken out of the rows; the
+ * courier of the round, who signed and the point that holds the parcel go in their fields.
  */
 export function parseAuod(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeAuodNumber(raw);
@@ -156,7 +160,7 @@ export function parseAuod(payload: unknown, raw: string, readAt = Date.now()): C
     seen.add(key);
     const place = relayed ? PLACE.exec(description)?.[1]?.trim() : undefined;
     const staged = auodStage(description);
-    read.push({ local, tie: index, event: {
+    read.push({ local, tie: index, sentence: relayed ? entry.toStatus : '', event: {
       ...(relayed ? onChinaClock(local, readAt) : {}), local_time: local, ...(place ? { location: place } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
@@ -168,6 +172,7 @@ export function parseAuod(payload: unknown, raw: string, readAt = Date.now()): C
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const sentences = new Map(read.map((entry) => [entry.event as CarrierEvent, entry.sentence]));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -176,6 +181,7 @@ export function parseAuod(payload: unknown, raw: string, readAt = Date.now()): C
     last_update_local: latest.local_time,
     expected_delivery: null,
     ...(handoff || waybill?.port || events.some((event) => event.time_zone === CHINA) ? { destination_country: 'CN' } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(handoff ? { delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,
   };

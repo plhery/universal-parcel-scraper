@@ -9,6 +9,7 @@ import { auodText, normalizeAuodNumber, parseAuod } from './parser.js';
 import { auodStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = numbers.records[0]!.number;
 const UNKNOWN = 'B9999999123';
@@ -95,6 +96,8 @@ describe('AUOD tracking lookup', () => {
       local_time: '2026-10-01T09:10:06', description: '您的快件已到达[代收点](示例驿站)示例便利店，请及时取件', stage: 'ready_for_pickup',
       stage_source: 'carrier_map' });
     expect(JSON.stringify(result.events)).not.toMatch(/张三|李四|王五|1[3-9]\d{9}|95554|揽收人|快递员/);
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: '18500000000', pickup_point: '示例驿站\n示例便利店' });
+    expect(viewerText(result)).not.toMatch(/张三|18500000000/);
     expect(JSON.stringify(result)).not.toMatch(/0\.05|直邮|悉尼仓"/);
   });
 

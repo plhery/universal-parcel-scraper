@@ -29,8 +29,10 @@ search on its site.
 - The clearance row repeats its clock after the text (`清关中-…`); the adapter drops it.
 - The waybill's courier in China and its number become the delivery carrier and the delivery tracking number when
   the tracker names one courier and that courier's rules offer the number.
-- Collectors, couriers, phones and hotlines in the relayed rows are left out, as are the recipient's province, city
-  and district and the weights in the waybill. `statuses.json` records each text with its places as ellipses.
+- Collectors, couriers, phones and hotlines are taken out of the relayed rows. The courier of the round with their
+  phone, who signed and the point that holds the parcel go in their own fields. The weights in the waybill disagree
+  and carry no unit, so they are not read, nor are the recipient's province, city and district, which came empty.
+  `statuses.json` records each text with its places as ellipses.
 
 ## Limitations
 
