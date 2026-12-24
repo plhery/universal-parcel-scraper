@@ -7,7 +7,8 @@ import { deliveryHandoff, noHistoryHandoff } from '../../core/catalog/handoff.js
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, fetchPostNL, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
+import type { Stage } from '../../core/status/index.js';
+import { adapter, fetchPostNL, mergePostNLTrackers, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
 import { postNLStatus, statusMap } from './status.js';
 
 const folder = path.dirname(fileURLToPath(import.meta.url));
@@ -451,6 +452,11 @@ describe('PostNL declared capabilities and privacy', () => {
     observations: [{ observationDate: '2026-05-12T08:38:33+02:00', observationCode: 'J05', description: 'Driver is en route' }],
     eta: { type: 'Specific', start: '2026-05-12T14:30:00+02:00', end: '2026-05-12T16:30:00+02:00' },
   } } }, '3SABCD123456789');
+  const waiting = parsePostNLDomesticResponse({ colli: { '3SABCD123456789': {
+    barcode: '3SABCD123456789', isDelivered: false,
+    observations: [{ observationDate: '2026-05-12T14:47:00+02:00', observationCode: 'J12', description: 'Shipment to be collected at PostNL outlet' }],
+    retailDeliveryLocation: { locationName: 'Example Shop', address: { street: 'Voorbeeldstraat', houseNumber: '7', postalCode: '1234ZZ', town: 'VOORBEELDSTAD' } },
+  } } }, '3SABCD123456789');
   const checks: Record<string, (result: CarrierResult) => boolean> = {
     history: (result) => (result.events?.length ?? 0) > 0,
     location: (result) => (result.events ?? []).some((event) => Boolean(event.location)),
@@ -517,7 +523,7 @@ describe('PostNL declared capabilities and privacy', () => {
   it.each(carrier.capabilities)('declares %s and a fixture proves it', (capability) => {
     const check = checks[capability];
     expect(check, `unknown capability ${capability}`).toBeTypeOf('function');
-    expect([delivered, slotted].some((result) => check!(result))).toBe(true);
+    expect([delivered, slotted, waiting].some((result) => check!(result))).toBe(true);
   });
 
   it('drops the link to the signature', () => {
@@ -1174,6 +1180,34 @@ describe('PostNL domestic tracker', () => {
     for (const analyticsInfo of [{ allObservations: [null] }, { allObservations: {} }, 'Synthetic']) {
       expect(parsePostNLDomesticResponse(reply(collo({ analyticsInfo })), barcode).events?.map((event) => event.provider_code)).toEqual(['J05', 'J01', 'B01', 'A01']);
     }
+  });
+
+  it('names the point a parcel waits at or was collected from, from its page', () => {
+    // A parcel machine, whose reply carries its hours, its coordinates and a house number's addition.
+    const retailDeliveryLocation = { locationId: '999999', partnerId: 'EXAMPLE-01', locationName: 'Pakketautomaat', coordinate: { latitude: 52.1, longitude: 5.1 },
+      address: { street: 'Voorbeeldstraat', houseNumber: '7', houseNumberSuffix: 'bij', postalCode: '1234ZZ', town: 'VOORBEELDSTAD', country: 'NL' },
+      businessHours: [{ day: 1, hours: [{ from: '06:00', to: '23:00' }] }] };
+    const waiting = [{ observationDate: '2026-05-12T11:24:00+02:00', observationCode: 'J23', description: 'Shipment can be collected at the parcel locker' }, ...observations];
+    const point = 'Pakketautomaat\nVoorbeeldstraat 7-bij\n1234ZZ VOORBEELDSTAD';
+    const atPoint = parsePostNLDomesticResponse(reply(collo({ observations: waiting, retailDeliveryLocation })), barcode);
+    expect(atPoint).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(JSON.stringify(atPoint)).not.toMatch(/999999|23:00|52\.1/);
+    // Collected there, or brought to the door after all; and one still on its way there, which waits nowhere yet.
+    const delivered = { observations: waiting, retailDeliveryLocation, isDelivered: true, deliveryDate: '2026-05-13T10:00:00+02:00' };
+    expect(parsePostNLDomesticResponse(reply(collo({ ...delivered, isPickedUpAtRetailLocation: true })), barcode).pickup_point).toBe(point);
+    expect(parsePostNLDomesticResponse(reply(collo({ ...delivered, isPickedUpAtRetailLocation: false })), barcode).pickup_point).toBeUndefined();
+    expect(parsePostNLDomesticResponse(reply(collo({ retailDeliveryLocation })), barcode).pickup_point).toBeUndefined();
+    // A point named without its address, an address without its name, and a reply without a point.
+    const at = (location: unknown) => parsePostNLDomesticResponse(reply(collo({ observations: waiting, retailDeliveryLocation: location })), barcode).pickup_point;
+    expect(at({ locationName: 'Example Shop', address: null })).toBe('Example Shop');
+    expect(at({ locationName: '', address: { street: 'Voorbeeldstraat', houseNumber: '7', houseNumberSuffix: null, town: 'VOORBEELDSTAD' } })).toBe('Voorbeeldstraat 7\nVOORBEELDSTAD');
+    expect(at(null)).toBeUndefined();
+    // The international tracker's newer scan keeps the point while the item waits there or once it was collected, not once it moves on.
+    const abroad = (stage: Stage): CarrierResult => ({ status: 'in_transit', current_stage: stage, last_status_text: 'Example', last_update: null,
+      events: [{ time: '2026-05-14T10:00:00+02:00', description: 'Example', stage }] });
+    expect(mergePostNLTrackers(atPoint, abroad('ready_for_pickup')).pickup_point).toBe(point);
+    expect(mergePostNLTrackers(atPoint, abroad('delivered')).pickup_point).toBe(point);
+    expect(mergePostNLTrackers(atPoint, abroad('in_transit')).pickup_point).toBeUndefined();
   });
 
   it('reads the delivery slot or day until delivery or a pick-up point', () => {

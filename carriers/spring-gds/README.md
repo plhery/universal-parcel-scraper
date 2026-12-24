@@ -53,6 +53,10 @@ it; everything user-facing says PostNL.
      dates, when they carry a start or an end; `Unknown`, without either, is no estimate. Its
      `minutesOverdue` is the time since the slot's end when PostNL answers, which the slot
      already says.
+   - `retailDeliveryLocation` names the PostNL point, parcel locker or point abroad PostNL's page shows, with its address: it is the
+     `pickup_point` while the parcel waits there, and after the delivery when the reply says it was collected
+     (`isPickedUpAtRetailLocation`). It comes as soon as the parcel is bound for the point, which is not read yet then. The
+     international tracker names no point, so an item only it answers for has none.
    - The reply names the recipient and their address, which are read, and the sender, who is not.
      Errors leave out the request address, which holds the postcode.
    - An S10 number PostNL issued (ending `NL`) is on both trackers: the international one

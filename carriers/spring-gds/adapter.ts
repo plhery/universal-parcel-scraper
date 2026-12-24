@@ -416,12 +416,28 @@ function domesticRecipient(collo: JsonObject): Pick<CarrierResult, 'receiver_nam
 }
 
 /**
+ * The PostNL point or parcel locker the reply names, as PostNL's page shows it: its name, its street with the house
+ * number, then its postcode and town. Its opening hours and coordinates are not read.
+ */
+function retailPoint(collo: JsonObject): string {
+  const point = record(collo.retailDeliveryLocation);
+  const address = record(point.address);
+  const name = domesticText(point.locationName);
+  const street = domesticText(address.street);
+  const number = domesticText(address.houseNumber);
+  const suffix = domesticText(address.houseNumberSuffix);
+  const lines = [[street, street && number].filter(Boolean).join(' ') + (street && number && suffix ? `-${suffix}` : ''),
+    [domesticText(address.postalCode), domesticText(address.town)].filter(Boolean).join(' ')].filter(Boolean);
+  return [name, ...lines].filter(Boolean).join('\n');
+}
+
+/**
  * Projects one domestic tracker reply, keyed by barcode under `colli`. Its
  * observations can leave the delivery out: `isDelivered` says it happened and
  * `deliveryDate`, when present, when, which is also the instant of the
  * observation that reports it when there is one. The estimate holds until
- * delivery, a pick-up point or a return. The recipient comes with it; sender and
- * route details are not read. Pure: the offline tests target this.
+ * delivery, a pick-up point or a return. The recipient comes with it, and the point the
+ * parcel waits at or was collected from; sender and route details are not read. Pure: the offline tests target this.
  */
 export function parsePostNLDomesticResponse(value: unknown, trackingNumber: string, destination = 'NL'): CarrierResult {
   const colli = record(value).colli;
@@ -506,6 +522,8 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
   const current: ClassifiedWording | null = delivered ? { stage: 'delivered', source: 'carrier_map' } : standing.classified;
   const settled = delivered || collo.isAtRetailLocation === true
     || (current !== null && ['delivered', 'ready_for_pickup', 'returned'].includes(current.stage));
+  // PostNL names the point from the moment the parcel is sent there, and still after its delivery.
+  const point = current?.stage === 'ready_for_pickup' || (delivered && collo.isPickedUpAtRetailLocation === true) ? retailPoint(collo) : '';
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -516,6 +534,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     ...(/^[A-Z]{2}$/.test(destination) && destination !== 'NL' ? { destination_country: destination } : {}),
     ...(settled ? { expected_delivery: null } : { ...estimate, ...unread }),
     ...(deliveredAt ? { delivered_at: deliveredAt.iso } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...domesticRecipient(collo),
     events,
   };
@@ -549,9 +568,11 @@ export function mergePostNLTrackers(domestic: CarrierResult, international: Carr
   const { destination_country } = international;
   if (domestic.status !== 'delivered' && newest(abroad) > newest(home)) {
     const delivered = international.status === 'delivered';
-    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values, receiver_name, receiver_address } = domestic;
+    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values, receiver_name, receiver_address, pickup_point } = domestic;
     return {
       ...international,
+      // The point only the domestic tracker names, while the item still waits there or once it was collected.
+      ...(pickup_point && ['ready_for_pickup', 'delivered'].includes(international.current_stage ?? '') ? { pickup_point } : {}),
       ...(receiver_name ? { receiver_name } : {}),
       ...(receiver_address ? { receiver_address } : {}),
       ...(delivered ? {} : {
