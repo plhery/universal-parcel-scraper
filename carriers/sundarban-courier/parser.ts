@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -115,12 +116,26 @@ function takerOf(events: CarrierEvent[]): string | undefined {
   return /\(received by:?\s+([^()]*\p{L}[^()]*)\)$/iu.exec(delivery?.description ?? '')?.[1]?.trim();
 }
 
-/** The recipient's name and address as the shipment gives them; a changed field never fails the lookup. */
-function recipient(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/** The delivery man of the newest round that names one, and the phone beside the name. */
+function rider(shipment: Record<string, unknown>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const rows = (shipment.cnStatusList as Record<string, unknown>[]).filter((row) => {
+    const status = text(row, 'status', 120);
+    return sundarbanStage(statusOf(status).code, status)?.stage === 'out_for_delivery';
+  });
+  return courierFields(rows.reverse().map((row) => {
+    const name = note(row, 'deliveryMan');
+    const phone = name ? String(row.deliveryMan).match(PHONE)?.[0] : undefined;
+    return { ...(name ? { name } : {}), ...(phone ? { phone } : {}) };
+  }));
+}
+
+/** The sender's name and the recipient's name and address as the shipment gives them; a changed field never fails the lookup. */
+function parties(shipment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
   const field = (key: string) => (typeof shipment[key] === 'string' ? clean(shipment[key], 200) : '');
+  const sender = field('sender');
   const name = field('receiver');
   const address = field('receiverAdd');
-  return { ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}), ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}) };
+  return { ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}), ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}), ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}) };
 }
 
 /** The shipment's current status alone, when the service lists no history for it. */
@@ -138,7 +153,7 @@ function summary(shipment: Record<string, unknown>): CarrierResult {
     ...(code ? { provider_code: code } : {}),
     last_update: null,
     ...(date ? { last_update_local: wallClock(date) } : {}),
-    ...recipient(shipment),
+    ...parties(shipment),
     summary_only: true,
     events: [],
   };
@@ -160,8 +175,9 @@ function project(shipment: Record<string, unknown>): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
-    ...recipient(shipment),
+    ...parties(shipment),
     ...(taker ? { signed_by: taker } : {}),
+    ...rider(shipment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

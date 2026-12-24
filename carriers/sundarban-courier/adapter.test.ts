@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SUNDARBAN_API, SUNDARBAN_KEY, SUNDARBAN_PAGE, SundarbanTracker, sundarbanLookupBody } from './adapter.js';
 import { normalizeSundarbanNumber, parseSundarban } from './parser.js';
 import { statusMap, sundarbanCodeStage, sundarbanStage, sundarbanWordingStage } from './status.js';
@@ -65,12 +66,23 @@ describe('Sundarban Courier HTTP adapter', () => {
     expect(result).not.toHaveProperty('pickup_point');
   });
 
-  it('reads the recipient’s name and address, and keeps no sender, phone, contents, vehicle, manifest, bag or booking remark', () => {
+  it('reads the sender’s name, the recipient’s name and address and the delivery man, and keeps no other sender detail, phone, contents, vehicle, manifest, bag or booking remark', () => {
     const result = parseSundarban(fixture('delivered'), DELIVERED);
-    expect(result).toMatchObject({ receiver_name: 'Sample Receiver', receiver_address: '2 Example Lane' });
-    const rest = { ...result, receiver_address: undefined };
+    expect(result).toMatchObject({ sender_name: 'Sample Sender', receiver_name: 'Sample Receiver', receiver_address: '2 Example Lane', courier_name: 'Sample Rider' });
+    expect(result).not.toHaveProperty('courier_phone');
+    const rest = { ...result, sender_name: undefined, receiver_address: undefined };
     const json = JSON.stringify(rest);
     expect(json).not.toMatch(/Sample (?:Sender|Goods|booking)|Example (?:Road|Lane|Branch)|Sample Town|0{7}|01000000|SAMPLE-VEHICLE|900001|SMP-DOC|N\/A|10009999999980/);
+  });
+
+  it('reads the phone beside the delivery man’s name, for the owner only', () => {
+    const result = parseSundarban(changed('delivered', (shipment) => {
+      const round = shipment.cnStatusList.find((row) => row.status === 'Out for Delivery')!;
+      round.deliveryMan = 'Sample Rider (01700-000000)';
+    }), DELIVERED);
+    expect(result).toMatchObject({ courier_name: 'Sample Rider', courier_phone: '01700-000000' });
+    expect(result.events![1]!.description).toBe('Out for Delivery (Sample Rider)');
+    expect(viewerText(result)).not.toMatch(/Sample Rider|Sample Receiver|Example Lane|01700/);
   });
 
   it('reads a parcel on its way, and keeps a time the service gives beside the day', () => {
