@@ -43,9 +43,11 @@ names the carrier. Anything but four to forty letters and digits is invalid with
   service day, and a shipper can hide it until Jitsu has the parcel.
 - The recipient's town and state and the reply's postcode block give the receiver's address.
   The postcode is a number in the reply, so one that has lost a leading zero is left out. The
-  recipient's masked contact details, the stops' remarks, the driver's remarks and vehicle,
-  access codes, the merchant and the linehaul carrier's ids are not read, nor are the photos and
-  signatures the recipient app shows after a check of the recipient's details.
+  recipient's masked contact details, the stops' remarks, the driver's vehicle, access codes and
+  the linehaul carrier's ids are not read, nor are the photos and signatures the recipient app
+  shows after a check of the recipient's details.
+- The driver's remark on the delivery is the delivery note, and the merchant the sender. The
+  remark on a failed attempt is not read.
 
 ## Links
 

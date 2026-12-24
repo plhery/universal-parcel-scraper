@@ -57,8 +57,8 @@ interface Row {
 /**
  * One row of `outbound_events`: its clock, type and signal, the wording the
  * service gives it and, on facility and linehaul scans, the town and state the
- * tracker prints under them. The driver's remark, the merchant's name and the
- * linehaul carrier's ids on the same rows are never read, nor is a postcode.
+ * tracker prints under them. The linehaul carrier's ids on the same rows are
+ * never read, nor is a postcode.
  */
 function rowOf(value: unknown, index: number, zone: string | null): Row | null {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Jitsu returned an invalid event');
@@ -168,9 +168,10 @@ function receiverAddress(payload: Record<string, unknown>, shipment: Record<stri
  * tracking code must be the one requested, in any case. Events are read as
  * the tracker lists them: by clock, newest first, without the address updates
  * the recipient made, and without a facility's first scan that repeats its
- * receipt. The recipient's town, state and postcode are the receiver's address.
- * Their contact details and position, the driver, delivery remarks, photos,
- * signatures and access codes are never read.
+ * receipt. The recipient's town, state and postcode are the receiver's address,
+ * and the driver's remark on the delivery says where the parcel was left.
+ * The recipient's contact details and position, the driver's vehicle, the stops'
+ * remarks, photos, signatures and access codes are never read.
  */
 export function parseJitsu(payload: unknown, raw: string): CarrierResult {
   const number = normalizeJitsuNumber(raw);
@@ -221,6 +222,10 @@ export function parseJitsu(payload: unknown, raw: string): CarrierResult {
   const window = scheduled(payload, shipment, rows, stage, newest, zone, declared);
   const events = scans.map((row) => row.event);
   const address = receiverAddress(payload, shipment);
+  // The tracker names the shipper's profile instead of the company when its flag says so.
+  const profile = isRecord(payload.client_profile) && payload.client_profile.is_use_profile_name === true ? payload.client_profile : null;
+  const merchant = optional(profile, 'name', 120) || optional(payload.client, 'company', 120);
+  const note = stage === 'delivered' ? optional(rows.find((row) => isRecord(row) && row.signal === 'DROPOFF_SUCCEEDED'), 'remark', 300) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.event.stage_source } : {}),
@@ -230,6 +235,8 @@ export function parseJitsu(payload: unknown, raw: string): CarrierResult {
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}),
     ...(stage === 'delivered' && decider?.code === 'OUTBOUND.DROPOFF_SUCCEEDED' ? { delivered_at: decider.event.time } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(merchant ? { sender_name: merchant } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

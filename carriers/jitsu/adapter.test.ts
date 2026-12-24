@@ -10,6 +10,7 @@ import { adapter, JITSU_ENDPOINT, JitsuTracker, jitsuTrackingUrl } from './adapt
 import { isJitsuNotFound, normalizeJitsuNumber, parseJitsu } from './parser.js';
 import { jitsuQuiet, jitsuScanStage, jitsuStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'ZZ00000000000001';
 const REDELIVERY = 'ZZ00000000000002';
@@ -56,6 +57,7 @@ describe('Jitsu tracking adapter', () => {
       expected_delivery: null, delivered_at: '2031-03-11T18:20:15-07:00',
       // The drop-off town and state, and the postcode block.
       receiver_address: 'Recipient Town, ZZ 99999',
+      sender_name: 'Example Shop', delivery_note: 'Left by the synthetic blue door',
       events: [
         { time: '2031-03-11T18:20:15-07:00', description: 'Your order was successfully delivered.',
           provider_code: 'OUTBOUND.DROPOFF_SUCCEEDED', stage: 'delivered', stage_source: 'carrier_map' },
@@ -71,9 +73,10 @@ describe('Jitsu tracking adapter', () => {
       ],
     });
     // The address change, the first scan that repeats the receipt and the row without a clock are left out.
-    // Contact details, the position, remarks, the merchant and the driver stay behind.
-    const text = JSON.stringify({ ...result, receiver_address: undefined });
-    for (const value of ['UPDATE_DROPOFF', 'FIRST_SCAN', 'GEOCODED', 'Example Shop', '***-***-0000', 'e*****@example.com', 'Recipient Town',
+    // Contact details, the position, the stops' remarks and the driver stay behind.
+    expect(viewerText(result)).not.toMatch(/blue door|Recipient Town|99999/);
+    const text = JSON.stringify({ ...result, receiver_address: undefined, delivery_note: undefined });
+    for (const value of ['UPDATE_DROPOFF', 'FIRST_SCAN', 'GEOCODED', '***-***-0000', 'e*****@example.com', 'Recipient Town',
       'EX*****01', '99999', 'Synthetic', 'blue door', 'Van', 'NEXT_DAY', 'EXA', '0.5']) {
       expect(text, value).not.toContain(value);
     }
