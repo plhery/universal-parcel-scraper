@@ -16,9 +16,9 @@ The reply holds one track for the waybill, whose rows must all name it; an unkno
 back with no track. Each row has a status number, its station, the next station and an instant as
 `/Date(ms)/`. The adapter words a row as the page's script does: arrived at, sent from one station to
 the next, out for delivery, signed for or refused. The station is the location, except on a
-signature row, whose station column holds the masked signatory and is left out, as are the driver
-and the driver's phone. Rows of other bill types, which the page hides, are skipped. The reply also
-carries the recipient, the sender and the goods, which the adapter does not read.
+signature row, whose station column holds the masked signatory. The sender, the recipient, the
+signatory and the driver of the round with their phone have their own fields; the recipient's phone
+and the goods are left out. Rows of other bill types, which the page hides, are skipped.
 
 ## Limitations
 

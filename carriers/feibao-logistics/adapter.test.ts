@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { FeibaoTracker } from './adapter.js';
 import { FEIBAO_ENDPOINT, feibaoJson, normalizeFeibaoNumber, parseFeibao } from './parser.js';
 import { statusMap } from './status.js';
@@ -32,7 +33,7 @@ describe('Feibao Logistics guest adapter', () => {
       last_update: '2026-09-28T16:08:37+08:00' });
   });
 
-  it('words the rows as the page does, with instants and stations and without the signatory or the recipient', () => {
+  it('words the rows as the page does, with instants and stations and without the signatory in the scans', () => {
     const result = parseFeibao(fixture('delivered.json'), DELIVERED);
     expect(result.events!.map(event => [event.time, event.provider_code, event.location, event.stage, event.description])).toEqual([
       ['2026-09-28T16:08:37+08:00', '4', undefined, 'delivered', '已签收'],
@@ -44,13 +45,18 @@ describe('Feibao Logistics guest adapter', () => {
       ['2026-09-23T15:59:02+08:00', '1', '北京项目三部C', 'in_transit', '快件已到达【北京项目三部C】'],
     ]);
     expect(result.events!.every(event => event.time && !event.local_time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/张\*\*|收件人|寄件人|13800000000/);
+    expect(JSON.stringify(result.events)).not.toMatch(/张\*\*/);
+    expect(result).toMatchObject({ sender_name: '寄件人', receiver_name: '收件人', signed_by: '张**' });
+    expect(result).not.toHaveProperty('courier_name');
+    expect(JSON.stringify(result)).not.toMatch(/13800000000|红花/);
+    expect(viewerText(result)).not.toMatch(/收件人|张\*\*/);
   });
 
-  it('keeps the page\'s out-for-delivery row without the driver and both signature rows', () => {
+  it('keeps the page\'s out-for-delivery row, names its driver apart, and keeps both signature rows', () => {
     const driven = edited(reply => { Object.assign(rows(reply)[5]!, { DriverMan: '司机甲', DriverTelephone: '13900000000' }); });
     expect(parseFeibao(driven, DELIVERED).events![1]).toMatchObject({ description: '正在送货', location: '江苏省徐州市新沂市' });
-    expect(JSON.stringify(parseFeibao(driven, DELIVERED))).not.toMatch(/司机|13900000000/);
+    expect(parseFeibao(driven, DELIVERED)).toMatchObject({ courier_name: '司机甲', courier_phone: '13900000000' });
+    expect(viewerText(parseFeibao(driven, DELIVERED))).not.toMatch(/司机|13900000000/);
     expect(parseFeibao(fixture('out-for-delivery.json'), OUT)).toMatchObject({ status: 'out_for_delivery', last_status_text: '正在送货 · 白沙分部' });
     const twice = parseFeibao(fixture('signed-twice.json'), TWICE);
     expect(twice.events!.slice(0, 2).map(event => [event.time, event.description])).toEqual([

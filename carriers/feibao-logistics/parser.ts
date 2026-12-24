@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
@@ -43,7 +44,7 @@ function millis(value: unknown): number | undefined {
 
 /**
  * A row's wording, as the search page's script builds it from the status and the stations, without
- * the driver, the driver's phone or the masked signatory. The row's station is its location, except
+ * the driver and the signatory, who have their own fields. The row's station is its location, except
  * on a signature row, where that column holds the signatory.
  */
 function row(status: number, station: string, next: string, remark: string): { description: string; location?: string } | undefined {
@@ -63,7 +64,7 @@ function row(status: number, station: string, next: string, remark: string): { d
 /**
  * The tracks the endpoint gives for one waybill: its scans with their status, station, next station
  * and instant. The reply must hold one track, for the whole waybill asked, and every row must name it.
- * The recipient, sender and goods fields beside the track are not read.
+ * The goods and the phones beside the track are not read.
  */
 export function parseFeibao(body: unknown, raw: string): CarrierResult {
   const number = normalizeFeibaoNumber(raw);
@@ -72,9 +73,10 @@ export function parseFeibao(body: unknown, raw: string): CarrierResult {
   if (!Array.isArray(track)) throw new SchemaError(PROVIDER, 'Feibao returned an invalid reply');
   if (!track.length) throw new NotFoundError(PROVIDER);
   if (track.length !== 1 || !track[0] || typeof track[0] !== 'object') throw new SchemaError(PROVIDER, 'Feibao returned another waybill');
-  const { ConsignID, GoodsTrackObject } = track[0] as Record<string, unknown>;
+  const { ConsignID, ConsignerName, ConsigneeName, SignInName, GoodsTrackObject } = track[0] as Record<string, unknown>;
   if (typeof ConsignID !== 'string' || ConsignID.toUpperCase() !== number) throw new SchemaError(PROVIDER, 'Feibao returned another waybill');
   if (!Array.isArray(GoodsTrackObject) || GoodsTrackObject.length > 500) throw new SchemaError(PROVIDER, 'Feibao returned an invalid history');
+  const rounds: { millis: number; name: string; phone: string }[] = [];
   const events: { millis: number; event: CarrierEvent }[] = [], seen = new Set<string>();
   for (const scan of GoodsTrackObject as unknown[]) {
     if (!scan || typeof scan !== 'object') throw new SchemaError(PROVIDER, 'Feibao returned an invalid history row');
@@ -86,6 +88,8 @@ export function parseFeibao(body: unknown, raw: string): CarrierResult {
     if (ms === undefined || typeof Status !== 'number' || !Number.isSafeInteger(Status)) throw new SchemaError(PROVIDER, 'Feibao returned an invalid scan');
     const built = row(Status, text(StationName, 80), text(NextStationName, 80), text(Remark, 300));
     if (!built) continue;
+    // The page's script names the driver on a delivery round's row.
+    if (Status === 3) rounds.push({ millis: ms, name: text((scan as Record<string, unknown>).DriverMan, 80), phone: text((scan as Record<string, unknown>).DriverTelephone, 40) });
     const code = String(Status), stage = feibaoStage(code);
     const event: CarrierEvent = { time: DateTime.fromMillis(Math.floor(ms / 1000) * 1000, { zone: ZONE }).toISO({ suppressMilliseconds: true })!,
       description: built.description, provider_code: code, ...(built.location ? { location: built.location } : {}),
@@ -98,7 +102,10 @@ export function parseFeibao(body: unknown, raw: string): CarrierResult {
   const sorted = events.reverse().sort((a, b) => b.millis - a.millis).map(({ event }) => event);
   const newest = sorted[0]!;
   const stage = newest.stage as ReturnType<typeof feibaoStage>;
+  const sender = text(ConsignerName, 100), receiver = text(ConsigneeName, 100), signer = stage === 'delivered' ? text(SignInName, 100) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.location ? `${newest.description} · ${newest.location}` : newest.description,
-    last_update: newest.time!, events: sorted.slice(0, 200) };
+    last_update: newest.time!, ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(signer ? { signed_by: signer } : {}), ...courierFields(rounds.sort((a, b) => b.millis - a.millis)),
+    events: sorted.slice(0, 200) };
 }
