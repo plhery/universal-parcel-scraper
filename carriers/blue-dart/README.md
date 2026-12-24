@@ -44,6 +44,10 @@ activation marker makes a missing summary a confirmed negative.
 
 ## Limitations
 
+Blue Dart's help page gives its waybills 8 to 11 digits. The examples it prints and every shipment
+known here have eleven, and shorter runs of digits belong to many other carriers, so detection and
+the adapter take eleven only.
+
 Reference-number searches and international partner histories are outside this adapter's scope.
 A partner that names Blue Dart hands over only an eleven-digit waybill; the adapter refuses
 any other reference before a request.
