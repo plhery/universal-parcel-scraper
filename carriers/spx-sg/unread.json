@@ -1,0 +1,13 @@
+{
+  "detail": "The words of a server error made up by a test, which the reply's shape already tells.",
+  "data.fulfillment_info.deliver_type": "A code for the way of delivery. A parcel that waits at a point says so in its scan.",
+  "data.sls_tracking_info.client_order_id": "Shopee's own order number.",
+  "data.sls_tracking_info.records[].buyer_description": "The scan's words with \"your parcel\" for \"parcel\".",
+  "data.sls_tracking_info.records[].current_location.full_address": "The facility's street, whose name is the scan's place.",
+  "data.sls_tracking_info.records[].display_flag_v2": "A second mark for whether the page shows the scan.",
+  "data.sls_tracking_info.records[].milestone_code": "The step of the page's progress bar.",
+  "data.sls_tracking_info.records[].milestone_name": "The step of the page's progress bar.",
+  "data.sls_tracking_info.records[].reason_code": "The code of the reason that `reason_desc` words.",
+  "data.sls_tracking_info.records[].seller_description": "The scan's words to the shop.",
+  "data.sls_tracking_info.records[].tracking_name": "SPX's own name of the tracking code, read when a scan has no words."
+}
