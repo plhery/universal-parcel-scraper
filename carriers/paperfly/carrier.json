@@ -34,6 +34,20 @@
   ],
   "portal": {
     "url": "https://go.paperfly.com.bd/track/order/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^((?:0[1-9]|[12]\\d|3[01])(?:0[1-9]|1[0-2])\\d{2})(\\d{4,6})([A-Z]\\d)([A-Z]\\d)$",
+        "number": "$1-$2-$3-$4"
+      },
+      {
+        "pattern": "^Z((?:0[1-9]|[12]\\d|3[01])(?:0[1-9]|1[0-2])\\d{2})(\\d{4,6})([A-Z]\\d)([A-Z]\\d)$",
+        "number": "Z-$1-$2-$3-$4"
+      },
+      {
+        "pattern": "^PFLBD([A-Z]{2})(\\d{10})$",
+        "number": "PFL-BD-$1-$2"
+      }
+    ],
     "searchUrl": "https://paperfly.com.bd/",
     "helpUrl": "https://paperfly.com.bd/contact",
     "canaryUrl": "https://paperfly.com.bd/",

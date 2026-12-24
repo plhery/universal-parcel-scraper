@@ -16,8 +16,8 @@ export const PAPERFLY_LAYOUT = /^(?:Z?(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])\d
 /**
  * The number as Paperfly's tracker finds it: in capitals, with the hyphens
  * Paperfly writes between its parts, which the tracker needs. Any other input
- * is not a number Paperfly issues. Shared by the adapter's requests and the
- * tracking links.
+ * is not a number Paperfly issues.
+ * The tracking link's form is `urlForms` in carrier.json.
  */
 export function paperflyRequestNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';

@@ -102,7 +102,6 @@ describe('the derived CARRIERS record', () => {
     // TForce Freight's page takes the PRO a PARS number carries.
     expect(trackingNumberForLink('tforce-freight', '2205123456782')).toBe('123456782');
     expect(trackingNumberForLink('tforce-freight', '123456782')).toBe('123456782');
-    expect(trackingNumberForLink('tforce-freight', '2205123456780')).toBe('2205123456780');
     expect(trackingNumberForLink('tnt', 'GE123456785WW')).toBe('123456785');
     expect(trackingNumberForLink('tnt', '123456785')).toBe('123456785');
     // ASAP Couriers' page, which holds Pack-Man's vouchers, finds one only with the hyphen after its letter.
@@ -361,38 +360,6 @@ describe('tracking links', () => {
     // A postcode its page knows no form of stays out, and a number that ends in its own takes no second one.
     expect(link('AB0000000001', 'SW1A 1AA')).toBe('AB0000000001');
     expect(link('AB000000000175001', '75001')).toBe('AB000000000175001');
-  });
-
-  it('writes a number with the separators its carrier\'s page needs', () => {
-    // Synthetic numbers, as they are kept and as the page finds them.
-    const cases: Array<[CarrierId, string, string]> = [
-      ['aqx-logistics', 'HF0000000F', 'HF-0000000F'],
-      ['bjs-home-delivery', 'B00000000001', 'B0000000-0001'],
-      ['e24metro-ca', '0A0B0C0D0E0F01', '0A0B0C-0D0E0F01'],
-      ['energia-tk', '0000000001', '000-0000001'],
-      ['energia-tk', '00000000001R', '0000-0000001R'],
-      ['global-express-tz', 'GEL2026000001', 'GEL-2026-000001'],
-      ['gtl-goto', 'TKGTL0000000000A', 'TKGTL-0000000000A'],
-      ['intex-paketdienst', '00000001', '0000000-1'],
-      ['joom-logistics', 'EL0002601010001', 'EL000-260101-0001'],
-      ['mbe-es', 'ES00000L00000000T1', 'ES0000-0L-00000000T1'],
-      ['mbe-hr', 'HR00000L00000000T1', 'HR0000-0L-00000000T1'],
-      ['mbe-it', 'IT00000L00000000T1', 'IT0000-0L-00000000T1'],
-      ['moova', '0A0B0C0D00004000800000000000000F', '0a0b0c0d-0000-4000-8000-00000000000f'],
-      ['olva-courier', 'ALIOLVA00000001', 'ALI-OLVA00000001'],
-      ['pony-express', '0000000001', '00-0000-0001'],
-      ['pony-express', 'RU260101000001', 'RU260101-000001'],
-      ['sapx-express', 'TKP010000000A', 'TKP01-0000000A'],
-      ['tas-courier', 'V0000001', 'V-0000001'],
-    ];
-    for (const [carrier, kept, written] of cases) {
-      for (const trackingNumber of [kept, written]) {
-        expect(parcelTrackingLinks({ carrier, trackingNumber })[0]!.url, carrier).toContain(encodeURIComponent(written));
-      }
-    }
-    // Another shape of the carrier's stays as it is.
-    expect(parcelTrackingLinks({ carrier: 'energia-tk', trackingNumber: '0000001' })[0]!.url).toMatch(/#0000001$/);
-    expect(parcelTrackingLinks({ carrier: 'olva-courier', trackingNumber: 'OLVA00000001' })[0]!.url).toMatch(/=OLVA00000001$/);
   });
 
   it('opens the BRT page that knows the kind of number', () => {

@@ -29,6 +29,12 @@
   ],
   "portal": {
     "url": "https://www.cchezvous.fr/suivi-colis/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z0-9]{11})(\\d{5})$",
+        "number": "$1--$2"
+      }
+    ],
     "searchUrl": "https://www.cchezvous.fr/suivi-colis/",
     "helpUrl": "https://www.cchezvous.fr/foire-aux-questions",
     "canaryUrl": "https://www.cchezvous.fr/suivi-colis",

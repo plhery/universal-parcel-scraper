@@ -34,6 +34,12 @@
   ],
   "portal": {
     "url": "https://www.mbe.it/it/tracking?c={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(IT\\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "searchUrl": "https://www.mbe.it/it/tracking",
     "canaryUrl": "https://www.mbe.it/it/tracking",
     "shows": [],

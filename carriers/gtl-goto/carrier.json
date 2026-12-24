@@ -34,6 +34,12 @@
   ],
   "portal": {
     "url": "https://gtl.id/tracking?tracking_number={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^TKGTL([0-9A-Z]{11})$",
+        "number": "TKGTL-$1"
+      }
+    ],
     "searchUrl": "https://gtl.id/tracking",
     "canaryUrl": "https://gtl.id/tracking",
     "shows": [

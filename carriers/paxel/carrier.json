@@ -30,6 +30,16 @@
   ],
   "portal": {
     "url": "https://paxel.co/id/lacak-pengiriman?awb_req={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^TSPX(\\d{11})$",
+        "number": "TSPX-$1"
+      },
+      {
+        "pattern": "^EM([A-Z0-9]{10})(20\\d{6})(\\d)([A-Z0-9]{6})$",
+        "number": "EM.$1-$2-$3-$4"
+      }
+    ],
     "searchUrl": "https://paxel.co/id/lacak-pengiriman",
     "helpUrl": "https://paxel.co/en/help-and-support",
     "canaryUrl": "https://paxel.co/id/lacak-pengiriman",

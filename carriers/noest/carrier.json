@@ -34,6 +34,12 @@
   ],
   "portal": {
     "url": "https://app.noest-dz.com/list/t/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z]{3})([A-Z0-9]{3})(\\d{8})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "searchUrl": "https://app.noest-dz.com/list/t",
     "canaryUrl": "https://app.noest-dz.com/list/t",
     "shows": [

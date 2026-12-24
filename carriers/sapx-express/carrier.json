@@ -37,6 +37,12 @@
   ],
   "portal": {
     "url": "https://www.sapx.id/id/cek-awb/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^TKP01([A-Z0-9]{8})$",
+        "number": "TKP01-$1"
+      }
+    ],
     "searchUrl": "https://www.sapx.id/id/cek-awb",
     "helpUrl": "https://www.sapx.id/id/kontak-kami",
     "canaryUrl": "https://www.sapx.id/id/cek-awb",

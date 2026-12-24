@@ -32,6 +32,16 @@
   ],
   "portal": {
     "url": "https://track.shipsway.com/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^SWY(\\d{9})$",
+        "number": "SWY-$1"
+      },
+      {
+        "pattern": "^C[A-Z0-9]{19}$",
+        "lowercase": true
+      }
+    ],
     "searchUrl": "https://track.shipsway.com/",
     "canaryUrl": "https://www.shipsway.com/",
     "shows": [

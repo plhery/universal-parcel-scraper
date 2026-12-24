@@ -38,6 +38,12 @@
   ],
   "portal": {
     "url": "https://eurodis.com/track-trace?{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^\\d{13}$",
+        "url": "https://eurodis.com/track-trace"
+      }
+    ],
     "searchUrl": "https://eurodis.com/track-trace",
     "helpUrl": "https://eurodis.com/",
     "canaryUrl": "https://eurodis.com/track-trace",

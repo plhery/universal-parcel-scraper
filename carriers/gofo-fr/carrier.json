@@ -36,6 +36,12 @@
   ],
   "portal": {
     "url": "https://www.gofo.com/fr/tracking-results/?id={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^PK(\\d{19})(\\d)$",
+        "number": "PK-$1-$2"
+      }
+    ],
     "searchUrl": "https://www.gofo.com/fr/tracking-results/",
     "helpUrl": "https://www.gofo.com/fr/contact-us/",
     "canaryUrl": "https://www.gofo.com/fr/",

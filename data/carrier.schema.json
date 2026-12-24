@@ -255,6 +255,14 @@
           "type": "string",
           "pattern": "\\{trackingNumber\\}[^\\s]*\\{postcode\\}|\\{postcode\\}[^\\s]*\\{trackingNumber\\}"
         },
+        "urlForms": {
+          "description": "How the carrier's pages take the numbers that url does not open as they are kept, in capitals without separators: the first form whose pattern the number fits is used. The apps read these, so a pattern keeps to what JavaScript, Swift and Kotlin read alike.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/urlForm"
+          }
+        },
         "searchUrl": {
           "description": "Public page, with no number in it, where a visitor on a phone types a tracking number. Linked when the number is hidden. Left out when the carrier has no such page. HTTPS, or plain HTTP for a carrier listed in scripts/plain-http-front-doors.mjs.",
           "type": "string",
@@ -340,6 +348,51 @@
     "brandColor": {
       "type": "string",
       "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "urlForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pattern"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "number"
+          ]
+        },
+        {
+          "required": [
+            "lowercase"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        }
+      ],
+      "properties": {
+        "pattern": {
+          "description": "Regular expression for the whole number as it is kept.",
+          "type": "string",
+          "pattern": "^\\^.+\\$$"
+        },
+        "number": {
+          "description": "The number as the page takes it, with the pattern's groups at $1 to $9: the separators of the printed number, or the part of it the page knows. Left out when the page takes the number as it is kept.",
+          "type": "string",
+          "pattern": "^(?:[A-Z0-9.-]|\\$[1-9](?![0-9]))+$"
+        },
+        "lowercase": {
+          "description": "The page takes the number in lower case only.",
+          "const": true
+        },
+        "url": {
+          "description": "The page that knows these numbers, linked instead of url and postcodeUrl. Without {trackingNumber}, it opens on its form.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "requirement": {
       "type": "object",

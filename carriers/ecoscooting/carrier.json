@@ -36,6 +36,12 @@
   ],
   "portal": {
     "url": "https://ecoscooting.com/tracking/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(ESP\\d{5}1234\\d{11}|PRT\\d{7}1234\\d{9})$",
+        "number": "CN$1"
+      }
+    ],
     "searchUrl": "https://ecoscooting.com/",
     "helpUrl": "https://www.ecoscooting.com/atencionCliente",
     "canaryUrl": "https://ecoscooting.com/tracking/1",

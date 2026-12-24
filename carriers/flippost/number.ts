@@ -4,8 +4,6 @@ import { InvalidInputError } from '../../core/errors/index.js';
 // The layouts Flip Post prints: three or four digits and four, two digits and seven, and two
 // digits and two groups of three.
 const DASHED = /^(?:\d{3,4}-\d{4}|\d{2}-\d{7}|\d{2}-\d{3}-\d{3})$/;
-/** Seven or nine digits, which only one layout fits. */
-export const FLIPPOST_ONE_LAYOUT = /^(?:\d{7}|\d{9})$/;
 
 /**
  * The waybill as Flip Post's tracking API asks for it, with its dashes: the bare digits find

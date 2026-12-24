@@ -36,6 +36,12 @@
   ],
   "portal": {
     "url": "https://tracking.olvacourier.com/?q={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^ALI(OLVA\\d{8})$",
+        "number": "ALI-$1"
+      }
+    ],
     "searchUrl": "https://tracking.olvacourier.com/",
     "helpUrl": "https://www.olvacourier.com/contacto/",
     "canaryUrl": "https://tracking.olvacourier.com/",

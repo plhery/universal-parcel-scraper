@@ -45,6 +45,12 @@
   ],
   "portal": {
     "url": "https://tracking.ozon.ru/?track={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{8}|\\d{10})(\\d{4})(\\d)$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "searchUrl": "https://tracking.ozon.ru/",
     "helpUrl": "https://docs.ozon.ru/common/dostavka/",
     "canaryUrl": "https://tracking.ozon.ru/",

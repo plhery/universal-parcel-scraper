@@ -10,7 +10,8 @@ identifier type in brackets; those names are its aliases.
 One HTTP request retrieves the event table and shipment metadata. The returned
 identifier must exactly match its own metadata field. Shipment numbers use the
 form's POST route; BRTcodes use its linked event page. The [official tracking form](https://vas.brt.it/vas/sped_numspe_par.htm?lang=en)
-keeps these identifier types separate. The modern consumer portal exposes a shorter
+keeps these identifier types separate, and so do the reader's links: the BRTcode page calls a shipment
+number or a parcel ID invalid. The modern consumer portal exposes a shorter
 progress view and requires recipient verification for more details; the linked
 event portal supplies the scan history without that extra input.
 Detection and adapter eligibility use the same catalog shapes. Twelve digits, a shipment number's

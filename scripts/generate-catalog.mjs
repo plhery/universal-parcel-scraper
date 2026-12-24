@@ -111,8 +111,8 @@ function validateCarrierSemantics(carrier, adapterFolders) {
   // service behind the page still answers. The apps show every page the catalog gives as a button, so it gives none.
   if (portal.noOfficialPage !== undefined) {
     if (tracking.mode !== 'automatic' || Object.hasOwn(plainHttpFrontDoors, carrier.id)
-      || ['url', 'postcodeUrl', 'searchUrl', 'helpUrl', 'canaryUrl'].some(field => portal[field] !== undefined)) {
-      throw new Error(`${where} marks portal.noOfficialPage, so it must be automatic, stay out of scripts/plain-http-front-doors.mjs and define no portal.url, postcodeUrl, searchUrl, helpUrl or canaryUrl`);
+      || ['url', 'postcodeUrl', 'urlForms', 'searchUrl', 'helpUrl', 'canaryUrl'].some(field => portal[field] !== undefined)) {
+      throw new Error(`${where} marks portal.noOfficialPage, so it must be automatic, stay out of scripts/plain-http-front-doors.mjs and define no portal.url, postcodeUrl, urlForms, searchUrl, helpUrl or canaryUrl`);
     }
   } else if (Object.hasOwn(plainHttpFrontDoors, carrier.id)) {
     if (tracking.mode !== 'automatic' || portal.canaryUrl !== undefined) {
@@ -137,17 +137,29 @@ function validateCarrierSemantics(carrier, adapterFolders) {
   }
   // The apps open portal links over HTTPS; plain HTTP stays with the carriers whose site has none.
   const linkProtocols = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? ['https:', 'http:'] : ['https:'];
-  for (const field of ['url', 'postcodeUrl', 'searchUrl', 'helpUrl']) {
-    if (portal[field] === undefined) continue;
+  const links = [
+    ...['url', 'postcodeUrl', 'searchUrl', 'helpUrl'].map(field => [`portal.${field}`, portal[field]]),
+    ...(portal.urlForms ?? []).map((form, index) => [`portal.urlForms[${index}].url`, form.url]),
+  ];
+  for (const [field, template] of links) {
+    if (template === undefined) continue;
     let link;
     try {
-      link = new URL(portal[field].replaceAll('{trackingNumber}', 'number').replaceAll('{postcode}', 'postcode'));
+      link = new URL(template.replaceAll('{trackingNumber}', 'number').replaceAll('{postcode}', 'postcode'));
     } catch {
-      throw new Error(`${where} must define a valid portal.${field}`);
+      throw new Error(`${where} must define a valid ${field}`);
     }
-    if (link.username || link.password) throw new Error(`${where} must define a credential-free portal.${field}`);
+    if (link.username || link.password) throw new Error(`${where} must define a credential-free ${field}`);
     if (!linkProtocols.includes(link.protocol)) {
-      throw new Error(`${where} must define an HTTPS portal.${field}, unless scripts/plain-http-front-doors.mjs lists its carrier`);
+      throw new Error(`${where} must define an HTTPS ${field}, unless scripts/plain-http-front-doors.mjs lists its carrier`);
+    }
+  }
+  // The groups a form writes are the ones its pattern has: clients would write anything else in their own way.
+  for (const [index, form] of (portal.urlForms ?? []).entries()) {
+    const groups = new RegExp(`${form.pattern}|`).exec('').length - 1;
+    const written = [...(form.number ?? '').matchAll(/\$(\d)/g)].map(([, group]) => Number(group));
+    if (portal.url === undefined || written.some(group => group > groups) || Array.from({ length: groups }, (_, group) => group + 1).some(group => !written.includes(group))) {
+      throw new Error(`${where} defines portal.urlForms[${index}], so it must define portal.url and write each group of the pattern in the form's number`);
     }
   }
   // The postcode's page is the tracking page with one more value, for the parcels whose owner gave the carrier one.
@@ -288,7 +300,7 @@ function contractTracking(tracking) {
 
 /** The keys of an x-carriers entry, in the order `contractEntry` writes them. */
 const ENTRY_KEYS = ['displayName', 'displayNames', 'color', 'aliases', 'countries', 'selectable', 'timezone', 'tracking', 'canaryUrl',
-  'noOfficialPage', 'trackingUrlTemplate', 'postcodeTrackingUrlTemplate', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
+  'noOfficialPage', 'trackingUrlTemplate', 'postcodeTrackingUrlTemplate', 'trackingUrlForms', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
   'namedOnlyRules'];
 
 /** Projects one carrier.json onto the published x-carriers entry shape. */
@@ -307,6 +319,8 @@ function contractEntry(carrier) {
   if (carrier.portal.noOfficialPage !== undefined) entry.noOfficialPage = carrier.portal.noOfficialPage;
   if (carrier.portal.url !== undefined) entry.trackingUrlTemplate = carrier.portal.url;
   if (carrier.portal.postcodeUrl !== undefined) entry.postcodeTrackingUrlTemplate = carrier.portal.postcodeUrl;
+  // Consumers build the link of a number that the page takes in another form, or that another page opens.
+  if (carrier.portal.urlForms !== undefined) entry.trackingUrlForms = carrier.portal.urlForms;
   if (carrier.portal.searchUrl !== undefined) entry.trackingSearchUrl = carrier.portal.searchUrl;
   if (carrier.portal.siteName !== undefined) entry.trackingSiteName = carrier.portal.siteName;
   if (carrier.portal.helpUrl !== undefined) entry.helpUrl = carrier.portal.helpUrl;

@@ -35,6 +35,12 @@
   ],
   "portal": {
     "url": "https://asapcouriers.gr/tracking?number={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z])(\\d{8})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://asapcouriers.gr/tracking",
     "helpUrl": "https://asapcouriers.gr/contact",
     "canaryUrl": "https://asapcouriers.gr/tracking",

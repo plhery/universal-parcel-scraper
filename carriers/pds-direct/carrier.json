@@ -28,6 +28,12 @@
   ],
   "portal": {
     "url": "https://webportal.pdsdirect.co.uk/tracktrace?reference={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([0-9A-F]{8})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{12})$",
+        "number": "$1-$2-$3-$4-$5"
+      }
+    ],
     "searchUrl": "https://webportal.pdsdirect.co.uk/tracktrace",
     "helpUrl": "https://www.pdsdirect.co.uk/contact-us/",
     "canaryUrl": "https://webportal.pdsdirect.co.uk/tracktrace",

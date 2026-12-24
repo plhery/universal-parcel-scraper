@@ -33,6 +33,12 @@
   ],
   "portal": {
     "url": "https://www.trackingdjouldegroup.com/track?q={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^DJG(20\\d{2})(\\d{4}|\\d{8})$",
+        "number": "DJG-$1-$2"
+      }
+    ],
     "searchUrl": "https://www.trackingdjouldegroup.com/track",
     "canaryUrl": "https://www.trackingdjouldegroup.com/track",
     "shows": [

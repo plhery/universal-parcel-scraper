@@ -36,6 +36,12 @@
   ],
   "portal": {
     "url": "https://www.tnt.com/express/en_gb/site/shipping-tools/tracking.html?searchType=con&cons={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^GE(\\d{9})WW$",
+        "number": "$1"
+      }
+    ],
     "searchUrl": "https://www.tnt.com/express/en_gb/site/shipping-tools/tracking.html",
     "helpUrl": "https://www.tnt.com/express/en_gb/site/support.html",
     "canaryUrl": "https://www.tnt.fr/public/suivi_colis/recherche/index.do",

@@ -31,6 +31,12 @@
   ],
   "portal": {
     "url": "https://tt.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{8})(\\d{3})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://tt.swisspost-cargo.com/public/trackandtrace/",
     "helpUrl": "https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt",
     "canaryUrl": "https://tt.swisspost-cargo.com/public/trackandtrace",

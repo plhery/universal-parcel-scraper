@@ -32,6 +32,12 @@
   ],
   "portal": {
     "url": "https://portal.thecourierguy.co.za/track?ref={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(DD|LD)([A-Z0-9]{6})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://portal.thecourierguy.co.za/track",
     "helpUrl": "https://thecourierguy.co.za/help-me/",
     "canaryUrl": "https://portal.thecourierguy.co.za/track",

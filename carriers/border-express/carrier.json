@@ -34,6 +34,12 @@
   ],
   "portal": {
     "url": "https://bexonline.borderexpress.com.au/bxo/track?consignmentNumber={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z]{4})BX(?=\\d{14}$)0{3,5}(\\d{6}|[1-9]\\d{6,7})\\d{3}$",
+        "number": "$1$2"
+      }
+    ],
     "searchUrl": "https://bexonline.borderexpress.com.au/bxo/track",
     "helpUrl": "https://www.borderexpress.com.au/customer-service/",
     "canaryUrl": "https://bexonline.borderexpress.com.au/bxo/track",

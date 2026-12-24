@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 /** HTL, the year, then the shipment's digits, as Haba Trans Logistique prints a number, without its hyphens. */
-export const HABA_LAYOUT = /^HTL(20\d{2})(\d{4,8})$/;
+const HABA_LAYOUT = /^HTL(20\d{2})(\d{4,8})$/;
 
 /**
  * The number as the tracker takes it, with the hyphens after HTL and the year: it finds no shipment under the

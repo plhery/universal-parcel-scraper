@@ -33,6 +33,12 @@
   ],
   "portal": {
     "url": "https://spediamo.it/ext/tracking?code={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z]\\d{3})(\\d{3})(\\d{3})(\\d{3})$",
+        "number": "$1-$2-$3-$4"
+      }
+    ],
     "searchUrl": "https://spediamo.it/",
     "canaryUrl": "https://spediamo.it/ext/tracking",
     "shows": [

@@ -36,6 +36,12 @@
   ],
   "portal": {
     "url": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en&param1={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([0-9A-F]{6})([0-9A-F]{8})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en",
     "helpUrl": "https://www.metroscg.com/contact-us/",
     "canaryUrl": "https://tracking-ca.fareye.co/universal-search",

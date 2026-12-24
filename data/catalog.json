@@ -679,6 +679,12 @@
     },
     "canaryUrl": "https://tt.swisspost-cargo.com/public/trackandtrace",
     "trackingUrlTemplate": "https://tt.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{8})(\\d{3})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://tt.swisspost-cargo.com/public/trackandtrace/",
     "helpUrl": "https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt",
     "linkRules": [
@@ -1649,6 +1655,12 @@
     "canaryUrl": "https://www.mondialrelay.fr/suivi-de-colis/",
     "trackingUrlTemplate": "https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition={trackingNumber}",
     "postcodeTrackingUrlTemplate": "https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition={trackingNumber}&codePostal={postcode}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{12})(?:\\d{2}|\\d{14})$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.mondialrelay.fr/suivi-de-colis/",
     "helpUrl": "https://www.mondialrelay.fr/nous-contacter/",
     "linkRules": [
@@ -2176,6 +2188,12 @@
     },
     "canaryUrl": "https://www.cchezvous.fr/suivi-colis",
     "trackingUrlTemplate": "https://www.cchezvous.fr/suivi-colis/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z0-9]{11})(\\d{5})$",
+        "number": "$1--$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.cchezvous.fr/suivi-colis/",
     "helpUrl": "https://www.cchezvous.fr/foire-aux-questions",
     "linkRules": [
@@ -2925,6 +2943,12 @@
     },
     "canaryUrl": "https://inposteasy.com/",
     "trackingUrlTemplate": "https://inpost.pl/sledzenie-przesylek?number={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(?:J?JD\\d{16}|8YDR\\d{9}|\\d{2}[A-Z]{3}\\d{7}A\\d{3})$",
+        "url": "https://inpost.co.uk/tracking/result?parcel_code={trackingNumber}"
+      }
+    ],
     "trackingSearchUrl": "https://inpost.pl/sledzenie-przesylek",
     "helpUrl": "https://inpost.pl/kontakt",
     "linkRules": [
@@ -3782,6 +3806,17 @@
     },
     "canaryUrl": "https://services.brt.it/en/tracking",
     "trackingUrlTemplate": "https://vas.brt.it/vas/sped_det_new.htm?brtCode={trackingNumber}&lang=en",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(?:BRT)?(\\d{12})$",
+        "number": "$1",
+        "url": "https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&Nspediz={trackingNumber}&RicercaNumeroSpedizione=Ricerca&lang=en"
+      },
+      {
+        "pattern": "^(?:\\d{15}|EOB\\d{17})$",
+        "url": "https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono={trackingNumber}&RicercaChiSono=Ricerca&lang=en"
+      }
+    ],
     "trackingSearchUrl": "https://services.brt.it/en/tracking",
     "helpUrl": "https://services.brt.it/it/assistenza",
     "linkRules": [
@@ -3849,6 +3884,12 @@
     },
     "canaryUrl": "https://ecoscooting.com/tracking/1",
     "trackingUrlTemplate": "https://ecoscooting.com/tracking/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(ESP\\d{5}1234\\d{11}|PRT\\d{7}1234\\d{9})$",
+        "number": "CN$1"
+      }
+    ],
     "trackingSearchUrl": "https://ecoscooting.com/",
     "helpUrl": "https://www.ecoscooting.com/atencionCliente",
     "linkRules": [
@@ -5427,6 +5468,12 @@
     },
     "canaryUrl": "https://www.jingdonglogistics.com/Tracking",
     "trackingUrlTemplate": "https://www.jingdonglogistics.com/Tracking?waybillCodes={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(JD(?:[A-Z]\\d{12}|[A-Z]{2}\\d{11}))(?:1[1-9]|2[2-9]|3[3-9]|4[4-9]|5[5-9]|6[6-9]|7[7-9]|8[89]|99|[1-9]{2}\\d)$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.jingdonglogistics.com/Tracking",
     "helpUrl": "https://www.jingdonglogistics.com/contact",
     "linkRules": [
@@ -5871,6 +5918,32 @@
     },
     "canaryUrl": "https://www.ninjavan.co/en-my/tracking",
     "trackingUrlTemplate": "https://www.ninjavan.co/en-my/tracking?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(?:NJVTT\\d{11}|NLID[A-Z]{1,2}\\d{8,10}|NVID(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjaxpress.co/en-id/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:(?:LW|NJV|SED)MY\\d{19}|AEMYA\\d{9}|NLMY[A-Z]{1,2}\\d{8,10}|NVMY(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-my/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLPH[A-Z]{1,2}\\d{8,10}|NVPH(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-ph/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLSG[A-Z]{1,2}\\d{8,10}|NVSG(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-sg/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLTH[A-Z]{1,2}\\d{8,10}|NVTH(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-th/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLVN[A-Z]{1,2}\\d{8,10}|NVVN(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-vn/tracking?id={trackingNumber}"
+      }
+    ],
     "trackingSearchUrl": "https://www.ninjavan.co/en-my/tracking",
     "helpUrl": "https://www.ninjavan.co/en-my/support/consignee-support",
     "linkRules": [
@@ -6275,6 +6348,12 @@
     },
     "canaryUrl": "https://www.tnt.fr/public/suivi_colis/recherche/index.do",
     "trackingUrlTemplate": "https://www.tnt.com/express/en_gb/site/shipping-tools/tracking.html?searchType=con&cons={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^GE(\\d{9})WW$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.tnt.com/express/en_gb/site/shipping-tools/tracking.html",
     "helpUrl": "https://www.tnt.com/express/en_gb/site/support.html",
     "linkRules": [
@@ -6435,6 +6514,12 @@
     },
     "canaryUrl": "https://portal.thecourierguy.co.za/track",
     "trackingUrlTemplate": "https://portal.thecourierguy.co.za/track?ref={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(DD|LD)([A-Z0-9]{6})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://portal.thecourierguy.co.za/track",
     "helpUrl": "https://thecourierguy.co.za/help-me/",
     "linkRules": [
@@ -6485,6 +6570,12 @@
     },
     "canaryUrl": "https://customerapp.jntexpress.id/jandt-app-ifd-web/router.do",
     "trackingUrlTemplate": "https://www.jtexpress.ph/track-and-trace?flag=1&waybillNo={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^JTTH\\d{12}$",
+        "url": "https://www.jtexpress.co.th/service/track?waybillNo={trackingNumber}"
+      }
+    ],
     "trackingSearchUrl": "https://www.jtexpress.ph/track-and-trace",
     "helpUrl": "https://www.jtexpress.ph/contact-us",
     "linkRules": [
@@ -16139,6 +16230,12 @@
     },
     "canaryUrl": "https://aqxlogistics.com/",
     "trackingUrlTemplate": "https://aqxlogistics.com/track?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^HF([0-9A-F]{8})$",
+        "number": "HF-$1"
+      }
+    ],
     "trackingSearchUrl": "https://aqxlogistics.com/track",
     "helpUrl": "https://aqxlogistics.com/faqs",
     "linkRules": [
@@ -16769,6 +16866,12 @@
     },
     "canaryUrl": "https://asapcouriers.gr/tracking",
     "trackingUrlTemplate": "https://asapcouriers.gr/tracking?number={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z])(\\d{8})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://asapcouriers.gr/tracking",
     "helpUrl": "https://asapcouriers.gr/contact",
     "linkRules": [
@@ -22115,6 +22218,12 @@
     },
     "canaryUrl": "https://track.bjshomedelivery.com/",
     "trackingUrlTemplate": "https://track.bjshomedelivery.com/?parcel-id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(B\\d{7})(\\d{4})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://track.bjshomedelivery.com/",
     "helpUrl": "https://www.bjshomedelivery.com/en-gb/help",
     "linkRules": [
@@ -23579,6 +23688,12 @@
     },
     "canaryUrl": "https://bexonline.borderexpress.com.au/bxo/track",
     "trackingUrlTemplate": "https://bexonline.borderexpress.com.au/bxo/track?consignmentNumber={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z]{4})BX(?=\\d{14}$)0{3,5}(\\d{6}|[1-9]\\d{6,7})\\d{3}$",
+        "number": "$1$2"
+      }
+    ],
     "trackingSearchUrl": "https://bexonline.borderexpress.com.au/bxo/track",
     "helpUrl": "https://www.borderexpress.com.au/customer-service/",
     "linkRules": [
@@ -27794,6 +27909,12 @@
     },
     "canaryUrl": "https://apps.cdldelivers.com/Tracking-Page/track",
     "trackingUrlTemplate": "https://apps.cdldelivers.com/Tracking-Page/track?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{9})(\\d)$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://apps.cdldelivers.com/Tracking-Page/track",
     "helpUrl": "https://cdldelivers.com/contact",
     "linkRules": [
@@ -33617,6 +33738,16 @@
     },
     "canaryUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
     "trackingUrlTemplate": "https://www.correoargentino.com.ar/formularios/e-commerce?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}AR$",
+        "url": "https://www.correoargentino.com.ar/formularios/ondnc"
+      },
+      {
+        "pattern": "^[A-Z]{2}\\d{9}[A-Z]{2}$",
+        "url": "https://www.correoargentino.com.ar/formularios/oidn?id={trackingNumber}"
+      }
+    ],
     "trackingSearchUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
     "helpUrl": "https://www.correoargentino.com.ar/preguntas-frecuentes",
     "linkRules": [
@@ -38854,6 +38985,12 @@
     },
     "canaryUrl": "https://www.dex.com.pk/",
     "trackingUrlTemplate": "https://www.dex.com.pk/tracking?references={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^PKDEX(\\d{9})$",
+        "number": "PK-DEX$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.dex.com.pk/tracking",
     "helpUrl": "https://www.dex.com.pk/contact-us",
     "linkRules": [
@@ -40630,6 +40767,12 @@
     },
     "canaryUrl": "https://www.trackingdjouldegroup.com/track",
     "trackingUrlTemplate": "https://www.trackingdjouldegroup.com/track?q={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^DJG(20\\d{2})(\\d{4}|\\d{8})$",
+        "number": "DJG-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.trackingdjouldegroup.com/track",
     "linkRules": [
       {
@@ -44430,6 +44573,12 @@
     },
     "canaryUrl": "https://tracking-ca.fareye.co/universal-search",
     "trackingUrlTemplate": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en&param1={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([0-9A-F]{6})([0-9A-F]{8})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en",
     "helpUrl": "https://www.metroscg.com/contact-us/",
     "linkRules": [
@@ -47282,6 +47431,12 @@
     },
     "canaryUrl": "https://nrg-tk.pro/client/tracking/",
     "trackingUrlTemplate": "https://nrg-tk.pro/client/tracking/#{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{3,4})(\\d{7}R?)$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://nrg-tk.pro/client/tracking/",
     "helpUrl": "https://nrg-tk.pro/faq/",
     "linkRules": [
@@ -49056,6 +49211,12 @@
     },
     "canaryUrl": "https://eurodis.com/track-trace",
     "trackingUrlTemplate": "https://eurodis.com/track-trace?{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^\\d{13}$",
+        "url": "https://eurodis.com/track-trace"
+      }
+    ],
     "trackingSearchUrl": "https://eurodis.com/track-trace",
     "helpUrl": "https://eurodis.com/",
     "linkRules": [
@@ -54382,6 +54543,16 @@
     },
     "canaryUrl": "https://flippost.com/instruments/online/",
     "trackingUrlTemplate": "https://flippost.com/instruments/online/?number={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{3})(\\d{4})$",
+        "number": "$1-$2"
+      },
+      {
+        "pattern": "^(\\d{2})(\\d{7})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://flippost.com/instruments/online/",
     "helpUrl": "https://flippost.com/about/coordinates/",
     "linkRules": [
@@ -55172,6 +55343,12 @@
     },
     "canaryUrl": "https://rastreo.forzadelivery.com/",
     "trackingUrlTemplate": "https://rastreo.forzadelivery.com/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(FD\\d{8})1$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://rastreo.forzadelivery.com/",
     "linkRules": [
       {
@@ -55901,6 +56078,12 @@
       "recognitionRank": 31
     },
     "trackingUrlTemplate": "http://www.fsqh.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(QH\\d{12})$",
+        "number": "$1FS"
+      }
+    ],
     "trackingSearchUrl": "http://www.fsqh.hailei2018.com:8082/trackIndex.htm",
     "linkRules": [
       {
@@ -59052,6 +59235,12 @@
     },
     "canaryUrl": "https://globalexpress.co.tz/tracking",
     "trackingUrlTemplate": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^GEL(\\d{4})(\\d{6})$",
+        "number": "GEL-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://globalexpress.co.tz/tracking",
     "linkRules": [
       {
@@ -60662,6 +60851,12 @@
     },
     "canaryUrl": "https://www.gofo.com/fr/",
     "trackingUrlTemplate": "https://www.gofo.com/fr/tracking-results/?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^PK(\\d{19})(\\d)$",
+        "number": "PK-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.gofo.com/fr/tracking-results/",
     "helpUrl": "https://www.gofo.com/fr/contact-us/",
     "linkRules": [
@@ -60842,6 +61037,12 @@
     },
     "canaryUrl": "https://app.gogoxpress.com/track/",
     "trackingUrlTemplate": "https://app.gogoxpress.com/track/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(?=\\d*[A-Z])([A-Z0-9]{4})([A-Z0-9]{4})([A-Z0-9]{4})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://app.gogoxpress.com/track/",
     "helpUrl": "https://help-center.gogoxpress.com/hc/en-us",
     "linkRules": [
@@ -62156,6 +62357,12 @@
     },
     "canaryUrl": "https://gtl.id/tracking",
     "trackingUrlTemplate": "https://gtl.id/tracking?tracking_number={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^TKGTL([0-9A-Z]{11})$",
+        "number": "TKGTL-$1"
+      }
+    ],
     "trackingSearchUrl": "https://gtl.id/tracking",
     "linkRules": [
       {
@@ -62947,6 +63154,12 @@
     },
     "canaryUrl": "https://haba-trans.ca/",
     "trackingUrlTemplate": "https://haba-trans.ca/suivi/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^HTL(20\\d{2})(\\d{4,8})$",
+        "number": "HTL-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://haba-trans.ca/",
     "linkRules": [
       {
@@ -73511,6 +73724,12 @@
     },
     "canaryUrl": "https://www.intex-paketdienst.de/sendungsstatus/index.php",
     "trackingUrlTemplate": "https://www.intex-paketdienst.de/sendungsstatus/index.php?sdnr={trackingNumber}&mid=1",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{7})(\\d)$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.intex-paketdienst.de/sendungsstatus/index.php",
     "helpUrl": "https://www.intex-paketdienst.de/websitewp/kontakt/",
     "linkRules": [
@@ -80012,6 +80231,12 @@
     },
     "canaryUrl": "https://joomlogistics.com/en/track",
     "trackingUrlTemplate": "https://joomlogistics.com/en/track?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z]{2}\\d{3})(\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01]))(\\d{4})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://joomlogistics.com/en/track",
     "linkRules": [
       {
@@ -82920,6 +83145,12 @@
     },
     "canaryUrl": "https://track.khazenly.com/",
     "trackingUrlTemplate": "https://track.khazenly.com/?referenceNumber={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^KH([A-Z]{1,12})(\\d{4,12})$",
+        "number": "KH-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://track.khazenly.com/",
     "linkRules": [
       {
@@ -92471,6 +92702,12 @@
     },
     "canaryUrl": "https://www.maersk.com/tracking/parcel",
     "trackingUrlTemplate": "https://www.maersk.com/tracking/parcel/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^TYP[A-Z]{3}[A-Z0-9]\\d{8}$",
+        "url": "https://www.trackyourparcel.eu/"
+      }
+    ],
     "trackingSearchUrl": "https://www.maersk.com/tracking/parcel",
     "linkRules": [
       {
@@ -95007,6 +95244,12 @@
     },
     "canaryUrl": "https://www.mbe.es/es/tracking",
     "trackingUrlTemplate": "https://www.mbe.es/es/tracking?c={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(ES\\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://www.mbe.es/es/tracking",
     "helpUrl": "https://www.mbe.es/es/faq",
     "linkRules": [
@@ -95068,6 +95311,12 @@
     },
     "canaryUrl": "https://www.mbe.hr/",
     "trackingUrlTemplate": "https://www.mbe.hr/tracking/?trackingNumber={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(HR\\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://www.mbe.hr/tracking/",
     "helpUrl": "https://www.mbe.hr/contact/",
     "linkRules": [
@@ -95104,6 +95353,12 @@
     },
     "canaryUrl": "https://www.mbe.it/it/tracking",
     "trackingUrlTemplate": "https://www.mbe.it/it/tracking?c={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(IT\\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://www.mbe.it/it/tracking",
     "linkRules": [
       {
@@ -96762,6 +97017,12 @@
     },
     "canaryUrl": "https://www.trackmail.co.uk/",
     "trackingUrlTemplate": "https://www.trackmail.co.uk/?Tracking={trackingNumber}&command=Track",
+    "trackingUrlForms": [
+      {
+        "pattern": "^MHI(\\d{3})((?:SH)?P\\d{9})$",
+        "number": "MHI-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.trackmail.co.uk/",
     "linkRules": [
       {
@@ -98270,6 +98531,13 @@
     },
     "canaryUrl": "https://www.moova.io/",
     "trackingUrlTemplate": "https://dashboard.moova.io/external?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([0-9A-F]{8})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{12})$",
+        "number": "$1-$2-$3-$4-$5",
+        "lowercase": true
+      }
+    ],
     "trackingSearchUrl": "https://www.moova.io/",
     "linkRules": [
       {
@@ -101408,6 +101676,12 @@
     },
     "canaryUrl": "https://app.noest-dz.com/list/t",
     "trackingUrlTemplate": "https://app.noest-dz.com/list/t/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z]{3})([A-Z0-9]{3})(\\d{8})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://app.noest-dz.com/list/t",
     "linkRules": [
       {
@@ -102901,6 +103175,12 @@
     },
     "canaryUrl": "https://tracking.olvacourier.com/",
     "trackingUrlTemplate": "https://tracking.olvacourier.com/?q={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^ALI(OLVA\\d{8})$",
+        "number": "ALI-$1"
+      }
+    ],
     "trackingSearchUrl": "https://tracking.olvacourier.com/",
     "helpUrl": "https://www.olvacourier.com/contacto/",
     "linkRules": [
@@ -104138,6 +104418,12 @@
     },
     "canaryUrl": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search",
     "trackingUrlTemplate": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{9})(\\d)$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search",
     "helpUrl": "https://www.orian.com/menu/TopMenu/%D7%A6%D7%95%D7%A8-%D7%A7%D7%A9%D7%A8/",
     "linkRules": [
@@ -104883,6 +105169,12 @@
     },
     "canaryUrl": "https://tracking.ozon.ru/",
     "trackingUrlTemplate": "https://tracking.ozon.ru/?track={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{8}|\\d{10})(\\d{4})(\\d)$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "trackingSearchUrl": "https://tracking.ozon.ru/",
     "helpUrl": "https://docs.ozon.ru/common/dostavka/",
     "linkRules": [
@@ -105170,6 +105462,12 @@
     },
     "canaryUrl": "https://asapcouriers.gr/tracking",
     "trackingUrlTemplate": "https://asapcouriers.gr/tracking?number={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z])(\\d{8})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://asapcouriers.gr/tracking",
     "helpUrl": "https://asapcouriers.gr/contact",
     "linkRules": [
@@ -106329,6 +106627,20 @@
     },
     "canaryUrl": "https://paperfly.com.bd/",
     "trackingUrlTemplate": "https://go.paperfly.com.bd/track/order/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^((?:0[1-9]|[12]\\d|3[01])(?:0[1-9]|1[0-2])\\d{2})(\\d{4,6})([A-Z]\\d)([A-Z]\\d)$",
+        "number": "$1-$2-$3-$4"
+      },
+      {
+        "pattern": "^Z((?:0[1-9]|[12]\\d|3[01])(?:0[1-9]|1[0-2])\\d{2})(\\d{4,6})([A-Z]\\d)([A-Z]\\d)$",
+        "number": "Z-$1-$2-$3-$4"
+      },
+      {
+        "pattern": "^PFLBD([A-Z]{2})(\\d{10})$",
+        "number": "PFL-BD-$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://paperfly.com.bd/",
     "helpUrl": "https://paperfly.com.bd/contact",
     "linkRules": [
@@ -107464,6 +107776,16 @@
     },
     "canaryUrl": "https://paxel.co/id/lacak-pengiriman",
     "trackingUrlTemplate": "https://paxel.co/id/lacak-pengiriman?awb_req={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^TSPX(\\d{11})$",
+        "number": "TSPX-$1"
+      },
+      {
+        "pattern": "^EM([A-Z0-9]{10})(20\\d{6})(\\d)([A-Z0-9]{6})$",
+        "number": "EM.$1-$2-$3-$4"
+      }
+    ],
     "trackingSearchUrl": "https://paxel.co/id/lacak-pengiriman",
     "helpUrl": "https://paxel.co/en/help-and-support",
     "linkRules": [
@@ -107914,6 +108236,12 @@
     },
     "canaryUrl": "https://webportal.pdsdirect.co.uk/tracktrace",
     "trackingUrlTemplate": "https://webportal.pdsdirect.co.uk/tracktrace?reference={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([0-9A-F]{8})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{12})$",
+        "number": "$1-$2-$3-$4-$5"
+      }
+    ],
     "trackingSearchUrl": "https://webportal.pdsdirect.co.uk/tracktrace",
     "helpUrl": "https://www.pdsdirect.co.uk/contact-us/",
     "linkRules": [
@@ -110379,6 +110707,16 @@
     },
     "canaryUrl": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/",
     "trackingUrlTemplate": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/?_&trace_ids={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{2})(\\d{4})(\\d{4})$",
+        "number": "$1-$2-$3"
+      },
+      {
+        "pattern": "^(RU\\d{6})(\\d{6})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/",
     "linkRules": [
       {
@@ -117047,6 +117385,12 @@
     },
     "canaryUrl": "https://www.rhenus.group/it/it/",
     "trackingUrlTemplate": "https://tracking.rhenusitalia.it/rhenus/tracking.jsf?s={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{9})(\\d{2})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://tracking.rhenusitalia.it/rhenus/track.jsf",
     "helpUrl": "https://tracking.rhenusitalia.it/rhenus/faq.jsf",
     "linkRules": [
@@ -121045,6 +121389,12 @@
     },
     "canaryUrl": "https://www.sapx.id/id/cek-awb",
     "trackingUrlTemplate": "https://www.sapx.id/id/cek-awb/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^TKP01([A-Z0-9]{8})$",
+        "number": "TKP01-$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.sapx.id/id/cek-awb",
     "helpUrl": "https://www.sapx.id/id/kontak-kami",
     "linkRules": [
@@ -122589,6 +122939,16 @@
     },
     "canaryUrl": "https://web.senpex.com/t2",
     "trackingUrlTemplate": "https://web.senpex.com/t2/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([0-9A-F]{8})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{12}\\d{0,20})$",
+        "number": "$1-$2-$3-$4-$5"
+      },
+      {
+        "pattern": "^(?=[A-Z]*\\d)[A-Z0-9]{4,64}$",
+        "lowercase": true
+      }
+    ],
     "trackingSearchUrl": "https://web.senpex.com/t2",
     "linkRules": [
       {
@@ -129907,6 +130267,12 @@
     },
     "canaryUrl": "https://spediamo.it/ext/tracking",
     "trackingUrlTemplate": "https://spediamo.it/ext/tracking?code={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z]\\d{3})(\\d{3})(\\d{3})(\\d{3})$",
+        "number": "$1-$2-$3-$4"
+      }
+    ],
     "trackingSearchUrl": "https://spediamo.it/",
     "linkRules": [
       {
@@ -133799,6 +134165,16 @@
     },
     "canaryUrl": "https://www.shipsway.com/",
     "trackingUrlTemplate": "https://track.shipsway.com/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^SWY(\\d{9})$",
+        "number": "SWY-$1"
+      },
+      {
+        "pattern": "^C[A-Z0-9]{19}$",
+        "lowercase": true
+      }
+    ],
     "trackingSearchUrl": "https://track.shipsway.com/",
     "linkRules": [
       {
@@ -135542,6 +135918,12 @@
     },
     "canaryUrl": "https://www.tascourier.gr/track",
     "trackingUrlTemplate": "https://www.tascourier.gr/track?v={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^V(\\d{6,10})$",
+        "number": "V-$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.tascourier.gr/track",
     "helpUrl": "https://www.tascourier.gr/contact",
     "linkRules": [
@@ -137034,6 +137416,12 @@
     },
     "canaryUrl": "https://www.tforcefreight.com/ltl/apps/tracking",
     "trackingUrlTemplate": "https://www.tforcefreight.com/ltl/apps/Tracking?proNumbers={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^2205(\\d{9})$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.tforcefreight.com/ltl/apps/tracking",
     "helpUrl": "https://www.tforcefreight.com/ltl/apps/ContactUs",
     "linkRules": [
@@ -138884,6 +139272,12 @@
     },
     "canaryUrl": "https://www.tnt.it/tracking/Tracking.do",
     "trackingUrlTemplate": "https://www.tnt.it/tracking/getTrack.html?wt=1&consigNos={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z]{2}\\d{8})\\d$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.tnt.it/tracking/Tracking.do",
     "helpUrl": "https://www.tnt.com/express/it_it/site/support/numero-unico.html",
     "linkRules": [
@@ -145255,6 +145649,12 @@
     },
     "canaryUrl": "https://upaya.com.np/track/",
     "trackingUrlTemplate": "https://upaya.com.np/track/?tracking={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^([A-Z]{6}\\d{4,5})(\\d{7})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://upaya.com.np/track/",
     "helpUrl": "https://upaya.com.np/contact/",
     "linkRules": [
@@ -152034,6 +152434,12 @@
     },
     "canaryUrl": "https://www.x-express.rs/korisnicki-panel/pracenje-posiljke",
     "trackingUrlTemplate": "https://www.x-express.rs/korisnicki-panel/pracenje-posiljke/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{2})(\\d{10})$",
+        "number": "$1-$2"
+      }
+    ],
     "trackingSearchUrl": "https://www.x-express.rs/korisnicki-panel/pracenje-posiljke",
     "helpUrl": "https://www.x-express.rs/kontakt",
     "linkRules": [
@@ -156127,6 +156533,12 @@
     },
     "canaryUrl": "https://dostavka.yandex.ru/ndd/tracking/",
     "trackingUrlTemplate": "https://dostavka.yandex.ru/ndd/tracking/?order_tracking_id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^LO(\\d{9})$",
+        "number": "LO-$1"
+      }
+    ],
     "trackingSearchUrl": "https://dostavka.yandex.ru/ndd/tracking/",
     "helpUrl": "https://dostavka.yandex.ru/support/",
     "linkRules": [
@@ -165753,6 +166165,12 @@
     },
     "canaryUrl": "https://www.zrexpress.net/suivi",
     "trackingUrlTemplate": "https://www.zrexpress.net/suivi?tn={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(\\d{2})([A-Z0-9]{6}|[A-Z0-9]{7}|[A-Z0-9]{10})ZR$",
+        "number": "$1-$2-ZR"
+      }
+    ],
     "trackingSearchUrl": "https://www.zrexpress.net/suivi",
     "helpUrl": "https://www.zrexpress.net/en/contact",
     "linkRules": [

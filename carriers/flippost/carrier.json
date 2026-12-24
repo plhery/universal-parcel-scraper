@@ -37,6 +37,16 @@
   ],
   "portal": {
     "url": "https://flippost.com/instruments/online/?number={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{3})(\\d{4})$",
+        "number": "$1-$2"
+      },
+      {
+        "pattern": "^(\\d{2})(\\d{7})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://flippost.com/instruments/online/",
     "helpUrl": "https://flippost.com/about/coordinates/",
     "canaryUrl": "https://flippost.com/instruments/online/",

@@ -40,6 +40,32 @@
   ],
   "portal": {
     "url": "https://www.ninjavan.co/en-my/tracking?id={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(?:NJVTT\\d{11}|NLID[A-Z]{1,2}\\d{8,10}|NVID(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjaxpress.co/en-id/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:(?:LW|NJV|SED)MY\\d{19}|AEMYA\\d{9}|NLMY[A-Z]{1,2}\\d{8,10}|NVMY(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-my/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLPH[A-Z]{1,2}\\d{8,10}|NVPH(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-ph/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLSG[A-Z]{1,2}\\d{8,10}|NVSG(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-sg/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLTH[A-Z]{1,2}\\d{8,10}|NVTH(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-th/tracking?id={trackingNumber}"
+      },
+      {
+        "pattern": "^(?:NLVN[A-Z]{1,2}\\d{8,10}|NVVN(?!STAMP[A-Z0-9]{9}$)[A-Z0-9]{8,20})$",
+        "url": "https://www.ninjavan.co/en-vn/tracking?id={trackingNumber}"
+      }
+    ],
     "searchUrl": "https://www.ninjavan.co/en-my/tracking",
     "helpUrl": "https://www.ninjavan.co/en-my/support/consignee-support",
     "canaryUrl": "https://www.ninjavan.co/en-my/tracking",

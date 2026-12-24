@@ -35,6 +35,12 @@
   ],
   "portal": {
     "url": "https://upaya.com.np/track/?tracking={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z]{6}\\d{4,5})(\\d{7})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://upaya.com.np/track/",
     "helpUrl": "https://upaya.com.np/contact/",
     "canaryUrl": "https://upaya.com.np/track/",

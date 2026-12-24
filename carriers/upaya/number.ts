@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 // Six letters, then four or five digits and seven more: the layout `upaya-1` claims, without its hyphen.
-export const UPAYA_LAYOUT = /^[A-Z]{6}\d{11,12}$/;
+const UPAYA_LAYOUT = /^[A-Z]{6}\d{11,12}$/;
 
 /**
  * An Upaya tracking code as its tracker asks for it: in capitals, with the

@@ -1,5 +1,5 @@
 import { InvalidInputError } from '../../core/errors/index.js';
-/** Native product formatting shared by API requests and tracking links. */
+/** Native product formatting for API requests. The tracking link's form is `urlForms` in carrier.json. */
 export function normalizeCourierGuyNumber(raw: string): string {
   const number = raw.replace(/\s/g, '').toUpperCase();
   // The native client preserves this product separator. Generic input

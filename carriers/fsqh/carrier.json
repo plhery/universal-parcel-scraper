@@ -41,6 +41,12 @@
   ],
   "portal": {
     "url": "http://www.fsqh.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(QH\\d{12})$",
+        "number": "$1FS"
+      }
+    ],
     "searchUrl": "http://www.fsqh.hailei2018.com:8082/trackIndex.htm",
     "shows": [
       "status",

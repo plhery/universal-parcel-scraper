@@ -30,6 +30,16 @@
   ],
   "portal": {
     "url": "https://web.senpex.com/t2/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([0-9A-F]{8})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{12}\\d{0,20})$",
+        "number": "$1-$2-$3-$4-$5"
+      },
+      {
+        "pattern": "^(?=[A-Z]*\\d)[A-Z0-9]{4,64}$",
+        "lowercase": true
+      }
+    ],
     "searchUrl": "https://web.senpex.com/t2",
     "canaryUrl": "https://web.senpex.com/t2",
     "shows": [

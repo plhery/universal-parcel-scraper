@@ -35,6 +35,12 @@
   ],
   "portal": {
     "url": "https://www.trackmail.co.uk/?Tracking={trackingNumber}&command=Track",
+    "urlForms": [
+      {
+        "pattern": "^MHI(\\d{3})((?:SH)?P\\d{9})$",
+        "number": "MHI-$1-$2"
+      }
+    ],
     "searchUrl": "https://www.trackmail.co.uk/",
     "canaryUrl": "https://www.trackmail.co.uk/",
     "shows": [

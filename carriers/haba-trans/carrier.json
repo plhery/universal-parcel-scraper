@@ -32,6 +32,12 @@
   ],
   "portal": {
     "url": "https://haba-trans.ca/suivi/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^HTL(20\\d{2})(\\d{4,8})$",
+        "number": "HTL-$1-$2"
+      }
+    ],
     "searchUrl": "https://haba-trans.ca/",
     "canaryUrl": "https://haba-trans.ca/",
     "shows": [

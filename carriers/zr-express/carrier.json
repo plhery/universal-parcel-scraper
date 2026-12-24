@@ -35,6 +35,12 @@
   ],
   "portal": {
     "url": "https://www.zrexpress.net/suivi?tn={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{2})([A-Z0-9]{6}|[A-Z0-9]{7}|[A-Z0-9]{10})ZR$",
+        "number": "$1-$2-ZR"
+      }
+    ],
     "searchUrl": "https://www.zrexpress.net/suivi",
     "helpUrl": "https://www.zrexpress.net/en/contact",
     "canaryUrl": "https://www.zrexpress.net/suivi",

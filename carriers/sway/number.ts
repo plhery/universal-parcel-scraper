@@ -2,9 +2,6 @@ import { InvalidInputError } from '../../core/errors/index.js';
 
 export const PROVIDER = 'Sway';
 
-// The two forms the tracker finds only as printed, once the shared input has dropped the hyphen or capitalised the id.
-export const SWAY_RESTORED_LAYOUT = /^(?:SWY\d{9}|C[A-Z0-9]{19})$/;
-
 /** A Sway tracking number as the tracker asks for it. */
 export function normalizeNumber(raw: string): string {
   const number = raw.trim();

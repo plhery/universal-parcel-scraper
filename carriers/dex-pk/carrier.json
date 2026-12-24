@@ -57,7 +57,13 @@
       "recipient_name",
       "recipient_address"
     ],
-    "url": "https://www.dex.com.pk/tracking?references={trackingNumber}"
+    "url": "https://www.dex.com.pk/tracking?references={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^PKDEX(\\d{9})$",
+        "number": "PK-DEX$1"
+      }
+    ]
   },
   "links": [
     {

@@ -10,10 +10,10 @@ const REFERENCE = /^(?:\d{18}|CN(?:ESP|PRT)\d{20})$/;
 /**
  * The number with the `CN` of a Cainiao reference typed without it put back,
  * since neither Ecoscooting nor Cainiao answers the reference without. Any
- * other number is returned normalized. Shared by the adapter's requests and
- * the tracking links.
+ * other number is returned normalized.
+ * The tracking link's form is `urlForms` in carrier.json.
  */
-export function ecoscootingReference(raw: string): string {
+function ecoscootingReference(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   return WITHOUT_CN.test(number) ? `CN${number}` : number;
 }

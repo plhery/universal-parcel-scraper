@@ -9,8 +9,8 @@ const ORDER = /^(\d{9})(\d)$/;
 /**
  * A number as CDL's tracking service and page match it: a CDL label number,
  * or an order number with the hyphen before its last digit put back. The
- * service matches an order number only with its hyphen. Shared by the
- * adapter's requests and the tracking links.
+ * service matches an order number only with its hyphen.
+ * The tracking link's form is `urlForms` in carrier.json.
  */
 export function cdlRequestNumber(raw: string): string {
   if (raw.length > 64) throw new InvalidInputError('CDL Last Mile', 'CDL tracking number is too long');

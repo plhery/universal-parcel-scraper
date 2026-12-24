@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierInfo } from '../../core/catalog/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
-import { ninjaVanCountry, ninjaVanTrackingUrl } from '../../core/detection/ninjaVan.js';
+import { ninjaVanCountry } from '../../core/detection/ninjaVan.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import fixture from './fixtures/returned.json' with { type: 'json' };
@@ -318,9 +318,10 @@ describe('Ninja Van catalog and recognition eligibility', () => {
     expect(detectCarrierMatch(candidate)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(recognitionCandidates(candidate).some(candidate => candidate.carrier === 'ninja-van')).toBe(true);
     const host = country === 'id' ? 'www.ninjaxpress.co' : 'www.ninjavan.co';
-    expect(ninjaVanTrackingUrl(number)).toBe(`https://${host}/en-${country}/tracking?id=${number}`);
-    expect(carrierInfo('ninja-van').trackingUrl?.(number)).toBe(ninjaVanTrackingUrl(number));
-    expect(ninjaVanTrackingUrl(`${number.slice(0, 4).toLowerCase()}. ${number.slice(4)}`)).toBe(ninjaVanTrackingUrl(number));
+    const link = `https://${host}/en-${country}/tracking?id=${number}`;
+    expect(ninjaVanCountry(number)).toBe(country);
+    expect(carrierInfo('ninja-van').trackingUrl?.(number)).toBe(link);
+    expect(carrierInfo('ninja-van').trackingUrl?.(`${number.slice(0, 4).toLowerCase()}. ${number.slice(4)}`)).toBe(link);
   });
 
   it('keeps custom shipper and stamp IDs outside direct recognition', () => {

@@ -33,6 +33,12 @@
   ],
   "portal": {
     "url": "https://dostavka.yandex.ru/ndd/tracking/?order_tracking_id={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^LO(\\d{9})$",
+        "number": "LO-$1"
+      }
+    ],
     "searchUrl": "https://dostavka.yandex.ru/ndd/tracking/",
     "helpUrl": "https://dostavka.yandex.ru/support/",
     "canaryUrl": "https://dostavka.yandex.ru/ndd/tracking/",

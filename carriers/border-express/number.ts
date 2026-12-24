@@ -18,7 +18,7 @@ export interface BorderExpressNumber {
  * padding, and six digits long when shorter, as ranges are documented. Null
  * for anything else, or a range too long to read.
  */
-export function borderExpressBarcodeConsignment(number: string): string | null {
+function borderExpressBarcodeConsignment(number: string): string | null {
   const label = BORDER_EXPRESS_BARCODE.exec(number);
   const consignment = label ? `${label[1]}${label[2]!.replace(/^0+/, '').padStart(6, '0')}` : '';
   return CONSIGNMENT.test(consignment) ? consignment : null;
@@ -27,7 +27,8 @@ export function borderExpressBarcodeConsignment(number: string): string | null {
 /**
  * A number for Border Express's tracker; anything else is not one it issues.
  * The tracker does not take a unit's barcode, so the barcode is read back into
- * its consignment. Shared by the adapter's requests and the tracking links.
+ * its consignment.
+ * The tracking link's form is `urlForms` in carrier.json.
  */
 export function borderExpressNumber(raw: string): BorderExpressNumber {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';

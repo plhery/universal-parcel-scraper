@@ -38,6 +38,16 @@
   ],
   "portal": {
     "url": "https://www.correoargentino.com.ar/formularios/e-commerce?id={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}AR$",
+        "url": "https://www.correoargentino.com.ar/formularios/ondnc"
+      },
+      {
+        "pattern": "^[A-Z]{2}\\d{9}[A-Z]{2}$",
+        "url": "https://www.correoargentino.com.ar/formularios/oidn?id={trackingNumber}"
+      }
+    ],
     "searchUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
     "helpUrl": "https://www.correoargentino.com.ar/preguntas-frecuentes",
     "canaryUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",

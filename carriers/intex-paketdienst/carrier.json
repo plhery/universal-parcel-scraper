@@ -30,6 +30,12 @@
   ],
   "portal": {
     "url": "https://www.intex-paketdienst.de/sendungsstatus/index.php?sdnr={trackingNumber}&mid=1",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{7})(\\d)$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://www.intex-paketdienst.de/sendungsstatus/index.php",
     "helpUrl": "https://www.intex-paketdienst.de/websitewp/kontakt/",
     "canaryUrl": "https://www.intex-paketdienst.de/sendungsstatus/index.php",

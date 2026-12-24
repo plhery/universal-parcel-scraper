@@ -25,6 +25,12 @@
   ],
   "portal": {
     "url": "https://track.khazenly.com/?referenceNumber={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^KH([A-Z]{1,12})(\\d{4,12})$",
+        "number": "KH-$1-$2"
+      }
+    ],
     "searchUrl": "https://track.khazenly.com/",
     "canaryUrl": "https://track.khazenly.com/",
     "shows": [

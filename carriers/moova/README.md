@@ -39,7 +39,8 @@ more try.
 
 ## Links
 
-Tracking links carry the id as `id` on the dashboard's `/external` page. Links with the id in the
+Tracking links carry the id as `id` on the dashboard's `/external` page, which finds it only in lower
+case with its hyphens. Links with the id in the
 path also carry a key that lets the recipient change the delivery, so they are not read.
 
 ## Testing

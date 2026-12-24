@@ -7,7 +7,8 @@ const WAYBILL = /^([A-Z]{2}\d{8})\d?$/;
 
 /**
  * A national waybill as tnt.it's tracker finds it, without the check digit
- * its label prints. Shared by the adapter's requests and the tracking links.
+ * its label prints.
+ * The tracking link's form is `urlForms` in carrier.json.
  */
 export function normalizeTntItalyNumber(raw: string): string {
   const waybill = raw.length <= 64 ? WAYBILL.exec(normalizeTrackingNumber(raw))?.[1] : undefined;

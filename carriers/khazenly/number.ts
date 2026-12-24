@@ -4,9 +4,9 @@ import { InvalidInputError } from '../../core/errors/index.js';
 // which the library's normalized form drops: a number without them gets them back, its shop code taken as letters.
 const HYPHENATED = /^KH-([A-Z0-9]{1,12})-(\d{4,12})$/;
 /** KH, a shop code of letters and the order's digits, without the hyphens between them. */
-export const KHAZENLY_LAYOUT = /^KH([A-Z]{1,12})(\d{4,12})$/;
+const KHAZENLY_LAYOUT = /^KH([A-Z]{1,12})(\d{4,12})$/;
 
-/** A Khazenly order number with its hyphens, upper case. Shared by the adapter's requests and the tracking links. */
+/** A Khazenly order number with its hyphens, upper case. The tracking link's form is `urlForms` in carrier.json. */
 export function normalizeKhazenlyNumber(raw: string): string {
   const typed = typeof raw === 'string' && raw.length <= 64 ? raw.toUpperCase().replace(/\s+/gu, '') : '';
   const match = HYPHENATED.exec(typed) ?? KHAZENLY_LAYOUT.exec(typed);

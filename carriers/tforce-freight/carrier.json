@@ -40,6 +40,12 @@
   ],
   "portal": {
     "url": "https://www.tforcefreight.com/ltl/apps/Tracking?proNumbers={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^2205(\\d{9})$",
+        "number": "$1"
+      }
+    ],
     "searchUrl": "https://www.tforcefreight.com/ltl/apps/tracking",
     "helpUrl": "https://www.tforcefreight.com/ltl/apps/ContactUs",
     "canaryUrl": "https://www.tforcefreight.com/ltl/apps/tracking",

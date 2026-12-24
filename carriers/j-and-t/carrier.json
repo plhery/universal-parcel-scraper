@@ -38,6 +38,12 @@
   ],
   "portal": {
     "url": "https://www.jtexpress.ph/track-and-trace?flag=1&waybillNo={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^JTTH\\d{12}$",
+        "url": "https://www.jtexpress.co.th/service/track?waybillNo={trackingNumber}"
+      }
+    ],
     "searchUrl": "https://www.jtexpress.ph/track-and-trace",
     "helpUrl": "https://www.jtexpress.ph/contact-us",
     "canaryUrl": "https://customerapp.jntexpress.id/jandt-app-ifd-web/router.do",

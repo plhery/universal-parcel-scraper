@@ -45,6 +45,12 @@
   ],
   "portal": {
     "url": "https://nrg-tk.pro/client/tracking/#{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{3,4})(\\d{7}R?)$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://nrg-tk.pro/client/tracking/",
     "helpUrl": "https://nrg-tk.pro/faq/",
     "canaryUrl": "https://nrg-tk.pro/client/tracking/",

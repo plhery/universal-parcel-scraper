@@ -35,6 +35,13 @@
   ],
   "portal": {
     "url": "https://dashboard.moova.io/external?id={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([0-9A-F]{8})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{4})([0-9A-F]{12})$",
+        "number": "$1-$2-$3-$4-$5",
+        "lowercase": true
+      }
+    ],
     "searchUrl": "https://www.moova.io/",
     "canaryUrl": "https://www.moova.io/",
     "shows": [

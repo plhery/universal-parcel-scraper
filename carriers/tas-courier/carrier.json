@@ -30,6 +30,12 @@
   ],
   "portal": {
     "url": "https://www.tascourier.gr/track?v={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^V(\\d{6,10})$",
+        "number": "V-$1"
+      }
+    ],
     "searchUrl": "https://www.tascourier.gr/track",
     "helpUrl": "https://www.tascourier.gr/contact",
     "canaryUrl": "https://www.tascourier.gr/track",

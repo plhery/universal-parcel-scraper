@@ -31,6 +31,12 @@
   ],
   "portal": {
     "url": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^GEL(\\d{4})(\\d{6})$",
+        "number": "GEL-$1-$2"
+      }
+    ],
     "searchUrl": "https://globalexpress.co.tz/tracking",
     "canaryUrl": "https://globalexpress.co.tz/tracking",
     "shows": [

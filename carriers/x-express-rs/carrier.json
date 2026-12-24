@@ -28,6 +28,12 @@
   ],
   "portal": {
     "url": "https://www.x-express.rs/korisnicki-panel/pracenje-posiljke/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{2})(\\d{10})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://www.x-express.rs/korisnicki-panel/pracenje-posiljke",
     "helpUrl": "https://www.x-express.rs/kontakt",
     "canaryUrl": "https://www.x-express.rs/korisnicki-panel/pracenje-posiljke",

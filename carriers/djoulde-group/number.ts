@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 /** DJG, the year, then four or eight digits, as the tracking page checks a number, without its hyphens. */
-export const DJOULDE_LAYOUT = /^DJG(20\d{2})(\d{4}|\d{8})$/;
+const DJOULDE_LAYOUT = /^DJG(20\d{2})(\d{4}|\d{8})$/;
 
 /**
  * The number as the page and its database take it, with the hyphens after DJG and the year: neither finds the

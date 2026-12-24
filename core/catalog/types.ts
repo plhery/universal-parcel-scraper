@@ -196,6 +196,22 @@ export interface RawTrackingLinkRule {
   postcodePath?: string;
 }
 
+/**
+ * How a carrier's page takes the numbers of one layout that `trackingUrlTemplate` does not open as they are kept, in
+ * capitals without separators. It is plain data, so a client in any language builds the link `trackingUrl` gives; only
+ * Amazon's and Yanwen's links, and Colis Privé's with a postcode, are built in code.
+ */
+export interface TrackingUrlForm {
+  /** Regular expression for the whole normalized number. */
+  pattern: string;
+  /** The number as the page takes it, with the pattern's groups at `$1` to `$9`. Absent: as it is kept. */
+  number?: string;
+  /** The page takes the number in lower case only. */
+  lowercase?: true;
+  /** The page that knows these numbers, in place of both templates. Without `{trackingNumber}` it opens on its form. */
+  url?: string;
+}
+
 /** Why a carrier has no live official page: its site no longer answers, or no site of its own is known. */
 export type CarrierNoOfficialPage = 'down' | 'unknown';
 
@@ -260,6 +276,8 @@ export interface CarrierDefinition {
   trackingUrlTemplate?: string;
   /** `trackingUrlTemplate` with the delivery postcode filled in as well, at `{postcode}`. */
   postcodeTrackingUrlTemplate?: string;
+  /** Which numbers a page takes in another form, or another page opens; the first form that fits is used. */
+  trackingUrlForms?: readonly TrackingUrlForm[];
   trackingSearchUrl?: string;
   helpUrl?: string;
   /** Regular expression matched against the normalized number. */

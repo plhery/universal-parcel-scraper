@@ -3,7 +3,7 @@ import { InvalidInputError } from '../../core/errors/index.js';
 export const PROVIDER = 'Rhenus Italia';
 
 // A home-delivery number without its printed hyphen: nine digits and a two-digit suffix.
-export const RHENUS_IT_HOME_LAYOUT = /^(\d{9})(\d{2})$/;
+const RHENUS_IT_HOME_LAYOUT = /^(\d{9})(\d{2})$/;
 
 /** A shipment number as the tracking page asks for it. */
 export function normalizeNumber(raw: string): string {

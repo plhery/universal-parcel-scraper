@@ -35,6 +35,12 @@
   ],
   "portal": {
     "url": "https://www.mbe.hr/tracking/?trackingNumber={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(HR\\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$",
+        "number": "$1-$2-$3"
+      }
+    ],
     "searchUrl": "https://www.mbe.hr/tracking/",
     "helpUrl": "https://www.mbe.hr/contact/",
     "canaryUrl": "https://www.mbe.hr/",

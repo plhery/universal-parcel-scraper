@@ -76,6 +76,12 @@
   ],
   "portal": {
     "url": "https://www.maersk.com/tracking/parcel/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^TYP[A-Z]{3}[A-Z0-9]\\d{8}$",
+        "url": "https://www.trackyourparcel.eu/"
+      }
+    ],
     "searchUrl": "https://www.maersk.com/tracking/parcel",
     "canaryUrl": "https://www.maersk.com/tracking/parcel",
     "shows": [

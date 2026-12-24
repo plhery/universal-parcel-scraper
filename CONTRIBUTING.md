@@ -93,7 +93,10 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    `searchFieldReveals` ([trackingSearchPages.ts](testing/trackingSearchPages.ts)) for the
    weekly check. `portal.postcodeUrl` is `portal.url` with the delivery postcode at
    `{postcode}`, for a carrier that takes one and whose page fills it in from the link: the
-   apps link it when the parcel has a postcode the carrier did not refuse. `portal.helpUrl`
+   apps link it when the parcel has a postcode the carrier did not refuse. `portal.urlForms`
+   lists the numbers that `portal.url` does not open as they are kept, in capitals without
+   separators: the page wants their hyphens back, or another page knows them. The apps build
+   links from this data, so keep such a rule out of the code. `portal.helpUrl`
    is the carrier's own help or contact page for someone receiving a parcel, which the parcel's page links once it stops moving: leave it out
    rather than link a shipper's contact form, a tracking page or another site. Like the
    tracking links, it may use plain HTTP only for a carrier that

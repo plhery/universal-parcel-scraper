@@ -33,6 +33,16 @@
   ],
   "portal": {
     "url": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/?_&trace_ids={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(\\d{2})(\\d{4})(\\d{4})$",
+        "number": "$1-$2-$3"
+      },
+      {
+        "pattern": "^(RU\\d{6})(\\d{6})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/",
     "canaryUrl": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/",
     "shows": [
