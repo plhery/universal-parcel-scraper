@@ -1,0 +1,11 @@
+{
+  "checkpoints[].statusName[]": "A list where the status belongs, in a broken reply: refused.",
+  "checkpoints[].statusRUName.ru": "An object where the status belongs, in a broken reply: refused.",
+  "dispatchCountry": "The country the parcel was sent from: no field holds an origin.",
+  "weight.unit": "A unit alone: DobroPost states no weight beside it.",
+  "error": "The words of an error reply, whose HTTP status and message decide.",
+  "status": "The words of an error reply, whose HTTP status and message decide.",
+  "path": "The words of an error reply, whose HTTP status and message decide.",
+  "timestamp": "The words of an error reply, whose HTTP status and message decide.",
+  "stackTrace[].*": "The server's own trace of an error."
+}
