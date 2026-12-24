@@ -151,7 +151,7 @@ export function parseTrunkrs(payload: unknown, raw: string): CarrierResult {
   const stage = staged?.stage as Stage | undefined;
   const sender = text(payload, 'merchantName', 120) || text(payload, 'senderName', 120);
   const recipient = text(payload, 'recipientName', 120);
-  const note = text(payload, 'remark');
+  const note = clean(payload.remark, 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),

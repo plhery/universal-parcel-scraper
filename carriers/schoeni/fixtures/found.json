@@ -186,30 +186,6 @@
         },
         "deliveryAttempts": [
           {
-            "status": "NotExecuted",
-            "reasonNotExecuted": "Example reason",
-            "loading": {
-              "desiredDate": null,
-              "desiredFrom": null,
-              "desiredTo": null,
-              "estimatedDate": "2026-03-12T00:00:00",
-              "estimatedFrom": "13:00:00",
-              "effectiveDate": "2026-03-12T00:00:00",
-              "effectiveFrom": "13:30:00",
-              "effectiveTo": "13:45:00"
-            },
-            "unloading": {
-              "desiredDate": "2026-03-12T00:00:00",
-              "desiredFrom": "07:00:00",
-              "desiredTo": "12:00:00",
-              "estimatedDate": "2026-03-12T00:00:00",
-              "estimatedFrom": "15:00:00",
-              "effectiveDate": null,
-              "effectiveFrom": null,
-              "effectiveTo": null
-            }
-          },
-          {
             "status": "Executed",
             "reasonNotExecuted": null,
             "loading": {
@@ -231,6 +207,30 @@
               "effectiveDate": "2026-03-13T00:00:00",
               "effectiveFrom": "10:15:00",
               "effectiveTo": "10:30:00"
+            }
+          },
+          {
+            "status": "NotExecuted",
+            "reasonNotExecuted": "Example reason",
+            "loading": {
+              "desiredDate": null,
+              "desiredFrom": null,
+              "desiredTo": null,
+              "estimatedDate": "2026-03-12T00:00:00",
+              "estimatedFrom": "13:00:00",
+              "effectiveDate": "2026-03-12T00:00:00",
+              "effectiveFrom": "13:30:00",
+              "effectiveTo": "13:45:00"
+            },
+            "unloading": {
+              "desiredDate": "2026-03-12T00:00:00",
+              "desiredFrom": "07:00:00",
+              "desiredTo": "12:00:00",
+              "estimatedDate": "2026-03-12T00:00:00",
+              "estimatedFrom": "15:00:00",
+              "effectiveDate": null,
+              "effectiveFrom": null,
+              "effectiveTo": null
             }
           }
         ]

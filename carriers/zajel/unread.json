@@ -2,7 +2,7 @@
   "delivered*Label": "The day of the delivery again.",
   "destinationCoordinates.*": "The position of the recipient's door.",
   "origin": "The town and country the shipment comes from.",
-  "proofOfDelivery.deliveryNotes": "The staff's note on the delivery: no reply has shown what it holds.",
+  "proofOfDelivery.deliveryNotes": "A stock sentence that the package was delivered, which the scan says.",
   "receiver.addressLine": "The recipient's address, which the page shows only after the digits of their phone are typed.",
   "receiver.phone": "The recipient's phone.",
   "sender.addressLine": "The sender's address.",

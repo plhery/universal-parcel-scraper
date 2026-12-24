@@ -106,6 +106,8 @@ function historyOf(entry: Record<string, unknown>): CarrierEvent[] {
   return kept.map(({ event }) => event);
 }
 
+const PHONE = /^[+\d .()-]+$/;
+
 /**
  * The sender, the courier the page draws with their phone, and the recipient and drop-off. An order with several
  * drop-offs has no single recipient.
@@ -116,8 +118,9 @@ function people(entry: Record<string, unknown>): Partial<CarrierResult> {
   const receiver = isRecord(route) ? text(route.rec_name, 160) : '';
   const address = isRecord(route) ? text(route.route_to_text, 300) : '';
   const name = text(`${text(entry.accepted_courier_name, 80)} ${text(entry.accepted_courier_surname, 80)}`, 160);
+  const phone = text(entry.accepted_courier_cell, 40), digits = phone.replace(/\D/g, '').length;
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
-    ...(name ? courierFields([{ name, phone: text(entry.accepted_courier_cell, 40) }]) : {}) };
+    ...(name ? courierFields([{ name, ...(PHONE.test(phone) && digits >= 7 && digits <= 15 ? { phone } : {}) }]) : {}) };
 }
 
 /** The service's answer for one id: the page's status, with the history when it comes. */

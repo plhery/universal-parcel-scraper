@@ -37,8 +37,8 @@ British Columbia. Tracked through the lookup its tracking page makes.
   postcode, is not kept.
 - The summary's estimate is a weekday and a day, such as `Thu, Sep 17`, read in the year nearest
   the lookup with that weekday. On the delivery day the page gives today's time window, which is
-  kept on an Eastern page until it has passed; elsewhere the page's clocks do not hold, and the
-  window becomes today's date. The delivered row dates the delivery when its clock is an instant.
+  kept on an Eastern page while the parcel is out for delivery and until it has passed; elsewhere the
+  page's clocks do not hold, and the window becomes today's date. The delivered row dates the delivery when its clock is an instant.
 - The page puts the recipient's postal code into its script and the delivery photos' addresses
   into its HTML, then asks the visitor for the postal code before it shows the photos and the
   map. The adapter keeps neither, nor the delivery preferences link.

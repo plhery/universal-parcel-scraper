@@ -39,6 +39,10 @@ describe('WP Ground tracking', () => {
     Object.assign(unitless.data.sizeAndWeight[1]!, { weightUnit: '', sizeUnit: 'x' });
     expect(parseWpGround(unitless, NUMBER)).not.toHaveProperty('weight_kg');
     expect(parseWpGround(unitless, NUMBER)).not.toHaveProperty('dimensions_text');
+    // The page shows them for an answer of type 1 only.
+    const other = answer(scans);
+    other.data.type = 2;
+    for (const field of ['receiver_address', 'weight_kg', 'dimensions_text']) expect(parseWpGround(other, NUMBER)).not.toHaveProperty(field);
   });
 
   it('takes an empty list as the tracker\'s "No Data", and only the requested number\'s rows', () => {

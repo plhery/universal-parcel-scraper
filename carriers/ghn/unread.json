@@ -6,6 +6,7 @@
   "data.order_info.order_date": "When the shop filed the order, which is no scan.",
   "data.order_info.picktime": "When the parcel was to be collected from the shop.",
   "data.order_info.shop_id": "GHN's key for the shop, without its name.",
+  "data.order_info.to_address": "By its name the recipient's address: no recorded reply holds it filled, and no page code shows how GHN words it.",
   "data.order_info.status_name": "The order's status in words, read when it has no scans. The newest scan says it otherwise.",
   "data.tracking_logs[].action_code": "What the staff member did in GHN's system. The status code stages the scan.",
   "data.tracking_logs[].executor.*": "The staff member who recorded the scan, not proven to be the courier of the round.",

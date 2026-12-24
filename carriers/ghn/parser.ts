@@ -148,7 +148,6 @@ export function parseGhn(payload: unknown, raw: string): CarrierResult {
   // Newest first, as the page lists them: it sorts the reply's order by time and reverses it.
   const newestFirst = scans.sort((a, b) => a.timestamp - b.timestamp).reverse().map(({ event }) => event);
   const orderStatus = clean(order.status, 60);
-  const address = clean(order.to_address, 300);
   if (!newestFirst.length) {
     // An order without scans stands on its own status, which the page shows.
     const label = clean(order.status_name, 120) || LABELS.get(orderStatus) || '';
@@ -159,7 +158,6 @@ export function parseGhn(payload: unknown, raw: string): CarrierResult {
       status: languageStageStatus(staged.stage), current_stage: staged.stage, current_stage_source: staged.source,
       ...(ghnWayBack(orderStatus || null, label) ? { return_state: 'under_way' as const } : {}),
       ...(orderStatus ? { provider_code: orderStatus } : {}), last_status_text: label, last_update: null,
-      ...(address ? { receiver_address: address } : {}),
       ...(open ? estimate(order) : { expected_delivery: null }), summary_only: true, events: [],
     };
   }
@@ -176,7 +174,6 @@ export function parseGhn(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time,
     ...(open ? estimate(order) : { expected_delivery: null }),
     ...(delivered ? { delivered_at: delivered } : {}),
-    ...(address ? { receiver_address: address } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

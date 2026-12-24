@@ -34,7 +34,7 @@ lookup that fails to reach the API or hangs gets one more try.
   the newest scan does.
 - A time without an offset is kept as a wall clock, as the page shows it; a leg's effective date and time of day
   are one.
-- The expected unloading is the last leg's estimated date until it is unloaded, else the order's unloading date
+- The expected unloading is the estimated date of the last leg's newest attempt until it is unloaded or has failed, else the order's unloading date
   with its time window. A cancelled order has none.
 - The sender's name, the recipient's name with the unloading address, and the goods' weight are read, and the
   size of a single piece; the page labels them in kilograms and centimetres. The loading address, contacts,

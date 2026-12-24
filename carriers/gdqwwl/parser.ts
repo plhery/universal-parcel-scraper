@@ -132,11 +132,14 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
-  // The round's row: the driver after the plate, then their phone. A plate or a dash is neither.
+  // The round's row: the driver after the plate, then their phone. A plate or a dash is neither, and a phone alone may be the site's.
   const round = events.some((event) => event.stage === 'returned') ? undefined : events.find((event) => event.stage === 'out_for_delivery');
   const [driver = '', phone = ''] = round ? cellsOf.get(round)!.slice(5, 7) : [];
-  const shipper = field(html, '发货人名称'), consignee = field(html, '收货人名称'), destination = field(html, '目的区域名称');
+  // "无" is none.
+  const [shipper, consignee] = ['发货人名称', '收货人名称'].map((label) => (field(html, label) ?? '').replace(/^无$/u, ''));
+  const destination = field(html, '目的区域名称');
   const service = chosen(html, '送货方式');
+  const courier = /^[\p{L}·. ]*\p{L}$/u.test(driver) ? driver : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -149,8 +152,7 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(destination ? { receiver_address: destination } : {}),
     ...(service ? { service_name: service } : {}),
-    ...(/^[\p{L}·. ]*\p{L}$/u.test(driver) ? { courier_name: driver } : {}),
-    ...(phone.replace(PHONE, '') === '' && phone ? { courier_phone: phone } : {}),
+    ...(courier ? { courier_name: courier, ...(phone && phone.replace(PHONE, '') === '' ? { courier_phone: phone } : {}) } : {}),
     ...relayedFields(events, stage, (event) => cellsOf.get(event)?.[2]),
     events,
   };

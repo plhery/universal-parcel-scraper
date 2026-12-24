@@ -46,6 +46,9 @@ describe('ColliCare', () => {
     expect(first).toMatchObject({ signed_by: 'Eksempel Mottaker', delivery_note: 'Satt ved døren; Eksempel kommentar' });
     expect(viewerText(first)).not.toMatch(/Mottaker|døren|kommentar/u);
     for (const nobody of ['-', 'Mottaker']) expect(parseCollicareReply(found.replaceAll('"podName": "Eksempel Mottaker"', `"podName": "${nobody}"`), '370000000000001011'), nobody).not.toHaveProperty('signed_by');
+    for (const words of ['ok', 'Signert av Eksempel Mottaker']) {
+      expect(parseCollicareReply(found.replaceAll('Satt ved døren', words), '370000000000001011').delivery_note, words).toBe('Eksempel kommentar');
+    }
     const second = parseCollicareReply(found, '370000000000001028');
     expect(second).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Avgangsregistrering Terminal 1000 Oslo',
       last_update: '2026-03-12T05:32:00.000Z', expected_delivery: '2026-03-12T15:00:00.000Z' });

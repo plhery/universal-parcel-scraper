@@ -1,5 +1,6 @@
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -9,6 +10,9 @@ import { gollogStage } from './status.js';
 export const PROVIDER = 'GOLLOG';
 // The country of the destination store, which the tracker writes in three letters.
 const COUNTRIES: ReadonlyMap<string, string> = new Map([['BRA', 'BR']]);
+
+// Stages at which the estimated day has nothing more to say.
+const ARRIVED: ReadonlySet<Stage> = new Set<Stage>(['ready_for_pickup', 'delivered', 'returned']);
 
 type Scan = CarrierEvent & { time: string; description: string; provider_code: string; stage?: Stage };
 
@@ -58,15 +62,17 @@ function storeOf(value: unknown): string {
 }
 
 /**
- * The estimated day, which the tracker gives as day and month: the first such day from the oldest scan's on.
- * A shipment without an estimate gives 01/01.
+ * The estimated day, which the tracker gives as day and month, in the year nearest the newest scan. A day before
+ * that scan has passed, and a shipment without an estimate gives 01/01.
  */
-function estimateOf(value: unknown, oldest: string | undefined): string | null {
+function estimateOf(value: unknown, newest: string | undefined): string | null {
   const match = /^(\d{2})\/(\d{2})$/.exec(clean(value, 10));
-  if (!match || match[0] === '01/01' || !oldest) return null;
-  const year = Number(oldest.slice(0, 4));
-  const day = calendarDay(year, Number(match[2]), Number(match[1]));
-  return day && day < oldest.slice(0, 10) ? calendarDay(year + 1, Number(match[2]), Number(match[1])) : day;
+  if (!match || match[0] === '01/01' || !newest) return null;
+  const scanned = newest.slice(0, 10);
+  const distance = (day: string) => Math.abs(Date.parse(day) - Date.parse(scanned));
+  const nearest = [-1, 0, 1].map((years) => calendarDay(Number(scanned.slice(0, 4)) + years, Number(match[2]), Number(match[1])))
+    .filter((day): day is string => day !== null).sort((left, right) => distance(left) - distance(right))[0];
+  return nearest && nearest >= scanned ? nearest : null;
 }
 
 export function parseGollogReply(body: string, number: string): CarrierResult {
@@ -104,8 +110,8 @@ export function parseGollogReply(body: string, number: string): CarrierResult {
   const point = shipment.isHomeDelivery === false && (stage === 'ready_for_pickup' || stage === 'delivered') ? storeOf(destination) : '';
   // "1 volume retirado na loja GOLLOG - VDC por …": who collected it; "cliente" or "destinatário" names nobody.
   const signer = stage === 'delivered'
-    ? /\bretirado\b.*\spor\s+(?!(?:\P{L}*|(?:o\s+)?(?:cliente|destinat[áa]rio))$)(\S.*)$/iu.exec(newest?.description ?? wording)?.[1] : undefined;
-  const estimate = cancelled || stage === 'delivered' || stage === 'returned' ? null : estimateOf(shipment.expectedDeliveryDate, events.at(-1)?.time);
+    ? /\bretirado\b.*\spor\s+(\S.*)$/iu.exec(newest?.description ?? wording)?.[1] : undefined;
+  const estimate = cancelled || (stage && ARRIVED.has(stage)) ? null : estimateOf(shipment.expectedDeliveryDate, newest?.time);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -117,7 +123,7 @@ export function parseGollogReply(body: string, number: string): CarrierResult {
     ...(estimate ? { expected_delivery: estimate } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(point ? { pickup_point: point } : {}),
-    ...(signer ? { signed_by: clean(signer, 120) } : {}),
+    ...signerOrSpot(clean(signer, 120)),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

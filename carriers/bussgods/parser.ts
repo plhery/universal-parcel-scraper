@@ -113,7 +113,7 @@ export function parseBussgods(payload: unknown, raw: string): CarrierResult {
   const product = integer(information, 'ProductCode');
   const service = product ? text(information, 'ProductName', 80) : '';
   // The page's "Leveransort".
-  const town = text(information, 'ToCityName', 120);
+  const town = cleanScalar(information.ToCityName, 120);
   const parcels = information.ParcelNumbers ?? [];
   if (!Array.isArray(parcels)) throw new SchemaError(PROVIDER, 'Bussgods returned invalid parcel numbers');
   // The page's "Kollinummer", every parcel of the fraktsedel.

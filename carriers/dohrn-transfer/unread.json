@@ -7,7 +7,7 @@
   "deldateiso": "The delivery again, which the history gives as a row.",
   "delstatus": "The delivery again, which the history gives as a row.",
   "deltime": "The delivery again, which the history gives as a row.",
-  "status": "The delivery again, which the history gives as a row.",
+  "status": "The state in one line, the delivery with who signed or the terminal of the last scan, which the history gives as rows.",
   "destterm": "The code of the terminal at either end, which no reply gives a name for.",
   "origterm": "The code of the terminal at either end, which no reply gives a name for.",
   "estdeliverydate": "The estimate written out for the page; its ISO form is read.",

@@ -27,8 +27,7 @@ eight-digit serial.
 
 - The fixtures for tracked waybills are synthetic, shaped as the tracker's script reads the reply: every public
   waybill found had already left the guest tracker.
-- The milestone plan, booking and eFreight details, pieces and the time of availability, which is the cargo's at
-  the airport, are not kept. A weight in another unit than kilograms is left out.
+- The milestone plan, booking and eFreight details, pieces, weights and the time of availability are not kept.
 - A waybill page names the prefix and serial as separate path parts, which the catalog's link template cannot
   split, so the catalog links to the eTracking form.
 

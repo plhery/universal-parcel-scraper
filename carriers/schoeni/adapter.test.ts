@@ -50,10 +50,18 @@ describe('Schöni Transport', () => {
   });
 
   it('reads an order on its way by its newest scan, with its expected unloading', () => {
+    // The page lists the newest attempt first.
+    const failed = second.deliveryAttempts[1], open = { ...failed, status: 'Planned', reasonNotExecuted: null };
     const moving = parseSchoeniReply(withShipment({ status: 'InExecution', history: shipment.history.slice(0, 3),
-      movements: [first, { ...second, deliveryAttempts: second.deliveryAttempts.slice(0, 1) }] }), 'TA20260001');
+      movements: [first, { ...second, deliveryAttempts: [open] }] }), 'TA20260001');
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'InExecution', last_status_text: 'Laden',
       last_update: null, last_update_local: '2026-03-12T13:30:00', expected_delivery: '2026-03-12' });
+    const again = { ...second.deliveryAttempts[0], status: 'Planned', loading: null, unloading: { ...second.deliveryAttempts[0].unloading, effectiveDate: null } };
+    const expected = (...deliveryAttempts: unknown[]) => parseSchoeniReply(withShipment({ status: 'InExecution', history: shipment.history.slice(0, 3),
+      unloading: null, movements: [first, { ...second, deliveryAttempts }] }), 'TA20260001').expected_delivery;
+    expect(expected(again, failed)).toBe('2026-03-13');
+    // A failed attempt expects nothing.
+    expect(expected(failed)).toBeNull();
     // Without legs, the order's unloading date and its time window are the estimate.
     const approved = parseSchoeniReply(withShipment({ status: 'Approved', history: shipment.history.slice(0, 2), movements: [] }), 'TA20260001');
     expect(approved).toMatchObject({ status: 'pending', current_stage: 'registered', expected_delivery: '2026-03-13 08:00–12:00' });

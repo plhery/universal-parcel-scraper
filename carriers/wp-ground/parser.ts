@@ -42,8 +42,9 @@ const amount = (value: unknown): number => {
   return Number.isFinite(read) && read > 0 ? read : 0;
 };
 
-/** The destination city, the weight and the size the page shows beside the scans, each list's entry named by the number. */
+/** The destination city, the weight and the size, each list's entry named by the number. The page shows them beside the scans for an answer of type 1 only. */
 function parcelFields(data: Row, number: string): Pick<CarrierResult, 'receiver_address' | 'weight_kg' | 'dimensions_text'> {
+  if (data.type !== 1) return {};
   const own = (list: unknown): Row => (Array.isArray(list) ? list as unknown[] : []).find((row): row is Row => Boolean(row) && typeof row === 'object'
     && normalizeTrackingNumber(text((row as Row).trackingNumber, 64)) === number) ?? {};
   const parties = data.trackAddress && typeof data.trackAddress === 'object' ? data.trackAddress as Row : {};

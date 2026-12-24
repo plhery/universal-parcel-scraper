@@ -10,6 +10,7 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -26,8 +27,6 @@ const UNKNOWN = /^Gu[ií]a\s+(\d+)\s+no\s+encontrada$/iu;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const SETTLED = new Set<Stage>(['delivered', 'returned']);
-// What the taker's field says when it names nobody.
-const NOBODY = /^(?:\P{L}*|n\/?a|null|cliente|destinatario|titular)$/iu;
 
 /** Domesa's scans and statuses are Spanish wording without codes: the shared rules stage them. */
 export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
@@ -63,9 +62,8 @@ function weightOf(value: unknown): number | null {
 }
 
 /** Who took a delivered parcel, "Persona que Recibe" on the page. */
-function takenBy(row: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'signed_by'> {
-  const signer = stage === 'delivered' ? text(row.personaentrega, 120) : '';
-  return NOBODY.test(signer) ? {} : { signed_by: signer };
+function takenBy(row: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  return signerOrSpot(stage === 'delivered' ? clean(row.personaentrega, 120) : '');
 }
 
 /**

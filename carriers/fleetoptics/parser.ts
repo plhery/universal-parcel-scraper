@@ -111,17 +111,18 @@ function scanOf(row: Cheerio<Element>, now: number): Scan {
  * The summary's delivery estimate, a calendar day. A weekday and a day pick
  * the year nearest the lookup with that weekday; on the delivery day the page
  * gives today's time window instead. Its hours are kept on an Eastern page,
- * the only one whose clocks hold, until they have passed.
+ * the only one whose clocks hold, while the parcel is out for delivery and
+ * until they have passed.
  */
-function estimate($: CheerioAPI, zone: string, now: number): string | null {
+function estimate($: CheerioAPI, zone: string | null, out: boolean, now: number): string | null {
   const box = $('.fo-estimated-info');
   if (box.length !== 1 || !/^Estimated Delivery:?$/i.test(text(box.find('h2'), 40))) return null;
   const value = text(box.find('p'), 60);
-  const today = DateTime.fromMillis(now, { zone });
+  const today = DateTime.fromMillis(now, { zone: zone ?? FLEETOPTICS_ZONE });
   const window = TODAY.exec(value);
   if (window) {
     const day = today.toISODate()!;
-    if (!window[1] || zone !== FLEETOPTICS_ZONE) return day;
+    if (!window[1] || !out || zone !== FLEETOPTICS_ZONE) return day;
     const [start, end] = [window[1], window[2]!].map((clock) => `${day} ${clock.padStart(5, '0')}`);
     return openSlot(windowEstimate(start, end).expected_delivery ?? day, today.toFormat('yyyy-MM-dd HH:mm'));
   }
@@ -197,7 +198,7 @@ export function parseFleetoptics(html: string, rawNumber: string, now = Date.now
     last_status_text: newest.description,
     last_update: typeof newest.time === 'string' ? newest.time : null,
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate($, scans[0]!.zone ?? FLEETOPTICS_ZONE, now),
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate($, scans[0]!.zone, newest.stage === 'out_for_delivery', now),
     ...(typeof delivered?.time === 'string' ? { delivered_at: delivered.time } : {}),
     ...(local ? { timezone: local } : {}),
     events: events.slice(0, MAX_EVENTS),

@@ -26,6 +26,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?
 
 // What the proof's name says when it names nobody, in Norwegian or English.
 const NOBODY = /^(?:\P{L}*|n\/?a|null|mottaker|kunde|signert|(?:the )?(?:receiver|recipient|customer)|signed)$/iu;
+// What the proof's note says when it only repeats the delivery or its name.
+const SAYS_NOTHING = /^(?:ok[.!]?$|(?:signert av|signed by)\b)/iu;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' ? String(value) : '');
 const squeeze = (value: string) => value.toUpperCase().replace(/[\s-]+/gu, '');
@@ -108,7 +110,7 @@ function proof(order: Record<string, unknown>, packageId: string): Pick<CarrierR
     && (!packageId || (Array.isArray(row.packageIds) && row.packageIds.some((id) => squeeze(text(id, 64)) === packageId))));
   if (!step) return {};
   const name = text(step.podName, 160);
-  const note = [...new Set([text(step.podDescr, 200), text(step.podComment, 200)])].filter(Boolean).join('; ');
+  const note = [...new Set([text(step.podDescr, 200), text(step.podComment, 200)])].filter((words) => !NOBODY.test(words) && !SAYS_NOTHING.test(words)).join('; ');
   return { ...(NOBODY.test(name) ? {} : { signed_by: name }), ...(note ? { delivery_note: note } : {}) };
 }
 

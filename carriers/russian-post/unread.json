@@ -3,7 +3,7 @@
   "[].trackingItem.globalStatus": "The state of the record, such as archived: the operations are read.",
   "[].trackingItem.lastOperationDateTime": "The newest operation's clock again, with another offset.",
   "[].trackingItem.sender": "By its name the sender: every recorded reply leaves it empty.",
-  "[].trackingItem.trackingHistoryItemList[].description": "A second text beside the operation's status, made up by a test.",
+  "[].trackingItem.trackingHistoryItemList[].description": "The operation's place in words, which is read from its own keys.",
   "[].userTrackingItemId": "The key of the parcel in a visitor's account.",
   "office.phones[]": "The office's phone, for which a result has no field."
 }

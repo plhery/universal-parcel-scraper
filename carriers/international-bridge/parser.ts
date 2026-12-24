@@ -10,7 +10,7 @@
  * The page puts a status that shares its time with the one after it in order, cuts the history
  * after its last final status and drops an early delivery a later final status replaces. The
  * adapter does the same. Of the parcel's codes it reads the USPS number of the last leg. The
- * comments, which can name who took the parcel, and the contact facility are not read.
+ * comments and the contact facility are not read.
  */
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { uspsPackageIdentifier } from '../../core/detection/index.js';

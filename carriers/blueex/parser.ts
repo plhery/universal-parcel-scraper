@@ -26,8 +26,8 @@ const LABEL = /^BlueEX Shipping Label : (\S{1,40})/;
 const STATION = /^Shipment (?:has )?reached\b.*(?:,|\s-)\s+([A-Za-z][A-Za-z .'()-]*?)\.?$/i;
 // A delivery names who took the parcel after "to".
 const DELIVERED_TO = /^((?:Shipment has been )?Delivered)\s+to\b(?:\s+delivered\s+to\b)?\s*(.*)$/i;
-// Words for whoever the parcel was for, which name nobody.
-const NOBODY = /^(?:the\s+)?(?:customer|consignee|receiver|recipient|shipper)\b/i;
+// Words for whoever took the parcel or for the delivery itself, which name nobody.
+const NOBODY = /\d|^(?:(?:the|mr|mrs|ms|miss)\b[\s.]*)*(?:(?:customer|consignee|receiver|recipient|shipper|self|guard|security|reception|family|rcvd|received)\b|(?:null|n\/?a|ok)$)/i;
 // Pakistani phone numbers, as 0300-1234567, +92 300 1234567 or 021-111-000-000.
 const PHONE = /(?<![\dA-Z])(?:\+|00)?(?:92|0)(?:[\s-]?\d){9,11}(?!\d)/gi;
 // Bot checks and block pages a CDN or firewall could put in place of the reply.

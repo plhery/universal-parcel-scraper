@@ -28,5 +28,5 @@
   "shipment.unloading.name": "The name of the place of unloading: the recipient's is read.",
   "shipment.unloading.notice*": "Whom the driver calls before the unloading, and when.",
   "shipment.unloading.reference": "The recipient's own reference.",
-  "shipment.{}": "The figures of the whole order: its goods are read line by line."
+  "shipment.{}": "The carbon dioxide the page counts for the order, for which a result has no field."
 }

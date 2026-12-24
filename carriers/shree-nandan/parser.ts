@@ -2,7 +2,9 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { courierFields } from '../../core/result/courier.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { clean } from '../../core/transport/index.js';
 import { BOOKED_STAGE, INWARD, statusStage, travelStage } from './status.js';
 
 export const provider = 'shree-nandan';
@@ -16,8 +18,6 @@ export type Replies = Record<Part, unknown>;
 const WITHHELD = /not able to show Tracking Information/i;
 // An office's phone number, which the travel rows give in a part of their own.
 const PHONE = /^\+?\d[\d -]{6,}$/;
-// What the receiver's field says when it names nobody: a signature or a company's stamp.
-const NOBODY = /^(?:\P{L}*|n\/?a|sign(?:ature)?|stamp|seal|sign\s*(?:&|and)\s*stamp|receiver|consignee|customer)$/iu;
 
 type Row = Record<string, unknown>;
 type Dated = CarrierEvent & { description: string };
@@ -122,14 +122,14 @@ const sortKey = (event: CarrierEvent): string => !event.local_time ? ''
   : event.local_time.length === 10 ? `${event.local_time}T24` : event.local_time;
 
 /** Who carried the newest delivery record, and who received it. A parcel handed over at an office names the office as its courier. */
-function handover(rows: readonly unknown[], delivered: boolean): Pick<CarrierResult, 'courier_name' | 'signed_by'> {
+function handover(rows: readonly unknown[], delivered: boolean): Pick<CarrierResult, 'courier_name' | 'signed_by' | 'delivery_note'> {
   const newest = rows.at(-1);
   if (!isRow(newest)) return {};
-  const courier = text(newest.delivery_boy);
-  const receiver = delivered ? text(newest.received_by) : '';
+  const courier = clean(newest.delivery_boy, 120);
+  const receiver = delivered ? clean(newest.received_by, 120) : '';
   return {
     ...courierFields([courier && !/\boffice\b/i.test(courier) ? { name: courier } : null]),
-    ...(NOBODY.test(receiver) ? {} : { signed_by: receiver }),
+    ...signerOrSpot(receiver),
   };
 }
 

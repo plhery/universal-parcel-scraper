@@ -98,8 +98,10 @@ describe('FleetOptics HTTP adapter', () => {
     const estimated = (html: string, now = NOW) => parseFleetoptics(html, OUT, now).expected_delivery;
     // Once the window has passed, on another zone's page and without its hours, the estimate is the day.
     expect(estimated(fixture('out-for-delivery'), Date.parse('2026-10-19T22:00:00Z'))).toBe('2026-10-19');
-    expect(estimated(fixture('out-for-delivery').replaceAll(' ET<', ' PT<'))).toBe('2026-10-19');
-    expect(estimated(fixture('out-for-delivery').replace(/Today,[^<]*/, 'Today, by evening'))).toBe('2026-10-19');
+    for (const label of ['PT', 'CT', 'AT']) expect(estimated(fixture('out-for-delivery').replaceAll(' ET<', ` ${label}<`)), label).toBe('2026-10-19');
+    expect(estimated(fixture('out-for-delivery').replace('Today, <br>15:21 - 17:21', 'Today, <br>by evening'))).toBe('2026-10-19');
+    // The page keeps the window after a missed round.
+    expect(estimated(fixture('out-for-delivery').replace(/Out for Delivery(?=\s*<\/p>)/, 'Unable to Deliver - Business Closed'))).toBe('2026-10-19');
     expect(result.events!.map((event) => event.time)).toEqual(['2026-10-19T06:17:00-04:00', '2026-10-19T02:51:00-04:00', '2026-10-18T17:52:00-04:00']);
   });
 

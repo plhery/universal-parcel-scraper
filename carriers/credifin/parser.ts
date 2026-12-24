@@ -10,6 +10,7 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -24,8 +25,6 @@ const NUMBER = /^\d{8,24}$/;
 // "2025-04-16T09:46:07.23Z" or "2025-04-16T09:46:07", with or without seconds, fractions and the Z.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?Z?$/;
 const MISSING = /no encontramos tu env[ií]o/i;
-// What the receiver's field says when it names nobody.
-const NOBODY = /^(?:\P{L}*|n\/?a|null|cliente|destinatario|titular)$/iu;
 // "En Sucursal Origen Posadas.", "En Centro de Distribución Nodo Rosario.": the parcel is scanned at a branch or a hub.
 const AT_FACILITY = /^En (?:Sucursal|Centro de Distribuci[oó]n)\b/i;
 /** The page's line for the delivery record, without the receiver's name it adds after "recibido". */
@@ -168,7 +167,7 @@ export function parseCredifinEvents(body: string, label: string): CarrierResult 
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...(NOBODY.test(signer) ? {} : { signed_by: signer }),
+    ...signerOrSpot(signer),
     events,
   };
 }

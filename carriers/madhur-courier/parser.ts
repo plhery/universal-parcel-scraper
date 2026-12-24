@@ -47,7 +47,7 @@ const OUT_FOR_DELIVERY = 'OUT FOR DELIVERY';
 // Who carries the consignment on its delivery round, "… BY <staff> Mobile No:<phone> Pcs:2".
 const CARRIED_BY = /^.*\bBY\s+(\p{L}[\p{L} .'-]{1,60}?)\s*(?:\b(?:Mobile|Phone|Contact)\b[^:]{0,12}:\s*(\+?\d[\d -]{8,14}\d)?.*|\bPcs\b.*)?$/iu;
 // The booking's shipper, "Consignor: <name> Consignee: …".
-const CONSIGNOR = /\bConsignor\s*:\s*(.{1,120}?)\s*\bConsignee\b/i;
+const CONSIGNOR = /\bConsignor\s*:\s*(?!Consignee\b)(\S.{0,119}?)\s*\bConsignee\b/i;
 // A run of ten or more digits, as a phone number is written.
 const PHONE = /(?<!\d)\+?\d(?:[\s-]?\d){9,}(?!\d)/g;
 // Firewall and bot check pages, which could stand in for the tracker.

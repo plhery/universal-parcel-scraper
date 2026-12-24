@@ -90,7 +90,7 @@ function weightKg(order: Record<string, unknown>): { weight_kg?: number } {
 
 /** The parties' names and the consignee's town, as the page shows them. */
 function parties(order: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
-  const [sender, receiver, town] = [text(order, 'SenderName', 160), text(order, 'RecipName', 160), text(order, 'RecipTownName', 120)];
+  const [sender, receiver, town] = [clean(order.SenderName, 160), clean(order.RecipName, 160), clean(order.RecipTownName, 120)];
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(town ? { receiver_address: town } : {}) };
 }
 

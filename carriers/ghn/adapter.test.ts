@@ -5,7 +5,6 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/userAgent.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GHN_LOOKUP, GHN_VERIFY, GhnTracker, ghnPageUrl, ghnPhoneVerify } from './adapter.js';
 import { normalizeGhnCode, parseGhn } from './parser.js';
 import { statusMap } from './status.js';
@@ -59,10 +58,7 @@ describe('GHN parser', () => {
     expect(result.events?.[4]).toMatchObject({ description: 'Giao thất bại: Người nhận hẹn lại ngày giao', stage: 'failed_attempt' });
     expect(result.events?.at(-1)).toMatchObject({ time: '2026-03-01T02:00:00Z', provider_code: 'ready_to_pick', stage: 'registered' });
     expect(result.events?.every((event) => !event.local_time && event.stage_source !== 'wording_rule')).toBe(true);
-    // The recipient's address has its field, for the recipient alone; the sender's and the staff stay out.
-    expect(result.receiver_address).toBe('PRIVATE 4 Đường Mẫu, Hà Nội');
-    expect(viewerText(result)).not.toMatch(/PRIVATE/);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE 5|Nhân Viên|9000001|0900/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Nhân Viên|9000001|0900/);
   });
 
   it('reads wall clocks in Vietnam, orders the scans and labels one by its code', () => {

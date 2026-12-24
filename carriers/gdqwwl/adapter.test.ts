@@ -76,8 +76,9 @@ describe('Quanwang tracker', () => {
     const cell = (text: string) => `<td class="celler">${text}</td>`;
     const driven = delivered.replace(row, `$1${['', '', '李样本', '13800000000', ''].map(cell).join('')}$3`);
     expect(parseQuanwang(driven, number)).toMatchObject({ courier_name: '李样本', courier_phone: '13800000000' });
-    const shifted = parseQuanwang(driven.replace('李样本', '粤B00000').replace('13800000000', '-'), number);
-    for (const field of ['courier_name', 'courier_phone']) expect(shifted).not.toHaveProperty(field);
+    for (const other of [driven.replace('李样本', '粤B00000').replace('13800000000', '-'), driven.replace('李样本', '')]) {
+      for (const field of ['courier_name', 'courier_phone']) expect(parseQuanwang(other, number)).not.toHaveProperty(field);
+    }
     expect(parseQuanwang(delivered, number)).not.toHaveProperty('courier_name');
   });
 

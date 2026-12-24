@@ -62,7 +62,8 @@ describe('BlueEX HTTP adapter', () => {
       ],
     });
     expect(viewerText(parseBlueex(fixture('delivered'), DELIVERED))).not.toMatch(/Sana|Synthetic/);
-    for (const taker of ['delivered to customer', 'Consignee', '0300-1234567']) {
+    for (const taker of ['delivered to customer', 'Consignee', '0300-1234567', 'null', 'N/A', 'Self', 'Guard', 'Reception desk', 'Family member', 'OK', 'Rcvd Mr. Example',
+      'Mr. Customer', 'Mrs Received', 'Example 12']) {
       expect(parseBlueex(fixture('delivered').replace('Sana Synthetic', taker), DELIVERED), taker).not.toHaveProperty('signed_by');
     }
     expect(parseBlueex(fixture('delivered').replaceAll('Mar 4th, 2026(01:05 PM)', 'Mar 4th, 2026(1:05 PM)'), DELIVERED).last_update)

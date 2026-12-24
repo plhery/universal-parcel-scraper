@@ -175,7 +175,7 @@ export function parseIntegralPack(payload: unknown, raw: string): CarrierResult 
   const pickup = pickupPoint(shipment);
   const kg = weight(shipment);
   const size = dimensions(shipment);
-  const sender = text(shipment, 'Remitente', 160);
+  const sender = clean(shipment.Remitente, 160);
   const receiver = text(shipment, 'Destinatario', 160);
   const address = text(shipment, 'DireccionEntrega', 300);
   return {

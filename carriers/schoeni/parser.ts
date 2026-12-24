@@ -33,7 +33,7 @@ const DAY = /^(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 const TIME_OF_DAY = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|captcha-delivery|awswaf/i;
 // The status a delivery attempt has once carried out, as the page's movement timeline reads it.
-const EXECUTED = 'Executed';
+const EXECUTED = 'Executed', FAILED = 'NotExecuted';
 // Order states that close the order: they set its stage whatever its scans say.
 const FINAL_STAGES: ReadonlySet<Stage> = new Set(['delivered', 'exception']);
 
@@ -147,8 +147,8 @@ function legScans(movements: unknown): { scans: Scan[]; estimate: string | null 
         if (!isRecord(stop)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid leg stop`);
         const day = legDay(stop.effectiveDate);
         const time = legTime(stop.effectiveFrom);
-        // The last attempt of the last leg not yet unloaded: the page's expected unloading day.
-        if (last && side === 'unloading' && tried === attempts.length - 1 && !day) estimate = legDay(stop.estimatedDate);
+        // The newest attempt of the last leg, which the page lists first, while it is not unloaded: the page's expected unloading day.
+        if (last && side === 'unloading' && tried === 0 && !day && attempt.status !== FAILED) estimate = legDay(stop.estimatedDate);
         if (!day || !time) continue;
         const delivered = last && side === 'unloading' && attempt.status === EXECUTED;
         const location = place(where);

@@ -18,7 +18,9 @@ describe('GOLLOG guest tracking', () => {
       pickup_point: 'DINASE LOGISTICA E DISTRIBUICAO LTDA - ME\nRua. B, 1 (D Aeroporto)\n45051585 VITÓRIA DA CONQUISTA, BA' });
     expect(result).not.toHaveProperty('expected_delivery');
     expect(viewerText(result)).not.toContain('PESSOA EXEMPLO');
-    expect(parseGollogReply(read('picked-up').replaceAll('PESSOA EXEMPLO', 'CLIENTE'), number)).not.toHaveProperty('signed_by');
+    for (const nobody of ['CLIENTE', 'O TITULAR', 'PORTARIA']) {
+      expect(parseGollogReply(read('picked-up').replaceAll('PESSOA EXEMPLO', nobody), number), nobody).not.toHaveProperty('signed_by');
+    }
     expect(JSON.stringify(result)).not.toMatch(/FUNCIONARIO|34930608000137|voegol|000002367/);
     expect(result.events).toHaveLength(9);
     expect(result.events?.[0]).toMatchObject({ provider_code: 'DLV', location: 'VDC', stage: 'delivered' });
@@ -26,7 +28,7 @@ describe('GOLLOG guest tracking', () => {
     expect(result.events?.at(-1)).toMatchObject({ provider_code: 'RCS', location: 'PNZ', stage: 'accepted' });
   });
 
-  it('reads the estimate’s year from the oldest scan, until the shipment is collected', () => {
+  it('reads the estimate in the year nearest the newest scan, until it has passed or the shipment waits at the store', () => {
     const until = (code: string, expectedDeliveryDate = '16/10') => {
       const data = structuredClone(pickedUp);
       const shipment = data.result[0]!;
@@ -34,11 +36,11 @@ describe('GOLLOG guest tracking', () => {
       shipment.expectedDeliveryDate = expectedDeliveryDate;
       return parseGollogReply(JSON.stringify(data), number);
     };
-    expect(until('OND')).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: '2026-10-16', pickup_point: expect.stringContaining('DINASE') });
-    expect(until('OND')).not.toHaveProperty('signed_by');
+    expect(until('OND', '20/10')).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: expect.stringContaining('DINASE') });
+    for (const later of ['signed_by', 'expected_delivery']) expect(until('OND', '20/10')).not.toHaveProperty(later);
     expect(until('RCF')).not.toHaveProperty('pickup_point');
     expect(until('RCF', '02/01')).toMatchObject({ expected_delivery: '2027-01-02' });
-    for (const none of ['01/01', '31/02', '']) expect(until('RCF', none), none).not.toHaveProperty('expected_delivery');
+    for (const none of ['01/01', '31/02', '', '12/10']) expect(until('RCF', none), none).not.toHaveProperty('expected_delivery');
   });
 
   it('reads the same release code as out for delivery on a home-delivery shipment', () => {

@@ -35,6 +35,11 @@ describe('Senpex replies', () => {
       expect(result).toMatchObject({ sender_name: 'Test Sender', receiver_name: 'Test Receiver', receiver_address: '2 Test Avenue, Test City',
         courier_name: 'Test Courier', courier_phone: '0000000000' });
       expect(viewerText(result)).not.toMatch(/Test (?:Receiver|Avenue|Courier)|0000000000/);
+      for (const cell of ['call the office', '12345']) {
+        const other = parseSenpexReply(found.replace('"accepted_courier_cell": "0000000000"', `"accepted_courier_cell": "${cell}"`), asked);
+        expect(other).toMatchObject({ courier_name: 'Test Courier' });
+        expect(other, cell).not.toHaveProperty('courier_phone');
+      }
       expect(JSON.stringify(result)).not.toMatch(/Test (?:Street|order|description)|image_list2|20\.00/);
     }
   });

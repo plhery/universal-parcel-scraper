@@ -78,11 +78,11 @@
       "delivered_at",
       "eta",
       "eta_window",
-      "failed_delivery_reason",
-      "recipient_address"
+      "failed_delivery_reason"
     ],
     "discarded": [
       "progress_rail",
+      "recipient_address",
       "sender_address",
       "staff_details",
       "payment_details",
