@@ -82,5 +82,6 @@ export function parseEtihad(reply: unknown, waybill: string): CarrierResult {
     return local && flight && from && to ? [{ local_time: local, description: `Flight ${flight} to ${to}`, location: from, stage: 'in_transit' as const }] : [];
   }));
   const weight = record(awb.unitMeasurements).weightUnit === 'K' ? amount(awb.weight) : 0;
-  return { ...history, ...(planned.length ? { planned_events: planned } : {}), ...(weight > 0 ? { weight_kg: weight } : {}) };
+  const product = text(awb.product, 80);
+  return { ...history, ...(planned.length ? { planned_events: planned } : {}), ...(product ? { service_name: product } : {}), ...(weight > 0 ? { weight_kg: weight } : {}) };
 }

@@ -38,7 +38,7 @@ describe('Etihad Cargo air waybills', () => {
   it('reads a delivered waybill on its stations\' clocks', () => {
     const result = parseEtihad(delivered, SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
-      last_update_local: '2026-09-11T15:56:00', weight_kg: 1260 });
+      last_update_local: '2026-09-11T15:56:00', weight_kg: 1260, service_name: 'Specialized Commodities' });
     expect(result).not.toHaveProperty('planned_events');
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.provider_code, event.stage])).toEqual([
       ['2026-09-11T15:56:00', 'Delivered', 'LHR', 'DLV', 'delivered'],
