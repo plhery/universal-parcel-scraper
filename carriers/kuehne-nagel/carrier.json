@@ -41,7 +41,8 @@
     "delivered_at",
     "weight",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://mykn.kuehne-nagel.com/public-tracking/shipments?query={trackingNumber}",
