@@ -2,9 +2,11 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { countryCode } from '../../core/time/index.js';
 import { statusMap } from './status.js';
 
 export const PROVIDER = 'Day & Ross';
@@ -43,6 +45,17 @@ function localClock(value: unknown): string | undefined {
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") : undefined;
 }
 
+/**
+ * The day under "Est delivery" on the tracker: the delivery date, else the delivery appointment, else the estimate. An
+ * appointment on that day gives its hours, as the tracker's "Appointment details" does.
+ */
+function estimate(payload: Record<string, unknown>, newestFirst: readonly CarrierEvent[]): WindowEstimate {
+  const [booked, until] = [localClock(payload.deliveryAppointment), localClock(payload.deliverByEnd)];
+  const day = (localClock(payload.deliveryDate) ?? booked ?? localClock(payload.estimatedDeliveryDate))?.slice(0, 10);
+  if (!day || !isDayAhead(day, newestFirst, (event) => event.local_time as string)) return { expected_delivery: null };
+  return booked && until && booked.slice(0, 10) === day ? windowEstimate(booked, until) : { expected_delivery: day };
+}
+
 export function parseDayRoss(payload: unknown, raw: string, order: Record<string, unknown>): CarrierResult {
   const number = normalizeDayRossNumber(raw);
   if (!isRecord(payload) || payload.orderId !== order.orderId || payload.probillNumber !== order.probillNumber
@@ -71,9 +84,18 @@ export function parseDayRoss(payload: unknown, raw: string, order: Record<string
   const current = events.find(event => event.stage);
   const stage: Stage | undefined = payload.status === 'Delivered' ? 'delivered' : current?.stage as Stage | undefined;
   if (!events.length) throw new NoHistoryError(PROVIDER);
+  // The tracker shows the destination's town, province and country; the reply holds more of the consignee, which it does not.
+  const to = isRecord(payload.to) ? payload.to : {};
+  const town = [clean(to.city, 80), clean(to.provinceCode, 8)].filter(Boolean).join(', ');
+  const country = countryCode(to.countryCode);
+  const signer = stage === 'delivered' ? clean(payload.signedBy, 120) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage,
     current_stage_source: stage ? 'carrier' : undefined, events: events.slice(0, 100),
     last_status_text: events[0]!.description, last_update: null, last_update_local: events[0]!.local_time,
+    ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(payload, events)),
+    ...(town ? { receiver_address: town } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(typeof payload.serviceLevelDescription === 'string' && payload.serviceLevelDescription.trim()
       ? { service_name: clean(payload.serviceLevelDescription, 200) } : {}) };

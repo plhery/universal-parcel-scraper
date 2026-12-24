@@ -9,7 +9,10 @@ const order = { shipmentNumber: number, probillNumber: null, orderId: 99900001 }
 const search = { total: 1, orderItems: [order] };
 const state = { sitecore: { context: { profileData: { basic_info: { isAuthenticated: false }, app_settings: { service_apiKey: 'synthetic.guest.token' } } } } };
 const page = `<script type="application/json" id="__JSS_STATE__">${JSON.stringify(state)}</script>`;
-const found = () => ({ ...order, status: 'Delivered', serviceLevelDescription: 'Standard', signedBy: 'PRIVATE', tracking: [
+const found = () => ({ ...order, status: 'Delivered', serviceLevelDescription: 'Standard', signedBy: 'SAMPLE SIGNER',
+  from: { companyName: 'PRIVATE', city: 'Sampleton', provinceCode: 'ZZ', countryCode: 'CA', postalCode: 'PRIVATE' },
+  to: { companyName: 'PRIVATE', contactName: 'PRIVATE', contactEmail: 'PRIVATE', city: 'Example City', provinceCode: 'ZZ', countryCode: 'CA',
+    postalCode: 'PRIVATE' }, weight: { value: 190, unitOfMeasure: '' }, tracking: [
   { date: '2026-04-16T00:00:00', touchPoints: [
     { status: 'Order accepted', statusCode: 'AVAIL', time: '2026-04-16T10:00:00', city: 'Example City' },
     { status: 'Shipment Picked Up', statusCode: 'DEPSHIP', time: '2026-04-16T11:00:00', city: 'Example City' },
@@ -31,7 +34,9 @@ describe('Day & Ross', () => {
     const fetcher = service();
     const answer = await createTracker({ fetcher, env: {}, providers: [] }).track({ number, carrier: 'day-ross' }, { budgetMs: 5000 });
     expect(answer).toMatchObject({ carrier: 'day-ross', source: 'day-ross', result: { current_stage: 'delivered',
-      last_update: '2026-04-16T12:00:00-03:00', last_update_local: '2026-04-16T12:00:00', service_name: 'Standard' } });
+      last_update: '2026-04-16T12:00:00-03:00', last_update_local: '2026-04-16T12:00:00', service_name: 'Standard',
+      receiver_address: 'Example City, ZZ', destination_country: 'CA', signed_by: 'SAMPLE SIGNER' } });
+    expect(answer.result).not.toHaveProperty('weight_kg');
     expect(answer.result.events).toHaveLength(3);
     expect(JSON.stringify(answer.result)).not.toContain('PRIVATE');
     expect(String(fetcher.mock.calls[2]![0])).toContain('probillNumber=99900001');
@@ -50,6 +55,24 @@ describe('Day & Ross', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     expect(result.events!.slice(0, 3).map((event) => event.stage)).toEqual(['failed_attempt', 'exception', 'out_for_delivery']);
   });
+
+  it('reads the day the tracker plans the delivery for, with its appointment’s hours, until the delivery', () => {
+    const planned = (dates: Record<string, unknown>, status = 'In Transit') => {
+      const details = { ...found(), status, ...dates };
+      if (status !== 'Delivered') details.tracking[0]!.touchPoints.splice(3, 1);
+      return parseDayRoss(details, number, order);
+    };
+    const appointment = { deliveryAppointment: '2026-04-18T08:00:00', deliverByEnd: '2026-04-18T17:00:00', estimatedDeliveryDate: '2026-04-17T17:00:00' };
+    expect(planned(appointment)).toMatchObject({ current_stage: 'accepted', expected_delivery: '2026-04-18 08:00–17:00' });
+    expect(planned(appointment)).not.toHaveProperty('signed_by');
+    expect(planned({ ...appointment, deliveryDate: '2026-04-20T10:00:00' }).expected_delivery).toBe('2026-04-20');
+    expect(planned({ estimatedDeliveryDate: '2026-04-17T17:00:00' }).expected_delivery).toBe('2026-04-17');
+    // A day behind the scans is the plan they overtook.
+    expect(planned({ estimatedDeliveryDate: '2026-04-15T17:00:00' }).expected_delivery).toBeNull();
+    expect(planned({}).expected_delivery).toBeNull();
+    expect(planned(appointment, 'Delivered').expected_delivery).toBeNull();
+  });
+
   it('refuses reference-only, ambiguous and mismatched results', () => {
     expect(dayRossOrder(search, number)).toEqual(order);
     for (const result of [{ total: 2, orderItems: [order, order] }, { total: 1, orderItems: [{ ...order, shipmentNumber: 'A99900002' }] }]) {
