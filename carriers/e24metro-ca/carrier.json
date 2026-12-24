@@ -60,7 +60,14 @@
       "recipient_name"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking-ca.fareye.co"
+      ],
+      "query": "^(?=(?:.*&)?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg==(?:&|$))(?:.*&)?param1=([^&]+)(?=&|$)"
+    }
+  ],
   "detection": [
     {
       "id": "e24metro-ca-1",

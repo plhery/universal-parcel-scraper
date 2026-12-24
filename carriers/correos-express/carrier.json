@@ -65,7 +65,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "s.correosexpress.com"
+      ],
+      "pathPattern": "^/c/?$",
+      "params": [
+        "n"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "correos-express-1",

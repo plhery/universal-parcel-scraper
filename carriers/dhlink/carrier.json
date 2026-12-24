@@ -87,7 +87,17 @@
       "proof_of_delivery"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "dhlink.com"
+      ],
+      "pathPattern": "^/trackQuery/?$",
+      "params": [
+        "intlExpressNo"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "dhlink-1",

@@ -3318,7 +3318,17 @@
     "trackingUrlTemplate": "https://s.correosexpress.com/c?n={trackingNumber}",
     "trackingSearchUrl": "https://s.correosexpress.com/",
     "helpUrl": "https://www.correosexpress.es/es/atencion-al-cliente/contacto/atencion-al-cliente",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "s.correosexpress.com"
+        ],
+        "pathPattern": "^/c/?$",
+        "params": [
+          "n"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^\\d{16}$",
@@ -3965,7 +3975,7 @@
           "qtc_tLabels1",
           "origTrackNum"
         ],
-        "path": "^/tracking/(\\d{20}|\\d{22}|\\d{26}|[A-Z]{2}\\d{9}[A-Z]{2})/?$"
+        "path": "^/tracking/(\\d{20}|\\d{22}|\\d{26}|420\\d{27}|420\\d{31}|[A-Z]{2}\\d{9}[A-Z]{2})/?$"
       }
     ],
     "detectionRules": [
@@ -38278,7 +38288,15 @@
     "trackingUrlTemplate": "https://www.deppon.com/orderTrack?value=%5B%22{trackingNumber}%22%5D",
     "trackingSearchUrl": "https://www.deppon.com/orderTrack",
     "helpUrl": "https://www.deppon.com/contactDp",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "deppon.com"
+        ],
+        "pathPattern": "^/orderTrack/?$",
+        "query": "(?:^|&)value=\\[\\s*\"([^\"]+)\""
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^DPK\\d{12}$",
@@ -39260,7 +39278,17 @@
     "trackingUrlTemplate": "https://www.dhlink.com/trackQuery?intlExpressNo={trackingNumber}&lang=en",
     "trackingSearchUrl": "https://www.dhlink.com/trackQuery",
     "helpUrl": "https://www.dhlink.com/about/connect",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "dhlink.com"
+        ],
+        "pathPattern": "^/trackQuery/?$",
+        "params": [
+          "intlExpressNo"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^FC\\d{13}$",
@@ -41632,7 +41660,8 @@
         "pathPattern": "^/orders/drive/?$",
         "params": [
           "trackingNumber"
-        ]
+        ],
+        "lettersOnlyIds": true
       }
     ],
     "detectionRules": [
@@ -42083,6 +42112,12 @@
       },
       {
         "domains": [
+          "tracking.dpd.de"
+        ],
+        "path": "^/status/[a-z]{2}_[A-Z]{2}/parcel/[A-Z][A-Z0-9][A-Z](\\d{14})\\d{8}/?$"
+      },
+      {
+        "domains": [
           "my.dpd.de"
         ],
         "query": "(?:^|&)parcelno=[A-Z][A-Z0-9][A-Z](\\d{14})\\d{8}(?=&|$)"
@@ -42497,6 +42532,15 @@
           "dpd.pt"
         ],
         "pathPattern": "^/(?:track-and-trace|en/getting-parcel/track-trace)/?$",
+        "params": [
+          "reference"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.dpd.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/?$",
         "params": [
           "reference"
         ]
@@ -44144,7 +44188,14 @@
     "trackingUrlTemplate": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en&param1={trackingNumber}",
     "trackingSearchUrl": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en",
     "helpUrl": "https://www.metroscg.com/contact-us/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "tracking-ca.fareye.co"
+        ],
+        "query": "^(?=(?:.*&)?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg==(?:&|$))(?:.*&)?param1=([^&]+)(?=&|$)"
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^(?=(?:\\d*[A-F]){2})[0-9A-F]{14}$",
@@ -62106,7 +62157,14 @@
     "canaryUrl": "https://www.gulfair.com/cargo",
     "trackingUrlTemplate": "https://ebooking.champ.aero/trace/trace.asp?Carrier=GF&Shipment_text={trackingNumber}&Header=no&Site=GulfAir",
     "trackingSearchUrl": "https://ebooking.champ.aero/webtracking/gf/tracking.asp",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "ebooking.champ.aero"
+        ],
+        "query": "^(?=(?:.*&)?Carrier=GF(?:&|$))(?:.*&)?Shipment_text=([^&]+)(?=&|$)"
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^072\\d{8}$",
@@ -62349,7 +62407,17 @@
     "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
     "helpUrl": "http://yunlianhouyun.com/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "134.175.243.207"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^YL(?!738)\\d{10}YQ$",
@@ -79793,7 +79861,17 @@
     "trackingUrlTemplate": "https://www.js-exp.com/EN/index.php?page=19&card_num={trackingNumber}",
     "trackingSearchUrl": "https://www.js-exp.com/index.php?catid=19",
     "helpUrl": "https://www.js-exp.com/EN/index.php?page=35",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "js-exp.com"
+        ],
+        "pathPattern": "^/EN/index\\.php$",
+        "params": [
+          "card_num"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^JSE(?:FBA)?[A-Z]{2}\\d{10}YQ$",
@@ -101188,7 +101266,7 @@
         "domains": [
           "novaposhta.ua"
         ],
-        "path": "^/(?:en/)?tracking/(\\d{14})(?:/|$)"
+        "path": "^/(?:en/)?tracking/(\\d{14}|(?:RS)?(?:SH|TN)[A-Z]{2}\\d{10})(?:/|$)"
       },
       {
         "domains": [
@@ -120491,7 +120569,17 @@
     "trackingUrlTemplate": "https://sal.sa/trackshipment?trackId={trackingNumber}",
     "trackingSearchUrl": "https://sal.sa/trackshipment",
     "helpUrl": "https://www.saudiacargo.com/en/customer-care/contact",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "sal.sa"
+        ],
+        "pathPattern": "^/trackshipment/?$",
+        "params": [
+          "trackId"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^065\\d{8}$",
@@ -130032,13 +130120,13 @@
           "spx.sg"
         ],
         "pathPattern": "^/(?:m/)?track/?$",
-        "query": "^(SPXSG\\d{11}[0-9A-Z])$"
+        "query": "^(SPXSG\\d{11}[0-9A-Z]|SG\\d{12}[0-9A-Z])$"
       },
       {
         "domains": [
           "spx.sg"
         ],
-        "path": "^/detail/(SPXSG\\d{11}[0-9A-Z])/?$"
+        "path": "^/detail/(SPXSG\\d{11}[0-9A-Z]|SG\\d{12}[0-9A-Z])/?$"
       }
     ],
     "detectionRules": [
@@ -138933,7 +139021,16 @@
     "trackingUrlTemplate": "https://track.szty56.com/?track={trackingNumber}",
     "trackingSearchUrl": "https://track.szty56.com/",
     "helpUrl": "https://szty56.com/view?path=about/about",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "track.szty56.com"
+        ],
+        "params": [
+          "track"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^TYZR[A-Z]\\d{10}YQ$",

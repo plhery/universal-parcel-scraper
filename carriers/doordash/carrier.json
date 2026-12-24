@@ -73,7 +73,8 @@
       "pathPattern": "^/orders/drive/?$",
       "params": [
         "trackingNumber"
-      ]
+      ],
+      "lettersOnlyIds": true
     }
   ],
   "detection": [

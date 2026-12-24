@@ -37,7 +37,15 @@
     "discarded": [],
     "unavailable": ["eta", "weight", "dimensions", "service_name", "pickup_point"]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "deppon.com"
+      ],
+      "pathPattern": "^/orderTrack/?$",
+      "query": "(?:^|&)value=\\[\\s*\"([^\"]+)\""
+    }
+  ],
   "detection": [
     {
       "id": "deppon-dpk",

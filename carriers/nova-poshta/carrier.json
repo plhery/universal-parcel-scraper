@@ -93,7 +93,7 @@
       "domains": [
         "novaposhta.ua"
       ],
-      "path": "^/(?:en/)?tracking/(\\d{14})(?:/|$)"
+      "path": "^/(?:en/)?tracking/(\\d{14}|(?:RS)?(?:SH|TN)[A-Z]{2}\\d{10})(?:/|$)"
     },
     {
       "domains": [

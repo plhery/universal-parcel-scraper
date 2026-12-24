@@ -90,6 +90,15 @@
     },
     {
       "domains": [
+        "tracking.dpd.pt"
+      ],
+      "pathPattern": "^/(?:pt|en)/?$",
+      "params": [
+        "reference"
+      ]
+    },
+    {
+      "domains": [
         "dpdgroup.com",
         "dpd.com"
       ],

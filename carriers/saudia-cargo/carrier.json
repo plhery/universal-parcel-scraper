@@ -70,7 +70,17 @@
     ],
     "url": "https://sal.sa/trackshipment?trackId={trackingNumber}"
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "sal.sa"
+      ],
+      "pathPattern": "^/trackshipment/?$",
+      "params": [
+        "trackId"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "saudia-cargo-065",

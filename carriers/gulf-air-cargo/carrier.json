@@ -70,7 +70,14 @@
     ],
     "url": "https://ebooking.champ.aero/trace/trace.asp?Carrier=GF&Shipment_text={trackingNumber}&Header=no&Site=GulfAir"
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "ebooking.champ.aero"
+      ],
+      "query": "^(?=(?:.*&)?Carrier=GF(?:&|$))(?:.*&)?Shipment_text=([^&]+)(?=&|$)"
+    }
+  ],
   "detection": [
     {
       "id": "gulf-air-cargo-072",

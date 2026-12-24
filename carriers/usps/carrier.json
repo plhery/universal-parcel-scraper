@@ -74,7 +74,7 @@
         "qtc_tLabels1",
         "origTrackNum"
       ],
-      "path": "^/tracking/(\\d{20}|\\d{22}|\\d{26}|[A-Z]{2}\\d{9}[A-Z]{2})/?$"
+      "path": "^/tracking/(\\d{20}|\\d{22}|\\d{26}|420\\d{27}|420\\d{31}|[A-Z]{2}\\d{9}[A-Z]{2})/?$"
     }
   ],
   "detection": [

@@ -96,6 +96,12 @@
     },
     {
       "domains": [
+        "tracking.dpd.de"
+      ],
+      "path": "^/status/[a-z]{2}_[A-Z]{2}/parcel/[A-Z][A-Z0-9][A-Z](\\d{14})\\d{8}/?$"
+    },
+    {
+      "domains": [
         "my.dpd.de"
       ],
       "query": "(?:^|&)parcelno=[A-Z][A-Z0-9][A-Z](\\d{14})\\d{8}(?=&|$)"

@@ -70,7 +70,16 @@
       "service_name"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "track.szty56.com"
+      ],
+      "params": [
+        "track"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "topyou-1",
