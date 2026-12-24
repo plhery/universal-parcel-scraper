@@ -598,6 +598,17 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...stored, description: 'Your parcel is out for delivery.' }, stored)).toBe(false);
   });
 
+  it('lets a shelf scan of J&T Middle East take over the row stored under the label of the round', () => {
+    const policy = sameInstantIdentityPolicy('j-and-t-middle-east', { supportsScanMatching: true });
+    const stored = { stage: 'out_for_delivery', description: 'Delivering', location: 'Sampletown, Sample Province', providerCode: '5' };
+    const shelf = { stage: 'in_transit', description: 'Shelf Scan', location: 'Sampletown, Sample Province, Saudi Arabia', providerCode: '5' };
+    expect(policy?.matches?.(shelf, stored)).toBe(true);
+    expect(policy?.matches?.({ ...shelf, location: stored.location }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...shelf, location: 'Sampletown, Other Province' }, stored)).toBe(false);
+    expect(policy?.matches?.(shelf, { ...stored, description: 'Delivering (Sample Courier, 0500000000)' })).toBe(false);
+    expect(policy?.matches?.({ ...shelf, description: 'In transit' }, stored)).toBe(false);
+  });
+
   it("lets a DPD UK round notice that dropped its hour, a reworded depot scan, or a scan without its driver's name, take over its stored row", () => {
     const policy = sameInstantIdentityPolicy('dpd-uk', { supportsScanMatching: true });
     const round = { stage: 'out_for_delivery', description: 'Your parcel will be with you today between 14:18 and 15:18', location: '', providerCode: '' };

@@ -175,6 +175,18 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(told.events!.map((event) => [event.stage, event.description])).toEqual([['failed_attempt', 'Abnormal Parcel (Recipient unreachable)'],
       ['out_for_delivery', 'Delivering (Sample Courier (2), 0500000000)']]);
     expect(told.events!.map((event) => statusMap.stage(null, event.description!.toLowerCase()))).toEqual(['exception', 'out_for_delivery']);
+    // A parcel on the station's shelf is headed like the round and isn't one; the round before it still failed.
+    const shelved = parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      const first = answer.details.at(-1)!;
+      answer.details = ([['2026-07-02 09:00:00', 'Delivering', 'Shelf Scan', 5], ['2026-07-02 10:08:40', 'Delivering', 'Delivery scan', 5],
+        ['2026-07-02 12:10:00', 'Delivering', 'Shelf Scan', 5], ['2026-07-02 12:30:50', 'Abnormal Parcel', 'Abnormal Parcel Scan', 6],
+        ['2026-07-02 21:15:00', 'Delivering', 'Shelf Scan', 5], ['2026-07-02 21:20:00', 'Abnormal Parcel', 'Abnormal Parcel Scan', 6],
+        ['2026-07-03 01:09:07', 'Delivering', 'Shelf Scan', 5]] as const)
+        .map(([scanTime, status, scanTypeName, statusCode]) => ({ ...first, scanTime, status, scanTypeName, statusCode })).reverse();
+    }), IN_TRANSIT);
+    expect(shelved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shelf Scan' });
+    expect(shelved.events!.map((event) => [event.description, event.stage])).toEqual([['Shelf Scan', 'in_transit'], ['Abnormal Parcel', 'exception'],
+      ['Shelf Scan', 'in_transit'], ['Abnormal Parcel', 'failed_attempt'], ['Shelf Scan', 'in_transit'], ['Delivering', 'out_for_delivery'], ['Shelf Scan', 'in_transit']]);
     // Before any round, the problem parcel stays an exception.
     const early = parseJAndTMiddleEast(changed('in-transit', (answer) => {
       const first = answer.details.at(-1)!;
@@ -252,6 +264,13 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
     expect(back.delivered_at).toBeUndefined();
     expect(back.events![0]).toMatchObject({ stage: 'returned', description: 'Returned to the sender', original_description: 'Signed', provider_leg: 'return' });
+    // The station's request for the return starts it too.
+    const asked = parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      const first = answer.details.at(-1)!;
+      answer.details = [...rows.slice(0, 3), ['2026-07-04 08:00:00', 'Returned parcel registration', 5] as const, ['2026-07-04 20:00:00', 'Returned signed', 5] as const]
+        .map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
+    }), IN_TRANSIT);
+    expect(asked.events!.slice(0, 3).map((event) => [event.stage, event.provider_leg ?? null])).toEqual([['returned', 'return'], ['exception', 'return'], ['failed_attempt', null]]);
     // A universal provider's copy reads the trip back from the same label.
     const trip = returnTripOf('j-and-t-middle-east')!;
     expect([trip.stage, trip.starts('Return'), trip.starts('In transit')]).toEqual(['exception', true, false]);

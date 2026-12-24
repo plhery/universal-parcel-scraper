@@ -41,10 +41,13 @@ lookup its tracking page makes.
 - An order J&T has not picked up has one row, `Waiting for pick up`, without a branch or a code and
   dated at the lookup itself. It reads as registered and its event has no time: kept, the clock
   would show a new scan at every lookup.
-- `Abnormal Parcel`, J&T's problem parcel, is an exception. Right after the courier's round
-  (`Delivering`) it is that round failing, a failed attempt. `Return`, after such rounds, is the parcel on its way
-  back to the sender: the scans from it on carry the return leg. A transit or round among them reads
-  as the return under way, the signature as the parcel back with its sender.
+- J&T heads a parcel put on a station's shelf `Delivering`, as it does the courier's round. The scan's type,
+  `Shelf Scan`, tells the two apart and is its label here: in transit.
+- `Abnormal Parcel`, J&T's problem parcel, is an exception. After the courier's round
+  (`Delivering`), and after the shelf that follows it, it is that round failing, a failed attempt.
+  `Return`, after such rounds, is the parcel on its way back to the sender, and so is `Returned parcel
+  registration`, the station's request for it: the scans from there on carry the return leg. A transit or round
+  among them reads as the return under way, the signature as the parcel back with its sender.
 - A round out for delivery adds its courier and their phone to the label in brackets, and they are
   `courier_name`, without the station J&T can write after the name, and `courier_phone`. A
   problem adds its reason and remark. The reply leaves the fields for the reason empty on most problem

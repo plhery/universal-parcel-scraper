@@ -57,6 +57,8 @@ const WAITING = normalizeStatusWording('Waiting for pick up');
 // An import's clearance at the gateway in the Emirates, which J&T heads `Signed` as it does a delivery.
 const CLEARED = /\bcompleted customs clearance\b/iu;
 const CLEARED_LABEL = 'Customs Clearance';
+// A parcel put on a station's shelf, before a round or after one that failed, which J&T heads `Delivering` as it does the round.
+const SHELVED = normalizeStatusWording('Shelf Scan');
 // The Emirates, as a scan names its branch's province: their clock is an hour ahead of the one the lookup asks for.
 const EMIRATE = /^(?:Abu Dhabi|Ajman|Dubai|Fujairah|Ras Al[- ]Khaimah|Sharjah|Umm Al[- ]Quwain)$/iu;
 
@@ -186,7 +188,8 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
   const headed = textFromHtml(row.status, 120);
   if (!headed) throw new SchemaError(provider, `${provider} returned a scan without a status`);
   const sentence = clean(row.customerTracking, 1000);
-  const label = CLEARED.test(sentence) ? CLEARED_LABEL : headed;
+  const scanType = clean(row.scanTypeName, 60);
+  const label = CLEARED.test(sentence) ? CLEARED_LABEL : normalizeStatusWording(scanType) === SHELVED ? scanType : headed;
   const province = clean(row.scanNetworkProvince, 100);
   const clock = EMIRATE.test(province) ? { ...operation, zone: 'Asia/Dubai' } : operation;
   const { iso, timestamp } = scanInstant(row, clock);
@@ -268,14 +271,15 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   const newestFirst = sorted.map(({ event }) => event);
   // An import's pickup comes after its clearance and transit at the gateway branch: J&T
   // collecting it for the last mile, not the sender handing it over.
-  // J&T's problem parcel right after the courier's round is that round failing at the door: a failed attempt.
+  // J&T's problem parcel after the courier's round is that round failing at the door: a failed attempt, also once the
+  // parcel lies on the station's shelf again.
   let moved = false;
   let previous: Stage | undefined;
   for (const event of [...newestFirst].reverse()) {
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
     if (event.stage === 'exception' && previous === 'out_for_delivery' && isProblem(event)) event.stage = 'failed_attempt';
     if (event.stage && event.stage !== 'registered') moved = true;
-    if (event.stage) previous = event.stage as Stage;
+    if (event.stage && normalizeStatusWording(event.description ?? '') !== SHELVED) previous = event.stage as Stage;
   }
   wayBack(newestFirst);
 

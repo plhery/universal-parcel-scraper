@@ -1,0 +1,13 @@
+{
+  "data[].details[].abnormalImages": "The links to pictures of the parcel's problem, which stay out.",
+  "data[].details[].arrivalPicUrl": "The link to a picture of the delivery, which stays out.",
+  "data[].details[].typePiceUrl": "The link to a picture of the delivery, which stays out.",
+  "data[].details[].nextStopName": "The branch a departure goes to, which its sentence names.",
+  "data[].details[].pickupByName": "The employee who collected the parcel from the sender.",
+  "data[].details[].pickupByContact": "The telephone of the employee who collected the parcel from the sender.",
+  "data[].details[].scanByName": "The name of the employee who scanned.",
+  "data[].details[].scanNetworkContact": "The branch's telephone number.",
+  "data[].details[].scanNetworkName": "The branch's own name; its town, province and country are the scan's place.",
+  "data[].details[].signName": "Who signed, again.",
+  "data[].details[].status.en": "A changed reply made up by a test."
+}

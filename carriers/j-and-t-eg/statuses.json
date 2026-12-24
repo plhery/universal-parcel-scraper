@@ -44,6 +44,13 @@
       "note": "The courier's delivery round. J&T Express Middle East's label on the same platform."
     },
     {
+      "wording": "Shelf Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The parcel on a station's shelf, which J&T heads Delivering as it does the round; the adapter takes the scan's own type as its label, as for J&T Express Middle East on the same platform."
+    },
+    {
       "wording": "Signed",
       "language": "en",
       "stage": "delivered",
@@ -70,6 +77,13 @@
       "stage": "exception",
       "confirmedBy": "prior-art",
       "note": "J&T's problem parcel; right after the courier's round, a failed attempt. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Returned parcel registration",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "prior-art",
+      "note": "The station asked for the parcel's return. J&T Express Middle East's label on the same platform."
     },
     {
       "wording": "Returned signed",
