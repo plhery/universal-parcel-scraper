@@ -29,7 +29,9 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://kargotakip.araskargo.com.tr/mainpage.aspx?code={trackingNumber}",
