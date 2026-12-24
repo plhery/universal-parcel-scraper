@@ -1,1 +1,1 @@
-The synthetic Next.js payload follows the verified guest landing envelope. Identifiers, dates, names, addresses, coordinates and capability strings are invented. Only reached milestone wording and clocks belong in results.
+The synthetic Next.js payload follows the verified guest landing envelope. Identifiers, dates, names, addresses, coordinates and capability strings are invented. The recipient's phone and e-mail, the coordinates, the plate and the capability strings must stay out of results.

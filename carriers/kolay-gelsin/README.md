@@ -15,7 +15,9 @@ whose paths match that page. Its query and shipment object must agree with the v
 The public milestones are condensed history and are marked partial, so enabled providers can
 supply a fuller timeline. Only reached, dated milestones become events. Local clocks retain
 their wall time; matching registration and delivery summaries can provide a stated offset and
-more precise time. Personal, courier, address and capability fields are discarded.
+more precise time. The sender, the recipient with their address, the courier and who took a
+delivered parcel are read; phones, e-mail addresses, coordinates, the vehicle's plate and capability
+fields are discarded.
 
 ## Limitations
 

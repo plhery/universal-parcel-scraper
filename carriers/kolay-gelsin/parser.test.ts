@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeKolayGelsinNumber, parseKolayGelsin } from './parser.js';
 import { kolayGelsinStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -24,9 +25,19 @@ describe('Kolay Gelsin guest milestone parser', () => {
     ]);
   });
 
-  it('discards all personal, courier, coordinate, note, capability and tracking-query fields', () => {
+  it('reads the sender, the recipient, the courier and who took the parcel, the last three for its owner only', () => {
+    const result = parseKolayGelsin(page(), NUMBER);
+    expect(result).toMatchObject({ sender_name: 'Synthetic Sender', receiver_name: 'Synthetic Recipient', receiver_address: 'Invented Street 42',
+      signed_by: 'Synthetic Signatory', courier_name: 'Synthetic Courier' });
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Recipient|Signatory|Courier)|Invented/);
+    const data = fixture();
+    shipment(data).Statuses.at(-1).Active = false;
+    expect(parseKolayGelsin(page(data), NUMBER)).not.toHaveProperty('signed_by');
+  });
+
+  it('discards all contact, coordinate, vehicle, note, capability and tracking-query fields', () => {
     const result = JSON.stringify(parseKolayGelsin(page(), NUMBER));
-    for (const forbidden of [NUMBER, 'Synthetic', 'SYNTHETIC', 'Private', 'Invented', 'recipient@example.invalid', '40.123', '29.123', 'Recipient', 'Sender', 'Courier', 'Signatory', 'qid', 'query', 'hashLink']) {
+    for (const forbidden of [NUMBER, 'SYNTHETIC', 'Private', '+90', 'recipient@example.invalid', '40.123', '29.123', 'qid', 'query', 'hashLink']) {
       expect(result, forbidden).not.toContain(forbidden);
     }
   });

@@ -108,11 +108,23 @@ export function parseKolayGelsin(html: string, raw: string, isKg?: boolean, qid?
   scans.reverse().sort((left, right) => right.local.localeCompare(left.local));
   const current = scans.find(scan => scan.staged)?.staged;
   const latest = scans[0]!;
+  const named = (key: string, max = 160) => (typeof shipment[key] === 'string' ? clean(shipment[key], max) : '');
+  const sender = named('SenderName');
+  const receiver = named('RecipientName');
+  const address = named('RecipientAddressText', 400);
+  const signer = current?.stage === 'delivered' ? named('DeliveredPersonName') : '';
+  const courier = named('CourierName');
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: latest.event.description!, last_update: latest.event.time ?? null,
     ...(!latest.event.time ? { last_update_local: latest.local } : {}),
-    expected_delivery: null, history_truncated: true, events: scans.map(scan => scan.event),
+    expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(courier ? { courier_name: courier } : {}),
+    history_truncated: true, events: scans.map(scan => scan.event),
   };
 }
