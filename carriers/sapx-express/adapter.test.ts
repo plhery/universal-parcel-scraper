@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SAPX_ENDPOINT, SapxTracker } from './adapter.js';
 import { parseSapx } from './parser.js';
@@ -27,8 +28,14 @@ const scan = (heading: string, remark = '') => page('in-transit')
   .replace(/Dalam Perjalanan ke Kantor Hub\s+Selanjutnya\s*<\/h4>\s*<p class="">\s*<\/p>/, `${heading}</h4><p class="">${remark}</p>`);
 const CAPTCHA = '<html><body><form method="POST"><div class="g-recaptcha" data-sitekey="synthetic"></div></form></body></html>';
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType: \'interactive\'};</script></body></html>';
+// Hidden from someone the parcel is shared with, and never kept.
 const PRIVATE = ['Budi', 'Rekaan', 'Andi', 'Penerima', 'Ibu ', 'Bpk', '0812', 'Kurir:', 'Keterangan', 'Hubungi', 'Staff', 'Desa Fiktif',
   'Kota Contoh,', 'Return To Client', 'Kab ]', '(021)'];
+const DROPPED = ['Ibu ', 'Bpk', '0812', 'Kurir:', 'Keterangan', 'Hubungi', 'Staff', 'Kota Contoh,', 'Return To Client', 'Kab ]', '(021)'];
+const keepsPrivate = (result: ReturnType<typeof parseSapx>) => {
+  for (const kept of PRIVATE) expect(viewerText(result), kept).not.toContain(kept);
+  for (const dropped of DROPPED) expect(JSON.stringify(result), dropped).not.toContain(dropped);
+};
 
 describe('SAPX Express tracking adapter', () => {
   it('asks the result page once for the whole number through the supplied transport and records the step', async () => {
@@ -53,12 +60,12 @@ describe('SAPX Express tracking adapter', () => {
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`${SAPX_ENDPOINT}TKP01-AB12CD34`, `${SAPX_ENDPOINT}TKP01-AB12CD34`]);
   });
 
-  it('reads a delivery newest first as wall clocks, without the receiver, the courier, the remarks or the route', () => {
+  it('reads a delivery newest first as wall clocks, with who took it, the courier and the destination out of the scans', () => {
     const result = parseSapx(page('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paket Telah Diterima', last_update: null, last_update_local: '2026-03-09T17:56:00', expected_delivery: null,
-      service_name: 'SATRIA ODS',
+      service_name: 'SATRIA ODS', signed_by: 'Budi Rekaan (Penerima Langsung)', receiver_address: 'Desa Fiktif, Kabupaten Fiktif', courier_name: 'Andi Contoh',
       events: [
         { local_time: '2026-03-09T17:56:00', description: 'Paket Telah Diterima', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-03-09T08:15:00', description: 'Paket Diantar Kurir Satria', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -72,7 +79,7 @@ describe('SAPX Express tracking adapter', () => {
         { local_time: '2026-03-07T21:10:00', description: 'Verifikasi Paket', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    keepsPrivate(result);
   });
 
   it('reads a parcel on its way by its scans, not by a summary cut short', () => {
@@ -86,13 +93,14 @@ describe('SAPX Express tracking adapter', () => {
       ['2025-12-30T23:25:00', 'Keluar dari Kantor Pusat', 'in_transit'],
       ['2025-12-30T22:04:00', 'Verifikasi Paket', 'accepted'],
     ]);
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    keepsPrivate(result);
   });
 
   it('reads a failed run and a return, keeping each scan once with its code, its reason and its office', () => {
     const result = parseSapx(page('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_status_text: 'Paket Telah Dikembalikan', last_update_local: '2026-02-02T14:25:00', service_name: 'SATRIA REG' });
+      last_status_text: 'Paket Telah Dikembalikan', last_update_local: '2026-02-02T14:25:00', service_name: 'SATRIA REG', courier_name: 'Andi Contoh' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(rows(result)).toEqual([
       ['2026-02-02T14:25:00', 'Paket Telah Dikembalikan', 'returned'],
       ['2026-01-30T09:40:00', 'Paket Diantar Kurir untuk Dikembalikan', 'exception'],
@@ -114,7 +122,7 @@ describe('SAPX Express tracking adapter', () => {
       // A check-in takes the office its remark names.
       [undefined, 'Kota Contoh Barat'], [undefined, undefined], [undefined, undefined],
     ]);
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    keepsPrivate(result);
   });
 
   it('drops who took the parcel and phone numbers from a heading, and a reason that is not a plain label', () => {

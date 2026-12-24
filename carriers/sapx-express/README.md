@@ -36,9 +36,11 @@ its tracker's result page.
   return to the sender carries a delivery's code, so the heading, not the code, stages it.
 - The office a heading names, or the one a check-in's remark names, is the event's location.
   The head office and the next hub are no place.
-- The delivery heading names whoever took the parcel, and remarks name the courier and the
-  receiver and quote the courier, sometimes with a phone number. Only the heading before the
-  receiver is kept; remarks, the origin, the destination and the summary's receiver are not.
+- The delivery heading names whoever took the parcel, and is kept up to that name; the summary
+  names them too, with who they are to the recipient, and that is the signer. The destination,
+  a village and its district, is the recipient's address.
+- A run's remark names its courier. The rest of the remarks, which name the receiver and quote
+  the courier, sometimes with a phone number, and the origin are not kept.
 
 ## Limitations
 

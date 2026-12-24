@@ -2,6 +2,7 @@ import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.j
 import type { AnyNode } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -60,6 +61,8 @@ const RECEIVER = /\s*\boleh\b[\s\S]*$/i;
 // A failed or completed run's remark: "[kurir: …] [penerima: …] [hub: …] [status: Undelivered - N1 - Sulit Ditemui] - Keterangan: …".
 const RUN_STATUS = /\[status:\s*(Undelivered|Delivered)\s*-\s*([A-Z]{1,2}\d{0,2})\s*-\s*([^\]]*)\]/i;
 const REASON = /^[\p{L} ]{1,40}$/u;
+// The courier a run's remark names: "Kurir: … Ket: [ Kurir : Kota ]", "[kurir: …] [penerima: …]".
+const COURIER = /^\[?\s*kurir\s*:\s*(\p{L}[^\[\]:\d]{1,79}?)\s*(?:\]|\bKet\b|$)/iu;
 // The office a heading or a check-in remark names: "Sampai di Kantor Cabang Medan", "Keterangan: Kantor Cabang Jakarta Barat".
 const OFFICE = /^(?:Sampai di|Keluar dari|Keterangan:) Kantor (?:Cabang )?(.+)$/i;
 // The head office, the next hub and a branch without its name are no place.
@@ -79,11 +82,11 @@ function office(text: string): string {
 
 /**
  * One event: its clock, its heading and the remark under it. The remark
- * names the courier, the receiver and the courier's own words, none of which
- * is kept; a failed run keeps its reason's code and label, and a check-in
- * keeps the office it names as the event's place.
+ * names the receiver and quotes the courier, which is not kept, and names the
+ * courier of a run; a failed run keeps its reason's code and label, and a
+ * check-in keeps the office it names as the event's place.
  */
-function eventOf(content: Cheerio<AnyNode>): CarrierEvent {
+function eventOf(content: Cheerio<AnyNode>): { event: CarrierEvent; courier: NamedCourier | null } {
   const lines = content.children('h4');
   const remarks = content.children('p');
   if (lines.length !== 2 || remarks.length > 1) throw new SchemaError(PROVIDER, 'SAPX event layout changed');
@@ -96,13 +99,16 @@ function eventOf(content: Cheerio<AnyNode>): CarrierEvent {
   const description = reason && REASON.test(reason) ? `${title}: ${reason}` : title;
   const location = office(title) || (run ? '' : office(remark));
   const staged = sapxStage(description);
-  return {
+  const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
     description,
     ...(run ? { provider_code: run[2]!.toUpperCase() } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
+  // The courier who takes a parcel back to the sender, or collects it, is not the one on its round.
+  const name = staged && ['out_for_delivery', 'failed_attempt', 'delivered'].includes(staged.stage) ? COURIER.exec(remark)?.[1] : undefined;
+  return { event, courier: name ? { name } : null };
 }
 
 /** The summary table's rows by their label: Layanan, Asal, Tujuan, Status and, once delivered, Diterima Oleh. */
@@ -141,12 +147,14 @@ export function parseSapx(html: string, raw: string): CarrierResult {
   if (contents.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'SAPX returned an oversized history');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const couriers = new Map<CarrierEvent, NamedCourier | null>();
   contents.each((_, node) => {
-    const event = eventOf($(node));
+    const { event, courier } = eventOf($(node));
     const identity = JSON.stringify([event.local_time, event.description, event.location, event.provider_code]);
     if (seen.has(identity)) return;
     seen.add(identity);
     events.push(event);
+    couriers.set(event, courier);
   });
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; an oldest-first page is turned round.
@@ -159,6 +167,9 @@ export function parseSapx(html: string, raw: string): CarrierResult {
   const stage = (scanned?.stage ?? summarized?.stage) as Stage | undefined;
   const source = scanned?.stage_source ?? summarized?.source;
   const service = clean(rows.get('layanan'), 60);
+  // "<name> ( Penerima Langsung )": who took the parcel, and in brackets who they are to the recipient.
+  const signer = stage === 'delivered' ? clean((rows.get('diterima oleh') ?? '').replace(PHONE, '').replace(/\(\s*/g, '(').replace(/\s*\)/g, ')'), 120) : '';
+  const destination = clean(rows.get('tujuan'), 160);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && source ? { current_stage: stage, current_stage_source: source } : {}),
@@ -167,6 +178,9 @@ export function parseSapx(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(/^\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(/\p{L}/u.test(destination) ? { receiver_address: destination } : {}),
+    ...courierFields(newestFirst.map((event) => couriers.get(event) ?? null)),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
