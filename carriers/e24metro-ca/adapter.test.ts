@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, E24_SEARCH, E24_SEARCH_KEY, E24_STATUSES, E24Tracker } from './adapter.js';
 import { e24Token, normalizeE24Number, parseE24 } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -128,6 +129,24 @@ describe('E24 replies', () => {
     expect(parseE24(withLogs(reply, [{ ...log, status: 'Undelivered/non remis' }]), DELIVERED)).toMatchObject({ current_stage: 'failed_attempt' });
     const mixed = { ...log, status: 'Driver Out For Delivery/Livré' };
     expect(parseE24(withLogs(reply, [mixed]), DELIVERED)).toMatchObject({ status: 'unknown', events: [{ description: mixed.status }] });
+  });
+
+  it('names who took a delivered parcel, from the feedback block', () => {
+    const reply = statusesOf('delivered.json');
+    const taken = (deliverTo: unknown, logs = logsOf(reply)) => parseE24({ ...withLogs(reply, logs),
+      feedback: JSON.stringify({ ...JSON.parse(reply.feedback as string), deliverTo }) }, DELIVERED);
+    const result = taken(' Ann  Example ');
+    expect(result.signed_by).toBe('Ann Example');
+    expect(viewerText(result)).not.toContain('Ann Example');
+    for (const nobody of [taken(''), taken(null), taken('A** E******'), taken('Ann Example', logsOf(reply).slice(0, 4)),
+      parseE24({ ...reply, feedback: '{' }, DELIVERED)]) expect(nobody).not.toHaveProperty('signed_by');
+  });
+
+  it('names the arrival the page can show as unread, until the delivery', () => {
+    const reply = statusesOf('delivered.json');
+    const arriving = (eta: unknown, logs = logsOf(reply).slice(0, 4)) => parseE24({ ...withLogs(reply, logs), layoutScreen: { eta } }, DELIVERED);
+    expect(arriving('today at 4 PM')).toMatchObject({ expected_delivery: null, unread_estimates: ['layoutScreen.eta'] });
+    for (const result of [arriving(''), arriving('today at 4 PM', logsOf(reply))]) expect(result).not.toHaveProperty('unread_estimates');
   });
 
   it('rejects a reply for another parcel and malformed statuses, and leaves a parcel without statuses open', () => {

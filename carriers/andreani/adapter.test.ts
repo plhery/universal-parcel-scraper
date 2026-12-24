@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ANDREANI_API, andreaniPayload, AndreaniTracker } from './adapter.js';
 import { andreaniWording, normalizeAndreaniNumber, parseAndreani } from './parser.js';
 import { andreaniLineStage, andreaniMilestoneStage, andreaniStage, statusMap } from './status.js';
@@ -79,15 +80,28 @@ describe('Andreani HTTP adapter', () => {
       '¡Ya tenemos tu envío! El circuito comienza en Ciudad Origen, Provincia Origen. Pronto lo enviaremos a la sucursal encargada de la entrega.',
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.provider_code === undefined)).toBe(true);
-    // The sender's account, the page's help texts and the delivery sentence are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/TIENDA|example\.com|30000000007|400000001|Pregunta|11:45hs|<|&nbsp;/);
+    // The merchant's account, the page's help texts and the delivery sentence are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/example\.com|30000000007|400000001|Pregunta|11:45hs|<|&nbsp;/);
+  });
+
+  it('names the shop that sent the parcel, its service and an estimate of the round it does not read', () => {
+    const read = (change: (reply: Reply) => void) => parseAndreani(changed('in-transit', change), IN_TRANSIT);
+    const blank = read((body) => {
+      body.nombreRemitente = ' ';
+      Object.assign((body.cliente as { contrato: Row }).contrato, { servicio: '-' });
+    });
+    expect(blank).not.toHaveProperty('sender_name');
+    expect(blank).not.toHaveProperty('service_name');
+    expect(read((body) => { body.cliente = null; })).not.toHaveProperty('service_name');
+    expect(read((body) => { Object.assign(body.ultimaMilla as Row, { fechaEta: '2026-04-21T15:30:00' }); }))
+      .toMatchObject({ expected_delivery: null, unread_estimates: ['ultimaMilla.fechaEta'] });
   });
 
   it('reads a parcel out for delivery, and leaves a milestone still to come out', () => {
     const result = parseAndreani(fixture('in-transit'), IN_TRANSIT);
     expect(result).toEqual({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'Hoy te visitaremos para entregarte tu envío.', last_update: '2026-04-21T08:05:39-03:00', expected_delivery: null,
-      events: expect.any(Array) });
+      sender_name: 'TIENDA DE EJEMPLO', service_name: 'ENCOMIENDA ECOMMERCE', events: expect.any(Array) });
     expect(result.events!.map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'accepted']);
     // A milestone without lines, or with `null` for them, adds nothing.
     const empty = parseAndreani(changed('in-transit', (body) => { body.timelines[2]!.traducciones = null as never; }), IN_TRANSIT);
@@ -181,6 +195,7 @@ describe('Andreani HTTP adapter', () => {
         nombreChofer: 'CHOFER EJEMPLO', dniChofer: '30000000', coordenadaDestino: '-34.000000,-58.000000' });
     }), IN_TRANSIT);
     expect(result.receiver_address).toBe('Calle Ejemplo 123, Ciudad Destino');
+    expect(viewerText(result)).not.toContain('Calle Ejemplo');
     expect(JSON.stringify(result)).not.toMatch(/CHOFER|30000000|-34\./);
     expect(parseAndreani(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('receiver_address');
   });

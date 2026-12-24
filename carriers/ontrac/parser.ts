@@ -89,12 +89,14 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
   const address = [street, [clean(consignee.City, 100), area].filter(Boolean).join(', ')].filter(Boolean).join('\n');
   const destination = countryCode(consignee.Country);
   const signer = clean(item.PodText, 160);
+  const service = clean(item.ServiceDescription, 80);
   return {
     status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: mapped?.status === 'delivered' || ONTRAC_LOST.has(latest.provider_code ?? '') ? null : estimate?.iso ?? null,
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(weightKg !== null ? { weight_kg: weightKg } : {}), ...(dimensions ? { dimensions_text: dimensions } : {}),
+    ...(/\p{L}/u.test(service) ? { service_name: service } : {}),
     ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(mapped?.status === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),

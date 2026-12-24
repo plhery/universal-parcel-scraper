@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, POSTA_SLOVENIJE_ENDPOINT, PostaSlovenijeTracker } from './adapter.js';
 import { parsePostaSlovenije } from './parser.js';
 import { postaSlovenijeStage, statusMap } from './status.js';
@@ -68,6 +69,7 @@ describe('Pošta Slovenije tracking adapter', () => {
       last_status_text: 'The item was delivered to the mailbox / P.O. box. The item was delivered to the doorstep',
       last_update: '2026-03-04T08:15:20Z', delivered_at: '2026-03-04T08:15:20Z', expected_delivery: null, signed_by: 'V. Primerni',
       receiver_name: 'Vzorec Primerni' });
+    expect(viewerText(result)).not.toContain('Primerni');
     expect(rows(result)).toEqual([
       ['2026-03-04T08:15:20Z', 'VL', 'The item was delivered to the mailbox / P.O. box. The item was delivered to the doorstep', 'Primerno, 9002',
         'delivered'],

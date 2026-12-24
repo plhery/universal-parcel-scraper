@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { dhlPolandBrowser, parseDhlPolandHistory } from './browser.js';
 
 const WAYBILL = '99999999990';
@@ -26,6 +27,7 @@ describe('DHL Poland browser history', () => {
     expect(result).not.toHaveProperty('timezone');
     expect(result.events?.[0]?.description).toBe('Delivered to customer. The shipment received by Jane Example');
     expect(result.signed_by).toBe('Jane Example');
+    expect(viewerText({ ...result, current_stage: 'delivered' })).not.toContain('Jane Example');
     const polish = history();
     polish.events[0]!.description = 'Przesyłka doręczona do Odbiorcy. Przesyłka odebrana przez Jane Example.';
     expect(parseDhlPolandHistory(polish, WAYBILL)).toMatchObject({ signed_by: 'Jane Example',

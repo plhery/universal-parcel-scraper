@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { sharedDpdAppService } from '../dpd-de/service.js';
 import { adapter } from './adapter.js';
 import { statusMap } from './status.js';
@@ -46,6 +47,7 @@ describe('DPD Netherlands guest tracking', () => {
     // A collected parcel names no point to collect it from.
     expect(result.pickup_point).toBeUndefined();
     expect(result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n0000 Example Town' });
+    expect(viewerText(result)).not.toMatch(/Jane Example|Example Street/);
     expect(JSON.stringify(result)).not.toContain('B2C0530');
 
     const remoteConfig = JSON.parse(String(fetcher.mock.calls[1]![1]!.body)) as Record<string, unknown>;

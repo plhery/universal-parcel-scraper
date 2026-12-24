@@ -38,9 +38,9 @@ scan uses its own regional status code, staged by the words of the
 website loads. A code whose words name no milestone or contradict each other, such as RTNG,
 "Scheduled for return to sender" and "was returned", has no stage; unfamiliar codes keep their
 wording for review. A lost parcel has no expected delivery, though the reply still gives the past day.
-The parser reads short scan descriptions with their city, state and ZIP code, the weight and the
-parcel's sides in OnTrac's unit, the recipient's name, address and country, the destination, and the
-proof-of-delivery text as the signer of a delivered parcel. Most replies give the city, state and ZIP
+The parser reads short scan descriptions with their city, state and ZIP code, the weight, the
+service, the parcel's sides in OnTrac's unit, the recipient's name, address and country, the
+destination, and the proof-of-delivery text as the signer of a delivered parcel. Most replies give the city, state and ZIP
 code of the address alone. References and proof-of-delivery images are excluded. The hold code asking the recipient for address details or
 instructions is an exception; a delivery stopped for missing address details is a failed
 attempt. NFRP, an order transferred to another carrier, is in transit although OnTrac's page

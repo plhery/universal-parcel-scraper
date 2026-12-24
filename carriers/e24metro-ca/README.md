@@ -49,13 +49,13 @@ keeps the UTC one, to the second.
 
 ## Privacy
 
-The reply's feedback block holds the delivery photos. The adapter never reads it, nor the remarks or the
-internal ids.
+The reply's feedback block holds the delivery photos. The adapter reads only who took a delivered parcel
+from it, which the page shows under "Delivered to", and leaves out the remarks and the internal ids.
 
 ## Limitations
 
 - FarEye drops a parcel some months after its delivery; the search then answers `NO URL FOUND`.
-- Statuses carry no place, and the ETA the page may show is not read.
+- Statuses carry no place, and the ETA the page may show is named as unread, not read.
 - The search key reaches other FarEye Canada merchants' parcels of the same shape; the statuses' wording
   is Metro's.
 

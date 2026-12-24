@@ -5,6 +5,7 @@ import {
   ChallengeError, IndeterminateError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -150,12 +151,24 @@ function statusesOf(tenant: FarEyeTenant, payload: Record<string, unknown>): unk
   });
 }
 
+/** Who took a delivered parcel, which the page shows under "Delivered to": a field of the feedback block, itself JSON in a string. */
+function receivedBy(payload: Record<string, unknown>): string {
+  try {
+    const feedback: unknown = typeof payload.feedback === 'string' ? JSON.parse(payload.feedback) : null;
+    const name = isRecord(feedback) && typeof feedback.deliverTo === 'string' ? clean(feedback.deliverTo, 120) : '';
+    return /\p{L}/u.test(name) && !name.includes('*') ? name : '';
+  } catch {
+    return '';
+  }
+}
+
 /**
  * A parcel as FarEye's tracking page reads it, from `get_last_mile_and_status_details`: the statuses
  * of its delivery, each with the number, its wording and its clock in UTC. The statuses keep the
  * reply's UTC clock, to the second.
  *
- * The feedback block, with its delivery photos, the remarks and the internal ids are never read.
+ * Of the feedback block only who took the parcel is read, not its delivery photos; the remarks and the
+ * internal ids are left out. The arrival the page can show, `layoutScreen.eta`, is named as unread until its layout is known.
  */
 export function parseFarEye(tenant: FarEyeTenant, payload: unknown, raw: string): CarrierResult {
   const number = tenant.normalize(raw);
@@ -171,12 +184,15 @@ export function parseFarEye(tenant: FarEyeTenant, payload: unknown, raw: string)
   const newest = events[0]!;
   const lead = leadingScan(events, tenant.statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? receivedBy(payload) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     expected_delivery: null,
+    ...(stage !== 'delivered' && isRecord(payload.layoutScreen) ? unreadEstimates({ 'layoutScreen.eta': payload.layoutScreen.eta }) : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

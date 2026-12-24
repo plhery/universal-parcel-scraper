@@ -7,6 +7,7 @@ import { withoutWrittenAhead } from '../../core/result/partial.js';
 import { STAGES } from '../../core/status/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import fixture from './fixtures/delivered.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import { DhlEcommercePlTracker, adapter, solveDhlEcommercePlChallenge } from './adapter.js';
@@ -41,7 +42,7 @@ describe('DHL eCommerce Poland parser', () => {
     expect(result.summary_only).toBe(true);
     expect(result.events).toEqual([]);
     expect(result.sender_name).toBe('Example Sender');
-    expect(JSON.stringify(result)).not.toMatch(/99999999990|dhl24/);
+    expect(JSON.stringify(result)).not.toMatch(/dhl24/);
     const unnamed = clone(); shipment(unnamed).sender = ' ';
     expect(parseDhlEcommercePl(unnamed, NUMBER)).not.toHaveProperty('sender_name');
   });
@@ -54,6 +55,7 @@ describe('DHL eCommerce Poland parser', () => {
     };
     const words = 'Courier has delivered the shipment.<br />Parcel has been collected via recipient’s signature:  J. Example. Thanks for choosing DHL. We will be happy to deliver next parcel.';
     expect(signed(words)).toMatchObject({ signed_by: 'J. Example', last_status_text: 'Parcel has been delivered' });
+    expect(viewerText(signed(words))).not.toContain('J. Example');
     expect(signed(words.replace('J. Example', ''))).not.toHaveProperty('signed_by');
     expect(parseDhlEcommercePl(clone(), NUMBER)).not.toHaveProperty('signed_by');
     expect(signed(words, { status: 'TT_NEW_CODE', timelineStep: 'ReturnToSender' })).not.toHaveProperty('signed_by');
@@ -96,6 +98,18 @@ describe('DHL eCommerce Poland parser', () => {
     expect(delivered).toMatchObject({ current_stage: 'delivered', last_update: null });
     expect(delivered).not.toHaveProperty('delivered_at');
     expect(delivered).not.toHaveProperty('written_ahead');
+  });
+
+  it('names the waybill of a parcel asked for by another number', () => {
+    const own = (shipmentNumber: unknown, asked = NUMBER) => {
+      const payload = clone();
+      payload[0]!.number = asked;
+      shipment(payload).shipmentNumber = shipmentNumber;
+      return parseDhlEcommercePl(payload, asked);
+    };
+    expect(own(WAYBILL)).toMatchObject({ canonical_tracking_number: WAYBILL });
+    expect(own(WAYBILL, WAYBILL)).not.toHaveProperty('canonical_tracking_number');
+    for (const none of ['', null, '9999', NUMBER]) expect(own(none), String(none)).not.toHaveProperty('canonical_tracking_number');
   });
 
   it('reads the same shipment asked for by its waybill, in any letter case', () => {

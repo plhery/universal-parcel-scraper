@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -175,8 +176,12 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
   const ended = events.findIndex((event) => event.stage && event.stage !== 'delivered');
   const delivery = stage === 'delivered'
     ? events.slice(0, ended < 0 ? undefined : ended).reverse().find((event) => event.stage === 'delivered') : undefined;
-  const lastMile = isRecord(payload.ultimaMilla) ? payload.ultimaMilla.domicilioDestino : undefined;
-  const address = typeof lastMile === 'string' ? clean(lastMile, 200) : '';
+  const lastMile = isRecord(payload.ultimaMilla) ? payload.ultimaMilla : {};
+  const address = typeof lastMile.domicilioDestino === 'string' ? clean(lastMile.domicilioDestino, 200) : '';
+  const sender = typeof payload.nombreRemitente === 'string' ? clean(payload.nombreRemitente, 160) : '';
+  // The service of the contract the parcel travels under; the rest of the merchant's account is not kept.
+  const contract = isRecord(payload.cliente) && isRecord(payload.cliente.contrato) ? payload.cliente.contrato : {};
+  const service = typeof contract.servicio === 'string' ? clean(contract.servicio, 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -184,7 +189,11 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: stage && ON_ITS_WAY.has(stage) ? expectedDay(payload.fechaEstimadaDeEntrega, newest, stage) : null,
     ...(delivery ? { delivered_at: delivery.time! } : {}),
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(service) ? { service_name: service } : {}),
+    // An estimate of the round itself, in a layout not known yet.
+    ...(stage && ON_ITS_WAY.has(stage) ? unreadEstimates({ 'ultimaMilla.fechaEta': lastMile.fechaEta }) : {}),
     ...heldAt(events, stage),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -6,6 +6,7 @@ import statuses from './statuses.json' with { type: 'json' };
 import { classifyOntracStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '1LS0000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -51,6 +52,14 @@ describe('OnTrac direct tracking', () => {
     expect(declared.capabilities).toEqual(['history', 'estimated_delivery', 'weight', 'dimensions', 'canonical_tracking_number', 'destination_country']);
     const inTransit = payload(); inTransit.Packages[0].Events.shift();
     expect(parseOntrac(inTransit, NUMBER).expected_delivery).toBe('2026-01-03T20:00:00-08:00');
+  });
+  it('names the service OnTrac describes', () => {
+    const served = (ServiceDescription: unknown) => {
+      const value = payload(); Object.assign(value.Packages[0], { ServiceCode: 'RD', ServiceDescription });
+      return parseOntrac(value, NUMBER);
+    };
+    expect(served('Example Service')).toMatchObject({ service_name: 'Example Service' });
+    for (const none of [null, '', '-']) expect(served(none), String(none)).not.toHaveProperty('service_name');
   });
   it('resolves a shipper\'s AD reference to the one parcel OnTrac names by its own number', async () => {
     const result = parseOntrac(payload(), 'ad 000000001');
@@ -184,6 +193,7 @@ describe('OnTrac direct tracking', () => {
     expect(result.events).toHaveLength(3);
     expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address\nExample City, CA 00000',
       destination_country: 'US', signed_by: 'Private signature' });
+    expect(viewerText(result)).not.toMatch(/Private|Example Address/);
     expect(result.events?.[0]?.location).toBe('Example City, CA, 00000');
     expect(JSON.stringify(result)).not.toMatch(/secret-image|reference-secret|PostalCode/);
     // The proof text names a signer once the parcel is delivered.

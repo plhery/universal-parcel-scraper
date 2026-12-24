@@ -113,6 +113,8 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
   const returning = ahead && stated.stage === 'returned';
   const goesBack = returning || shipment.timelineStep === 'ReturnToSender';
   const { description, stage } = returning ? returnOnItsWay(language) : stated;
+  // The waybill, when the parcel's licence plate or the order was asked.
+  const waybill = clean(shipment.shipmentNumber, 40);
   const signer = stage === 'delivered' ? SIGNATURE.exec(clean(shipment.description, 500))?.[1] : undefined;
   // Named, so that a universal provider's copy of the plan is no scan either.
   const plan = returning ? { written_ahead: [receipt],
@@ -126,6 +128,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
     ...(received && stage === 'delivered' ? { delivered_at: received } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(/^\d{11}$/.test(waybill) && waybill !== number ? { canonical_tracking_number: waybill } : {}),
     ...plan,
     summary_only: true,
     events: [],

@@ -44,13 +44,14 @@ lookup its tracking page makes.
   without a year ("Lo recibirás, a más tardar, el 28/12"), the expected delivery: the year is the one
   nearest the newest scan. A round that says it comes today ("Hoy te visitaremos") gives its own day
   instead. Once delivered the sentence tells the delivery's clock.
-- The sender, the merchant's account, the round's driver and coordinates, the help texts and the
-  remarks in the reply are not kept.
+- The sender is the shop the reply names, and the service the one of the shop's contract. The rest of
+  the merchant's account, the round's driver and coordinates, the help texts and the remarks in the
+  reply are not kept.
 
 ## Limitations
 
 - Only the history the page shows to a visitor who is not logged in.
-- No weight, service or scan code.
+- No weight or scan code.
 - `www.andreani.com` blocks some networks outright, while the tracking service behind it still
   answers them.
 
