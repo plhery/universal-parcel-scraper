@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { daylightStage } from './status.js';
@@ -27,6 +27,12 @@ const STATUSES: Readonly<Record<string, { text: string; stage: Stage }>> = {
   InTransit: { text: 'In Transit', stage: 'in_transit' },
   Delivered: { text: 'Delivered', stage: 'delivered' },
 };
+// The page's name for each service of the details.
+const SERVICES: Readonly<Record<string, string>> = {
+  LTL: 'LTL', 'MXUS-LTL': 'MXUS-LTL', UC: 'Urgent', 'LTL-UC': 'Urgent', CC: 'Critical', 'LTL-CC': 'Critical', POOL: 'POOL',
+  NONNTWK: 'NON-NTWK', 'NON-NTWK': 'NON-NTWK', URGENT_TRIPS: 'UC/CC', 'OCEAN-LTL': 'OCEAN-LTL', VOLUME: 'Volume',
+};
+const POUNDS_TO_KG = 0.453_592_37;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -155,15 +161,39 @@ function recipient(shipment: Record<string, unknown>): Pick<CarrierResult, 'rece
 }
 
 /**
+ * What else the page shows of the shipment: the shipper's name, the country it goes to, the service by the page's name
+ * and the items' weight, which the page labels in pounds. A party billed by dimensions states a line's weight per
+ * pallet, so its shipment has no total. Lenient: a field of another type is left out.
+ */
+function shown(shipment: Record<string, unknown>): Partial<CarrierResult> {
+  const [shipper, consignee] = [shipment.shipper, shipment.consignee].map((party) => (isRecord(party) ? party : {}));
+  const sender = clean(shipper!.name, 120);
+  const country = countryCode(consignee!.country);
+  const code = clean(shipment.serviceType, 40);
+  const service = Object.hasOwn(SERVICES, code) ? SERVICES[code] : undefined;
+  const items: unknown[] = Array.isArray(shipment.items) ? shipment.items : [];
+  const weights = items.map((item) => (isRecord(item) ? item.weight : undefined));
+  const known = weights.every((weight): weight is number => typeof weight === 'number' && Number.isFinite(weight) && weight >= 0);
+  const pounds = known && shipper!.dimPricing !== true && consignee!.dimPricing !== true ? weights.reduce((sum, weight) => sum + weight, 0) : 0;
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(pounds > 0 ? { weight_kg: Math.round(pounds * POUNDS_TO_KG * 1000) / 1000 } : {}),
+  };
+}
+
+/**
  * The replies of the two lookups the shipment page at
  * `mydaylight.dylt.com/external/shipment?probill={number}` makes:
  * `api/v1/shipments/public` gives the shipment's details and
  * `api/v1/shipments/history/public` its history, newest first. A probill the
  * tracker does not know is an HTTP 404 with an empty search in the details and
  * an empty history. The details must name the probill asked. The consignee's
- * name and address are read. The shipper and the forwarder, the contacts,
- * phones and e-mails, the customer's references, the items and their weights,
- * the billing party and the delivery notification's e-mails are not.
+ * name and address, the shipper's name, the service and the items' weight are
+ * read. The shipper's address, the forwarder, the contacts, phones and
+ * e-mails, the customer's references, the items' descriptions, the billing
+ * party and the delivery notification's e-mails are not.
  */
 export function parseDaylight(details: { status: number; body: unknown }, history: unknown, raw: string): CarrierResult {
   const number = normalizeDaylightNumber(raw);
@@ -224,6 +254,7 @@ export function parseDaylight(details: { status: number; body: unknown }, histor
     // Until the delivery, the page shows the delivery window as the estimated delivery time.
     ...(settled ? { expected_delivery: null } : deliveryWindow(record(shipment, 'delivery'))),
     ...recipient(shipment),
+    ...shown(shipment),
     ...(rows.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

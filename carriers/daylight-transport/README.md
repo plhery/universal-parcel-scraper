@@ -36,12 +36,16 @@ lookups its shipment page makes.
   its end.
 - Appointment rows, needed or made, can come before the pickup and have no stage.
 - The consignee's name and address are read, the address as its street lines, then its ZIP
-  code, town and state. The shipper, the forwarder, contacts, phones, e-mails, references, items,
-  weights, special instructions and notification e-mails in the details are not.
+  code, town and state. The shipper's name is the sender, and the service has the name the page
+  gives its code.
+- The weight is the sum of the items', which the page labels in pounds. A shipment with a party
+  billed by dimensions states each line's weight per pallet, so it has none.
+- The shipper's address, the forwarder, contacts, phones, e-mails, references, item descriptions,
+  special instructions and notification e-mails in the details are not read.
 
 ## Limitations
 
-- No sender, signature or delivery receipt.
+- No signature or delivery receipt.
 - A probill reaches the adapter when it is filed under Daylight Transport or opened from a
   Daylight link: eight digits are shared by many carriers, so no rule claims them and preflight
   does not ask it.

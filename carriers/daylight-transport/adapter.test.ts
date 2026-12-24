@@ -90,9 +90,10 @@ describe('Daylight Transport HTTP adapter', () => {
       ['2026-03-09T08:58:21', 'Pickup Requested', 'registered', 'SAMPLETON, CA'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source !== 'none')).toBe(true);
-    // The consignee's name and address, and nothing else of the parties.
-    expect(result).toMatchObject({ receiver_name: 'EXAMPLE OUTFITTERS', receiver_address: '200 SAMPLE RD, DOCK 4\n07000 EXAMPLEVILLE NJ' });
-    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined })).not.toMatch(/SAMPLE SUPPLY|EXAMPLE OUTFITTERS|JANE|JOHN|EXAMPLE AVE|SAMPLE RD|90000|07000|555 010|example\.com|BOL-SAMPLE|PO-SAMPLE|900001|SAMPLE CRATES|CALL|EXA-DYLT|DYLT/);
+    // The consignee's name and address, the shipper's name, and nothing else of the parties.
+    expect(result).toMatchObject({ receiver_name: 'EXAMPLE OUTFITTERS', receiver_address: '200 SAMPLE RD, DOCK 4\n07000 EXAMPLEVILLE NJ',
+      sender_name: 'SAMPLE SUPPLY CO', destination_country: 'US', service_name: 'LTL', weight_kg: 368.317 });
+    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, sender_name: undefined })).not.toMatch(/SAMPLE SUPPLY|EXAMPLE OUTFITTERS|JANE|JOHN|EXAMPLE AVE|SAMPLE RD|90000|07000|555 010|example\.com|BOL-SAMPLE|PO-SAMPLE|900001|SAMPLE CRATES|CALL|EXA-DYLT|DYLT/);
   });
 
   it('reads an in-transit history, its newest staged row and the delivery window', () => {
@@ -120,7 +121,14 @@ describe('Daylight Transport HTTP adapter', () => {
     expect(townOnly).not.toHaveProperty('receiver_name');
     const unnamed = parseDaylight(details('in-transit', (item) => { item.consignee = 'SAMPLE'; }), history('in-transit'), IN_TRANSIT);
     expect(unnamed).not.toHaveProperty('receiver_address');
-    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined })).not.toMatch(/PAT EXAMPLE|EXAMPLE PARTS|ALEX|EXAMPLE LN|SAMPLE BLVD|43000|91000|SBG|SVL|PRTR|Residential/);
+    expect(result).toMatchObject({ sender_name: 'EXAMPLE PARTS INC', destination_country: 'US', service_name: 'LTL', weight_kg: 657.709 });
+    // The service goes by the page's name, and a line's weight per pallet is no total.
+    const other = parseDaylight(details('in-transit', (item) => { item.serviceType = 'LTL-UC'; (item.shipper as Row).dimPricing = true; }), history('in-transit'), IN_TRANSIT);
+    expect(other.service_name).toBe('Urgent');
+    expect(other).not.toHaveProperty('weight_kg');
+    const bare = parseDaylight(details('in-transit', (item) => { item.serviceType = 'NEW'; item.items = 'SAMPLE'; item.shipper = null; }), history('in-transit'), IN_TRANSIT);
+    for (const field of ['service_name', 'weight_kg', 'sender_name']) expect(bare).not.toHaveProperty(field);
+    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, sender_name: undefined })).not.toMatch(/PAT EXAMPLE|EXAMPLE PARTS|ALEX|EXAMPLE LN|SAMPLE BLVD|43000|91000|SBG|SVL|PRTR|Residential/);
   });
 
   it('gives the delivery window from both its ends: a slot on one day, days across days, a day for one end', () => {
