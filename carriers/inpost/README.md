@@ -137,10 +137,13 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   under Yodel's own codes, but only with the delivery postcode: without one it answers `Tracking error`
   with code 2, with a wrong one code 1, and for a number it doesn't know code 3. The
   [Home Assistant Yodel integration](https://github.com/jampez77/Yodel) sends the same query. Its
-  `customerTrackingParcelsResponse` field also holds the recipient's address and e-mail. Without a
-  postcode, `parcel(upiCode)` gives the current status in words and the estimated delivery day, but no
-  scans; a number it doesn't know comes back with those fields empty. This adapter takes no postcode for
-  InPost, so it uses neither.
+  `customerTrackingParcelsResponse` field also holds the recipient's address and e-mail. This adapter
+  takes no postcode for InPost, so it leaves the scans.
+- Without a postcode, `parcel(upiCode)` there gives the day the parcel should arrive by, which neither the
+  hub nor InPost UK's tracker states. The adapter asks it for a number in Yodel's layouts that is still on
+  its way, for the echoed number and the day only ([expected.ts](expected.ts)). The number comes back with
+  one J less, and empty fields for a number it doesn't know. An answer without a day, or none, leaves the
+  hub's result as it is. CloudFront refuses curl's own User-Agent and takes the adapter's.
 - InPost UK's app API (`api-inmobile-uk.easypack24.net`) refuses every request without a signed-in
   token, and the Italian and Polish sites' tracking proxies take digits only.
 - InPost Italy's page reads its own keyless ShipX, `GET https://api-shipx-it.easypack24.net/v1/tracking/{number}`,
@@ -151,7 +154,7 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 
 ## Limitations
 
-- No delivery estimate. Pickup details depend on ShipX coverage and current
+- A delivery estimate for numbers in Yodel's layouts alone. Pickup details depend on ShipX coverage and current
   collection evidence; the hub's place alone names only the town.
 
 ## Testing

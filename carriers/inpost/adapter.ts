@@ -11,6 +11,7 @@ import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/trans
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { classifyInpostStatus, keepsInpostStage, startsInpostReturn } from './status.js';
+import { awaitsInpostDelivery, INPOST_UK_SUMMARY, inpostUkSummaryBody, parseInpostUkExpectedDay } from './expected.js';
 import { needsInpostPickup, parseInpostPickup } from './pickup.js';
 import { inpostClock } from './clock.js';
 import { INPOST_UK_NUMBER } from './number.js';
@@ -305,7 +306,7 @@ export class InpostTracker {
     // The default budget covers the request, the pause and the one transient retry, and InPost UK's page when it may be asked.
     const budget = lookupBudget(context, 2 * this.timeoutMs + TRANSIENT_RETRY_DELAY_MS
       + (uk ? INPOST_UK_BROWSER_MS + TRAWL_TRANSPORT_ALLOWANCE_MS : 0));
-    return runSteps({ carrier: 'inpost', budgetMs: budget.remainingMs(), signal: budget.signal, recorder: this.recorder }, [{
+    const result = await runSteps<CarrierResult>({ carrier: 'inpost', budgetMs: budget.remainingMs(), signal: budget.signal, recorder: this.recorder }, [{
       id: 'direct',
       run: async ({ signal, remainingMs }) => {
         const result = await this.fetchHub(trackingNumber, { signal, budgetMs: remainingMs }, enrich, language);
@@ -355,6 +356,25 @@ export class InpostTracker {
         return (result.events?.length ?? 0) > (hub.events?.length ?? 0) ? { ...result, history_truncated: true } : hub;
       },
     }]);
+    if (enrich && INPOST_UK_NUMBER.test(trackingNumber) && awaitsInpostDelivery(result.current_stage)) {
+      const day = await this.fetchUkExpectedDay(trackingNumber, budget);
+      context.signal?.throwIfAborted();
+      if (day) return { ...result, expected_delivery: day };
+    }
+    return result;
+  }
+
+  /** The day InPost UK expects a parcel by, which neither the hub nor its tracker gives. A failure leaves the answer without one. */
+  private async fetchUkExpectedDay(trackingNumber: string, budget: { signal: AbortSignal; remainingMs(): number }): Promise<string | undefined> {
+    const allowance = Math.min(2_000, budget.remainingMs() - 100);
+    if (allowance < 500) return undefined;
+    try {
+      const { bytes } = await fetchBounded(INPOST_UK_SUMMARY, {
+        method: 'POST', signal: budget.signal, body: inpostUkSummaryBody(trackingNumber),
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': this.userAgent },
+      }, { provider: 'InPost UK summary', timeoutMs: Math.floor(allowance), maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
+      return parseInpostUkExpectedDay(parseJsonBytes(bytes, 'InPost UK summary'), trackingNumber);
+    } catch { return undefined; }
   }
 
   private async fetchHub(trackingNumber: string, context: TrackingContext, enrich: boolean, language: InpostLanguage): Promise<CarrierResult> {
