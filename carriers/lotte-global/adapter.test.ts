@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOTTE_TRACKING, LotteGlobalTracker } from './adapter.js';
 import { lotteWording, normalizeLotteNumber, parseLotte } from './parser.js';
 import { lotteStage, statusMap } from './status.js';
@@ -44,7 +45,7 @@ describe('Lotte Global Logistics HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery at Seoul time, without the courier, the customer as a place or the pickup listed twice', () => {
+  it('reads a delivery at Seoul time, without the courier in its wording, the customer as a place or the pickup listed twice', () => {
     const result = parseLotte(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '물품을 받으셨습니다.', last_update: '2026-05-13T05:21:00Z', last_update_local: '2026-05-13T14:21:00',
@@ -60,7 +61,19 @@ describe('Lotte Global Logistics HTTP adapter', () => {
         ['2026-05-12T13:30:00Z', '2026-05-12T22:30:00', '상품 이동중', 'in_transit', '샘플TML', '샘플TML에 도착하였습니다.'],
         ['2026-05-12T08:02:00Z', '2026-05-12T17:02:00', '인수/상품접수', 'accepted', '샘플접수(대)', '보내시는 고객님으로부터 상품을 인수했습니다.'],
       ]);
-    expect(JSON.stringify(result)).not.toMatch(/홍길동|010-0000-0000|배송담당|고객"|\*\*\*/);
+    expect(JSON.stringify(result.events)).not.toMatch(/홍길동|010-0000-0000|배송담당|고객"|\*\*\*/);
+  });
+
+  it('reads the courier of the delivery round and their phone, and none before it', () => {
+    for (const [name, number] of [['delivered', DELIVERED], ['out-for-delivery', OUT_FOR_DELIVERY]] as const) {
+      const result = parseLotte(fixture(name), number);
+      expect(result, name).toMatchObject({ courier_name: '홍길동', courier_phone: '010-0000-0000' });
+      expect(viewerText(result), name).not.toMatch(/홍길동|010-0000-0000/);
+    }
+    const nameless = parseLotte(fixture('out-for-delivery').replace('홍길동 ', ''), OUT_FOR_DELIVERY);
+    expect(nameless).toMatchObject({ courier_phone: '010-0000-0000' });
+    expect(nameless).not.toHaveProperty('courier_name');
+    expect(parseLotte(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_name');
   });
 
   it('reads a parcel on its way', () => {

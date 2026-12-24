@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -46,12 +47,20 @@ export function normalizeLotteNumber(raw: string): string {
 
 // A parenthesis naming who is in charge, as "(배송담당: 이름 010-0000-0000)".
 const IN_CHARGE = /\s*\([^()]*담당[^()]*\)/g;
+// The courier of a delivery round, "(배송담당: 이름 010-0000-0000)": the name, then the phone.
+const COURIER = /\(\s*배송담당\s*:\s*([^()\d]{0,40}?)\s*(0\d{1,2}[\s.-]?\d{3,4}[\s.-]?\d{4})?\s*\)/;
 // Korean phone numbers, mobile and landline.
 const PHONE = /(?<!\d)0\d{1,2}[\s.)-]{0,2}\d{3,4}[\s.-]?\d{4}(?!\d)/g;
 
 /** A scan's own line without the courier's name and phone. */
 export function lotteWording(text: string): string {
   return clean(text.replace(IN_CHARGE, '').replace(PHONE, '')).replace(/\s+([.,])/g, '$1');
+}
+
+/** The courier a scan's own line names, with their phone. */
+function courierOf(text: string): NamedCourier {
+  const [, name, phone] = COURIER.exec(clean(text)) ?? [];
+  return { ...(name && /\p{L}/u.test(name) ? { name } : {}), ...(phone ? { phone } : {}) };
 }
 
 function table($: CheerioAPI, header: string): Cheerio<Element> {
@@ -74,7 +83,7 @@ function scanClock(raw: string): Pick<CarrierEvent, 'time'> & { local_time: stri
   throw new SchemaError(PROVIDER, 'Lotte returned an invalid scan time');
 }
 
-function projectRow($: CheerioAPI, row: Element): CarrierEvent {
+function projectRow($: CheerioAPI, row: Element): { event: CarrierEvent; courier: NamedCourier } {
   const cells = $(row).children('td');
   if (cells.length !== 4 || cells.filter('[colspan], [rowspan]').length) throw new SchemaError(PROVIDER, 'Lotte returned an invalid scan row');
   const step = clean(cells.eq(0).text(), 40);
@@ -84,13 +93,15 @@ function projectRow($: CheerioAPI, row: Element): CarrierEvent {
   const description = lotteWording(cells.eq(3).text()) || step;
   if (!description) throw new SchemaError(PROVIDER, 'Lotte returned a scan without wording');
   const staged = lotteStage(step, description);
-  return {
+  const event: CarrierEvent = {
     ...clock,
     ...(place && place !== CUSTOMER ? { location: place } : {}),
     description,
     ...(step ? { provider_code: step } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
+  const onRound = staged?.stage === 'out_for_delivery' || staged?.stage === 'delivered';
+  return { event, courier: onRound ? courierOf(cells.eq(3).text()) : {} };
 }
 
 /**
@@ -163,12 +174,14 @@ export function parseLotte(html: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const projected: CarrierEvent[] = [];
+  const couriers = new Map<CarrierEvent, NamedCourier>();
   for (const row of rows.toArray()) {
-    const event = projectRow($, row);
+    const { event, courier } = projectRow($, row);
     const key = JSON.stringify([event.local_time, event.provider_code, event.description, event.location]);
     if (seen.has(key)) continue;
     seen.add(key);
     projected.push(event);
+    couriers.set(event, courier);
   }
   const events = withoutHiddenTwins(projected);
   // Newest first, as the page lists them; an oldest-first page is turned round.
@@ -188,6 +201,7 @@ export function parseLotte(html: string, raw: string): CarrierResult {
     expected_delivery: window?.expected_delivery ?? null,
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}),
     ...(delivered ? { delivered_at: delivered.time } : {}),
+    ...courierFields(events.map((event) => couriers.get(event))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -52,7 +52,7 @@
       "origin",
       "destination",
       "driver_name",
-      "contact_details"
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -61,14 +61,14 @@
       "location",
       "eta",
       "eta_window",
-      "delivered_at"
+      "delivered_at",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
-      "driver_name",
-      "contact_details"
+      "destination"
     ],
     "unavailable": [
       "weight",

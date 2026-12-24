@@ -39,8 +39,8 @@ formerly Hyundai Logistics. Tracked through the result page its tracking form op
   Korean, as the page shows it.
 - The out-for-delivery scan gives the courier's window, as 14~16시. While that scan is the latest,
   the window on its day is the delivery estimate.
-- Delivery and out-for-delivery scans name the courier with a mobile number in brackets; both are
-  removed. The delivered row placed at 고객, the customer, has no location. The summary's
+- Delivery and out-for-delivery scans name the courier with a mobile number in brackets. Both leave
+  the wording and become `courier_name` and `courier_phone`. The delivered row placed at 고객, the customer, has no location. The summary's
   branches and the page's progress rail are not kept.
 - ALPS, Lotte's logistics platform, serves the JSON lookup
   `https://ftr.alps.llogis.com:18260/openapi/ftr/getCustomerInvTracking?invNo={number}` behind
