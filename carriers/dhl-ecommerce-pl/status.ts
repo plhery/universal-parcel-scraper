@@ -138,10 +138,13 @@ export function dhlPolandReceiver(description: string): { words: string; signer:
 // Where the parcel waits, "name:address", with the opening hours after it.
 const WAITS_AT = /^(?:Shipment is waiting in|Przesyłka oczekuje na odbiór w) (.+?)(?:\s+(?:Opening hours|Godziny otwarcia):.*)?$/i;
 
+// The sentence can write the house number against the postcode: "Przykładowa 100-001 Miasto" is number 1.
+const GLUED_POSTCODE = /(\d[a-z]?)(\d{2}-\d{3} )/i;
+
 /** The DHL BOX locker or DHL POP point a waiting scan names, its address on a line of its own, or '' for another scan. */
 export function dhlPolandPoint(description: string): string {
   const [name = '', ...address] = (WAITS_AT.exec(description)?.[1] ?? '').split(':');
-  return [name, address.join(':')].map((line) => line.trim()).filter(Boolean).join('\n');
+  return [name, address.join(':').replace(GLUED_POSTCODE, '$1 $2')].map((line) => line.trim()).filter(Boolean).join('\n');
 }
 
 /** Which of the map's scans a wording is, in English or Polish: one number for a scan in either language. */

@@ -42,6 +42,8 @@ describe('DHL Poland browser history', () => {
     const point = 'Automat DHL BOX 24/7\nPrzykładowa 1 00-001 Miasto';
     expect(at(waiting, 'With delivery courier')).toBe(point);
     expect(at('Przesyłka oczekuje na odbiór w Automat DHL BOX 24/7: Przykładowa 1 00-001 Miasto Godziny otwarcia: Pon.00:00 - 23:59')).toBe(point);
+    // The house number written against the postcode.
+    expect(at('Przesyłka oczekuje na odbiór w Automat DHL BOX 24/7:Przykładowa 100-001 Miasto Godziny otwarcia: Pon.00:00 - 23:59')).toBe(point);
     // A notice does not end the wait.
     expect(at('The recipient was informed about the date of delivery.', waiting)).toBe(point);
     expect(at('Shipment collected from DHL Parcelstation. . Thank you!', waiting)).toBe(point);
