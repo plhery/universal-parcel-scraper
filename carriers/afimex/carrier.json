@@ -41,23 +41,23 @@
       "origin",
       "destination",
       "courier_name",
-      "recipient_name",
       "signature",
       "remarks",
-      "coordinates"
+      "coordinates",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "signatory",
+      "courier_name",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
-      "courier_name",
-      "recipient_name",
       "signature",
       "remarks",
       "coordinates"

@@ -25,6 +25,7 @@ const NO_DATA = /^sin datos$/i;
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|_cf_chl_opt|cf-turnstile|challenge-platform|g-recaptcha|hcaptcha/i;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+const DRIVER = /^Driver:\s*(\p{L}.*)$/iu;
 const MAX_SCANS = 300;
 
 /** An Afimex tracking code: eight digits. */
@@ -67,6 +68,22 @@ function statusLine(header: Cheerio<AnyNode>): string {
   return clean(span.contents().first().text(), 120);
 }
 
+/** The guide's own details beside its card: who took the parcel, the courier the round's row names, the towns and the office's. */
+function details(header: Cheerio<AnyNode>, stage: Stage | undefined): Partial<CarrierResult> {
+  const body = header.parent().find('.card-body').first();
+  const labelled = (label: RegExp) => body.find('p.gray').filter((_, node) => label.test(text(body.find(node), 200))).first();
+  const town = text(labelled(/^PARA:/i).find('label').first(), 120);
+  const taker = stage === 'delivered' ? text(labelled(/^Recibió:/i).find('span').first(), 120) : '';
+  // The history's rows go newest first; the round's names its driver.
+  const driver = stage === 'delivered' || stage === 'out_for_delivery'
+    ? body.find('#data p').toArray().map((node) => DRIVER.exec(text(body.find(node), 200))?.[1]).find(Boolean) : undefined;
+  return {
+    ...(town ? { receiver_address: town } : {}),
+    ...(taker ? { signed_by: taker } : {}),
+    ...(driver ? { courier_name: driver } : {}),
+  };
+}
+
 /** A scan's wall clock from its day's label and its own time. The page names no zone. */
 function wallClock(day: string, time: string): string {
   const date = DAY.exec(day);
@@ -78,9 +95,8 @@ function wallClock(day: string, time: string): string {
 
 /**
  * The scans of the page's timeline view for the guide asked, newest first: each day's label, then
- * that day's scans, each with its time, its wording and the office. The proof of delivery, which
- * names the recipient and holds a signature, and the remarks, which name couriers and operators,
- * are never read.
+ * that day's scans, each with its time, its wording and the office. The proof of delivery's
+ * signature and the remarks, which name operators and their logins, are never read.
  */
 function scans($: CheerioAPI, number: string): CarrierEvent[] {
   const view = $('section#linea_de_tiempo').filter((_, node) => (
@@ -141,6 +157,7 @@ export function parseAfimex(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...details(header, stage),
     events,
   };
 }

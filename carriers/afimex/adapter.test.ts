@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AFIMEX_PAGE, AFIMEX_RESULTS } from './adapter.js';
 import { normalizeAfimexNumber, parseAfimex, readAfimexToken } from './parser.js';
 import { statusMap } from './status.js';
@@ -112,9 +113,11 @@ describe('Afimex results', () => {
     expect(events.at(-1)).toMatchObject({ local_time: '2021-09-21T15:17:00', description: 'VENDIDA', location: 'MONTERREY', stage: 'registered' });
   });
 
-  it('never reads the recipient, couriers, operators, signature or delivery place', () => {
-    const projected = JSON.stringify(parseAfimex(DELIVERED, SAMPLE));
-    expect(projected).not.toMatch(/PERSONA|LOGIN|UNIDAD|Recibe|Driver|base64|latitud|Observaciones/);
+  it('reads who took the parcel, the courier and the destination, never the operators, the signature or the delivery place', () => {
+    const result = parseAfimex(DELIVERED, SAMPLE);
+    expect(result).toMatchObject({ signed_by: 'PERSONA RECEPTORA', courier_name: 'PERSONA REPARTIDORA', receiver_address: 'CIUDAD VICTORIA' });
+    expect(viewerText(result)).not.toMatch(/PERSONA/);
+    expect(JSON.stringify(result)).not.toMatch(/OPERADORA|LOGIN|UNIDAD|Recibe|Driver|base64|latitud|Observaciones/);
   });
 
   it('turns an oldest-first timeline round', () => {

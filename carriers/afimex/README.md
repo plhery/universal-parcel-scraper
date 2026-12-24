@@ -34,9 +34,9 @@ is tracked when chosen.
 
 - The page dates each scan by its day's label and its time, with no zone. Each scan keeps that
   wall clock as `local_time`.
-- A scan's location is its office. The proof of delivery, which names the recipient and holds a
-  signature and the delivery place, and the remarks, which name couriers and operators, are never
-  read. Nor are the origin and destination towns.
+- A scan's location is its office. The card names the destination town, the courier on the round's
+  row and who took the parcel. The signature, the delivery place's coordinates and the remarks, which
+  name operators and their logins, are never read, nor is the origin town.
 
 ## Limitations
 
