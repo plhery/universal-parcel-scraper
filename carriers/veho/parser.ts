@@ -17,9 +17,10 @@ export const API = 'https://esus.graph.shipveho.com/graphql';
 export const ATTESTATION = 'https://content-firebaseappcheck.googleapis.com/v1/projects/veho-consumer-mobile/';
 export const MAX_BYTES = 1_000_000;
 
-// The tracker's own query, without the recipient's address, the support case and the delivery PIN.
+// The tracker's own query, without the address's access code and instructions, the support case and the PIN for the driver.
 export const QUERY = 'query getOrderByTrackingIdCWA($trackingId: String!) { order: getOrderByTrackingIdCWA(trackingId: $trackingId, '
   + 'includePickups: false, includeConsumerSupportCases: false) { clientDisplayName timeZone deliveryDateInfo { date dateType } '
+  + 'address { name street apartment city state zipCode } '
   + 'packages { trackingId timeZone deliveryTimeWindow { startsAt endsAt } eventLog { operation timestamp message facility { city state } } } } }';
 
 export const vehoRequest = (number: string): string => JSON.stringify({ operationName: 'getOrderByTrackingIdCWA',
@@ -84,6 +85,7 @@ export function parseVeho(payload: unknown, rawNumber: string): CarrierResult {
   if (!Array.isArray(log) || log.length > 500) throw new SchemaError(PROVIDER, 'Veho returned an invalid history');
   if (!log.length) throw new NoHistoryError(PROVIDER, 'Veho returned a package without events', { reason: 'listed' });
   const sender = clean(order.clientDisplayName, 100);
+  const recipient = addressee(order.address);
   const scans: { event: CarrierEvent; at: number; index: number }[] = [];
   const seen = new Set<string>();
   for (const [index, row] of log.entries()) {
@@ -113,11 +115,21 @@ export function parseVeho(payload: unknown, rawNumber: string): CarrierResult {
     ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(order, pkg.row)),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...recipient,
     ...(pkg.id !== number ? { canonical_tracking_number: pkg.id } : {}),
     ...(/^[A-Za-z]+(?:\/[A-Za-z_+-]+){1,2}$/.test(zone) ? { timezone: zone } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };
+}
+
+/** Who and where the package goes to: the tracker shows a guest the town and ZIP code, and the name and street when the reply holds them. */
+function addressee(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(value)) return {};
+  const name = clean(value.name, 120);
+  const region = [clean(value.state, 40), clean(value.zipCode, 12)].filter(Boolean).join(' ');
+  const lines = [clean(value.street, 160), clean(value.apartment, 80), [clean(value.city, 80), region].filter(Boolean).join(', ')].filter(Boolean);
+  return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
 }
 
 /**
