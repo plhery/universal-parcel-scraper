@@ -25,7 +25,8 @@ site's form opens.
   the shared wording rules. The first bracket names the place.
 - The relayed rows name couriers, collectors and signers with their phones, and give branch phones and
   hotlines. A name given with a phone, a bracket that gives a contact and a clause that names a person or
-  gives a phone are left out; station and pickup point names stay.
+  gives a phone are left out of the wording; station and pickup point names stay. The courier of the last
+  round with their phone, who signed and the pickup point go in the result's own fields.
 - The courier in China and its number are kept when the page names a courier whose own rules offer that
   number.
 - The page repeats some relayed rows; each is read once.

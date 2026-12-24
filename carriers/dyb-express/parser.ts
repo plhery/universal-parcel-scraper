@@ -2,6 +2,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -80,6 +81,7 @@ function onward(company: string, reference: string, number: string): Pick<Carrie
  * One waybill's page from `/order/track?no=`: the read-only fields of the result, 运单号 (the
  * waybill, which must be the number asked), 派送公司 and 派送单号 (the courier in China and its
  * number), then the rows of `track-list`, newest first, which the page says are on Beijing time.
+ * The courier, the signer and the pickup point the relayed rows name go in their own fields.
  * A single row 未查询到轨迹 is the page's answer for a number DYB has no waybill under.
  */
 export function parseDyb(body: string, raw: string, readAt = Date.now()): CarrierResult {
@@ -100,6 +102,7 @@ export function parseDyb(body: string, raw: string, readAt = Date.now()): Carrie
   }
   const seen = new Set<string>();
   const read: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, [, clock, text]] of rows.entries()) {
     const local = wallClock(clock!);
     const description = dybText(text!);
@@ -111,11 +114,13 @@ export function parseDyb(body: string, raw: string, readAt = Date.now()): Carrie
     const location = place ? clean(place, 80) : '';
     const time = isoTime(local, DYB_ZONE);
     const staged = dybStage(description);
-    read.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: DYB_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, textFromHtml(text!, 2000));
+    read.push({ local, index, event });
   }
   const events = read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
     .map((row) => row.event);
@@ -132,6 +137,7 @@ export function parseDyb(body: string, raw: string, readAt = Date.now()): Carrie
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...onward(field('派送公司'), field('派送单号'), number),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

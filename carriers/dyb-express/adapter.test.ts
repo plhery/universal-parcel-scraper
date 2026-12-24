@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DYB_TRACK, DybTracker, dybLookupUrl, dybText, normalizeDybNumber, parseDyb } from './adapter.js';
 import { dybStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -45,7 +46,10 @@ describe('DYB Express tracking lookup', () => {
       stage_source: 'carrier_map' });
     expect(events[8]).toMatchObject({ location: '天津东丽南部', description: '【天津东丽南部】 已揽收' });
     expect(events.at(-1)).toMatchObject({ description: '创建电子订单', stage: 'registered' });
-    expect(JSON.stringify(result)).not.toMatch(/某某|家门口|4PX|13800000000|021-|电话|签收人/);
+    expect(result).toMatchObject({ courier_name: '某某', courier_phone: '13800000000', signed_by: '家门口' });
+    expect(viewerText(result)).not.toMatch(/某某|家门口|13800000000/);
+    expect(JSON.stringify(events)).not.toMatch(/某某|家门口|4PX|13800000000|021-|电话|签收人/);
+    expect(JSON.stringify(result)).not.toMatch(/4PX|021-/);
   });
 
   it('reads YTO\'s rows without the people and phones they name', () => {
@@ -60,7 +64,10 @@ describe('DYB Express tracking lookup', () => {
     expect(events[2]).toMatchObject({ description: '【江苏省南京市建邺区应天】正在派件，请耐心等待！', stage: 'out_for_delivery' });
     expect(events[10]).toMatchObject({ description: '您的快件在【天津市武清区开发区】已揽收', stage: 'in_transit' });
     expect(events.find((event) => event.location === '加拿大多伦多')).toMatchObject({ description: '【加拿大多伦多】仓库已揽收', stage: 'accepted' });
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000|业务员|电话|签收人|95161/);
+    expect(result).toMatchObject({ courier_name: '某某', courier_phone: '13800000000', pickup_point: '南京天都芳庭12栋小平层店菜鸟驿站' });
+    // The recipient showed the pickup code: the row names nobody.
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(events)).not.toMatch(/某某|13800000000|业务员|电话|签收人|95161/);
   });
 
   it('leaves out a name given with a phone, a bracket that gives a contact and a clause that names one', () => {
