@@ -30,13 +30,13 @@ tracking page asks.
   and that courier's rules offer the number. China Post's domestic thirteen-digit numbers are outside
   [`china-post`](../china-post/README.md), so the public samples hand off nothing and keep the number in the text.
 - China Post's rows name the postman and phones, and the delivery row who or where took the parcel in; those are
-  taken out. The first row asks for the recipient's ID card with an upload link, which goes too.
+  taken out of the scans, and the postman of the round and who took the parcel are result fields. The first row asks for the recipient's ID card with an upload link, which goes too.
 
 ## Limitations
 
 - No public sample shows a parcel to Australia, or a hand-off to a courier other than China Post.
 - The page also takes several orders at a time; the adapter asks one.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name or sender.
 
 ## Numbers
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HPEXPRESS_API, HpexpressTracker, hpexpressLookupUrl } from './adapter.js';
 import { hpexpressText, normalizeHpexpressNumber, parseHpexpress } from './parser.js';
 import { hpexpressStage, statusMap } from './status.js';
@@ -44,7 +45,7 @@ describe('HP Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'hpexpress', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the three legs of the sample as one history newest first, without the postmen, the signer or the ID-card request', () => {
+  it('reads the three legs of the sample as one history newest first, without the postmen, the signer or the ID-card request in their words', () => {
     const result = parseHpexpress(json('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '已签收,他人代收', last_update: '2020-11-10T07:54:20Z', expected_delivery: null, destination_country: 'CN' });
@@ -71,7 +72,16 @@ describe('HP Express tracking lookup', () => {
       ['2020-11-03T06:11:05Z', '【澳大利亚中央仓】已将订单导入系统中，等待物流公司揽件', '澳大利亚中央仓', 'registered'],
     ]);
     expect(result.events![0]).toEqual({ time: '2020-11-10T07:54:20Z', description: '已签收,他人代收', stage: 'delivered', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/\*|13800000000|13800000001|投递员|揽投员|电话|身份证|idcard|href/);
+    expect(result).toMatchObject({ courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/\*|13800000000|13800000001|投递员|揽投员|电话|身份证|idcard|href/);
+  });
+
+  it('reads the postman of the round and who took the parcel', () => {
+    const rows = ['已签收,他人代收：某小区门卫,投递员:张三,电话:13800000000', '【罗源城关营业部】安排投递,投递员:张三,电话:13800000000,揽投部电话:13800000001'];
+    const result = parseHpexpress(withOrder((order) => ({ ...order, domesticTrackingInfo: order.domesticTrackingInfo
+      .map((row, index) => (rows[index] ? { ...row, context: rows[index] } : row)) })), NUMBER);
+    expect(result).toMatchObject({ signed_by: '某小区门卫', courier_name: '张三', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|某小区|1380000000/);
   });
 
   it('hands the parcel to the courier the clearance row names only when that courier\'s rules offer the number', () => {

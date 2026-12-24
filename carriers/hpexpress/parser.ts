@@ -1,6 +1,7 @@
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochMillisTime } from '../../core/time/index.js';
@@ -89,6 +90,7 @@ interface Read {
   readonly at: number;
   readonly tie: number;
   readonly event: CarrierEvent;
+  readonly sentence: string;
 }
 
 /** The order the reply gives for the whole number asked. `errorMsg` 未查到此快递单号 for it is not found. */
@@ -112,7 +114,7 @@ function orderOf(payload: unknown, number: string): Record<string, unknown> {
  * HP Express's history for one order, newest first: the reply of `rpc/comm/ex/order/logisticsInfo`,
  * `{code, msg, data, success}`, with the order's three legs, each a list of rows newest first with a text and
  * `time`, epoch milliseconds. The text names the place in brackets, kept as the location. Postmen, signers,
- * phones and the ID-card upload are taken out. The courier in China a clearance row names becomes the
+ * phones and the ID-card upload are taken out; the postman of the round and the signer are fields of the result. The courier in China a clearance row names becomes the
  * delivery carrier, with its number, when the catalog tracks that number.
  */
 export function parseHpexpress(payload: unknown, raw: string): CarrierResult {
@@ -143,11 +145,12 @@ export function parseHpexpress(payload: unknown, raw: string): CarrierResult {
       read.push({ at: time.timestamp, tie: (LEGS.length - leg) * (MAX_ROWS + 1) - index, event: {
         time: time.iso, ...(place && !CONTACT.test(place) ? { location: place } : {}), description,
         ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-      } });
+      }, sentence: entry.context });
     }
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   const events = read.sort((left, right) => right.at - left.at || right.tie - left.tie).map((entry) => entry.event);
+  const sentences = new Map(read.map((entry) => [entry.event, entry.sentence]));
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
@@ -157,6 +160,7 @@ export function parseHpexpress(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(china ? { destination_country: 'CN' } : {}),
     ...(handoff ? { delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,
