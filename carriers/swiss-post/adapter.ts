@@ -453,6 +453,7 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   const expected = finished ? null : swissPostExpectedDelivery(summary);
   const receiver = addressLines(item.recipientAddress);
   const point = pickupPoint(events, stage);
+  const service = text(item.productName, 80) || text(record(item.product).description, 80);
   const international = comparableShipmentNumber(item.internationalMailpieceId);
   return {
     status,
@@ -464,6 +465,7 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(dimensions ? { dimensions_text: dimensions } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(receiver ? { receiver_address: receiver } : {}),
     ...(point ? { pickup_point: point } : {}),

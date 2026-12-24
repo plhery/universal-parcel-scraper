@@ -187,8 +187,9 @@ is revoked.
   appear hours after its own time, and one a reply listed can be missing from the
   next. Each reply is returned as it comes; a consumer keeps the scans it stored.
 - An anonymous lookup gets only the postcode and town of the delivery address,
-  kept as `receiver_address`. The sender's address, documents, signature and
-  delivery instructions are not read.
+  kept as `receiver_address`. The product it was posted as ("PostPac Economy") is
+  `service_name`. The sender's address, documents, signature and delivery
+  instructions are not read.
 
 ## Testing
 

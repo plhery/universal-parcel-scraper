@@ -633,6 +633,9 @@ describe('Swiss Post projection', () => {
     expect(result).not.toHaveProperty('receiver_name');
     expect(parseSwissPostShipment({ ...detail, recipientAddress: { address: ['', ' '] } }, events)).not.toHaveProperty('receiver_address');
     expect(parseSwissPostShipment({ ...detail, recipientAddress: null }, events)).not.toHaveProperty('receiver_address');
+    // The product it was posted as, by the name the page shows.
+    expect(result.service_name).toBe('Parcel');
+    expect(parseSwissPostShipment({ ...detail, productName: null }, events).service_name).toBe('PostPac Economy');
     const serialized = JSON.stringify(result);
     for (const privateValue of ['PRIVATE SENDER', '3000 Bern', 'private-document-id', 'synthetic-mailpiece-key']) {
       expect(serialized).not.toContain(privateValue);
