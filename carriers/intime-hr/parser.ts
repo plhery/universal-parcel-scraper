@@ -65,8 +65,8 @@ function shipmentOf(payload: unknown, status: number): Record<string, unknown> {
 
 /**
  * In Time's history for one number, newest first. Each row has a code, a bilingual label, a time
- * on Croatia's clock without a zone and the depot's town. The route's towns are the sender's and
- * recipient's and are not kept; the destination's country is.
+ * on Croatia's clock without a zone and the depot's town. The route's destination is the
+ * recipient's town and country; its origin is the sender's and is not kept.
  */
 export function parseInTime(payload: unknown, raw: string, status = 200): CarrierResult {
   normalizeInTimeNumber(raw);
@@ -98,6 +98,7 @@ export function parseInTime(payload: unknown, raw: string, status = 200): Carrie
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
+  const town = cleanScalar(shipment.shipToCity, 80);
   const destination = countryCode(typeof shipment.shipToCountry === 'string' ? shipment.shipToCountry : undefined);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -107,6 +108,7 @@ export function parseInTime(payload: unknown, raw: string, status = 200): Carrie
     last_update_local: latest.local_time,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

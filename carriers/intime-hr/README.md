@@ -19,8 +19,8 @@ without a zone and the depot's town. The rows keep their wall clock on Croatia's
 wording is the description, as the English page shows it, and the codes are staged by
 `statuses.json`; an unknown code falls to the shared wording rules.
 
-The route names the sender's and recipient's towns, which are not kept; the destination's country
-is.
+The route's destination gives the recipient's town and country. Its origin is the sender's town,
+which is not kept.
 
 ## Numbers
 

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, IN_TIME_TRACKING } from './adapter.js';
 import { normalizeInTimeNumber, parseInTime } from './parser.js';
 import { statusMap } from './status.js';
@@ -31,9 +32,10 @@ describe('In Time Croatia shipment numbers', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-07-01T11:09:23', destination_country: 'HR',
+      // The route's destination is the recipient's town.
+      receiver_address: 'Matulji',
     });
-    // The route's towns are the sender's and the recipient's.
-    expect(JSON.stringify(result)).not.toMatch(/Matulji/);
+    expect(viewerText(result)).not.toMatch(/Matulji/);
   });
 
   it('reads the rows newest first on Croatia\'s wall clock, by their English wording and code', () => {
