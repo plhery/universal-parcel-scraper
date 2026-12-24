@@ -46,7 +46,9 @@
       "recipient_address",
       "contact_details",
       "coordinates",
-      "payment_details"
+      "payment_details",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -54,16 +56,18 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "failed_delivery_reason"
-    ],
-    "discarded": [
-      "remarks",
-      "proof_of_delivery",
-      "notices",
+      "failed_delivery_reason",
       "sender_name",
-      "sender_address",
       "recipient_name",
       "recipient_address",
+      "remarks",
+      "driver_name",
+      "driver_phone"
+    ],
+    "discarded": [
+      "proof_of_delivery",
+      "notices",
+      "sender_address",
       "contact_details",
       "coordinates",
       "payment_details"
