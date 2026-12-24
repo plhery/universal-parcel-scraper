@@ -8,6 +8,7 @@
  * The page reads a time with `new Date()`, so a time with an offset is an instant; one without is kept as a wall
  * clock.
  */
+import { DateTime } from 'luxon';
 import { InvalidInputError, NoHistoryError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -26,6 +27,9 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 // "2026-03-14T10:32:05.000+00:00", as Spring writes a date, or another ISO time, with or without seconds,
 // fractions and an offset.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+// DHL's notes on its scans: "Odebrał: <name>" under a delivery and "Przewidywane godziny doręczenia: 10:00-14:00" on the round.
+const TAKEN = /^Odebra(?:ł|ła|ł\(a\)|ł\/a)\s*:\s*([^\d:]{2,80})$/iu;
+const HOURS = /^Przewidywane godziny doręczenia\s*:\s*(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\.?$/iu;
 const CODE = /^[A-Z0-9_]{1,40}$/;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
@@ -71,9 +75,16 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
   return { local_time: wall };
 }
 
+/** The slot a round's note promises on the round's own day in Poland, or null. */
+function slot(note: string, round: CarrierEvent): string | null {
+  const [from, to] = (HOURS.exec(note)?.slice(1) ?? []).map((clock) => clock.padStart(5, '0'));
+  const scanned = round.time ? DateTime.fromISO(round.time).setZone('Europe/Warsaw') : DateTime.fromISO(round.local_time!);
+  return from && to && from < to && to < '24:00' && scanned.toFormat('HH:mm') < to ? `${scanned.toISODate()} ${from}–${to}` : null;
+}
+
 /**
- * The tracker's reply for one number: its scans newest first, worded and staged by their status codes. The notes
- * and the operator are not read: notes are free text.
+ * The tracker's reply for one number: its scans newest first, worded and staged by their status codes. Of the
+ * notes, which are free text, only who took the parcel and the round's hours are read. The operator is not.
  */
 export function parsePointpackReply(body: string, raw: string): CarrierResult {
   normalizePointpackNumber(raw);
@@ -88,6 +99,7 @@ export function parsePointpackReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const notes = new Map<CarrierEvent, string>();
   for (const scan of reply) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
     const code = text(scan.state, 60);
@@ -101,9 +113,11 @@ export function parsePointpackReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([when, code, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    events.push({ ...when, description: known.wording, provider_code: code, ...(location ? { location } : {}),
+    const event: CarrierEvent = { ...when, description: known.wording, provider_code: code, ...(location ? { location } : {}),
       ...(known.stage ? { stage: known.stage, stage_source: 'carrier_map' } : {}),
-      ...(pointpackGoesBack(code) ? { return_state: 'under_way' as const } : {}) });
+      ...(pointpackGoesBack(code) ? { return_state: 'under_way' as const } : {}) };
+    notes.set(event, text(scan.notes, 300));
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -114,13 +128,16 @@ export function parsePointpackReply(body: string, raw: string): CarrierResult {
   // A notice or a recipient's choice keeps the stage of the scan before it.
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const taken = stage === 'delivered' ? events.map((event) => (event.stage === 'delivered' ? TAKEN.exec(notes.get(event)!)?.[1]?.trim() : '')).find(Boolean) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    expected_delivery: null,
+    // A notice after the round, such as a new delivery day, takes the hours back.
+    expected_delivery: stage === 'out_for_delivery' && lead === latest ? slot(notes.get(latest)!, latest) : null,
+    ...(taken ? { signed_by: taken } : {}),
     events,
   };
 }
