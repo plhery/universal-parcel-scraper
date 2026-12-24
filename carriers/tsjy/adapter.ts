@@ -24,7 +24,7 @@ export class TsjyTracker {
     const number = normalizeTsjyNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const deadline = performance.now() + timeoutMs;
-      const { response, bytes } = await fetchBounded(TSJY_API, this.request(number, signal), { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
+      const { response, bytes } = await fetchBounded(TSJY_API, { ...this.request(number), signal }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
         maxBytes: TSJY_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
       if (REDIRECTS.includes(response.status)) throw new TransportError(PROVIDER, 'TSJY redirected its tracking lookup');
       // The route answers every number; a missing route is a moved service, not a missing order.
@@ -49,8 +49,8 @@ export class TsjyTracker {
     ]);
   }
 
-  private request(number: string, signal: AbortSignal): RequestInit {
-    return { method: 'POST', signal, headers: {
+  private request(number: string): RequestInit {
+    return { method: 'POST', headers: {
       Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
     }, body: JSON.stringify({ nos: [number] }) };
   }
@@ -59,7 +59,7 @@ export class TsjyTracker {
   private async withCard(result: CarrierResult, number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
     if (timeoutMs < 100) return result;
     try {
-      const { bytes } = await fetchBounded(TSJY_CARD, this.request(number, signal),
+      const { bytes } = await fetchBounded(TSJY_CARD, { ...this.request(number), signal },
         { provider: PROVIDER, timeoutMs, maxBytes: TSJY_MAX_BYTES, redirect: 'error', fetcher: this.options.fetcher });
       return withTsjyCard(result, parseJsonBytes(bytes, PROVIDER), number);
     } catch {
