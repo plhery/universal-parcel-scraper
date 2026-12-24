@@ -108,6 +108,13 @@ describe('Janio HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('names the estimate fields it cannot read yet, until the delivery', () => {
+    const dated = (name: string, number: string) => parseJanio(changed(name, number, (entry) => { entry.est_date = '2026-01-02'; }), number);
+    expect(dated('in-transit', IN_TRANSIT)).toMatchObject({ unread_estimates: ['est_date'], unread_estimate_values: { est_date: '2026-01-02' } });
+    expect(dated('delivered', DELIVERED)).not.toHaveProperty('unread_estimates');
+    expect(parseJanio(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('unread_estimates');
+  });
+
   it('names a partner only when one catalog carrier has the shape of its reference', () => {
     const partner = (references: unknown) => {
       const result = parseJanio(changed('in-transit', IN_TRANSIT, (entry) => { entry.external_tracking_nos = references as never; }), IN_TRANSIT);

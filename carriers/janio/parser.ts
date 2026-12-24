@@ -2,6 +2,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -181,6 +182,7 @@ export function parseJanio(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery } : {}),
+    ...(stage === 'delivered' ? {} : unreadEstimates({ est_date: shipment.est_date, early_est_date: shipment.early_est_date })),
     ...(address ? { receiver_address: address } : {}),
     ...destination(shipment),
     ...partner(shipment, [number, own]),

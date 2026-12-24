@@ -42,8 +42,8 @@ lookup its tracking page makes.
 
 ## Limitations
 
-- The page shows a delivery estimate for some parcels to Singapore and Malaysia. The adapter
-  does not read it, since no reply seen had one.
+- The page shows a delivery estimate for some parcels to Singapore and Malaysia. No reply seen
+  had one, so until the delivery its fields are named as unread estimates.
 - No weight, service or sender, and no recipient name.
 - The tracker forgets some older parcels: they come back as an unknown number.
 - The page shows an SPX parcel's updates in SPX's words from `partner_data`. The adapter keeps
