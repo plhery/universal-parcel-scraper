@@ -497,8 +497,7 @@
       "wording": "Pedido será devolvido ao vendedor",
       "language": "pt",
       "stage": "exception",
-      "confirmedBy": "live",
-      "template": "returning_to_sender"
+      "confirmedBy": "live"
     },
     {
       "code": "F988",
@@ -782,8 +781,7 @@
       "language": "pt",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-23",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "F650",
@@ -791,8 +789,7 @@
       "language": "pt",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-23",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "A106",

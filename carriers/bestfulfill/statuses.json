@@ -27,6 +27,7 @@
       "wording": "Shipping Label Created, USPS Awaiting Item",
       "stage": "registered",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "confirmedBy": "live"
     },
     {
@@ -196,7 +197,7 @@
     {"code": "InTransit_Other", "wording": "Picked Up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Indian delivery carrier collects the parcel, a week after BestFulfill did."},
     {"wording": "Arrived in transit country/region, Carrier note: Arrive attransit country or district.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_transit_country", "note": "The scan, then the delivering carrier's own words for it. The country the flight stops in."},
     {"wording": "Departed from transit country/region, Carrier note: Depart from transit country or district", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_transit_country", "note": "The scan, then the delivering carrier's own words for it. The flight leaving that country."},
-    {"wording": "Leaving transit country/region, Carrier note: Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_transit_country", "note": "The scan, then the delivering carrier's own words for it. The parcel leaving the facility there."},
+    {"wording": "Leaving transit country/region, Carrier note: Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility", "note": "The scan, then the delivering carrier's own words for it. The parcel leaving the facility there."},
     {"wording": "Arrived at destination country/region sorting center, Carrier note: At destination country/region sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "at_sorting_center", "note": "The scan, then the delivering carrier's own words for it. The sorting centre in the destination country."},
     {"wording": "Received by local delivery company, Carrier note: Received by local delivery company", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "handed_to_local_carrier", "note": "The scan, then the delivering carrier's own words for it. The delivering carrier has the parcel."},
     {"wording": "Shipment on the way, Carrier note: Shipment on the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "on_the_way", "note": "The scan, then the delivering carrier's own words for it. On its way in the destination country."},

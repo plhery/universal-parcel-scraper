@@ -1,7 +1,7 @@
 {
   "carrier": "dpd-ie",
   "entries": [
-    {"wording": "Order received / DPD awaiting parcel", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "The sender's data, before DPD has the parcel.", "template": "shipment_info_received"},
+    {"wording": "Order received / DPD awaiting parcel", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "The sender's data, before DPD has the parcel.", "template": "awaiting_delivery_company"},
     {"wording": "Order data received from sender", "stage": "registered", "language": "en", "confirmedBy": "portal", "firstSeen": "2026-10-11", "note": "An earlier wording of the sender's data. Seen in archived replies of the tracker."},
     {"wording": "Parcel data received from sender", "stage": "registered", "language": "en", "confirmedBy": "portal", "firstSeen": "2026-10-11", "note": "The sender's data, before DPD has the parcel. Seen in archived replies of the tracker."},
     {"wording": "Customer dropped parcel at Pick Up Point", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "The sender left the parcel at a Pickup shop."},

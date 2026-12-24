@@ -9,7 +9,7 @@
     {"wording": "The flight has departed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight leaves China."},
     {"wording": "The flight has arrived.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight lands, placed at the destination country."},
     {"wording": "Released From Import Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Import clearance done in the destination country."},
-    {"wording": "Shipment Depart From Transit Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves the airport for the delivering carrier."},
+    {"wording": "Shipment Depart From Transit Airport", "language": "en", "template": "departed_transit_airport", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves the airport for the delivering carrier."},
     {"wording": "The shipment has been sent to the next station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "In the destination country."},
     {"wording": "Arrived at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "In the destination country, placed at the country alone."},
     {"wording": "On the way, In transit to local Post Office - Allow two to three additional days for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "USPS's scan, copied with its explanation after a comma, at a distribution centre."},

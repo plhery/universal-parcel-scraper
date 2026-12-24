@@ -235,7 +235,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-10",
       "note": "Unloaded at a sorting center.",
-      "template": "arrived_facility"
+      "template": "arrived_sorting_center"
     },
     {
       "code": "DMSCD",

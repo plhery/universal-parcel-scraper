@@ -123,6 +123,7 @@
     {
       "wording": "Arrived At Transit Airport",
       "language": "en",
+      "template": "arrived_transit_airport",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
@@ -131,6 +132,7 @@
     {
       "wording": "Shipment Depart From Transit Airport",
       "language": "en",
+      "template": "departed_transit_airport",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",

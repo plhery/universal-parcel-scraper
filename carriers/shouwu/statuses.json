@@ -78,8 +78,7 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Written on schedule two hours after the order data, days before the first facility scan: no one has the parcel yet, though the page's status turns In Transit with it. The parser reads one written a day or more after the order data as the acceptance.",
-      "template": "shipment_info_received"
+      "note": "Written on schedule two hours after the order data, days before the first facility scan: no one has the parcel yet, though the page's status turns In Transit with it. The parser reads one written a day or more after the order data as the acceptance."
     },
     {
       "wording": "Arrival processing center",
@@ -93,9 +92,9 @@
       "wording": "Package processing completed",
       "stage": "accepted",
       "language": "en",
+      "template": "processed_by_carrier",
       "confirmedBy": "live",
-      "note": "The warehouse done with the parcel before its flight, which the page's Preparing status still covers.",
-      "template": "being_processed"
+      "note": "The warehouse done with the parcel before its flight, which the page's Preparing status still covers."
     },
     {
       "wording": "Arrived at Shanghai Pudong Airport",
@@ -375,7 +374,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
       "note": "On the way to the airline, written with the export declaration and before the flight.",
-      "template": "handed_to_airline"
+      "template": "to_airport"
     },
     {
       "wording": "The goods have been sent to the next station",
@@ -738,6 +737,7 @@
       "wording": "Your package is in transit to Colis Privé",
       "stage": "accepted",
       "language": "en",
+      "template": "to_delivery_company",
       "confirmedBy": "live",
       "note": "Relayed from Colis Privé before it has the parcel. The row comes before the parcel leaves Shouwu's warehouse, beside its intake and processing: the line has the parcel, which has not moved."
     },
@@ -1152,8 +1152,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "Leaving the warehouse at the origin, seconds after its processing.",
-      "template": "departed_facility"
+      "note": "Leaving the warehouse at the origin, seconds after its processing."
     },
     {
       "wording": "Estimated time of take-off",
@@ -1177,8 +1176,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "China's export clearance, a day before the flight; the parcel is not held in customs.",
-      "template": "export_customs_cleared"
+      "note": "China's export clearance, a day before the flight; the parcel is not held in customs."
     },
     {
       "wording": "The flight has departed",
@@ -1340,7 +1338,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-11",
       "note": "Shouwu's row after the import clearance, days before the delivering partner's depot and round: a delivery planned, not under way.",
-      "template": "delivery_in_preparation"
+      "template": "delivery_scheduled"
     },
     {
       "wording": "In transit.",
@@ -1638,7 +1636,7 @@
     {"wording": "Completed the customs clearance process at destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The release by the destination country's customs, a day after \"Shipment started the customs clearance process at destination\".", "template": "import_customs_cleared"},
     {"wording": "During transportation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "On the way in the destination country, after customs.", "template": "on_the_way"},
     {"wording": "During delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "An agent's timer writes it, a day or two after \"During transportation\" at the same second of the hour as its other rows: no scan and no round, so the parser holds it back as written ahead."},
-    {"wording": "Shipment not yet received or processed", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's record of the parcel's data, before it receives the parcel."},
+    {"wording": "Shipment not yet received or processed", "stage": "registered", "language": "en", "template": "awaiting_delivery_company", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's record of the parcel's data, before it receives the parcel."},
     {"wording": "Processed at the sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's sorting, before it plans the delivery."},
     {"wording": "Delivery planned at the CityHub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile planning the delivery from its local hub."},
     {"wording": "Delivery planned in the route of the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The parcel added to a courier's round, before the courier takes it."},
@@ -1791,7 +1789,7 @@
     {"wording": "The shipment is available for pick-up from the retail outlet as of now.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "DHL's retail outlet keeping the parcel for the recipient after that round."},
     {"wording": "签收,The recipient has picked up the shipment from the retail outlet", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "DHL's collection by the recipient at the retail outlet, after Shouwu's 签收 (signed for)."},
     {"wording": "Delivery failed Note: Delivery address could not be located. Please verify and provide correct address information. For assistance, Contact SwiftX at …", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "SwiftX's round in the United States that could not find the address, a day after its out-for-delivery row; its pattern covers any note after \"Delivery failed Note:\"."},
-    {"wording": "末公里交接完成 | Shipment Received in Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A last mile in the United Kingdom taking the parcel into its depot, its row after Shouwu's 末公里交接完成 (last-mile hand-over done).", "template": "arrived_facility"},
+    {"wording": "末公里交接完成 | Shipment Received in Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A last mile in the United Kingdom taking the parcel into its depot, its row after Shouwu's 末公里交接完成 (last-mile hand-over done).", "template": "arrived_delivery_depot"},
     {"wording": "末公里交接完成 | Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "That last mile's round, after the same Chinese label."},
     {"wording": "末公里异常 | Unable to access delivery point", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "That last mile's courier could not reach the door, hours after the round began, after Shouwu's 末公里异常 (last-mile problem): an attempt that did not deliver."},
     {"wording": "Shipment departed from airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving the airport in Hong Kong with the parcel, days after the line handed it to the airport and before the arrival at the destination airport."},
@@ -1799,7 +1797,7 @@
     {"wording": "Notified customs broker for pickup", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The customs broker told to collect the shipment for import clearance, hours after its arrival in the destination country and before the clearance is done."},
     {"wording": "Customs clearance in destination country completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The import cleared at the destination, after \"Under Clearance 邮件待清关\": the parcel moves on."},
     {"wording": "快件正在清关", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The import clearance under way, two hours after the arrival at the destination airport."},
-    {"wording": "Shipment Depart From Transit Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel leaving an airport on the way in the destination country, after the import release."},
+    {"wording": "Shipment Depart From Transit Airport", "language": "en", "template": "departed_transit_airport", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel leaving an airport on the way in the destination country, after the import release."},
     {"wording": "USPS picked up item", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS collecting the parcel from the line after the flight and the import release, long after Shouwu accepted it in China: a hand-over to the last mile, as \"Accepted at USPS facility\" reads, not the sender's."},
     {"wording": "Departed Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS sending the parcel on from the post office that took it in, hours after its pickup."},
     {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS's status while the parcel moves between its facilities on schedule, at the minute of its \"In Transit to Next Facility\".", "template": "on_the_way"},
@@ -1893,9 +1891,9 @@
     {"wording": "Package departed from warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
     {"wording": "Export customs clearance in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The clearance out of China, the day before the flight."},
     {"wording": "Import customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22"},
-    {"wording": "Import customs release", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "customs_cleared"},
+    {"wording": "Import customs release", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "import_customs_cleared"},
     {"wording": "Arrived at destination depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The last mile's depot in Sweden, before the round."},
-    {"wording": "Information that the parcel is delivered successfully - Letter Box", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "The last mile's delivery into the letterbox in Sweden."},
+    {"wording": "Information that the parcel is delivered successfully - Letter Box", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered_mailbox", "note": "The last mile's delivery into the letterbox in Sweden."},
     {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A Dutch last mile's row after it received and processed the parcel."},
     {"wording": "Out for Delivery, Your shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"wording": "Delivery Successful, Your shipment has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},

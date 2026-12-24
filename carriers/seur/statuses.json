@@ -222,6 +222,7 @@
       "code": "LJ105",
       "wording": "LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.",
       "language": "es",
+      "template": "redirected_to_pickup_point",
       "stage": "in_transit",
       "confirmedBy": "live"
     },

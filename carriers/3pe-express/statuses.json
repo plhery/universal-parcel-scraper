@@ -28,7 +28,7 @@
     {"code": "OK", "wording": "已递送", "english": "Delivered", "stage": "delivered", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "UPS's scan in Chinese."},
     {"code": "TF", "wording": "Tariff Feedback", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A record of the duty, seconds after the delivery: not a scan, so the parcel keeps the stage it had."},
     {"code": "FE", "wording": "Airline Handover Exception", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A hand-over to the airline that did not go through, before the origin airport took the parcel in: no step was taken, so the parcel keeps the stage it had."},
-    {"code": "SD", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "label_created"},
+    {"code": "SD", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "shipment_info_received"},
     {"code": "PU", "wording": "Shipment Pickup", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "3PE's collection in China."},
     {"code": "PL", "wording": "Processing at Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processed_sorting_center"},
     {"code": "AO", "wording": "Arrived at Origin Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_origin_airport"},

@@ -474,6 +474,7 @@
       "code": "77573",
       "wording": "Redirected to Pick Up Point",
       "language": "en",
+      "template": "redirected_to_pickup_point",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The last-mile carrier recording the pickup point chosen for the delivery, hours after its shipping data and days before Maersk's facility scans: a notice that moves nothing, so the parcel keeps the stage of the scan before it."

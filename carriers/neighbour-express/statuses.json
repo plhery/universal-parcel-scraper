@@ -135,6 +135,7 @@
       "code": "505",
       "wording": "Delivery may be delayed due, Parcel Delayed",
       "language": "en",
+      "template": "delivery_may_be_delayed",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",

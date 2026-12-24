@@ -118,7 +118,7 @@
     {"wording": "SEIZED BY CUSTOMS - USA", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"wording": "ESTIMATED DELIVERY", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "An estimate, not a scan: it keeps the stage of the scan before it."},
     {"wording": "ETA CHANGED", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "A changed estimate, not a scan: it keeps the stage of the scan before it."},
-    {"wording": "RESCHEDULED TO NEXT DELIVERY DAY", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "The delivery moves to the next delivery day: a notice, not a scan, so it keeps the stage of the scan before it."},
+    {"wording": "RESCHEDULED TO NEXT DELIVERY DAY", "language": "en", "template": "delivery_postponed_next_day", "confirmedBy": "bundle", "unmapped": true, "note": "The delivery moves to the next delivery day: a notice, not a scan, so it keeps the stage of the scan before it."},
     {"wording": "REMINDER TO SCHEDULE REDELIVERY", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "A notice, not a scan: it keeps the stage of the scan before it."},
     {"wording": "DELIVERY CONFIRMATION NOTICE SENT", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "A notice, not a scan: it keeps the stage of the scan before it."},
     {"wording": "PACKAGE RETURN NOTICE GENERATED", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "A notice, not a scan: it keeps the stage of the scan before it."},

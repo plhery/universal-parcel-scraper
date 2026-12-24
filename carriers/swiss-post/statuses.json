@@ -1191,7 +1191,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "shipment_info_received"
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "Données d’envoi transmises – Envoi pas encore remis à la Poste",
@@ -1199,7 +1199,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "shipment_info_received"
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "Shipment data transmitted – Shipment not yet handed over to Swiss Post",
@@ -1207,7 +1207,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "shipment_info_received"
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "Verzollungsprozess",

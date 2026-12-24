@@ -18,6 +18,6 @@
     {"wording": "Send Express item to customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The item passed to customs."},
     {"wording": "Retured Express item from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Back from customs, as Haypost spells it: the journey goes on."},
     {"wording": "Receive item from customer (Otb)", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
-    {"wording": "Return item from customs (Otb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "import_customs_cleared"}
+    {"wording": "Return item from customs (Otb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "export_customs_cleared"}
   ]
 }

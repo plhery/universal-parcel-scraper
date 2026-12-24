@@ -143,6 +143,7 @@
       "code": "FPX_O_IRI",
       "wording": "Shipping label created, usps awaiting item",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28"

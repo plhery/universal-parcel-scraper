@@ -3,7 +3,7 @@
   "entries": [
     {"code": "0/0", "wording": "The parcel was handed over to GLS.", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "In Dutch: \"Pakket ontvangen door GLS\".", "template": "received_by_carrier"},
     {"code": "0/29", "wording": "Data creation/sorted as Business-Small Parcel", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Sorted on arrival as a small business parcel."},
-    {"code": "0/100", "wording": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender's data reached GLS; GLS does not have the parcel yet."},
+    {"code": "0/100", "wording": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live", "note": "The sender's data reached GLS; GLS does not have the parcel yet."},
     {"code": "0/1480", "wording": "The parcel was provided by the sender for collection by GLS.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender has the parcel ready for GLS to collect. In Dutch: \"Pakket gereed voor overdracht aan GLS\"."},
     {"code": "1/0", "wording": "The parcel has left the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "1/124", "wording": "The parcel was picked up in the GLS ParcelShop by GLS.", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "GLS took the parcel from the ParcelShop the sender left it at."},
@@ -11,7 +11,7 @@
     {"code": "2/29", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "template": "arrived_sorting_center"},
     {"code": "2/79", "wording": "Aangekomen op GLS depot", "language": "nl", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "2/106", "wording": "Aangekomen op GLS depot - handmatige sortering", "language": "nl", "stage": "in_transit", "confirmedBy": "portal"},
-    {"code": "2/124", "wording": "The parcel has reached the ParcelShop.", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "The ParcelShop arrival. Before GLS has the parcel (scan state 0) it is the sender's drop-off, staged accepted; once the scan's state is delivered (4) it is the recipient's pickup point, staged ready_for_pickup."},
+    {"code": "2/124", "wording": "The parcel has reached the ParcelShop.", "language": "en", "template": "at_parcel_shop", "unmapped": true, "confirmedBy": "portal", "note": "The ParcelShop arrival. Before GLS has the parcel (scan state 0) it is the sender's drop-off, staged accepted; once the scan's state is delivered (4) it is the recipient's pickup point, staged ready_for_pickup."},
     {"code": "2/1241", "wording": "Pakket is door de klant aangeleverd bij een GLS ParcelShop", "language": "nl", "stage": "accepted", "confirmedBy": "portal", "note": "The sender left the parcel at a GLS ParcelShop."},
     {"code": "3/0", "wording": "The parcel has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live"},
     {"code": "3/120", "wording": "The parcel has been delivered / dropped off.", "language": "en", "stage": "delivered", "confirmedBy": "live"},
@@ -21,7 +21,7 @@
     {"code": "3/8960", "wording": "The parcel has been collected by the recipient from the ParcelLocker.", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The recipient took the parcel out of the locker."},
     {"code": "4/1", "wording": "Niet afgeleverd - adres niet bereikbaar", "language": "nl", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "4/40", "wording": "Niet afgeleverd - Niet Thuis Bericht", "language": "nl", "stage": "failed_attempt", "confirmedBy": "portal"},
-    {"code": "4/260", "wording": "Niet afgeleverd - aflevering eerstvolgende werkdag", "language": "nl", "stage": "failed_attempt", "confirmedBy": "portal"},
+    {"code": "4/260", "wording": "Niet afgeleverd - aflevering eerstvolgende werkdag", "language": "nl", "template": "delivery_failed_next_day", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "11/0", "wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "On the van for delivery that day. In Dutch: \"Onderweg - geladen voor aflevering\".", "template": "out_for_delivery_today"},
     {"code": "12/37", "wording": "Niet in levering - bedrijf gesloten", "language": "nl", "unmapped": true, "confirmedBy": "portal", "note": "Not taken out on a round: the business is closed."},
     {"code": "12/80", "wording": "Not out for delivery - delivery planned", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "Not taken out on a round: the delivery is planned for a later day."},
@@ -78,7 +78,7 @@
     {"code": "895/0", "wording": "A claim has been opened for this parcel.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement."},
     {"code": "897/0", "wording": "The claim has been settled.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement."},
     {"code": "941/0", "wording": "The order for the same day delivery has been received.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement."},
-    {"code": "941/480", "wording": "The parcel could not be delivered. A second delivery attempt takes place the next working day.", "language": "en", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"code": "941/480", "wording": "The parcel could not be delivered. A second delivery attempt takes place the next working day.", "language": "en", "template": "delivery_failed_next_day", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"code": "951/0", "wording": "The order for evening delivery on the next working day has been received.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement."}
   ]
 }

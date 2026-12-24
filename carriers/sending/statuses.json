@@ -9,7 +9,7 @@
     {"wording": "Salida en ruta nacional", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Left on the line haul to the delivering branch.", "template": "departed_facility"},
     {"wording": "Reception in the delegation", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-25", "note": "ParcelsApp's English for \"Mercancia recogida\", at the same minute as the tracker's scan; stored as that wording."},
     {"wording": "Out in national route", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-25", "note": "ParcelsApp's English for \"Salida en ruta nacional\", at the same minute as the tracker's scan; stored as that wording."},
-    {"wording": "El envio ha llegado a tu delegacion mas cercana", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "At the delivering branch; often dated to the day alone.", "template": "arrived_facility"},
+    {"wording": "El envio ha llegado a tu delegacion mas cercana", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "At the delivering branch; often dated to the day alone.", "template": "arrived_delivery_depot"},
     {"wording": "Tu envio esta en reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "portal", "template": "out_for_delivery"},
     {"wording": "Has sido ausente", "stage": "failed_attempt", "language": "es", "confirmedBy": "portal", "note": "The recipient was not in.", "template": "recipient_absent"},
     {"wording": "Direccion incorrecta - faltan datos", "stage": "failed_attempt", "language": "es", "confirmedBy": "portal", "note": "The address lacks details; the parcel went out again.", "template": "wrong_address"},

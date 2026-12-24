@@ -679,7 +679,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Sent to the airport with China's export declaration under way: before the flight.",
-      "template": "departed_facility"
+      "template": "to_airport"
     },
     {
       "wording": "出口报关完成(Export customs clearance completed)",
@@ -695,8 +695,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "At the airport its flight leaves from, with the flight's day: its pattern covers any day.",
-      "template": "arrived_origin_airport"
+      "note": "At the airport its flight leaves from, with the flight's day: its pattern covers any day."
     },
     {
       "wording": "航班起飞（Flight departure）",

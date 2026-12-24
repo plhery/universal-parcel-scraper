@@ -1,7 +1,7 @@
 {
   "carrier": "chit-chats",
   "entries": [
-    { "code": "pre_transit", "wording": "Shipment created, Chit Chats awaiting item", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The label: Chit Chats does not have the parcel yet. Older shipments file their own scans under no status." },
+    { "code": "pre_transit", "wording": "Shipment created, Chit Chats awaiting item", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live", "note": "The label: Chit Chats does not have the parcel yet. Older shipments file their own scans under no status." },
     { "code": "in_transit", "wording": "Received by Chit Chats", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The drop-off at a Chit Chats location, filed under in transit." },
     { "code": "in_transit", "wording": "Arrived at Chit Chats facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "in_transit", "wording": "Departed from Chit Chats facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

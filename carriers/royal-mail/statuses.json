@@ -174,7 +174,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
       "note": "The sender's despatch notice, before Royal Mail has the item; also worded \"Sender preparing item\".",
-      "template": "shipment_info_received"
+      "template": "shipped"
     },
     {
       "code": "EVAIP",
@@ -326,7 +326,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Same notice as EVAIP.",
-      "template": "shipment_info_received"
+      "template": "shipped"
     },
     {
       "code": "EVJOE",
@@ -391,11 +391,11 @@
       "code": "EVNAR",
       "wording": "Due for Redelivery the Next Working Day",
       "language": "en",
+      "template": "delivery_failed_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "The morning after a missed delivery; the redelivery round comes as its own out-for-delivery scan.",
-      "template": "delivery_failed_retry"
+      "note": "The morning after a missed delivery; the redelivery round comes as its own out-for-delivery scan."
     },
     {
       "code": "EVNSR",
@@ -441,8 +441,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The round could not attempt the delivery: a missed delivery, as EVKAI's.",
-      "template": "delivery_failed"
+      "note": "The round could not attempt the delivery: a missed delivery, as EVKAI's."
     },
     {
       "code": "EVNDA",
@@ -451,8 +450,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "Kept at a Customer Service Point after missed deliveries, for the recipient to collect or book a redelivery.",
-      "template": "ready_for_pickup"
+      "note": "Kept at a Customer Service Point after missed deliveries, for the recipient to collect or book a redelivery."
     },
     {
       "code": "EVNAE",
@@ -461,8 +459,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "EVNDA's wording, minutes after the day's round with no scan of the attempt: the item kept for the recipient to collect or book a redelivery.",
-      "template": "ready_for_pickup"
+      "note": "EVNDA's wording, minutes after the day's round with no scan of the attempt: the item kept for the recipient to collect or book a redelivery."
     },
     {
       "code": "EVNSC",
@@ -570,7 +567,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
       "note": "A parcel shop keeping the item for its recipient, as EVPLA does at a branch or locker.",
-      "template": "ready_at_shop"
+      "template": "ready_for_pickup"
     },
     {
       "code": "PSPLC",

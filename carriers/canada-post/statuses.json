@@ -235,8 +235,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The scan type is Attempted; the item then goes to a post office for pickup.",
-      "template": "failed_to_pickup_point"
+      "note": "The scan type is Attempted; the item then goes to a post office for pickup."
     },
     {
       "code": "1488",
@@ -244,8 +243,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The scan type is Attempted; the item then goes to a post office for pickup.",
-      "template": "failed_to_pickup_point"
+      "note": "The scan type is Attempted; the item then goes to a post office for pickup."
     },
     {
       "code": "1434",
@@ -259,16 +257,14 @@
       "wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live",
-      "template": "delivered_mailbox"
+      "confirmedBy": "live"
     },
     {
       "code": "1442",
       "wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live",
-      "template": "delivered_mailbox"
+      "confirmedBy": "live"
     },
     {
       "code": "1462",
@@ -329,8 +325,7 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Arrival before the customs review.",
-      "template": "in_customs"
+      "note": "Arrival before the customs review."
     },
     {
       "code": "0800",
@@ -448,6 +443,7 @@
       "code": "0621",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-28",
@@ -457,6 +453,7 @@
       "code": "1414",
       "wording": "Item rescheduled for delivery next business day.",
       "language": "en",
+      "template": "delivery_failed_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
@@ -520,6 +517,7 @@
     {
       "wording": "Delivery Attempt Made / Rescheduled for delivery next business day",
       "language": "en",
+      "template": "delivery_failed_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
       "note": "Listed on Canada Post's tracking statuses page (https://www.canadapost-postescanada.ca/cpc/en/support/kb/tracking/tracking-statuses.page). An attempt that did not succeed: the package went back to the depot, cannot be collected from a post office yet, and the next attempt is normally the next business day."
@@ -805,6 +803,7 @@
       "code": "0622",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -813,6 +812,7 @@
       "code": "0623",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -821,6 +821,7 @@
       "code": "0624",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -829,6 +830,7 @@
       "code": "0625",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -837,6 +839,7 @@
       "code": "0626",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -845,6 +848,7 @@
       "code": "0627",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -853,6 +857,7 @@
       "code": "0628",
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -879,8 +884,7 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23",
-      "template": "in_customs"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "0710",
@@ -1169,8 +1173,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23",
-      "template": "failed_to_pickup_point"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "1436",
@@ -1178,8 +1181,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23",
-      "template": "failed_to_pickup_point"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "1437",
@@ -1187,8 +1189,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23",
-      "template": "failed_to_pickup_point"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "1438",
@@ -1196,13 +1197,13 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23",
-      "template": "failed_to_pickup_point"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "1443",
       "wording": "Attempted delivery. Item rescheduled for delivery next business day.",
       "language": "en",
+      "template": "delivery_failed_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -1211,6 +1212,7 @@
       "code": "1444",
       "wording": "Delivery scheduled for next business day",
       "language": "en",
+      "template": "delivery_next_working_day",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -1435,6 +1437,7 @@
       "code": "2414",
       "wording": "Item rescheduled for delivery next business day.",
       "language": "en",
+      "template": "delivery_failed_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"

@@ -20,7 +20,7 @@
     {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "official-doc"},
     {"wording": "Undelivered-High Security Area/Consignee Need to permit to enter Location", "stage": "failed_attempt", "language": "en", "confirmedBy": "official-doc"},
     {"wording": "Load Recived After Cut Off", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "The load reached the delivery branch after the day's cut-off; spelling as in the tracker script."},
-    {"wording": "Delivery will be arranged next business day", "language": "en", "confirmedBy": "official-doc", "note": "A rescheduling notice the tracker groups with the delivery step."},
+    {"wording": "Delivery will be arranged next business day", "language": "en", "template": "delivery_next_working_day", "confirmedBy": "official-doc", "note": "A rescheduling notice the tracker groups with the delivery step."},
     {"wording": "POD Uploaded", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Proof of delivery uploaded."},
     {"wording": "Sent to Origin(RTO)", "stage": "returned", "language": "en", "confirmedBy": "official-doc"},
     {"wording": "Undelivered", "stage": "failed_attempt", "language": "en", "confirmedBy": "official-doc"}

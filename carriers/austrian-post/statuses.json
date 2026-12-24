@@ -2307,7 +2307,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "template": "ready_at_shop"
+      "template": "ready_for_pickup"
     },
     {
       "wording": "Versender∗in bereitet die Sendung für den Versand vor",

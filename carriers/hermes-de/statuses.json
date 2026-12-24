@@ -171,8 +171,7 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "Delivered to an employee at the address, as at a business.",
-      "template": "delivered"
+      "note": "Delivered to an employee at the address, as at a business."
     },
     {
       "code": "DELIVERED_DROPOFF",
@@ -208,16 +207,14 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "Put into a Hermes Box by the driver, under the box's own code.",
-      "template": "ready_at_locker"
+      "note": "Put into a Hermes Box by the driver, under the box's own code."
     },
     {
       "code": "HBX_DEPOSITED_BY_DRIVER",
       "wording": "Die Sendung liegt in der Hermes Box max. 72 Stunden zur Abholung bereit.",
       "language": "de",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live",
-      "template": "ready_at_locker"
+      "confirmedBy": "live"
     },
     {
       "code": "HBX_COLLECTED_BY_CUSTOMER",
@@ -639,10 +636,10 @@
     {
       "wording": "Empfänger*in wurde nicht angetroffen. Neuer Zustellversuch erfolgt am nächsten Werktag oder WunschZustellung buchen.",
       "language": "de",
+      "template": "absent_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-23",
-      "template": "recipient_absent"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "ANNOUNCED",
@@ -659,7 +656,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "picked_up"
+      "template": "collected_from_shop"
     },
     {
       "wording": "The shipment was prepared in … for further shipping.",
@@ -667,7 +664,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "processed_sorting_center"
+      "template": "ready_for_transport"
     },
     {
       "wording": "Die Sendung wurde von Hermes in … übernommen und wird für den weiteren Versand vorbereitet.",
@@ -683,7 +680,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "picked_up"
+      "template": "collected_from_shop"
     },
     {
       "wording": "Empfänger*in wurde nicht angetroffen.",
@@ -698,16 +695,14 @@
       "language": "de",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "out_for_delivery"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "The Shipment was loaded into the delivery vehicle and will be delivered to the parcel shop.",
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "out_for_delivery"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "Die Sendung wurde vom Absender im PaketShop … abgegeben.",
@@ -731,7 +726,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "processed_sorting_center"
+      "template": "ready_for_transport"
     },
     {
       "wording": "Die Sendung wurde für den Weiterversand vorbereitet.",
@@ -739,7 +734,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "processed_sorting_center"
+      "template": "ready_for_transport"
     },
     {
       "wording": "Die Sendung ist in der Zielregion … angekommen.",
@@ -786,16 +781,14 @@
       "language": "de",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "ready_at_shop"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "The shipment is ready for pick up in the Hermes parcel shop …",
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "ready_at_shop"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "The shipment was delivered to a neighbour.",

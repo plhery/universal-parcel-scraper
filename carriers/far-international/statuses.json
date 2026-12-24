@@ -17,11 +17,11 @@
     {"wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "Shown as 快件已签收 DELIVERED."},
     {"wording": "Arrived at departure transport hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "Last Mile Label Create", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "The last-mile carrier's label, often listed after the parcel has reached the departure hub: no step back."},
-    {"wording": "Leaving from departure country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
+    {"wording": "Leaving from departure country", "stage": "in_transit", "language": "en", "template": "leaving_origin_country", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "Flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "开始清关", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "Clearance started at the destination."},
     {"wording": "At destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
-    {"wording": "Picked up by Customs clearance company", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "The customs broker at the destination collects the parcel for clearance.", "template": "import_customs_started"},
+    {"wording": "Picked up by Customs clearance company", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "The customs broker at the destination collects the parcel for clearance.", "template": "in_customs"},
     {"wording": "Clearance started", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "template": "import_customs_started"},
     {"wording": "Customs Released", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "template": "import_customs_cleared"},
     {"wording": "Handover To Last Mile", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "template": "handed_to_local_carrier"},
@@ -29,7 +29,7 @@
     {"wording": "Transferred to Next Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "template": "to_next_facility"},
     {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "template": "on_the_way"},
     {"wording": "In Transit to Destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24", "template": "on_the_way"},
-    {"wording": "Arrived at Destination Office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-06", "note": "The last-mile carrier's arrival at the office that delivers the parcel, after In Transit to Destination; it names no collection.", "template": "arrived_facility"},
+    {"wording": "Arrived at Destination Office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-06", "note": "The last-mile carrier's arrival at the office that delivers the parcel, after In Transit to Destination; it names no collection.", "template": "arrived_delivery_depot"},
     {"wording": "进口清关完成", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "Import clearance completed.", "template": "import_customs_cleared"},
     {"wording": "Received by local delivery company", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "Received at Local Distribution Center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The last-mile carrier's arrival at a local hub between its destination office's scans; it names no collection."},
@@ -61,7 +61,7 @@
     {"wording": "Your parcel is at our national hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "InPost in Britain: its national hub, before the depot that delivers."},
     {"wording": "Your parcel has arrived at your delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot", "note": "InPost in Britain: the depot that delivers, before the round."},
     {"wording": "Your parcel is with one of our drivers for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery", "note": "InPost's round in Britain."},
-    {"wording": "Your parcel is with one of our drivers for delivery (due between … - …)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery", "note": "The same round with the hours the parcel is due between. Its pattern covers any hours."},
+    {"wording": "Your parcel is with one of our drivers for delivery (due between … - …)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same round with the hours the parcel is due between. Its pattern covers any hours."},
     {"wording": "We've updated your preferred safe place", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "InPost's note of the safe place the recipient chose, before the parcel reaches the depot that delivers: a choice, not a movement, so the parcel keeps the stage of the scan before it."}
   ]
 }

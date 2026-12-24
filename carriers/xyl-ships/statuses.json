@@ -3,7 +3,7 @@
   "entries": [
     {"wording":"Delivered","language":"en","stage":"delivered","confirmedBy":"live","firstSeen":"2026-11-17"},
     {"wording":"Parcel currently being delivered","language":"en","stage":"out_for_delivery","confirmedBy":"live","firstSeen":"2026-11-17"},
-    {"wording":"The courier has received this parcel for delivery and will set a delivery time shortly","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-11-17","note":"Handed to the delivering courier with no round set yet; the round itself follows, a day later on the history read.","template":"driver_assigned"},
+    {"wording":"The courier has received this parcel for delivery and will set a delivery time shortly","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-11-17","note":"Handed to the delivering courier with no round set yet; the round itself follows, a day later on the history read.","template":"handed_to_local_carrier"},
     {"wording":"Arriving at the destination city, about to distribute to the post office","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-11-17"},
     {"wording":"Leave the transit hub, transport to the destination city","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-11-17","template":"departed_facility"},
     {"wording":"Arriving at the transit hub, waiting for distribution","language":"en","stage":"in_transit","confirmedBy":"live","firstSeen":"2026-11-17","template":"arrived_facility"},

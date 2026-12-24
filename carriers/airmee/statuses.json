@@ -262,10 +262,10 @@
       "code": "DROPOFF_CONFIRMED",
       "wording": "Delivered (unattended)",
       "language": "en",
+      "template": "delivered_no_handover",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivered"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "DROPOFF_CONFIRMED",

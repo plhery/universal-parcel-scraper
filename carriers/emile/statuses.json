@@ -263,6 +263,7 @@
     {
       "wording": "DELIVERY MAY BE DELAYED DUE TO",
       "language": "en",
+      "template": "delivery_may_be_delayed",
       "stage": "in_transit",
       "confirmedBy": "bundle",
       "note": "A notice that delivery may be late, not a failure. Emile's page shows it as delayed."
@@ -311,6 +312,7 @@
       "code": "69",
       "wording": "DELIVERY MAY BE DELAYED DUE",
       "language": "en",
+      "template": "delivery_may_be_delayed",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
@@ -363,7 +365,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "delayed"
+      "template": "delivery_may_be_delayed"
     },
     {
       "wording": "DELIVERED (…)",

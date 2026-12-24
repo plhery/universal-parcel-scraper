@@ -1,7 +1,7 @@
 {
   "carrier": "gls-at",
   "entries": [
-    {"wording": "Die Paketdaten wurden im GLS IT-System erfasst; das Paket wurde noch nicht an GLS übergeben.", "stage": "registered", "language": "de", "confirmedBy": "portal", "note": "The sender registered the parcel; GLS does not have it yet."},
+    {"wording": "Die Paketdaten wurden im GLS IT-System erfasst; das Paket wurde noch nicht an GLS übergeben.", "stage": "registered", "language": "de", "template": "awaiting_delivery_company", "confirmedBy": "portal", "note": "The sender registered the parcel; GLS does not have it yet."},
     {"wording": "Das Paket wurde vom Versender zur Abholung durch GLS bereitgestellt.", "stage": "registered", "language": "de", "confirmedBy": "portal", "note": "The sender has the parcel ready for GLS to collect."},
     {"wording": "Das Paket wurde durch GLS abgeholt.", "stage": "accepted", "language": "de", "confirmedBy": "portal"},
     {"wording": "Das Paket wurde durch GLS übernommen.", "stage": "accepted", "language": "de", "confirmedBy": "portal"},
@@ -12,7 +12,7 @@
     {"wording": "Das Paket konnte nicht zugestellt werden, da der Empfänger nicht angetroffen wurde.", "stage": "failed_attempt", "language": "de", "confirmedBy": "portal"},
     {"wording": "Der Empfänger wurde mittels E-Mail über den Zustell-/Abholversuch informiert.", "stage": "failed_attempt", "language": "de", "confirmedBy": "portal", "note": "GLS e-mailed the recipient about the delivery attempt."},
     {"wording": "Das Paket befindet sich im Ziel-Paketzentrum. Es konnte nicht zugestellt werden, da der Empfänger nicht angetroffen wurde.", "stage": "failed_attempt", "language": "de", "confirmedBy": "portal", "note": "Back at the delivering depot after a missed delivery."},
-    {"wording": "Das Paket ist im GLS PaketShop eingetroffen.", "stage": "ready_for_pickup", "language": "de", "confirmedBy": "portal"},
+    {"wording": "Das Paket ist im GLS PaketShop eingetroffen.", "stage": "ready_for_pickup", "language": "de", "template": "at_parcel_shop", "confirmedBy": "portal"},
     {"wording": "Das Paket wurde im GLS PaketShop zugestellt (siehe PaketShop-Anzeige).", "stage": "ready_for_pickup", "language": "de", "confirmedBy": "portal", "note": "Left at a GLS PaketShop for the recipient to collect."},
     {"wording": "Das Paket wurde erfolgreich zugestellt.", "stage": "delivered", "language": "de", "confirmedBy": "portal"},
     {"wording": "Daten übermittelt", "stage": "registered", "language": "de", "confirmedBy": "portal", "note": "The tracking page's headline status, not a scan."},

@@ -1,7 +1,7 @@
 {
   "carrier": "osm-worldwide",
   "entries": [
-    {"code": "OSM02", "wording": "Shipping label created - OSM awaiting item", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The shipper's label, before OSM has the parcel."},
+    {"code": "OSM02", "wording": "Shipping label created - OSM awaiting item", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The shipper's label, before OSM has the parcel."},
     {"code": "OSM04", "wording": "Arrived at OSM facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "Each OSM facility the parcel reaches, the first as well."},
     {"code": "OSM05", "wording": "Departed OSM facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
     {"code": "OSM06", "wording": "Package arrived at courier partner", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The hand-over to the last mile partner, which the tracker does not name."},

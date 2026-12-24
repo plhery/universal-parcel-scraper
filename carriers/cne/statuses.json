@@ -122,12 +122,14 @@
     {
       "wording": "Arrived At Transit Airport",
       "language": "en",
+      "template": "arrived_transit_airport",
       "stage": "in_transit",
       "confirmedBy": "live"
     },
     {
       "wording": "Shipment Depart From Transit Airport",
       "language": "en",
+      "template": "departed_transit_airport",
       "stage": "in_transit",
       "confirmedBy": "live"
     },
@@ -227,6 +229,7 @@
     {
       "wording": "A Packstation was selected as the new delivery address.",
       "language": "en",
+      "template": "redirected_to_locker",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
@@ -235,6 +238,7 @@
     {
       "wording": "Pendiente de recepción en CTT Express",
       "language": "es",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
@@ -303,7 +307,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "template": "arrived_delivery_depot"
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "On Board with Courier",
@@ -542,7 +546,7 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "template": "delivered",
+      "template": "delivered_safe_place",
       "note": "The British last mile's delivery, left where the recipient allowed."
     },
     {

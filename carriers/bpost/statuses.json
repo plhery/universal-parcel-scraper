@@ -363,7 +363,6 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "template": "recipient_absent",
       "note": "bpost's round, or a post's abroad, that found nobody home: another one follows."
     },
     {

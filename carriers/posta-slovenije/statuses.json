@@ -35,6 +35,6 @@
     { "code": "N", "wording": "The item is expected to be delivered today. The item is out for doorstep delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today" },
     { "code": "VR", "wording": "The item has been picked up. The item was delivered to the doorstep", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_door" },
     { "code": "VR", "wording": "The item has been picked up. The item was picked up at the post office", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient" },
-    {"code": "NAJ", "wording": "The item information has been received in the Pošta Slovenije system. The sender has not yet handed over the item to Pošta Slovenije", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
+    {"code": "NAJ", "wording": "The item information has been received in the Pošta Slovenije system. The sender has not yet handed over the item to Pošta Slovenije", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_delivery_company"}
   ]
 }

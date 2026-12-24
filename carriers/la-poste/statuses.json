@@ -620,8 +620,7 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-23",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-23"
     },
     {
       "code": "DISIECIN/MD3",
@@ -742,8 +741,7 @@
       "language": "fr",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivered_reception"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "EXPANN/DR1",
@@ -775,8 +773,7 @@
       "language": "fr",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "dropped_off_shop"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "Votre colis est en cours d'acheminement.",

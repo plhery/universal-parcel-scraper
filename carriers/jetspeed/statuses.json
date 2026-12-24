@@ -8,7 +8,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
       "note": "The delivering courier's round booked, before it starts.",
-      "template": "delivery_in_preparation"
+      "template": "delivery_scheduled"
     },
     {
       "wording": "Shipment entered the local delivery network.",

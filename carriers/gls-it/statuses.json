@@ -131,6 +131,7 @@
     {
       "wording": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
@@ -221,6 +222,7 @@
     {
       "wording": "Delivery scheduled for first next business day.",
       "language": "en",
+      "template": "delivery_next_working_day",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
@@ -379,6 +381,7 @@
     {
       "wording": "Consegna prevista per il giorno lavorativo successivo.",
       "language": "it",
+      "template": "delivery_next_working_day",
       "english": "Delivery scheduled for first next business day.",
       "stage": "in_transit",
       "confirmedBy": "live",
@@ -450,6 +453,7 @@
     {
       "wording": "Spedizione creata, non ancora affidata a GLS",
       "language": "it",
+      "template": "awaiting_delivery_company",
       "english": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.",
       "stage": "registered",
       "confirmedBy": "live",

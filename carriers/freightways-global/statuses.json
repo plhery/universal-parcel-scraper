@@ -91,16 +91,14 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "shipment_info_received"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "Customs Data received – shipment on route to destination country",
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "shipment_info_received"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

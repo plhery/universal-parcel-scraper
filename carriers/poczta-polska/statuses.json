@@ -315,7 +315,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "template": "delivery_failed"
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "P_KOD",

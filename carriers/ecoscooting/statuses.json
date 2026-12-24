@@ -39,7 +39,7 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "template": "ready_at_shop"
+      "template": "pickup_ready_soon"
     },
     {
       "code": "GTMS_PUDO_OVERDUE",
@@ -211,7 +211,7 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "template": "ready_at_shop"
+      "template": "pickup_ready_soon"
     },
     {
       "code": "PUDO_OVERDUE",

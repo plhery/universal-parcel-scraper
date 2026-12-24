@@ -241,6 +241,7 @@
       "code": "26",
       "wording": "The parcel has been redirect to another pickup point",
       "language": "en",
+      "template": "other_pickup_point",
       "confirmedBy": "bundle",
       "note": "State PARCEL_REDIRECTED_TO_ANOTHER_OOH in the official app. An instruction: it keeps the stage of the scan before it."
     },
@@ -299,8 +300,7 @@
       "wording": "We have redirected your parcel to the nearest available pickup point. We will let you know when you can collect it.",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "other_pickup_point"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

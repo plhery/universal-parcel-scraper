@@ -8,7 +8,7 @@
     {"code": "181", "wording": "processing assembling operation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Packed into a bag at the warehouse.", "template": "processing_at_facility"},
     {"code": "190", "wording": "processing, order has been outbounded", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "402", "wording": "clearance in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The export declaration; the plugin labels it apply To customs. It comes at origin, after the warehouse sends the parcel out, and reads as transit like other export clearances.", "template": "export_customs_started"},
-    {"code": "191", "wording": "Delivery to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The plugin does not list the action.", "template": "on_the_way"},
+    {"code": "191", "wording": "Delivery to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The plugin does not list the action.", "template": "to_airport"},
     {"code": "220", "wording": "Cargo flight departured", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "flight_departed"},
     {"code": "230", "wording": "Cargo flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "flight_landed"},
     {"code": "350", "wording": "Clearance handover", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Collected from the airport for import clearance, before the clearance scans. The destination country in 【】 comes first."},

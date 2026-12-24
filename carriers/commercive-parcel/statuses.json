@@ -18,7 +18,7 @@
     {"wording": "Departed national distribution hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Arrived at destination distribution center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Processing at destination distribution center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Processing complete", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Processing complete", "stage": "in_transit", "language": "en", "template": "processed_by_carrier", "confirmedBy": "live"},
     {"wording": "Handed to local delivery carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line hands the parcel to a last-mile carrier it does not name."},
     {"wording": "Arrived at local carrier facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "In transit with local carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

@@ -17,6 +17,9 @@
     },
     {
       "code": "SELLER_PREPARING",
+      "wording": "Awaiting seller dispatch",
+      "language": "en",
+      "template": "awaiting_sender",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-17",
@@ -725,66 +728,66 @@
       "code": "LH_HO_AIRLINE",
       "wording": "Leaving from departure country/region",
       "language": "en",
+      "template": "leaving_origin_country",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "",
-      "template": "departed_origin_country"
+      "note": ""
     },
     {
       "code": "LH_HO_AIRLINE",
       "wording": "En partance du pays/région de départ",
       "language": "fr",
+      "template": "leaving_origin_country",
       "english": "Leaving from departure country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The French, for a reader of French.",
-      "template": "departed_origin_country"
+      "note": "The French, for a reader of French."
     },
     {
       "code": "LH_HO_AIRLINE",
       "wording": "Ausgangsland/-region wird verlassen",
       "language": "de",
+      "template": "leaving_origin_country",
       "english": "Leaving from departure country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The German, for a reader of German.",
-      "template": "departed_origin_country"
+      "note": "The German, for a reader of German."
     },
     {
       "code": "LH_HO_AIRLINE",
       "wording": "Saliendo del país/región de salida",
       "language": "es",
+      "template": "leaving_origin_country",
       "english": "Leaving from departure country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Spanish, for a reader of Spanish.",
-      "template": "departed_origin_country"
+      "note": "The Spanish, for a reader of Spanish."
     },
     {
       "code": "LH_HO_AIRLINE",
       "wording": "In partenza dal Paese/regione di partenza",
       "language": "it",
+      "template": "leaving_origin_country",
       "english": "Leaving from departure country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Italian, for a reader of Italian.",
-      "template": "departed_origin_country"
+      "note": "The Italian, for a reader of Italian."
     },
     {
       "code": "LH_HO_AIRLINE",
       "wording": "Saindo do país/região de origem",
       "language": "pt",
+      "template": "leaving_origin_country",
       "english": "Leaving from departure country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
-      "template": "departed_origin_country"
+      "note": "The Portuguese of Brazil, for a reader of Portuguese."
     },
     {
       "code": "LH_DEPART",
@@ -970,12 +973,12 @@
       "code": "TD_TRANS_DEPART",
       "wording": "Saliendo del país/región de tránsito",
       "language": "es",
+      "template": "departed_transit_country",
       "english": "Departed from transit country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Spanish, for a reader of Spanish.",
-      "template": "departed_transit_country"
+      "note": "The Spanish, for a reader of Spanish."
     },
     {
       "code": "TD_TRANS_DEPART",
@@ -1185,66 +1188,66 @@
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Leaving transit country/region",
       "language": "en",
+      "template": "leaving_transit_country",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen live between the arrival in and the departure from the transit country.",
-      "template": "departed_transit_country"
+      "note": "Seen live between the arrival in and the departure from the transit country."
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Départ du pays/région de transit",
       "language": "fr",
+      "template": "leaving_transit_country",
       "english": "Leaving transit country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The French, for a reader of French.",
-      "template": "departed_transit_country"
+      "note": "The French, for a reader of French."
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Transitland/-region wurde verlassen",
       "language": "de",
+      "template": "leaving_transit_country",
       "english": "Leaving transit country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The German, for a reader of German.",
-      "template": "departed_transit_country"
+      "note": "The German, for a reader of German."
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Saliendo del país/región de tránsito",
       "language": "es",
+      "template": "leaving_transit_country",
       "english": "Leaving transit country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Spanish, for a reader of Spanish.",
-      "template": "departed_transit_country"
+      "note": "The Spanish, for a reader of Spanish."
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "In partenza dal Paese/regione di transito",
       "language": "it",
+      "template": "leaving_transit_country",
       "english": "Leaving transit country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Italian, for a reader of Italian.",
-      "template": "departed_transit_country"
+      "note": "The Italian, for a reader of Italian."
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Saindo do país/região de trânsito",
       "language": "pt",
+      "template": "leaving_transit_country",
       "english": "Leaving transit country/region",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
-      "template": "departed_transit_country"
+      "note": "The Portuguese of Brazil, for a reader of Portuguese."
     },
     {
       "code": "TD_TRANS_ARRIVE_DCP",

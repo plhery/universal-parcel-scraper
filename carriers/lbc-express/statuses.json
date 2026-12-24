@@ -22,6 +22,7 @@
     {
       "wording": "We tried to deliver your shipment but the house was closed and no one was present. We will re-deliver on the next business day.",
       "language": "en",
+      "template": "absent_next_day",
       "stage": "failed_attempt",
       "confirmedBy": "live"
     },

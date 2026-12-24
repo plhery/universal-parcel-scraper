@@ -5,6 +5,7 @@
       "code": null,
       "wording": "Shipping label created, THE awaiting item",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "documentation",
       "note": "The first log of the package history in The Human Express's API documentation, before the parcel reaches its processing center."

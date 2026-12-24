@@ -79,6 +79,7 @@
       "wording": "Delivery was redirected to the parcelstation",
       "stage": "in_transit",
       "language": "en",
+      "template": "redirected_to_locker",
       "confirmedBy": "live",
       "note": "Sent on to a parcel locker instead of the address."
     },

@@ -77,8 +77,11 @@ const given = (wording, language, stage) => {
 
 /** A word alone, such as "Departure", which can be a flight's with one carrier and a truck's with another. */
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
-/** The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import charges or cash on delivery. */
-const eitherWay = new Set(['arrival', 'departure', 'payment required']);
+/**
+ * The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import
+ * charges or cash on delivery, customs clearance done or begun.
+ */
+const eitherWay = new Set(['arrival', 'departure', 'payment required', 'despacho aduaneiro']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));

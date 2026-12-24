@@ -56,10 +56,10 @@
     {
       "wording": "On its way to OnTrac",
       "language": "en",
+      "template": "to_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
-      "code": "EXRL",
-      "template": "shipment_info_received"
+      "code": "EXRL"
     },
     {
       "code": "ONHD",
@@ -225,7 +225,7 @@
     },
     {"code": "CUDA", "wording": "Seller updated delivery address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The shop corrected the address after a failed round."},
     {"code": "OE", "wording": "Shipping information transmitted", "language": "en", "stage": "registered", "confirmedBy": "portal"},
-    {"code": "CUPT", "wording": "Package Not Yet Received", "language": "en", "stage": "registered", "confirmedBy": "portal"},
+    {"code": "CUPT", "wording": "Package Not Yet Received", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "portal"},
     {"code": "RMOH", "wording": "Package received at destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "RD", "wording": "Package received at the facility", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "PS", "wording": "Package scanned at delivery facility", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},

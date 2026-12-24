@@ -184,6 +184,7 @@
       "code": "24300",
       "wording": "Held at inward office of exchange",
       "language": "en",
+      "template": "held_at_exchange_office",
       "stage": "customs",
       "confirmedBy": "live"
     },

@@ -150,7 +150,7 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The last-mile carrier's delivery office receiving the parcel after the transfer from its sorting centre.",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "WSD06",

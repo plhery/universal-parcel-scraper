@@ -5,6 +5,7 @@
       "code": "PRE",
       "wording": "Shipping details received, shipment not yet handed over to EXOHU",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",

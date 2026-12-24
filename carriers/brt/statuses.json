@@ -77,7 +77,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "note": "The partner abroad that delivers the parcel has left it at its parcel shop.",
-      "template": "ready_for_pickup"
+      "template": "ready_at_shop"
     },
     {
       "wording": "TO BE DELIVERED",
@@ -127,6 +127,7 @@
     {
       "wording": "Redirect to BRT-fermopoint",
       "language": "en",
+      "template": "redirected_to_pickup_point",
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "After a missed delivery, the parcel sent on to a BRT-fermopoint for its recipient to collect. Its round there and its arrival follow."
@@ -210,6 +211,7 @@
     {
       "wording": "REINDIRIZZATA A BRT-fermopoint",
       "language": "it",
+      "template": "redirected_to_pickup_point",
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "The Italian page's label for Redirect to BRT-fermopoint."
@@ -226,8 +228,7 @@
       "language": "it",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The Italian page's label for NOTICE OF ATTEMPTED DELIVERY.",
-      "template": "recipient_absent"
+      "note": "The Italian page's label for NOTICE OF ATTEMPTED DELIVERY."
     },
     {
       "wording": "PATRONAL HOLIDAY",

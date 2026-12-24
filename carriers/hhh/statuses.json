@@ -4,7 +4,7 @@
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The line's order row (`IR`)."},
     {"wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The line's Shenzhen facility takes the parcel in (`AF`)."},
     {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's Shenzhen facility dispatches the parcel (`DF`)."},
-    {"wording": "Shipping Label Created, USPS Awaiting Item", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "USPS's label, made hours after the line's facility dispatched the parcel: no scan of it, so it moves nothing."},
+    {"wording": "Shipping Label Created, USPS Awaiting Item", "language": "en", "template": "awaiting_delivery_company", "unmapped": true, "confirmedBy": "live", "note": "USPS's label, made hours after the line's facility dispatched the parcel: no scan of it, so it moves nothing."},
     {"wording": "Order received", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "UniUni's order record at its data center, made after the line's facility dispatched the parcel: no scan of it, so it moves nothing."},
     {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "At Guangzhou, on the line to UniUni."},
     {"wording": "Master Airway Bill Number Received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight's air waybill, after the parcel left the warehouse."},

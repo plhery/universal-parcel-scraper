@@ -36,7 +36,7 @@
     {"wording": "Package left the courier facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Package arrived at the final delivery station", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Package is being re-labeled and forwarded with a different tracking ID", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Possible delay in delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A delay notice, not a delivery round."},
+    {"wording": "Possible delay in delivery", "stage": "in_transit", "language": "en", "template": "delivery_may_be_delayed", "confirmedBy": "live", "note": "A delay notice, not a delivery round."},
     {"wording": "Loaded on Delivery Vehicle", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Out For Delivery Today", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},

@@ -128,8 +128,7 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "The parcel is in another country: the hand-over abroad in a shorter sentence, under the same code.",
-      "template": "departed_origin_country"
+      "note": "The parcel is in another country: the hand-over abroad in a shorter sentence, under the same code."
     },
     {
       "code": "1000",
@@ -180,6 +179,7 @@
       "code": "193",
       "wording": "redirect to APM",
       "language": "en",
+      "template": "redirected_to_locker",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
@@ -188,6 +188,7 @@
       "code": "195",
       "wording": "redirect to pickup point",
       "language": "en",
+      "template": "redirected_to_pickup_point",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"

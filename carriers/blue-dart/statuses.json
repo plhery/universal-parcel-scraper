@@ -84,6 +84,7 @@
     {
       "wording": "Delivery Scheduled For Next Working Day",
       "language": "en",
+      "template": "delivery_next_working_day",
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "At the delivery office after its cut-off, before the next day's round."
@@ -267,6 +268,7 @@
       "wording": "Delivery On Next Business Day",
       "stage": "in_transit",
       "language": "en",
+      "template": "delivery_next_working_day",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "At the delivery office, before the next day's round."

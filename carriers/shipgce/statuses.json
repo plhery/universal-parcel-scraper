@@ -70,6 +70,7 @@
     {
       "wording": "Pre-Shipment Info Sent to USPS, USPS Awaiting Item",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "confirmedBy": "live",
       "stage": "registered"
     },

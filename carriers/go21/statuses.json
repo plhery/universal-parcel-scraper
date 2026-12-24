@@ -4,10 +4,10 @@
     {"wording": "Package has arrived at GO21 sorting facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_sorting_center", "note": "The first milestone: GO21 has the parcel."},
     {"wording": "Package has departed from GO21 sorting facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_sorting_center"},
     {"wording": "Package was forwarded to GO21 local delivery station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "to_next_facility"},
-    {"wording": "Package is at local facility waiting for the delivery schedule", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "delivery_in_preparation", "note": "At the station that delivers the parcel. It comes again on each day the parcel waits there, and before each round."},
+    {"wording": "Package is at local facility waiting for the delivery schedule", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the station that delivers the parcel. It comes again on each day the parcel waits there, and before each round."},
     {"wording": "Your package is out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery"},
     {"wording": "Delivery attempt was unsuccessful due to consignee house closed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "template": "recipient_absent", "note": "Dated by its day alone."},
-    {"wording": "Delivery attempt was unsuccessful due to no valid id presented", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "template": "delivery_failed", "note": "GO21 hands bank cards and documents only to someone who shows an ID. The map reads every reason after \"due to\" as a failed attempt."},
+    {"wording": "Delivery attempt was unsuccessful due to no valid id presented", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "GO21 hands bank cards and documents only to someone who shows an ID. The map reads every reason after \"due to\" as a failed attempt."},
     {"wording": "Shipment was successfully delivered to ultimate cnee", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered_to_recipient", "note": "The consignee took it; the name after the comma is the result's signed_by."}
   ]
 }

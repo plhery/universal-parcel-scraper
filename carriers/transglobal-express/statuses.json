@@ -10,6 +10,6 @@
     {"wording": "Parcel processed at the depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from Evri."},
     {"wording": "This parcel is on its way to the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from Evri: the parcel left the depot for the courier who delivers it."},
     {"wording": "The item has been received by the courier and will be out for delivery soon.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from Evri: the delivering courier has the parcel; the round follows."},
-    {"wording": "We're unable to deliver this parcel today. We will now deliver the next working day", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from Evri, a minute after the courier's receipt in the morning: no round that day, not a missed delivery."}
+    {"wording": "We're unable to deliver this parcel today. We will now deliver the next working day", "stage": "in_transit", "language": "en", "template": "delivery_postponed_next_day", "confirmedBy": "live", "note": "Relayed from Evri, a minute after the courier's receipt in the morning: no round that day, not a missed delivery."}
   ]
 }

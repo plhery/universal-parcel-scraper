@@ -1,7 +1,7 @@
 {
   "carrier": "tipsa",
   "entries": [
-    { "wording": "PENDIENTE DE ENTREGAR A TIPSA", "language": "es", "stage": "registered", "confirmedBy": "live", "template": "awaiting_carrier_pickup" },
+    { "wording": "PENDIENTE DE ENTREGAR A TIPSA", "language": "es", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live" },
     { "wording": "TRANSITO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way" },
     { "wording": "LEIDO EN DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot" },
     { "wording": "LECTURA EN AGENCIA DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "Followed by the destination agency's name. Read again as the agency loads the van, within minutes after REPARTO, it keeps the round's stage as a notice." },

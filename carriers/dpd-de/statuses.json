@@ -165,7 +165,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
       "note": "Seen in the German app's scan list, which carries wording only.",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Im Paketzustellzentrum.",
@@ -175,7 +175,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
       "note": "The German, for a reader of German.",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "The consignee did not collect the parcel.",
@@ -428,6 +428,7 @@
     {
       "wording": "Goods issue at sender.",
       "language": "en",
+      "template": "shipped",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
@@ -537,7 +538,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "DLI",
@@ -548,7 +549,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The German, for a reader of German.",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "DLI",
@@ -559,7 +560,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The French, for a reader of French.",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "DEY",
@@ -831,10 +832,10 @@
     {
       "wording": "Ihr Paket ist in unserem Netzwerk angekommen",
       "language": "de",
+      "template": "in_carrier_network",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "arrived_sorting_center"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "Order received / DPD awaiting parcel",
@@ -842,7 +843,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "shipment_info_received"
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "Parcel collected by DPD Driver",

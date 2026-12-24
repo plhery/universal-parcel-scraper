@@ -21,7 +21,7 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The bilingual wording of the order sent to E24, in the tracker's English and French link.",
-      "template": "shipment_info_received"
+      "template": "order_confirmed"
     },
     {
       "wording": "Shipment received at Facility after pickup",

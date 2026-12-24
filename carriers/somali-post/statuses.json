@@ -12,7 +12,7 @@
     {"code": "EMJ", "wording": "Arrival at transit office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "EMK", "wording": "Departure from transit office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "EMD", "wording": "Arrival at inward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
-    {"code": "EDA", "wording": "Held at inward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDA", "wording": "Held at inward office of exchange", "stage": "in_transit", "language": "en", "template": "held_at_exchange_office", "confirmedBy": "bundle"},
     {"code": "EDB", "wording": "Item presented to import customs", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
     {"code": "EME", "wording": "Held by import customs", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
     {"code": "EDC", "wording": "Item returned from customs (import)", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},

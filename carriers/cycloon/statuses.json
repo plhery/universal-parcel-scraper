@@ -1,7 +1,7 @@
 {
   "carrier": "cycloon",
   "entries": [
-    {"code": "1000", "wording": "Je pakket is aangemeld, maar nog niet in ons bezit", "stage": "registered", "language": "nl", "confirmedBy": "portal", "note": "Seen in an archived reply of Cycloon's tracker. The sender announced the parcel; Cycloon does not have it yet."},
+    {"code": "1000", "wording": "Je pakket is aangemeld, maar nog niet in ons bezit", "stage": "registered", "language": "nl", "template": "awaiting_delivery_company", "confirmedBy": "portal", "note": "Seen in an archived reply of Cycloon's tracker. The sender announced the parcel; Cycloon does not have it yet."},
     {"code": "2230", "wording": "Je pakket wordt gesorteerd", "stage": "in_transit", "language": "nl", "confirmedBy": "portal", "note": "Seen in an archived reply of Cycloon's tracker."},
     {"code": "2230", "wording": "Je pakket is aangekomen in ons sorteercentrum", "stage": "in_transit", "language": "nl", "confirmedBy": "portal", "note": "Seen in an archived reply of Cycloon's tracker."},
     {"code": "2250", "wording": "Je pakket is verwerkt en onderweg naar jouw stad", "stage": "in_transit", "language": "nl", "confirmedBy": "portal", "note": "Seen in an archived reply of Cycloon's tracker."},

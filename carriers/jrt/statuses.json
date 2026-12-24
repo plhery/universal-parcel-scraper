@@ -286,7 +286,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "template": "handed_to_airline"
+      "template": "to_airport"
     },
     {
       "wording": "Arriving at the airline, in the process of booking a flight",
@@ -376,7 +376,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-17",
-      "template": "in_customs"
+      "template": "awaiting_terminal_pickup"
     },
     {
       "wording": "已提货，清关中 The goods have been picked up and are currently undergoing customs clearance",
@@ -426,11 +426,12 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-24",
       "note": "Copied from DHL: the parcel, accepted by JRT, is on its way to DHL, before its flight.",
-      "template": "on_the_way"
+      "template": "to_delivery_company"
     },
     {
       "wording": "The shipment is in transit to DHL",
       "language": "en",
+      "template": "to_delivery_company",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
@@ -1061,6 +1062,7 @@
     {
       "wording": "发件人已创建标签，但是 UPS 尚未收到包裹。",
       "language": "zh",
+      "template": "awaiting_delivery_company",
       "english": "Shipper created a label, UPS has not received the package yet.",
       "stage": "registered",
       "confirmedBy": "live",
@@ -1363,7 +1365,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
       "note": "CTT Express's pre-advice of a parcel in international transit to it, its code 3900, copied on the line into Spain in CTT's words and at CTT's instant, between JRT's own transit rows after the parcel left. Read as the transit its words name: a pending step there would read as a step back.",
-      "template": "on_the_way"
+      "template": "international_not_received"
     },
     {
       "wording": "Enviado, Tu envío está en camino",

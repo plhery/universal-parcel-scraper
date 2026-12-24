@@ -530,7 +530,7 @@
       "firstSeen": "2026-12-14",
       "note": "The same line's arrival at the destination airport, days after that flight, before the import clearance."
     },
-    {"code": "OTHER", "wording": "Sender goods issue", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender dispatching the parcel to the origin facility, hours before the facility's first scan."},
+    {"code": "OTHER", "wording": "Sender goods issue", "language": "en", "template": "shipped", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender dispatching the parcel to the origin facility, hours before the facility's first scan."},
     {"code": "OTHER", "wording": "The booking of the delivery is completed.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender's booking of the parcel's delivery to the origin facility, before the facility's first scan."},
     {"code": "PICKUP_CARGO_TERMINAL", "wording": "Collected at Cargo Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel collected from the airport's cargo terminal the day after the landing, a minute before the customs broker's warehouse takes it in: on the way, before the clearance."},
     {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts."},

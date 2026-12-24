@@ -71,6 +71,7 @@
     {
       "wording": "La guía ha sido generada sin embargo el envío aún no es depositado en Estafeta",
       "language": "es",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live"
     }

@@ -143,8 +143,8 @@
     {"code": "2004", "wording": "Il tuo ordine è stato ricevuto presso … center.", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "2004", "wording": "Your order has been received at … Center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "2004", "wording": "Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
-    {"code": "1002", "wording": "O motorista já chegou ao armazém.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
-    {"code": "1002", "wording": "The driver has arrived at the warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
+    {"code": "1002", "wording": "O motorista já chegou ao armazém.", "language": "pt", "template": "driver_at_warehouse", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
+    {"code": "1002", "wording": "The driver has arrived at the warehouse.", "language": "en", "template": "driver_at_warehouse", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "1002", "wording": "Arrived in warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "1003", "wording": "Arrived in warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "1002", "wording": "Paquete en camino a ….", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"}

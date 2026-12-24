@@ -5,6 +5,7 @@
       "code": null,
       "wording": "Shipping label created, Greenway awaiting item",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "documentation",
       "note": "The first log of the package history in Greenway's API documentation, before the parcel reaches its processing center."

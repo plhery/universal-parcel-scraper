@@ -92,10 +92,10 @@
     {
       "wording": "Item held at inward Office of Exchange",
       "language": "en",
+      "template": "held_at_exchange_office",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26",
-      "template": "processing_at_facility"
+      "firstSeen": "2026-09-26"
     },
     {
       "wording": "Item returned from import Customs",

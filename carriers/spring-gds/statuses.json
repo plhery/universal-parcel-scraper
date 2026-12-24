@@ -248,7 +248,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "The Transit category also covers PostNL's acceptance scans; status 3116 reads as acceptance whatever its wording, since a universal provider relays it as \"Arrive at transit country or district\".",
-      "template": "received_by_carrier"
+      "template": "acceptance_pending"
     },
     {
       "wording": "Driver is en route to the pickup location",
@@ -512,8 +512,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "A label of PostNL's domestic tracker, with observation code Y10, on a parcel it delivers abroad, after a round; written with a straight or curly apostrophe.",
-      "template": "recipient_absent"
+      "note": "A label of PostNL's domestic tracker, with observation code Y10, on a parcel it delivers abroad, after a round; written with a straight or curly apostrophe."
     },
     {
       "wording": "Shipment not delivered; incorrect address",

@@ -766,7 +766,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "template": "delivery_failed_retry"
+      "template": "delivery_date_updated"
     },
     {
       "wording": "Shipment registered",

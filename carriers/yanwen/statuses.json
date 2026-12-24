@@ -194,8 +194,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Written in the same second as Processing information input, after the pickup scan.",
-      "template": "being_processed"
+      "note": "Written in the same second as Processing information input, after the pickup scan."
     },
     {
       "wording": "Order processed by shipper",
@@ -229,6 +228,7 @@
     {
       "wording": "Pre-Shipment, USPS Awaiting Item",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
@@ -240,7 +240,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
       "note": "Relayed from USPS hours after Yanwen's pickup scan, while the parcel is still in China: a notice that keeps the stage before it and drops the label's US origin as its place.",
-      "template": "label_created"
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US",
@@ -262,6 +262,7 @@
     {
       "wording": "The recipient has selected a Packstation as the new delivery address.",
       "language": "en",
+      "template": "redirected_to_locker",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
       "note": "Relayed from DHL a minute after DHL's record of the sender's data, while the parcel is still in China: the recipient's instruction, a notice that keeps the stage before it."
@@ -2187,6 +2188,7 @@
     {
       "wording": "DELIVERY MAY BE DELAYED",
       "language": "en",
+      "template": "delivery_may_be_delayed",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "A delivering partner's warning that the delivery may be late: it moves nothing, so the parcel keeps the stage it had."

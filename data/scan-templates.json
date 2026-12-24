@@ -29,6 +29,22 @@
         "uk": "Отримано дані про відправлення"
       }
     },
+    "awaiting_delivery_company": {
+      "stage": null,
+      "text": {
+        "en": "Announced, but not yet with the delivery company",
+        "de": "Angekündigt, aber noch nicht beim Zustelldienst",
+        "fr": "Annoncé, mais pas encore remis au transporteur qui le livrera",
+        "it": "Annunciato, ma non ancora affidato al corriere che lo consegnerà",
+        "es": "Anunciado, pero aún no está en manos de la empresa de reparto",
+        "pt": "Anunciada, mas ainda não está com a transportadora que fará a entrega",
+        "pt-br": "Anunciada, mas ainda não está com a transportadora que fará a entrega",
+        "pl": "Zgłoszona, ale jeszcze nieprzekazana firmie doręczającej",
+        "ru": "Оформлена, но ещё не передана службе доставки",
+        "zh": "已登记，但派送公司尚未收到",
+        "uk": "Оформлена, але ще не передана службі доставки"
+      }
+    },
     "shipment_data_received": {
       "stage": null,
       "text": {
@@ -125,6 +141,22 @@
         "uk": "Відправник готує посилку"
       }
     },
+    "awaiting_sender": {
+      "stage": null,
+      "text": {
+        "en": "Waiting for the sender to ship it",
+        "de": "Wartet auf den Versand durch den Absender",
+        "fr": "En attente d’expédition par l’expéditeur",
+        "it": "In attesa della spedizione da parte del mittente",
+        "es": "Pendiente de envío por parte del remitente",
+        "pt": "À espera de envio pelo remetente",
+        "pt-br": "Aguardando envio pelo remetente",
+        "pl": "Oczekuje na wysłanie przez nadawcę",
+        "ru": "Ожидает отправки отправителем",
+        "zh": "等待发件人发货",
+        "uk": "Очікує, поки відправник її надішле"
+      }
+    },
     "shipped": {
       "stage": null,
       "text": {
@@ -155,6 +187,22 @@
         "ru": "Ожидает передачи в службу доставки",
         "zh": "等待快递公司揽收",
         "uk": "Очікує, поки її забере служба доставки"
+      }
+    },
+    "to_delivery_company": {
+      "stage": null,
+      "text": {
+        "en": "On its way to the delivery company",
+        "de": "Unterwegs zum Zustelldienst",
+        "fr": "En route vers le transporteur qui le livrera",
+        "it": "In viaggio verso il corriere che lo consegnerà",
+        "es": "En camino a la empresa de reparto",
+        "pt": "A caminho da transportadora que fará a entrega",
+        "pt-br": "A caminho da transportadora que fará a entrega",
+        "pl": "W drodze do firmy doręczającej",
+        "ru": "Направляется в службу доставки",
+        "zh": "正在运往派送公司",
+        "uk": "Прямує до служби доставки"
       }
     },
     "collection_failed": {
@@ -205,6 +253,22 @@
         "uk": "Прийнята службою доставки"
       }
     },
+    "in_carrier_network": {
+      "stage": null,
+      "text": {
+        "en": "Arrived in the carrier’s network",
+        "de": "Im Netzwerk des Paketdienstes angekommen",
+        "fr": "Arrivé dans le réseau du transporteur",
+        "it": "Arrivato nella rete del corriere",
+        "es": "Ha llegado a la red del transportista",
+        "pt": "Chegou à rede da transportadora",
+        "pt-br": "Chegou à rede da transportadora",
+        "pl": "Dotarła do sieci przewoźnika",
+        "ru": "Поступила в сеть службы доставки",
+        "zh": "已进入快递公司网络",
+        "uk": "Надійшла до мережі служби доставки"
+      }
+    },
     "acceptance_pending": {
       "stage": null,
       "text": {
@@ -235,6 +299,22 @@
         "ru": "Обрабатывается службой доставки",
         "zh": "快递公司正在处理",
         "uk": "Обробляється службою доставки"
+      }
+    },
+    "processed_by_carrier": {
+      "stage": null,
+      "text": {
+        "en": "Processed by the carrier",
+        "de": "Vom Paketdienst bearbeitet",
+        "fr": "Traité par le transporteur",
+        "it": "Lavorato dal corriere",
+        "es": "Procesado por el transportista",
+        "pt": "Processada pela transportadora",
+        "pt-br": "Processada pela transportadora",
+        "pl": "Obsłużona przez przewoźnika",
+        "ru": "Обработана службой доставки",
+        "zh": "快递公司已处理完毕",
+        "uk": "Оброблена службою доставки"
       }
     },
     "dropped_off_locker": {
@@ -509,6 +589,22 @@
         "uk": "Завантажена в машину"
       }
     },
+    "driver_at_warehouse": {
+      "stage": null,
+      "text": {
+        "en": "The driver has arrived at the warehouse",
+        "de": "Der Fahrer ist im Lager angekommen",
+        "fr": "Le chauffeur est arrivé à l’entrepôt",
+        "it": "L’autista è arrivato al magazzino",
+        "es": "El conductor ha llegado al almacén",
+        "pt": "O motorista chegou ao armazém",
+        "pt-br": "O motorista chegou ao armazém",
+        "pl": "Kierowca dotarł do magazynu",
+        "ru": "Водитель прибыл на склад",
+        "zh": "司机已到达仓库",
+        "uk": "Водій прибув на склад"
+      }
+    },
     "export_customs_started": {
       "stage": "in_transit",
       "text": {
@@ -637,6 +733,22 @@
         "uk": "Дані про відправлення передано митниці"
       }
     },
+    "customs_data_approved": {
+      "stage": null,
+      "text": {
+        "en": "Customs has approved the shipment data",
+        "de": "Der Zoll hat die Sendungsdaten freigegeben",
+        "fr": "La douane a validé les données de l’envoi",
+        "it": "La dogana ha approvato i dati della spedizione",
+        "es": "La aduana ha aprobado los datos del envío",
+        "pt": "A alfândega aprovou os dados do envio",
+        "pt-br": "A alfândega aprovou os dados do envio",
+        "pl": "Urząd celny zatwierdził dane przesyłki",
+        "ru": "Таможня одобрила данные об отправлении",
+        "zh": "海关已核准货件信息",
+        "uk": "Митниця схвалила дані про відправлення"
+      }
+    },
     "duties_due": {
       "stage": null,
       "text": {
@@ -683,6 +795,22 @@
         "ru": "Статус таможенного оформления обновлён",
         "zh": "清关状态已更新",
         "uk": "Статус митного оформлення оновлено"
+      }
+    },
+    "released_by_authority": {
+      "stage": null,
+      "text": {
+        "en": "Released by a government agency",
+        "de": "Von einer Behörde freigegeben",
+        "fr": "Libéré par une autorité publique",
+        "it": "Svincolato da un ente pubblico",
+        "es": "Liberado por un organismo público",
+        "pt": "Libertada por uma entidade pública",
+        "pt-br": "Liberada por um órgão público",
+        "pl": "Zwolniona przez urząd państwowy",
+        "ru": "Выпущена государственным органом",
+        "zh": "政府机构已放行",
+        "uk": "Випущена державним органом"
       }
     },
     "to_airport": {
@@ -813,6 +941,38 @@
         "uk": "Рейс приземлився"
       }
     },
+    "arrived_transit_airport": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Arrived at a transit airport",
+        "de": "An einem Transitflughafen angekommen",
+        "fr": "Arrivé à un aéroport de transit",
+        "it": "Arrivato in un aeroporto di transito",
+        "es": "Ha llegado a un aeropuerto de tránsito",
+        "pt": "Chegou a um aeroporto de trânsito",
+        "pt-br": "Chegou a um aeroporto de trânsito",
+        "pl": "Dotarła na lotnisko tranzytowe",
+        "ru": "Прибыла в транзитный аэропорт",
+        "zh": "已到达中转机场",
+        "uk": "Прибула в транзитний аеропорт"
+      }
+    },
+    "departed_transit_airport": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Left the transit airport",
+        "de": "Hat den Transitflughafen verlassen",
+        "fr": "A quitté l’aéroport de transit",
+        "it": "Ha lasciato l’aeroporto di transito",
+        "es": "Ha salido del aeropuerto de tránsito",
+        "pt": "Saiu do aeroporto de trânsito",
+        "pt-br": "Saiu do aeroporto de trânsito",
+        "pl": "Opuściła lotnisko tranzytowe",
+        "ru": "Покинула транзитный аэропорт",
+        "zh": "已离开中转机场",
+        "uk": "Залишила транзитний аеропорт"
+      }
+    },
     "arrived_destination_airport": {
       "stage": "in_transit",
       "text": {
@@ -827,6 +987,22 @@
         "ru": "Прибыла в аэропорт назначения",
         "zh": "已到达目的地机场",
         "uk": "Прибула в аеропорт призначення"
+      }
+    },
+    "leaving_origin_country": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Leaving the country of origin",
+        "de": "Verlässt das Ursprungsland",
+        "fr": "Quitte le pays d’origine",
+        "it": "In partenza dal paese d’origine",
+        "es": "Saliendo del país de origen",
+        "pt": "A sair do país de origem",
+        "pt-br": "Saindo do país de origem",
+        "pl": "Opuszcza kraj nadania",
+        "ru": "Покидает страну отправления",
+        "zh": "正在离开始发国",
+        "uk": "Залишає країну відправлення"
       }
     },
     "departed_origin_country": {
@@ -861,6 +1037,22 @@
         "uk": "Прибула в країну транзиту"
       }
     },
+    "leaving_transit_country": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Leaving the transit country",
+        "de": "Verlässt das Transitland",
+        "fr": "Quitte le pays de transit",
+        "it": "In partenza dal paese di transito",
+        "es": "Saliendo del país de tránsito",
+        "pt": "A sair do país de trânsito",
+        "pt-br": "Saindo do país de trânsito",
+        "pl": "Opuszcza kraj tranzytowy",
+        "ru": "Покидает страну транзита",
+        "zh": "正在离开中转国",
+        "uk": "Залишає країну транзиту"
+      }
+    },
     "departed_transit_country": {
       "stage": "in_transit",
       "text": {
@@ -893,6 +1085,22 @@
         "uk": "Прямує до країни призначення"
       }
     },
+    "international_not_received": {
+      "stage": null,
+      "text": {
+        "en": "In international transit, not yet with the delivery company",
+        "de": "Im internationalen Transport, noch nicht beim Zustelldienst",
+        "fr": "En transit international, pas encore remis au transporteur qui le livrera",
+        "it": "In transito internazionale, non ancora affidato al corriere che lo consegnerà",
+        "es": "En tránsito internacional, aún no está en manos de la empresa de reparto",
+        "pt": "Em trânsito internacional, ainda não está com a transportadora que fará a entrega",
+        "pt-br": "Em trânsito internacional, ainda não está com a transportadora que fará a entrega",
+        "pl": "W transporcie międzynarodowym, jeszcze nieprzekazana firmie doręczającej",
+        "ru": "В международной пересылке, ещё не передана службе доставки",
+        "zh": "国际运输中，派送公司尚未收到",
+        "uk": "У міжнародному перевезенні, ще не передана службі доставки"
+      }
+    },
     "arrived_destination_country": {
       "stage": "in_transit",
       "text": {
@@ -907,6 +1115,22 @@
         "ru": "Прибыла в страну назначения",
         "zh": "已到达目的国",
         "uk": "Прибула в країну призначення"
+      }
+    },
+    "held_at_exchange_office": {
+      "stage": null,
+      "text": {
+        "en": "Held at the destination country’s international mail center",
+        "de": "Wird im internationalen Postzentrum des Ziellandes zurückgehalten",
+        "fr": "Retenu au centre de courrier international du pays de destination",
+        "it": "Trattenuto nel centro di posta internazionale del paese di destinazione",
+        "es": "Retenido en el centro de correo internacional del país de destino",
+        "pt": "Retida no centro de correio internacional do país de destino",
+        "pt-br": "Retida no centro de correio internacional do país de destino",
+        "pl": "Zatrzymana w międzynarodowym centrum pocztowym kraju docelowego",
+        "ru": "Удерживается в международном почтовом центре страны назначения",
+        "zh": "暂留在目的国的国际邮件处理中心",
+        "uk": "Утримується в міжнародному поштовому центрі країни призначення"
       }
     },
     "awaiting_terminal_pickup": {
@@ -1085,6 +1309,38 @@
         "uk": "Доставку заплановано"
       }
     },
+    "delivery_next_working_day": {
+      "stage": null,
+      "text": {
+        "en": "Delivery expected the next working day",
+        "de": "Zustellung voraussichtlich am nächsten Werktag",
+        "fr": "Livraison prévue le jour ouvré suivant",
+        "it": "Consegna prevista il giorno lavorativo successivo",
+        "es": "Entrega prevista el siguiente día laborable",
+        "pt": "Entrega prevista para o dia útil seguinte",
+        "pt-br": "Entrega prevista para o próximo dia útil",
+        "pl": "Doręczenie przewidywane w następnym dniu roboczym",
+        "ru": "Доставка ожидается на следующий рабочий день",
+        "zh": "预计下一个工作日送达",
+        "uk": "Доставка очікується наступного робочого дня"
+      }
+    },
+    "delivery_postponed_next_day": {
+      "stage": null,
+      "text": {
+        "en": "Delivery postponed to the next working day",
+        "de": "Zustellung auf den nächsten Werktag verschoben",
+        "fr": "Livraison reportée au jour ouvré suivant",
+        "it": "Consegna rinviata al giorno lavorativo successivo",
+        "es": "Entrega aplazada al siguiente día laborable",
+        "pt": "Entrega adiada para o dia útil seguinte",
+        "pt-br": "Entrega adiada para o próximo dia útil",
+        "pl": "Doręczenie przełożone na następny dzień roboczy",
+        "ru": "Доставка перенесена на следующий рабочий день",
+        "zh": "派送推迟至下一个工作日",
+        "uk": "Доставку перенесено на наступний робочий день"
+      }
+    },
     "delivery_next_monday": {
       "stage": null,
       "text": {
@@ -1115,6 +1371,22 @@
         "ru": "Ожидаемая дата доставки обновлена",
         "zh": "预计送达日期已更新",
         "uk": "Очікувану дату доставки оновлено"
+      }
+    },
+    "delivery_may_be_delayed": {
+      "stage": null,
+      "text": {
+        "en": "Delivery may be delayed",
+        "de": "Zustellung verzögert sich möglicherweise",
+        "fr": "La livraison pourrait être retardée",
+        "it": "La consegna potrebbe subire ritardi",
+        "es": "La entrega podría retrasarse",
+        "pt": "A entrega pode sofrer atrasos",
+        "pt-br": "A entrega pode atrasar",
+        "pl": "Doręczenie może się opóźnić",
+        "ru": "Доставка может задержаться",
+        "zh": "派送可能会延迟",
+        "uk": "Доставка може затриматися"
       }
     },
     "driver_assigned": {
@@ -1165,20 +1437,68 @@
         "uk": "Прямує до пункту видачі"
       }
     },
+    "redirected_to_pickup_point": {
+      "stage": null,
+      "text": {
+        "en": "Delivery changed to a pickup point",
+        "de": "Zustellung geändert: an einen Abholort",
+        "fr": "Livraison modifiée : vers un point de retrait",
+        "it": "Consegna modificata: in un punto di ritiro",
+        "es": "Entrega cambiada a un punto de recogida",
+        "pt": "Entrega alterada para um ponto de recolha",
+        "pt-br": "Entrega alterada para um ponto de retirada",
+        "pl": "Zmieniono miejsce dostawy na punkt odbioru",
+        "ru": "Место доставки изменено на пункт выдачи",
+        "zh": "派送地点已改为取件点",
+        "uk": "Місце доставки змінено на пункт видачі"
+      }
+    },
+    "redirected_to_locker": {
+      "stage": null,
+      "text": {
+        "en": "Delivery changed to a parcel locker",
+        "de": "Zustellung geändert: an einen Paketautomaten",
+        "fr": "Livraison modifiée : vers un casier à colis",
+        "it": "Consegna modificata: in un locker",
+        "es": "Entrega cambiada a un locker",
+        "pt": "Entrega alterada para um cacifo",
+        "pt-br": "Entrega alterada para um locker",
+        "pl": "Zmieniono miejsce dostawy na automat paczkowy",
+        "ru": "Место доставки изменено на постамат",
+        "zh": "派送地点已改为快递柜",
+        "uk": "Місце доставки змінено на поштомат"
+      }
+    },
     "other_pickup_point": {
       "stage": null,
       "text": {
-        "en": "Redirected to another pickup point",
-        "de": "An einen anderen Abholort umgeleitet",
-        "fr": "Redirigé vers un autre point de retrait",
-        "it": "Reindirizzato a un altro punto di ritiro",
-        "es": "Redirigido a otro punto de recogida",
-        "pt": "Reencaminhada para outro ponto de recolha",
-        "pt-br": "Redirecionada para outro ponto de retirada",
-        "pl": "Przekierowana do innego punktu odbioru",
-        "ru": "Перенаправлена в другой пункт выдачи",
-        "zh": "已改送至其他取件点",
-        "uk": "Перенаправлена до іншого пункту видачі"
+        "en": "Delivery changed to another pickup point",
+        "de": "Zustellung geändert: an einen anderen Abholort",
+        "fr": "Livraison modifiée : vers un autre point de retrait",
+        "it": "Consegna modificata: in un altro punto di ritiro",
+        "es": "Entrega cambiada a otro punto de recogida",
+        "pt": "Entrega alterada para outro ponto de recolha",
+        "pt-br": "Entrega alterada para outro ponto de retirada",
+        "pl": "Zmieniono miejsce dostawy na inny punkt odbioru",
+        "ru": "Место доставки изменено на другой пункт выдачи",
+        "zh": "派送地点已改为其他取件点",
+        "uk": "Місце доставки змінено на інший пункт видачі"
+      }
+    },
+    "at_parcel_shop": {
+      "stage": null,
+      "text": {
+        "en": "Arrived at the parcel shop",
+        "de": "Im Paketshop angekommen",
+        "fr": "Arrivé au point relais",
+        "it": "Arrivato al punto di spedizione e ritiro",
+        "es": "Ha llegado al punto de envío y recogida",
+        "pt": "Chegou ao ponto de entrega e recolha",
+        "pt-br": "Chegou ao ponto de postagem e retirada",
+        "pl": "Dotarła do punktu nadań i odbioru",
+        "ru": "Прибыла в пункт приёма и выдачи посылок",
+        "zh": "已到达包裹寄取点",
+        "uk": "Прибула до пункту приймання й видачі посилок"
       }
     },
     "pickup_ready_soon": {
@@ -1195,6 +1515,22 @@
         "ru": "Прибыла в пункт выдачи, скоро можно будет забрать",
         "zh": "已到达取件点，即将可取件",
         "uk": "Прибула до пункту видачі, незабаром можна буде забрати"
+      }
+    },
+    "pickup_next_working_day": {
+      "stage": null,
+      "text": {
+        "en": "Expected to be ready for pickup the next working day",
+        "de": "Voraussichtlich am nächsten Werktag abholbereit",
+        "fr": "Retrait prévu à partir du jour ouvré suivant",
+        "it": "Ritiro previsto dal giorno lavorativo successivo",
+        "es": "Recogida prevista a partir del siguiente día laborable",
+        "pt": "Levantamento previsto a partir do dia útil seguinte",
+        "pt-br": "Retirada prevista a partir do próximo dia útil",
+        "pl": "Odbiór przewidywany od następnego dnia roboczego",
+        "ru": "Ожидается, что можно будет забрать на следующий рабочий день",
+        "zh": "预计下一个工作日可取件",
+        "uk": "Очікується, що можна буде забрати наступного робочого дня"
       }
     },
     "out_for_delivery": {
@@ -1309,6 +1645,22 @@
         "uk": "Не доставлена, буде нова спроба"
       }
     },
+    "delivery_failed_next_day": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Not delivered, another attempt the next working day",
+        "de": "Nicht zugestellt, neuer Zustellversuch am nächsten Werktag",
+        "fr": "Non livré, nouvelle tentative le jour ouvré suivant",
+        "it": "Non consegnato, nuovo tentativo il giorno lavorativo successivo",
+        "es": "No entregado, nuevo intento el siguiente día laborable",
+        "pt": "Não entregue, nova tentativa no dia útil seguinte",
+        "pt-br": "Não entregue, nova tentativa no próximo dia útil",
+        "pl": "Niedoręczona, kolejna próba w następnym dniu roboczym",
+        "ru": "Не доставлена, новая попытка на следующий рабочий день",
+        "zh": "派送未成功，将于下一个工作日再次派送",
+        "uk": "Не доставлена, нова спроба наступного робочого дня"
+      }
+    },
     "failed_to_pickup_point": {
       "stage": "failed_attempt",
       "text": {
@@ -1339,6 +1691,22 @@
         "ru": "Попытка доставки: получателя не было на месте",
         "zh": "派送未成功：收件人不在",
         "uk": "Спроба доставки: отримувача не було на місці"
+      }
+    },
+    "absent_next_day": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Recipient absent, another attempt the next working day",
+        "de": "Empfänger nicht angetroffen, neuer Zustellversuch am nächsten Werktag",
+        "fr": "Destinataire absent, nouvelle tentative le jour ouvré suivant",
+        "it": "Destinatario assente, nuovo tentativo il giorno lavorativo successivo",
+        "es": "Destinatario ausente, nuevo intento el siguiente día laborable",
+        "pt": "Destinatário ausente, nova tentativa no dia útil seguinte",
+        "pt-br": "Destinatário ausente, nova tentativa no próximo dia útil",
+        "pl": "Adresat nieobecny, kolejna próba w następnym dniu roboczym",
+        "ru": "Получателя не было на месте, новая попытка на следующий рабочий день",
+        "zh": "收件人不在，将于下一个工作日再次派送",
+        "uk": "Отримувача не було на місці, нова спроба наступного робочого дня"
       }
     },
     "wrong_address": {
@@ -1435,6 +1803,22 @@
         "ru": "Напоминание: всё ещё ожидает получения",
         "zh": "提醒：仍待取件",
         "uk": "Нагадування: досі очікує на отримання"
+      }
+    },
+    "pickup_ending": {
+      "stage": "ready_for_pickup",
+      "text": {
+        "en": "Pick it up soon: the time to collect it is running out",
+        "de": "Bitte bald abholen: Die Abholfrist läuft ab",
+        "fr": "À retirer sans tarder : le délai de retrait se termine bientôt",
+        "it": "Da ritirare presto: il termine per il ritiro sta per scadere",
+        "es": "Recógelo pronto: el plazo de recogida está a punto de terminar",
+        "pt": "Levante em breve: o prazo de levantamento está a terminar",
+        "pt-br": "Retire logo: o prazo de retirada está acabando",
+        "pl": "Odbierz jak najszybciej: kończy się termin odbioru",
+        "ru": "Заберите поскорее: срок хранения скоро истечёт",
+        "zh": "请尽快取件：取件期限即将到期",
+        "uk": "Заберіть якнайшвидше: термін зберігання скоро закінчиться"
       }
     },
     "pickup_deadline_passed": {
@@ -1611,6 +1995,22 @@
         "ru": "Доставлена, оставлена в безопасном месте",
         "zh": "已投递，放在安全地点",
         "uk": "Доставлена, залишена в безпечному місці"
+      }
+    },
+    "delivered_no_handover": {
+      "stage": "delivered",
+      "text": {
+        "en": "Delivered without a handover in person",
+        "de": "Zugestellt, ohne persönliche Übergabe",
+        "fr": "Livré sans remise en main propre",
+        "it": "Consegnato, ma non nelle mani del destinatario",
+        "es": "Entregado, pero no en mano",
+        "pt": "Entregue, mas não em mão",
+        "pt-br": "Entregue, mas não em mãos",
+        "pl": "Dostarczona bez osobistego przekazania",
+        "ru": "Доставлена, оставлена без личного вручения",
+        "zh": "已投递，未当面交付",
+        "uk": "Доставлена, залишена без особистого вручення"
       }
     },
     "recipient_notified": {

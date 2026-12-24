@@ -150,10 +150,10 @@
     {
       "wording": "Your parcel's electronic customs clearance data has been approved by CBSA",
       "language": "en",
+      "template": "customs_data_approved",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The Canada Border Services Agency accepted the parcel's data ahead of its arrival.",
-      "template": "customs_cleared"
+      "note": "The Canada Border Services Agency accepted the parcel's data ahead of its arrival."
     },
     {
       "wording": "Your parcel's electronic customs clearance data is detained by CBSA and would be under inspection after landed",
@@ -262,6 +262,7 @@
     {
       "wording": "Delivery delayed to next business day",
       "language": "en",
+      "template": "delivery_postponed_next_day",
       "confirmedBy": "live",
       "note": "A later delivery day: it moves nothing and keeps the stage of the row before it."
     },

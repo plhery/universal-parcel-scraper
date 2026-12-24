@@ -976,6 +976,7 @@
     {
       "wording": "pre shipment usps awaiting item",
       "language": "en",
+      "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-10",
@@ -1095,7 +1096,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "shipment_data_received"
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "A new tracking number, …, has been assigned as the package has been transferred to a partner carrier for continued delivery to the destination with an updated address.",

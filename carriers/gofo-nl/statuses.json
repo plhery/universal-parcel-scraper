@@ -39,7 +39,7 @@
       "language": "nl",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_region"
     },
     {
       "code": "200",
@@ -92,7 +92,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "note": "Announced by the sender; GOFO has not received the parcel yet.",
-      "template": "shipment_info_received"
+      "template": "awaiting_delivery_company"
     },
     {
       "code": "204",
