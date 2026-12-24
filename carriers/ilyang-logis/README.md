@@ -39,8 +39,10 @@ branches and hub terminals. Tracked through the lookup its tracking page makes.
   scan does not take the parcel's stage back.
 - The recipient's name and address, and the person who took a delivered parcel with how they
   relate to the recipient, are read from the reply, unmasked. The page masks the names and shows
-  no address. The sender, the phone numbers, the goods, the order number and the staff's codes
-  are not kept.
+  no address. The phone on an out-for-delivery (`50`) or delivered (`70`) checkpoint is the
+  delivery person's, as the checkpoint's sentence says, and is the courier's phone. The sender is
+  named when the reply does not mask them. The other phone numbers, the goods, the order number
+  and the staff's codes are not kept.
 
 ## Limitations
 

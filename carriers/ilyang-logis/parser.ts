@@ -23,6 +23,9 @@ const CLOCK = /^\d{4}(?:\d{2})?$/;
 const CODE = /^\d{1,4}$/;
 // The not-delivered checkpoint, whose remark gives the reason or the carrier it went to.
 const NOT_DELIVERED = '88';
+// A parcel out for delivery and one delivered: the phone of these checkpoints is the delivery person's.
+const ROUND = new Set(['50', '70']);
+const KOREAN_PHONE = /^0\d{1,3}-?\d{3,4}-?\d{4}$/;
 // The tracker's answer for a number it holds no parcel for: "an item not
 // taken in; check the waybill number and try again".
 const NOT_TAKEN_IN = /^미\s*접수된\s*물품/;
@@ -91,7 +94,7 @@ export function ilyangWording(label: string, remark: string): string {
   return kept ? `${label}: ${kept}` : label;
 }
 
-interface Scan { event: CarrierEvent; handover: string | null; consignee: string }
+interface Scan { event: CarrierEvent; handover: string | null; consignee: string; courierPhone: string }
 
 function projectScan(row: Row): Scan {
   const raw = row.chkPointCd;
@@ -108,6 +111,7 @@ function projectScan(row: Row): Scan {
   const time = scanClock(row);
   const location = text(row, 'stationName', 60);
   const staged = ilyangStage(code || null, label);
+  const phone = ROUND.has(code) ? optional(row, 'routeHPhone', 20) : '';
   return {
     event: {
       time,
@@ -119,6 +123,8 @@ function projectScan(row: Row): Scan {
     handover: remark ? ilyangHandover(remark) : null,
     // Who took the parcel at a delivery and how they relate to the recipient: "홍길동-본인".
     consignee: optional(row, 'consignee'),
+    // The number its sentence calls the delivery person's contact.
+    courierPhone: KOREAN_PHONE.test(phone) ? phone : '',
   };
 }
 
@@ -134,8 +140,10 @@ function addressed(parcel: Row): string {
  * `rows`, its checkpoints oldest first in `tracking`. A number the tracker
  * holds no parcel for comes back without checkpoints and with its "not taken
  * in" notice. The parcel must name the number asked. The recipient's name and
- * address and the person who took the parcel are read. The sender, phone
- * numbers, the goods, the order number and the staff are not.
+ * address, the person who took the parcel, the sender when their name is not
+ * masked, and the phone of the person on the parcel's round are read. The
+ * other phone numbers, the goods, the order number and the staff's codes are
+ * not.
  */
 export function parseIlyang(payload: unknown, raw: string): CarrierResult {
   const number = normalizeIlyangNumber(raw);
@@ -184,6 +192,8 @@ export function parseIlyang(payload: unknown, raw: string): CarrierResult {
   const handover = newestFirst.find((scan) => scan.handover)?.handover;
   const receiver = optional(parcel, 'rcvName') || optional(parcel, 'rcvCoName');
   const address = addressed(parcel);
+  const shipper = optional(parcel, 'sndCoName') || optional(parcel, 'sndName');
+  const courierPhone = stage === 'out_for_delivery' || stage === 'delivered' ? newestFirst.find((scan) => scan.courierPhone)?.courierPhone : '';
   const signedBy = stage === 'delivered'
     ? newestFirst.find((scan) => scan.event === current)?.consignee || optional(parcel, 'lastConsigneeName') : '';
   return {
@@ -196,7 +206,9 @@ export function parseIlyang(payload: unknown, raw: string): CarrierResult {
     ...(handover ? { delivery_carrier: 'cj-logistics', delivery_tracking_number: handover } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(shipper && !shipper.includes('*') ? { sender_name: shipper } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(courierPhone ? { courier_phone: courierPhone } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

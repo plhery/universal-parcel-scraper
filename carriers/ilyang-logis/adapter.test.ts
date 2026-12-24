@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ILYANG_API, IlyangLogisTracker } from './adapter.js';
 import { ilyangHandover, ilyangWording, normalizeIlyangNumber, parseIlyang } from './parser.js';
 import { ilyangStage, statusMap } from './status.js';
@@ -66,16 +67,25 @@ describe('Ilyang Logis HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivery_carrier');
   });
 
-  it('reads the recipient, their address and who took the parcel, but no sender, phone number, goods, order number or staff', () => {
+  it('reads the recipient, their address and who took the parcel, but no masked sender, office phone, goods, order number or staff', () => {
     const result = parseIlyang(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ receiver_name: '홍길동', receiver_address: '가상시 나상구 예시로 9 101동 1001호\n00001',
-      signed_by: '홍길동-본인' });
-    const rest = { ...result, receiver_name: undefined, receiver_address: undefined, signed_by: undefined };
+      signed_by: '홍길동-본인', courier_phone: '010-0000-0001' });
+    expect(viewerText(result)).not.toContain('010-0000-0001');
+    const rest = { ...result, courier_phone: undefined, receiver_name: undefined, receiver_address: undefined, signed_by: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/홍길동|샘플|가상시|예시로|010-|02-000|031-|ORDER|AB01|GA01|DA99|고객님/);
     // Before the delivery nobody has taken the parcel.
     const onItsWay = parseIlyang(fixture('in-transit'), IN_TRANSIT);
     expect(onItsWay).toMatchObject({ receiver_name: '홍길동', receiver_address: '가상시 나상구 예시로 9 101동 1001호\n00001' });
     expect(onItsWay).not.toHaveProperty('signed_by');
+    // The phone of an arrival or of the sending office is no delivery person's.
+    expect(onItsWay).not.toHaveProperty('courier_phone');
+    expect(onItsWay).not.toHaveProperty('sender_name');
+  });
+
+  it('names the sender when the reply does not mask them', () => {
+    const named = parseIlyang(changed('delivered', (parcel) => { parcel.sndCoName = '샘플상사'; }), DELIVERED);
+    expect(named.sender_name).toBe('샘플상사');
   });
 
   it('reads a parcel that has reached its delivering branch', () => {

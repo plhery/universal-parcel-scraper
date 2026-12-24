@@ -56,7 +56,8 @@
       "order_contents",
       "office_contact_details",
       "staff_details",
-      "recipient_address"
+      "recipient_address",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -69,10 +70,11 @@
       "remarks",
       "recipient_name",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "driver_phone"
     ],
     "discarded": [
-      "sender_name",
       "customer_reference",
       "order_contents",
       "office_contact_details",
