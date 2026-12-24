@@ -261,13 +261,13 @@ export function imileRelayedStage(wording: string): Stage | undefined {
 /**
  * iMile's step labels, with the codes iMile's own tracker gives them. Lines relay iMile's scans, in Germany
  * or Italy for instance, as the label, a comma and iMile's sentence: "Delivery, Our delivery associate is out
- * for delivery.", "In Transit, Your order has been shipped from 【…】.".
+ * for delivery.", "In Transit, Your order has been shipped from 【…】.". Some rows have no space after the comma.
  */
 const STEP_LABELS: ReadonlyMap<string, string> = new Map([
   ['order creation', '1001'], ['pick up', '2005'], ['received', '2004'],
   ['in transit', '1002'], ['delivery', DELIVERY], ['delivered', '2060'], ['return handling process', RETURNING],
 ]);
-const LABELLED = /^([a-z ]{5,24}), (?=\S)/i;
+const LABELLED = /^([a-z ]{5,24}), ?(?=\S)/i;
 
 /**
  * The stage iMile's sentence gives a scan a line relays after iMile's step label, under the label's code:

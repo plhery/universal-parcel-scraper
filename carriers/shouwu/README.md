@@ -71,6 +71,9 @@ numbers `shouwu-1` offers.
   delivered to the sender: returned, which refines Undelivered and Delivered alike. A row that sends
   the parcel back after its return was delivered, as the line's "Return to sender" after DPD's, is
   that same return.
+- Shouwu's status turns Delivered once the last mile leaves the parcel at a pickup point, as iMile
+  in Germany and DPD in France do. While that scan is the newest, the parcel waits there: the
+  recipient's collection has a scan of its own.
 - Shouwu writes "Carrier received the shipment" two hours to the second after the order data, and
   the page's status turns In Transit with it, days before the first facility scan. The row is
   part of the registration, and In Transit on registration rows alone stays registered. Written a

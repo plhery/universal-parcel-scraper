@@ -96,8 +96,9 @@ const REFINES: Partial<Record<Stage, ReadonlySet<string>>> = {
   registered: new Set(['accepted']),
   in_transit: new Set(['accepted', 'customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'returned', 'exception']),
   failed_attempt: new Set(['ready_for_pickup', 'returned', 'exception']),
-  // Delivered does not say to whom: a return delivered to its sender is returned.
-  delivered: new Set(['returned']),
+  // Delivered does not say to whom: a return delivered to its sender is returned, and a parcel the last mile delivered to
+  // a pickup point waits there. The recipient's collection has a scan of its own.
+  delivered: new Set(['returned', 'ready_for_pickup']),
 };
 
 /** A Shouwu waybill in capitals; anything else is not one Shouwu issues. */

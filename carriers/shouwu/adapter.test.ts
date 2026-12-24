@@ -1201,7 +1201,7 @@ describe('Shouwu International status vocabulary', () => {
   });
 
   it("reads iMile's rows in Germany under iMile's step labels by iMile's sentence, and a Mexican centre's dispatch to a hub as transit", () => {
-    for (const wording of ['Received, 【Example DC Center】Your order has been received.', 'Delivery, Your order has arrived at 【DEU D】',
+    for (const wording of ['Received, 【Example DC Center】Your order has been received.', 'Delivery, Your order has arrived at 【DEU D】', 'Delivery,Your order has arrived at 【DEU D】',
       'Delivery, Your order has been shipped from 【DEU D】.', 'Example Center,【Example Center】包裹已发往【Example.HUB】。']) {
       expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
@@ -1385,5 +1385,22 @@ describe('Shouwu International status vocabulary', () => {
       { stage: 'returned' }, { stage: 'returned' }, { stage: 'exception' }, { stage: 'failed_attempt' }] });
     // Before a return reached anyone, it is the parcel on its way back.
     expect(shouwuStage('Return to sender')).toEqual({ stage: 'exception', source: 'carrier_map' });
+  });
+
+  it('keeps a parcel its last mile left at a pickup point waiting there, though the tracker calls it Delivered', () => {
+    const signed = (...scans: Row[]) => parseShouwu(changed((rows, order) => {
+      order.traceStatus = 'TRACE_STATUS_SIGNED';
+      rows.splice(0, rows.length, ...scans);
+    }), DELIVERED);
+    const code = 'Delivery,The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 using your pickup code. If you have any questions, please contact the pickup point at 【】.';
+    const round = trace(1776800000, 'Delivery,Our delivery associate is out for delivery.');
+    expect(signed(trace(1776900000, code), round)).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      events: [{ stage: 'ready_for_pickup', stage_source: 'carrier_map' }, { stage: 'out_for_delivery', stage_source: 'carrier_map' }] });
+    // DPD's hand-over to the shop, hours after its driver's own "Delivered.".
+    expect(signed(trace(1776900000, 'Hand over from driver to ParcelShop'), trace(1776890000, 'Delivered.'), round).current_stage).toBe('ready_for_pickup');
+    // The recipient's collection is a scan of its own.
+    expect(signed(trace(1776990000, 'Delivered to customer at pick up point'), trace(1776900000, 'Package at pick-up location'), round).current_stage).toBe('delivered');
+    // Any other newest scan leaves the tracker's word.
+    expect(signed(round).current_stage).toBe('delivered');
   });
 });
