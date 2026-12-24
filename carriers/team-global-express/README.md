@@ -56,9 +56,9 @@ Zealand through NZ National Networks' Fast Tracker.
 - Fast Tracker's scans carry a wording, a branch and New Zealand's wall clock, which is dated on
   New Zealand's time. Its wordings stage them. The items' scans are kept together, newest first;
   a consignment is delivered once every item read is, and until then stays in transit.
-- Fast Tracker's service, estimate, the items' weights, where they go (`receiver_address`) and the
-  receiver who signed (`signed_by`) are kept. Its sender, references, truck and signature image
-  are not.
+- Fast Tracker's sender, service, estimate, the items' weights, where they go (`receiver_address`) and
+  the receiver who signed (`signed_by`) are kept. Where they came from, the references, truck and
+  signature image are not.
 - MyTeamGE's signatory and the receiver's suburb, state and country are kept, and the reason of a
   failed attempt follows the scan's wording in brackets. The references, item ids and the sender's
   suburb are not.

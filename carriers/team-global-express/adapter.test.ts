@@ -333,7 +333,7 @@ describe('Team Global Express New Zealand', () => {
     }
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'GOODS DELIVERED', last_update: '2026-07-03T14:10:00+12:00', expected_delivery: null, timezone: 'Pacific/Auckland',
-      service_name: 'STANDARD', weight_kg: 15.5, destination_country: 'NZ',
+      service_name: 'STANDARD', weight_kg: 15.5, destination_country: 'NZ', sender_name: 'Sample Sender Limited',
       receiver_address: 'Exampleville, 0000\nWELLINGTON', signed_by: 'Sample R' });
     // Both items' scans, newest first, a scan they share once, each on New Zealand's clock.
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
@@ -348,8 +348,8 @@ describe('Team Global Express New Zealand', () => {
       ['2026-07-01T15:03:00+12:00', 'BOOKED FOR COLLECTION', 'AUCKLAND', 'registered'],
     ]);
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    // The sender, where it came from, the references and the item ids are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Sample Sender|Sampletown|SAMPLE-REF|ORDER-0000001|0a1b2c3d|base64/);
+    // Where it came from, the references and the item ids are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/Sampletown|SAMPLE-REF|ORDER-0000001|0a1b2c3d|base64/);
   });
 
   it('keeps a consignment in transit until every item is delivered, with its estimate', async () => {

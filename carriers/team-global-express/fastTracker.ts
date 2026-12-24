@@ -92,8 +92,8 @@ export function parseFastTrackerSearch(html: string, consignment: string): FastT
   return own;
 }
 
-/** One item's page as read: its scans, newest first, its service, its estimate, where it goes and who took it. */
-export interface FastTrackerItemPage { events: CarrierEvent[]; service: string; estimate: string | null; address: string; receiver: string }
+/** One item's page as read: its scans, newest first, its service, its estimate, who sent it, where it goes and who took it. */
+export interface FastTrackerItemPage { events: CarrierEvent[]; service: string; estimate: string | null; sender: string; address: string; receiver: string }
 
 /** A scan's clock, `dd/MM/yy HH:mm`, New Zealand's. */
 function scanTime(raw: string): string {
@@ -118,10 +118,10 @@ function receiverOf($: CheerioAPI): string {
 }
 
 /**
- * The page of one item. It names the item, its service and estimate, where it
- * goes, who took it, and its scans, oldest first, with their wording, time and
- * branch. The sender, where it came from, the references, the truck and the
- * signature's image are not kept.
+ * The page of one item. It names the item, its service and estimate, who sent
+ * it, where it goes, who took it, and its scans, oldest first, with their
+ * wording, time and branch. Where it came from, the references, the truck and
+ * the signature's image are not kept.
  */
 export function parseFastTrackerItem(html: string, item: FastTrackerItem): FastTrackerItemPage {
   const $ = load(html);
@@ -147,7 +147,7 @@ export function parseFastTrackerItem(html: string, item: FastTrackerItem): FastT
   const estimate = paddedDate(clean($('#ConsignmentDetails_lblEDDVal').text(), 16));
   const day = ESTIMATE.test(estimate) ? DateTime.fromFormat(estimate, 'dd/MM/yyyy', { zone: 'UTC' }) : null;
   return { events, service: clean($('#ConsignmentDetails_lblService').text(), 80), estimate: day?.isValid ? day.toISODate() : null,
-    address: destinationOf($), receiver: receiverOf($) };
+    sender: clean($('#ConsignmentDetails_lblSender').text(), 120), address: destinationOf($), receiver: receiverOf($) };
 }
 
 /**
@@ -175,6 +175,7 @@ export function fastTrackerResult(number: string, consignment: string, items: re
   if (stage === 'delivered' && pages.some((page) => itemStage(page) !== 'delivered')) stage = 'in_transit';
   const source = stage && stage !== current?.stage ? 'carrier_map' : current?.stage_source;
   const service = pages.map((page) => page.service).find(Boolean);
+  const sender = pages.map((page) => page.sender).find(Boolean);
   const address = pages.map((page) => page.address).find(Boolean);
   const receivers = stage === 'delivered' ? [...new Set(pages.map((page) => page.receiver).filter(Boolean))].join(', ') : '';
   const estimate = pages.map((page) => page.estimate).find(Boolean) ?? null;
@@ -189,6 +190,7 @@ export function fastTrackerResult(number: string, consignment: string, items: re
     ...(service ? { service_name: service } : {}),
     ...(kilograms > 0 ? { weight_kg: Math.round(kilograms * 1000) / 1000 } : {}),
     destination_country: 'NZ',
+    ...(sender ? { sender_name: sender } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(receivers ? { signed_by: receivers } : {}),
     ...(consignment !== number ? { canonical_tracking_number: consignment } : {}),
