@@ -37,9 +37,9 @@ through the lookup its tracking page makes.
   of the same statuses, and the older layout without parcel numbers, are read too.
 - Each scan's date and minute have no zone. They stay `local_time` and are read in the catalog
   zone, Belgrade's, since City Express delivers only in Serbia.
-- The reply also names the sender's and recipient's postcodes and towns, the sender's
-  references, the parcel count and, in some layouts, the sending date and weight. None of it is
-  kept.
+- The destination is the recipient's postcode and town. The weight, which only some layouts give,
+  is the whole shipment's. The sender's postcode and town, their references, the parcel count and
+  the sending date are not kept.
 
 ## Limitations
 

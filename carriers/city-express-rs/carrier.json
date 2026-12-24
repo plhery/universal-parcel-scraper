@@ -51,16 +51,16 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination",
+      "postcodes",
+      "weight"
     ],
     "discarded": [
-      "destination",
       "origin",
-      "postcodes",
       "customer_reference",
       "parcel_count",
-      "departure_date",
-      "weight"
+      "departure_date"
     ],
     "unavailable": [
       "eta",

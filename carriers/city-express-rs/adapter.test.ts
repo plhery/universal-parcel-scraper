@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CITY_EXPRESS_LOOKUP, CITY_EXPRESS_PAGE, CityExpressTracker, cityExpressLookupUrl } from './adapter.js';
 import { cityExpressNumber, parseCityExpress, parseCityExpressPage } from './parser.js';
@@ -57,10 +58,11 @@ describe('City Express HTTP adapter', () => {
     expect(fetcher.mock.calls[1]![0]).toBe(cityExpressLookupUrl('688001', '00000002'));
   });
 
-  it('keeps each scan’s depot and wall clock, newest first, staged by its wording, and nothing about the sender or recipient', () => {
+  it('keeps each scan’s depot and wall clock, newest first, staged by its wording, with the recipient’s town and nothing about the sender', () => {
     const result = parseCityExpress(text('delivered.html'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-04T10:21:00', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-04T10:21:00', expected_delivery: null,
+      receiver_address: '00000 SAMPLE TOWN-EAST' });
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-03-04T10:21:00', 'CE Sample Town', 'Delivered', 'delivered'],
       ['2026-03-04T09:20:00', 'CE Sample Town', 'Loaded for Delivery', 'out_for_delivery'],
@@ -68,7 +70,8 @@ describe('City Express HTTP adapter', () => {
       ['2026-03-03T10:48:00', 'CE Example City', 'Pickup in progress', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/00000,|SAMPLE TOWN|EXAMPLE CITY|SAMPLE-REF|EXAMPLE\.SHOP/);
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE CITY|SAMPLE-REF|EXAMPLE\.SHOP/);
+    expect(viewerText(result)).not.toMatch(/00000|SAMPLE TOWN/);
     // The shipment's single parcel is the same history.
     expect(parseCityExpress(text('delivered.html'), DELIVERED_PARCEL)).toEqual(result);
     expect(parseCityExpress(text('delivered.html').replace('04.03.2026 09:20', '4.3.2026 9:20'), DELIVERED).events![1]!.local_time).toBe('2026-03-04T09:20:00');
@@ -121,12 +124,13 @@ describe('City Express HTTP adapter', () => {
   it('reads the Serbian wording and the older layout without parcel numbers', () => {
     const result = parseCityExpress(text('out-for-delivery-sr.html'), SERBIAN);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
-      last_status_text: 'Utovareno za isporuku', last_update_local: '2026-05-15T09:48:00' });
+      last_status_text: 'Utovareno za isporuku', last_update_local: '2026-05-15T09:48:00', receiver_address: '00000 PRIMER GRAD', weight_kg: 1 });
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-05-15T09:48:00', 'CE Primer Grad', 'Utovareno za isporuku', 'out_for_delivery'],
       ['2026-05-14T21:34:00', 'CE Primer Grad', 'Pošiljka uneta u sistem', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/PRIMER GRAD|UZORAK|kg/);
+    expect(JSON.stringify(result)).not.toMatch(/UZORAK/);
+    expect(viewerText(result)).not.toContain('PRIMER GRAD');
     // A parcel's number cannot be bound to a reply that names no parcel.
     expect(() => parseCityExpress(text('out-for-delivery-sr.html'), `${SERBIAN}16`))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'City Express listed no parcel with that number' }));

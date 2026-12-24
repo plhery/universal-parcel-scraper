@@ -25,6 +25,10 @@ const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Reque
 // The tracker's answer for a number it does not know, in English and in Serbian.
 const NOT_FOUND = /^(?:The shipment with this number does not exist or does not have a status yet|Pošiljka sa ovim brojem ne postoji ili još uvek nema status)\.?$/i;
 const SHIPMENT_LABEL = /^(?:Shipment Nr|Broj pošiljke)$/i;
+const DESTINATION_LABEL = /^(?:Destination|Odredište)$/i;
+const WEIGHT_LABEL = /^Težina$/i;
+// "1,00 kg"
+const KILOGRAMS = /^(\d{1,5})(?:,(\d{1,3}))? ?kg$/i;
 // "Parcel nr. 688 005 00000001 16" above a parcel's scans.
 const PARCEL = /^(?:Parcel nr\.|Paket br\.)\s*([\d ]{14,24})$/i;
 const PRINTED = /^\d{14}(?:\d{2})?$/;
@@ -157,6 +161,12 @@ function readScans($: CheerioAPI, lists: Cheerio<Element>): { scans: Scan[]; par
   return { scans, parcels };
 }
 
+/** A detail of the shipment by its label, or '' when the reply does not give it once. */
+function detail($: CheerioAPI, list: Cheerio<Element>, label: RegExp): string {
+  const terms = list.children('dt').filter((_, term) => label.test(clean($(term).text(), 40)));
+  return terms.length === 1 ? clean(terms.next('dd').text(), 160) : '';
+}
+
 /**
  * The fragment City Express's tracking form shows for a centre and eight
  * digits: the shipment's status, its number and other details, then the scans
@@ -166,6 +176,9 @@ function readScans($: CheerioAPI, lists: Cheerio<Element>): { scans: Scan[]; par
  * The reply must print the shipment asked for. A shipment number covers every
  * parcel and a parcel number only that parcel; a single parcel's shipment
  * prints the parcel's number as its own.
+ *
+ * The destination is the recipient's postcode and town, and the weight the
+ * whole shipment's.
  */
 export function parseCityExpress(html: string, raw: string): CarrierResult {
   const asked = cityExpressNumber(raw);
@@ -212,10 +225,15 @@ export function parseCityExpress(html: string, raw: string): CarrierResult {
 
   const heading = clean(titles.children('span').first().text(), 120);
   const told = whole && heading ? cityExpressStage(heading) : null;
+  // "11000, <town>"
+  const destination = detail($, lists.first(), DESTINATION_LABEL).split(',').map((part) => part.trim()).filter(Boolean).join(' ');
+  const [, units, decimals = '0'] = (whole && KILOGRAMS.exec(detail($, lists.first(), WEIGHT_LABEL))) || [];
+  const weight = units ? Number(`${units}.${decimals}`) : 0;
+  const details = { ...(destination ? { receiver_address: destination } : {}), ...(weight ? { weight_kg: weight } : {}) };
   if (!events.length) {
     if (!told || !ENDED.has(told.stage)) throw new NoHistoryError(PROVIDER);
     return { status: languageStageStatus(told.stage), current_stage: told.stage, current_stage_source: told.source,
-      last_status_text: heading, last_update: null, expected_delivery: null, summary_only: true, events: [] };
+      last_status_text: heading, last_update: null, expected_delivery: null, ...details, summary_only: true, events: [] };
   }
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
@@ -232,6 +250,7 @@ export function parseCityExpress(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...details,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
