@@ -112,10 +112,11 @@ describe('Singapore Post result projection', () => {
     expect(parse(returned, NUMBER)).not.toHaveProperty('delivered_at');
     returned.items[0].events.splice(0, 1, scan('CU', 'Customs Release', '2026-03-20T19:00:00.000+08:00', '-'));
     expect(parse(returned, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Customs Release' });
-    // A destination of several clocks, a clock its zone skips and Singapore itself keep the time as written.
-    const several = normalizeCarrierResult(parse(abroad('US'), NUMBER));
-    expect(several.events?.map(({ time, location }) => [time, location]).slice(0, 2)).toEqual([['2026-03-12T01:27:00+08:00', undefined], ['2026-03-11T19:14:00+08:00', undefined]]);
-    expect(several.events?.some((event) => event.time_zone)).toBe(false);
+    // A destination of several clocks lends the one most of its people keep.
+    const several = normalizeCarrierResult(parse(abroad('ID'), NUMBER));
+    expect(several.events?.map(({ time, time_zone, time_zone_basis, location }) => [time, time_zone, time_zone_basis, location]).slice(1, 3)).toEqual([
+      ['2026-03-11T19:14:00+07:00', 'Asia/Jakarta', 'destination', 'Indonesia'], ['2026-03-08T10:14:00+07:00', 'Asia/Jakarta', 'destination', 'Indonesia']]);
+    // A clock its zone skips and Singapore itself keep the time as written.
     const skipped = abroad('NO');
     skipped.items[0].events[0].date = '2026-03-29T02:30:00.000+08:00';
     expect(normalizeCarrierResult(parse(skipped, NUMBER)).events?.slice(0, 2).map(({ time, location }) => [time, location]))

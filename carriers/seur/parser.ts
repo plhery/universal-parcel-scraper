@@ -1,6 +1,7 @@
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -68,6 +69,25 @@ const TAKEN_BY = /\bENTREGADO A (\p{L}[^.]{1,60})\.?$/iu;
 /** The lookup errors SEUR's page shows as "we have not located any shipment with this identifier". */
 const NOT_LOCATED: ReadonlySet<string> = new Set(['ERR_CNSPLI_000', 'ERR_CNSPLI_002', 'ERR_CNSPLI_003', 'ERR_CNSPLI_004']);
 
+/**
+ * Marks the scans of the way back to the sender, newest first as SEUR lists them. SEUR sets the return (its DEVUELTO group),
+ * then its origin facility receives the parcel as on a new trip, whose scans would read as the way to the recipient. A scan
+ * between the two that moves the parcel on, such as a day agreed again with a recipient who still collects it, ends the
+ * return.
+ */
+function readWayBack(events: CarrierEvent[]): void {
+  let due = false;
+  let back = false;
+  for (const event of [...events].reverse()) {
+    if (!back) {
+      if (String(event.provider_group).toUpperCase() === 'DEVUELTO') due = true;
+      else if (due && event.provider_code === 'SX001') back = true;
+      else if (event.stage && event.stage !== 'exception') due = false;
+    }
+    if (back) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+  }
+}
+
 export function parseSeur(value: unknown, raw: string): CarrierResult {
   const number = normalizeSeurNumber(raw);
   if (!isRecord(value) || !Object.hasOwn(value, 'codigo_error')) throw new SchemaError('SEUR', 'SEUR tracking response changed');
@@ -103,6 +123,7 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
     return { description: comment && !label.toUpperCase().includes(comment.toUpperCase()) ? `${shown} (${comment})` : shown, provider_status: label,
       provider_group: group, provider_code: code, ...(mapped ? { stage: mapped.stage } : {}), ...scanTime(row.fecha) };
   });
+  readWayBack(events);
   const delay = (event: CarrierEvent) => isSeurDelay(event.provider_code!, String(event.provider_group), String(event.provider_status));
   // Oldest first: a delay notice keeps the stage of the scan before it. SEUR delays a shipment on
   // its way, so a notice with no stage before it, which may be all SEUR lists, is in transit.
@@ -123,9 +144,10 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   // Its status is the newest scan's other than a delay notice or a collection SEUR no longer needs.
   const latest = events[0]!;
   const current = events.find((event) => !held.has(event));
-  const mapped: ClassifiedStatus | undefined = current
+  const native: ClassifiedStatus | undefined = current
     ? classifySeurStatus(current.provider_code!, String(current.provider_group), String(current.provider_status))
     : { status: 'in_transit', stage: 'in_transit' };
+  const mapped: ClassifiedStatus | undefined = native && current?.provider_leg === 'return' ? { status: 'exception', stage: current.stage as Stage } : native;
   // The parcel's own "receptor" names who took it; the delivery's label may say it was a neighbour.
   const signer = mapped?.status === 'delivered' ? words(value.receptor, 120) || TAKEN_BY.exec(String(current?.provider_status))?.[1] : undefined;
   const receiver = isRecord(value.destinatario) ? words(value.destinatario.nombre, 160) : '';

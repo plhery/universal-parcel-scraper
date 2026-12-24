@@ -895,6 +895,22 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-11-20T00:07:30.000Z');
   });
 
+  it('dates DPD Group\'s rows on Germany\'s clock or their country\'s, not under the +00:00 17TRACK adds, and reads the goods issue as registered', () => {
+    const row = (time: string, description: string, location: string, sub_status: string) => ({ time_iso: `2026-11-20T${time}+00:00`, time_utc: null,
+      time_raw: { date: '2026-11-20', time, timezone: null }, description, location, stage: null, sub_status });
+    const reply = (key: number) => ({ meta: { code: 200 }, shipments: [{ number, code: 200, shipment: { latest_status: { status: 'InTransit' },
+      tracking: { providers: [{ provider: { key, name: 'DPD Group', country: null }, events: [
+        row('21:10:00', 'Parcel on its way', 'BT1 1AA Sampletown GB', 'InTransit_Other'), row('19:20:00', 'Parcel on its way', '01234 Sampletown ES', 'InTransit_Other'),
+        row('16:44:00', 'Goods issue at sender.', 'DPD data centre', 'InTransit_Other'),
+        row('15:29:00', 'Order information has been transmitted to DPD.', 'DPD data centre', 'InfoReceived')] }] } } }] });
+    const parsed = parse17TrackResponse(reply(101108), number);
+    expect(parsed.events?.map((event) => [event.time, event.time_zone, event.time_zone_basis, event.stage])).toEqual([
+      ['2026-11-20T21:10:00.000Z', 'Europe/London', 'place', 'in_transit'], ['2026-11-20T18:20:00.000Z', 'Europe/Madrid', 'place', 'in_transit'],
+      ['2026-11-20T15:44:00.000Z', 'Europe/Berlin', 'carrier', 'registered'], ['2026-11-20T14:29:00.000Z', 'Europe/Berlin', 'carrier', 'registered']]);
+    // Another feed keeps 17TRACK's reading.
+    expect(parse17TrackResponse(reply(100999), number).events?.[3]?.time).toBe('2026-11-20T15:29:00.000Z');
+  });
+
   it('dates Kaz Post\'s rows on Kazakhstan\'s +05:00, as Kazpost\'s adapter does, not under the +06:00 17TRACK adds', () => {
     const row = (day: string, time: string, description: string, location: string) => ({
       time_iso: `2026-12-${day}T${time}+06:00`, time_utc: null, time_raw: { date: `2026-12-${day}`, time, timezone: null },

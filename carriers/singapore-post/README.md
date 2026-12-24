@@ -14,9 +14,10 @@ relays from the post abroad and on its own despatch abroad and receipt of a
 return. The relayed scans between the despatch (`DO`) and the return (`RS`,
 `RT`) are the destination post's, written on its wall clock with Singapore's
 offset, as Posten's own copy of a parcel to Norway shows.
-For a destination that keeps one zone, the adapter reads them in that zone
-(`time_zone_basis` `destination`) and places them in that country. For a
-destination of several zones they keep the time as written.
+The adapter reads them in the destination's zone (`time_zone_basis` `destination`)
+and places them in that country. They name no office, so a destination of several
+zones lends the one most of its people keep: the arrival at Jakarta's office of
+exchange has Jakarta's digits, as Pos Indonesia's scans do.
 From `RS` or `RT` on, every scan is the return's: under way, an exception, until SingPost hands the
 item back, which it codes `FD` like a delivery and words "Returned to Sender".
 Empty history for an existing item is inconclusive; only the explicit

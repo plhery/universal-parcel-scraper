@@ -9,6 +9,7 @@
     {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Event status the current tracker page's script looks for to draw its first milestone.", "template": "picked_up"},
     {"wording": "Label Created", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "Event status the current tracker page's script hides when it is not the first event."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Event status the current tracker page's script uses for the delivered milestone."},
+    {"code": "D/RURL", "wording": "Delivery Handed Over", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The parcel handed to the rural delivery contractor after the round, a working day or two before the delivery."},
     {"code": "D/BUSI", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "A delivery scan with a subtype after the slash, hours after the parcel went out on the delivering vehicle: delivered."}
   ]
 }

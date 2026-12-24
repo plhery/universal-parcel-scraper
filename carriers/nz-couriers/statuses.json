@@ -10,6 +10,7 @@
     {"code": "ONBD", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "D", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The tracking page uses it for the delivered milestone."},
     {"code": "D", "wording": "Delivery Handed Over", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "New Zealand Couriers' delivery scan when it hands a rural parcel to its rural delivery partner, whose own delivery follows days later."},
+    {"code": "D/RURL", "wording": "Delivery Handed Over", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Post Haste's delivery scan at the rural hand-over point, after the round: the rural contractor delivers a working day or two later."},
     {"code": "3P/D", "wording": "Delivery (3rd Party)", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The rural delivery partner's delivery, under the partner's own network name."},
     {"code": "STAT/RZDEL", "wording": "Your consignment is destined for a rural/non-urban zone. Please allow an additional 2-3 days for delivery.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A depot's notice that the address is rural."},
     {"code": "NOND/CARD", "wording": "Unable to deliver, please visit our card left page", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "A card was left for the receiver."},

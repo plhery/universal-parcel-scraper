@@ -21,6 +21,9 @@ its two delay sentences under ever more codes of its EN DEMORA group, so the sen
 there marks a notice whatever its code. SEUR delays a shipment on its way, so a notice with no stage before it, at
 times all SEUR lists, reads as in transit. Only observed code, group and wording combinations are mapped,
 so planned delivery or unfamiliar codes do not inherit an older terminal state.
+Once SEUR has set the return, its origin facility receiving the parcel (SX001) starts the way back: SEUR words that trip
+as it words the one to the recipient, so its scans are the return under way and its delivery the parcel returned. A day
+agreed again before that, with a recipient who still collects the parcel, ends the return.
 At a SEUR Pickup shop, LI569 says the parcel can soon be collected, with the details still to
 come, so it reads as transit; LI574 or LI530 then makes it ready for pickup. A Citibox locker
 works the same way with LI589 and LI590, and the recipient's collection, LL040, is the delivery.

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { SeurTracker, adapter } from './adapter.js';
 import { accepted } from '../../core/adapter/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
@@ -106,6 +107,26 @@ describe('SEUR simplified anonymous tracking', () => {
     body.situaciones.unshift(scan('LL010', '2026-01-26T10:30:00Z') as never);
     body.situaciones.splice(1, 0, scan('LJ100', '2026-01-26T10:29:00Z') as never);
     expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
+  it('reads the trip after a return is scheduled as the way back, until a day agreed again ends the return', () => {
+    const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
+      descripcion_situacion: statuses.entries.find(entry => entry.code === code)?.wording
+        ?? 'EL ENVÍO HA SUFRIDO UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA. DISCULPA LAS MOLESTIAS.' });
+    const read = (...situaciones: ReturnType<typeof scan>[]) => withReturnStates(normalizeCarrierResult(parseSeur({ ...copy(), situaciones }, NUMBER)));
+    const scheduled = [scan('LJ300', '2026-02-10T06:00:35Z'), scan('LI524', '2026-02-04T14:03:00Z'), scan('SW189', '2026-02-02T19:16:31Z')];
+    const trip = [scan('LI582', '2026-02-14T07:18:45Z'), scan('LO001', '2026-02-11T06:21:13Z'), scan('SX001', '2026-02-11T06:06:55Z')];
+    const back = read(...trip, ...scheduled);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events?.map(({ stage, return_state }) => [stage, return_state])).toEqual([['exception', 'under_way'], ['exception', 'under_way'],
+      ['exception', 'under_way'], ['exception', 'under_way'], ['exception', undefined], ['in_transit', undefined]]);
+    const handed = read(scan('LL001', '2026-02-16T10:00:00Z'), ...trip, ...scheduled);
+    expect(handed).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(handed).not.toHaveProperty('signed_by');
+    // A day agreed again before the parcel leaves: it still goes to its recipient.
+    expect(read(...trip.slice(1), scan('LJ100', '2026-02-10T09:00:00Z'), ...scheduled)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // The same trip without a return is the way to the recipient.
+    expect(read(...trip.slice(1))).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
   it('reads a parcel nobody collected at the shop in time as a problem, its return to come', () => {

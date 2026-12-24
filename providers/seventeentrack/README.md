@@ -105,6 +105,8 @@ carrier.
   that, such wording is a later leg's pick-up, in transit. Shouwu's warehouse scans ("Arrival processing center",
   "Package processing completed"), which 17TRACK files under transport arrived and generic transit, are the
   acceptance, as Shouwu's own map reads them.
+  "Goods issue at sender.", DPD's record of the sender's warehouse booking the parcel out, comes
+  under generic transit too: it is registered, as DPD Germany's own map reads it.
   `InfoReceived` yields to scans 17TRACK files under it: Correios Brazil's posting ("Objeto
   postado") and its export unit abroad receiving the item, and a USPS shipping partner picking
   the item up or arriving at or leaving its facility before USPS has it, and "Shipment arrived at
@@ -206,6 +208,10 @@ carrier.
   facility's, and 17TRACK labels them all with China's offset: its scans at the destination came
   hours early. Its rows are dated by their place as [DPD China's adapter](../../carriers/dpd-cn/README.md)
   dates its own scans; one its place does not date keeps its wall clock in `local_time`.
+- DPD Group's leg (carrier key 101108) shows DPD Germany's wall clocks, and 17TRACK labels them
+  `+00:00`: DPD's data centre booked an order an hour after DPD Germany's own row of it. A row is
+  read on the clock of the country its place ends with (`09219 Miranda de Ebro ES`), and one that
+  names none on Germany's.
 - Kaz Post's leg (carrier key 11011) shows Kazpost's wall clocks and labels them `+06:00`, the
   offset Almaty kept until Kazakhstan moved to `+05:00` in March 2024, so its rows came an hour
   before Kazpost's own. They are dated as [Kazpost's adapter](../../carriers/kazpost/README.md)

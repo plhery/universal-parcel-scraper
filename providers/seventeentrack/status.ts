@@ -96,11 +96,13 @@ export function wordedOnGenericTransit(code: string, worded: Stage | undefined):
 
 // JD Logistics still to collect the parcel: a courier or a driver assigned, a better one looked for, the sender packing.
 const COLLECTION_DUE = /上门取件|下次取件时间|寻找更合适的快递员/;
+// DPD's record of the sender's warehouse booking the parcel out, before DPD's first scan of it.
+const GOODS_ISSUE = /^goods issue at sender[.!]?$/i;
 
-/** Whether a scan filed as the pickup or under generic transit is worded as a collection from the sender still to come. */
+/** Whether a scan filed as the pickup or under generic transit is worded as a step before the carrier has the parcel. */
 export function transitCodeBeforeCollection(code: string, description = ''): boolean {
-  return (code === 'InTransit_PickedUp' || code === 'InTransit_Other') && COLLECTION_DUE.test(description)
-    && trackingLanguageStage(description) === 'registered';
+  return (code === 'InTransit_PickedUp' || code === 'InTransit_Other') && (GOODS_ISSUE.test(description.trim())
+    || (COLLECTION_DUE.test(description) && trackingLanguageStage(description) === 'registered'));
 }
 
 /** Whether a scan filed under the delivery round's code is worded as a leg between offices. */

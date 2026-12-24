@@ -21,7 +21,8 @@ Delivery photos are dropped from the scan they sit in. Customs-data notices are 
 up to a link; a scan is staged without the recipient, signatory or phone number its wording names, and the
 signatory of a delivery, or who it says it was "Delivered to", is `signed_by`. Every row is on the page's own New Zealand clock, the label's allocation
 and the customs data it places at the sender's town abroad too: Yanwen and Techlink state the same rows at those
-instants. The delivering courier's pickup follows customs and the hand-over to it, so it is transit. Service duration
+instants. The delivering courier's pickup follows customs and the hand-over to it, so it is transit, and so is its
+scan at the rural hand-over point, though it opens with "Delivered.": the rural contractor delivers days later. Service duration
 and the page's delivery date are not an ETA. Account links, per-parcel barcodes and freeform
 references are omitted: these imported labels need sender-account context at NZ Couriers, so no
 bare-number partner lookup is inferred. A `PHC` label is the exception: once a scan's Carrier column

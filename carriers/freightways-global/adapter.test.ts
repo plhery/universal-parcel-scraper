@@ -60,6 +60,10 @@ describe('Freightways Global inbound history', () => {
     expect(received('Delivered to letterbox')).toMatchObject({ status: 'delivered' });
     expect(received('Delivered to letterbox').signed_by).toBeUndefined();
     expect(received('Delivered to rural depot').current_stage).toBeUndefined();
+    // The rural hand-over point, days before the contractor's delivery.
+    const rural = received('Delivered. This parcel has reached the rural/non-urban hand-over point. Please allow an additional 1-2 working days for delivery.');
+    expect(rural).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(rural).not.toHaveProperty('delivered_at');
     // Another courier has it, or its sender again: no delivery to the recipient, and no one's name.
     for (const words of ['Delivered to Sample Couriers', 'Delivered to sender']) {
       expect(received(words).current_stage, words).toBeUndefined();

@@ -311,6 +311,9 @@ describe('New Zealand Couriers status vocabulary', () => {
     expect(nzCouriersStage('NOND/ZZZ', 'Non-Delivery')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(nzCouriersStage('ZZZ', 'Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(nzCouriersStage('ZZZ', 'Synthetic note')).toBeNull();
+    // The rural contractor has the parcel, whatever the scan's words: its recipient waits a day or two more.
+    expect(nzCouriersStage('D/RURL', 'Delivered')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'post-haste', providerCode: 'D/RURL', description: 'delivery handed over' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(nzCouriersStage('d', 'Delivered by courier or branch')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 });

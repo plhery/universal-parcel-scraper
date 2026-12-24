@@ -5,10 +5,11 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Tran
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
+import { countryCode, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryName } from '../../places/trackingLocation.js';
+import { mainZone } from '../../places/zones.js';
 import { isSingaporePostReturn, singaporePostStatus } from './status.js';
 
 const ENDPOINT = 'https://www.singpost.com/api/services/track-events';
@@ -44,7 +45,7 @@ const SINGAPORE_OFFSET = 480;
 /**
  * A scan the destination post reported, which SingPost writes on that post's wall clock with
  * Singapore's offset: a parcel's arrival in Norway at 19:14 there reads 19:14+08:00. Read in the
- * destination's zone, which it keeps alone, with its wall clock. Null for a clock under another
+ * destination's zone, with its wall clock. Null for a clock under another
  * offset, or one that zone skips when its clocks go forward.
  */
 function destinationClock(time: string, zone: string): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> | null {
@@ -58,11 +59,12 @@ function destinationClock(time: string, zone: string): Pick<CarrierEvent, 'time'
 
 /**
  * Dates the scans the destination post reported, newest first as the portal lists them: those
- * SingPost marks as relayed after its despatch abroad and before the item comes back, for a
- * destination of one zone. They take the destination's name as their place.
+ * SingPost marks as relayed after its despatch abroad and before the item comes back. They take the
+ * destination's name as their place. A country of several zones lends the one most of its people keep:
+ * the scans name no office, and the arrival at Jakarta's office of exchange has Jakarta's digits.
  */
 function dateDestinationLeg(events: CarrierEvent[], destination: string): void {
-  const zone = destination !== 'SG' ? countryTimeZone(destination) : null;
+  const zone = destination !== 'SG' ? mainZone(destination) : null;
   if (!zone) return;
   let abroad = false;
   for (const event of [...events].reverse()) {

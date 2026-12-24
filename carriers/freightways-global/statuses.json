@@ -67,6 +67,14 @@
       "note": "The rural depot's scan after its notice of the longer delivery: the parcel is there, on its way."
     },
     {
+      "wording": "Delivered. This parcel has reached the rural/non-urban hand-over point. Please allow an additional … working days for delivery.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The delivering courier hands the parcel to the rural contractor, who delivers it a working day or two later: no delivery to the recipient yet."
+    },
+    {
       "wording": "Delivered to …",
       "stage": "delivered",
       "language": "en",

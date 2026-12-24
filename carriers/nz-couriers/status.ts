@@ -10,6 +10,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['P', 'accepted'], // Picked Up.
   ['ONBD', 'out_for_delivery'], // On board the delivery vehicle.
   ['D', 'delivered'],
+  ['D/RURL', 'in_transit'], // Handed to the rural delivery contractor after the round, a day or two before the delivery.
   ['D/BUSI', 'delivered'], // A delivery scan with a subtype, after the round, as Post Haste reports it.
   ['3P/D', 'delivered'], // Delivered by the rural delivery partner the parcel was handed to.
   ['STAT/REDEL', 'in_transit'], // Sent out again after a delivery that did not happen.

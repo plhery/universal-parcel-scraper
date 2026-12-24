@@ -400,6 +400,20 @@ const DAI_POST = 100790;
 const QUICK_RABBIT = 101309;
 
 /**
+ * 17TRACK's carrier 101108, DPD Group, shows DPD Germany's wall clocks (`time_raw` has no zone) and labels them +00:00:
+ * DPD's data centre booked a parcel's order and its goods issue an hour after DPD Germany's own rows of them. A row is
+ * read on the clock of the country its place ends with, and one that names none, as the data centre's, on Germany's.
+ */
+const DPD_GROUP = 101108;
+
+/** The clock of a DPD Group row, and how it was chosen. */
+function dpdGroupClock(location: unknown): Placed {
+  const country = countryCode(/ ([A-Z]{2})$/.exec(text(location).trim())?.[1]);
+  const zone = country && mainZone(country);
+  return zone ? { zone, basis: 'place' } : { zone: 'Europe/Berlin', basis: 'carrier' };
+}
+
+/**
  * 17TRACK's carrier 21051, USPS, shows USPS's wall clocks, each the scanning
  * facility's. A row given to the second can name USPS's zone in `time_raw`,
  * and keeps it. A row given to the minute has no zone, and 17TRACK puts on it
@@ -1228,6 +1242,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' }))) : [];
     const daiPost = reported.key === DAI_POST;
     const quickRabbit = reported.key === QUICK_RABBIT;
+    const dpdGroup = reported.key === DPD_GROUP;
     const usps = reported.key === USPS;
     const uspsBound = usps ? recipientCountry(shipment) : null;
     const uspsWordings = usps ? provider.events.map((raw: unknown) => (isRecord(raw) ? text(raw.description) : '')) : [];
@@ -1355,7 +1370,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // which 17TRACK labels with its carrier's offset,
       // and DHL Paket's rows abroad, under Germany's.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || landed !== undefined || postOffice !== undefined || own || chile
-        || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined
+        || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
@@ -1376,7 +1391,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? (chinaPostBound === 'AR' ? at(argentinaInwardZone(wall), 'carrier') : null) ?? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place')
         : polish ? at(polish, left && !beforePoland ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
-        : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
+        : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier') : dpdGroup ? dpdGroupClock(raw.location)
         : chile ? at(facilityZone(text(raw.location)), 'place') ?? at('America/Santiago', 'carrier')
         : anjunExpress ? at(anjunExpressZone(text(raw.location)), 'place')
         : neighbourExpress ? at(neighbourExpressZone(text(raw.location)), 'place')

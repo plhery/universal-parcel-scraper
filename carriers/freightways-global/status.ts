@@ -22,10 +22,12 @@ export function freightwaysGlobalReceiver(wording: string): string {
   const name = DELIVERED_TO.exec(wording.trim())?.[1]!.replace(/[\s.]+$/, '') ?? '';
   return SPOT.test(name) ? '' : name;
 }
+// The delivering courier's scan at the rural hand-over point, which opens with "Delivered.": the rural contractor brings the parcel days later.
+const RURAL_HANDOVER = /^delivered\. this parcel has reached the rural\/non-urban hand-over point\b/;
 const DATA = /^customs data (?:processed|received)\s*[–—-]\s*shipment on route to destination country$/;
 export function freightwaysGlobalStage(_code: string | null, wording: string): Stage | undefined {
   const words = normalizeStatusWording(wording);
-  return WORDS.get(words) ?? (DELIVERED_TO.test(words) ? 'delivered' : undefined);
+  return WORDS.get(words) ?? (RURAL_HANDOVER.test(words) ? 'in_transit' : DELIVERED_TO.test(words) ? 'delivered' : undefined);
 }
 export const statusMap: CarrierStatusMap = { stage: freightwaysGlobalStage, gaps: [],
   gapNote: (_code, wording) => DATA.test(wording) ? 'Customs data processing is administrative: the parcel keeps the stage of the scan before it.' : undefined };
