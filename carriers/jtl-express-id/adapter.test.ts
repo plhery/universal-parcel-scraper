@@ -3,6 +3,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, jtlExpressDescription, jtlExpressLookupUrl, JtlExpressTracker, normalizeJtlExpressNumber, parseJtlExpress } from './adapter.js';
 import { jtlExpressStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -30,7 +31,8 @@ describe('JTL Express tracker', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
       last_status_text: 'Paket di kembalikan di Blitar [Blitar Sananwetan] - (HOLD) Menunggu Konfirmasi Pelanggan',
       last_update: null, last_update_local: '2023-03-29T22:55:00', expected_delivery: null, service_name: 'Standart',
-      unread_estimates: ['layanan'], destination_country: 'ID' });
+      unread_estimates: ['layanan'], receiver_address: 'Kab. Malang', destination_country: 'ID' });
+    expect(viewerText(result)).not.toContain('Malang');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2023-03-29T22:55:00', 'Paket di kembalikan di Blitar [Blitar Sananwetan] - (HOLD) Menunggu Konfirmasi Pelanggan', 'exception'],
       ['2023-03-29T15:08:00', 'Paket telah di pick up', 'accepted'],
@@ -39,6 +41,10 @@ describe('JTL Express tracker', () => {
     ]);
     expect(JSON.stringify(result)).not.toMatch(/SIGESIT|Septian/);
     expect(result.events![1]).toEqual({ local_time: '2023-03-29T15:08:00', description: 'Paket telah di pick up', stage: 'accepted', stage_source: 'carrier_map' });
+  });
+
+  it('gives no address when the reply names no destination', () => {
+    for (const tujuan of ['', '-', null, 7]) expect(parseJtlExpress({ ...copy(), tujuan }, NUMBER), String(tujuan)).not.toHaveProperty('receiver_address');
   });
 
   it('leaves out who picked a parcel up or took it', () => {

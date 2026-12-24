@@ -24,7 +24,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "service_name",
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.jtlexpress.co.id/Tracking",
@@ -42,10 +45,10 @@
     "scraped": [
       "status",
       "history",
+      "destination",
       "service_name"
     ],
     "discarded": [
-      "destination",
       "eta",
       "proof_of_delivery"
     ],

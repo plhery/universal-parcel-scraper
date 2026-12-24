@@ -83,6 +83,8 @@ export function parseJtlExpress(body: unknown, number: string): CarrierResult {
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   const service = clean(body.layanan, 120);
   const serviceName = clean(service.replace(ESTIMATE, ''), 120);
+  // The town or regency the parcel goes to, "Kab. Malang".
+  const destination = clean(body.tujuan, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -92,6 +94,7 @@ export function parseJtlExpress(body: unknown, number: string): CarrierResult {
     expected_delivery: null,
     ...(serviceName ? { service_name: serviceName } : {}),
     ...(ESTIMATE.test(service) ? { unread_estimates: ['layanan'] } : {}),
+    ...(/\p{L}{2}/u.test(destination) ? { receiver_address: destination } : {}),
     destination_country: 'ID',
     events,
   };

@@ -26,11 +26,12 @@ Tracked through the resi tracker on its website.
   `local_time`.
 - The service is read without the transit estimate after it, which the result lists in
   `unread_estimates`.
+- The destination (`tujuan`), a town or regency, is all the reply gives of the recipient's address.
 
 ## Limitations
 
 - Only the wording seen on public samples is staged; other rows are kept without a stage.
-- The destination town and the delivery photo are not read.
+- The delivery photo is not read.
 
 ## Numbers
 
