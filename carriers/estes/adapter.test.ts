@@ -57,7 +57,7 @@ describe('Estes tracking adapter', () => {
     expect(result).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Arrived at Riverton, WA (992) delivery facility', last_update: '2026-03-04T21:58:31-08:00',
-      expected_delivery: '2026-03-06', weight_kg: 204.117, receiver_address: 'Sampleton, ZZ',
+      expected_delivery: '2026-03-06', weight_kg: 204.117, receiver_address: 'Sampleton, ZZ', destination_country: 'US',
       events: [
         terminal('2026-03-04T21:58:31-08:00', 'Arrived at Riverton, WA (992) delivery facility', 'West Riverton, WA'),
         // Rows stamped alike keep the later one listed first.
@@ -84,7 +84,7 @@ describe('Estes tracking adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery Completed - OK', last_update: '2026-04-09T10:26:50-06:00', expected_delivery: null,
       delivered_at: '2026-04-09T10:26:50-06:00', weight_kg: 105.233, receiver_name: 'Sample Consignee',
-      receiver_address: '1 Sample Street\nSampleton, ZZ 00001', signed_by: 'SAMPLE SIGNER',
+      receiver_address: '1 Sample Street\nSampleton, ZZ 00001', destination_country: 'US', signed_by: 'SAMPLE SIGNER',
       events: [
         { time: '2026-04-09T10:26:50-06:00', description: 'Delivery Completed - OK', provider_code: 'OK', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-04-09T10:20:05-06:00', description: 'Unload at Delivery Location', stage: 'out_for_delivery', stage_source: 'carrier_map' },

@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { estesStage } from './status.js';
@@ -112,16 +112,18 @@ function terminalPlace(movement: Record<string, unknown>): string {
 
 interface Row { event: CarrierEvent; timestamp: number; order: number }
 
-/** The consignee's name and address, from the delivery stop or else the consignee party. */
-function consignee(shipment: Record<string, unknown>, movements: unknown[]): { name: string; address: string } {
+/** The consignee's name and address, from the delivery stop or else the consignee party, whose country is the destination's. */
+function consignee(shipment: Record<string, unknown>, movements: unknown[]): { name: string; address: string; country: string | null } {
   const stop = movements.find((movement) => isRecord(movement) && text(movement, 'id', 32) === 'Delivery') as Record<string, unknown> | undefined;
   const place = (stop && record(stop, 'location')) ?? record(shipment, 'consigneeParty');
   const address = place && record(place, 'address');
-  if (!place) return { name: '', address: '' };
+  const party = shipment.consigneeParty;
+  const country = isRecord(party) && isRecord(party.address) ? countryCode(party.address.country) : null;
+  if (!place) return { name: '', address: '', country };
   const lines = address ? list(address, 'line', 4).map((line) => (typeof line === 'string' ? cleanScalar(line, 120) : '')).filter(Boolean) : [];
   const town = address ? [text(address, 'city', 100), [text(address, 'state', 8), text(address, 'postalCode', 16)].filter(Boolean).join(' ')]
     .filter(Boolean).join(', ') : '';
-  return { name: text(place, 'name', 160), address: [...lines, town].filter(Boolean).join('\n') };
+  return { name: text(place, 'name', 160), address: [...lines, town].filter(Boolean).join('\n'), country };
 }
 
 /** One status row: its clock, Estes's wording, the reason code and the terminal's place. */
@@ -158,8 +160,8 @@ function estimate(shipment: Record<string, unknown>): { expected_delivery: strin
  * The reply of `GET /shipmenttracking/history?pro={number}`: `data` holds the
  * shipment the PRO names, with its current status and its movements (pickup,
  * terminals, delivery), each with its status rows. Every clock carries its
- * offset. The consignee's name and address and the person who signed are
- * read; the shipper, the driver, references, documents and coordinates are not.
+ * offset. The consignee's name, address and country and the person who signed
+ * are read; the shipper, the driver, references, documents and coordinates are not.
  * An appointment is only named as an unread estimate.
  */
 export function parseEstes(payload: unknown, raw: string): CarrierResult {
@@ -230,6 +232,7 @@ export function parseEstes(payload: unknown, raw: string): CarrierResult {
     ...(Number.isFinite(pounds) && pounds > 0 && pounds < 1_000_000 ? { weight_kg: Math.round(pounds * POUNDS_TO_KG * 1000) / 1000 } : {}),
     ...(recipient.name ? { receiver_name: recipient.name } : {}),
     ...(recipient.address ? { receiver_address: recipient.address } : {}),
+    ...(recipient.country ? { destination_country: recipient.country } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(summaryOnly ? { summary_only: true } : {}),
     // A summary is no scan of its own.
