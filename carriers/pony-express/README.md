@@ -31,7 +31,8 @@ countries. Their sites share one tracker, which reads the waybills of the whole 
   The tracker's order, not the clocks, says which scan came last.
 - A row without a date is a step the page shows as awaited, and is left out.
 - The planned delivery day is the estimate until the shipment is delivered.
-- The signer's name, the origin and destination cities and the English wording are not read.
+- Who signed is read from the delivery's row, and the destination city. The origin city and the
+  English wording are not.
 
 ## Numbers
 

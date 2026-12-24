@@ -2,7 +2,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
-import { textFromHtml } from '../../core/transport/index.js';
+import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ponyExpressStage } from './status.js';
 
@@ -59,8 +59,8 @@ function rowsOf(value: unknown): Record<string, unknown>[] {
 
 /**
  * Reads the tracker's reply for the forms asked. `result` maps each to `false` when the tracker
- * holds nothing under it, or to its scans. The recipient's signature, the cities and the weight
- * stay behind; scans keep their terminal's wall clock.
+ * holds nothing under it, or to its scans. Who signed is on the delivery's row and the destination
+ * city on the waybill's own rows; the sender's city stays behind. Scans keep their terminal's wall clock.
  */
 export function parsePonyExpress(payload: unknown, asked: readonly string[]): CarrierResult {
   if (isRecord(payload) && (payload.use_captcha === true || payload.error_type === 'captcha')) {
@@ -76,6 +76,8 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
 
   const rows = rowsOf(result[found[0]!]);
   let planned: string | undefined;
+  let signer = '';
+  let destination = '';
   const seen = new Set<string>();
   const scans: { index: number; event: CarrierEvent & { local_time: string; description: string } }[] = [];
   for (const [index, row] of rows.entries()) {
@@ -83,6 +85,7 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
     if (typeof row.EventType !== 'string' && row.EventType !== null) invalid('Pony Express returned an invalid scan');
     const end = typeof row.EndDelivery === 'string' ? DAY.exec(row.EndDelivery.trim()) : null;
     if (end) planned = calendarDay(Number(end[3]), Number(end[2]), Number(end[1])) ?? planned;
+    destination ||= clean(row.To, 120);
     // The page shows a row without a date as an awaited scan, not one that happened.
     if (row.EventDT == null || row.EventDT === '') continue;
     const local = localTime(row.EventDT, row.EventTM) ?? invalid('Pony Express returned an invalid scan time');
@@ -94,6 +97,8 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
     if (seen.has(key)) continue;
     seen.add(key);
     const stage = ponyExpressStage(description);
+    // The English reply labels the same name "Signature: …".
+    if (stage === 'delivered') signer = clean(row.Consignee, 120) || signer;
     scans.push({ index, event: {
       local_time: local, description,
       ...(place ? { original_description: original } : {}),
@@ -114,6 +119,8 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
     last_update_local: kept[0]!.local_time,
     // The planned delivery day stays on the rows after the delivery, when it no longer says anything.
     expected_delivery: planned && stage !== 'delivered' ? planned : null,
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     events: kept,
   };
 }

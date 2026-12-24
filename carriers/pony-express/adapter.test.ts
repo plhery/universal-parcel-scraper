@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PONY_EXPRESS_LOOKUP, PONY_EXPRESS_MIRROR } from './adapter.js';
 import { parsePonyExpress, ponyExpressQueries } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -51,14 +52,15 @@ describe('Pony Express tracking adapter', () => {
     expect(events.at(-1)).toEqual({ local_time: '2018-02-06T18:25:00', description: 'Отправление прибыло на сортировочный склад',
       original_description: 'Отправление прибыло на сортировочный склад (Санкт-Петербург)', location: 'Санкт-Петербург',
       stage: 'in_transit', stage_source: 'carrier_map' });
-    // The signer stays behind.
-    expect(JSON.stringify(result)).not.toContain('ИВАНОВ');
+    expect(result).toMatchObject({ signed_by: 'ИВАНОВ', receiver_address: 'Мурманск' });
+    expect(viewerText(result)).not.toContain('ИВАНОВ');
   });
 
   it('reads a shipment from abroad through customs to its pickup point and delivery', () => {
     const result = parsePonyExpress(fixture(`waybill-${ABROAD}`), [ABROAD]);
     const events = result.events!;
-    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2020-09-24T17:06:00' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2020-09-24T17:06:00', signed_by: 'ИВАНОВ',
+      receiver_address: 'Челябинск' });
     const stages = events.map((event) => event.stage);
     expect(stages.at(-1)).toBe('registered');
     expect(stages).toEqual(expect.arrayContaining(['customs', 'out_for_delivery', 'ready_for_pickup']));
@@ -73,7 +75,9 @@ describe('Pony Express tracking adapter', () => {
     const reply = fixture(`waybill-${ABROAD}`);
     const rows = reply.result[ABROAD] as Record<string, Record<string, string | null>>;
     delete rows['19:tariff'];
-    expect(parsePonyExpress(reply, [ABROAD])).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: '2020-09-24' });
+    const waiting = parsePonyExpress(reply, [ABROAD]);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: '2020-09-24' });
+    expect(waiting).not.toHaveProperty('signed_by');
   });
 
   it('asks both layouts of ten bare digits and follows the one the tracker holds', async () => {
