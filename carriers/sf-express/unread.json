@@ -1,0 +1,7 @@
+{
+  "message": "The envelope's words, whose code is read.",
+  "result[].origin": "SF hides the place with asterisks; a test fills it to show that it moves no clock.",
+  "result[].pisDeliveryTm.waybillNo": "The number again, bound by the shipment's `id`.",
+  "result[].waybillStatus": "SF's own number for the state, which `expressState`, `signed` and the scans give.",
+  "result[].waybillStatusMessage": "The state in words, which `expressState`, `signed` and the scans give."
+}

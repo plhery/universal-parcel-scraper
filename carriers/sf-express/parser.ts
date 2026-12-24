@@ -138,6 +138,9 @@ function pickupSite(remark: string, code: string): string | undefined {
 // number: <number>. Please answer the call …)". The remark keeps both; its place is read without them.
 const CONTACT = /\s*[（(]\s*(?:contact (?:number|phone)|联系电话|聯繫電話)\s*[:：].*$/isu;
 const COURIER = /\s+by\s+[^()（）]{1,40}?(?=\s*[（(]\s*(?:contact (?:number|phone)|联系电话|聯繫電話)\s*[:：])/iu;
+// That courier and their number, and who a delivery names as "Signed by 3rd party (<name>).": a person, a desk or a station.
+const ROUND_COURIER = /\bis being delivered by\s+(?!(?:the|a|our)\b)([^()（）【】,，]{2,40}?)\s*[（(]\s*contact (?:number|phone)\s*[:：]\s*(\+?\d[\d* -]{5,18}\d)?/iu;
+const THIRD_PARTY = /^Signed by 3rd party\s*[（(]\s*([^()（）]{1,80}?)\s*[)）]/iu;
 const withoutContact = (text: string): string => CONTACT.test(text) ? text.replace(COURIER, ' by the courier').replace(CONTACT, '') : text;
 
 // A remark names the site of its scan in its first brackets: "The shipment has arrived at 【A】",
@@ -250,7 +253,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   if (!Array.isArray(shipment.routes) || !shipment.routes.length || shipment.routes.length > 500) {
     throw new SchemaError(PROVIDER, 'SF Express returned incomplete tracking history');
   }
-  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; site: string; signer?: string; point?: string }[] = [];
+  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; site: string; signer?: string; courier?: RegExpExecArray; point?: string }[] = [];
   const seen = new Set<string>();
   for (const raw of shipment.routes) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'SF Express returned an invalid scan');
@@ -269,6 +272,8 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     const remark = englishRemark(englishFlightPlaces(englishSites(withoutEmptyFields(text))));
     const signer = status?.status === 'delivered' ? DELIVERED_TO.exec(remark)?.[1] : undefined;
     const description = signer ? 'Delivered' : remark;
+    const taker = signer ?? (status?.status === 'delivered' ? THIRD_PARTY.exec(remark)?.[1] : undefined);
+    const courier = status?.stage === 'out_for_delivery' ? ROUND_COURIER.exec(remark) : null;
     const site = status?.status === 'delivered' ? undefined : scanSite(withoutContact(englishFlightPlaces(englishSites(withoutAddresses(text)))), code);
     const event: CarrierEvent = { time, provider_code: code, description,
       ...(site ? { location: site } : {}),
@@ -277,7 +282,8 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     };
     const point = status?.stage === 'ready_for_pickup' ? pickupSite(remark, code) : undefined;
     const key = JSON.stringify([local, event.description, code, reason]);
-    if (!seen.has(key)) { scans.push({ local, time, status, event, site: clean(raw.zoneCode, 64), ...(signer ? { signer } : {}), ...(point ? { point } : {}) }); seen.add(key); }
+    if (!seen.has(key)) { scans.push({ local, time, status, event, site: clean(raw.zoneCode, 64), ...(taker ? { signer: taker } : {}),
+      ...(courier ? { courier } : {}), ...(point ? { point } : {}) }); seen.add(key); }
   }
   if (!scans.length) throw new SchemaError(PROVIDER, 'SF Express returned no historical scans');
   // The official frontend orders by these same wall clocks, which share one zone.
@@ -302,6 +308,8 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     } else if (scan.status?.stage === 'returned' || sfExpressReturnStarts(scan.event.provider_code!, scan.event.description!)) back = true;
   }
   const latest = scans[0]!;
+  // The courier of the newest round; one on the way back is the sender's.
+  const [, courier, phone] = (back ? undefined : scans.find((scan) => scan.courier)?.courier) ?? [];
   const state = clean(shipment.expressState, 64);
   const summary = sfExpressSummaryStatus(state, shipment.signed === true);
   const summaryStatus = back && summary ? onTheWayBack(summary) : summary;
@@ -316,6 +324,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   return { status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
     last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),
+    ...(courier ? { courier_name: courier } : {}), ...(phone ? { courier_phone: phone } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(status?.status === 'delivered' || status?.stage === 'returned' || back ? { expected_delivery: null } : deliveryEstimate(shipment, readAt)),
     ...(service ? { service_name: service } : {}),

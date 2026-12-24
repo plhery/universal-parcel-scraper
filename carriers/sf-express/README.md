@@ -59,7 +59,7 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   between two stations are in transit, not a flight that tells export clearance from import.
 - "Signed by 3rd party" is a delivery (code `80`), also when its brackets name a courier station: SF writes it for
   whoever took the parcel, a company or a warehouse too, scans nothing afterwards, and has codes of its own for a
-  parcel that waits for collection.
+  parcel that waits for collection. The brackets name who signed.
 - Summary `expressState` `99` is broad transit, so a mapped latest scan wins over it. Other summary
   states win over the scan.
 - `scanDateTime` has no offset. Every scan's clock reads UTC+08:00, the time of mainland China,
@@ -88,7 +88,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
 - "AWB Info & POD" rows are proof-access links, not scans, and are dropped. A remark keeps SF's
   wording, delivered scans included. A courier's remark names them and gives their number, and a
   service point's brackets can hold its street address after its name; both stay in the remark,
-  and the scan's place is read without them. A delivery worded "Delivered (，<name>)", its first
+  and the scan's place is read without them. The courier of the newest round on the way to the recipient is the
+  parcel's `courier_name`, with the number as `courier_phone`. A delivery worded "Delivered (，<name>)", its first
   part in brackets left empty, reads "Delivered", and the name is who signed for the parcel.
   The Hive Box locker or SF CVS store a remark names is the `pickup_point` while the parcel waits
   there and once it is delivered.

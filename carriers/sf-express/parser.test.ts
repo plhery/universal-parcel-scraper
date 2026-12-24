@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import fixture from './fixtures/delivered.json' with { type: 'json' };
 import { normalizeSfExpressNumber, parse } from './parser.js';
 import { sfExpressEventStatus, sfExpressSummaryStatus } from './status.js';
@@ -60,6 +61,33 @@ describe('SF Express public route parsing', () => {
     delivered.remark = 'Delivered(collected from Hive Box). Thank you for using SF Express.';
     expect(parse(value, NUMBER)).not.toHaveProperty('signed_by');
     expect(parse(value, NUMBER).events?.[0]?.description).toBe(delivered.remark);
+  });
+
+  it('names the courier of the round with their number, and the third party who signed', () => {
+    const value = copy(); const routes = value.result[0]!.routes;
+    const round = routes.find((route) => route.opCode === '204')!; const delivered = routes.find((route) => route.opCode === '80')!;
+    const named = (name: string, phone: string) => `The shipment has been handed over to and is being delivered by ${name} (contact number: ${phone}. `
+      + 'Please answer the call at ease as your privacy is properly protected by "safety call"!)';
+    round.remark = named('Example Courier', '00000000000');
+    delivered.remark = 'Signed by 3rd party (Example Desk). Thank you for using SF Express.';
+    const result = parse(value, NUMBER);
+    expect(result).toMatchObject({ courier_name: 'Example Courier', courier_phone: '00000000000', signed_by: 'Example Desk' });
+    expect(result.events?.map((event) => event.description)).toEqual(expect.arrayContaining([round.remark, delivered.remark]));
+    for (const detail of ['Example Courier', '00000000000', 'Example Desk']) expect(viewerText(result)).not.toContain(detail);
+    round.remark = named('Example Courier', '');
+    expect(parse(value, NUMBER)).toMatchObject({ courier_name: 'Example Courier' });
+    expect(parse(value, NUMBER)).not.toHaveProperty('courier_phone');
+    delivered.remark = 'Signed by 3rd party. Thank you for using SF Express.';
+    for (const remark of [named('the courier', '00000000000'), 'The shipment has been handed over to and is being delivered by the courier']) {
+      round.remark = remark;
+      const unnamed = parse(value, NUMBER);
+      for (const field of ['courier_name', 'courier_phone', 'signed_by']) expect(unnamed, remark).not.toHaveProperty(field);
+    }
+    // The courier who takes the parcel back to the sender is not the recipient's.
+    round.remark = named('Example Courier', '00000000000');
+    routes.splice(routes.indexOf(round), 0, { ...round, scanDateTime: '2026-01-08 07:00:00', opCode: '517',
+      remark: "At the customer's request, the shipment return application has been submitted" });
+    expect(parse(value, NUMBER)).not.toHaveProperty('courier_name');
   });
 
   it('dates no delivery before the parcel is delivered', () => {
