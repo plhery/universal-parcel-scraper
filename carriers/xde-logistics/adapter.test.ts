@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, XDE_LOGISTICS_API, XdeLogisticsTracker } from './adapter.js';
 import { isXdeLogisticsNotFound, normalizeXdeLogisticsNumber, parseXdeLogistics, xdeLogisticsLocation } from './parser.js';
 import { statusMap, xdeLogisticsStage } from './status.js';
@@ -44,7 +45,7 @@ describe('XDE Logistics HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('dates each scan on Manila’s clock, newest first, and keeps the delivery without the people the reply names', () => {
+  it('dates each scan on Manila’s clock, newest first, and reads the recipient, their town and who took the parcel', () => {
     const result = parseXdeLogistics(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery successful', last_update: '2026-03-12T14:05:41+08:00', delivered_at: '2026-03-12T14:05:41+08:00',
@@ -57,10 +58,14 @@ describe('XDE Logistics HTTP adapter', () => {
       ['2026-03-11T17:48:33+08:00', 'Picked at warehouse', 'accepted', null],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Consignee|Receiver|City|Province)|00000000-|delivered successfully|sorting/);
+    expect(result).toMatchObject({ receiver_name: 'Sample Consignee', receiver_address: 'Sample City, Sample Province', signed_by: 'Sample Receiver' });
+    expect(viewerText(result)).not.toMatch(/Sample (?:Consignee|Receiver|City|Province)/);
+    expect(JSON.stringify(result)).not.toMatch(/00000000-|delivered successfully|sorting/);
+    // A phone number beside the name stays out.
+    expect(parseXdeLogistics(changed('delivered', (body) => { body.history[0]!.reference = 'Sample Receiver, 0000 000 0001'; }), DELIVERED).signed_by).toBe('Sample Receiver');
   });
 
-  it('keeps a parcel waiting at a hub in transit, without the seller a pickup names', () => {
+  it('keeps a parcel waiting at a hub in transit, and reads the seller its pickup names', () => {
     const result = parseXdeLogistics(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Received at hub', last_update: '2026-05-04T07:41:09+08:00', expected_delivery: null });
@@ -69,7 +74,9 @@ describe('XDE Logistics HTTP adapter', () => {
       ['Received at hub', 'Sample South Hub'],
       ['Picked at warehouse', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Seller|Town|Province)/);
+    expect(result).toMatchObject({ sender_name: 'Sample Seller', receiver_address: 'Sample Town, Sample Province' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toMatch(/Sample (?:Town|Province)/);
   });
 
   it('takes the current status’s word for a delivery whose scan is missing, and sorts a history listed oldest first', () => {
@@ -107,7 +114,7 @@ describe('XDE Logistics HTTP adapter', () => {
   it('reads a shipment without scans as a summary of its current status, and one without either as no history', () => {
     expect(parseXdeLogistics(changed('in-transit', (body) => { body.history = []; }), IN_TRANSIT)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Received at hub',
-      last_update: null, expected_delivery: null, summary_only: true, events: [],
+      last_update: null, expected_delivery: null, receiver_address: 'Sample Town, Sample Province', summary_only: true, events: [],
     });
     expect(() => parseXdeLogistics(changed('in-transit', (body) => { body.history = []; body.current_status = null; }), IN_TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));

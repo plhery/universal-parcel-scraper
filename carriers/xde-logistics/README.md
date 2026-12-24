@@ -30,9 +30,8 @@ lookup its former tracker on the home page of `www.xde.com.ph` made.
 - The current status settles a delivery or a return whose scan is missing; otherwise the
   newest staged scan does. A shipment without scans is a summary of its current status.
 - A scan's `reference` names the facility on a hub receipt, which becomes its location. On a
-  delivery it names who took the parcel, so no other scan's reference is kept.
-- The consignee's name, the recipient's city and province, the staff and remark fields and the
-  shipment's internal id are not kept.
+  delivery it names who took the parcel, and on the pickup the seller; no other scan's is kept.
+- The staff and remark fields and the shipment's internal id are not kept.
 - The former tracker at `xdelogistics.com/tracking.html` read an older `/api/status/{number}`
   route with snake_case status codes. The current page does not use it, and neither does the
   adapter.
@@ -41,7 +40,7 @@ lookup its former tracker on the home page of `www.xde.com.ph` made.
 
 ## Limitations
 
-- No ETA, weight, service, sender or proof of delivery.
+- No ETA, weight, service or proof of delivery.
 
 ## Numbers
 

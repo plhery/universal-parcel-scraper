@@ -38,18 +38,22 @@
       "delivered_at",
       "event_details",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "destination"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "sender_name",
+      "recipient_name",
+      "destination",
+      "signatory"
     ],
     "discarded": [
-      "event_details",
-      "recipient_name",
-      "signatory"
+      "event_details"
     ],
     "unavailable": [
       "eta",
@@ -57,7 +61,6 @@
       "service_name",
       "provider_code",
       "offset_timestamps",
-      "sender_name",
       "pickup_point",
       "proof_of_delivery",
       "delivery_tracking_number"

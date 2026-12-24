@@ -66,7 +66,16 @@ export function xdeLogisticsLocation(status: string, reference: string): string 
   return /[A-Z]/i.test(place) ? place : '';
 }
 
-interface Scan { millis: number; event: CarrierEvent }
+/** A person or shop a scan's reference names, without phone numbers. */
+function named(reference: string): string {
+  const name = clean(reference.replace(PHONE, ''), 120).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  return /\p{L}/u.test(name) ? name : '';
+}
+
+// The pickup's scan, whose reference names the seller.
+const PICKUP = /^picked at\b/i;
+
+interface Scan { millis: number; event: CarrierEvent; reference: string }
 
 function projectRow(row: unknown): Scan | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'XDE Logistics returned an invalid scan');
@@ -76,9 +85,10 @@ function projectRow(row: unknown): Scan | null {
   const status = clean(row.status, 120);
   if (!status) return null;
   const { time, millis } = scanTime(row.created_at);
-  const location = xdeLogisticsLocation(status, text(row, 'reference', 200));
+  const reference = text(row, 'reference', 200);
+  const location = xdeLogisticsLocation(status, reference);
   const staged = xdeLogisticsStage(status);
-  return { millis, event: {
+  return { millis, reference, event: {
     time, ...(location ? { location } : {}), description: status,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };
@@ -100,6 +110,10 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'XDE Logistics returned a shipment with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'XDE Logistics returned an oversized history');
   const current = text(payload, 'current_status', 120);
+  const receiver = clean(payload.consignee_name, 160);
+  // The province is written with its towns, as "Province~Town".
+  const town = [clean(payload.city, 120), clean(payload.province, 200).split('~')[0]!.trim()].filter(Boolean).join(', ');
+  const recipient = { ...(receiver ? { receiver_name: receiver } : {}), ...(town ? { receiver_address: town } : {}) };
 
   const seen = new Set<string>();
   const scans: Scan[] = [];
@@ -122,6 +136,7 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
       last_status_text: current,
       last_update: null,
       expected_delivery: null,
+      ...recipient,
       summary_only: true,
       events: [],
     };
@@ -129,7 +144,8 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
 
   // Newest first, as the reply lists them.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
-  const events = scans.sort((left, right) => right.millis - left.millis).map(({ event }) => event);
+  scans.sort((left, right) => right.millis - left.millis);
+  const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   // The current status settles a journey that ended, should its scan be missing.
@@ -138,6 +154,8 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
   const stage = (ended ?? scanned?.stage) as Stage | undefined;
   const source = ended && ended !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
+  const taker = stage === 'delivered' ? named(scans.find(({ event }) => event.stage === 'delivered')?.reference ?? '') : '';
+  const seller = named(scans.find(({ event }) => PICKUP.test(event.description!))?.reference ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -145,6 +163,9 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...recipient,
+    ...(taker ? { signed_by: taker } : {}),
+    ...(seller ? { sender_name: seller } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
