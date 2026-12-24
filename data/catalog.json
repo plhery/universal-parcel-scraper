@@ -2872,10 +2872,17 @@
       "localClocks": true
     },
     "canaryUrl": "https://globaleco.app/track/",
-    "trackingUrlTemplate": "https://globaleco.app/track",
+    "trackingUrlTemplate": "https://globaleco.app/track/{trackingNumber}",
     "trackingSearchUrl": "https://globaleco.app/track",
     "helpUrl": "https://www.evri.com/faqs/receiving-a-parcel/what-can-i-do-if-i-havent-received-my-parcel",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "globaleco.app"
+        ],
+        "path": "^/track/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^[HT][0-9A-Z]{4}C\\d{10}$",
@@ -5616,7 +5623,7 @@
       "browserRecognitionPattern": "^(?:[ABCDHMPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
     },
     "canaryUrl": "https://web.mydtdc.in/",
-    "trackingUrlTemplate": "https://web.mydtdc.in/",
+    "trackingUrlTemplate": "https://www.dtdc.com/track-your-shipment/?awb={trackingNumber}",
     "trackingSearchUrl": "https://www.dtdc.com/track-your-shipment/",
     "helpUrl": "https://www.dtdc.com/customer-care/",
     "linkRules": [
@@ -33604,6 +33611,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
+    "trackingUrlTemplate": "https://www.correoargentino.com.ar/formularios/e-commerce?id={trackingNumber}",
     "trackingSearchUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
     "helpUrl": "https://www.correoargentino.com.ar/preguntas-frecuentes",
     "linkRules": [

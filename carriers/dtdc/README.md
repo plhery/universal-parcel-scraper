@@ -74,6 +74,9 @@ The adapter does not ask it: the reply does not repeat the number, the notes car
 addresses and staff names, and the clocks name no zone. Deliveries abroad fall in working
 hours only when read as UTC.
 
+The reader's link opens the tracking page with the waybill in `awb`: the page fills it in and leaves
+the picture to the reader. MyDTDC opens on its home page, without a number.
+
 The tracking page shows no scan location, and a return travels under its own waybill, which
 the page links and the adapter does not follow: a centre's scan after `Return Initiated` stays an
 exception until DTDC tries again. Pictures and lookups in quick succession get

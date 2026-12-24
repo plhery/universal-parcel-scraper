@@ -31,7 +31,7 @@
     "location"
   ],
   "portal": {
-    "url": "https://web.mydtdc.in/",
+    "url": "https://www.dtdc.com/track-your-shipment/?awb={trackingNumber}",
     "searchUrl": "https://www.dtdc.com/track-your-shipment/",
     "helpUrl": "https://www.dtdc.com/customer-care/",
     "canaryUrl": "https://web.mydtdc.in/",

@@ -407,6 +407,14 @@ describe('tracking links', () => {
     expect(link('99000000000002')).toContain('brtCode=99000000000002');
   });
 
+  it('opens the Correo Argentino form that knows the kind of number', () => {
+    const link = (trackingNumber: string) => parcelTrackingLinks({ carrier: 'correo-argentino', trackingNumber })[0]!.url;
+    const forms = 'https://www.correoargentino.com.ar/formularios';
+    expect(link('00099999999A99999999999')).toBe(`${forms}/e-commerce?id=00099999999A99999999999`);
+    expect(link('RR 000 000 005 CN')).toBe(`${forms}/oidn?id=RR000000005CN`);
+    expect(link('CP000000005AR')).toBe(`${forms}/ondnc`);
+  });
+
   it('signs Yanwen\'s parcel page as its own form does', () => {
     expect(parcelTrackingLinks({ carrier: 'yanwen', trackingNumber: 'uk 000 000 005 yp' })[0]!.url)
       .toBe('https://track.yw56.com.cn/en/querydel?nums=UK000000005YP&cyp=7cbe10bb0451c723ffac72e72cb79aa2');

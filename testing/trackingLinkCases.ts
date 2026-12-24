@@ -1574,10 +1574,10 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/kargotakip\.araskargo\.com\.tr\/mainpage\.aspx\?code=9900000000001$/,
     marker: /Girdiğiniz bilgiler için bir sonuç bulunamamıştır/,
     forwarding: { notFound: /Girdiğiniz bilgiler için bir sonuç bulunamamıştır/ } },
-  // The international tracker is a POST-only form, so the link cannot carry the number.
+  // A number the tracker does not know stays in its field above the notice.
   { carrier: 'evri', number: 'H000000000000001',
-    route: /^https:\/\/globaleco\.app\/track\/?$/,
-    marker: /Search by tracking number/i, forwarding: 'none' },
+    route: /^https:\/\/globaleco\.app\/track\/H000000000000001$/,
+    marker: /Parcel not found/i },
   // The page fills its field in; a lookup waits for the visitor's Turnstile check.
   { carrier: 'emile', number: 'EM000000000001CA',
     route: /^https:\/\/www\.emileps\.com\/tracking\?/,
@@ -1978,6 +1978,14 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'stone3pl', number: 'S999999999999999980',
     route: /^https:\/\/stone3pl\.com\/\?route=services\/track&nums=S999999999999999980$/,
     marker: /Delivered&Signed|Last Mile Tracking/ },
+  // The shops' form fills its field in; the lookup waits for the visitor's search.
+  { carrier: 'correo-argentino', number: '00099999999A99999999999',
+    route: /^https:\/\/www\.correoargentino\.com\.ar\/formularios\/e-commerce\?id=00099999999A99999999999$/,
+    marker: /Ingresá el número del envío/i },
+  // The page fills its field in; a lookup waits for the visitor to read a picture.
+  { carrier: 'dtdc', number: 'N00000001',
+    route: /^https:\/\/www\.dtdc\.com\/track-your-shipment\/\?awb=N00000001$/,
+    marker: /See If Your Order Is On the Right Track/i, renderTimeoutMs: 20_000 },
   // The page moves to its new route in the browser, searches the number and repeats it in the notice it shows when nothing matches.
   { carrier: 'dsv', number: 'ZZ99999999',
     route: /^https:\/\/www\.dsv\.com\/mydsv\/tracking-public\/?\?refNumber=ZZ99999999(?:&|$)/,
@@ -7570,7 +7578,6 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'dpd-ie': 'www.dpd.ie passes the number only to its tracker frame from tracking.dpd.ie, which loads it as a document the rendered-page check does not read, so number forwarding cannot be verified',
   'dpd-ro': 'tracking.dpd.ro redirects to services.dpd.ro/tracking/, which answers automated Chrome with a Cloudflare managed challenge and asks for a Turnstile token with each lookup, so number forwarding cannot be verified',
   dropp: 'the tracker page answers an unknown number with a generic "try again later" error that does not show the number, so only a real parcel verifies the link',
-  dtdc: 'the MyDTDC Flutter page exposes no visible body text until accessibility is enabled, and the portal link opens its home page',
   'emirates-post': 'www.emiratespost.ae answers HTTP 403 to visitors outside the UAE before the tracker page, so number forwarding cannot be verified daily',
   etomars: 'The result page returns an empty tracking form without the number or a notice for absent and expired registrations; only a retained registration verifies the link',
   'fargo-courier': 'www.fargocourier.co.ke passes the number only to its tracker frame from portal.fargocourier.co.ke, which loads it as a document the rendered-page check does not read and answers an unknown waybill with a generic HTTP 500 error page, so number forwarding cannot be verified',

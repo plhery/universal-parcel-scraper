@@ -76,7 +76,9 @@ times.
 ## Links
 
 Shops link to the forms with the number in `id`, as `/formularios/e-commerce?id=`, and it is read
-from there. The form then only fills it in: the reader still sends it, so no address opens one item.
+from there. The reader's link opens a shop's reference and an item from abroad this way, each in its
+own form, which fills the number in and leaves the search to the reader. An item numbered in
+Argentina opens the national form empty: its address cannot set the service letters, a list on the form.
 The former tracker took a whole inbound number in the path of
 `correoargentino.com.ar/seguimiento_envios/consultar/oidn/`; only that number is read from it.
 

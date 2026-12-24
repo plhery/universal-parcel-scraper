@@ -10,6 +10,7 @@
 import { borderExpressBarcodeConsignment } from '../../carriers/border-express/number.js';
 import { brtTrackingUrl } from '../../carriers/brt/number.js';
 import { cdlRequestNumber } from '../../carriers/cdl/number.js';
+import { correoArgentinoItemUrl } from '../../carriers/correo-argentino/number.js';
 import { normalizeDexPkNumber } from '../../carriers/dex-pk/number.js';
 import { DJOULDE_LAYOUT, djouldeNumber } from '../../carriers/djoulde-group/number.js';
 import { ecoscootingReference } from '../../carriers/ecoscooting/number.js';
@@ -193,6 +194,10 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
   }
   // BRT's page of a BRTcode knows neither its shipment numbers nor its parcel IDs, which have a page of their own.
   if (carrierId === 'brt') return (trackingNumber: string) => brtTrackingUrl(normalizeTrackingNumber(trackingNumber)) ?? link(trackingNumber);
+  // Correo Argentino's form for shops' references knows no item code, which has a form of its own.
+  if (carrierId === 'correo-argentino') {
+    return (trackingNumber: string) => correoArgentinoItemUrl(normalizeTrackingNumber(trackingNumber)) ?? link(trackingNumber);
+  }
   // Colis Privé's page takes the postcode at the end of a 12-character number, without a space or a
   // country's second letter. A longer number carries its own.
   if (carrierId === 'colis-prive') {

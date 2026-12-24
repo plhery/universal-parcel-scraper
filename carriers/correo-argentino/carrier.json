@@ -36,6 +36,7 @@
     "pickup_point"
   ],
   "portal": {
+    "url": "https://www.correoargentino.com.ar/formularios/e-commerce?id={trackingNumber}",
     "searchUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
     "helpUrl": "https://www.correoargentino.com.ar/preguntas-frecuentes",
     "canaryUrl": "https://www.correoargentino.com.ar/formularios/e-commerce",
