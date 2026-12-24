@@ -103,8 +103,9 @@ function projectRow(row: Record<string, unknown>, index: number): Scan {
  * The reply of `ajax/waybill/tracking/{waybill}`, the lookup collivery.net's
  * tracking page makes: `{"data":{…}}` with the current status over a progress
  * rail, the waybill, the collection and delivery addresses, the history oldest
- * first and support links. The waybill must be the one asked. The addresses,
- * which name the recipient, are not read.
+ * first and support links. The waybill must be the one asked. The delivery
+ * address, which can open with the recipient's name, is read whole; the
+ * collection address is the sender's and is not.
  */
 export function parseCollivery(payload: unknown, raw: string): CarrierResult {
   const number = normalizeColliveryNumber(raw);
@@ -137,12 +138,14 @@ export function parseCollivery(payload: unknown, raw: string): CarrierResult {
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary ? 'carrier_map' : scanned?.stage_source;
   const newest = events[0];
+  const address = typeof data.deliveryAddress === 'string' ? clean(data.deliveryAddress.replace(PHONE, ''), 300).replace(/\s+,/g, ',') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && source ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: current || newest?.description || null,
     last_update: newest?.time ?? null,
     expected_delivery: null,
+    ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length ? {} : { summary_only: true }),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -1,0 +1,8 @@
+{
+  "data.collectionAddress": "The sender's collection address in one string, which can open with a person's name; a sender's address is not kept.",
+  "data.qrCode": "A picture: the QR code that opens a WhatsApp chat with support.",
+  "data.whatsAppUrl": "The link that opens a WhatsApp chat with support, with a ready-made message.",
+  "data.tracking.status": "A sentence that repeats the waybill and words the current status again, which is read from the status itself.",
+  "data.history[].index": "A row's rank in the history, which its own time already gives.",
+  "data.history.{}.*": "A changed reply made up by a test."
+}

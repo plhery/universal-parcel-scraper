@@ -54,7 +54,8 @@
       "status",
       "history",
       "location",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
@@ -62,7 +63,6 @@
       "sender_name",
       "sender_address",
       "recipient_name",
-      "recipient_address",
       "contact_details",
       "notices"
     ],

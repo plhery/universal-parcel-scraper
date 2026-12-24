@@ -10,6 +10,7 @@ import { colliveryWording, normalizeColliveryNumber, parseCollivery } from './pa
 import { colliveryStage, colliveryStatusStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '900000001';
 const IN_TRANSIT = '900000002';
@@ -47,12 +48,13 @@ describe('MDS Collivery HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a completed booking newest first at South African time, from its current status, without the addresses', async () => {
+  it('reads a completed booking newest first at South African time, from its current status, with the delivery address', async () => {
     const result = await carrier(answering(() => reply(fixture('delivered')))).track({ number: DELIVERED });
     // The history has no delivery line; the page's current status completes the booking.
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Completed', last_update: '2026-03-06T20:00:01+02:00', expected_delivery: null,
+      receiver_address: 'Sample Person, 2 Example Street, Exampledale, Otherton',
     });
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2026-03-06T20:00:01+02:00', 'Collivery invoiced', null, null],
@@ -68,8 +70,9 @@ describe('MDS Collivery HTTP adapter', () => {
       ['2026-03-02T08:15:00+02:00', 'Collivery loaded on system', null, 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && (!event.stage || event.stage_source === 'carrier_map'))).toBe(true);
-    // The addresses, the support links and the status sentence are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Sample Person|Example|wa\.me|svg|is in status/);
+    expect(viewerText(result)).not.toMatch(/Sample Person|Example/);
+    // The collection address, the support links and the status sentence are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/Example Traders|wa\.me|svg|is in status/);
     expect(result).not.toHaveProperty('history_truncated');
     expect(result).not.toHaveProperty('summary_only');
   });
