@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KYLM360_LOOKUP, Kylm360Tracker, kylm360LookupUrl, normalizeKylm360Number, parseKylm360 } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -44,7 +45,12 @@ describe('Kuaiyun Lianmeng tracking lookup', () => {
     payload.data = [rows[0], rows[0], { time: '2023-05-31 10:00:00', context: '已签收，签收人：某某，电话13800000000' }];
     const result = parseKylm360(payload, NUMBER);
     expect(result.events!.map((event) => event.description)).toEqual(['已签收', '上海网点已经开动']);
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000/);
+    // Who signed is a field of its own, not part of the wording.
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '某某' });
+    expect(viewerText(result)).not.toMatch(/某某/);
+    expect(JSON.stringify(result)).not.toMatch(/13800000000/);
+    payload.data = [rows[0], { time: '2023-05-31 08:00:00', context: '您的快件正在派件，派件员：某某，电话：13800000000' }];
+    expect(parseKylm360(payload, NUMBER)).toMatchObject({ courier_name: '某某', courier_phone: '13800000000' });
   });
 
   it('reads the empty answer as not found and anything else as a failure, never as not found', async () => {

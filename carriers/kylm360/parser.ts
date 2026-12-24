@@ -2,6 +2,7 @@ import { chengyangexText } from '../chengyangex/parser.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -50,9 +51,10 @@ function wallClock(value: unknown): string {
 /**
  * The waybill's rows, newest first. The reply lists them oldest first, each a sentence (`context`) that
  * leads with the member's station; each keeps its wall clock alone, since the reply states no zone. A clause
- * that names a person or gives a phone is left out, and a repeated row is read once.
+ * that names a person or gives a phone is left out, and a repeated row is read once. `sentences` keeps
+ * each row's whole sentence, which names the courier and who signed.
  */
-function rowsOf(rows: readonly unknown[]): CarrierEvent[] {
+function rowsOf(rows: readonly unknown[], sentences: Map<CarrierEvent, string>): CarrierEvent[] {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
   const read: { local: string; index: number; event: CarrierEvent }[] = [];
@@ -65,9 +67,11 @@ function rowsOf(rows: readonly unknown[]): CarrierEvent[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = kylm360Stage(description);
-    read.push({ local, index, event: {
+    const event: CarrierEvent = {
       local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, row.context);
+    read.push({ local, index, event });
   }
   return read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index))
     .map((row) => row.event);
@@ -84,7 +88,8 @@ export function parseKylm360(payload: unknown, raw: string): CarrierResult {
   if (!isRecord(payload) || typeof payload.success !== 'boolean') throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid reply`);
   if (!payload.success || payload.code !== 200) throw new IndeterminateError(PROVIDER, `${PROVIDER} did not complete the lookup`);
   if (!Array.isArray(payload.data)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history`);
-  const events = rowsOf(payload.data);
+  const sentences = new Map<CarrierEvent, string>();
+  const events = rowsOf(payload.data, sentences);
   if (!payload.data.length) throw new NotFoundError(PROVIDER, `${PROVIDER} has no waybill under this number`);
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without a readable sentence`);
   const latest = events[0]!;
@@ -97,6 +102,7 @@ export function parseKylm360(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
