@@ -58,6 +58,7 @@ export const readerValueCases = {
 const OWN_TEST = 'its own live test asks with a value that is not the parcel\'s';
 const BROWSER = 'its page needs the browser service, which the canary has not';
 const NO_SAMPLE = 'no public parcel is known that takes the value';
+const WAITING = 'the postcode is asked only while a parcel waits at a point, and no public one does';
 const DPD_GUEST_API = 'Cloudflare blocks the canary\'s network from DPD\'s guest API';
 
 /** The other carriers that take a reader's value, and why no case asks them. */
@@ -70,10 +71,12 @@ export const readerValuesUnasked = {
   'dpd-de': 'its app\'s service answers the canary\'s network with a 404',
   'dpd-group': DPD_GUEST_API,
   'dpd-nl': DPD_GUEST_API,
+  'evri-uk': WAITING,
   ghn: BROWSER,
   'gls-ch': NO_SAMPLE,
   heppner: OWN_TEST,
   'j-and-t-co': NO_SAMPLE,
+  'j-and-t-de': WAITING,
   'j-and-t-eg': OWN_TEST,
   'j-and-t-pe': NO_SAMPLE,
   'jd-logistics': BROWSER,

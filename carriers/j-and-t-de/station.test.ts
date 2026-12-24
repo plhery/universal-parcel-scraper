@@ -66,13 +66,13 @@ describe('the pickup point where a J&T Express Germany parcel waits', () => {
     expect(headers.sign).toBe(createHash('md5').update(signed).digest('hex').toUpperCase());
   });
 
-  it('does not ask a wrong postcode again, since J&T locks a waybill after a few', async () => {
+  it('tells a wrong postcode and does not ask it again, since J&T locks a waybill after a few', async () => {
     const { asked, read } = parcel({ verify: json(WRONG) });
     const without = await read();
-    for (let time = 0; time < 3; time += 1) expect(await read('11111')).toEqual(without);
+    for (let time = 0; time < 3; time += 1) expect(await read('11111')).toEqual({ ...without, dpd_postcode_verified: false });
     for (const other of ['1111', 'SW1A 1AA', '', null]) expect(await read(other)).toEqual(without);
     expect(asked).toHaveLength(1);
-    expect(await read('22222')).toEqual(without);
+    expect(await read('22222')).toEqual({ ...without, dpd_postcode_verified: false });
     expect(asked).toHaveLength(2);
   });
 

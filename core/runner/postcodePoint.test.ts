@@ -53,11 +53,11 @@ describe('a pickup point given for the delivery postcode', () => {
     expect(ask).toHaveBeenLastCalledWith('10115', 2_500);
   });
 
-  it('keeps the history and does not ask a refused postcode again', async () => {
+  it('keeps the history, tells a refused postcode and does not ask it again', async () => {
     const { ask, read } = parcel({ refused: true });
     const result = waiting();
-    expect(await read({ result })).toBe(result);
-    expect(await read({ result })).toBe(result);
+    expect(await read({ result })).toEqual({ ...result, dpd_postcode_verified: false });
+    expect(await read({ result })).toEqual({ ...result, dpd_postcode_verified: false });
     expect(ask).toHaveBeenCalledTimes(1);
     await read({ postcode: '20095' });
     expect(ask).toHaveBeenCalledTimes(2);

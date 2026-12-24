@@ -48,7 +48,8 @@ history whole, without the point.
 - J&T counts wrong postcodes (`remainTimes`) and locks the waybill after a few
   (`lockRemainSeconds`), for the reader on its page too. `PostcodePoints` keeps refused postcodes, locks and
   the point in memory: a wrong postcode is asked once for a waybill, a locked waybill is left alone
-  until the lock ends, and polling does not ask for a point again.
+  until the lock ends, and polling does not ask for a point again. A wrong postcode is told with
+  `dpd_postcode_verified: false`.
 - The point's opening hours are not read. The page's neighbour lookup, which shows who took a
   parcel, is not called.
 

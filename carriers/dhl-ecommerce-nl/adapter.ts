@@ -12,6 +12,8 @@ const PROVIDER = 'DHL eCommerce Netherlands';
 const ENDPOINT = 'https://api-gw.dhlparcel.nl/track-trace';
 const MAX_BYTES = 2_000_000;
 const POINT_TIMEOUT_MS = 4_000;
+// What the point leaves of the lookup's time, so that its end never becomes the lookup's.
+const POINT_RESERVE_MS = 500;
 // A delivery postcode as the page adds it to the key: capitals and digits alone.
 const POSTCODE = /^(?=.*\d)[A-Z0-9]{3,10}$/;
 
@@ -52,9 +54,10 @@ export class DhlEcommerceNlTracker {
   private async pickupPoint(number: string, rawPostcode: string | null | undefined, result: CarrierResult, leftMs: number, signal: AbortSignal):
   Promise<Partial<Pick<CarrierResult, 'pickup_point' | 'dpd_postcode_verified'>>> {
     const postcode = (rawPostcode ?? '').replace(/[\s-]/g, '').toUpperCase();
-    if (!POSTCODE.test(postcode) || !dhlEcommerceNlWaited(result) || leftMs < 500) return {};
+    const timeoutMs = Math.min(POINT_TIMEOUT_MS, leftMs - POINT_RESERVE_MS);
+    if (!POSTCODE.test(postcode) || !dhlEcommerceNlWaited(result) || timeoutMs < 500) return {};
     try {
-      const { response, bytes } = await this.ask(`${number}+${postcode}`, Math.min(POINT_TIMEOUT_MS, leftMs), signal);
+      const { response, bytes } = await this.ask(`${number}+${postcode}`, timeoutMs, signal);
       if (response.status === 404) parseDhlEcommerceNlNotFound(new TextDecoder().decode(bytes));
       const point = response.status === 200 ? parseDhlEcommerceNlPoint(parseJsonBytes(bytes, PROVIDER), number) : null;
       return point ? { pickup_point: point } : {};

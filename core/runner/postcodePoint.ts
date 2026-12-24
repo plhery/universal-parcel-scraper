@@ -48,7 +48,8 @@ function keepNewest(entries: Pick<Map<string, unknown>, 'keys' | 'size' | 'delet
 /**
  * The shop, locker or station where a parcel waits, for a carrier that names it only to a reader who gives the
  * delivery postcode. The point is asked after the history and never changes it: without a postcode, with a wrong
- * one, and when the reads fail or take too long, the history is the answer.
+ * one, and when the reads fail or take too long, the history is the answer. A postcode the carrier refused is told
+ * (`dpd_postcode_verified: false`), so that the reader can give another.
  *
  * The carrier's adapters in the process share one memory. A postcode the carrier refused is not asked again for that
  * parcel, since a carrier can lock a parcel after a few, and a point is given again from memory for the same
@@ -64,7 +65,8 @@ export class PostcodePoints {
     const since = waitingSince(result);
     const known = this.#parcels.get(number);
     if (known?.found?.postcode === postcode && known.found.since === since) return { ...result, pickup_point: known.found.point };
-    if (known && (known.refused.has(postcode) || known.restUntil > Date.now())) return result;
+    if (known?.refused.has(postcode)) return { ...result, dpd_postcode_verified: false };
+    if (known && known.restUntil > Date.now()) return result;
     const timeoutMs = Math.min(POINT_TIMEOUT_MS, Math.floor(remainingMs - RESERVE_MS));
     if (timeoutMs < LEAST_MS) return result;
     let answer: PointAnswer;
@@ -83,6 +85,7 @@ export class PostcodePoints {
     this.#parcels.delete(number);
     this.#parcels.set(number, parcel);
     keepNewest(this.#parcels, PARCELS);
+    if (answer.refused) return { ...result, dpd_postcode_verified: false };
     return answer.point ? { ...result, pickup_point: answer.point } : result;
   }
 }

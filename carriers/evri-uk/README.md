@@ -121,7 +121,7 @@ caller's deadline and cancellation signal.
   stands in.
 - `PostcodePoints` keeps the point and the refused postcodes in memory, so that
   polling asks neither again. When these reads fail, the history stays whole,
-  without the point.
+  without the point. A refused postcode is told with `dpd_postcode_verified: false`.
 - On the delivery day a courier scan carries the window it announces. The
   window of the scan that sets the stage becomes the estimate on the British
   clock, a slot within one day or its days across several; a later scan

@@ -69,11 +69,10 @@ describe('the ParcelShop or locker where an Evri UK parcel waits', () => {
     }
   });
 
-  it('does not ask a wrong postcode again, and never one that is not British', async () => {
+  it('tells a wrong postcode and does not ask it again, and never one that is not British', async () => {
     const { asked, read } = parcel({ own: { parcelShopId: 'S00000' } });
     const without = await read();
-    expect(await read('ZZ1 1ZZ')).toEqual(without);
-    expect(await read('ZZ1 1ZZ')).toEqual(without);
+    for (let time = 0; time < 2; time += 1) expect(await read('ZZ1 1ZZ')).toEqual({ ...without, dpd_postcode_verified: false });
     for (const other of ['10115', '', null]) expect(await read(other)).toEqual(without);
     expect(asked).toEqual(['ZZ11ZZ']);
     await expect(read(POSTCODE)).resolves.toMatchObject({ pickup_point: POINT });
