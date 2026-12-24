@@ -880,8 +880,15 @@ export class PostNLTracker {
     const domestic = domesticNumber(comparable) && address !== null;
     // An S10 number PostNL issued is on both trackers; another post's is on the domestic one alone. So is a 3S parcel sent
     // within the Netherlands, while one bound abroad is on the international tracker too when it reads the barcode.
-    const both = (isValidS10TrackingNumber(comparable) && comparable.endsWith('NL'))
+    const postal = isValidS10TrackingNumber(comparable);
+    const both = (postal && comparable.endsWith('NL'))
       || (READABLE_3S.test(comparable) && address !== null && !address.startsWith('NL-'));
+    // The international tracker calls another post's number incorrect, so it is not asked: its quota is shared with every
+    // visitor. Without a postcode nobody is left to ask, which says nothing of the parcel.
+    const anotherPosts = postal && !both;
+    if (anotherPosts && !domestic) {
+      throw new NoHistoryError(PROVIDER, 'PostNL shows another post\'s item only with its delivery postcode', { reason: 'tracker_not_listed' });
+    }
     return runSteps({ carrier: 'spring-gds', budgetMs: budget, signal: context.signal, recorder: this.recorder }, [
       {
         id: 'domestic',
@@ -903,6 +910,7 @@ export class PostNLTracker {
       },
       {
         id: 'direct',
+        enabled: !anotherPosts,
         // The international tracker shows parcels the domestic one does not.
         recovers: () => true,
         run: async ({ signal, remainingMs, previousError }) => {

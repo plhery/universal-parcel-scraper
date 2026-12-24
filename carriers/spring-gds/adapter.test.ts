@@ -1244,13 +1244,18 @@ describe('PostNL domestic tracker', () => {
     const tracker = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
     await expect(tracker.track({ number: item, postcode: '1234AB' }, {})).resolves.toMatchObject({ status: 'out_for_delivery' });
     expect(String(fetcher.mock.calls[0]![0])).toBe(`https://jouw.postnl.nl/track-and-trace/api/trackAndTrace/${item}-NL-1234AB?language=en`);
-    // Without one, the international tracker calls the number incorrect, and no postcode is asked for.
+    // Without one nobody is asked, as the international tracker calls the number incorrect, and no postcode is asked for:
+    // it says nothing of the parcel, neither that PostNL holds it nor that it does not.
+    const silent = vi.fn<typeof fetch>();
+    for (const postcode of [undefined, '10115']) {
+      await expect(new PostNLTracker({ fetcher: silent }).fetch(item, {}, postcode)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'tracker_not_listed' });
+    }
+    expect(silent).not.toHaveBeenCalled();
+    // With one the domestic tracker does not find, the international one is not asked either.
+    const missed = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse({ colli: {} }));
+    await expect(new PostNLTracker({ fetcher: missed }).fetch(item, {}, '1234AB')).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    expect(missed).toHaveBeenCalledOnce();
     const incorrect = { data: { items: [{ item, message: 'The shipment barcode was incorrect.', events: [] }] } };
-    const international = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url).endsWith('/token')
-      ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(incorrect)));
-    const error = await new PostNLTracker({ fetcher: international }).fetch(item).catch((caught: unknown) => caught);
-    expect(error).toMatchObject({ kind: 'indeterminate' });
-    expect(international.mock.calls.some(([url]) => domesticUrl(url))).toBe(false);
     // A number that fails the S10 check digit is not sent to the domestic tracker.
     const unchecked = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url).endsWith('/token')
       ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(incorrect)));

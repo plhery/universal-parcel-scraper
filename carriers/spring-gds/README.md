@@ -232,9 +232,11 @@ it; everything user-facing says PostNL.
   postcode's country.
 - A postal item from abroad that PostNL delivers, such as Royal Mail's, is on the domestic
   tracker under its S10 number, with customs and the delivery in the Netherlands. The
-  international tracker calls such a number incorrect. Without a postcode the adapter asks
-  for none: it is asked about the item as a delivery partner, and the consumer gives the
-  postcode it has.
+  international tracker calls such a number incorrect, so it is not asked about one: its
+  quota is shared with every visitor. Without a postcode the adapter sends no request, asks
+  for none and answers inconclusively (`tracker_not_listed`): it is asked about the item as a
+  delivery partner, and the consumer gives the postcode it has. A hand-over to PostNL is
+  proposed for these items although the postcode is optional, as PostNL is the country's post.
 - The endpoints are undocumented and can change without notice.
 
 ## Testing

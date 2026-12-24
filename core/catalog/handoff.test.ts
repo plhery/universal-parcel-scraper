@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff, hasDirectHandoffAdapter, noHistoryHandoff } from './handoff.js';
 import { followsPartnerNumbers, partnerNumberOwner } from './partners.js';
-import { CARRIER_DEFINITIONS, requiredRequirements } from './definitions.js';
+import { AUTOMATIC_CARRIER_IDS, CARRIER_DEFINITIONS, requiredRequirements } from './definitions.js';
+import { nationalPostCandidate } from './hints.js';
 import { recognitionAskedCarriers } from './recognition.js';
 import { AdapterRegistry } from '../adapter/index.js';
 import { detectCarrierMatch } from '../detection/index.js';
@@ -383,6 +384,31 @@ describe('delivery partners named without their number', () => {
 });
 
 describe('delivery partners with an optional input', () => {
+  it('asks PostNL, whose postcode is optional, about the postal items other posts send to the Netherlands', () => {
+    for (const [carrier, number] of [['singapore-post', 'LX123456785SG'], ['royal-mail', 'RR123456785GB'], ['swiss-post', 'CP123456785CH'],
+      ['austrian-post', 'EE123456785AT'], ['la-poste', 'CW123456785FR'], ['usps', 'LZ123456785US'], ['dhl', 'LX123456785DE']] as const) {
+      const postnl = { carrier: 'spring-gds', number, basis: 'destination' };
+      for (const destination of [{ destination_country: 'NL' }, { destination_country_name: 'Netherlands' }]) {
+        expect(deliveryHandoff(carrier, number, destination), number).toEqual(postnl);
+      }
+      expect(deliveryHandoff(carrier, number, {}, 'NL'), number).toEqual(postnl);
+      expect(deliveryHandoff(carrier, number, { delivery_carrier: 'spring-gds' }), number).toEqual({ ...postnl, basis: 'partner' });
+    }
+    // Neither a number that fails the check digit, nor PostNL's own item.
+    expect(deliveryHandoff('royal-mail', 'RR123456780GB', { destination_country: 'NL' })).toBeNull();
+    expect(deliveryHandoff('spring-gds', 'RR123456785NL', { destination_country: 'NL' })).toBeNull();
+  });
+
+  it('proposes every country\'s post for a registered item from abroad, whatever its catalog entry asks for', () => {
+    const posts = Array.from({ length: 26 * 26 }, (_, index) => String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)))
+      .flatMap((country) => { const post = nationalPostCandidate(country); return post ? [[country, post] as const] : []; });
+    expect(posts.length).toBeGreaterThan(60);
+    // Algérie Poste's tracker holds other posts' EMS items and parcels, not their registered mail.
+    const left = posts.filter(([country, post]) => AUTOMATIC_CARRIER_IDS.has(post)
+      && deliveryHandoff('aliexpress', country === 'SG' ? 'RR123456785CN' : 'RR123456785SG', { destination_country: country })?.carrier !== post);
+    expect(left.map(([, post]) => post)).toEqual(['algerie-poste']);
+  });
+
   it('hands DPD only a reference of its own shape, and never its postcode', () => {
     expect(hasDirectHandoffAdapter('dpd', '06080000000002')).toBe(true);
     expect(hasDirectHandoffAdapter('dpd', 'CW123456785FR')).toBe(false);

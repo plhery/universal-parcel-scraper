@@ -182,8 +182,11 @@ export function hasDirectHandoffAdapter(carrier: string, number: string): boolea
   if (requiredRequirements(carrier, number).length > 0) return false;
   // A carrier with only an optional input (DPD's postcode) looks parcels up by
   // its own number: hand it a reference of its own shape, never a postal one.
+  // A country's post is asked about any post's: it delivers them under the
+  // sender's number (PostNL, whose optional postcode covers them).
   return activeRequirements(carrier, number).length === 0
-    || detectCarrierMatch(number).candidates.includes(carrier as CarrierId);
+    || detectCarrierMatch(number).candidates.includes(carrier as CarrierId)
+    || (isValidS10TrackingNumber(number) && nationalPostCandidate(CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.[0]) === carrier);
 }
 
 /**
