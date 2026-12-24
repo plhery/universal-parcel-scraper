@@ -36,8 +36,10 @@ partner that carries the parcel on: Emirates Post's EMS, bpost or Boxberry.
   `signed_by` and the row keeps "Delivered" alone. The parcel table's "Signed" field holds dashes on
   every page seen, that one included, and is not read.
 - The delivery location's town is the recipient's address, unless a scan names the same place.
-- The partners' numbers are left out, as the partners' scans are already on the page and share no
-  clock with the partners' own. The ship date is left out too.
+- A parcel sent by EMS goes on with Emirates Post under the page's "EMS tracking number". The
+  hand-off is set while the page has none of the post's own rows, which name their place: once they
+  are there, a second copy of them would share no clock with the first. bpost's number is left out
+  for the same reason, and the ship date is not read.
 - Some rows are notices: a delayed flight, or the day the parcel should reach Moscow. They keep
   the stage of the row before.
 

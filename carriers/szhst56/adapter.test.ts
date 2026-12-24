@@ -28,7 +28,7 @@ describe('Hongshuntong Logistics tracking page', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '己和收货人核实下午己签收', last_update: '2023-12-30T17:35:36+08:00', last_update_local: '2023-12-30T17:35:36',
-      expected_delivery: null, receiver_name: '某某' }));
+      expected_delivery: null, receiver_name: '某某', receiver_address: '石狮市' }));
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2023-12-30T17:35:36', undefined, '己和收货人核实下午己签收', 'delivered'],
       ['2023-12-30T11:29:52', undefined, '正在派送中', 'out_for_delivery'],
@@ -42,6 +42,10 @@ describe('Hongshuntong Logistics tracking page', () => {
     expect(JSON.stringify(result.events)).not.toContain('某某');
     expect(viewerText(result)).not.toContain('某某');
     expect(parse(page('delivered').replace('收货人：某某，', ''))).not.toHaveProperty('receiver_name');
+    // Only the town the opening row starts with.
+    for (const town of ['', '目的地：，', '下一站，目的地：石狮市，']) {
+      expect(parse(page('delivered').replace('目的地：石狮市 ，', town)), town).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads the signer and the courier of the round where a row names them, for the owner alone', () => {

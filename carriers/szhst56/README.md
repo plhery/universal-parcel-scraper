@@ -17,16 +17,17 @@ Shiyan, Shenzhen. Its site's tracking page renders a waybill's rows on the serve
 ## Notes
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
-- The opening row names the consignee after 收货人：, read as the recipient's name. The wording drops
-  it, as it does signers, drivers, plates and phones. Who signed for a delivered waybill and the
-  courier of its round are read into their fields where a row names them.
+- The opening row names the consignee after 收货人：, read as the recipient's name, and the town after
+  目的地：, read as the recipient's address. The wording drops the consignee, as it does signers,
+  drivers, plates and phones. Who signed for a delivered waybill and the courier of its round are
+  read into their fields where a row names them.
 - A row's location is the hub it arrives at, or the branch that opened the waybill; the next stop a
   departure row names is not a location.
 - The firm writes 己 for 已 in its rows; [`statuses.json`](statuses.json) keeps the wordings as written.
 
 ## Limitations
 
-- The destination city and piece count stay in the opening row's wording; there is no weight.
+- The piece count stays in the opening row's wording; there is no weight.
 
 ## Numbers
 

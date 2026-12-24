@@ -28,6 +28,7 @@
     "history",
     "location",
     "receiver_name",
+    "receiver_address",
     "signed_by",
     "courier_name"
   ],
@@ -46,10 +47,10 @@
       "status",
       "history",
       "location",
-      "recipient_name"
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
-      "destination",
       "parcel_count"
     ],
     "unavailable": [

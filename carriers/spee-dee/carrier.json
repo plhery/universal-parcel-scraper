@@ -28,7 +28,8 @@
     "history",
     "location",
     "signed_by",
-    "receiver_address"
+    "receiver_address",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.speedeedelivery.com/track/?tracking={trackingNumber}",
@@ -42,6 +43,7 @@
       "delivered_at",
       "recipient_address",
       "signature",
+      "delivery_detail",
       "route_number"
     ],
     "scraped": [
@@ -49,7 +51,8 @@
       "history",
       "location",
       "recipient_address",
-      "signature"
+      "signature",
+      "delivery_detail"
     ],
     "discarded": [
       "delivered_at",

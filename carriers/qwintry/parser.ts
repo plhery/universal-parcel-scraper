@@ -8,6 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { DPD_RU_LAYOUT } from '../dpd-ru/number.js';
 import { qwintryStage } from './status.js';
 
 export const PROVIDER = 'Qwintry';
@@ -39,6 +40,8 @@ const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['www.pochta.ru', 'russian-post'],
   ['pochta.ru', 'russian-post'],
 ]);
+// DPD Russia is linked by its home page, which carries no number.
+const DPD_HOSTS = new Set(['www.dpd.ru', 'dpd.ru']);
 const LOCAL_NUMBER = /\btracking number:\s*([A-Z0-9]{4,40})\b/i;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
@@ -125,7 +128,8 @@ function destinationOf(line: string, events: readonly CarrierEvent[]): Pick<Carr
 /**
  * The local carrier the page names, when it links a tracker the catalog knows
  * for the number the page shows. A parcel Qwintry handed to Russian Post shows
- * no other number, and the link carries its own.
+ * no other number, and the link carries its own. DPD's link carries none, so the
+ * number shown has to be one DPD Russia writes.
  */
 function partnerHandoff($: CheerioAPI, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const notices = $('.user-area p.alert').filter((_, notice) => $(notice).find('a[href]').length > 0);
@@ -138,11 +142,14 @@ function partnerHandoff($: CheerioAPI, number: string): Pick<CarrierResult, 'del
   } catch {
     return {};
   }
-  const carrier = ['https:', 'http:'].includes(url.protocol) ? PARTNERS.get(url.hostname.toLowerCase()) : undefined;
-  if (!carrier) return {};
+  if (!['https:', 'http:'].includes(url.protocol)) return {};
+  const host = url.hostname.toLowerCase();
   const text = notices.clone();
   text.find('a').remove();
   const shown = LOCAL_NUMBER.exec(clean(text.text(), 400))?.[1]?.toUpperCase() ?? number;
+  if (DPD_HOSTS.has(host)) return DPD_RU_LAYOUT.test(shown) ? { delivery_carrier: 'dpd-ru', delivery_tracking_number: shown } : {};
+  const carrier = PARTNERS.get(host);
+  if (!carrier) return {};
   let carried: string[];
   try {
     carried = [...url.searchParams.values(), decodeURIComponent(url.hash.slice(1))].map((value) => normalizeTrackingNumber(value));

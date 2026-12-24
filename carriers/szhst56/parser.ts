@@ -30,6 +30,8 @@ const ROW = /<li>\s*<span>([^<]*)<\/span>([\s\S]*?)<\/li>/g;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 // The consignee the opening row names: "收货人：…".
 const CONSIGNEE = /收货人\s*[:：]\s*([^，,；;。\s]{1,20})/u;
+// The town the opening row names before the consignee: "目的地：…".
+const DESTINATION = /^目的地\s*[:：]\s*(\p{Script=Han}{2,20})(?=[，,；;。\s]|$)/u;
 // A person or a phone a row gives after a label and a colon: 收货人：….
 const LABELLED = /[，,；;\s]*(?:收货人|收件人|签收人|提货人|联系人|司机|驾驶员|车牌号?|(?:联系)?电话|手机(?:号码?)?)\s*[:：]\s*[^，,；;。\s]{1,20}/gu;
 // A phone written some other way: the wording stops before it.
@@ -129,6 +131,7 @@ export function parseSzhst56(html: string, raw: string, readAt = Date.now()): Ca
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const consignee = [...sentences.values()].map((sentence) => CONSIGNEE.exec(sentence)?.[1]).find(Boolean);
+  const town = [...sentences.values()].map((sentence) => DESTINATION.exec(sentence)?.[1]).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -137,6 +140,7 @@ export function parseSzhst56(html: string, raw: string, readAt = Date.now()): Ca
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(consignee ? { receiver_name: consignee } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };

@@ -2,5 +2,5 @@
   "[]": "The marker the page's framework puts before a component.",
   "milestonesNew[].milestoneType": "The milestone's kind, which its event code tells.",
   "portOfDestination": "The port the cargo is shipped to, which needn't be in the country it is delivered in.",
-  "estimatedDelivery": "Empty in the recorded replies, so nothing shows how it is written or what it promises. The delivery milestone's planned day is read."
+  "estimatedDelivery": "The delivery milestone's planned time again, which is read."
 }

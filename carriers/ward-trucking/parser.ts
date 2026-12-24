@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { wardStage } from './status.js';
@@ -28,6 +29,8 @@ const SIGNATURE = /^Received by\b\s*(.*?)\.?$/i;
 // A delivery appointment and its day: "New delivery appointment - 031225.", month, day and year.
 const APPOINTMENT = /^New delivery appointment - (\d{2})(\d{2})(\d{2})\.?$/i;
 const APPOINTED = /^(?:New delivery appointment|Delivery appointment change)\b/i;
+// The hours of the appointment, on the page beside it: "08:00 - 16:00".
+const APPOINTED_HOURS = /^(\d{2}:\d{2}) - (\d{2}:\d{2})$/;
 const CENTER = /^(\S.*?) Service Center$/i;
 const POUNDS = /^\d{1,6}(?:\.\d+)?$/;
 const POUNDS_TO_KG = 0.453_592_37;
@@ -176,14 +179,17 @@ export function parseWard(html: string, raw: string): CarrierResult {
   const appointment = appointments.filter(event => event.local_time === appointments[0]!.local_time)
     .map(event => APPOINTMENT.exec(event.description!)).find(match => match);
   const appointed = appointment ? calendarDay(`${appointment[1]}/${appointment[2]}/20${appointment[3]}`) : null;
+  const hours = APPOINTED_HOURS.exec(field.get('Delivery Appt Time') ?? '');
+  const slot = appointed && hours && hours[1]! < hours[2]!
+    ? windowEstimate(`${appointed} ${hours[1]}`, `${appointed} ${hours[2]}`).expected_delivery : null;
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
     last_status_text: status || newest?.description || null,
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
-    // Before the delivery, the day of its appointment, else the day Ward has the shipment due.
-    expected_delivery: delivered ? null : appointed ?? calendarDay(field.get('Due Date') ?? ''),
+    // Before the delivery, the day of its appointment with its hours, else the day Ward has the shipment due.
+    expected_delivery: delivered ? null : slot ?? appointed ?? calendarDay(field.get('Due Date') ?? ''),
     weight_kg: weightKg(field.get('Weight')),
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),

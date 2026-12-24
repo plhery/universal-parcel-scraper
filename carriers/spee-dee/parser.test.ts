@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeSpeeDeeNumber, parseSpeeDee } from './parser.js';
 import { speeDeeActivity, speeDeeStatus } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -59,6 +60,17 @@ describe('Spee-Dee package progress', () => {
     expect(() => parseSpeeDee(unclosed, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     const nested = { ...parseSpeeDee(DELIVERED.replace('<!-- Array', '<!-- PRIVATE <!-- Array'), NUMBER), signed_by: undefined, receiver_address: undefined };
     expect(JSON.stringify(nested)).not.toContain('PRIVATE');
+  });
+
+  it('gives where a parcel was left without a signature as the note, not as a signer', () => {
+    const signedBy = (text: string) => parseSpeeDee(DELIVERED.replaceAll('PRIVATE SIGNER', text), NUMBER);
+    const left = signedBy('LEFT AT FRONT DOOR');
+    expect(left.delivery_note).toBe('LEFT AT FRONT DOOR');
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toContain('FRONT DOOR');
+    // A name that starts with the word stays a name.
+    expect(signedBy('LEFT SAMPLE')).toMatchObject({ signed_by: 'LEFT SAMPLE' });
+    expect(signedBy('LEFT SAMPLE')).not.toHaveProperty('delivery_note');
   });
 
   it('keeps only the shipment since the previous delivery of a reused barcode', () => {
@@ -211,7 +223,8 @@ describe('Spee-Dee package progress', () => {
     const result = parseSpeeDee(DELIVERED, NUMBER);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length),
       location: Boolean(result.events?.some((event) => event.location)),
-      signed_by: Boolean(result.signed_by), receiver_address: Boolean(result.receiver_address) };
+      signed_by: Boolean(result.signed_by), receiver_address: Boolean(result.receiver_address),
+      delivery_note: Boolean(parseSpeeDee(DELIVERED.replaceAll('PRIVATE SIGNER', 'LEFT AT FRONT DOOR'), NUMBER).delivery_note) };
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
     for (const capability of capabilities) expect(checks[capability], capability).toBe(true);
   });

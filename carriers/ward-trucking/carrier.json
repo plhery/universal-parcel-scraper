@@ -62,6 +62,7 @@
       "history",
       "location",
       "eta",
+      "eta_window",
       "weight",
       "sender_name",
       "recipient_name",
@@ -71,7 +72,6 @@
     ],
     "discarded": [
       "delivered_at",
-      "eta_window",
       "origin",
       "sender_address",
       "parcel_count",

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -103,7 +104,22 @@ describe('Polar Express pages', () => {
     expect(result.events![0]).toEqual({ local_time: '2023-05-02T17:38:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result.events!.find((event) => event.description === 'Received at counter')).toMatchObject({ location: 'DUBAI SORTING CENTRE', stage: 'in_transit' });
     expect(result.events!.at(-1)).toMatchObject({ description: 'Scheduled for delivery', stage: 'registered' });
+    // The post's rows are on the page: its number would bring them a second time.
     expect(JSON.stringify(result)).not.toMatch(/Received {1,2}by|EE506906145AE/);
+  });
+
+  it('hands a parcel to Emirates Post under its EMS number, until the page has the post’s rows', () => {
+    const own = row('2023-04-20 08:05:03', 'Передано на сортировку в ЕМС');
+    const numbered = (value: string, rows = own) => parsePolarExpress(withTimeline(rows).replace('<td>Weight (kg):</td>',
+      `<td>EMS tracking number:</td>\n<td><b>${value}</b></td>\n</tr><tr>\n$&`), SAMPLE);
+    const result = numbered('EE000000014AE');
+    expect(result).toMatchObject({ delivery_carrier: 'emirates-post', delivery_tracking_number: 'EE000000014AE' });
+    expect(deliveryHandoff('polar-express', SAMPLE, result)).toEqual({ carrier: 'emirates-post', number: 'EE000000014AE', basis: 'partner' });
+    for (const other of [numbered(''), numbered('--'), numbered('EE000000015AE'), numbered('EE000000014RU'),
+      numbered('EE000000014AE', own + row('2023-04-23 18:10:00', 'Received at counter', '<b>DUBAI SORTING CENTRE</b>'))]) {
+      expect(other).not.toHaveProperty('delivery_carrier');
+      expect(other).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('reads a parcel collected at a Boxberry point: one copy of a repeated row, the town without the point’s address', () => {

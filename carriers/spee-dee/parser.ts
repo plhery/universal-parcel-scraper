@@ -13,6 +13,8 @@ const NUMBER_LABEL = 'Tracking Number:';
 const PROGRESS_HEADERS = 'Date / Time|Location|Activity';
 const SIGNED_BY = 'Signed by:';
 const DELIVERED_TO = 'Delivered to:';
+// Without a signature, "Signed by:" says where the parcel was left: "LEFT AT FRONT DOOR".
+const LEFT_AT = /^left (?:at|on|in|by|with|under|behind|near)\b/i;
 // Only these summary rows are read.
 const SUMMARY_LABELS = new Set(['Status:', 'Delivered on:', SIGNED_BY, DELIVERED_TO, NUMBER_LABEL]);
 const MAX_ROWS = 500;
@@ -169,7 +171,7 @@ export function parseSpeeDee(html: string, raw: string): CarrierResult {
     last_update_local: newest.localTime,
     expected_delivery: null,
     ...(address ? { receiver_address: address } : {}),
-    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(/\p{L}/u.test(signer) ? { [LEFT_AT.test(signer) ? 'delivery_note' : 'signed_by']: signer } : {}),
     events,
   };
 }

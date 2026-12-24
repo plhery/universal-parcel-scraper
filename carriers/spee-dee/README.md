@@ -47,7 +47,8 @@ each have a 10-second cap.
   as for other US carriers spanning several zones.
 - The route number after "OUT FOR DELIVERY" is dropped. The summary's "Signed by:" and
   "Delivered to:" rows give `signed_by` and `receiver_address` when the newest scan is the
-  delivery the summary describes. The proof of delivery is never read.
+  delivery the summary describes. Without a signature the first says where the parcel was left,
+  such as "LEFT AT FRONT DOOR", which is `delivery_note`. The proof of delivery is never read.
 - The canary probes the public tracking page, since the lookup host does not answer many
   networks.
 - The site's terms limit tracking to shipments sent by or for the person asking.

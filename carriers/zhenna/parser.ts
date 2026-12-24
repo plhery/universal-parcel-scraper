@@ -15,6 +15,8 @@ export const ZHENNA_MAX_BYTES = RTB56_MAX_BYTES;
 // ZN and twelve digits, the one layout seen.
 const NUMBER = /^ZN\d{12}$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
+// GOFO's delivered row ends with where the parcel was left, as in "Delivered, Door/Yard."
+const LEFT_AT = /^Delivered, (?!signed\b)([^.,]{2,60})(?:\.|$)/i;
 
 /** A Zhenna waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeZhennaNumber(raw: string): string {
@@ -50,6 +52,7 @@ export function parseZhenna(payload: unknown, raw: string): CarrierResult {
   const origin = countryCode(rtb56Text(item, 'origin_country', PROVIDER, 8));
   const channel = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   const onward = ONWARD.test(channel) && channel !== number ? channel : '';
+  const left = stage === 'delivered' ? LEFT_AT.exec(latest.description!)?.[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -60,6 +63,7 @@ export function parseZhenna(payload: unknown, raw: string): CarrierResult {
     ...(origin ? { origin_country: origin } : {}),
     ...(country ? { destination_country: country } : {}),
     ...rtb56SignedBy(item, events, stage),
+    ...(left ? { delivery_note: left } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,
   };

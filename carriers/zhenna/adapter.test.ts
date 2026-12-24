@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, ZHENNA_API, ZHENNA_CALLBACK, ZhennaTracker, zhennaLookupUrl } from './adapter.js';
 import { normalizeZhennaNumber, parseZhenna } from './parser.js';
@@ -80,6 +81,18 @@ describe('Zhenna Supply Chain tracking lookup', () => {
     expect(events[20]).toMatchObject({ time: '2026-06-11T10:34:04+08:00', location: 'CN', provider_code: 'AF', stage: 'accepted' });
     expect(events.at(-1)).toEqual({ time: '2026-06-10T08:31:42+08:00', description: 'Shipment information received',
       provider_code: 'IR', stage: 'registered', stage_source: 'carrier_map' });
+  });
+
+  it('gives where a delivered parcel was left as a note only the owner reads', () => {
+    const result = parseZhenna(fixture('delivered'), NUMBER);
+    expect(result.delivery_note).toBe('Door/Yard');
+    expect(viewerText(result)).not.toContain('Door/Yard');
+    for (const [wording, left] of [['Delivered, Mail Room.', 'Mail Room'], ['Delivered, signed by Synthetic Signer.', undefined], ['Delivered.', undefined]] as const) {
+      expect(parseZhenna(changed((item) => { item.details[0]!.track_description_en = wording; }), NUMBER).delivery_note, wording).toBe(left);
+    }
+    const returned = parseZhenna(changed((item) => { item.details[0]!.track_description_en = 'Out for Delivery'; }), NUMBER);
+    expect(returned).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(returned).not.toHaveProperty('delivery_note');
   });
 
   it("names who took a delivered parcel, and never lets the merchant's reference or the proof of delivery reach the result", () => {
