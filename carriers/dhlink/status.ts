@@ -389,6 +389,9 @@ export function dhlinkStage(code: string, name: string, wording: string): Classi
 export const PENDING_DELIVERY = 'DE002';
 /** DHLink's name for that node, shown for one that is not the round. */
 export const PENDING_SHOWN = 'Pending delivery';
+/** DHLink's words for its import clearance (`QG002`), and the ones shown for it at a place in China, before the flight. */
+export const IMPORT_CLEARED = /^customs import clearance completed\b/i;
+export const CLEARED_SHOWN = 'Customs clearance completed';
 /** GOFO's own words for its truck to the next hub, shown for the one DHLink words "Out for delivery". */
 export const NEXT_HUB_WORDS = 'In Transit to Next Facility';
 
@@ -415,6 +418,9 @@ const CLOCK_ONLY = /^\(\s*\d{1,2}[:：]\d{2}\s*\)$/;
 // A row with no wording, only the empty label for its Chinese: it names no step.
 const EMPTY_CHINESE = /^\(\s*中文\s*[:：]\s*\)$/;
 
+/** Whether a row holds no words, only a clock in brackets or the empty label for its Chinese. */
+export const dhlinkWordless = (wording: string): boolean => CLOCK_ONLY.test(wording) || EMPTY_CHINESE.test(wording);
+
 export const statusMap: CarrierStatusMap = {
   // The adapter stages a pending delivery and a delivery by the scans around it, which a row does not keep.
   stage: (code, wording) => (code === PENDING_DELIVERY || code === DELIVERED_NODE ? undefined : (code ? NODE_CODES.get(code) : undefined)
@@ -425,8 +431,8 @@ export const statusMap: CarrierStatusMap = {
     ? 'The flight the parcel is booked on, any date, not a movement: the adapter drops the row and the parcel keeps the stage it had.'
     : FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording)) ? 'A delayed flight with an estimated departure, without a movement scan.'
       : FLIGHT_ESTIMATE.test(normalizeStatusWording(wording)) ? 'The day DHLink expects the flight to leave, written after the hand-over to the airline: a forecast, not a movement, so the parcel keeps the stage it had.'
-      : CLOCK_ONLY.test(normalizeStatusWording(wording)) ? 'A clock alone in brackets, no wording: it names no step, so the parcel keeps the stage it had.'
-      : EMPTY_CHINESE.test(normalizeStatusWording(wording)) ? 'A row with no wording, only the empty label for its Chinese: it names no step, so the parcel keeps the stage it had.'
+      : CLOCK_ONLY.test(normalizeStatusWording(wording)) ? 'A clock alone in brackets, no wording: it names no step, so the adapter drops the row and the parcel keeps the stage it had.'
+      : EMPTY_CHINESE.test(normalizeStatusWording(wording)) ? 'A row with no wording, only the empty label for its Chinese: it names no step, so the adapter drops the row and the parcel keeps the stage it had.'
       : STOCKTAKING.test(normalizeStatusWording(wording)) ? 'A delay while the warehouse counts its stock, not a movement: the parcel keeps the stage it had.'
       : PRE_ADVISED.test(normalizeStatusWording(wording)) ? "The line's record that the parcel was pre-advised to it, written after the warehouse's receipt: it moves nothing, so the parcel keeps the stage it had."
       : dhlinkNotice(wording) ? "USPS's record of the label a US line made, relayed while the parcel is still in China: it moves nothing, so the parcel keeps the stage it had, and the label's town is no place the parcel has been." : undefined),

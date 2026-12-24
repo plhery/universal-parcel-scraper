@@ -13,8 +13,8 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, NEXT_HUB_WORDS, NO_DELIVERY_WORDS, PENDING_DELIVERY,
-  PENDING_SHOWN, withoutPostcodes } from './status.js';
+import { CLEARED_SHOWN, CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, dhlinkWordless, FLIGHT_BOOKED, IMPORT_CLEARED,
+  NEXT_HUB_WORDS, NO_DELIVERY_WORDS, PENDING_DELIVERY, PENDING_SHOWN, withoutPostcodes } from './status.js';
 
 export const PROVIDER = 'DHLink';
 // A long history is a few dozen kilobytes.
@@ -123,6 +123,8 @@ export const DHLINK_LAST_LEGS: readonly {
   { carrier: 'ctt-express', number: /^00\d{4}00\d{14}$/, countries: ['ES'] },
   // The Swedish post's own numbers. DHLink copies PostNord's scans, the rows that name a town, on Beijing's clock.
   { carrier: 'postnord', number: /^[A-Z]{2}\d{9}SE$/, valid: isValidS10TrackingNumber, countries: ['SE'], townsOnBeijing: true },
+  // Royal Mail's S10 numbers, the layout `royal-mail-1` claims: Parcelforce's prefixes are left out.
+  { carrier: 'royal-mail', number: /^(?!E|CP|GI)[A-Z]{2}\d{9}GB$/, valid: isValidS10TrackingNumber, countries: ['GB'] },
 ];
 
 /** A number DHLink's tracker can be asked for; anything else is not sent. */
@@ -308,7 +310,7 @@ function scanZone(scan: Scan, destination: string, beijingClock: boolean, partne
   return away.length && !away.includes(RECORD_ZONE) && !away.some(fits) && fits(RECORD_ZONE) ? RECORD_ZONE : null;
 }
 
-function projectRow(row: unknown, readAt: number): Scan | 'ahead' | null {
+function projectRow(row: unknown, readAt: number, destination: string): Scan | 'ahead' | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'DHLink returned an invalid scan');
   const stamp = text(row, 'trackTime', 64);
   const wall = WALL_CLOCK.exec(stamp);
@@ -327,9 +329,12 @@ function projectRow(row: unknown, readAt: number): Scan | 'ahead' | null {
   if (!description || FLIGHT_BOOKED.test(description)) return null;
   const code = text(row, 'nodeCode', 32);
   const name = text(row, 'nodeName', 64);
-  const place = text(row, 'place', 200);
+  const given = text(row, 'place', 200);
+  // A line to Canada writes the country alone as CAN, which is Guangzhou's airport elsewhere.
+  const place = given === 'CAN' && destination === 'CA' ? 'Canada' : given;
   const { location, china } = placeOf(place);
   const staged = dhlinkStage(code, name, description);
+  if (!staged && dhlinkWordless(description)) return null;
   // The clock is set once the scan's rows are pooled.
   const event: CarrierEvent = {
     description: dhlinkEnglish(description) ?? description,
@@ -409,8 +414,11 @@ const TO_THE_SHOP = /\bpickup information will follow\b/i;
 // GOFO's truck leaving a hub in the US, and the words of DHLink's pending delivery.
 const HUB_DEPARTURE = /^departed gofo regional hub\b/i;
 const PENDING_WORDS = /^out for delivery\.?$/i;
-// The partner's last depot before its round: DHL's delivery base, GOFO's regional facility in Europe.
-const LAST_DEPOT = /\bprocessed in the delivery base\b|^arrived at gofo regional destination facility\b/i;
+// The partner's last depot before its round: DHL's delivery base, GOFO's regional facility in Europe, and the destination
+// post's delivery office in China Post's words.
+const LAST_DEPOT = /\bprocessed in the delivery base\b|^arrived at gofo regional destination facility\b|^arrived at overseas delivery office\b/i;
+// A Royal Mail delivery office as a place ("GB SAMPLE DO", "Sample DO, GB"): the last one before the round too.
+const DELIVERY_OFFICE = /\p{L} DO(?:, GB)?$/u;
 // Stages after a delivery's node that say the partner still has the parcel, or delivers it later.
 const STILL_OUT = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
 const LATER_LEG = new Set([...STILL_OUT, 'delivered']);
@@ -536,9 +544,10 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   const scans = new Map<string, Scan>();
   // The partner's own rows, without a node, by their clock.
   const partnerRows = new Map<string, Scan>();
+  const destination = destinationOf(entry);
   let ahead = false;
   for (const row of rows) {
-    const scan = projectRow(row, readAt);
+    const scan = projectRow(row, readAt, destination);
     if (scan === 'ahead') ahead = true;
     if (!scan || scan === 'ahead') continue;
     if (!scan.event.provider_code && scan.event.stage && !(partnerRows.has(scan.stamp) && outranks(partnerRows.get(scan.stamp)!.rank, scan.rank))) {
@@ -550,7 +559,6 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     scans.set(scan.stamp, held ? { ...kept, china: held.china || scan.china, state: held.state ?? scan.state,
       contact: kept.contact ?? held.contact ?? scan.contact, town: kept.town ?? held.town ?? scan.town, recorded: Math.min(held.recorded, scan.recorded) } : kept);
   }
-  const destination = destinationOf(entry);
   const last = lastLeg(entry);
   // A parcel whose tracking number is the partner's own keeps the clock a parcel with no known last leg has.
   const partner = partnerOf(entry, tracking);
@@ -684,8 +692,10 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   });
   // A pending delivery after the round keeps the round: no step back. One after the partner's last depot is the round.
   events.forEach((event, index) => {
+    const before = events[index + 1];
     if (event.provider_code === PENDING_DELIVERY && !worded.has(event)
-      && (dhlinkRound(events.slice(index + 1)) || LAST_DEPOT.test(events[index + 1]?.description ?? ''))) {
+      && (dhlinkRound(events.slice(index + 1)) || LAST_DEPOT.test(before?.description ?? '')
+        || [event, before].some((scan) => DELIVERY_OFFICE.test(scan?.location ?? '')))) {
       Object.assign(event, { stage: 'out_for_delivery', stage_source: 'carrier_map' });
     }
   });
@@ -694,6 +704,12 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   events.forEach((event, index) => {
     if (!event.provider_code && PENDING_WORDS.test(event.description ?? '') && HUB_DEPARTURE.test(events[index + 1]?.description ?? '')) {
       Object.assign(event, { description: NEXT_HUB_WORDS, original_description: event.description, stage: 'in_transit', stage_source: 'carrier_map' });
+    }
+  });
+  // DHLink writes its import clearance in China too, before the flight, where the destination's customs cleared nothing.
+  events.forEach((event, index) => {
+    if (kept[index]!.scan.china && IMPORT_CLEARED.test(event.description ?? '')) {
+      Object.assign(event, { description: CLEARED_SHOWN, original_description: event.description });
     }
   });
   // A pending delivery that is not the round shows DHLink's name of the node, not the round's words.

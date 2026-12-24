@@ -83,9 +83,12 @@ page makes.
   between its hubs a day or more before the round, and after DHLink's own trucking and
   warehouse on a US line it has stood for days with nothing after it. Only the round itself
   is out for delivery; a `DE002` after it keeps that stage, and one after the scan at the partner's last
-  depot (DHL's delivery base, GOFO's regional facility in Europe) is the round, as those partners' own
+  depot (DHL's delivery base, GOFO's regional facility in Europe, the destination post's "Overseas Delivery
+  Office", a Royal Mail delivery office, whose place ends in "DO") is the round, as those partners' own
   trackers date it. One that is transit shows DHLink's name of the node, "Pending delivery". The status map
   leaves it to the adapter, since a row does not keep the scans before it.
+- `QG002` says that import customs cleared the parcel, and comes at a place in China before the flight too. There
+  it shows "Customs clearance completed", with DHLink's words as the original ones. A scan stored with those keeps its row.
 - `DE001` ("Shipment has delivered") is not always a delivery either: DHLink writes it by the partner's
   code, and it has stood for GOFO's arrival at its delivery station, DHL's shop where the parcel waited
   for days, a CTT Express scan before the round and a scan in China before the flight. When a node
@@ -148,7 +151,8 @@ page makes.
 - A row still after the read at UTC+14, the earliest instant it can stand for, is dropped, and
   the delivered count is then not trusted. So is the flight DHLink books the parcel on
   (`预计配载航班…`, "Expected flight on …" or "Estimated loading flight time …"): it is written
-  before the flight and is no scan.
+  before the flight and is no scan. A row without words, only a clock in brackets or the empty label for its
+  Chinese (`(中文:)`), is dropped too.
 - The reply gives the last leg's number (`lastTurnNo`) but no partner, so the partner comes from
   the number's whole layout in an explicit table: `SWX` and eighteen digits is SwiftX, `GFUS`
   and fourteen digits is GOFO, fourteen digits from depots 0600 to 0619 is DPD
@@ -161,8 +165,8 @@ page makes.
   code only on a parcel bound for Italy, as is `5P` and eleven letters or digits, on a line where DHLink
   has shown no scan of Poste's, its delivery included. `GFIT` and `GFFR` and fourteen digits with their check digit are GOFO
   Italy and GOFO France. On a parcel bound there, a shipping code under DHL's prefix is DHL in Germany,
-  `00`, four digits, `00` and fourteen digits is CTT Express in Spain, and an S10 number ending in `SE` is PostNord in
-  Sweden. Other numbers give no hand-off. A post's parcels, and USPS's on
+  `00`, four digits, `00` and fourteen digits is CTT Express in Spain, an S10 number ending in `SE` is PostNord in
+  Sweden, and one ending in `GB`, but for Parcelforce's prefixes, is Royal Mail in Britain. Other numbers give no hand-off. A post's parcels, and USPS's on
   DHLink's own line, give no last-leg number. The partner is named under its number even when that is the number asked,
   so a host that filed the parcel under the partner reads DHLink's answer as an earlier leg.
   A parcel with no last-leg number whose tracking number has a partner's layout names that
@@ -172,7 +176,8 @@ page makes.
   US"); a Chinese place's is left out. Places lose placeholders such as a relayed label row's
   "SYSTEM", a forwarder's name a warehouse writes as its place (one ending in "EXP", "Express" or
   "Logistics") and the destination code feeds append to Chinese places, whether written in Chinese, as
-  a province or city in Latin letters ("SHENZHEN, US") or as an airport's code ("PVG, US"). A place
+  a province or city in Latin letters ("SHENZHEN, US") or as an airport's code ("PVG, US"). `CAN`
+  alone on a parcel bound for Canada is the country, on the Canadian post's clock, not Guangzhou's airport. A place
   naming only the destination country is the parcel's, not the scan's: a Canada line's airline
   hand-over in China reads "Canada", and DHL's scans "DE DE". So is the code after `AMS`: lines to several
   countries land at Amsterdam. It is left out, and a scan stored with it, or with a placeholder

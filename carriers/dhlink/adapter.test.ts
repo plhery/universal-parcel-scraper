@@ -187,8 +187,18 @@ describe('DHLink HTTP adapter', () => {
       ({ trackTime, createDate: null, place: null, info, nodeCode, nodeName: null });
     const read = (...rows: Row[]) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => { parcel.trackinfoList.unshift(...rows); }), WAREHOUSE, LATER);
     const pending = { ...row('2026-03-05 09:00:00', 'Out for delivery', 'DE002'), nodeName: 'Pending delivery' };
-    for (const depot of ['The shipment has been processed in the delivery base', 'Arrived at GOFO Regional Destination Facility']) {
-      expect(read(pending, row('2026-03-05 05:00:00', depot)).events![0], depot).toMatchObject({ stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    for (const depot of ['The shipment has been processed in the delivery base', 'Arrived at GOFO Regional Destination Facility',
+      'Arrived at Overseas Delivery Office Overseas Trail']) {
+      expect(read(pending, row('2026-03-05 05:00:00', depot)).events![0], depot).toMatchObject({ description: 'Out for delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    }
+    // Royal Mail's delivery office names itself in the place, of the scan before or of the pending delivery.
+    const arrived = row('2026-03-05 05:00:00', 'Shipment Received in Depot');
+    for (const place of ['GB SAMPLE DO', 'Sample DO,GB']) {
+      expect(read(pending, { ...arrived, place }).events![0], place).toMatchObject({ stage: 'out_for_delivery' });
+      expect(read({ ...pending, place }, arrived).events![0], place).toMatchObject({ stage: 'out_for_delivery' });
+    }
+    for (const place of ['Sample International LC,GB', 'Sampleville, DO', '']) {
+      expect(read(pending, { ...arrived, place }).events![0], place).toMatchObject({ description: 'Pending delivery', stage: 'in_transit' });
     }
     // The partner's own row of the scan gives its words and stage: its round, or a scan between its hubs.
     expect(read(pending, row('2026-03-05 09:00:00', 'Loaded to movement / tour vehicle')).events![0])
@@ -263,6 +273,38 @@ describe('DHLink HTTP adapter', () => {
     expect(placed('AMS,DE')).toMatchObject({ location: 'AMS' });
     // A Chinese city after its country's code is in China.
     expect(placed('CN SHANGHAI,DE')).toMatchObject({ time: '2026-03-10T09:00:00+08:00', location: 'CN SHANGHAI' });
+  });
+
+  it('reads CAN alone as Canada on a parcel bound there, and as Guangzhou’s airport elsewhere', () => {
+    const placed = (destination: string, place: string) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => {
+      Object.assign(parcel, { destCountryCode: destination, lastTurnNo: null });
+      parcel.trackinfoList = [{ trackTime: '2026-03-10 20:52:00', createDate: '2026-03-11 12:05:00', place, info: 'Package arrived at destination country', nodeCode: 'AD001', nodeName: null }];
+    }), WAREHOUSE, LATER).events![0]!;
+    // Canada names no place of the scan, whose clock is the Canadian post's.
+    expect(placed('CA', 'CAN')).toMatchObject({ local_time: '2026-03-10T20:52:00' });
+    expect(placed('CA', 'CAN')).not.toHaveProperty('location');
+    // The airport comes with the destination's code after it.
+    expect(placed('CA', 'CAN,CA')).toMatchObject({ time: '2026-03-10T20:52:00+08:00', location: 'CAN' });
+    expect(placed('US', 'CAN')).toMatchObject({ time: '2026-03-10T20:52:00+08:00', location: 'CAN' });
+  });
+
+  it('shows an import clearance in China, before the flight, as a clearance alone', () => {
+    const cleared = (place: string | null) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => {
+      parcel.trackinfoList.unshift({ trackTime: '2026-03-04 09:00:00', createDate: '2026-03-04 09:05:00', place, nodeCode: 'QG002', nodeName: null,
+        info: 'Customs import clearance completed, awaiting pickup by local carrier' });
+    }), WAREHOUSE, LATER).events![0]!;
+    const original = 'Customs import clearance completed, awaiting pickup by local carrier';
+    for (const place of ['SHANGHAI,US', '广州市,US']) {
+      expect(cleared(place), place).toMatchObject({ description: 'Customs clearance completed', original_description: original, provider_code: 'QG002', stage: 'in_transit' });
+    }
+    for (const place of [null, 'LAX,US']) {
+      expect(cleared(place), String(place)).toMatchObject({ description: original, stage: 'in_transit' });
+      expect(cleared(place), String(place)).not.toHaveProperty('original_description');
+    }
+    // A row stored with DHLink's words is the same scan.
+    const stored = { providerCode: 'QG002', stage: 'in_transit', description: original, location: 'SHANGHAI' };
+    expect(sameInstantIdentityPolicy.matches!({ ...stored, description: 'Customs clearance completed' }, stored)).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!({ ...stored, description: 'Customs clearance completed' }, { ...stored, description: 'Customs export clearance completed' })).toBe(false);
   });
 
   it('shows DHLink’s own nodes in Chinese in English, and a wording in both languages in its English half', () => {
@@ -697,6 +739,16 @@ describe('DHLink HTTP adapter', () => {
     }
   });
 
+  it('drops a row without words, only a clock in brackets or the empty label for its Chinese', () => {
+    const whole = parseDhlink(fixture('usps-relayed'), LINE, LATER);
+    for (const info of ['(13:05)', '(中文:)']) {
+      const blank = parseDhlink(changed('usps-relayed', (parcel) => {
+        parcel.trackinfoList.unshift({ ...parcel.trackinfoList[0]!, info, trackTime: '2026-01-25 09:00:00', createDate: '2026-01-26 09:00:00', nodeCode: null, nodeName: null });
+      }), LINE, LATER);
+      expect(blank, info).toEqual(whole);
+    }
+  });
+
   it('reads DHLink’s delivered count when the last feed’s wording says less', () => {
     const result = parseDhlink(changed('usps-relayed', (parcel) => { parcel.trackinfoList.splice(0, 2); }), LINE, LATER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -709,7 +761,8 @@ describe('DHLink HTTP adapter', () => {
     expect(DHLINK_LAST_LEGS.map((leg) => [leg.carrier, leg.number.source])).toEqual([['swiftx', '^SWX\\d{18}$'], ['gofo', '^GFUS\\d{14}$'], ['dpd', '^06[01]\\d{11}$'],
       ['usps', '^(?:9[1-5]\\d{20}|9[2-4]\\d{24})$'], ['ywe', '^YWE\\d{14}$'], ['gofo-nl', '^GFNL\\d{14}$'], ['sameday', '^1XL\\d{11}$'], ['canada-post', '^\\d{16}$'],
       ['poste-italiane', '^[139]C\\d{4}[A-Z]\\d{6}$'], ['poste-italiane', '^5P[A-Z0-9]{11}$'], ['gofo-it', '^GFIT\\d{14}$'], ['gofo-fr', '^GFFR\\d{14}$'],
-      ['dhl', '^0034043[345]\\d{12}$'], ['ctt-express', '^00\\d{4}00\\d{14}$'], ['postnord', '^[A-Z]{2}\\d{9}SE$']]);
+      ['dhl', '^0034043[345]\\d{12}$'], ['ctt-express', '^00\\d{4}00\\d{14}$'], ['postnord', '^[A-Z]{2}\\d{9}SE$'],
+      ['royal-mail', '^(?!E|CP|GI)[A-Z]{2}\\d{9}GB$']]);
     const handoff = (number: unknown) => {
       const result = parseDhlink(changed('swiftx-at-warehouse', (parcel) => { parcel.lastTurnNo = number; }), WAREHOUSE, LATER);
       return [result.delivery_carrier ?? null, result.delivery_tracking_number ?? null];
@@ -738,13 +791,15 @@ describe('DHLink HTTP adapter', () => {
     expect(bound('IT', '3C9999A999990')).toEqual(['poste-italiane', '3C9999A999990']);
     expect(handoff('9C9999J999990')).toEqual([null, null]);
     // So are its international codes, CTT Express's twenty-two digits on a parcel bound for Spain, DHL's shipping codes with
-    // their check digit on one bound for Germany and PostNord's S10 numbers on one bound for Sweden.
+    // their check digit on one bound for Germany and the S10 numbers of PostNord and Royal Mail on ones bound for Sweden and Britain.
     for (const [country, number, partner] of [['IT', '5P73D99999990', 'poste-italiane'], ['ES', '0099990099999999999990', 'ctt-express'],
-      ['DE', '00340435999999999992', 'dhl'], ['SE', 'UJ990000006SE', 'postnord']] as const) {
+      ['DE', '00340435999999999992', 'dhl'], ['SE', 'UJ990000006SE', 'postnord'], ['UK', 'QP990000006GB', 'royal-mail']] as const) {
       expect(bound(country, number), number).toEqual([partner, number]);
       expect(bound('FR', number), number).toEqual([null, null]);
     }
-    for (const [country, number] of [['DE', '00340435999999999993'], ['SE', 'UJ990000005SE']] as const) expect(bound(country, number), number).toEqual([null, null]);
+    for (const [country, number] of [['DE', '00340435999999999993'], ['SE', 'UJ990000005SE'], ['UK', 'QP990000005GB'],
+      // Parcelforce's.
+      ['UK', 'EA990000006GB'], ['UK', 'CP990000006GB']] as const) expect(bound(country, number), number).toEqual([null, null]);
     // GOFO's Italian and French waybills need their check digit alone.
     expect(handoff('gfit 2632 1000 0000 07')).toEqual(['gofo-it', 'GFIT26321000000007']);
     expect(handoff('gffr 2632 1000 0000 07')).toEqual(['gofo-fr', 'GFFR26321000000007']);
@@ -819,7 +874,7 @@ describe('DHLink HTTP adapter', () => {
   it('settles nothing on an empty answer for a DHLink number or a last leg’s number, in retrieval and recognition', async () => {
     // The search answers a parcel's DHLink number this way when the parcel has another
     // tracking number, and the last leg's number always.
-    for (const number of ['FC9900000000009', 'SWX990000000000000009', 'GFUS99000000000009']) {
+    for (const number of ['FC9900000000009', 'SWX990000000000000009', 'GFUS99000000000009', 'QP990000006GB']) {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('not-found')));
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
       await expect(carrier(fetcher).recognize!(number), number).rejects.toMatchObject({ kind: 'indeterminate' });
@@ -943,7 +998,7 @@ describe('DHLink status vocabulary', () => {
     // A clock alone names no step, nor does the empty label for a row's Chinese.
     for (const description of ['(13:05)', '( 9:40 )', '(中文:)']) {
       expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description }), description)
-        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/drops the row and the parcel keeps the stage it had/) });
     }
   });
 });
