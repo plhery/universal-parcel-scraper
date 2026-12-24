@@ -58,9 +58,10 @@ export function parseHellmannPackage(text: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'Hellmann returned no supported last-change clock');
   }
   const staged = hellmannStage(data.roadStatusFilter);
+  const product = typeof data.roadProduct === 'string' ? data.roadProduct.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
   return { status: staged ? languageStageStatus(staged.stage) : 'unknown', current_stage: staged?.stage ?? 'unknown',
     current_stage_source: staged?.source ?? 'none', last_status_text: data.roadStatusFilter,
     // The API provides no zone on its observed clock. Do not create an instant or delivery scan.
     last_update: /(?:Z|[+-]\d{2}:\d{2})$/.test(clock) ? clock : null, last_update_local: clock,
-    expected_delivery: null, events: [], summary_only: true };
+    expected_delivery: null, ...(product ? { service_name: product } : {}), events: [], summary_only: true };
 }

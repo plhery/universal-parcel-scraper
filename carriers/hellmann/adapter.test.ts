@@ -16,7 +16,7 @@ describe('Hellmann anonymous road package summary', () => {
   it('preserves the explicit current status and offset-free last-change clock without inventing scans', () => {
     const result = parse();
     expect(result).toMatchObject({ current_stage: 'delivered', status: 'delivered', summary_only: true,
-      last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-02-10T08:58:00', events: [], expected_delivery: null });
+      last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-02-10T08:58:00', events: [], expected_delivery: null, service_name: 'Groupage' });
     expect(result.delivered_at).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|56012345678|consignor|consignee|nve/);
   });
