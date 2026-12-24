@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLASH_EXPRESS_PH_API, FlashExpressPhTracker } from './adapter.js';
 import { normalizeFlashExpressPhNumber, parseFlashExpressPh } from './parser.js';
 import { flashExpressPhStage, statusMap } from './status.js';
@@ -70,7 +71,8 @@ describe('Flash Express Philippines HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ description: 'Your parcel has been picked up by the [ORG_SP] courier.',
       location: 'Origin City, Origin Province' });
     expect(result.events!.some((event) => 'provider_leg' in event)).toBe(false);
-    expect(JSON.stringify({ ...result, receiver_name: undefined, signed_by: undefined, last_status_text: undefined,
+    expect(result.sender_name).toBe('Sample Sender');
+    expect(JSON.stringify({ ...result, sender_name: undefined, receiver_name: undefined, signed_by: undefined, last_status_text: undefined,
       events: result.events?.slice(1) })).not.toMatch(/Sample (?:Person|Sender|Recipient)|In Person|0900|signer|【/);
     expect(result.events!.map((event) => event.description).filter((words) => words!.includes('Sample Courier')))
       .toEqual(['Your parcel is being delivered by Flash Express. (Sample Courier)']);
@@ -81,6 +83,8 @@ describe('Flash Express Philippines HTTP adapter', () => {
     }), DELIVERED);
     expect(named.events!.find((event) => event.description!.includes('****'))).toMatchObject({ stage: 'out_for_delivery',
       description: 'Your parcel is being delivered by Flash Express. (Sample Courier, 090****0000)', location: 'Sample City, Sample Province' });
+    expect(named).toMatchObject({ courier_name: 'Sample Courier', courier_phone: '090****0000' });
+    expect(viewerText(named)).not.toMatch(/Sample Courier|090/);
     expect(JSON.stringify(named)).not.toMatch(/Courier information|000000\)|Download/);
   });
 

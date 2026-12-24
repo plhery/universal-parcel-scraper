@@ -49,8 +49,8 @@ challenge, not a missing parcel.
   from `dst_name`, `dst_city_name` and `dst_province_name`, and who signed from
   `sign_info.signer_content`. The scan that takes the parcel out adds the courier in brackets:
   their name from `staff_info_name`, or their name and masked phone from the older wording,
-  whose staff id is left out. The sender's name, the origin, the pickup's courier, outlet phones
-  and the call list are not kept. The adapter asks without the signature photos.
+  whose staff id is left out. The newest gives `courier_name` and `courier_phone`, and `src_name` is the
+  sender. The origin, the pickup's courier, outlet phones and the call list are not kept. The adapter asks without the signature photos.
 
 ## Limitations
 

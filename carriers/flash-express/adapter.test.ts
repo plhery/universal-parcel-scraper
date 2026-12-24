@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLASH_EXPRESS_API, FlashExpressTracker } from './adapter.js';
 import { flashExpressWording, normalizeFlashExpressNumber, parseFlashExpress } from './parser.js';
 import { flashExpressStage, statusMap } from './status.js';
@@ -48,7 +49,8 @@ describe('Flash Express HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your parcel has been delivered and signed by 【Sample Person(In Person)】. Thank you for using Flash Express service.',
       last_update: '2026-03-04T14:28:38+07:00', delivered_at: '2026-03-04T14:28:38+07:00', expected_delivery: null,
-      receiver_address: 'Sample Province', signed_by: 'Sample Person(In Person)' });
+      receiver_address: 'Sample Province', signed_by: 'Sample Person(In Person)', courier_name: 'Sample Courier', courier_phone: '0000000000' });
+    expect(viewerText(result)).not.toMatch(/Sample (?:Person|Courier)|0000000000/);
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null])).toEqual([
       ['2026-03-04T14:28:38+07:00', 'DELIVERY_CONFIRM', 'delivered'],
       ['2026-03-04T14:20:55+07:00', 'PHONE', null],
@@ -73,7 +75,7 @@ describe('Flash Express HTTP adapter', () => {
     expect(result.events![4]).not.toHaveProperty('location');
     expect(result.events!.at(-1)).toMatchObject({ description: 'Your parcel has been picked up by the [FH-Sample Agent] courier.',
       location: 'Origin District, Origin Province' });
-    expect(JSON.stringify({ ...result, signed_by: undefined, last_status_text: undefined, events: result.events?.filter((_event, index) => index !== 0 && index !== 2) }))
+    expect(JSON.stringify({ ...result, signed_by: undefined, courier_name: undefined, courier_phone: undefined, last_status_text: undefined, events: result.events?.filter((_event, index) => index !== 0 && index !== 2) }))
       .not.toMatch(/Sample (?:Person|Courier)|In Person|000\*|0000000|fle-asset|signer|【/);
     // Before the delivery, nobody has signed.
     expect(parseFlashExpress(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('signed_by');

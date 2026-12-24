@@ -37,7 +37,7 @@ Home agents that take in parcels. Tracked through the lookup its tracking page m
   values. Both stay in the description, as phone numbers do, and are left out when the scan is
   staged. Who signed comes from the summary's `signer_show` and the recipient's address is the
   destination province. The scan that takes the parcel out adds the courier's name and phone in
-  brackets. The pickup's courier, the branch phones, the call list and the delivery photos are
+  brackets, and the newest gives `courier_name` and `courier_phone`. The pickup's courier, the branch phones, the call list and the delivery photos are
   not kept.
 - Some histories use newer wording, whose scans carry no state of their own. The codes are the
   same.

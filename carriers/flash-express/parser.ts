@@ -108,7 +108,8 @@ function projectRow(row: Record<string, unknown>): FlashExpressScan {
   const time = scanTime(row);
   const staged = flashExpressStage(code, wording);
   // The scan that takes the parcel out names the courier; the pickup's courier went to the sender.
-  const description = staged?.stage === 'out_for_delivery' ? withCourier(words, text(row, 'staff_info_name', 120), text(row, 'staff_info_phone', 40)) : words;
+  const courier = staged?.stage === 'out_for_delivery' ? { name: text(row, 'staff_info_name', 120), phone: text(row, 'staff_info_phone', 40) } : undefined;
+  const description = courier ? withCourier(words, courier.name, courier.phone) : words;
   const event: FlashExpressScan['event'] = {
     time,
     ...(location ? { location } : {}),
@@ -116,20 +117,23 @@ function projectRow(row: Record<string, unknown>): FlashExpressScan {
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at: Date.parse(time) };
+  return { event, at: Date.parse(time), ...(courier ? { courier } : {}) };
 }
 
 /** A scan read from a Flash Express tracker, with its instant for ordering. */
 export interface FlashExpressScan {
   event: CarrierEvent & { time: string; description: string };
   at: number;
+  /** On the scan that takes the parcel out, who brings it. */
+  courier?: { name: string; phone: string };
 }
 
-/** The recipient and who signed, as a Flash tracker's summary gives them. */
+/** The recipient, who signed and who sent the parcel, as a Flash tracker's summary gives them. */
 export interface FlashExpressRecipient {
   name?: string;
   address?: string;
   signer?: string;
+  sender?: string;
 }
 
 /**
@@ -142,16 +146,17 @@ export function flashExpressResult(
   provider: string, scans: readonly FlashExpressScan[], state: number | undefined, recipient: FlashExpressRecipient = {},
 ): CarrierResult {
   const seen = new Set<string>();
-  const events: { event: CarrierEvent; at: number; index: number }[] = [];
-  for (const { event, at } of scans) {
+  const events: { event: CarrierEvent; at: number; index: number; courier?: FlashExpressScan['courier'] }[] = [];
+  for (const { event, at, courier } of scans) {
     const key = JSON.stringify([event.time, event.provider_code ?? '', event.description, event.location ?? '']);
     if (seen.has(key)) continue;
     seen.add(key);
-    events.push({ event, at, index: events.length });
+    events.push({ event, at, index: events.length, courier });
   }
   if (!events.length) throw new NoHistoryError(provider);
   // Newest first, as the reply orders them; scans on one clock keep their order.
   const newestFirst = events.sort((a, b) => (a.at === b.at ? a.index - b.index : b.at - a.at)).map(({ event }) => event);
+  const courier = events.find((scan) => scan.courier?.name || scan.courier?.phone)?.courier;
 
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
@@ -168,9 +173,12 @@ export function flashExpressResult(
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery.time! } : {}),
+    ...(recipient.sender ? { sender_name: recipient.sender } : {}),
     ...(recipient.name ? { receiver_name: recipient.name } : {}),
     ...(recipient.address ? { receiver_address: recipient.address } : {}),
     ...(stage === 'delivered' && recipient.signer ? { signed_by: recipient.signer } : {}),
+    ...(courier?.name ? { courier_name: courier.name } : {}),
+    ...(courier && /\d{2}/.test(courier.phone) ? { courier_phone: courier.phone } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

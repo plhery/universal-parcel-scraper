@@ -104,12 +104,12 @@ function instant(value: unknown): { iso: string; timestamp: number } {
   return parsed;
 }
 
-interface Scan { event: CarrierEvent; timestamp: number; code: string }
+interface Scan { event: CarrierEvent; timestamp: number; code: string; courier?: { name: string; phone: string } }
 
 /** The courier who takes the parcel out, with their phone, after the scan's words. */
-function withCourier(description: string, row: Record<string, unknown>): string {
-  const courier = [cleanScalar(row.worker_name, 120), cleanScalar(row.worker_phone, 40)].filter(Boolean).join(', ');
-  return courier ? `${description} (${courier})` : description;
+function withCourier(description: string, courier: Scan['courier']): string {
+  const named = [courier?.name, courier?.phone].filter(Boolean).join(', ');
+  return named ? `${description} (${named})` : description;
 }
 
 /**
@@ -126,10 +126,11 @@ function projectEvent(row: Record<string, unknown>): Scan | null {
   const hub = text(row, 'hub_name', 120);
   const location = NO_PLACE.test(hub) ? '' : hub;
   const staged = chronodialiStage(code, description);
-  return { code, timestamp, event: {
+  const courier = staged?.stage === 'out_for_delivery' ? { name: cleanScalar(row.worker_name, 120), phone: cleanScalar(row.worker_phone, 40) } : undefined;
+  return { code, timestamp, courier, event: {
     time: iso,
     ...(location ? { location } : {}),
-    description: staged?.stage === 'out_for_delivery' ? withCourier(description, row) : description,
+    description: withCourier(description, courier),
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };
@@ -157,7 +158,7 @@ function recipient(payload: Record<string, unknown>): Pick<CarrierResult, 'recei
 /**
  * The reply of Shipsy's `consignment/track` for Chronodiali's account. An
  * unknown number is HTTP 400 with `Consignment not found`. A shipment must name
- * the number asked. The sender's details, the recipient's phone, the
+ * the number asked. The sender's address and phone, the recipient's phone, the
  * cash-on-delivery amount and proof-of-delivery images are not read.
  */
 export function parseChronodiali(payload: unknown, raw: string): CarrierResult {
@@ -192,6 +193,7 @@ export function parseChronodiali(payload: unknown, raw: string): CarrierResult {
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   scans.sort((a, b) => b.timestamp - a.timestamp);
   const events = scans.map((scan) => scan.event);
+  const courier = scans.find((scan) => scan.courier?.name || scan.courier?.phone)?.courier;
 
   // The shipment's own status decides the stage; without one it knows, the newest staged scan does.
   const own = summary ? chronodialiMappedStage(summary) : undefined;
@@ -199,11 +201,15 @@ export function parseChronodiali(payload: unknown, raw: string): CarrierResult {
   const stage = (own ?? scanned?.stage) as Stage | undefined;
   const source = own ? 'carrier_map' : scanned?.stage_source;
   const destination = isRecord(payload.destination_details) ? countryCode(text(payload.destination_details, 'country', 8)) : null;
+  const sender = cleanScalar(payload.customer_name, 120) || (isRecord(payload.origin_details) ? cleanScalar(payload.origin_details.name, 120) : '');
   const facts = {
     ...(stage ? { status: languageStageStatus(stage), current_stage: stage, current_stage_source: source ?? 'carrier_map' } : { status: 'unknown' as const }),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...recipient(payload),
+    ...(courier?.name ? { courier_name: courier.name } : {}),
+    ...(courier?.phone ? { courier_phone: courier.phone } : {}),
   };
   if (!events.length) {
     // A shipment created without a scan yet, which the page reports as being processed.

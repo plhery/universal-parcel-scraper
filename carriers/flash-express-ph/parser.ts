@@ -70,9 +70,10 @@ function projectRow(row: Record<string, unknown>): (FlashExpressScan & { code: s
   const { time, at } = scanTime(row);
   const staged = flashExpressPhStage(code, wording);
   // The scan that takes the parcel out names the courier; the pickup's courier went to the sender.
-  const courier = COURIER_DETAILS.exec(COURIER.exec(full)?.[0] ?? '');
-  const description = staged?.stage === 'out_for_delivery'
-    ? withCourier(words, clean(courier?.[1], 120) || text(row, 'staff_info_name', 120), clean(courier?.[2], 40)) : words;
+  const details = COURIER_DETAILS.exec(COURIER.exec(full)?.[0] ?? '');
+  const courier = staged?.stage === 'out_for_delivery'
+    ? { name: clean(details?.[1], 120) || text(row, 'staff_info_name', 120), phone: clean(details?.[2], 40) } : undefined;
+  const description = courier ? withCourier(words, courier.name, courier.phone) : words;
   const event: CarrierEvent & { time: string; description: string } = {
     time,
     ...(location ? { location } : {}),
@@ -80,7 +81,7 @@ function projectRow(row: Record<string, unknown>): (FlashExpressScan & { code: s
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at, code };
+  return { event, at, code, ...(courier ? { courier } : {}) };
 }
 
 /**
@@ -141,5 +142,6 @@ export function parseFlashExpressPh(payload: unknown, raw: string): CarrierResul
     name: text(entry, 'dst_name', 160),
     address: [text(entry, 'dst_city_name', 120), text(entry, 'dst_province_name', 120)].filter(Boolean).join(', '),
     signer: signed,
+    sender: text(entry, 'src_name', 160),
   });
 }

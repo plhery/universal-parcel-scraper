@@ -5,6 +5,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CHRONODIALI_API, ChronodialiTracker } from './adapter.js';
 import { normalizeChronodialiNumber, parseChronodiali } from './parser.js';
 import { chronodialiStage, statusMap } from './status.js';
@@ -61,10 +62,12 @@ describe('Chronodiali HTTP adapter', () => {
     // The page's own message where it has one, else the reply's label, with the courier who takes the parcel out; never the delivery trip.
     expect(result.events!.slice(1, 3).map((event) => event.description)).toEqual(['Out For Delivery (Sample Courier, +000000000000)', 'Delivery Scheduled']);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: '2 Example Avenue\n00000 Exampleville' });
+    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: '2 Example Avenue\n00000 Exampleville',
+      courier_name: 'Sample Courier', courier_phone: '+000000000000', sender_name: 'Sample Shop' });
+    expect(viewerText(result)).not.toMatch(/Sample (?:Recipient|Courier)|\+0{11}|Example Avenue/);
     expect(result).not.toHaveProperty('signed_by');
     // The other scans' couriers, the sender and the recipient's phone stay out.
-    expect(JSON.stringify({ ...result, events: result.events!.filter((event) => event.stage !== 'out_for_delivery') }))
+    expect(JSON.stringify({ ...result, sender_name: undefined, courier_name: undefined, courier_phone: undefined, events: result.events!.filter((event) => event.stage !== 'out_for_delivery') }))
       .not.toMatch(/Sample (?:Sender|Courier|Shop|goods)|\+0{11}|Sample Street|SAMPLE-|SMPL|FLM Trip|example\.invalid|249|0\.5|Call Log/);
     const unnamed = parseChronodiali(changed('delivered', (shipment) => {
       for (const event of shipment.events) Object.assign(event, { worker_name: null, worker_phone: null });
