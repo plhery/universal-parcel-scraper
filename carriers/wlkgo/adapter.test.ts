@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, WLKGO_API, WlkgoTracker, wlkgoLookupUrl } from './adapter.js';
 import { normalizeWlkgoNumber, parseWlkgo, wlkgoAction } from './parser.js';
 import { statusMap, wlkgoStage } from './status.js';
@@ -37,7 +38,7 @@ describe('WLKGO tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'wlkgo', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the sample newest first on China\'s clock, with the bracketed place and no courier or phone', () => {
+  it('reads the sample newest first on China\'s clock, with the bracketed place and no courier or phone in the words', () => {
     const result = parseWlkgo(json('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '配送完毕,客户已签收', last_update: '2024-03-13T12:33:01+08:00', last_update_local: '2024-03-13T12:33:01',
@@ -48,7 +49,19 @@ describe('WLKGO tracking lookup', () => {
     ]);
     expect(result.events![0]).toEqual({ time: '2024-03-13T12:33:01+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier',
       local_time: '2024-03-13T12:33:01', description: '配送完毕,客户已签收', stage: 'delivered', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/\*|13800000000|配送员|电话|operater|tel/);
+    expect(result.courier_phone).toBe('13800000000');
+    // The reply hides the courier's name behind asterisks.
+    expect(result).not.toHaveProperty('courier_name');
+    expect(viewerText(result)).not.toMatch(/\*|13800000000|配送员|电话|operater|tel/);
+  });
+
+  it('reads the courier and the signer a text names', () => {
+    const reply = json('delivered');
+    reply.packages[0].tracks[0].action = '配送完毕,客户已签收,签收人：示例乙';
+    reply.packages[0].tracks[1].action = '【古荡站】已出库,配送中,配送员为：示例甲, 联系电话： 13800000000';
+    const result = parseWlkgo(reply, NUMBER, READ_AT);
+    expect(result).toMatchObject({ signed_by: '示例乙', courier_name: '示例甲', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/示例|13800000000/);
   });
 
   it('takes the courier, the signer, phones and the picture link out of a row\'s text', () => {

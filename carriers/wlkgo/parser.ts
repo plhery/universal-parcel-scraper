@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -112,18 +113,20 @@ export function wlkgoPackage(payload: unknown, raw: string): Package {
  * WLKGO's history for one package, newest first: the reply of `PackageTrack.ashx?Act=getOrderTrackInfo`,
  * `{result, keywords, packages, msg}`, each package with its number, its carrier and its rows newest first.
  * A row gives a clock without a zone, on China's, and a text that names the warehouse or station in
- * brackets, the location. The operator, the phone and the courier the text names are left out.
+ * brackets, the location. The operator and their phone beside it are not read.
  */
 export function parseWlkgo(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const chosen = wlkgoPackage(payload, raw);
   const seen = new Set<string>();
   const rows: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, track] of chosen.tracks.entries()) {
     if (!isRecord(track) || (track.action !== null && track.action !== undefined && typeof track.action !== 'string')) {
       throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     }
     const local = wallClock(track.date);
-    const description = wlkgoAction(String(track.action ?? '').slice(0, 2000));
+    const action = String(track.action ?? '').slice(0, 2000);
+    const description = wlkgoAction(action);
     if (!description) continue;
     const key = JSON.stringify([local, description]);
     if (seen.has(key)) continue;
@@ -131,14 +134,16 @@ export function parseWlkgo(payload: unknown, raw: string, readAt = Date.now()): 
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: ZONE }));
     const location = clean(/【([^】]{1,40})】/u.exec(description)?.[1] ?? '', 40);
     const staged = wlkgoStage(description);
-    rows.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local,
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, action.replace(PHOTO_LINK, ' ').replace(TAG, ' '));
+    rows.push({ local, index, event });
   }
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   // Newest first; rows at one clock keep the reply's order, which lists the newer first.
@@ -154,6 +159,7 @@ export function parseWlkgo(payload: unknown, raw: string, readAt = Date.now()): 
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

@@ -31,7 +31,8 @@ page asks.
 - The text names the warehouse or delivery station in brackets, such as 【杭州仓】, kept as the location.
   `statuses.json` records each text with its place as 【…】.
 - `operater` and `tel` (the operator and a phone) are never read. The text names the courier and a phone when the
-  parcel goes out for delivery; those, any signer or phone, and links to a picture of the signature are taken out.
+  parcel goes out for delivery, and can name the signer: they are result fields and are taken out of the wording,
+  as are any other phone and links to a picture of the signature.
 
 ## Limitations
 
