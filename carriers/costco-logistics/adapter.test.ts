@@ -66,6 +66,9 @@ describe('Costco Logistics browser tracking', () => {
     groups[0]!.orderList[0]!.resultStatus = 'New carrier wording';
     expect(parseCostcoLogistics(withGroups(groups), NUMBER)).toMatchObject({ status: 'unknown', last_status_text: 'New carrier wording' });
     expect(parseCostcoLogistics(withGroups(groups), NUMBER).current_stage).toBeUndefined();
+    // The planned window is named, not read, until the parcel is delivered.
+    expect(parseCostcoLogistics(withGroups(groups), NUMBER).unread_estimates).toEqual(['trackingDetails[].targetWindowFrom', 'trackingDetails[].targetWindowTo']);
+    expect(parseCostcoLogistics(fixture(), NUMBER).unread_estimates).toBeUndefined();
   });
 
   it.each(statuses.entries)('maps the observed wording $wording', entry => {

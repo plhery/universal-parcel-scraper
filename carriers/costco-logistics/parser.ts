@@ -3,6 +3,7 @@ import { isCostcoLogisticsReference } from '../../core/detection/costcoLogistics
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
@@ -106,6 +107,8 @@ export function parseCostcoLogistics(payload: unknown, raw: string): CarrierResu
   const address = clean(detail.address, 300);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!, last_update: null, last_update_local: latest.local_time!, expected_delivery: null,
+    // The window the reply plans, whose day no reply before a delivery has shown.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ 'trackingDetails[].targetWindowFrom': detail.targetWindowFrom, 'trackingDetails[].targetWindowTo': detail.targetWindowTo })),
     ...(address ? { receiver_address: address } : {}), ...(signatory ? { signed_by: signatory } : {}), events };
 }
 

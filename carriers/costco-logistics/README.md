@@ -19,7 +19,8 @@ General clock resolution can add a separately labelled deduction without replaci
 The parcel's `address` is read as the recipient's address, as the reply writes it. A
 delivered scan's wording is kept whole, and the name after "signed by" or "received by" is
 read as the signatory. Scan locations can be the same address and are not read, nor are
-contact, order, payment and scheduling fields. Delivery slots are not interpreted as estimates.
+contact, order, payment and scheduling fields. The planned window comes without a day the reply
+proves, so it is no estimate: a parcel on its way names it in `unread_estimates`.
 Nine-digit orders, work-order searches, scheduling capabilities and account pages are not
 used. Only the API's exact `98` / `NODATAFOUND` envelope is a missing parcel; verification,
 rate limits, empty histories and changed replies retain their failure kinds.
