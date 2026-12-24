@@ -104,6 +104,11 @@ function name(raw: unknown): string {
   return typeof raw === 'string' ? clean(raw, 120) : '';
 }
 
+/** The masked name a delivery's wording ends with, after a slash ("TESLİM EDİLDİ / A**** B****"). */
+function signerInWords(description: string): string {
+  return /\s\/\s+([^/]*\p{L}\*[^/]*)$/u.exec(description)?.[1] ?? '';
+}
+
 interface Scan { event: CarrierEvent; order: number; wording: string; abroad: boolean; inbound: boolean; country: string | null }
 
 /**
@@ -233,7 +238,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   const destination = scans.find(({ abroad, inbound, country }) => abroad && inbound && country && country !== issuer)?.country;
   const weight = weightKg(payload.GR);
   const recipient = name(payload.ALICI);
-  const signer = stage === 'delivered' ? name(payload.TESALAN) : '';
+  const signer = stage === 'delivered' ? name(payload.TESALAN) || signerInWords(lead.description!) : '';
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

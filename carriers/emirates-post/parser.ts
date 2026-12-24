@@ -39,6 +39,12 @@ function statusOf(value: unknown): { code: string; description: string } {
   return { code, description };
 }
 
+/** The name of one side of the item, the sender or the receiver, without its contact number. */
+function nameOf(value: unknown): string {
+  const name = isRecord(value) ? clean(value.name, 120) : '';
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 function clockOf(value: unknown, location: string): Partial<CarrierEvent> {
   const stated = explicitOffsetTime(value);
   if (stated) return { time: stated.iso };
@@ -51,7 +57,7 @@ function clockOf(value: unknown, location: string): Partial<CarrierEvent> {
   return { local_time, ...(instant ? { time: instant.iso, time_zone: EMIRATES_POST_ZONE, time_zone_basis: 'place' } : {}) };
 }
 
-/** Read only the single-number server-rendered lookup; omit the sender, contact numbers and links. */
+/** Read only the single-number server-rendered lookup; omit the contact numbers and links. */
 export function parseEmiratesPost(html: string, raw: string): CarrierResult {
   const number = normalizeEmiratesPostNumber(raw);
   if (html.length > EMIRATES_POST_MAX_BYTES) throw new SchemaError(PROVIDER, 'Emirates Post returned an excessive page');
@@ -95,11 +101,12 @@ export function parseEmiratesPost(html: string, raw: string): CarrierResult {
   }
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER);
-  const receiver = isRecord(item.receiver) ? clean(item.receiver.name, 120) : '';
+  const sender = nameOf(item.sender);
+  const receiver = nameOf(item.receiver);
   const destination = events.map((event) => countryCode(SENT_TO.exec(event.description ?? '')?.[1])).find(Boolean);
   return { status: classified ? languageStageStatus(classified.stage) : 'unknown',
     ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),
     last_status_text: current.description, provider_code: current.code, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}), ...(destination ? { destination_country: destination } : {}),
-    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}), events };
+    ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), events };
 }

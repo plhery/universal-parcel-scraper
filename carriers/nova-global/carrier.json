@@ -40,7 +40,8 @@
     "delivered_at",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://nova.global/track/?Tracking_ID={trackingNumber}",
@@ -55,7 +56,8 @@
       "origin_country",
       "destination_country",
       "delivery_tracking_number",
-      "tracking_alias"
+      "tracking_alias",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -66,7 +68,8 @@
       "delivered_at",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "sender_name"
     ],
     "discarded": [
       "origin_country",
@@ -77,7 +80,6 @@
       "weight",
       "service_name",
       "pickup_point",
-      "sender_name",
       "recipient_name",
       "recipient_address",
       "proof_of_delivery"

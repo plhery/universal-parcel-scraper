@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PTT_ENDPOINT, PttTracker } from './adapter.js';
 import { parsePtt } from './parser.js';
 import { pttScanStage, statusMap } from './status.js';
@@ -54,6 +55,7 @@ describe('PTT tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'TESLİM EDİLDİ / Z**** Y****', last_update: null, last_update_local: '2026-03-06T16:40:05', expected_delivery: null,
       weight_kg: 1.25, receiver_name: 'Z**** Y****', signed_by: 'Z**** Y****' });
+    expect(viewerText(result)).not.toContain('Z**** Y****');
     // The repeated transfer scan appears once, and empty place separators are dropped.
     expect(rows(result)).toEqual([
       ['2026-03-06T16:40:05', 'TESLİM EDİLDİ / Z**** Y****', 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ', 'delivered'],
@@ -70,6 +72,18 @@ describe('PTT tracking adapter', () => {
       expect(serialized, name).not.toContain('Ö****');
       expect(serialized, name).not.toContain('DEMO KABUL"');
     }
+  });
+
+  it('reads who took the item from the delivery itself when the reply has the name only there', () => {
+    const signed = (change: (payload: Reply) => void) => parsePtt(edited('delivered', change), DELIVERED);
+    const inWords = signed(payload => { payload.TESALAN = ''; });
+    expect(inWords).toMatchObject({ signed_by: 'Z**** Y****', events: [{ description: 'TESLİM EDİLDİ / Z**** Y****' }, {}, {}, {}, {}] });
+    expect(viewerText(inWords)).not.toContain('Z**** Y****');
+    const unnamed = signed(payload => {
+      Object.assign(payload, { TESALAN: '', ALICI: '' });
+      payload.dongu![0]!.ISLEM = ' TESLİM EDİLDİ   / ';
+    });
+    for (const field of ['signed_by', 'receiver_name']) expect(unnamed).not.toHaveProperty(field);
   });
 
   it("keeps a centre's unit once when its name ends with it, and leaves out a district PTT writes as null", () => {

@@ -123,6 +123,12 @@ function projectRow(row: unknown, inbound: boolean): { key: string; event: Carri
   return { key: JSON.stringify([text(row, 'date', 32), code, status]), event };
 }
 
+/** The shop the parcel is from, whose order the page says the status is of ("The status of your order from …"). */
+function shopOf(payload: Record<string, unknown>): string {
+  const shop = text(payload, 'shop', 120);
+  return /\p{L}/u.test(shop) ? shop : '';
+}
+
 /**
  * The partner the reply says delivers the parcel, with its number. `bills`
  * lists the parcel's other numbers without saying whose each is: the sending
@@ -143,8 +149,8 @@ function handoff(payload: Record<string, unknown>, number: string): Pick<Carrier
 
 /**
  * The reply of `tracking.php` for one waybill: the summary of its newest scan,
- * the route's two country codes, the parcel's other numbers, its delivery
- * partner and `historyStatus`, its scans newest first. They keep that order:
+ * the route's two country codes, the parcel's other numbers, its shop, its
+ * delivery partner and `historyStatus`, its scans newest first. They keep that order:
  * their clocks are not all instants. The tracker echoes the number asked as
  * `billNumber`. An empty body, the reply to a number it does not know, is
  * read before this.
@@ -172,6 +178,7 @@ export function parseNovaGlobal(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const shop = shopOf(payload);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -181,6 +188,7 @@ export function parseNovaGlobal(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...handoff(payload, number),
+    ...(shop ? { sender_name: shop } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

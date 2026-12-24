@@ -9,6 +9,7 @@ import type { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { REGISTRY } from '../../generated/registry.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EmiratesPostTracker } from './adapter.js';
 import { EMIRATES_POST_MAX_BYTES, emiratesPostUrl, normalizeEmiratesPostNumber, parseEmiratesPost } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -20,7 +21,7 @@ const status = (code = 'P-53', descriptionEn = 'Delivered') => ({ code, descript
 const scan = (timeStamp: string, code: string, descriptionEn: string, locationEn: string) => ({ timeStamp,
   status: status(code, descriptionEn), locationEn, url: 'https://example.invalid/PRIVATE_PROOF' });
 const item = (number = NUMBER) => ({ trackingNumber: number, trackingReferenceNo: 'PRIVATE_REFERENCE',
-  sender: { name: 'PRIVATE_SENDER', contactNumber: 'PRIVATE_CONTACT' }, receiver: { name: 'Jane Example', contactNumber: 'PRIVATE_CONTACT' },
+  sender: { name: 'Example Shop', contactNumber: 'PRIVATE_CONTACT' }, receiver: { name: 'Jane Example', contactNumber: 'PRIVATE_CONTACT' },
   lastStatus: status(), events: [
     scan('05/04/2026 12:05:00 PM', 'P-53', 'Delivered ', 'BIRMINGHAM'),
     scan('03/04/2026 12:01:00 AM', 'P-9', 'Shipped to destination', 'DUBAI SORTING CENTRE'),
@@ -52,18 +53,22 @@ describe('Emirates Post page projection', () => {
     }
   });
 
-  it('reads one identity-bound item with its receiver, keeps page order and drops the sender, contacts and event URLs', () => {
+  it('reads one identity-bound item with its sender and receiver, keeps page order and drops contacts, references and event URLs', () => {
     const result = parseEmiratesPost(page(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      receiver_name: 'Jane Example', provider_code: 'P-53', last_status_text: 'Delivered', last_update: null, last_update_local: '2026-04-05T12:05:00',
+      sender_name: 'Example Shop', receiver_name: 'Jane Example', provider_code: 'P-53', last_status_text: 'Delivered', last_update: null, last_update_local: '2026-04-05T12:05:00',
       events: [{ local_time: '2026-04-05T12:05:00', provider_code: 'P-53', stage: 'delivered' },
         { local_time: '2026-04-03T00:01:00', time: '2026-04-03T00:01:00+04:00', time_zone: 'Asia/Dubai', time_zone_basis: 'place' },
         { local_time: '2026-04-02T13:02:03', stage: 'accepted' }] });
     expect(result.events![0]).not.toHaveProperty('time');
     expect(result.events![2]).not.toHaveProperty('time');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|sender|contact|reference|proof|https:/i);
-    const unnamed = parseEmiratesPost(page(document({ ...item(), receiver: null })), NUMBER);
-    expect(unnamed).not.toHaveProperty('receiver_name');
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|contact|reference|proof|https:/i);
+    expect(viewerText(result)).not.toContain('Jane Example');
+    for (const none of [null, { name: '', contactNumber: '' }, { name: '-' }]) {
+      const unnamed = parseEmiratesPost(page(document({ ...item(), sender: none, receiver: none })), NUMBER);
+      expect(unnamed).not.toHaveProperty('sender_name');
+      expect(unnamed).not.toHaveProperty('receiver_name');
+    }
   });
 
   it('takes the destination country from the wording that names where the item is sent', () => {

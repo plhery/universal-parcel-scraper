@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ECONT_AUTHORIZE_URL, ECONT_TRACE_URL, EcontTracker } from './adapter.js';
 import { parseEcont } from './parser.js';
 import { econtScan, econtSummaryStage, statusMap } from './status.js';
@@ -49,11 +50,12 @@ describe('Econt HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(2);
   });
 
-  it('reads a delivered shipment newest first in Sofia time, with its recipient, its couriers and who took it, without order numbers', () => {
+  it('reads a delivered shipment newest first in Sofia time, with its sender, its recipient, its couriers and who took it, without order numbers', () => {
     const result = parseEcont(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-05T12:00:00+02:00', delivered_at: '2026-03-04T11:45:00+02:00',
-      timezone: 'Europe/Sofia', receiver_name: 'Synthetic Recipient', signed_by: 'Synthetic Recipient' });
+      timezone: 'Europe/Sofia', sender_name: 'Example Shop', receiver_name: 'Synthetic Recipient', courier_name: 'Drug Kurier',
+      signed_by: 'Synthetic Recipient' });
     expect(result.pickup_point).toBeUndefined();
     expect(result.events!.map(event => [event.time, event.provider_code, event.stage ?? null, event.description, event.location ?? null])).toEqual([
       ['2026-03-05T12:00:00+02:00', 'receipt', null, 'Return receipt: Delivered: Example Shop', null],
@@ -67,18 +69,16 @@ describe('Econt HTTP adapter', () => {
       ['2026-03-02T16:05:00+02:00', 'office', 'in_transit', 'Arrival at an office', 'Primergrad Tsentar'],
       ['2026-03-02T15:10:00+02:00', 'courier', 'accepted', 'Submitted to courier: Primeren Kurier', null],
     ]);
-    const kept = JSON.stringify({ ...result, events: result.events!.filter(event => event.provider_code !== 'receipt') });
-    for (const dropped of ['Example Shop', 'Куриер', '260303000001', 'Отсъствие']) {
-      expect(kept).not.toContain(dropped);
-    }
-    // A delivery that names no one leaves the signatory out, and a reply without the recipient's name leaves that out.
-    const unnamed = fixture('delivered') as { tracks: Array<{ receiverName: unknown; trace: Array<{ event: string | null; name: string; nameLatin: string }> }> };
-    unnamed.tracks[0]!.receiverName = null;
-    for (const row of unnamed.tracks[0]!.trace) if (row.event === 'client') Object.assign(row, { name: '', nameLatin: '' });
+    for (const dropped of ['Куриер', '260303000001', 'Отсъствие']) expect(JSON.stringify(result)).not.toContain(dropped);
+    for (const name of ['Synthetic Recipient', 'Drug Kurier']) expect(viewerText(result)).not.toContain(name);
+    // A name the reply lacks leaves its field out. The courier who took the parcel from the sender is not the round's.
+    const unnamed = fixture('delivered') as { tracks: Array<{ senderName: unknown; receiverName: unknown; trace: Array<{ event: string | null; name: string; nameLatin: string }> }> };
+    Object.assign(unnamed.tracks[0]!, { senderName: '', receiverName: null });
+    for (const row of unnamed.tracks[0]!.trace) if (row.event === 'client' || row.nameLatin === 'Drug Kurier') Object.assign(row, { name: '', nameLatin: '' });
     const bare = parseEcont(unnamed, DELIVERED);
-    expect(bare.receiver_name).toBeUndefined();
-    expect(bare.signed_by).toBeUndefined();
+    for (const field of ['sender_name', 'receiver_name', 'courier_name', 'signed_by']) expect(bare).not.toHaveProperty(field);
     expect(bare.events![1]!.description).toBe('Delivered');
+    expect(bare.events!.at(-1)!.description).toBe('Submitted to courier: Primeren Kurier');
   });
 
   it('names the storing office as the pickup point in summer time, only when one of its scans names it', () => {

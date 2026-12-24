@@ -36,7 +36,9 @@
     "delivered_at",
     "pickup_point",
     "receiver_name",
-    "signed_by"
+    "signed_by",
+    "sender_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.econt.com/services/track-shipment/{trackingNumber}",
@@ -60,12 +62,12 @@
       "pickup_point",
       "recipient_name",
       "signatory",
-      "driver_name"
+      "driver_name",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",
-      "order_references",
-      "sender_name"
+      "order_references"
     ],
     "unavailable": [
       "eta",

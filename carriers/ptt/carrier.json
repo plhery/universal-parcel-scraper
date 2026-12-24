@@ -35,7 +35,9 @@
     "location",
     "weight",
     "pickup_point",
-    "destination_country"
+    "destination_country",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.ptt.gov.tr/",

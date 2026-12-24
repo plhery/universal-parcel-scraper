@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.emiratespost.ae/all-services/track-a-package/step-two?q={trackingNumber}",
@@ -53,10 +55,10 @@
       "history",
       "location",
       "provider_code",
-      "recipient_details"
+      "recipient_details",
+      "sender_details"
     ],
     "discarded": [
-      "sender_details",
       "contact_details",
       "tracking_reference",
       "event_links"

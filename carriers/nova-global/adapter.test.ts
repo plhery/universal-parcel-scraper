@@ -50,7 +50,7 @@ describe('Nova Global HTTP adapter', () => {
     const result = parseNovaGlobal(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-04-16T18:12:40+03:00', expected_delivery: null,
-      delivered_at: '2026-04-16T18:12:40+03:00', destination_country: 'UA',
+      delivered_at: '2026-04-16T18:12:40+03:00', destination_country: 'UA', sender_name: 'NP Shopping',
       delivery_carrier: 'nova-poshta', delivery_tracking_number: '20700000000001' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location ?? null, event.provider_code, event.stage ?? null]))
@@ -85,6 +85,8 @@ describe('Nova Global HTTP adapter', () => {
       last_status_text: 'Shipment left the transit sorting center', last_update: null, last_update_local: '2026-02-12T06:41:00',
       destination_country: 'CA', delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10000000006' });
     expect(result).not.toHaveProperty('delivered_at');
+    // The reply leaves the shop empty.
+    expect(result).not.toHaveProperty('sender_name');
     expect(result.events).toHaveLength(16);
     expect(result.events!.filter((event) => event.time).map((event) => event.time)).toEqual([
       '2026-02-08T14:30:08+02:00', '2026-02-08T14:12:55+02:00', '2026-02-08T10:41:30+02:00', '2026-02-08T10:40:30+02:00',

@@ -49,6 +49,8 @@ interface Scan {
   readonly office: string;
   /** Who took the parcel, as a delivery names them. */
   readonly signatory: string;
+  /** The courier a courier scan names. */
+  readonly courier: string;
   readonly wall: string;
   readonly index: number;
 }
@@ -78,6 +80,7 @@ function projectScan(row: Record<string, unknown>, code: string): Omit<Scan, 'wa
   const receipt = row.isReceipt === true;
   return {
     code, receipt, office: code === 'office' ? name : '', signatory: code === 'client' ? text.slice(0, 120) : '',
+    courier: code === 'courier' && !receipt ? text.slice(0, 120) : '',
     event: {
       description: receipt ? `Return receipt: ${description}` : description,
       provider_code: receipt ? RECEIPT_CODE : code,
@@ -153,6 +156,9 @@ export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
   if (stage === 'ready_for_pickup' && store && newest === store.event) store.event.stage = 'ready_for_pickup';
   const delivery = stage === 'delivered' ? ordered.find(scan => !scan.receipt && scan.code === 'client') : undefined;
   const pickupPoint = stage === 'ready_for_pickup' ? store?.event.location : undefined;
+  // The courier of the newest round to the recipient; the one who took the parcel from the sender brings it to nobody.
+  const courier = ordered.find(scan => scan.courier && scan.event.stage === 'out_for_delivery')?.courier;
+  const sender = clean(track.senderName, 120);
   const recipient = clean(track.receiverName, 120);
 
   return {
@@ -163,7 +169,9 @@ export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
     last_update: events[0]?.time ?? null,
     ...(delivery?.event.time ? { delivered_at: delivery.event.time } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(courier ? { courier_name: courier } : {}),
     ...(delivery?.signatory ? { signed_by: delivery.signatory } : {}),
     timezone: ZONE,
     events: events.slice(0, 100),

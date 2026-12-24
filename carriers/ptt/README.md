@@ -51,9 +51,9 @@ an item handed to a PTT office, "PTT İşyerine Teslim Edildi", is not delivered
 collects it there. An official notice left with the neighbourhood's headman waits there too.
 A delivery names after a slash who signed for the item, masked. The scan keeps that name and the map reads the
 wording before it. The reply's masked recipient name is read, and so is the masked name of who
-took a delivered item. Its masked sender name, postage and offices of acceptance and delivery
-are not. An instruction given for the item, "Talimat Verildi" such as a new holding period at
-the office, and the label printed for it, "Talimat Etiketi Üretildi", move nothing, nor does the
+took a delivered item, from the delivery's wording when its own field is empty. Its postage, its
+offices of acceptance and delivery and its sender, whose stars name no one, are not. An instruction given for the item,
+"Talimat Verildi" such as a new holding period at the office, and the label printed for it, "Talimat Etiketi Üretildi", move nothing, nor does the
 office taking the item out of its store beside its wait there, "Depodan Gönderi Çıkartıldı": each
 keeps the stage of the scan before it, which sets the parcel's.
 
