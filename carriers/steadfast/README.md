@@ -28,10 +28,11 @@ tracking code it heads, its badge and its rows.
   resends keep the stage of the row before them. Once a parcel is listed to go back, its later
   moves are the trip back to the merchant.
 - The badge beside the tracking code gives the stage of a page without rows.
-- The page also shows the recipient's name, address and phone, the rider's name and phone, the
-  sender, the invoice, the weight and the cash to collect, none of which is read. Rows stating the
-  sender's changes to the address, phone or cash, and a rider's note that quotes a phone number,
-  are left out.
+- The page also shows the recipient's name and address, the sender, the weight and the rider the
+  parcel is assigned to, with their phone; the rider is read once the parcel has been out for
+  delivery. The recipient's phone, the invoice and the cash to collect are not read. Rows stating
+  the sender's changes to the address, phone or cash, and a rider's note that quotes a phone
+  number, are left out.
 
 ## Limitations
 

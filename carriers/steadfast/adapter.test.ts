@@ -4,6 +4,7 @@ import { capabilityUrlFromTyped, normalizeCarrierInputs } from '../../core/catal
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
 import { parseSteadfastPage, steadfastLink } from './parser.js';
@@ -124,6 +125,8 @@ describe('Steadfast pages', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Consignment has been marked as delivered by rider.', last_update: null, last_update_local: '2026-07-13T19:46',
       expected_delivery: null, canonical_tracking_number: DELIVERED_CODE,
+      sender_name: 'Example Shop', receiver_name: 'Example Recipient', receiver_address: '1 Example Road, Example Town',
+      courier_name: 'Example Rider', courier_phone: '01000000001', weight_kg: 1,
       events: [
         { local_time: '2026-07-13T19:46', description: 'Consignment has been marked as delivered by rider.', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-07-13T07:14', description: 'Assigned to rider.', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -141,9 +144,13 @@ describe('Steadfast pages', () => {
     });
   });
 
-  it('never reads the recipient, rider, sender, invoice, weight or cash to collect', () => {
-    const answer = JSON.stringify([parseSteadfastPage(DELIVERED, 200, tokenLink()), parseSteadfastPage(RETURNED, 200, tokenLink())]);
-    for (const hidden of ['Example', '0100000000', 'Address', 'COD', '1,000', '1.0 kg', 'Invoice', 'EXAMPLE-0001', 'Changes', 'call']) expect(answer).not.toContain(hidden);
+  it('never reads the recipient’s phone, the invoice or the cash to collect, and names the rider only for the recipient’s round', () => {
+    const [delivered, returned] = [parseSteadfastPage(DELIVERED, 200, tokenLink()), parseSteadfastPage(RETURNED, 200, tokenLink())];
+    const answer = JSON.stringify([delivered, returned]);
+    for (const dropped of ['01000000000', '01000000002', 'Address', 'COD', '1,000', 'Invoice', 'EXAMPLE-0001', 'Changes', 'call', '2 Example Road']) expect(answer).not.toContain(dropped);
+    for (const result of [delivered, returned]) expect(viewerText(result)).not.toMatch(/Example (?:Recipient|Road|Rider)|0100000000/);
+    expect(returned).toMatchObject({ sender_name: 'Example Shop', receiver_name: 'Example Recipient' });
+    for (const field of ['courier_name', 'courier_phone']) expect(returned).not.toHaveProperty(field);
   });
 
   it('reads a parcel listed to go back as returned, over the sender’s requests that move nothing', () => {

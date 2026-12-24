@@ -95,10 +95,40 @@ function rowsOf($: ReturnType<typeof load>, timeline: ReturnType<ReturnType<type
   });
 }
 
+/** One of the page's cards by its title, such as `Recipient`. */
+function cardOf($: ReturnType<typeof load>, title: string) {
+  return $('main section.sf-card').filter((_index, card) => clean($(card).find('h2.sf-card-title').first().text(), 60) === title).first();
+}
+
+/**
+ * The cards under the rows: the recipient's name and address, the sender, the weight, and the rider the parcel is
+ * assigned to, once it has been out for delivery to the recipient.
+ */
+function peopleOf($: ReturnType<typeof load>, stage: Stage | undefined, events: readonly CarrierEvent[]): Partial<CarrierResult> {
+  const recipient = (label: string, max: number) => {
+    const written = clean(cardOf($, 'Recipient').find('dt').filter((_index, term) => clean($(term).text(), 40) === label).first().next('dd').text(), max);
+    return written.includes('*') ? '' : written;
+  };
+  const [name, address] = [recipient('Name', 120), recipient('Address', 300)];
+  const sender = clean(cardOf($, 'Sender').find('p span').first().text(), 120);
+  const onRound = stage !== 'returned' && events.some((event) => event.stage === 'out_for_delivery' || event.stage === 'delivered');
+  const assigned = cardOf($, 'Assigned to');
+  const [rider, phone] = onRound ? [clean(assigned.find('.sf-person__name').text(), 80), clean(assigned.find('.sf-person__meta').text(), 40)] : ['', ''];
+  const weight = $('main .sf-tracking__facts li').filter((_index, fact) => clean($(fact).find('span').text(), 40) === 'Weight').first().find('b').text();
+  const kilograms = Number(/^(\d{1,4}(?:\.\d+)?) kg$/i.exec(clean(weight, 20))?.[1] ?? 0);
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(name ? { receiver_name: name } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(rider ? { courier_name: rider, ...(/^\+?\d[\d -]{6,}$/.test(phone) ? { courier_phone: phone } : {}) } : {}),
+    ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
+  };
+}
+
 /**
  * The parcel's page at `steadfast.com.bd/tl/<code>`: its tracking code, a badge with its state and
- * its rows, newest first, on Dhaka's wall clock. The recipient's, rider's and sender's details,
- * the weight and the cash to collect are never read. `link.linkNumber` says the number is the link's
+ * its rows, newest first, on Dhaka's wall clock, then the recipient, the rider and the
+ * sender. The recipient's phone, the invoice and the cash to collect are never read. `link.linkNumber` says the number is the link's
  * own code, so the page may head any tracking code; otherwise it must head the number.
  */
 export function parseSteadfastPage(html: string, status: number, link: SteadfastLink): CarrierResult {
@@ -134,6 +164,7 @@ export function parseSteadfastPage(html: string, status: number, link: Steadfast
     expected_delivery: null,
     // A link's code stands for the number; the page heads Steadfast's own tracking code.
     ...(code !== link.number ? { canonical_tracking_number: code } : {}),
+    ...peopleOf($, stage, events),
     events,
   };
 }
