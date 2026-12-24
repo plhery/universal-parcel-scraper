@@ -111,7 +111,9 @@ parcel that started at one of BRT's depots and names no delivering depot in
 Italy, the detail gives the parcel's DPD number ("Parcel number dpd"). Once the
 newest scan is at a DPD depot named after a single country with a DPD network
 in the catalog, such as `DPD DE …`, that network is the `delivery_carrier` and
-the DPD number the `delivery_tracking_number`. BRT copies that network's scans,
+the DPD number the `delivery_tracking_number`. A `DPD CHR …` depot is Chronopost's, which
+delivers in France and tracks the parcel under the DPD number, down to the relay it waits
+at: BRT's page names no parcel shop. BRT copies that network's scans,
 often with their dates alone; the network dates them. Its FOR DELIVERY at such a
 depot is the hand-over to that network, in transit: the network's own round
 comes later. Before that, while BRT's newest scan is its own, the parcel is

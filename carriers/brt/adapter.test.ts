@@ -407,13 +407,16 @@ describe('BRT direct tracking', () => {
     expect(result).toMatchObject({ current_stage: 'in_transit', last_update: null, delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER });
     expect(result.events?.[0]).toMatchObject({ description: 'FOR DELIVERY', stage: 'in_transit' });
     expect(deliveryHandoff('brt', NUMBER, result)).toEqual({ carrier: 'dpd-de', number: DPD_NUMBER, basis: 'partner' });
-    for (const [place, network] of [['DPD-ROV-GERMANIA (991)', 'dpd-de'], ['DPD FR NORD (992)', 'dpd-fr'], ['DPD-ROV-AUSTRIA (993)', 'dpd-at']] as const) {
-      expect(parseBrt(sent(place), NUMBER).delivery_carrier, place).toBe(network);
+    for (const [place, network] of [['DPD-ROV-GERMANIA (991)', 'dpd-de'], ['DPD FR NORD (992)', 'dpd-fr'], ['DPD-ROV-AUSTRIA (993)', 'dpd-at'],
+      ['DPD CHR SAMPLE (994)', 'chronopost']] as const) {
+      const answer = normalizeCarrierResult(parseBrt(sent(place), NUMBER));
+      expect(answer.delivery_carrier, place).toBe(network);
+      expect(deliveryHandoff('brt', NUMBER, answer), place).toEqual({ carrier: network, number: DPD_NUMBER, basis: 'partner' });
     }
     // A depot naming no country, several, Italy, one without a DPD network (BRT's import depot at Genoa
     // reads as Georgia), or a depot that is not DPD's.
     for (const place of ['DPD XX NORD (991)', 'DPD FRANCIA PORTOGALLO (992)', 'DPD ITALIA (993)', 'DPD-GE IMPORT TEST (994)',
-      'BELGIO/LUSSEMBURGO (995)', 'GERMANY TEST (996)', 'TEST DEPOT (997)']) {
+      'BELGIO/LUSSEMBURGO (995)', 'GERMANY TEST (996)', 'TEST DEPOT (997)', 'DPD CHRZANOW (998)']) {
       expect(parseBrt(sent(place), NUMBER).delivery_carrier, place).toBeUndefined();
     }
     // Several parcels, another number's shape, two DPD numbers, a delivery in Italy, or a parcel DPD brought to BRT.

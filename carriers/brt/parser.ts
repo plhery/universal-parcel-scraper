@@ -282,12 +282,14 @@ function comingDay(event: CarrierEvent, zones: readonly string[] | null, readAt:
 }
 
 /**
- * The DPD network that delivers a parcel BRT sent abroad: the one in the single
+ * The network that delivers a parcel BRT sent abroad: DPD's in the single
  * country that the DPD depot of its newest scan is named after ("DPD DE …",
- * "DPD-ROV-GERMANIA"). BRT copies that network's scans, often with their dates
+ * "DPD-ROV-GERMANIA"), or Chronopost, DPD's sister in France, at a "DPD CHR …"
+ * depot. BRT copies that network's scans, often with their dates
  * alone; the network itself dates them.
  */
 function dpdNetwork(place: string): string | undefined {
+  if (/^DPD CHR\b/.test(place)) return 'chronopost';
   const words = (/^DPD\b/.test(place) ? DEPOT.exec(place)?.[1] : undefined)?.split(/[^\p{L}]+/u).filter(Boolean) ?? [];
   const countries = new Set<string>();
   for (let start = 0; start < words.length; start += 1) {
