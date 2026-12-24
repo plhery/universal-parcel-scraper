@@ -3,6 +3,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   adapter, normalizeTwentyOneExpressNumber, parseTwentyOneExpress, TWENTY_ONE_EXPRESS_LOOKUP, TWENTY_ONE_EXPRESS_PAGE, TwentyOneExpressTracker,
 } from './adapter.js';
@@ -46,13 +47,16 @@ describe('21 Express tracker', () => {
       ['2023-04-04T15:54:00', 'PICK UP', 'accepted'],
     ]);
     expect(result.events![0]).toEqual({ local_time: '2023-04-08T16:59:00', description: 'RECEIVED', provider_code: 'RECEIVED', stage: 'delivered', stage_source: 'carrier_map' });
-    // The rows name the shipper, the consignee, the courier and whoever scanned the parcel; on
-    // the delivery's row, whoever took it.
+    // The rows name the shipper, the consignee and whoever scanned the parcel: on the round's row
+    // the courier, before their role, and on the delivery's whoever took it.
     const received = sample.pod.find((row) => row.status_type === 'RECEIVED')!;
     expect(result.signed_by).toBe(received.status_by);
-    const names = sample.pod.flatMap((row) => [row.shipper_name, row.consignee_name, row.messenger_name, ...(row === received ? [] : [row.status_by])])
-      .filter((name) => name.trim().length > 2);
-    for (const name of names) expect(JSON.stringify({ ...result, signed_by: null }), 'a name').not.toContain(name.trim());
+    const [first] = sample.pod, round = sample.pod.find((row) => row.status_type === 'DELIVERY')!;
+    expect(result).toMatchObject({ sender_name: first!.shipper_name, receiver_name: first!.consignee_name, receiver_address: first!.dest_city,
+      courier_name: round.status_by.split('(')[0]!.trim() });
+    const names = sample.pod.flatMap((row) => [row.consignee_name, row.messenger_name, row.status_by]).filter((name) => name.trim().length > 2);
+    for (const name of names) expect(viewerText(result), 'a name').not.toContain(name.trim());
+    for (const row of sample.pod) if (row !== received && row !== round) expect(JSON.stringify(result), 'staff').not.toContain(row.status_by);
   });
 
   it('reads a missed delivery among the attempts of the other published waybill', () => {
@@ -61,6 +65,8 @@ describe('21 Express tracker', () => {
     expect(result.events).toHaveLength(10);
     expect(result.events!.filter((event) => event.stage === 'failed_attempt').map((event) => event.local_time)).toEqual(['2023-03-30T22:48:00']);
     expect(result.events!.filter((event) => event.description === 'DELIVERY')).toHaveLength(3);
+    // The courier of the last round, not of the missed ones.
+    expect(result.courier_name).toBe(missed.pod.filter((row) => row.status_type === 'DELIVERY').at(-1)!.status_by.split(' -')[0]);
   });
 
   it('keeps a row it cannot stage, once, and newest first', () => {

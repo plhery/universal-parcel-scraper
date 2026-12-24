@@ -37,20 +37,22 @@
       "destination",
       "sender_name",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "recipient_name",
+      "destination",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",
-      "origin",
-      "destination",
-      "sender_name",
-      "recipient_name"
+      "origin"
     ],
     "unavailable": [
       "offset_timestamps",

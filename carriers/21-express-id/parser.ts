@@ -23,12 +23,15 @@ export function normalizeTwentyOneExpressNumber(raw: string): string {
   return number;
 }
 
+// "NAME ( KURIR PWR)", "NAME -ASST DRIVER PG": a courier's name before their role and branch.
+const COURIER = /^(\p{L}[\p{L}.' ]*?)\s*[-(]\s*(?:ASS?T\.?\s+)?(?:KURIR|DRIVER)\b/iu;
+
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 
 type Row = CarrierEvent & { local_time: string; description: string };
 
-// Each row also names the shipper, the consignee, the courier and whoever scanned the parcel,
-// which the adapter leaves out. On the row of the delivery, the scanner is whoever took it.
+// Each row also names the shipper, the consignee, the driver who collected the parcel and whoever
+// scanned it: on the round's row the courier, with their role, and on the delivery's whoever took it.
 function row(value: unknown, number: string): { event: Row; by: string } {
   if (!isRecord(value)) return invalid('21 Express returned an unreadable row');
   if (clean(value.code, 64) !== number) throw new IndeterminateError(PROVIDER, '21 Express answered for another waybill');
@@ -66,6 +69,10 @@ export function parseTwentyOneExpress(body: unknown, number: string): CarrierRes
   const newest = events[0]!;
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   const signedBy = stage === 'delivered' ? read.find(({ event }) => event.stage === 'delivered')?.by : undefined;
+  const round = stage === 'delivered' || stage === 'out_for_delivery' ? read.find(({ event }) => event.stage === 'out_for_delivery')?.by : undefined;
+  const courier = round ? COURIER.exec(round)?.[1] : undefined;
+  const card = pod[0] as Record<string, unknown>;
+  const sender = clean(card.shipper_name, 160), receiver = clean(card.consignee_name, 160), destination = clean(card.dest_city, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -73,6 +80,10 @@ export function parseTwentyOneExpress(body: unknown, number: string): CarrierRes
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(courier ? { courier_name: courier } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     destination_country: 'ID',
     events,

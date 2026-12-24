@@ -18,14 +18,15 @@
 
 - Rows carry the tracker's status types, such as `ACCEPTANCE` or `MISSED-DELIVERY`, which its page
   shows as their description. They are staged by type.
-- Each row names the shipper, the consignee, the courier and whoever scanned the parcel. The
-  adapter keeps only the name on the delivery's row, as whoever took the parcel.
+- Each row names the shipper, the consignee, the destination, the driver who collected the parcel
+  and whoever scanned it. The scanner on the round's row is the courier, whose name comes with their
+  role, and on the delivery's row whoever took the parcel; the other staff are left out.
 - Row times are wall clocks without a zone, and Indonesia has three, so they stay in
   `local_time`. The tracker writes hours and minutes with a hyphen.
 
 ## Limitations
 
-- Rows name no place of their own; the origin and destination towns are not read.
+- Rows name no place of their own.
 - Only the status types seen on public samples are staged; other rows are kept without a stage.
 
 ## Numbers
