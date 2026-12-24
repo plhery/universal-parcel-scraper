@@ -24,6 +24,7 @@ const MAX_EVENTS = 300;
 export const NOT_FOUND_MESSAGE = 'Invalid tracking no.';
 /** The largest number the route takes, a 32-bit integer's. */
 const LARGEST = 2_147_483_647;
+const KILOGRAMS: Readonly<Record<string, number>> = { LB: 0.45359237, LBS: 0.45359237, KG: 1, KGS: 1 };
 // "2026-03-14T10:32:05", with or without seconds, fractions and an offset, or "03/14/2026 10:32:05 AM".
 const ISO_CLOCK = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 const US_CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{2})(?::(\d{2}))? ?([AP]M))?$/i;
@@ -96,7 +97,7 @@ export function parsePegasusRefusal(body: string): never {
   throw new IndeterminateError(PROVIDER, `${PROVIDER} refused the lookup`);
 }
 
-/** The shipment's notes newest first, staged by their wording, and its status and scheduled delivery date. */
+/** The shipment's notes newest first, staged by their wording, its status and scheduled delivery date, who signed and the weight. */
 export function parsePegasusReply(body: string, raw: string): CarrierResult {
   const number = normalizePegasusNumber(raw);
   let reply: unknown;
@@ -143,6 +144,8 @@ export function parsePegasusReply(body: string, raw: string): CarrierResult {
   const worded = status ? classifyWording(status, 'in_transit') : null;
   const lead = worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? text(reply.podName, 120) : '';
+  const kilograms = typeof reply.weight === 'number' ? reply.weight * (KILOGRAMS[text(reply.weightUnit, 8).toUpperCase()] ?? 0) : 0;
   const scheduled = stage === 'delivered' || reply.scheduledDateTime == null || reply.scheduledDateTime === '' ? null : readClock(reply.scheduledDateTime);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -151,6 +154,8 @@ export function parsePegasusReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: scheduled?.date ?? null,
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(kilograms > 0 ? { weight_kg: Math.round(kilograms * 1000) / 1000 } : {}),
     events,
   };
 }

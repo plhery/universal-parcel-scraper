@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parsePegasusRefusal, parsePegasusReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -25,6 +26,12 @@ describe('Pegasus Logistics Group', () => {
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-12-02T13:22:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/Final Mile|42\.5/);
+    expect(result).toMatchObject({ weight_kg: 19.278 });
+    expect(result).not.toHaveProperty('signed_by');
+    const signed = parsePegasusReply(withReply({ podName: 'EXAMPLE SIGNER', weight: 5, weightUnit: 'STONE' }), '10234567');
+    expect(signed).toMatchObject({ signed_by: 'EXAMPLE SIGNER' });
+    expect(signed).not.toHaveProperty('weight_kg');
+    expect(viewerText(signed)).not.toMatch(/SIGNER/);
   });
 
   it('gives the delivery time as a scan when no note says so, the scheduled date before delivery, and the notes the stage an unread status leaves', () => {

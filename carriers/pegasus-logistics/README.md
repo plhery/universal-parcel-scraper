@@ -28,7 +28,8 @@ tracker or hangs gets one more try.
 - A time without an offset is kept as a wall clock, as the page shows it.
 - The delivery time stands as a "Delivered" scan when no note says so. The scheduled delivery date stands until a
   delivery.
-- The signer, addresses, references, pieces, weights and mode are left out.
+- Who signed is read once the shipment is delivered, and the weight in the unit the reply states. The addresses,
+  whose layout no reply has shown, and the references, pieces and mode are left out.
 - No public number is known, so the found reply is synthetic, in the layout the guest page's script reads, and no
   rule offers Pegasus Logistics Group.
 
