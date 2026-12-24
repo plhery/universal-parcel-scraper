@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   adapter, PAQUETEXPRESS_ENDPOINT, paquetexpressBranchUrl, paquetexpressLatestUrl, PaquetexpressTracker, paquetexpressTrackingUrl,
 } from './adapter.js';
@@ -33,7 +34,9 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 const rows = (result: ReturnType<typeof parsePaquetexpress>) => result.events!.map((event) => [event.time, event.provider_code, event.stage]);
 // Everything in the fixtures the adapter must never return.
-const PRIVATE = /Tienda Sintetica|REMITENTE|00000 -|Pedido Sintetico|Registro Interno/;
+const PRIVATE = /00000 -|Pedido Sintetico|Registro Interno/;
+// The sender, whom the result names and no scan's words do.
+const SENDER = /Tienda Sintetica|REMITENTE/;
 /** A row added to a fixture, a copy of its newest row with these fields. */
 const withRow = (list: Rows, fields: Rows): Rows => [...list, { ...list.at(-1), ...fields }];
 
@@ -64,6 +67,7 @@ describe('Paquetexpress tracking adapter', () => {
       last_status_text: 'Mercancía Entregada A Domicilio, recibió Persona Receptora', last_update: '2026-02-12T13:45:20-06:00',
       expected_delivery: null, delivered_at: '2026-02-12T13:45:20-06:00',
       signed_by: 'Persona Receptora', receiver_address: 'Colonia Destinataria, Estado De Mexico, Mexico',
+      sender_name: 'REMITENTE SINTETICO', service_name: 'A domicilio', shipment_number: 'SYN01WE100001',
       events: [
         { time: '2026-02-12T13:45:20-06:00', description: 'Mercancía Entregada A Domicilio, recibió Persona Receptora', location: place.capital, provider_code: 'HDC', stage: 'delivered', ...mapped },
         { time: '2026-02-12T09:15:00-06:00', description: 'En Ruta De Entrega A Domicilio', location: place.capital, provider_code: 'HTC', stage: 'out_for_delivery', ...mapped },
@@ -79,6 +83,18 @@ describe('Paquetexpress tracking adapter', () => {
       ],
     });
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
+    expect(JSON.stringify(result.events)).not.toMatch(SENDER);
+    expect(viewerText(result)).not.toContain('Persona Receptora');
+  });
+
+  it('names the sender a driver collected from or who made the label online, never who served a counter', () => {
+    const sender = (...list: [string, string][]) => parsePaquetexpress(list.map(([eventoId, status], index) =>
+      ({ ...fixture('delivered')[0], fechahora: Date.parse('2026-02-09T18:00:00Z') + index * 60_000, eventoId, status })), DELIVERED).sender_name;
+    expect(sender(['SWB', 'Documentación De Servicios Web POR Tienda Sintetica'])).toBe('Tienda Sintetica');
+    expect(sender(['WBK', 'Documentación En Línea POR Tienda Sintetica Sa De Cv'])).toBe('Tienda Sintetica Sa De Cv');
+    expect(sender(['SWB', 'Documentación De Servicios Web POR #00000 - Bodega'], ['HCM', 'Recolección Realizada A #00000 - Bodega'])).toBe('Bodega');
+    for (const none of [['BOK', 'Documentada POR Tienda Sintetica'], ['HCM', 'Recolección Realizada'], ['HCM', 'Recolección Realizada A 00000 -'],
+      ['OTN', 'Entrega A Operador Logístico']] as [string, string][]) expect(sender(none), none[1]).toBeUndefined();
   });
 
   it('reads stamps from before Mexico ended daylight saving time an hour earlier, and keeps whole-hour branch clocks only', () => {
@@ -108,7 +124,7 @@ describe('Paquetexpress tracking adapter', () => {
 
   it('keeps the parcel waiting at its branch, and an estimate only while it is on its way and its day has not passed', () => {
     expect(parsePaquetexpress(fixture('pickup'), PICKUP)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      last_status_text: 'Recibida En Sucursal destino', expected_delivery: null });
+      last_status_text: 'Recibida En Sucursal destino', expected_delivery: null, service_name: 'Ocurre / Sucursal' });
     const atDestination = fixture('delivered').slice(0, 9);
     expect(parsePaquetexpress(atDestination, DELIVERED)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-02-12' });
     // A parcel delivered to the door waits at no branch.
@@ -202,6 +218,7 @@ describe('Paquetexpress tracking adapter', () => {
       expect(result.events![0]!.original_description, fields.status).toBe(cut ? fields.status : undefined);
       expect(result.signed_by, fields.status).toBe(description.endsWith('Persona Receptora') ? 'Persona Receptora' : undefined);
       expect(JSON.stringify(result), fields.status).not.toMatch(PRIVATE);
+      expect(JSON.stringify(result.events), fields.status).not.toMatch(SENDER);
     }
   });
 
@@ -210,6 +227,11 @@ describe('Paquetexpress tracking adapter', () => {
     expect(guia).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Transbordo De Remolque',
       last_update: '2026-03-18T12:00:00-06:00', expected_delivery: '2026-03-20' });
     expect(guia.delivered_at).toBeUndefined();
+    expect(guia).toMatchObject({ shipment_number: GUIA, piece_numbers: [PARCEL_A, PARCEL_B] });
+    // A parcel's own answer holds that parcel alone.
+    const alone = parsePaquetexpress(fixture('two-parcels'), PARCEL_A);
+    expect(alone.shipment_number).toBe(GUIA);
+    expect(alone).not.toHaveProperty('piece_numbers');
     // The rows both parcels share are kept once.
     expect(guia.events!.map((event) => event.provider_code)).toEqual(['HDC', 'HTC', 'TTM', 'WHU', 'TRN', 'BOK', 'SWB']);
     expect(rows(parsePaquetexpress(fixture('two-parcels'), PARCEL_A))[0]).toEqual(['2026-03-18T12:00:00-06:00', 'HDC', 'delivered']);

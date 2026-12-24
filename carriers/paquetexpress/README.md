@@ -53,11 +53,15 @@ canonical number.
   address are the `pickup_point`. The page asks a branch numbered 70 or 80 as the same town's 01, and
   so does the adapter.
 - The wording names people. Whoever took the delivery, after ", recibió", stays in the scan's
-  words and is returned as `signed_by`. The user who made a web-services label, after "POR", and
-  the sender a driver collected from, after "A", are cut. Unmapped wording is cut at the first
+  words and is returned as `signed_by`. The sender, whom a driver collected from, after "A", or who
+  made the label online, after "POR", is cut from the words and returned as `sender_name`, without
+  the account number some names open with. Unmapped wording is cut at the first
   such word or comma, so that a name does not decide its stage, and kept whole in
   `original_description`.
-- The recipient's city, `ciudadDestino`, is returned as `receiver_address`.
+- The recipient's city, `ciudadDestino`, is returned as `receiver_address`. The service is the
+  delivery type in the page's words, to the door or to a branch. The guía is the shipment's number;
+  its parcels are listed when the guía itself is asked, as a tracking code's answer holds that
+  parcel alone.
 - The backend stores each scan on central Mexico's wall clock and returns it as an epoch stamp
   read at UTC-6, so stamps from before Mexico ended daylight saving time are an hour late. The
   adapter reads the stored clock in Mexico City's zone for the instant. The row's `hora` is the

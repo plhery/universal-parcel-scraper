@@ -34,7 +34,11 @@
     "eta",
     "delivered_at",
     "provider_code",
-    "pickup_point"
+    "pickup_point",
+    "receiver_address",
+    "signed_by",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.paquetexpress.com.mx/rastreo/{trackingNumber}",
@@ -68,22 +72,22 @@
       "offset_timestamps",
       "destination",
       "recipient_name",
-      "pickup_point"
+      "pickup_point",
+      "service_type",
+      "sender_name",
+      "tracking_alias"
     ],
     "discarded": [
       "progress_rail",
-      "service_type",
       "origin",
       "customer_reference",
       "signature",
       "proof_of_delivery",
-      "branch_addresses",
-      "sender_name"
+      "branch_addresses"
     ],
     "unavailable": [
       "weight",
-      "dimensions",
-      "service_name"
+      "dimensions"
     ]
   },
   "links": [

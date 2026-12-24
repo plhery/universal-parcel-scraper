@@ -101,8 +101,8 @@ function scanTime(row: Record<string, unknown>): { time: string; timestamp: numb
 /**
  * A row's wording as the tracker prints it. The service appends whoever took
  * a delivery after ", recibió", which stays; the user who made a web-services
- * label after "POR" and the sender a driver collected from after "A" are cut.
- * A code the map does not know is cut at the first name it may hold, so that
+ * label after "POR" and the sender a driver collected from after "A" are cut:
+ * `sender` reads them. A code the map does not know is cut at the first name it may hold, so that
  * no name decides the stage; its whole wording is returned beside it.
  */
 function wording(code: string, status: string): { description: string; whole?: string } {
@@ -119,6 +119,34 @@ function wording(code: string, status: string): { description: string; whole?: s
   }
   const description = clean(fixed.slice(0, end), 300) || paquetexpressLabel(code) || code;
   return { description, ...(!known && fixed && fixed !== description ? { whole: fixed } : {}) };
+}
+
+// What the page calls each delivery type, `tipoEntrega`.
+const SERVICES: Readonly<Record<string, string>> = { ENT_EAD: 'A domicilio', ENT_OCU: 'Ocurre / Sucursal' };
+// The rows that name the sender: whom a driver collected from, else who made the label, in the web services or online.
+const SENDERS: readonly (readonly [string, RegExp])[] = [['HCM', /\sa\s+(\S.*)$/i], ['SWB', /\sPOR\s+(\S.*)$/], ['WBK', /\sPOR\s+(\S.*)$/]];
+
+/** Who sends the parcel, without the account number some names open with, as in "#12345 - ". */
+function sender(rows: readonly Record<string, unknown>[]): string {
+  for (const [code, words] of SENDERS) {
+    for (const row of rows) {
+      if (text(row, 'eventoId', 16).toUpperCase() !== code) continue;
+      const name = clean((words.exec(clean(text(row, 'status', 500), 500))?.[1] ?? '').replace(/^#?\d+\s*-\s*/, ''), 200);
+      if (/\p{L}{2}/u.test(name)) return name;
+    }
+  }
+  return '';
+}
+
+/**
+ * The guía, which is the shipment's number whichever number was asked, and its parcels' codes. Only the answer
+ * for a guía lists them all; a parcel's own answer holds its rows alone.
+ */
+function shipment(rows: readonly Record<string, unknown>[], byCode: boolean): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const [guia, ...others] = new Set(rows.map((row) => text(row, 'guia', 40).toUpperCase()));
+  if (!guia || others.length || !GUIA.test(guia)) return {};
+  const parcels = byCode ? [] : [...new Set(rows.map((row) => text(row, 'rastreo', 40)))];
+  return { shipment_number: guia, ...(parcels.length && parcels.every((parcel) => TRACKING.test(parcel)) ? { piece_numbers: parcels } : {}) };
 }
 
 /** Whoever took the delivery, as the wording of the row names them. */
@@ -197,8 +225,8 @@ function decidingScan(scans: readonly Scan[]): Scan | undefined {
  * tracking codes, guías and shippers' references, so a row counts only when
  * its tracking code, or its guía, is the number asked; a guía covers every
  * parcel on it. Each row's code, wording, clocks and place are read, with the
- * estimated day, delivery type and recipient's city of the newest. The
- * shipper's reference is never read.
+ * estimated day, delivery type and recipient's city of the newest, and the
+ * sender's name. The shipper's reference is never read.
  */
 export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizePaquetexpressNumber(raw);
@@ -254,6 +282,8 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
   const expected = promised && promised >= newest.event.time.slice(0, 10) ? promised : null;
   const signer = stage === 'delivered' ? receiver(moving!.event) : '';
   const destination = text(newest.row, 'ciudadDestino', 200);
+  const service = SERVICES[text(newest.row, 'tipoEntrega', 20).toUpperCase()];
+  const shop = sender(rows);
   const events = scans.map((scan) => scan.event);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -264,6 +294,9 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     ...(stage === 'delivered' ? { delivered_at: moving!.event.time } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(destination ? { receiver_address: destination } : {}),
+    ...(shop ? { sender_name: shop } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...shipment(rows, byCode),
     ...(stored !== number ? { canonical_tracking_number: stored } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
