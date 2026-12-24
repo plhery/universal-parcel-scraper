@@ -1,0 +1,13 @@
+{
+  "[].data[].businessId": "Hualei's internal key of the order.",
+  "[].data[].businessStatus*": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
+  "[].data[].trackDetails[].system_id": "An internal key of Hualei's.",
+  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row.",
+  "[].data[].track_cid": "An internal key of Hualei's.",
+  "[].data[].product_id": "Hualei's internal key of the service, whose name is read.",
+  "[].data[].customer_code": "The sender's account with the line.",
+  "[].data[].shipper_name": "Filled only in a made-up reply: every real record leaves it empty.",
+  "[].data[].delivery_receipt_picture": "A picture of the delivery's receipt, which stays out.",
+  "[].data[].signature_image": "A picture of the signature, which stays out."
+}

@@ -1,0 +1,6 @@
+{
+  "data[].destination_country_name": "The name of the destination country, whose code is read.",
+  "data[].details[].tbs_id": "The platform's internal key of the row.",
+  "data[].details[].trk_id": "The platform's internal key of the row.",
+  "data[].shipper_hawbcode": "The sender's own reference of the order."
+}

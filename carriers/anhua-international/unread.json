@@ -1,0 +1,6 @@
+{
+  "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
+  "[].data[].trackDetails[].system_id": "An internal key of Hualei's.",
+  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row.",
+  "[].data[].trackDetails[].track_signdate": "The delivery row's own time again."
+}
