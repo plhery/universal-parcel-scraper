@@ -4,9 +4,9 @@
   "data": {
     "order": {
       "consignment_id": "F0910B74W5Y",
-      "receiver_name": "সুবর্ণা",
+      "receiver_name": "Synthetic Recipient",
       "receiver_secondary_phone": "",
-      "receiver_address": "যাত্রাবাড়ী রায়েরবাগ৷ বাস স্ট্যান্ড রোকেয়া টাওয়ার Dhaka",
+      "receiver_address": "1 Synthetic Road Dhaka",
       "tracking_link": "https://merchant.carrybee.com/order-track/F0910B74W5Y",
       "delivery_fee": "4900",
       "cod_fee": 7.5,
@@ -27,13 +27,13 @@
       "can_report_issue": false
     },
     "business": {
-      "name": "Online Store",
+      "name": "Synthetic Shop",
       "address": "Mohammadpur",
-      "phone": "8801705710076"
+      "phone": "8801700000000"
     },
     "agent": {
-      "name": "MD BILLAL HOSSAIN NAEEM",
-      "phone": "8801974081997"
+      "name": "SYNTHETIC RIDER",
+      "phone": "8801900000000"
     },
     "states": [
       {
@@ -93,7 +93,7 @@
         "transfer_status_id": 13
       },
       {
-        "title": "Your parcel is out for delivery by MD BILLAL HOSSAIN NAEEM(01974081997)",
+        "title": "Your parcel is out for delivery by SYNTHETIC RIDER(01900000000)",
         "date_time": "2025-09-11 10:04:45 AM",
         "date_time_tz": "2025-09-11T10:04:45+06:00",
         "transfer_status_id": 14
@@ -108,7 +108,7 @@
     "review": {
       "can_rate": false,
       "agent": {
-        "name": "MD BILLAL HOSSAIN NAEEM"
+        "name": "SYNTHETIC RIDER"
       }
     }
   }

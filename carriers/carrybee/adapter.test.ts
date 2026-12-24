@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { normalizeCarryBeeNumber, parseCarryBee } from './parser.js';
 import { statusMap } from './status.js';
 
-// TrackShip's public CarryBee example; fixtures/delivered.json is its live reply.
+// TrackShip's public CarryBee example; fixtures/delivered.json is its live reply with invented people.
 const NUMBER = 'F0910B74W5Y';
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const fixture = () => load('delivered');
@@ -26,8 +27,12 @@ describe('CarryBee tracker', () => {
       ['2025-09-11T00:34:02+06:00', 'Picked', 'picked', 'accepted'],
       ['2025-09-10T19:42:51+06:00', 'New order pickup requested', '1', 'registered'],
     ]);
-    const text = JSON.stringify(result);
-    for (const privateValue of ['8801974081997', '01974081997', 'BILLAL', 'সুবর্ণা', 'Online Store', 'Mohammadpur']) expect(text).not.toContain(privateValue);
+    expect(result).toMatchObject({ sender_name: 'Synthetic Shop', receiver_name: 'Synthetic Recipient', receiver_address: '1 Synthetic Road Dhaka',
+      courier_name: 'SYNTHETIC RIDER', courier_phone: '01900000000', weight_kg: 0.85 });
+    expect(result).not.toHaveProperty('delivery_note');
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC RIDER|01900000000|Synthetic Recipient|Synthetic Road/);
+    // The merchant's address and phone, and the rider's number as the reply repeats it.
+    for (const left of ['8801900000000', '8801700000000', 'Mohammadpur']) expect(JSON.stringify(result)).not.toContain(left);
   });
 
   it('reads the estimate of a parcel on its way and keeps pending steps out', () => {
@@ -40,6 +45,9 @@ describe('CarryBee tracker', () => {
       expected_delivery: '2025-09-14', expected_delivery_from: '2025-09-13' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map(event => event.description)).toEqual(['In Transit', 'Order has been reached at delivery hub', 'Picked', 'New order pickup requested']);
+    expect(result).not.toHaveProperty('courier_name');
+    p.data.order.special_instruction = 'Synthetic: leave it at the gate';
+    expect(parseCarryBee(p, NUMBER).delivery_note).toBe('Synthetic: leave it at the gate');
     p.data.order.estimated_date = 'Sep 9-10, 2025';
     expect(parseCarryBee(p, NUMBER).expected_delivery).toBeNull();
   });

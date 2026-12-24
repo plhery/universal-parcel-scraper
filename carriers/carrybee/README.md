@@ -23,8 +23,10 @@ The reply must name the requested number as its `consignment_id`. It holds two l
 The current stage comes from the order's `current_status`, else the newest scan. A partial
 delivery leaves items outstanding and a return step is the parcel on its way back, so both stay
 open as exceptions; the paid return, its receipt, is the return. The rider's name
-and phone number after "Your parcel is out for delivery by" are taken out of the wording. The
-recipient, merchant, rider, contents, weight and amounts in the same reply are never read.
+and phone number after "Your parcel is out for delivery by" are taken out of the wording for the
+courier's fields. The recipient's name and address, the merchant's name, the special instruction
+and the weight, in grams, are read; the recipient's phone, the merchant's address and phone, the
+contents and the amounts are not.
 
 HTTP 404 with `rpc error: code = NotFound desc = record not found` is not-found. Any other 404 or
 `error: true` reply is inconclusive.

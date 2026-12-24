@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochSecondsTime, explicitOffsetTime } from '../../core/time/index.js';
@@ -15,7 +16,9 @@ const NOT_FOUND_MESSAGE = 'rpc error: code = NotFound desc = record not found';
 /** "Sep 13-14, 2025", "Sep 30-Oct 1, 2025" or one day. */
 const ESTIMATE = /^([A-Z][a-z]{2}) (\d{1,2})(?:\s*-\s*(?:([A-Z][a-z]{2}) )?(\d{1,2}))?, (\d{4})$/;
 /** The rider's name and phone number after the out-for-delivery wording. */
-const RIDER = /^(Your parcel is out for delivery)\s+by\b.*$/i;
+const RIDER = /^(Your parcel is out for delivery)\s+by\b\s*(.*)$/i;
+/** Them, as that wording writes them: "<name>(<phone>)". */
+const NAMED = /^([^()\d]{2,80}?)\s*(?:\(\s*(\+?\d[\d -]{7,16}\d)\s*\))?\s*$/u;
 
 export function normalizeCarryBeeNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
@@ -35,7 +38,7 @@ export function isCarryBeeNotFound(payload: unknown): boolean {
   return isRecord(payload) && payload.error === true && payload.message === NOT_FOUND_MESSAGE;
 }
 
-type Scan = { event: CarrierEvent; at: number };
+type Scan = { event: CarrierEvent; at: number; rider?: NamedCourier };
 
 function scan(time: { iso: string; timestamp: number }, description: string, code: string): Scan {
   if (!description || /[<>]/.test(description)) throw new SchemaError(PROVIDER, 'CarryBee returned no scan wording');
@@ -53,7 +56,8 @@ function logScans(logs: unknown): Scan[] {
     const time = explicitOffsetTime(row.date_time_tz);
     if (!time) throw new SchemaError(PROVIDER, 'CarryBee returned an invalid history clock');
     const title = text(row, 'title', 500);
-    return scan(time, title.replace(RIDER, '$1'), String(row.transfer_status_id));
+    const [, name, phone] = NAMED.exec(RIDER.exec(title)?.[2] ?? '') ?? [];
+    return { ...scan(time, title.replace(RIDER, '$1'), String(row.transfer_status_id)), ...(name ? { rider: { name, ...(phone ? { phone } : {}) } } : {}) };
   });
 }
 
@@ -101,8 +105,8 @@ function estimate(order: Record<string, unknown>, stage: Stage | undefined, newe
 
 /**
  * `track-order`'s JSON: the order bound to the whole consignment ID, the page's journey steps
- * with epoch clocks and the history's titles with offset clocks. Names, phone numbers, the
- * address, the merchant and the amounts are never read.
+ * with epoch clocks and the history's titles with offset clocks. The recipient's phone, the
+ * merchant's address and phone and the amounts are never read.
  */
 export function parseCarryBee(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCarryBeeNumber(raw);
@@ -124,16 +128,27 @@ export function parseCarryBee(payload: unknown, raw: string): CarrierResult {
     if (!seen.has(key)) { seen.add(key); scans.push(entry); }
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'CarryBee returned no scans');
-  const events = scans.sort((a, b) => b.at - a.at).map(entry => entry.event);
+  scans.sort((a, b) => b.at - a.at);
+  const events = scans.map(entry => entry.event);
   const latest = events[0]!;
   const current = text(order, 'current_status', 120);
   const currentCode = Number.isInteger(order.current_status_id) ? String(order.current_status_id) : null;
   const stage = (current ? carryBeeStage(currentCode, current) : undefined) ?? latest.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
+  const receiver = text(order, 'receiver_name', 300), address = text(order, 'receiver_address', 1000);
+  const instruction = text(order, 'special_instruction', 1000);
+  const merchant = isRecord(data.business) ? text(data.business, 'name', 300) : '';
+  // The merchant's form takes the weight in grams.
+  const grams = typeof order.weight === 'number' && order.weight > 0 && order.weight < 1_000_000 ? order.weight : null;
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current || latest.description!, last_update: latest.time!,
     ...estimate(order, stage, latest),
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    ...(merchant ? { sender_name: merchant } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...courierFields(scans.map(entry => entry.rider)),
+    ...(instruction ? { delivery_note: instruction } : {}),
+    ...(grams ? { weight_kg: grams / 1000 } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
