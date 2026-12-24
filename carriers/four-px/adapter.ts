@@ -144,6 +144,21 @@ function laPosteTransport(raw: Record<string, unknown>, description: string, cou
   return time ? { time } : undefined;
 }
 
+// USPS's step between two facilities names no place and is on the clock of the facility the item left (see its
+// adapter). 4PX relays its digits under Eastern time's offset, whatever facility that is.
+const USPS_BETWEEN_SITES = /^in transit to next facility\.?$/i;
+
+// Singapore Post writes the destination post's scans on that post's wall clock with Singapore's offset (see its
+// adapter), and 4PX copies both: an arrival in India read hours before Singapore Post's own row of it, at the same digits.
+const SINGAPORE_LABEL = 'UTC+08:00';
+const SINGAPORE_DESPATCH = /^despatched to overseas\b/i;
+
+/** Whether Singapore Post carries the parcel abroad: 4PX's contact card names it, or the item has its number. */
+function throughSingapore(partner: string | undefined, numbers: string[], country: string): boolean {
+  return /^[A-Z]{2}$/.test(country) && country !== 'SG'
+    && (partner === 'singapore-post' || numbers.some((number) => number.endsWith('SG') && isValidS10TrackingNumber(number)));
+}
+
 // Asendia Hong Kong, which flies parcels for 4PX, dates its label and manifest
 // in UTC, as Yanwen relays them, and 4PX labels those digits with the
 // destination's offset: a label made as 4PX's facility measured the parcel
@@ -298,7 +313,13 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const stamped = stampedZone(item.tracks, facility);
   const copies = utcCopies(item.tracks);
   const country = clean(item.ctEndCode, 8).toUpperCase();
-  for (const raw of item.tracks) {
+  // Result normalization keeps only the package number of a USPS routing barcode.
+  const deliveryNumber = clean(item.serverCode, 64).toUpperCase();
+  const partner = partnerOf(item.channelContact) ?? numberOwner(number, deliveryNumber, clean(item.ctStartCode, 8).toUpperCase());
+  // The scans listed before Singapore Post's despatch abroad, newest first, are the destination post's.
+  const abroad = throughSingapore(partner, [number, deliveryNumber], country)
+    ? item.tracks.findIndex((raw) => isRecord(raw) && SINGAPORE_DESPATCH.test(clean(raw.tkDesc, 1000))) : -1;
+  for (const [index, raw] of item.tracks.entries()) {
     if (!isRecord(raw)) throw new SchemaError('4PX');
     const wording = clean(raw.tkDesc, 1000);
     if (!wording) throw new SchemaError('4PX', '4PX returned an empty scan');
@@ -321,7 +342,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       && clean(raw.tkDateStr, 64).endsWith(':00');
     const facilityClock = TRANSMITTED.test(description) || (code === WAITING_AT_ORIGIN && !LABEL.test(description)) || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
       || stampedMilestone;
-    const time = laPosteTransport(raw, description, country)
+    // Under a zone that is not theirs, these rows keep their wall clock: the shared result reads it on the clock of the
+    // facility the item left, or of the country it reached.
+    const wallAlone = !location && ((country === 'US' && USPS_BETWEEN_SITES.test(description))
+      || (index < abroad && PARTNER_ROW.test(code) && clean(raw.tkTimezone, 64) === SINGAPORE_LABEL));
+    const time = wallAlone ? eventTime({ ...raw, tkTimezone: '' }) : laPosteTransport(raw, description, country)
       ?? (facility && stampedMilestone ? saudiMilestone(raw, facility, country, location) : undefined) ?? eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
       : facility && facilityClock ? { ...raw, tkTimezone: facility }
       : laPosteTransitCopy(raw, description, country) || ASENDIA.test(location) ? { ...raw, tkTimezone: 'UTC' } : raw);
@@ -341,9 +366,6 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
     : DELIVERED.has(latest.provider_code ?? '') && latest.stage === AT_POINT.stage ? AT_POINT
     : fourPxStatus(latest.provider_code ?? '', latest.description);
-  // Result normalization keeps only the package number of a USPS routing barcode.
-  const deliveryNumber = clean(item.serverCode, 64).toUpperCase();
-  const partner = partnerOf(item.channelContact) ?? numberOwner(number, deliveryNumber, clean(item.ctStartCode, 8).toUpperCase());
   return {
     status: classified?.status ?? 'unknown',
     ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),

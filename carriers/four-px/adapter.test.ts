@@ -11,6 +11,7 @@ import { fourPxStatus, statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 
 const NUMBER = '4PX0000000000001CN';
 const fixture = (name = 'delivered') => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -29,6 +30,11 @@ function atShop() {
   ];
   return payload;
 }
+
+it('reads a parcel CTT holds at its operations centre as waiting there, not as a failed delivery', () => {
+  expect(fourPxStatus('FPX_D_FD', 'Item held at operations centre.')).toMatchObject({ stage: 'in_transit' });
+  expect(fourPxStatus('FPX_D_FD', 'Delivery failed')).toMatchObject({ stage: 'failed_attempt' });
+});
 
 it('reads a partner shipping label under the wording-dependent FPX_O_IRI code', () => {
   const wording = 'Shipping Label Created';
@@ -313,6 +319,39 @@ describe('4PX result projection', () => {
         ['FPX_D_AOPC', 'Arrive at overseas processing center', '2026-12-07 14:27:19', '+02:00', 'CDG'],
         ['FPX_D_AOPC', 'Arrive at overseas processing center', '2026-07-07 14:27:19', '+02:00', 'CDG'],
       ])).toEqual(['2026-12-09T23:14:50+01:00', '2026-12-07T14:59:04+01:00', '2026-12-07T14:27:19+01:00', '2026-07-07T14:27:19+02:00']);
+    });
+  });
+
+  describe('a partner\'s digits under an offset that is not theirs', () => {
+    const rows = (order: Record<string, unknown>, scans: Array<[code: string, description: string, clock: string, zone: string, location?: string]>) => {
+      const payload = fixture();
+      const [track] = payload.data[0].tracks;
+      Object.assign(payload.data[0], order, { tracks: scans.map(([tkCode, tkDesc, tkDateStr, tkTimezone, tkLocation = '']) => ({
+        ...track, tkCode, tkDesc, tkDateStr, tkTimezone, tkLocation })) });
+      return dateLocalClocks('four-px', normalizeCarrierResult(parse(payload, NUMBER))).events!
+        .map((event) => new Date(event.time!).toISOString().slice(0, 16));
+    };
+
+    it("reads USPS's step between two facilities on the clock of the one the item left", () => {
+      expect(rows({ ctEndCode: 'US' }, [
+        ['FPX_O_RR', 'Arrived at usps facility', '2026-12-10 01:09:00', 'UTC-07:00', 'DENVER, CO 80217'],
+        ['FPX_M_IT', 'In transit to next facility', '2026-12-09 18:52:00', 'UTC-05:00'],
+        ['FPX_O_RR', 'Departed usps facility', '2026-12-09 05:03:00', 'UTC-08:00', 'LOS ANGELES, CA 90052'],
+      ])).toEqual(['2026-12-10T08:09', '2026-12-10T02:52', '2026-12-09T13:03']);
+    });
+
+    it("reads the destination post's scans Singapore Post relays on that country's clock", () => {
+      const scans: Parameters<typeof rows>[1] = [
+        ['FPX_D_APC', 'Arrival at processing center', '2026-12-10 12:20:00', ''],
+        ['FPX_O_RR', 'Arrival at destination', '2026-12-09 17:25:00', 'UTC+08:00'],
+        ['FPX_O_RR', 'Despatched to overseas', '2026-12-08 09:37:00', 'UTC+08:00', 'INBOM'],
+        ['FPX_M_DFOA', 'Linehaul departure', '2026-12-07 07:48:00', ''],
+        ['FPX_C_ADFF', 'Depart from facility to service provider.', '2026-12-05 16:27:53', 'UTC+08:00', 'Nancheng'],
+      ];
+      const order = { ctEndCode: 'IN', serverCode: 'LT000000005SG' };
+      expect(rows(order, scans)).toEqual(['2026-12-10T06:50', '2026-12-09T11:55', '2026-12-08T01:37', '2026-12-06T23:48', '2026-12-05T08:27']);
+      // On another line the label is the scan's own clock.
+      expect(rows({ ...order, serverCode: null }, scans)[1]).toBe('2026-12-09T09:25');
     });
   });
 

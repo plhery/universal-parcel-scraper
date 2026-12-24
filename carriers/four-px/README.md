@@ -55,6 +55,10 @@ there has been compared with La Poste's own scans. Asendia Hong Kong's label and
 manifest carry Asendia's UTC digits, as Yanwen relays them, under the
 destination's offset: a label made as 4PX's facility measures the parcel reads
 two hours before the measurement, at the same seconds. They are read as UTC.
+USPS's "In transit to next facility" carries USPS's digits under Eastern time's offset, whatever facility the item left, and
+the destination post's scans that Singapore Post relays keep that post's wall clock under Singapore's offset in 4PX's
+copy as in [Singapore Post's own reply](../singapore-post/README.md). Both keep their wall clock alone, and the shared
+result reads it on the clock of the facility left or of the country reached.
 Swiss Post's notice that a letter will shortly be handed over comes with the sending
 system's Beijing wall clock under Swiss Post's offset, and 4PX relays it with the same digits
 and offset; it is read on Beijing's clock, as the [Swiss Post adapter](../swiss-post/README.md) reads it.
