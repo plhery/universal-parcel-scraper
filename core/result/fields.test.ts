@@ -204,6 +204,8 @@ describe('places', () => {
     for (const [location, place] of [
       ['Delivery Location', null], ['Linehaul Agent', null], ['InPost', null], ['Available after logging in', null], ['PostNord', null], ['Relais Pickup', null], ['www.chronopost.fr small', null], ['null, unknown', null],
       ['C.BAY001', null], ['MU DE GUO QING GUAN WAN CHENG', null], ['Bay Example', 'Bay Example'],
+      // What stands between two names of a sentence is no place; a town closed by such a bracket is.
+      ['】. Please collect your parcel promptly at 【', null], ['【Example Town】', '【Example Town】'],
       ['US, Example Town, Delivery Location', 'US, Example Town'], ['Delivery Location Example Town', 'Example Town'], ['IT, Linehaul Agent', 'IT'],
       ['US, SYSTEM', 'US'], ['Example Town, N/A, ES', 'Example Town, ES'], ['Example Airport -', 'Example Airport'],
       ['Example Town, NJ 00000 NJ 00000', 'Example Town, NJ 00000'],

@@ -224,7 +224,8 @@ describe('17TRACK result parsing', () => {
       ['DeliveryFailure_Other', 'Shipment ready to be delivered on the next working day'], ['DeliveryFailure_NoBody', 'Your shipment is on its way to DHL ServicePoint'],
       ['AvailableForPickup_Other', 'Arrived at Post Office'], ['AvailableForPickup_Other', 'Arrived at delivery office'],
       ['AvailableForPickup_Other', 'Processing at delivery Post Office'], ['AvailableForPickup_Other', 'Receive item at delivery office (Inb)'],
-      ['AvailableForPickup_Other', '您的包裹即将到达商家仓库，正在验收中'], ['Delivered_Other', 'Arrived at Post Office'],
+      ['AvailableForPickup_Other', '您的包裹即将到达商家仓库，正在验收中'], ['Delivered_Other', '您的包裹已到达【示例仓】，仓库正在验收中，请耐心等待'],
+      ['Delivered_Other', '您的包裹【示例路99号国际集运仓】已验收成功，将由集运仓换单发往目的地。如遇物流问题，请联系快递员'], ['Delivered_Other', 'Arrived at Post Office'],
       ['AvailableForPickup_Other', 'Arrival at processing center'], ['Delivered_Other', 'Arriving at Sample Town, and wait for delivery']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
         .toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
