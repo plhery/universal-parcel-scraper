@@ -452,7 +452,7 @@ describe('iMile HTTP adapter', () => {
     expect(imileReceiver('Your order has been delivered successfully, Receiver Type:【Family】.')).toBe('Family');
     expect(imileReceiver('【Sample01】Delivered, receiver type:【Self or Family】.')).toBe('Self or Family');
     // A receiver type naming where the parcel was left is not who took it.
-    for (const place of ['Mail box', 'Parcel locker']) {
+    for (const place of ['Mail box', 'Parcel locker', 'Front door']) {
       expect(imileWording(`Your order has been delivered successfully, Receiver Type:【${place}】.`))
         .toBe(`Your order has been delivered successfully, Receiver Type:【${place}】.`);
       expect(imileReceiver(`Your order has been delivered successfully, Receiver Type:【${place}】.`)).toBe('');

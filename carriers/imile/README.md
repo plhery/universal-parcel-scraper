@@ -137,7 +137,7 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   the staff member they end with ("The Operator is …") and the bag's and the trunk run's own numbers; a row stored
   with them or with that contact keeps its place once read without it. A delivery keeps who took the parcel in its wording, and the delivery scan's
   receiver ("Self", "Family", a name) is the signatory. A receiver type naming where the parcel
-  was left ("Mail box", "Parcel locker") is not one but the `delivery_note`; a "Reception" is. A delivery has no location:
+  was left ("Mail box", "Parcel locker", "Front door") is not one but the `delivery_note`; a "Reception" is. A delivery has no location:
   its station is the depot the courier set out from, not the place the parcel reached. The
   proof-of-delivery photos some countries link are not kept.
 - With `lang` set to `es_MX`, `it_IT` or `pt_BR`, the reply words its scans in Mexican Spanish,

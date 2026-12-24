@@ -35,7 +35,7 @@ export function driverContact(wording: string): { sentence: string; phone: strin
 }
 
 /** A receiver type naming where the courier left the parcel rather than who took it. */
-export const PLACE_RECEIVER = /^(?:mail ?box|letter ?box|post ?box|parcel (?:box|locker)|locker|reception|front desk)$/i;
+export const PLACE_RECEIVER = /^(?:mail ?box|letter ?box|post ?box|parcel (?:box|locker)|locker|(?:front|back|side) ?door|door ?step|porch|garage|reception|front desk)$/i;
 /** Of those, a desk whose staff took the parcel: they signed for it. */
 export const DESK_RECEIVER = /^(?:reception|front desk)$/i;
 
