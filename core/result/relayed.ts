@@ -96,18 +96,16 @@ export function relayedFields(
   stage: string | undefined,
   sentence: (event: CarrierEvent) => string | undefined = (event) => event.original_description ?? event.description,
 ): RelayedFields {
-  const first = (stages: readonly string[], read: (text: string) => string) => {
-    for (const event of events) {
-      const found = event.stage && stages.includes(event.stage) ? read(sentence(event) ?? '') : '';
-      if (found) return found;
-    }
-    return '';
-  };
+  const all = (stages: readonly string[], read: (text: string) => string) => events
+    .map((event) => (event.stage && stages.includes(event.stage) ? read(sentence(event) ?? '') : '')).filter(Boolean);
+  const first = (stages: readonly string[], read: (text: string) => string) => all(stages, read)[0] ?? '';
   const delivered = stage === 'delivered';
   const waiting = stage === 'ready_for_pickup';
   const signer = delivered ? first(['delivered'], namedSigner) : '';
   const note = delivered ? first(['delivered'], leftAt) : '';
-  const point = delivered || waiting ? first(['delivered', 'ready_for_pickup'], holdingPoint) : '';
+  // The scan of the collection names the point alone where the one of its arrival gives its address too.
+  const points = delivered || waiting ? all(['delivered', 'ready_for_pickup'], holdingPoint) : [];
+  const point = points.find((one) => one.startsWith(`${points[0]}\n`)) ?? points[0];
   const code = waiting ? first(['ready_for_pickup'], (text) => PICKUP_CODE.exec(text)?.[1] ?? '') : '';
   return { ...(signer ? { signed_by: signer } : {}), ...(point ? { pickup_point: point } : {}), ...(code ? { pickup_code: code } : {}),
     ...(note ? { delivery_note: note } : {}), ...roundCourierFields(events, sentence) };

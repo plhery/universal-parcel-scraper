@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, normalizeTmwNumber, parseTmw, parseTmwReply, TMW_LOOKUP, TmwExpressTracker } from './adapter.js';
 import { statusMap, tmwStepWordings } from './status.js';
@@ -112,7 +113,9 @@ describe('TMW Express replies', () => {
     ]);
     expect(result.events!.filter((event) => event.provider_code).every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events!.every((event) => !('time' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/合成名|13800138000|Synthetic hidden|签收人/);
+    expect(JSON.stringify(result.events)).not.toMatch(/合成名|13800138000|Synthetic hidden|签收人/);
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: '合成名', courier_phone: '13800138000' });
+    expect(viewerText(result)).not.toMatch(/合成名|13800138000|Synthetic hidden|签收人/);
   });
 
   it('reads a public order to its collection, with its courier in China, the batch of its flight and no person', () => {
@@ -126,7 +129,10 @@ describe('TMW Express replies', () => {
       ['7', 'in_transit'], ['7', 'in_transit'], ['6', 'in_transit'], ['4', 'accepted'], ['3', 'accepted'], ['1', 'accepted'], ['238', 'registered'],
       [undefined, 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/示例|1380000|95554|揽收人/);
+    expect(JSON.stringify(result.events)).not.toMatch(/示例|1380000|95554|揽收人/);
+    expect(result).toMatchObject({ courier_name: '示例', courier_phone: '13800000000',
+      pickup_point: '信义嘉庭拼多多驿站\n叶城路259弄6号信义嘉庭拼多多驿站' });
+    expect(viewerText(result)).not.toMatch(/示例|1380000|95554|揽收人/);
     // Without its rules offering the number, the courier's step stays a step.
     const other = fixture('order'); other.data.airStepList.at(-1).steptype = '合成快递（ABC00000001）'; other.data.logisticsrecordList = [];
     const unnamed = parseTmw(other, number);

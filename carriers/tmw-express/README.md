@@ -24,8 +24,9 @@ that delivers. The adapter reads the order lookup behind the tracker on its webs
   stays a step otherwise.
 - The courier's rows have no code. The shared wording rules classify them, and a row they do not
   know stays unstaged. Couriers' and signers' names, phone numbers and hotlines are taken out by
-  the FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts); a row that only says whom to
-  call is left out.
+  the FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts); the courier of the round with
+  their phone, who signed and the station that holds the parcel are result fields. A row that only
+  says whom to call is left out.
 - `该订单不存在` with no data is the only not-found answer. `未传递订单号` means the service read no
   number, so the request changed: a schema failure. Any other failure is indeterminate. A known
   order without a step or a row is no history (`listed`).
@@ -51,7 +52,7 @@ and a four-digit serial, as the public order and its first step show; detection 
 
 ## Limitations
 
-- No delivery estimate, weight, service, place, recipient or proof of delivery.
+- No delivery estimate, weight, service, place or recipient.
 
 ## Testing
 

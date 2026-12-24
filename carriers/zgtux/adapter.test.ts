@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeZgtuxNumber, parseZgtux, ZgtuxTracker, zgtuxLookupUrl, zgtuxText } from './adapter.js';
 import { statusMap, zgtuxStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -62,7 +63,9 @@ describe('Tuxing Supply Chain tracking lookup', () => {
     expect(result.events!.at(-1)).toEqual({ time: '2026-10-07T16:21:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier',
       local_time: '2026-10-07T16:21:00', description: '运单录入', stage: 'registered', stage_source: 'carrier_map' });
     // The couriers and phones are gone, whatever the fixture put in their place.
-    expect(JSON.stringify(result)).not.toMatch(/某某|1380000000|电话/u);
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|1380000000|电话/u);
+    expect(result).toMatchObject({ courier_name: '某某', courier_phone: '13800000000', delivery_note: '店里' });
+    expect(viewerText(result)).not.toMatch(/某某|1380000000|电话/u);
   });
 
   it('reads a Deppon route the same way', () => {
@@ -80,7 +83,9 @@ describe('Tuxing Supply Chain tracking lookup', () => {
       ['重庆万州区石峰支路营业部，您的订单已被收件员揽收,【重庆万州区石峰支路营业部】库存中', 'accepted'],
       ['运单录入', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/某某|1380000000|体温|口罩/u);
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|1380000000|体温|口罩/u);
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: '某某', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/某某|1380000000|体温|口罩/u);
   });
 
   it('leaves a row the zone would date after the lookup its wall clock alone', () => {

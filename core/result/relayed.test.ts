@@ -91,6 +91,12 @@ describe('the fields the sentences of a delivery fill', () => {
     expect(relayedFields([delivered], 'in_transit')).toEqual({});
   });
 
+  it('keeps the address of the point where the scan of the collection names it alone', () => {
+    const arrived = { stage: 'ready_for_pickup', description: '您的快件已到达[代收点](示例驿站)示例路1号，请及时取件' };
+    const collected = { stage: 'delivered', description: '您的快件已领取，收件人在[代收点](示例驿站)取件' };
+    expect(relayedFields([collected, arrived], 'delivered')).toEqual({ pickup_point: '示例驿站\n示例路1号' });
+  });
+
   it('reads a scan’s whole sentence where the adapter shows it cut', () => {
     const cut = { stage: 'delivered', description: '已签收' };
     expect(relayedFields([cut], 'delivered', (event) => (event === cut ? '快件已派送成功（家门口）' : undefined))).toEqual({ delivery_note: '家门口' });

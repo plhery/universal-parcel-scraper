@@ -24,7 +24,7 @@ page's box opens.
   courier named with a phone, a bracket that holds a phone or a contact, a person after their role, and each row
   from its first clause that gives a phone, asks the reader to call or follows the news with a courtesy are left
   out, with the same reader as [JDX Express](../jdxexpress/flowlink.ts)'s, and so is anything after the row's first
-  sentence.
+  sentence. The courier of the round with their phone, who signed and where the parcel was left are result fields.
 - The page does not show the JD Logistics or Deppon waybill, so there is no delivery carrier or delivery number.
 - `statuses.json` records each text the firm and the two couriers wrote with its stage.
 

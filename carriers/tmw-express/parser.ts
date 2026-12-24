@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -59,7 +60,8 @@ function rowsOf(data: Record<string, unknown>, key: string): Record<string, unkn
   return rows;
 }
 
-interface Scan { event: CarrierEvent; leg: number; order: number }
+/** A row's event, and its text as the reply gives it. */
+interface Scan { event: CarrierEvent; leg: number; order: number; sentence?: string }
 
 /** A step: its number, the wording the reply gives it, and its clock. The first and the last may have no number. */
 function stepScan(row: Record<string, unknown>, index: number): Scan | null {
@@ -95,7 +97,7 @@ function recordScan(row: Record<string, unknown>, order: number): Scan | null {
   // The tracker shows `ftime`; the courier's feed gives the same clock as `time` too.
   const local = clockOf(clean(row.ftime, 40) || row.time, false);
   const staged = tmwRecordStage(description);
-  return { leg: 1, order, event: { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) } };
+  return { leg: 1, order, sentence: wording, event: { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) } };
 }
 
 /** Newest first; on one clock the courier's rows come after the steps, and later steps after earlier ones. */
@@ -140,6 +142,7 @@ export function parseTmw(payload: unknown, raw: string): CarrierResult {
   // The order is known, but neither its steps nor its courier show anything yet.
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'TMW Express has the order without a step', { reason: 'listed' });
   const events = scans.map(({ event }) => event);
+  const sentences = new Map(scans.map(({ event, sentence }) => [event, sentence]));
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {
@@ -150,6 +153,8 @@ export function parseTmw(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
+    // The rows as the courier wrote them name the courier of the round, who signed and the station.
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(courier ? { destination_country: 'CN', delivery_carrier: courier.carrier, delivery_tracking_number: courier.number } : {}),
     events,
   };

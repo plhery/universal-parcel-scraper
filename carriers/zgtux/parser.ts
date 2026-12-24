@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -83,6 +84,8 @@ export function parseZgtux(html: string, raw: string, readAt = Date.now()): Carr
   if (!items.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned a waybill without rows`);
   const seen = new Set<string>();
   const read: CarrierEvent[] = [];
+  // Each row as the page writes it, with the people its event leaves out.
+  const sentences = new Map<CarrierEvent, string>();
   for (const item of items.toArray()) {
     const row = $(item);
     const title = row.find('h3.layui-timeline-title');
@@ -98,12 +101,14 @@ export function parseZgtux(html: string, raw: string, readAt = Date.now()): Carr
     seen.add(key);
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: ZONE }));
     const staged = zgtuxStage(description);
-    read.push({
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, clean(text.text(), 2000));
+    read.push(event);
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // The page lists the rows newest first.
@@ -118,6 +123,7 @@ export function parseZgtux(html: string, raw: string, readAt = Date.now()): Carr
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     events,
   };
