@@ -12,6 +12,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -149,6 +150,9 @@ export function parseAdexHistory(payload: unknown, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? lead : undefined;
+  // No reply has shown how the tracker writes its estimate, so it is only named, from the newest step that has one.
+  const estimate = stage === 'delivered' || stage === 'returned' ? undefined
+    : rows.find((row) => row.estimatedDeliveryFrom || row.estimatedDeliveryTo || row.estimatedDeliveryText);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -157,6 +161,8 @@ export function parseAdexHistory(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     expected_delivery: null,
+    ...unreadEstimates({ estimatedDeliveryFrom: estimate?.estimatedDeliveryFrom, estimatedDeliveryTo: estimate?.estimatedDeliveryTo,
+      estimatedDeliveryText: estimate?.estimatedDeliveryText }),
     events,
   };
 }

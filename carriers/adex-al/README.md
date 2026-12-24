@@ -35,7 +35,7 @@ page shows a whole code or its layout, so there is no rule.
 - The page's script translates eleven status codes; they stage the steps. `PAID` moves nothing, and
   a step with another code is staged by its wording.
 - A step's time without an offset stays a wall clock, as the page shows it.
-- The delivery estimate the page shows is not read.
+- The delivery estimate the page shows is named, not read: no reply has shown how it is written.
 - No public code is known, so the found reply is synthetic, in the layout the page's script reads,
   and no rule offers ADEx.
 

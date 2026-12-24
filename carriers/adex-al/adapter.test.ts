@@ -38,6 +38,12 @@ describe('ADEx', () => {
       last_status_text: 'Porosia u dorëzua', last_update: null, last_update_local: '2026-03-05T14:21:09', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
     expect(result).not.toHaveProperty('delivered_at');
+    expect(result).not.toHaveProperty('unread_estimates');
+  });
+
+  it('names the estimate of a parcel under way', () => {
+    const result = parseAdexHistory(withRows((rows) => rows.map((row) => ({ ...row, estimatedDeliveryFrom: '2026-03-05' })).slice(1)), FOUND);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null, unread_estimates: ['estimatedDeliveryFrom'] });
   });
 
   it('reads a stated offset as an instant, a payment as moving nothing, and an unknown code by its wording', () => {
