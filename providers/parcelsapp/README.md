@@ -664,8 +664,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   "+08:00". "Landmark Global" has its tracking page's US Central clock, also for the
   partner scans it relays. "Intelcom Express" has Intelcom's epoch milliseconds on Montreal's
   clock, four hours before Intelcom's own instants in summer and five in winter, while its rows
-  under "Dragonfly Shipping Canada" are those instants. Step 1 reads them on that clock. "International Bridge" has UTC
-  instants, wherever the scan was: its receipt and departure at a facility came at the minutes
+  under "Dragonfly Shipping Canada" are those instants, as are Dragonfly's in the Netherlands and Australia, which the
+  catalog's home clocks would put one and ten or eleven hours early. Step 1 reads them on that clock.
+  "International Bridge" has UTC instants, wherever the scan was: its receipt and departure at a facility came at the minutes
   USPS states for the same scans, so they are read as UTC, not on its Utah clock. Veho's rows are UTC too: one at a
   California facility came at the second of Veho's own instant, so they are not read on New York's clock, the catalog's.
   SupCourier's rows are UTC too: read on New York's clock, they came five hours after WANBExpress's rows of the same scans.

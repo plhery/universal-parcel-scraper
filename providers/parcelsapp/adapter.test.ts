@@ -4542,6 +4542,11 @@ describe('ParcelsApp result parsing', () => {
     expect(times(['Intelcom Express'], [scan('2026-12-01T10:12:34Z'), scan('2026-09-08T16:23:45Z')]))
       .toEqual(['2026-12-01T15:12:34.000Z', '2026-09-08T20:23:45.000Z']);
     expect(times(['Dragonfly Shipping Canada'], [scan('2026-09-08T20:23:45Z')])).toEqual(['2026-09-08T20:23:45.000Z']);
+    // So are Dragonfly's in the Netherlands and Australia.
+    for (const name of ['Dragonfly Netherlands', 'Dragonfly Shipping Australia']) {
+      expect(times([name], [scan('2026-12-03T13:46:14Z'), scan('2026-09-23T23:49:19Z')]), name)
+        .toEqual(['2026-12-03T13:46:14.000Z', '2026-09-23T23:49:19.000Z']);
+    }
     // Landmark Global's page clock is US Central's, whatever zone the check suggests.
     const landmark = { carriers: ['Landmark Global'], states: [scan('2026-10-14T09:00:00Z', 'Example City, Germany'), scan('2026-01-14T09:00:00Z')] };
     for (const hint of [null, 'Europe/Zurich']) {

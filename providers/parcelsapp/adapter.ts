@@ -2041,6 +2041,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Nova Post's dates are its own feed's instants, in Ukraine and abroad alike (carriers/nova-poshta): read on
   // Kyiv's clock, each came two hours before Nova Post's own copy of the scan.
   if (carrier === 'nova-poshta') return null;
+  // Dragonfly's rows in the Netherlands and Australia are its own instants in UTC, to the second (carriers/dragonfly-nl), as
+  // those in Canada are: read on Amsterdam's clock each came an hour early, and on Sydney's a delivery round went out at night.
+  if (carrier === 'dragonfly-nl' || carrier === 'dragonfly-au') return null;
   // BUFFALO's rows are UTC instants, in China and South Africa alike: Yanwen's own rows date the same parcel's hand-over
   // and BUFFALO's intake two minutes apart on that reading. Read on South Africa's clock, each came two hours early.
   if (carrier === 'buffalo-ex') return null;

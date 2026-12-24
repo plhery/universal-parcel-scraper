@@ -337,6 +337,13 @@
       "note": "Relayed from UniUni before the parcel leaves China, despite its wording: a notice that keeps the stage before it."
     },
     {
+      "wording": "shipment data generated in NB system",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Neighbour Express's record of the shipper's data, relayed on a parcel UniUni delivers in Canada, hours before it lands there: a notice that keeps the stage before it."
+    },
+    {
       "wording": "Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.",
       "language": "fr",
       "stage": "registered",

@@ -142,5 +142,8 @@ describe('DPD group status map', () => {
     expect(answer('AVAILABLE_FOR_COLLECTION', 'Ready for collection')).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(answer('DELIVERED', 'Delivered')).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(answer('PARCEL_HANDED', 'Parcel handed to DPD')).toMatchObject({ kind: 'intentional_gap' });
+    // A universal provider copies the order's label without its value.
+    expect(answer(null, 'Order created')).toEqual({ kind: 'mapped', stage: 'registered' });
+    expect(answer(null, 'Parcel handed to DPD')).toMatchObject({ kind: 'intentional_gap' });
   });
 });

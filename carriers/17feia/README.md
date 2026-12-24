@@ -43,7 +43,8 @@ Tracked through the lookup its tracking page makes.
   under another offset than its state's.
 - DPD UK's rows come in its own sentences without a country, at a place such as "Apex" or "DPD", and
   carry the minute DPD UK's own tracker shows, so on an order DPD UK delivers they are on London's
-  clock. The first, its record of the order's data, comes while the truck is still in Poland.
+  clock. The first, its record of the order's data, comes while the truck is still in Poland. DPD UK's
+  map gives their stages, but for its receipt and that record, which are the journey going on here.
 - 17FEIA's own milestones name no place. Their `timeZone` is one offset per line whatever the
   season, and one export declaration carries one destination's offset on an order and another's
   on another, to the second, so it is not their clock. The steps at the warehouse in China before

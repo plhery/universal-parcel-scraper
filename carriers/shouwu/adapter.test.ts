@@ -1424,9 +1424,11 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
-  it("reads the last mile's round in Chinese", () => {
-    expect(shouwuStage('已经在派送途中')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
-    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: '已经在派送途中' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  it("reads the last mile's round and its signed delivery in Chinese", () => {
+    for (const [wording, stage] of [['已经在派送途中', 'out_for_delivery'], ['快件已经派送并签收', 'delivered']] as const) {
+      expect(shouwuStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
   });
 
   it("reads the line's own return to sender after DPD's delivered return as that same return", () => {

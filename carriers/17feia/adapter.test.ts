@@ -253,6 +253,20 @@ describe('17FEIA HTTP adapter', () => {
     expect(clocks('DPD-DE').map(([time]) => time)).toEqual([null, null, null]);
   });
 
+  it('reads DPD UK’s sentences with DPD UK’s map, its receipt and its order record as the journey going on', () => {
+    for (const [wording, stage] of [
+      ['Your parcel has arrived at our depot', 'in_transit'],
+      ['Your parcel will be with you today', 'out_for_delivery'],
+      ['We were unable to deliver your parcel to your DPD Pickup Shop', 'failed_attempt'],
+      ['Your parcel is ready for you to collect at your DPD Pickup Shop', 'ready_for_pickup'],
+      ['Your parcel has been dropped off at a DPD Pickup Shop', 'in_transit'],
+      ["We've received your order details, but have not yet received your parcel", 'in_transit'],
+      ['Your parcel has been delivered', 'delivered'],
+    ] as const) {
+      expect(seventeenFeiaStage('运输途中', wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+  });
+
   it('keeps a wall clock whose offset its country does not have then', () => {
     const result = parseSeventeenFeia(changed('dhl-relayed', (order) => {
       order.currentOrderTrackInfos[0]!.timeZone = '+02:00';

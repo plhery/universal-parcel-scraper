@@ -803,7 +803,7 @@ describe('Yanwen result projection', () => {
   it("keeps the partners' other records of the order, relayed while Yanwen still has the parcel, on its pickup's stage", () => {
     for (const wording of ['Sender has despatched item', "Order information received. We're expecting your parcel to arrive with us.", 'Order Submited.', 'Waybill Generated',
       'Shipping information received. Your parcel is on its way to UniUni for delivery to you', 'Order details received', 'Parcel data received', 'Received data',
-      'Order received. Shipping Label Created.', 'Forecast has been received']) {
+      'Order received. Shipping Label Created.', 'Forecast has been received', 'shipment data generated in NB system']) {
       const result = history([
         ['2026-03-04', '18:05:00 [GMT+08]', '', wording],
         ['2026-03-04', '14:23:48 [GMT+08]', '', 'Processing information input'],

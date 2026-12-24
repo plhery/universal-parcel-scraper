@@ -687,7 +687,7 @@ const NOTICES = new Map([
   ['Sender has despatched item', "Royal Mail's notice that the sender has the parcel ready for it, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],
   ...["Order information received. We're expecting your parcel to arrive with us.", 'Order Submited.', 'Waybill Generated',
     'Shipping information received. Your parcel is on its way to UniUni for delivery to you', 'Order details received', 'Parcel data received',
-    'Received data', 'Order received. Shipping Label Created.', 'Forecast has been received'].map((wording) => [wording,
+    'Received data', 'Order received. Shipping Label Created.', 'Forecast has been received', 'shipment data generated in NB system'].map((wording) => [wording,
     "A partner's record of the order's data, relayed before Yanwen's pickup or while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."]),
   ['DELIVERY MAY BE DELAYED', "A delivering partner's warning that the delivery may be late, relayed between its scans: it moves nothing, so it keeps the stage the parcel already had."],
   ['DELIVERY MAY BE DELAYED DUE TO TRANSPORTATION DELAY', "Canada Post's warning that a transportation delay may make the delivery late, relayed with its new delivery estimate days after its last scan: it moves nothing, so it keeps the stage the parcel already had."],

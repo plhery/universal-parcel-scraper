@@ -228,14 +228,18 @@ export const GUEST_LABEL_GAPS = [
   { wording: 'at delivery center', note: "The label of AT_DELIVERY_CENTER, which DPD's map leaves unmapped on purpose." },
 ] as const;
 
+// ORDER_CREATED's label, which a universal provider copies without the value.
+const ORDER_LABEL = normalizeStatusWording(API_LABELS.ORDER_CREATED!);
+
 /**
  * What the map says about one scan. A scan code or an enumeration value is all
- * it reads: the rendered page's prose has no code and gets no stage here, and
- * a code staged by its enumeration twin depends on the reply, so it is not
- * answered by the code alone.
+ * it reads, but for the label of the order's creation: the rendered page's
+ * prose has no code and gets no stage here, and a code staged by its
+ * enumeration twin depends on the reply, so it is not answered by the code
+ * alone.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? wordedScanStage(code, wording) ?? apiStage(code) : null) ?? undefined,
+  stage: (code, wording) => (code ? wordedScanStage(code, wording) ?? apiStage(code) : normalizeStatusWording(wording) === ORDER_LABEL ? 'registered' : null) ?? undefined,
   gaps: [
     { code: 'PARCEL_HANDED', note: MOVES_WITHOUT_MILESTONE },
     { code: 'IN_TRANSIT', note: MOVES_WITHOUT_MILESTONE },

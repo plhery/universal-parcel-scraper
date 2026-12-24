@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { classifyDpdUkWording } from '../dpd-uk/status.js';
 import { ficStage } from '../fedex-international-connect/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -118,8 +119,9 @@ const FIC_ROW = /^\[(\d{2,4})\]\s*(\S.*)$/;
 
 /**
  * A relayed row's stage: the map's own for a partner wording it records, FedEx
- * International Connect's map's for a row that starts with its event code, else
- * from the partner's wording through the shared rules. The partner takes the
+ * International Connect's map's for a row that starts with its event code, DPD
+ * UK's for a row in one of its own sentences, else from the partner's wording
+ * through the shared rules. The partner takes the
  * parcel after 17FEIA flew it out, so its receipt or announcement is the
  * journey going on, and so is wording no rule reads.
  */
@@ -127,7 +129,8 @@ function relayedStage(wording: string): ClassifiedWording {
   const recorded = RELAYED.get(normalizeStatusWording(wording));
   if (recorded) return { stage: recorded, source: 'carrier_map' };
   const fic = FIC_ROW.exec(wording.trim());
-  const scan = fic && ficStage(fic[1]!, fic[2]!);
+  const dpdUk = classifyDpdUkWording(wording);
+  const scan = (fic && ficStage(fic[1]!, fic[2]!)) || (dpdUk.source === 'carrier_map' ? { stage: dpdUk.stage, source: dpdUk.source } : null);
   if (scan) return ['registered', 'accepted'].includes(scan.stage) ? { ...scan, stage: 'in_transit' } : scan;
   const worded = classifyWording(wording, 'pending');
   return worded.source === 'none' || ['pending', 'registered', 'accepted'].includes(worded.stage)

@@ -23,6 +23,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "item information received.": ["shipment_info_received","en"],
       "order dispatched from warehouse.": ["departed_facility","en"],
       "warehouse receipt.": ["received_by_carrier","en"],
+      "your parcel has arrived at our depot": ["arrived_facility","en"],
     },
   },
   "360lion": {
@@ -4428,6 +4429,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "到达收货点": ["received_by_carrier","zh"],
       "已经在派送途中": ["out_for_delivery","zh"],
       "已落地": ["flight_landed","zh"],
+      "快件已经派送并签收": ["delivered","zh"],
       "报关已放行": ["export_customs_cleared","zh"],
       "末公里交接完成 | shipment received in depot": ["arrived_facility","en"],
       "清关完成": ["import_customs_cleared","zh"],
@@ -7926,6 +7928,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "快件在该国内转运中": ["on_the_way","zh"],
   "快件在该国内转运中, 干线中转": ["on_the_way","zh"],
   "快件已在完成分拣，准备发出": ["processed_sorting_center","zh"],
+  "快件已经派送并签收": ["delivered","zh"],
   "快件抵达机场，预计14号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on 14 ）": ["arrived_origin_airport","zh"],
   "快件抵达机场，预计号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on ）": ["arrived_origin_airport","zh"],
   "快件操作完成": ["departed_facility","zh"],
