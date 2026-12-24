@@ -172,6 +172,8 @@ export const adapter: AdapterFactory = (environment) => {
       recovers: error => carrierErrorKind(error) !== 'not_found' && !(error instanceof DpdOtherCountryError),
     },
     abroad: trackAbroad((number, context) => group.fetch(number, '', context), units),
+    // The guest API, which a lookup with the postcode asks first, names the shop a parcel waits at without its address.
+    shops: service,
   });
   return {
     id: 'dpd-de', recordsSteps: true, steps: ['app', 'direct', 'abroad'],

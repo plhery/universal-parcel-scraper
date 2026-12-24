@@ -12,7 +12,7 @@ import { DPDTracker } from '../dpd/adapter.js';
 import type { DpdGroupLookup } from '../dpd-ie/adapter.js';
 import { adapter, trackAbroad } from './adapter.js';
 import { DPD_DE_LANGUAGES, DPD_DE_SENTENCES, dpdDeEnglish, dpdDeSentence, dpdDeWorded } from './language.js';
-import { DPD_DE_APP_API } from './service.js';
+import { DPD_DE_APP_API, sharedDpdAppService } from './service.js';
 
 const NUMBER = '01000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8')) as Record<string, unknown>;
@@ -42,6 +42,17 @@ describe('DPD Germany guest tracking', () => {
     expect(result).not.toHaveProperty('receiver_name');
     expect(result).not.toHaveProperty('receiver_address');
     expect(result.events?.[0]?.time).toBe('2026-07-16T10:12:00+02:00');
+  });
+
+  it('adds the address of the shop a parcel waits at to the name the guest API gives with the postcode', async () => {
+    const fetcher = guest(Response.json({ ...fixture, status: { ...fixture.status as object, description: 'AVAILABLE_FOR_COLLECTION' }, parcelHistory: [],
+      parcelShop: { name: 'Kiosk Muster' }, parcelEvents: [{ date: '2026-07-16', time: '10:12:00', city: 'Musterstadt', country: 'DE', pudoId: 'DE00001',
+        pudoType: 100, eventType: 'DOMSDLO', translation: 'Your parcel is available at the retrieval point' }] }));
+    const environment = { fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER };
+    const shops = vi.spyOn(sharedDpdAppService(environment), 'parcelShop').mockResolvedValue({ name: 'KIOSK MUSTER', address: 'MUSTERSTRASSE 2\n00000 MUSTERSTADT' });
+    await expect(adapter(environment).track({ number: NUMBER, postcode: '00000' }, { budgetMs: 15_000 }))
+      .resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Kiosk Muster\nMUSTERSTRASSE 2\n00000 MUSTERSTADT' });
+    expect(shops).toHaveBeenCalledWith('DE00001', expect.anything());
   });
 
   it('names another country rather than letting a group-wide match establish Germany', async () => {
