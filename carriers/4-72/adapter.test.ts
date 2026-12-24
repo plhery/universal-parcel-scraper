@@ -51,6 +51,9 @@ describe('4-72 tracking adapter', () => {
       service_name: 'CORREO CERTIFICADO NACIONAL', sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE RECIPIENT',
       receiver_address: 'SAMPLE AVENUE 0\nSAMPLE TOWN, SAMPLE DEPARTMENT', signed_by: 'SAMPLE RECEIVER' });
     expect(viewerText(result)).not.toMatch(/SAMPLE (?:RECIPIENT|RECEIVER|AVENUE|TOWN|DEPARTMENT)/);
+    // An item from abroad can come without a sender, and says so in the sender's place.
+    expect(parseFourSeventyTwo(text('search').replace('SAMPLE SENDER', 'SIN X REMITENTE X'), text('events-delivered'), DELIVERED))
+      .not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('delivered_at');
     // The visit listed twice is kept once; the scans after the delivery that carry the signed document back are left out.
     expect(result.events!.map(event => [event.local_time, event.location, event.description, event.stage])).toEqual([

@@ -32,6 +32,8 @@ export function normalizeGatiNumber(raw: string): string {
 }
 
 /** An optional text field; anything but a string is a changed reply. */
+const plain = (name: string) => name.replace(/\s/g, '').toUpperCase();
+
 function text(row: Record<string, unknown>, key: string, maxLength = 300): string {
   const value = row[key];
   if (value === null || value === undefined) return '';
@@ -165,7 +167,8 @@ export function parseGati(payload: unknown, raw: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered instanceof DateTime ? instant(delivered) : delivered.time! } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     ...(service ? { service_name: service } : {}),
-    ...(consignor ? { sender_name: consignor } : {}),
+    // A docket somebody sends to themselves names the recipient as its sender.
+    ...(consignor && plain(consignor) !== plain(consignee) ? { sender_name: consignor } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(receiver ? { signed_by: receiver } : {}),
     timezone: ZONE,

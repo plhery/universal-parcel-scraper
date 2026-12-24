@@ -73,13 +73,13 @@ describe('FleetExpress HTTP adapter', () => {
   it('keeps the instant of a scan whose offset is the account’s zone, not the scan’s place', () => {
     const result = parseFleetex(fixture('in-transit'), MOVING);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Your Shipment Is In Transit.',
-      last_update: '2026-11-23T23:05:00Z', sender_name: 'Synthetic Inc.', destination_country: 'CA' });
+      last_update: '2026-11-23T23:05:00Z', sender_name: '9999-0000 Québec inc.', destination_country: 'CA' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.location ?? null, event.stage])).toEqual([
       ['2026-11-23T23:05:00Z', 'Testbury Warehouse', 'in_transit'],
       ['2026-11-23T03:26:12Z', null, 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/9999-0000|123000/);
+    expect(JSON.stringify(result)).not.toMatch(/123000/);
   });
 
   it('orders scans by their instants, keeps equal scans once, leaves out a scan without a message, and lets the newest staged scan decide', () => {

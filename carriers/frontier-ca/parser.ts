@@ -9,6 +9,8 @@ import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 import { frontierCaStage } from './status.js';
 
 export const PROVIDER = 'Frontier Courier';
+// What the signatory's field holds when the proof of delivery is a scanned page, as at Diamond Line on the same system.
+const NO_SIGNATORY = /^see scanned pod$/i;
 export function normalizeFrontierCaNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!/^[A-Z0-9]{5,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'Frontier needs a PRO');
@@ -66,6 +68,6 @@ export function parseFrontierCa(xml: string, raw: string): CarrierResult {
   return { status: headline ? languageStageStatus(headline) : 'unknown', ...(headline ? { current_stage: headline, current_stage_source: 'carrier_map' } : {}),
     ...(code ? { provider_code: code } : {}), last_status_text: lifecycle || newest.description, last_update: null,
     last_update_local: newest.local_time, expected_delivery: null,
-    ...(headline === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...(headline === 'delivered' && signer && !NO_SIGNATORY.test(signer) ? { signed_by: signer } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

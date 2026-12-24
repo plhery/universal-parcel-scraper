@@ -44,6 +44,10 @@ const HANDED = /交给\s*【[^【】]*】/gu;
 const ADDRESS = /[，,]\s*地址[:：][^【】]*(?=】)/gu;
 // Who received the parcel, in a partner's English row: "DELIVERED:RECEIVED BY <name>".
 const RECEIVED_BY = /\s*[:：-]?\s*\bRECEIVED BY\b([\s\S]*)$/iu;
+// A phone or a document's number after the name, with whatever follows it.
+const LONG_NUMBER = /[\s,;:/(+-]*\d(?:[\s.-]?\d){6,}[\s\S]*$/u;
+// The recipient without a name.
+const NOBODY = /^(?:the\s+)?(?:customer|consignee|receiver|recipient)$/iu;
 
 /** A Fardar waybill, without spaces or hyphens. */
 export function normalizeFandaguojiNumber(raw: string): string {
@@ -164,7 +168,8 @@ export function parseFandaguoji(body: string, raw: string): CarrierResult {
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const match = onward ? detectCarrierMatch(onward) : undefined;
-  const receiver = stage === 'delivered' ? clean(RECEIVED_BY.exec(sentences.get(staged!) ?? '')?.[1]?.replace(/^[\s:：]+/u, ''), 80) : '';
+  const receiver = stage === 'delivered'
+    ? clean(RECEIVED_BY.exec(sentences.get(staged!) ?? '')?.[1]?.replace(/^[\s:：]+/u, '').replace(LONG_NUMBER, ''), 80) : '';
   // "CHN", "ID".
   const destination = summary[0]![2] ?? '';
   const country = countryCode(destination) ?? alpha3Country(destination);
@@ -178,7 +183,7 @@ export function parseFandaguoji(body: string, raw: string): CarrierResult {
     ...(match?.confidence === 'high' && match.carrier !== 'unknown' && match.carrier !== CARRIER
       ? { delivery_carrier: match.carrier, delivery_tracking_number: onward } : {}),
     ...(country ? { destination_country: country } : {}),
-    ...(receiver ? { signed_by: receiver } : {}),
+    ...(receiver && !NOBODY.test(receiver) ? { signed_by: receiver } : {}),
     ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };

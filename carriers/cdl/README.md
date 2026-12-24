@@ -45,8 +45,9 @@ six-digit date, loses its dot to normalization and is not taken either.
   scan at the door that came first. Scans are sorted by clock with the completion last in its
   minute. A delivery listed twice, once per photo, is one scan.
 - The page leaves out where the label was made, and so does the adapter.
-- The destination's town and state are the `receiver_address`, and where a delivered parcel was
-  left (`podName`) is its `delivery_note`.
+- The destination's town and state are the `receiver_address`. The proof of delivery (`podName`)
+  holds the spot a parcel was left at, which is its `delivery_note`, or else a person's name, who is
+  its signatory.
 - Delivery scans carry their proof-of-delivery photos inline, which makes a delivered parcel's
   reply a megabyte or more. The photos, the map position and the driver, who comes as three
   capitals, are never read. The address, instructions and notification settings the page shows

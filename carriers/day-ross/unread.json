@@ -1,4 +1,5 @@
 {
+  "deliveryDate": "The day it was delivered, which the scans say.",
   "from.city": "The shipper's name and address, which the tracker does not show.",
   "from.companyName": "The shipper's name and address, which the tracker does not show.",
   "from.countryCode": "The shipper's name and address, which the tracker does not show.",

@@ -22,6 +22,8 @@ const TARIFF_YEAR = /\s+(?:19|20)\d{2}$/;
 const DIGITS = /\d(?:[\s.-]?\d){5,}/g;
 // A bot check or firewall page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|captcha|incapsula|support ID/i;
+// What the sender's name holds on an item from abroad that names none: "SIN X REMITENTE X".
+const NO_SENDER = /^sin\b.*\bremitente\b/i;
 
 /**
  * 4-72's tracker looks up UPU S10 item codes: its own, ending CO, and those of
@@ -144,7 +146,8 @@ export function parseFourSeventyTwo(search: string, events: string, rawNumber: s
   const current = newestFirst.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
   const service = cardField($, 'Datos del envío:', 'Tipo de servicio:').replace(TARIFF_YEAR, '');
-  const sender = cardField($, 'Datos del remitente:', 'Nombre:');
+  const shipper = cardField($, 'Datos del remitente:', 'Nombre:');
+  const sender = NO_SENDER.test(shipper) ? '' : shipper;
   const recipient = (label: string) => cardField($, 'Datos del Destinatario:', label);
   const receiver = recipient('Nombre:');
   const address = [recipient('Dirección:'), [...new Set([recipient('Ciudad:'), recipient('Departamento:')])].filter(Boolean).join(', ')].filter(Boolean).join('\n');

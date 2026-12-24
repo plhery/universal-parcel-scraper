@@ -14,6 +14,7 @@ describe('Frontier Courier FACTS trace', () => {
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true); expect(viewerText(result)).not.toContain('PRIVATE'); expect(result).not.toHaveProperty('weight_kg');
     const { signed_by: signer, ...rest } = result;
     expect(signer).toBe('PRIVATE'); expect(JSON.stringify(rest)).not.toContain('PRIVATE');
+    expect(parseFrontierCa(fixture().replace(/<receivedby>[^<]*/, '<receivedby>SEE SCANNED POD'), NUMBER)).not.toHaveProperty('signed_by');
     expect(dateLocalClocks('frontier-ca', result).events![0]).toMatchObject({ local_time: '2026-07-04T16:09:00', time: '2026-07-04T16:09:00-06:00', time_zone_basis: 'place' });
   });
   it('accepts only the exact number-bound error and rejects mixed records or another PRO', () => {

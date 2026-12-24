@@ -124,10 +124,14 @@ function weightOf($: CheerioAPI): number | undefined {
   return Number.isFinite(weight) && weight > 0 ? weight : undefined;
 }
 
-/** The summary's category, the service the consignment travels with ("Home Delivery Standard"). */
+/**
+ * The summary's category, when it is the service the consignment travels with ("Home Delivery Standard") and not the
+ * kind of address it goes to ("Company address").
+ */
 function serviceOf($: CheerioAPI): string {
   const cell = $('.trace22 tr').filter((_, tr) => clean($(tr).children('th').text(), 40) === 'Category').children('td').first();
-  return clean(cell.text(), 120);
+  const category = clean(cell.text(), 120);
+  return /\baddress$/i.test(category) ? '' : category;
 }
 
 /** Who took delivery, as the summary's "Delivered to" row names them; the row is empty when nobody is named. */

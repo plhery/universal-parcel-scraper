@@ -87,6 +87,9 @@ describe('AllcargoGATI HTTP adapter', () => {
     const text = JSON.stringify(result);
     expect(text).not.toMatch(/SAMPLE-REF|Ravi|neighbour|good condition|viewPOD|gati\.com|NORTHPUR|SOUTHGANJ|10000001"/);
     expect(viewerText(result)).not.toContain('Asha');
+    // A docket sent to oneself names no sender, whom a shared link would show.
+    const own = JSON.parse(JSON.stringify(fixture('delivered')).replace('SAMPLE TRADERS', 'ASHA  EXAMPLE'));
+    expect(parseGati(own, DELIVERED)).not.toHaveProperty('sender_name');
     const transit = parseGati(fixture('in-transit'), IN_TRANSIT);
     expect(transit.receiver_name).toBe('Vikram Example');
     expect(transit).not.toHaveProperty('signed_by');

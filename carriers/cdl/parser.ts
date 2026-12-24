@@ -20,6 +20,8 @@ export const CDL_ZONE = 'America/New_York';
 const CLOCK = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,7})?$/;
 // The label's scan is placed where the label was made; the page leaves that place out.
 const LABEL_CREATED = 'label has been created';
+// A proof of delivery that names a spot ("front door", "loading dock") and not a person.
+const SPOT = /\b(?:area|box|counter|desk|dock|door|doorstep|driveway|entry|entrance|foyer|garage|gate|hall|hallway|lobby|locker|mail|mailroom|office|porch|reception|room|shelf|side|spot|steps|table|vestibule|window)s?\b/i;
 const MAX_ROWS = 200;
 const MAX_EVENTS = 100;
 
@@ -66,8 +68,8 @@ function orderOf(scan: Scan): number {
 /**
  * The reply of `Tracking/details` for one number. It names the parcel's
  * package reference, which must be the whole requested number, and lists its
- * scans, the destination's town and state and, once delivered, the spot the
- * parcel was left at (`podName`). Proof-of-delivery photos, the driver, who
+ * scans, the destination's town and state and, once delivered, who took the
+ * parcel or the spot it was left at (`podName`). Proof-of-delivery photos, the driver, who
  * comes as three capitals, and the map position are never read.
  */
 export function parseCdl(payload: unknown, raw: string): CarrierResult {
@@ -100,7 +102,7 @@ export function parseCdl(payload: unknown, raw: string): CarrierResult {
   const stage = newest.stage as Stage | undefined;
   const { destinationCity, destinationState, podName } = payload.trackingInformation;
   const town = [clean(destinationCity, 100), clean(destinationState, 20)].filter(Boolean).join(', ');
-  const spot = stage === 'delivered' ? clean(podName, 160) : '';
+  const proof = stage === 'delivered' ? clean(podName, 160) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -109,7 +111,7 @@ export function parseCdl(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: newest.time! } : {}),
     ...(town ? { receiver_address: town } : {}),
-    ...(spot ? { delivery_note: spot } : {}),
+    ...(proof ? (SPOT.test(proof) ? { delivery_note: proof } : { signed_by: proof }) : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

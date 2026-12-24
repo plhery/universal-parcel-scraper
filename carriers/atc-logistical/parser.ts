@@ -85,8 +85,7 @@ function eventOf(local_time: string, code: string, description: string, location
 /**
  * The tracking page for one number: the tracker's reply, which the page's script reads, holding
  * the consignment's milestones and the manifests it travelled on. The reply must name the whole
- * number asked. Names, phone numbers, addresses, the invoice, charges and vehicles stay behind;
- * dates keep the tracker's wall clock, as it gives no zone.
+ * number asked. The parties' phone numbers, the invoice, charges and vehicles stay behind; dates keep the tracker's wall clock, as it gives no zone.
  */
 export function parseAtcPage(html: string, number: string): CarrierResult {
   if (typeof html !== 'string' || !html) return invalid('ATC returned an empty page');
@@ -160,7 +159,8 @@ export function parseAtcPage(html: string, number: string): CarrierResult {
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address || town ? { receiver_address: [address, town].filter(Boolean).join('\n') } : {}),
     // The page names the driver of the delivery run from these.
-    ...courierFields([{ name: text(general.TempoDriver, 80), phone: text(general.TempoDriverMobileNo, 40) }]),
+    ...(stage === 'out_for_delivery' || stage === 'delivered'
+      ? courierFields([{ name: text(general.TempoDriver, 80), phone: text(general.TempoDriverMobileNo, 40) }]) : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

@@ -65,6 +65,9 @@ describe('Fardar International tracking lookup', () => {
     const result = parseFandaguoji(raw('indonesia'), INDONESIA);
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED', last_update_local: '2026-11-13T16:25:00',
       signed_by: 'NAMA', destination_country: 'ID' });
+    const signer = (words: string) => parseFandaguoji(raw('indonesia').replaceAll('RECEIVED BY NAMA', `RECEIVED BY ${words}`), INDONESIA).signed_by;
+    expect(signer('NAMA / 0812 0000 0000')).toBe('NAMA');
+    expect(signer('CUSTOMER')).toBeUndefined();
     expect(result).not.toHaveProperty('delivery_carrier');
     const descriptions = result.events!.map((event) => event.description);
     expect(descriptions).toContain('SPPB:FINISHED CUSTOM CLEARANCE');

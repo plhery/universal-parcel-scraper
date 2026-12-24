@@ -113,9 +113,12 @@ describe('ATC replies', () => {
     const text = JSON.stringify(result);
     for (const hidden of ['SAMPLE CONTACT', '9000000', 'INV-0001', 'UP32KN6405', 'BO0434']) expect(text).not.toContain(hidden);
     expect(viewerText(result)).not.toMatch(/SAMPLE CONSIGNEE|SAMPLE ADDRESS|AKBAR PUR/);
-    const driven = parseAtcPage(consignment({ TempoDriver: 'SAMPLE DRIVER', TempoDriverMobileNo: '9000000009' }), OTHER);
+    const run = { TempoDriver: 'SAMPLE DRIVER', TempoDriverMobileNo: '9000000009' };
+    const driven = parseAtcPage(consignment({ CurrentStatus: 'LEFT FOR DELIVERY', ...run }), OTHER);
     expect(driven).toMatchObject({ courier_name: 'SAMPLE DRIVER', courier_phone: '9000000009' });
     expect(viewerText(driven)).not.toMatch(/SAMPLE DRIVER|9000000009/);
+    // Before the round the driver is nobody the recipient waits for.
+    expect(parseAtcPage(consignment(run), OTHER)).not.toHaveProperty('courier_name');
   });
 
   it('reads a delivered consignment’s milestones at its delivery branch, with their clocks', () => {

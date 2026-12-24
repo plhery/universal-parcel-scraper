@@ -4,7 +4,7 @@
   "req.data.dimension": "Width, height and length without a unit.",
   "req.data.progress": "The step of the page's progress rail; the scans decide the stage.",
   "req.data.px[]": "The numbers of the shipment's other pieces.",
-  "req.data.trackDetails[].Recipient": "Who took the parcel, again on the scan; the shipment's own field is read.",
+  "req.data.trackDetails[].Recipient": "Who took the parcel: the scan's own words, which are read, name them too.",
   "req.data.trackDetails[].status[]": "A changed reply made up by a test.",
   "req.data.type": "The kind of shipment, parcel or document, not a service's name."
 }

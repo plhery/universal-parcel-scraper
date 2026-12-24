@@ -35,7 +35,7 @@ tracking page shows.
   with the shared wording rules for the rest.
 - The feed's overall status, in 17TRACK's vocabulary, is not read: it is `InTransit` for an
   order whose only scan is its submitted details.
-- `carrier` is the shipper's name, sometimes after its account number, which is dropped. The
+- `carrier` is the shipper's name, whose digits can be part of it ("9999-0000 Québec inc."). The
   destination is a country alone. The shipper's own reference for the parcel is not read.
 
 ## Numbers

@@ -16,8 +16,8 @@ Scan clocks have no offsets and remain local. Vehicle position updates, coordina
 postcodes are excluded. Driver dispatch alone does not establish that the freight is out for
 delivery.
 
-The estimate is the day under the tracker's "Est delivery", with the hours of the delivery
-appointment when it is that day's. `signedBy`, which Day & Ross's shipment page labels "Received
+The estimate is the delivery appointment with its hours, else the estimated day. The delivery date,
+which the tracker puts first under "Est delivery", is the day of the delivery. `signedBy`, which Day & Ross's shipment page labels "Received
 by", is who signed for a delivery. The destination is its town, province and country, as the
 tracker shows it: the reply also holds the shipper's and the consignee's names and contacts, the
 charges and the freight's dimensions, which the tracker does not show and the adapter does not

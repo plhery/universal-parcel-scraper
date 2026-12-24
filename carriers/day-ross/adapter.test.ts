@@ -67,7 +67,8 @@ describe('Day & Ross', () => {
     const appointment = { deliveryAppointment: '2026-04-18T08:00:00', deliverByEnd: '2026-04-18T17:00:00', estimatedDeliveryDate: '2026-04-17T17:00:00' };
     expect(planned(appointment)).toMatchObject({ current_stage: 'accepted', expected_delivery: '2026-04-18 08:00–17:00' });
     expect(planned(appointment)).not.toHaveProperty('signed_by');
-    expect(planned({ ...appointment, deliveryDate: '2026-04-20T10:00:00' }).expected_delivery).toBe('2026-04-20');
+    // The delivery date is the day it was delivered, never a plan.
+    expect(planned({ deliveryDate: '2026-04-20T10:00:00' }).expected_delivery).toBeNull();
     expect(planned({ estimatedDeliveryDate: '2026-04-17T17:00:00' }).expected_delivery).toBe('2026-04-17');
     // A day behind the scans is the plan they overtook.
     expect(planned({ estimatedDeliveryDate: '2026-04-15T17:00:00' }).expected_delivery).toBeNull();

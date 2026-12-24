@@ -6,8 +6,7 @@
  * town and a day. A shipment not yet collected has no event and a notice in place of the journey.
  * A reference the tracker does not hold gets HTTP 404 and an error card repeating it.
  *
- * The page also shows the sender's and the receiver's towns and the receiver's name; none of
- * them is read.
+ * The page also names the receiver with the town, which is read, and the sender's town, which is not.
  */
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';

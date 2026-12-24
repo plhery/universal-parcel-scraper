@@ -87,6 +87,20 @@ describe('CDL tracking adapter', () => {
     expect(parseCdl(timed, LABEL)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Package Scanned at Delivery' });
   });
 
+  it('tells a proof of delivery that names no spot as the signatory', () => {
+    const left = (podName: string) => {
+      const payload = fixture('delivered');
+      payload.trackingInformation.podName = podName;
+      return parseCdl(payload, LABEL);
+    };
+    expect(left('LOADING DOCK')).toMatchObject({ delivery_note: 'LOADING DOCK' });
+    expect(left('LOADING DOCK')).not.toHaveProperty('signed_by');
+    const signed = left('SAMPLENAME');
+    expect(signed).toMatchObject({ signed_by: 'SAMPLENAME' });
+    expect(signed).not.toHaveProperty('delivery_note');
+    expect(viewerText(signed)).not.toContain('SAMPLENAME');
+  });
+
   it('keeps a parcel the shipper has not handed over registered, and sorts scans by their clocks', () => {
     const result = parseCdl(fixture('in-transit'), '1999999800');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-07-08T00:52:13-04:00' });

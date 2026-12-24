@@ -17,8 +17,6 @@ const NUMBER = /^(?:SR|DS)\d{12}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
 // The feed's notice for a number it holds no parcel under.
 const NO_MATCH = /^tracking number not found\.?$/i;
-// The account number before a shipper's name: "9999-0000 <name>".
-const ACCOUNT = /^\d[\d-]{3,}\s+/;
 const MAX_ROWS = 200;
 
 /** A number for FleetExpress's tracker, in capitals; anything else is not one FleetExpress issues. */
@@ -79,7 +77,7 @@ function projectRow(row: unknown, index: number): Scan | null {
  * message and sometimes a place, and an overall status in 17TRACK's
  * vocabulary, which is not read. A number it holds no parcel under is HTTP 200
  * with the notice `Tracking number not found`. The reply must name the number
- * asked. `carrier` is the shipper's name, sometimes after its account number.
+ * asked. `carrier` is the shipper's name.
  * The shipper's own reference and the origin are never read.
  */
 export function parseFleetex(payload: unknown, raw: string): CarrierResult {
@@ -115,7 +113,7 @@ export function parseFleetex(payload: unknown, raw: string): CarrierResult {
   // The newest staged scan settles the status.
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const shipper = clean(payload.carrier, 160).replace(ACCOUNT, '');
+  const shipper = clean(payload.carrier, 160);
   // "CA" or "Canada".
   const country = countryCode(clean(payload.destCountry, 60));
   return {

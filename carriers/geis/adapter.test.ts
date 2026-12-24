@@ -65,6 +65,8 @@ describe('Geis direct tracking', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Arrival to gateway',
       last_update_local: '2026-05-29T19:25:00', weight_kg: 40 });
     expect(result).not.toHaveProperty('signed_by');
+    // "Company address" is where it goes, not how.
+    expect(result).not.toHaveProperty('service_name');
     expect(result.events?.map(event => [event.time ?? event.local_time, event.provider_code, event.location])).toEqual([
       ['2026-05-29T19:25:00', '40', undefined],
       ['2026-05-28T08:00:00+02:00', '120', 'Vzorová, SK'],

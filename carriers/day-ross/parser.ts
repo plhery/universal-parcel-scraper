@@ -46,14 +46,14 @@ function localClock(value: unknown): string | undefined {
 }
 
 /**
- * The day under "Est delivery" on the tracker: the delivery date, else the delivery appointment, else the estimate. An
- * appointment on that day gives its hours, as the tracker's "Appointment details" does.
+ * The day planned for the delivery: the appointment, with its hours as the tracker's "Appointment details" gives them,
+ * else the estimate. The delivery date, which the tracker puts first under "Est delivery", is the day it was delivered.
  */
 function estimate(payload: Record<string, unknown>, newestFirst: readonly CarrierEvent[]): WindowEstimate {
   const [booked, until] = [localClock(payload.deliveryAppointment), localClock(payload.deliverByEnd)];
-  const day = (localClock(payload.deliveryDate) ?? booked ?? localClock(payload.estimatedDeliveryDate))?.slice(0, 10);
+  const day = (booked ?? localClock(payload.estimatedDeliveryDate))?.slice(0, 10);
   if (!day || !isDayAhead(day, newestFirst, (event) => event.local_time as string)) return { expected_delivery: null };
-  return booked && until && booked.slice(0, 10) === day ? windowEstimate(booked, until) : { expected_delivery: day };
+  return booked && until ? windowEstimate(booked, until) : { expected_delivery: day };
 }
 
 export function parseDayRoss(payload: unknown, raw: string, order: Record<string, unknown>): CarrierResult {
