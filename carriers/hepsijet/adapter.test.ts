@@ -69,7 +69,7 @@ describe('HepsiJET HTTP adapter', () => {
       last_status_text: 'Teslim edildi - Sample P***** (Kendi)', last_update: '2026-03-12T16:41:05+03:00',
       delivered_at: '2026-03-12T16:41:05+03:00', expected_delivery: null, service_name: 'Standart Teslimat',
       receiver_name: 'S***** P*****', receiver_address: 'S*** M*** 1*** S*** N*** 0***\nÖRNEKKÖY / Örnekşehir',
-      signed_by: 'S***** P***** (Kendi)' });
+      signed_by: 'S***** P***** (Kendi)', sender_name: 'Sample Shop' });
     expect(result.events).toHaveLength(6);
     expect(result.events!.slice(0, 3).map((event) => [event.provider_code, event.stage, event.location ?? null, event.description])).toEqual([
       // "With the recipient" is no place.
@@ -77,7 +77,7 @@ describe('HepsiJET HTTP adapter', () => {
       ['DELIVERING', 'out_for_delivery', 'Örnekköy Dağıtım Merkezi', 'Kurye Dağıtıma Çıktı'],
       ['DISPATCHING', 'in_transit', 'Örnekköy Dağıtım Merkezi', 'Teslimat Şubesinde'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Shop|SAMPLE|1000001|Alıcıda/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|1000001|Alıcıda/);
     // Without the scan's own name, the shipment's is the one who took the parcel.
     expect(parseHepsijet(changed('delivered', (shipment) => { delete shipment.transactions.at(-1)!.deliveredPerson; }), DELIVERED))
       .toMatchObject({ signed_by: 'S***** P*****' });
@@ -156,7 +156,7 @@ describe('HepsiJET HTTP adapter', () => {
   it('reads a customer’s return from its booking to the branch, addressed to the merchant, without an estimate', () => {
     const result = parseHepsijet(fixture('return-pickup'), PICKUP);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Dağıtım Merkezine Ulaştı',
-      expected_delivery: null, receiver_name: 'SAMPLE_MERCHANT', receiver_address: 'ÖRNEKKÖY / Örnekşehir' });
+      expected_delivery: null, sender_name: 'S***** K*****', receiver_name: 'SAMPLE_MERCHANT', receiver_address: 'ÖRNEKKÖY / Örnekşehir' });
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.location ?? null, event.description])).toEqual([
       ['COLLECTED', 'accepted', 'Tepeköy Dağıtım Merkezi', 'Dağıtım Merkezine Ulaştı'],

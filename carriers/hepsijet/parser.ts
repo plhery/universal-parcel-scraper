@@ -172,6 +172,8 @@ export function parseHepsijet(payload: unknown, raw: string): CarrierResult {
   // A customer's return is addressed to the merchant, whom `receiver` names.
   const receiver = text(shipment, 'receiver', 160) || text(shipment, 'recipientName', 160);
   const address = addressed(shipment);
+  // A marketplace's shop, else who sent the parcel: a customer's name is masked.
+  const sender = text(shipment, 'senderMerchant', 160) || text(shipment, 'sender', 160);
   const signedBy = delivered ? takenBy.get(delivered) || text(shipment, 'deliveredPerson', 160) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -181,6 +183,7 @@ export function parseHepsijet(payload: unknown, raw: string): CarrierResult {
     expected_delivery: current?.provider_leg === 'return' ? null : promised(shipment, stage),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),

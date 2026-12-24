@@ -46,7 +46,7 @@ returns. Tracked through the lookup its tracking page makes.
   which is not kept.
 - The recipient's name and address are read masked, as the reply gives them, and a delivery's
   scan names who took the parcel. A customer's return is addressed to the merchant. The sender
-  and the merchant account are not kept. The page's courier map comes from a second request that
+  is the marketplace's shop, or a customer under a masked name. The merchant's account is not kept. The page's courier map comes from a second request that
   the adapter does not make.
 
 ## Limitations
