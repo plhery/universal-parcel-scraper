@@ -3,6 +3,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -112,6 +113,8 @@ export function parseBuyer1688(body: string, raw: string, readAt = Date.now()): 
   const arrival = rows.findIndex((row) => IN_CHINA.test(row.text));
   const seen = new Set<string>();
   const read: CarrierEvent[] = [];
+  // Each scan's whole sentence, for the courier, the signer and the point it names.
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, row] of rows.entries()) {
     const description = buyer1688Text(row.text);
     if (!description) continue;
@@ -122,12 +125,14 @@ export function parseBuyer1688(body: string, raw: string, readAt = Date.now()): 
     const zone = china ? CHINA : TORONTO;
     const instant = firstOccurrence(DateTime.fromISO(row.local, { zone }));
     const staged = buyer1688Stage(description);
-    read.push({
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: china ? 'destination' : 'carrier' } : {}),
       local_time: row.local, ...(row.location ? { location: row.location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, textFromHtml(row.text, 2000));
+    read.push(event);
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // The platform lists the rows in the order they happened, across both clocks; that order stands.
@@ -146,6 +151,7 @@ export function parseBuyer1688(body: string, raw: string, readAt = Date.now()): 
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(arrival >= 0 || handoff.delivery_carrier ? { destination_country: 'CN' } : {}),
     ...handoff,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
