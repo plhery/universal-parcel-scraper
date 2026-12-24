@@ -1,0 +1,5 @@
+{
+  "props.pending[]": "The numbers the page is still looking up.",
+  "url": "The address of the page.",
+  "version": "The version of the page's script."
+}

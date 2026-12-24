@@ -1,0 +1,4 @@
+{
+  "result[].status[]": "A changed reply made up by a test.",
+  "result[].tracking_number": "The number asked again; the shipment's own is read beside it."
+}

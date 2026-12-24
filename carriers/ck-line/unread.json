@@ -1,0 +1,8 @@
+{
+  "resData[].CMVFOE": "Whether the container is full or empty, which the move's words say.",
+  "resData[].FRTPOR": "The code of the port of loading, which the moves name.",
+  "resData[].FRTPVY": "The code of the port of delivery, which the moves name.",
+  "resData[].FRTVVD": "The vessel and its voyage, for which a result has no field.",
+  "resData[].OUTSTS": "A code no page of the line explains.",
+  "resMeta.resultMsg": "The service's words for its answer, whose code is read."
+}

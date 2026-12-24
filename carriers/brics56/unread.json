@@ -1,0 +1,4 @@
+{
+  "count": "How many parcels the reply holds.",
+  "results[].summary.days": "How many days the parcel has been on its way, which the scans tell."
+}

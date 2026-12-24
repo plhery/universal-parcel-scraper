@@ -1,0 +1,5 @@
+{
+  "data.OrderPublic.Status.subtype": "The number of the status whose name is read.",
+  "data.OrderPublicTrackCode[].__typename": "The name of the record's type.",
+  "errors[].message": "The service's words for a query it refused."
+}

@@ -1,0 +1,5 @@
+{
+  "Items[].Date": "The day of the rows under it, whose own clocks are read.",
+  "Items[].DeliveryStatus[].DateString": "The row's day in words; its clock is read from `DateTime`.",
+  "Items[].DeliveryStatus[].Id": "The row's record key."
+}

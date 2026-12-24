@@ -1,0 +1,5 @@
+{
+  "count.*": "How many of the numbers asked are in each state.",
+  "data[].message": "The service's words for a number it does not hold, whose code is read.",
+  "message": "The service's words for a request it refused, which its code tells."
+}

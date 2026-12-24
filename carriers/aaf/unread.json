@@ -1,0 +1,5 @@
+{
+  "data[].id": "The row's record key.",
+  "timestamp": "When the service wrote the reply.",
+  "traceId": "Names the request in the service's logs."
+}

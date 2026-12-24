@@ -1,0 +1,9 @@
+{
+  "barcode": "The picture of the number's barcode.",
+  "data[].steps[].place_index": "The postcode of the office whose name is read.",
+  "data[].steps[].system": "Which of the post's systems reported the scan.",
+  "data[].steps[].timestamp": "The scan's clock counted as if it were always Minsk's; the clock itself is read from `created_at`.",
+  "errors.*": "Why the form refused the number, in words; the refusal itself is read.",
+  "message": "The words of the refusal, which its HTTP status tells.",
+  "uuid": "The record's key."
+}

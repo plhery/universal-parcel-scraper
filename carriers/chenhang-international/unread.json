@@ -1,0 +1,7 @@
+{
+  "body[].packageType": "Whether the shipment is a parcel or documents, for which a result has no field.",
+  "body[].pcs": "How many pieces the shipment has, for which a result has no field.",
+  "body[].status": "The state in words, which the newest row says too.",
+  "body[].transType": "A route and its means of transport; nothing shows it is the name of the service the parcel was sent with.",
+  "message": "The service's words for its answer, whose code is read."
+}
