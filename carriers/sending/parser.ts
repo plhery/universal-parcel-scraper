@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { isSendingNotice, isSendingReceipt, sendingMappedStage, sendingPhaseStage, sendingReceiver, sendingStage } from './status.js';
+import { isSendingNotice, isSendingReceipt, sendingGoesBack, sendingMappedStage, sendingPhaseStage, sendingReceiver, sendingStage } from './status.js';
 
 export const PROVIDER = 'Sending';
 // A page with a long history is under 50 kB.
@@ -147,9 +147,10 @@ export function parseSending(html: string, raw: string): CarrierResult {
   let stage = decider?.stage as Stage | undefined;
   let source = decider?.stage_source;
   let text = (decider ?? events[0]!).description!;
-  // A delivered parcel and one written off as missing end on the rail, whatever the last scan says.
+  // A delivered parcel, one written off as missing and one that goes back end on the rail, whatever the last scan says.
   const ended = sendingPhaseStage(phase);
-  const declared = ended && ended !== stage;
+  const goesBack = sendingGoesBack(phase) && stage !== 'returned';
+  const declared = ended && ended !== stage && (goesBack || !sendingGoesBack(phase));
   if (declared) {
     stage = ended;
     source = 'carrier_map';
@@ -162,6 +163,7 @@ export function parseSending(html: string, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     ...(declared ? { provider_code: phase } : {}),
+    ...(goesBack ? { return_state: 'under_way' as const } : {}),
     last_status_text: text,
     last_update: null,
     last_update_local: events[0]!.local_time,

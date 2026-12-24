@@ -28,9 +28,11 @@ Tracks Sending shipments through the lookup the search page on sending.es makes.
 - The wordings are mapped in [status.ts](status.ts). An address the recipient corrected keeps
   the stage of the scan before it, or puts a parcel with a wrong address back in transit. ParcelsApp relays some scans in its own English at the
   tracker's minute; those are stored in the tracker's wording, so both copies read alike.
-- The page's progress rail has a phase. Its end phases, delivered and `FALTA DEFINITIVA` for a
-  parcel written off as missing, set the current status even when the scans stop earlier. Its
-  other phases are coarser than the scans and are not read.
+- The page's progress rail has a phase. Its end phases, delivered, `FALTA DEFINITIVA` for a
+  parcel written off as missing and `DEVUELTA` for one that goes back to its sender, set the
+  current status even when the scans stop earlier. `DEVUELTA` stands from the order to return the
+  parcel on, so it reads as a return under way. The other phases are coarser than the scans and
+  are not read.
 - Each scan keeps its wording and the town of the branch. The receipt row beside a delivery,
   `Recibido` and the name of whoever took the parcel, is a scan of the delivery and gives
   `signed_by`; one away from a delivery keeps the stage of the scan before it. The recipient's

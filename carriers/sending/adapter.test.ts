@@ -131,6 +131,21 @@ describe('Sending tracking adapter', () => {
     expect(parseSending(collected, DELIVERED)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Mercancia recogida' });
   });
 
+  it('reads the rail that says "Devuelta" as a parcel going back, whatever its last scan', () => {
+    const back = (last: string) => edit($ => {
+      $('#timeline td[fase="FALT"]').attr('fase', 'DEVU').find('span').text('DEVUELTA');
+      $('#tracking td.info h1').first().text(last);
+      $('script').last().text($('script').last().text().replace('"FALT"', '"DEVU"'));
+    }, page('missing'));
+    expect(parseSending(back('Has sido ausente'), MISSING)).toMatchObject({ status: 'exception', current_stage: 'exception', provider_code: 'DEVU',
+      return_state: 'under_way', last_status_text: 'DEVUELTA' });
+    // The scan that orders the return says it itself, a day or more before the sender has the parcel.
+    const ordered = parseSending(back('Ordenada devolucion'), MISSING);
+    expect(ordered).toMatchObject({ current_stage: 'exception', return_state: 'under_way', last_status_text: 'Ordenada devolucion' });
+    expect(ordered).not.toHaveProperty('provider_code');
+    expect(parseSending(page('missing'), MISSING)).not.toHaveProperty('return_state');
+  });
+
   it("reads the tracker's not-found page as not found, and recognizes by the same lookup", async () => {
     await expect(carrier(tracker(notFound, ABSENT)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
     await expect(carrier(tracker(notFound, ABSENT)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });

@@ -39,12 +39,14 @@ const RECEIPT = /^RECIBIDO(?:\s|$)/;
 /**
  * The progress rail's phases, from the page's `estado`. Collection,
  * transit and delivery round are coarser than the scans and are not read; a
- * delivered parcel and one written off as missing ("falta definitiva") are
- * the carrier's own end states.
+ * delivered parcel, one written off as missing ("falta definitiva") and one
+ * that goes back ("devuelta") are the carrier's own end states. The last stands
+ * from the scan that orders the return on, before the sender has the parcel.
  */
 const PHASES: ReadonlyMap<string, Stage> = new Map([
   ['ENTR', 'delivered'],
   ['FALT', 'exception'],
+  ['DEVU', 'exception'],
 ]);
 
 // ParcelsApp's English for the tracker's scans, at the same minute as the
@@ -85,6 +87,9 @@ export function sendingReceiver(wording: string): string {
 export function sendingPhaseStage(phase: string): Stage | undefined {
   return PHASES.get(phase);
 }
+
+/** Whether a rail phase says the parcel goes back to its sender. */
+export const sendingGoesBack = (phase: string): boolean => phase === 'DEVU';
 
 /** A scan's stage: its wording, else the shared wording rules, else nothing. */
 export function sendingStage(wording: string): ClassifiedWording | null {
