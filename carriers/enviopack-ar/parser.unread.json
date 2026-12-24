@@ -1,0 +1,6 @@
+{
+  "[].correo.telefono": "The telephone number of the courier company whose name is read.",
+  "[].fecha_estimada_de_entrega": "A delivery estimate that neither of Envíopack's trackers shows its visitors.",
+  "[].modalidad": "The delivery mode as a letter, which neither of Envíopack's trackers shows.",
+  "code": "The HTTP status again."
+}
