@@ -3,7 +3,7 @@
  * that names neither: a line that relays another carrier's scans passes on the sentence without the field.
  */
 import { DateTime } from 'luxon';
-import { calendarDay } from '../time/index.js';
+import { calendarDay, firstOccurrence } from '../time/index.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { collectBy } from './pickup.js';
 import { clocks } from './registration.js';
@@ -63,7 +63,7 @@ const ZONE = 'Europe/Paris';
 
 /** The calendar day `days` after a scan's own, in Paris, or null for a scan without a day. */
 export function daysAfterScan(event: CarrierEvent, days: number): string | null {
-  const at = event.time ? DateTime.fromISO(event.time, { setZone: true }).setZone(ZONE) : DateTime.fromISO(event.local_time ?? '', { zone: ZONE });
+  const at = event.time ? DateTime.fromISO(event.time, { setZone: true }).setZone(ZONE) : firstOccurrence(DateTime.fromISO(event.local_time ?? '', { zone: ZONE }));
   return at.isValid ? at.plus({ days }).toISODate() : null;
 }
 
