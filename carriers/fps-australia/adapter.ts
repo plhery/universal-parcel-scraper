@@ -9,6 +9,7 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -145,6 +146,8 @@ export function parseFpsAustraliaReply(body: string, status: number, raw: string
     last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
+    // The page's script prints it as it comes: no reply has shown its form, nor whether it is the port's or the door's.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ 'data.shipment.estimatedArrival': data.shipment.estimatedArrival })),
     events,
   };
 }

@@ -22,7 +22,7 @@ freight into Australia, with offices in Melbourne, Sydney, Brisbane and Fremantl
   `local_time`. The adapter reads ISO dates and the day-first forms 20/11/2026 and 20 Nov 2026, with or without a
   time; any other form is an error, not a guess.
 - Milestones are staged by the shared wording rules. The shipment's status line is the result's status text. The
-  estimated arrival is not read.
+  estimated arrival, whose form no reply has shown, is named in `unread_estimates` until the delivery.
 
 ## Limitations
 

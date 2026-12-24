@@ -46,7 +46,7 @@ describe('FPS Australia', () => {
       ['2026-11-02', 'Shanghai', 'Booking received'],
     ]);
     expect(result).toMatchObject({ last_status_text: 'In transit', last_update: null, last_update_local: '2026-11-20T09:15:00',
-      expected_delivery: null });
+      expected_delivery: null, unread_estimates: ['data.shipment.estimatedArrival'], unread_estimate_values: { 'data.shipment.estimatedArrival': '2026-12-10' } });
   });
 
   it('reads the date forms the page may print, keeping an offset as an instant', () => {
@@ -58,6 +58,7 @@ describe('FPS Australia', () => {
     const result = parseFpsAustraliaReply(found([milestone('Delivered', '2026-11-21T10:00:00+11:00', true)]), 200, UNKNOWN);
     expect(result).toMatchObject({ current_stage: 'delivered', status: 'delivered', last_update: '2026-11-21T10:00:00+11:00' });
     expect(result).not.toHaveProperty('last_update_local');
+    expect(result).not.toHaveProperty('unread_estimates');
   });
 
   it('reads a shipment with no completed milestone as listed without history, and several shipments as inconclusive', () => {
