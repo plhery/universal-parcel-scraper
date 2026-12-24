@@ -42,7 +42,8 @@ recipient's postcode through the lookup behind its tracking page.
   the page's sentence in brackets: it can name who took the shipment. Other scans' free text is
   the depots' own and is not read.
 - The header's delivering end gives the recipient's postcode and town (`receiver_address`) and
-  country. The weight, the sender's town and the partners' contact details are not read.
+  country, and the header gives the weight in kilograms. The sender's town and the partners' contact
+  details are not read.
 
 ## Numbers
 

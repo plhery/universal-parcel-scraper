@@ -61,7 +61,7 @@ describe('IDS Logistik tracking adapter', () => {
     const result = parseIdsReply(fixture('delivered'), DELIVERED, POSTCODE, towns);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Ihre Sendung wurde zugestellt. (Received by Erika Beispiel)', last_update: '2026-03-26T10:15:00+01:00',
-      delivered_at: '2026-03-26T10:15:00+01:00', receiver_address: '00000 Synthetic Recipient Town', destination_country: 'DE' });
+      delivered_at: '2026-03-26T10:15:00+01:00', receiver_address: '00000 Synthetic Recipient Town', destination_country: 'DE', weight_kg: 38.5 });
     expect(result.events!.map((event) => [event.time, event.location, event.stage, event.provider_code])).toEqual([
       ['2026-03-26T10:15:00+01:00', 'Beispielhausen', 'delivered', '27'],
       ['2026-03-26T08:00:00+01:00', 'Beispielhausen', 'out_for_delivery', '40'],
@@ -87,7 +87,7 @@ describe('IDS Logistik tracking adapter', () => {
       'Ihre Sendung wurde abgeholt und befindet sich in unserem Versanddepot.',
     ]);
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:pickup|internal|arrival|tour|Sender)|SYNTHETIC|38\.5|00001/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:pickup|internal|arrival|tour|Sender)|SYNTHETIC|00001/);
   });
 
   it('reads a parcel on its way with the repeated hour as its first occurrence, and only the depot’s own arrival', () => {

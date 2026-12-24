@@ -5,7 +5,7 @@ import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundErro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { AT_END_DEPOT_CODES, DELAY_CODES, IDS_BORDERED, IDS_CODES, IDS_MP, IDS_STEPS } from './status.js';
 
@@ -85,6 +85,13 @@ function depotOf(header: JsonObject, key: 'start' | 'end'): string {
   if (end === null || end === undefined) return '';
   if (!isRecord(end)) throw new SchemaError(PROVIDER, `IDS Logistik returned an invalid ${key} depot`);
   return text(end, 'depotId', 16);
+}
+
+/** The header's weight in kilograms, "38.5" or "12". */
+function weightOf(header: JsonObject): Pick<CarrierResult, 'weight_kg'> {
+  const text = cleanScalar(header.weight, 16);
+  const kilos = /^\d{1,5}(?:\.\d{1,3})?$/.test(text) ? Number(text) : 0;
+  return kilos > 0 ? { weight_kg: kilos } : {};
 }
 
 /** The postcode and town of the header's delivering end, which are the recipient's, and its country. */
@@ -217,6 +224,7 @@ export function parseIdsReply(payload: unknown, raw: string, rawPostcode: string
     last_update: events[0]?.time ?? null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...recipientOf(header),
+    ...weightOf(header),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

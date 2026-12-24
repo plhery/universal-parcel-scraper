@@ -60,7 +60,8 @@
       "history",
       "location",
       "delivered_at",
-      "recipient_address"
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
