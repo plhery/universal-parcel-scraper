@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { stages } from './status.js';
@@ -37,6 +38,12 @@ function movement(row: unknown): Movement | undefined {
   };
 }
 
+/** The country of the bill's port of destination, whose UN/LOCODE starts with it. */
+function destinationOf(header: unknown): string | null {
+  const port = isRecord(header) && isRecord(header.routePortOfDestination) ? header.routePortOfDestination.routeLoCode : undefined;
+  return typeof port === 'string' && /^[A-Z]{2}[A-Z0-9]{3}$/.test(port) ? countryCode(port.slice(0, 2)) : null;
+}
+
 export function parseTracking(data: unknown, number: string): CarrierResult {
   if (!Array.isArray(data)) throw new SchemaError(provider, 'Leschaco did not return a shipment list');
   if (!data.length) throw new NotFoundError(provider);
@@ -53,10 +60,11 @@ export function parseTracking(data: unknown, number: string): CarrierResult {
     .filter((event): event is Movement => event !== undefined).reverse();
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Leschaco listed the bill without any actual movements', { reason: 'listed' });
-  const stage = latest.stage;
+  const stage = latest.stage, destination = destinationOf(matching.shipmentHeaderDto);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update: latest.time, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update: latest.time, last_update_local: latest.local_time,
+    ...(destination && { destination_country: destination }), events,
   };
 }

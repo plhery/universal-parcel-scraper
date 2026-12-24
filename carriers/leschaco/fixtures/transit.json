@@ -2,6 +2,7 @@
   {
     "shipmentHeaderDto": {
       "shipmentNumber": "261013270093",
+      "routePortOfDestination": { "routeLoCode": "USNYC" },
       "status": 1,
       "statusName": "In Transit"
     },

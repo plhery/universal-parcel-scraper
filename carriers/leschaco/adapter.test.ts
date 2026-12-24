@@ -16,7 +16,7 @@ it('uses the exact bill in the public shipment list and omits estimated movement
     'https://visible-api.leschaco.com/v1/Tracking/Anonymous/' + number,
     expect.objectContaining({ signal: expect.any(AbortSignal) }),
   );
-  expect(result).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-11-05T00:00:00' });
+  expect(result).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-11-05T00:00:00', destination_country: 'US' });
   expect(result.events?.map(event => [event.description, event.location])).toEqual([
     ['Departure', 'Antwerpen'], ['Loaded', 'Antwerpen'], ['Gate In CFS', 'Antwerpen'],
   ]);
@@ -27,6 +27,12 @@ it('preserves empty equipment return as a dated scan with an unresolved stage', 
   expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Gate In Empty', last_update_local: '2026-10-23T11:31:00' });
   expect(result.current_stage).toBeUndefined();
   expect(result.events).toHaveLength(12);
+});
+
+it('takes the destination country from a port code alone', () => {
+  const country = (port: unknown) => parseTracking(transit.map(row => ({ ...row, shipmentHeaderDto: { ...row.shipmentHeaderDto, routePortOfDestination: port } })), 'ALRB261013270093').destination_country;
+  expect(country({ routeLoCode: 'BRSSZ' })).toBe('BR');
+  for (const port of [undefined, null, {}, { routeLoCode: '' }, { routeLoCode: 'New York' }]) expect(country(port), JSON.stringify(port)).toBeUndefined();
 });
 
 it('distinguishes an empty search from a nonmatching result', () => {

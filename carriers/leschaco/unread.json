@@ -1,0 +1,4 @@
+{
+  "[].shipmentHeaderDto.status": "The number of the shipment's state, whose movements are read.",
+  "[].shipmentHeaderDto.statusName": "The shipment's state. It says finished once the empty container is back, so the movements are read instead."
+}

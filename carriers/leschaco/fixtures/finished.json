@@ -2,6 +2,7 @@
   {
     "shipmentHeaderDto": {
       "shipmentNumber": "260908460495",
+      "routePortOfDestination": { "routeLoCode": "USCHS" },
       "status": 2,
       "statusName": "Finished"
     },
