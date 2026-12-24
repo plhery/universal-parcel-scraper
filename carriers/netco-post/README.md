@@ -33,8 +33,8 @@ NETCO POST is an express courier from Hanoi serving all of Vietnam. It is on Vie
   pickup. The waybill's status is the headline. It sets the stage when it settles the waybill
   (delivered, returned or cancelled) or when no scan has a stage.
 - `DealineTime` is the expected day, given while the waybill is not delivered.
-- The page shows the actual recipient's name and address, the weight and the pieces; the adapter
-  leaves them out.
+- The actual recipient's name and address are read, and the weight when its unit is the kilogram.
+  The number of pieces has no result field.
 
 ## Limitations
 

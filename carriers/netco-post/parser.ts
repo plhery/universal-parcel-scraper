@@ -5,15 +5,15 @@
  * `StatusName`, `ServiceName`, `Weight` and `Unit`, `Number` of pieces,
  * `CreateDate`, `DealineTime` for the expected day and `FinishDate`) and
  * `DataDetail`, its scans (`NoteCustomer`, else `Note`, at `DateTime`). The
- * waybill also names the actual recipient and address, which the adapter
- * leaves out.
+ * waybill also names the actual recipient (`CustomerName_Reality`) and their
+ * address (`CustomerAddress_Reality`).
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { netcoPostStage, statusMap } from './status.js';
 
@@ -261,6 +261,8 @@ export function parseNetcoPost(payload: unknown, rawNumber: string): CarrierResu
   const current = settled ?? (lead?.stage ? { stage: lead.stage as Stage, source: lead.stage_source ?? 'carrier_map' } : fromStatus);
   const latest = events[0];
   const service = text(waybill, 'ServiceName', 120);
+  const [recipient, address] = [cleanScalar(waybill.CustomerName_Reality, 120), cleanScalar(waybill.CustomerAddress_Reality, 250)];
+  const weight = /^kgs?$/i.test(cleanScalar(waybill.Unit, 16)) ? Number(cleanScalar(waybill.Weight, 16)) : 0;
   const expected = current?.stage === 'delivered' ? null : dayOf(text(waybill, 'DealineTime', 40));
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
@@ -270,6 +272,9 @@ export function parseNetcoPost(payload: unknown, rawNumber: string): CarrierResu
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(weight > 0 && Number.isFinite(weight) ? { weight_kg: weight } : {}),
     events,
   };
 }

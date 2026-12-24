@@ -6,6 +6,7 @@ import { discoverActionId, lookupActionId, pageChunks } from './action.js';
 import { adapter, NETCO_ACTION, NETCO_PAGE, NetcoPostTracker } from './adapter.js';
 import { actionResult, parseNetcoPost } from './parser.js';
 import { netcoPostStage } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const bytes = (name: string) => new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
 const found = bytes('found.txt');
@@ -50,7 +51,8 @@ describe('NETCO POST', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Giao hàng thành công',
       last_update: null, last_update_local: '2026-03-04T15:40:00', expected_delivery: null, service_name: 'Chuyển phát nhanh' });
-    expect(JSON.stringify(result)).not.toMatch(/Nguyễn|Example street/);
+    expect(result).toMatchObject({ receiver_name: 'Nguyễn Văn A', receiver_address: 'Example street, Example ward', weight_kg: 1.5 });
+    expect(viewerText(result)).not.toMatch(/Nguyễn|Example street/);
   });
 
   it('keeps an offset a scan states, gives the expected day while the waybill moves, and lets a settled status stand over its scans', () => {
