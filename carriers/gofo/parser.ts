@@ -197,7 +197,7 @@ export function parseGofo(payload: unknown, rawNumber: string, site: GofoSite = 
   const current = gofoStatus(String(latest.provider_code), latest.description) ?? gofoSummaryStatus(item.status);
   const service = clean(item.serviceName, 80);
   const weight = gofoWeight(item.weight);
-  const leftAt = current?.stage === 'delivered' ? LEFT_AT.exec(latest.description)?.[1]!.trim() : undefined;
+  const leftAt = current?.stage === 'delivered' ? LEFT_AT.exec(latest.description ?? '')?.[1]!.trim() : undefined;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: current && GOFO_ENDED_STAGES.has(current.stage) ? null : gofoDeliveryDate(item.estimatedArrivalTime),
