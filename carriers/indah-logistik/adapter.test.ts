@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, INDAH_LOGISTIK_API, IndahLogistikTracker } from './adapter.js';
 import { normalizeIndahLogistikNumber, parseIndahLogistik } from './parser.js';
@@ -58,7 +59,9 @@ describe('Indah Logistik HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paket telah diterima - Sample Recipient ( YANG BERSANGKUTAN )', last_update: null,
       last_update_local: '2026-03-06T15:42:08', service_name: 'Indah Logistic Cargo (Darat)', weight_kg: 10,
-      receiver_name: 'S***** R*******T', receiver_address: 'J* S****E N* 0*', signed_by: 'Sample Recipient ( YANG BERSANGKUTAN )' });
+      receiver_name: 'S***** R*******T', receiver_address: 'J* S****E N* 0*', signed_by: 'Sample Recipient ( YANG BERSANGKUTAN )',
+      courier_name: 'SAMPLE COURIER', courier_phone: '080000000000' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE COURIER|0800/);
     expect(rows(result)).toEqual([
       ['2026-03-06T15:42:08', 'delivered', null, 'Paket telah diterima - Sample Recipient ( YANG BERSANGKUTAN )'],
       // The repeated attempt is one row.
@@ -76,7 +79,7 @@ describe('Indah Logistik HTTP adapter', () => {
       ['2026-03-02T09:15:20', 'accepted', 'SAMPLE CITY', 'Transaksi'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.time && !event.provider_code)).toBe(true);
-    expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null }))
+    expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null, courier_name: null, courier_phone: null }))
       .not.toMatch(/S\*{5} S\*{4}R|SAMPLE (?:COURIER|DRIVER|GOODS)|SAMPLE\.|LINTAS|0800|B 000|RGZZ|ATZZ/);
   });
 

@@ -1,8 +1,8 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
-/** What the text after a wording's dash names: a branch or warehouse town, the receiver, or something else. */
-type Detail = 'place' | 'receiver' | null;
+/** What the text after a wording's dash names: a branch or warehouse town, the receiver, the courier, or something else. */
+type Detail = 'place' | 'receiver' | 'courier' | null;
 /** A wording's stage, and what the text after its dash names. */
 type Entry = readonly [stage: Stage, detail: Detail];
 
@@ -21,7 +21,7 @@ const WORDINGS: ReadonlyMap<string, Entry> = new Map([
   ['paket telah berangkat dari gudang transit', ['in_transit', 'place']],
   // The destination branch's warehouse, not the recipient.
   ['paket telah sampai di gudang tujuan', ['in_transit', 'place']],
-  ['paket sedang diantar oleh kurir', ['out_for_delivery', null]],
+  ['paket sedang diantar oleh kurir', ['out_for_delivery', 'courier']],
   // A delivery booked for a later run, such as one across islands; no attempt was made.
   ['pengantaran terjadwal', ['in_transit', null]],
   ['alamat tidak ditemukan / penerima tidak dapat di hubungi', ['failed_attempt', 'receiver']],

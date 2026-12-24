@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -49,13 +50,23 @@ interface Scan {
   readonly event: CarrierEvent;
   // Who the row names after its dash as the receiver, with their relation.
   readonly receiver: string;
+  // Who the round's row names after its dash, with the phone beside it.
+  readonly courier: NamedCourier | null;
+}
+
+/** The round's courier, "NAME KUR ZZT" without the role and branch codes, with the row's `SUPIR_TELP` as the phone. */
+function courierOf(detail: string, row: Record<string, unknown>): NamedCourier | null {
+  const name = detail.replace(/\s+KUR(?:IR)?(?:\s+[A-Z]{2,4})?$/, '');
+  const phone = cleanScalar(row.SUPIR_TELP, 40);
+  return name ? { name, ...(/\d{8}/.test(phone) ? { phone } : {}) } : null;
 }
 
 /**
  * A row's wording before its dash, with the town after it when the wording is
  * a movement. The delivery and an attempt keep the receiver's name and
- * relation after the dash. The courier's name, a scheduled delivery's note
- * and the detail of a wording the adapter does not know are left out.
+ * relation after the dash. The round's row names the courier there, read
+ * apart. A scheduled delivery's note and the detail of a wording the adapter
+ * does not know are left out.
  */
 function projectRow(row: Record<string, unknown>, index: number): Scan {
   const status = clean(row.status, 300);
@@ -66,6 +77,7 @@ function projectRow(row: Record<string, unknown>, index: number): Scan {
   const named = /^[\s\-–.]*$/.test(detail) ? '' : detail;
   const location = detailOf(wording) === 'place' ? named : '';
   const receiver = detailOf(wording) === 'receiver' ? named : '';
+  const courier = detailOf(wording) === 'courier' ? courierOf(named, row) : null;
   const description = receiver ? `${wording} - ${receiver}` : wording;
   const local = scanClock(row);
   const staged = indahLogistikStage(wording);
@@ -75,7 +87,7 @@ function projectRow(row: Record<string, unknown>, index: number): Scan {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, description, location]), index, event, receiver };
+  return { key: JSON.stringify([local, description, location]), index, event, receiver, courier };
 }
 
 /** A waybill text the lookup fills with a dash when it has none. */
@@ -151,8 +163,9 @@ export function parseIndahLogistik(payload: unknown, raw: string): CarrierResult
     throw new NoHistoryError(PROVIDER);
   }
   // Newest first; rows at the same second in the order the lookup lists them.
-  const events = scans.sort((a, b) => (a.event.local_time === b.event.local_time ? b.index - a.index
-    : String(b.event.local_time) < String(a.event.local_time) ? -1 : 1)).map((scan) => scan.event);
+  scans.sort((a, b) => (a.event.local_time === b.event.local_time ? b.index - a.index
+    : String(b.event.local_time) < String(a.event.local_time) ? -1 : 1));
+  const events = scans.map((scan) => scan.event);
 
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
@@ -174,6 +187,7 @@ export function parseIndahLogistik(payload: unknown, raw: string): CarrierResult
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...courierFields(scans.map((scan) => scan.courier)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -32,16 +32,17 @@ Android app makes.
 - A row's `status` is a wording, a dash and a detail. Movement wordings, and `Transaksi`, name
   a town after the dash, which becomes the location. The delivery and a failed attempt name the
   receiver and their relation, which their description keeps; the delivery's is the signatory.
-  The courier's name, a scheduled delivery's note and the detail of a wording the adapter does
-  not know are left out.
+  The round names the courier, read apart with the phone beside it and without the role and
+  branch codes after the name. A scheduled delivery's note and the detail of a wording the
+  adapter does not know are left out.
 - `Transaksi` is the booking at the counter of a branch or drop point, which weighs and prices
   the parcel, so it reads as accepted. `PENGANTARAN TERJADWAL` books the delivery on a later
   run without an attempt, so it reads as in transit.
 - The service name is the waybill's `NAMA_JASA` and its `VIA`, as in
   `Indah Logistic Cargo (Darat)`. The weight is `BERAT`, the kilograms the price is charged on.
 - The recipient's masked name and street are read from `NM_PENERIMA` and `ALT_PENERIMA`. The
-  sender's details, the phones, prices, staff and driver names, plates, manifests and the
-  courier's phone are not kept. The app can show a receiver's photo from a row's
+  sender's masked details, the recipient's phone, prices, staff and driver names, plates and
+  manifests are not kept. The app can show a receiver's photo from a row's
   `foto_penerima`, which the adapter would not keep either.
 
 ## Limitations
