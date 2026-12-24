@@ -1,5 +1,6 @@
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
@@ -72,7 +73,7 @@ export function parseSuteng(html: string, raw: string): CarrierResult {
   if (trace === undefined) throw new NoHistoryError(PROVIDER);
   const rows = [...trace.matchAll(/<tr><td>(\d{1,40})<\/td><td>(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)<\/td><td[^>]*>([\s\S]*?)<\/td><td>[\s\S]*?<\/td><\/tr>/g)];
   if (rows.length > 500 || rows.length !== (trace.match(/<tr>/g)?.length ?? 0)) throw new SchemaError(PROVIDER, 'Suteng returned an invalid history row');
-  const events: CarrierEvent[] = [], seen = new Set<string>();
+  const events: CarrierEvent[] = [], seen = new Set<string>(), sentences = new Map<CarrierEvent, string>();
   for (const [, waybill, year, month, day, time, cell] of rows) {
     if (waybill !== number) continue;
     const date = calendarDay(+year!, +month!, +day!);
@@ -83,7 +84,7 @@ export function parseSuteng(html: string, raw: string): CarrierResult {
     const event: CarrierEvent = { local_time: `${date}T${time}`, description, ...(type ? { provider_code: type } : {}),
       ...(place ? { location: place } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); sentences.set(event, textFromHtml(cell!, 600)); }
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first; rows on the same clock keep the tracker's order reversed.
@@ -91,5 +92,6 @@ export function parseSuteng(html: string, raw: string): CarrierResult {
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof sutengStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...relayedFields(events, stage, (event) => sentences.get(event)), events: events.slice(0, 200) };
 }

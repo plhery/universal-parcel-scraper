@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { decodeText } from '../../core/transport/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { SutengTracker } from './adapter.js';
 import { normalizeSutengNumber, parseSuteng, SUTENG_ENDPOINT, SUTENG_SITE } from './parser.js';
@@ -26,7 +27,7 @@ describe('Suteng Express guest adapter', () => {
       last_update_local: '2026-11-14T17:04:33', last_status_text: '派件已【签收】,签收网点是【广州市】【岗顶】' });
   });
 
-  it('keeps branch names and local clocks without phones, couriers or the signatory', () => {
+  it('keeps branch names and local clocks without phones, couriers or the signatory in the words', () => {
     const result = parseSuteng(page('delivered.html'), DELIVERED);
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-14T17:04:33', '签收', '派件已【签收】,签收网点是【广州市】【岗顶】', '岗顶', 'delivered'],
@@ -39,7 +40,8 @@ describe('Suteng Express guest adapter', () => {
       ['2026-11-13T21:28:49', '快件到达', '快件到达【吉安】【吉安分拨】', '吉安分拨', 'in_transit'],
       ['2026-11-13T19:43:34', '已收件', '【吉安市】【泰和三部】已收件', '泰和三部', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/电话|签收人|本人|\d{7,}|陈秋根|李江洋|刘秋萍/);
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: expect.any(String), courier_phone: expect.stringMatching(/^1\d{10}$/) });
+    expect(viewerText(result)).not.toMatch(new RegExp(`电话|签收人|本人|\\d{7,}|${result.courier_name}`));
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {
