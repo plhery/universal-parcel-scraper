@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseSchoeniMissing, parseSchoeniReply } from './parser.js';
 
@@ -14,7 +15,7 @@ const withShipment = (fields: Record<string, unknown>) => JSON.stringify({ ...re
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Schöni Transport', () => {
-  it('reads the history and the legs newest first, once each, staged by the status codes, and leaves the private fields out', () => {
+  it('reads the history and the legs newest first, once each, staged by the status codes, and leaves contacts and staff out', () => {
     const result = parseSchoeniReply(found, ' ta 2026 0001 ');
     expect(result.events!.map(({ time, local_time, description, location, stage, provider_code }) =>
       [time ?? local_time, description, location, stage, provider_code])).toEqual([
@@ -31,7 +32,21 @@ describe('Schöni Transport', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'Completed',
       last_status_text: 'Abgeschlossen', last_update: '2026-03-13T10:40:00.000Z', expected_delivery: null });
     expect(result).not.toHaveProperty('last_update_local');
-    expect(JSON.stringify(result)).not.toMatch(/Beispiel|Muster|strasse|weg|4800|4852|3011|Example|example\.com|\+41|Rampe|TA-0000001|EXAMPLE/);
+    expect(result).toMatchObject({ sender_name: 'Beispiel AG', receiver_name: 'Muster GmbH', receiver_address: 'Musterweg 2\n3011 Bern',
+      destination_country: 'CH', weight_kg: 850 });
+    expect(result).not.toHaveProperty('dimensions_text');
+    expect(JSON.stringify(result)).not.toMatch(/strasse|Beispielweg|4800|4852|Example|example\.com|\+41|Rampe|TA-0000001|EXAMPLE/);
+    expect(viewerText(result)).not.toMatch(/Muster/);
+  });
+
+  it('reads the recipient\'s own address without an unloading place, the goods\' summed weight, and the size of a single piece', () => {
+    const good = { ...shipment.goods[0], length: 120, width: 80, height: 95 };
+    expect(parseSchoeniReply(withShipment({ unloading: null, goods: [{ ...good, amount: 1 }] }), 'TA20260001'))
+      .toMatchObject({ receiver_address: 'Musterweg 2\n3011 Bern', dimensions_text: '120 × 80 × 95 cm' });
+    const two = parseSchoeniReply(withShipment({ goods: [good, { ...good, weight: 12.5 }] }), 'TA20260001');
+    expect(two).toMatchObject({ weight_kg: 862.5 });
+    expect(two).not.toHaveProperty('dimensions_text');
+    expect(parseSchoeniReply(withShipment({ goods: [good, { ...good, weight: null }] }), 'TA20260001')).not.toHaveProperty('weight_kg');
   });
 
   it('reads an order on its way by its newest scan, with its expected unloading', () => {

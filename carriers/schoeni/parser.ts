@@ -15,6 +15,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { schoeniCodeStage, schoeniLabel, statusMap } from './status.js';
@@ -169,6 +170,31 @@ function unloadingDate(unloading: unknown): string | null {
   return windowEstimate(from ? `${day} ${from}` : day, to ? `${day} ${to}` : day).expected_delivery;
 }
 
+/** The sender, the recipient with the address and the country of the unloading, and the goods' weight, as the page shows them. */
+function details(shipment: Record<string, unknown>): Partial<CarrierResult> {
+  const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
+  const stop = isRecord(shipment.unloading) && text(shipment.unloading.city, 80) ? shipment.unloading : recipient;
+  const sender = isRecord(shipment.sender) ? text(shipment.sender.name, 120) : '';
+  const receiver = text(recipient.name, 120);
+  const address = [text(stop.street, 160), [text(stop.postalCode, 16), text(stop.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  const country = countryCode(text(stop.country, 8));
+  const goods: unknown[] = Array.isArray(shipment.goods) ? shipment.goods : [];
+  // The page labels each line's weight "Total Gewicht … kg".
+  const weights = goods.map((good) => (isRecord(good) && typeof good.weight === 'number' && good.weight > 0 ? good.weight : null));
+  const weight = weights.length && weights.every((value) => value !== null) ? weights.reduce((sum, value) => sum + value, 0) : 0;
+  // It shows a line's size as "Dimension … x … x … cm", that of each piece.
+  const good = goods.length === 1 && isRecord(goods[0]) && goods[0].amount === 1 ? goods[0] : {};
+  const sides = [good.length, good.width, good.height];
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(weight ? { weight_kg: Math.round(weight * 1000) / 1000 } : {}),
+    ...(sides.every((side) => typeof side === 'number' && side > 0) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
+  };
+}
+
 /** The reply the API sends for an ID it does not hold: HTTP 404 and a message that names the ID. */
 export function parseSchoeniMissing(body: string, raw: string): never {
   const number = normalizeSchoeniNumber(raw);
@@ -228,6 +254,7 @@ export function parseSchoeniReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: estimate,
+    ...details(shipment),
     events,
   };
 }

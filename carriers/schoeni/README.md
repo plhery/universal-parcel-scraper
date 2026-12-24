@@ -36,7 +36,9 @@ lookup that fails to reach the API or hangs gets one more try.
   are one.
 - The expected unloading is the last leg's estimated date until it is unloaded, else the order's unloading date
   with its time window.
-- Names, streets, postcodes, contacts, references and the history's authors are left out.
+- The sender's name, the recipient's name with the unloading address, and the goods' weight are read, and the
+  size of a single piece; the page labels them in kilograms and centimetres. The loading address, contacts,
+  references, who approved the order and the history's authors are left out.
 - No public ID is known, so the found reply is synthetic, in the layout the application's script reads, and no
   rule offers Schöni.
 
