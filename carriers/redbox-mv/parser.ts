@@ -91,11 +91,14 @@ export function parseRedboxReply(body: string, raw: string): CarrierResult {
     events.push(event);
   }
 
+  const [sender, recipient, address] = [text(reply.sender, 160), text(reply.consignee, 160), text(reply.destination, 200)];
   const parcel = normalizeTrackingNumber(text(reply.tracking_number, 64));
   const medium = text(reply.medium, 80);
   const extra: Partial<CarrierResult> = {
     ...(parcel && parcel !== normalizeTrackingNumber(number) ? { canonical_tracking_number: parcel } : {}),
     ...(medium ? { service_name: medium } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
   };
   // The parcel is booked, but nothing has been logged yet.
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });

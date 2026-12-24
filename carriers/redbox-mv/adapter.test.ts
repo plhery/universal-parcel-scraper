@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizeRedboxNumber, parseRedboxReply, redboxLookup, redboxPage, RedboxTracker } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -9,7 +10,7 @@ const missing = fixture('not-found.json');
 const NUMBER = 'RB2603010001';
 
 describe('Redbox replies', () => {
-  it('reads the log newest first, once each, staged by its wording, without people or remarks', () => {
+  it('reads the log newest first, once each, staged by its wording, with the parties and without remarks', () => {
     const result = parseRedboxReply(found, ` ${NUMBER} `);
     expect(result.events!.map(({ time, description, location, stage }) => [time, description, location, stage])).toEqual([
       ['2026-03-09T09:32:00Z', 'Delivered', 'Male', 'delivered'],
@@ -22,7 +23,9 @@ describe('Redbox replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: '2026-03-09T09:32:00Z',
       delivered_at: '2026-03-09T09:32:00Z', expected_delivery: null, service_name: 'Air' });
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    expect(JSON.stringify(result)).not.toMatch(/Example|7000000|Rider/);
+    expect(result).toMatchObject({ sender_name: 'Example Store', receiver_name: 'Example Recipient', receiver_address: 'Example House, Male' });
+    expect(viewerText(result)).not.toMatch(/Example (?:Recipient|House)/);
+    expect(JSON.stringify(result)).not.toMatch(/Example Street|7000000|Rider/);
     // Another number names the parcel's own; a time without an offset is a wall clock; a number counts milliseconds.
     const other = parseRedboxReply(JSON.stringify({ tracking_number: NUMBER, tracking_logs: [{ timestamp: '2026-03-09 19:02:00', description: 'Delivered' },
       { timestamp: Date.parse('2026-03-08T01:00:00Z'), description: 'Out for delivery' }] }), 'RB-77');

@@ -23,7 +23,9 @@ The log carries no codes; its icons are numbered pictures. The shared wording ru
 that states an offset keeps it, one without is a wall clock, and a number counts milliseconds, as
 the page's date library reads it.
 
-The adapter drops the sender, the consignee, their places and the remarks, which can name people.
+The sender, the consignee and the consignee's place become the sender, the recipient and the
+recipient's address. The sender's place is not kept, nor are the remarks: no reply has shown what
+they hold.
 
 ## Limitations
 
