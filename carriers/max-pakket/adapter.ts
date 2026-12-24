@@ -88,7 +88,7 @@ export class MaxPakketTracker {
         this.get('/milestones', opened.cookie, link, signal, deadline),
         this.get('/traces', opened.cookie, link, signal, deadline),
       ]);
-      return parseMaxPakket(milestones.payload, traces.payload, link.code);
+      return parseMaxPakket(milestones.payload, traces.payload, link.code, opened.payload);
     } catch (error) {
       // The order was found: a refusal within its session is not an answer about it.
       if (error instanceof NotFoundError) throw new IndeterminateError(PROVIDER, 'MAX Pakket refused the order it had opened', { reason: 'session_rejected' });

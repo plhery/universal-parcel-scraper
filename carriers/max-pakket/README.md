@@ -40,8 +40,10 @@ optional tracking-URL input; without it, enabled universal providers are asked.
   empty moments are in the year one and are ignored.
 - An order not yet completed is due in the stop's planned window, else in the window it was booked
   for.
-- The signature, the signee's name, the sender, the driver, the goods and the delivery address are
-  never read.
+- The signee is `signed_by` once the order is delivered. The address lookup that opens the session
+  gives the recipient and the delivery address, read for a delivery order alone. The recipient's
+  e-mail and phone, the signature, the driver and the goods are never read, nor is the sender, whom
+  the app words "Online sender".
 
 ## Limitations
 

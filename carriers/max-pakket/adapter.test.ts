@@ -8,6 +8,7 @@ import { adapter } from './adapter.js';
 import { MENDRIX_API, mendrixSessionOrder, normalizeMaxPakketCode, parseMaxPakket } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample in numbers.json, with the order number of its archived link, and an invented code.
 const SAMPLE = 'MXTT88F27D091ABA1889';
@@ -160,6 +161,7 @@ describe('MAX Pakket replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Succesvol afgeleverd',
       last_update: '2025-10-09T16:08:21+02:00', expected_delivery: null, delivered_at: '2025-10-09T16:08:21+02:00',
+      signed_by: 'Placeholder Signee',
       events: [
         { time: '2025-10-09T16:08:21+02:00', description: 'Succesvol afgeleverd', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2025-10-03T08:21:12+02:00', description: 'Aangemeld', stage: 'registered', stage_source: 'carrier_map' },
@@ -167,9 +169,15 @@ describe('MAX Pakket replies', () => {
     });
   });
 
-  it('never reads the signee, the signature or the sender', () => {
-    const output = JSON.stringify(parseMaxPakket(JSON.parse(MILESTONES), JSON.parse(NO_TRACES), SAMPLE));
-    for (const hidden of ['Placeholder Signee', 'iVBORw0KGgo', 'Online sender']) expect(output).not.toContain(hidden);
+  it('names the signee, and the recipient of a delivery order alone, without the signature, the sender or a contact', () => {
+    const address = JSON.parse(ADDRESS);
+    const result = parseMaxPakket(JSON.parse(MILESTONES), JSON.parse(NO_TRACES), SAMPLE, address);
+    expect(result).toMatchObject({ signed_by: 'Placeholder Signee', receiver_name: 'Placeholder Name',
+      receiver_address: 'Placeholder Street 1\n0000 Placeholder', destination_country: 'BE' });
+    expect(viewerText(result)).not.toMatch(/Placeholder/);
+    for (const hidden of ['iVBORw0KGgo', 'Online sender', 'example.invalid', '+0000']) expect(JSON.stringify(result)).not.toContain(hidden);
+    expect(parseMaxPakket(JSON.parse(MILESTONES), JSON.parse(NO_TRACES), SAMPLE, { ...address, TaskType: 'E_ADDRESS_TASKTYPE_GET' }))
+      .not.toHaveProperty('receiver_name');
   });
 
   it('reads the scans when the order has them, newest first, keeping a wall clock without an offset', () => {

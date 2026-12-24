@@ -4,8 +4,8 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus } from '../../core/status/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { maxPakketStage } from './status.js';
 
@@ -139,6 +139,22 @@ function milestonesOf(payload: unknown): { milestones: Milestone[]; summary: Rec
   return { milestones, summary };
 }
 
+/**
+ * The recipient, from the address lookup of an order MAX Pakket brings (`TaskType`
+ * `E_ADDRESS_TASKTYPE_BRING`): a collection's address is somebody else's. The e-mail and the phone are not read.
+ */
+function recipientOf(payload: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
+  if (!isRecord(payload) || payload.TaskType !== 'E_ADDRESS_TASKTYPE_BRING' || !isRecord(payload.Address)) return {};
+  const address = payload.Address;
+  const field = (key: string) => cleanScalar(address[key], 160).replace(/[\s,]+$/, '');
+  const name = field('Name');
+  // The app writes the street with a comma before the house number.
+  const lines = [[field('Street'), field('Number')], [field('Premise')], [field('PostalCode'), field('Place')]].map((line) => line.filter(Boolean).join(' '));
+  const country = countryCode(field('Country'));
+  return { ...(name ? { receiver_name: name } : {}), ...(field('Street') || field('Place') ? { receiver_address: lines.filter(Boolean).join('\n') } : {}),
+    ...(country ? { destination_country: country } : {}) };
+}
+
 /** The scans, as the app lists them: a wording, its moment and whether it succeeded. */
 function tracesOf(payload: unknown): CarrierEvent[] {
   if (!isRecord(payload) || payload.type !== 'TEoTrackAndTrace_TraceList_Response' || !Array.isArray(payload.Traces)) {
@@ -162,9 +178,10 @@ const epoch = (event: CarrierEvent) => Date.parse(event.time ?? `${event.local_t
  * signee's name. The scans, when the order has any, are its history; an order without scans
  * gets its registration and its completed stop from the summary.
  *
- * The signature, the signee's name and the sender's name are never read.
+ * `addressPayload` is the address lookup's reply, which names the recipient. The signature is never read, nor
+ * is the sender, whom the app words "Online sender".
  */
-export function parseMaxPakket(milestonesPayload: unknown, tracesPayload: unknown, raw: string): CarrierResult {
+export function parseMaxPakket(milestonesPayload: unknown, tracesPayload: unknown, raw: string, addressPayload: unknown = null): CarrierResult {
   normalizeMaxPakketCode(raw);
   const { milestones, summary } = milestonesOf(milestonesPayload);
   const scans = tracesOf(tracesPayload);
@@ -192,6 +209,7 @@ export function parseMaxPakket(milestonesPayload: unknown, tracesPayload: unknow
   const status = wording || newest!.description!;
   const stage = maxPakketStage(status);
   const delivered = last?.completion === 'E_MILESTONES_COMPLETION_STATUSCODE_SUCCES' && last.name === DELIVERED;
+  const signee = delivered ? cleanScalar(summary.ContactSigned, 120) : '';
   // An order not yet completed is due in its planned window, else in the window it was booked for.
   const planned = windowEstimate(summary.MomentPta, summary.MomentPtd);
   const estimate = last ? { expected_delivery: null }
@@ -205,6 +223,8 @@ export function parseMaxPakket(milestonesPayload: unknown, tracesPayload: unknow
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     ...estimate,
     ...(delivered && stopClock?.time ? { delivered_at: stopClock.time } : {}),
+    ...(signee ? { signed_by: signee } : {}),
+    ...recipientOf(addressPayload),
     events,
   };
 }
