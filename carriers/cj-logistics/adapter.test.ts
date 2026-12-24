@@ -80,10 +80,20 @@ describe('CJ Logistics HTTP adapter', () => {
     ]);
     expect(result.events!.find((event) => event.provider_code === '43')?.description).toBe('소분류');
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(result).toMatchObject({ courier_name: '홍길동', courier_phone: '010-0000-0000' });
-    expect(viewerText(result)).not.toMatch(/홍길동|010-0000/);
+    expect(result).toMatchObject({ signed_by: '홍*', courier_name: '홍길동', courier_phone: '010-0000-0000' });
+    expect(viewerText(result)).not.toMatch(/홍길동|홍\*|010-0000/);
     expect(JSON.stringify(result.events)).not.toMatch(/홍길동|010-0000/);
-    expect(JSON.stringify(result)).not.toMatch(/김샘플|샘플사원|인수자|홍\*|02-0000|031-000|100001|V90/);
+    expect(JSON.stringify(result)).not.toMatch(/김샘플|샘플사원|인수자|02-0000|031-000|100001|V90/);
+  });
+
+  it('names who took a parcel only on its delivery, and never a branch or a mark', () => {
+    const signer = (taker: unknown, code = '91') => parseCjScans(changed('delivered', (scans) => {
+      const row = scans.find(({ crgStDcd }) => crgStDcd === '91')!;
+      Object.assign(row, { patnBranNm: taker, crgStDcd: code, ...(code === '91' ? {} : { crgStDnm: '배송출발' }) });
+    }), DELIVERED)!.signed_by;
+    expect(signer('인수자 : (본인)김*')).toBe('김*');
+    for (const taker of ['인수자 : (기타)', '인수자 : (기타)*', '인수자 : ', '샘플Hub', '', null, 7]) expect(signer(taker), String(taker)).toBeUndefined();
+    expect(signer('인수자 : (기타)홍*', '82')).toBeUndefined();
   });
 
   it('plans the hours of a departure while the parcel is on its round', () => {

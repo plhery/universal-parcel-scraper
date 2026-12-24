@@ -34,7 +34,11 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "eta",
+    "eta_window",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.cjlogistics.com/ko/tool/parcel/newTracking?gnbInvcNo={trackingNumber}",
@@ -61,7 +65,10 @@
       "history",
       "location",
       "provider_code",
-      "delivered_at"
+      "delivered_at",
+      "eta",
+      "driver_name",
+      "signatory"
     ],
     "discarded": [
       "sender_name",
@@ -69,13 +76,10 @@
       "recipient_address",
       "contact_details",
       "office_contact_details",
-      "driver_name",
-      "signatory",
       "order_contents",
       "parcel_count"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "service_name",
       "offset_timestamps"

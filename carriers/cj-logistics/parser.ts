@@ -56,6 +56,8 @@ const PHONE = /(?<!\d)0\d{1,2}[\s.)-]{0,2}\d{3,4}[\s.-]?\d{4}(?!\d)/g;
 
 // The courier of the round, with the number they give: "(배송담당 : <name> 010-…)" on a departure, "(담당사원 : …)" on a delivery.
 const COURIER = /\(\s*(?:배송담당|담당사원|배송예정)\s*:\s*([^\d()]{2,40}?)\s*(0\d{1,2}[\s.-]?\d{3,4}[\s.-]?\d{4})?\s*\)/;
+// Who took a delivered parcel, which the reply masks and writes in the partner branch's field: "인수자 : (기타)<name>*".
+const SIGNER = /^인수자\s*:\s*(?:\([^)]*\)\s*)?(\p{L}[^()]*)$/u;
 // The hours a departure plans for the delivery: "(11~13시)".
 const SLOT = /\((\d{1,2})\s*~\s*(\d{1,2})시\s*\)/;
 
@@ -96,7 +98,7 @@ function scanTime(row: Record<string, unknown>): { iso: string; timestamp: numbe
   return parsed;
 }
 
-interface Scan { key: string; timestamp: number; event: CarrierEvent; courier: NamedCourier | null; slot: WindowEstimate | null }
+interface Scan { key: string; timestamp: number; event: CarrierEvent; courier: NamedCourier | null; signer: string; slot: WindowEstimate | null }
 
 function projectRow(row: Record<string, unknown>, number: string): Scan {
   if (typeof row.wblNo !== 'string') throw new SchemaError(PROVIDER, 'CJ Logistics returned a scan without its waybill');
@@ -118,7 +120,9 @@ function projectRow(row: Record<string, unknown>, number: string): Scan {
   // Whoever collected the parcel from its sender is not the courier the recipient waits for.
   const [, name, phone] = (staged?.stage === 'accepted' ? null : COURIER.exec(detail)) ?? [];
   return { key: JSON.stringify([iso, code, description, location]), timestamp, event,
-    courier: name ? { name, ...(phone ? { phone } : {}) } : null, slot: staged?.stage === 'out_for_delivery' ? slotOf(detail, iso) : null };
+    courier: name ? { name, ...(phone ? { phone } : {}) } : null,
+    signer: staged?.stage === 'delivered' ? SIGNER.exec(clean(row.patnBranNm, 120))?.[1]?.trim() ?? '' : '',
+    slot: staged?.stage === 'out_for_delivery' ? slotOf(detail, iso) : null };
 }
 
 /**
@@ -152,6 +156,7 @@ export function parseCjScans(payload: unknown, raw: string): CarrierResult | nul
   // A courier can scan the parcel out for delivery after recording its delivery.
   const current = delivery && BEFORE_DELIVERY.has(staged[0]!.stage as Stage) ? delivery : staged[0] ?? events[0]!;
   const stage = current.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? scans.find(({ event }) => event === current)?.signer : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current.stage_source ?? 'carrier_map' } : {}),
@@ -159,6 +164,7 @@ export function parseCjScans(payload: unknown, raw: string): CarrierResult | nul
     last_update: current.time!,
     ...((stage === 'out_for_delivery' && scans.find(({ event }) => event === current)?.slot) || { expected_delivery: null }),
     ...(stage === 'delivered' ? { delivered_at: current.time! } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...courierFields(scans.map(({ courier }) => courier)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

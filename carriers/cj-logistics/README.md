@@ -31,8 +31,8 @@ the lookups of its tracker on `trace.cjlogistics.com`.
   code the map does not know falls to the shared wording rules.
 - The courier's name and mobile number leave the departure and delivery lines for fields of their
   own, and every line loses phone numbers. A departure's hours are the estimate while the parcel is
-  on its round. The delivery's receiver, which the reply puts masked in the partner branch field,
-  the staff names and the branch phone numbers are not read. A direct route's branch label
+  on its round. Who took a delivered parcel, which the reply masks and puts in the partner branch
+  field (`인수자 : …`), is the signer. The staff names and the branch phone numbers are not read. A direct route's branch label
   (`…직영`) loses the driver's name it carries in brackets.
 - Couriers sometimes record a departure scan after the delivery. A delivery stays the parcel's
   stage while the newest scan after it is a pickup, a trunk move or a departure.

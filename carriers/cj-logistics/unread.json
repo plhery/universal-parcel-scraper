@@ -1,0 +1,16 @@
+{
+  "data.qty": "How many pieces the waybill has, on a record that is only asked for when there are no scans and that gives no result.",
+  "data.rcvrAddr": "The recipient's masked address, on the waybill record that is only asked for when there are no scans and that gives no result.",
+  "data.rcvrNm": "The recipient's masked name, on the waybill record that is only asked for when there are no scans and that gives no result.",
+  "data.repGoodsNm": "What the parcel holds, for which a result has no field.",
+  "data.sndrAddr": "The sender's masked address.",
+  "data.sndrNm": "The sender's masked name, on the waybill record that is only asked for when there are no scans and that gives no result.",
+  "data.svcOutList[].branCd": "The key of the branch whose name is read.",
+  "data.svcOutList[].crgStDcdVal[]": "A changed reply made up by a test.",
+  "data.svcOutList[].empno": "The staff number of whoever made the scan.",
+  "data.svcOutList[].empynm": "The staff member who made the scan; the courier of the round is read from the scan's line.",
+  "data.svcOutList[].patnBranCd": "The key of the other branch of a trunk move.",
+  "data.svcOutList[].patnBranTelNo": "The phone number of the other branch of a trunk move.",
+  "data.svcOutList[].procBranTelNo": "The phone number of the branch that made the scan, for which a result has no field.",
+  "resultMessage": "The service's word for its result code, which is read."
+}
