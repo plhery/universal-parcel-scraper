@@ -119,9 +119,12 @@ const BRACKETED = /【[^】]*】/g;
 // there is any excption or complaint, please contact the network: …". It takes its entry whoever and whichever number.
 const COURIER_PICKUP = /^【】【】your j&t courier\b.{0,60}?\bpicked up。if there is any exc?e?ption or complaint, please contact the network\s*[:：]/;
 const COURIER_PICKUP_KEY = normalizeStatusWording('【】【】Your J&T Courier … Picked up。If there is any excption or complaint, please contact the network: …');
+// Its round can end with the number to call: "Die Sendung von 【…】 in 【…】 ist unterwegs zur Zustellung.Bei Problemen oder
+// Beschwerden rufen Sie bitte unsere Hotline an…".
+const HOTLINE = /(?<=ist unterwegs zur zustellung\.)bei problemen oder beschwerden rufen sie bitte unsere hotline an.*$/;
 const bracketedStage = (normalized: string): Stage | undefined => {
   if (!normalized.includes('【')) return undefined;
-  const emptied = normalized.replace(BRACKETED, '【】');
+  const emptied = normalized.replace(BRACKETED, '【】').replace(HOTLINE, '');
   return WORDINGS.stage(COURIER_PICKUP.test(emptied) ? COURIER_PICKUP_KEY : emptied);
 };
 

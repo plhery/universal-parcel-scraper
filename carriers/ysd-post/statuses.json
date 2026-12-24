@@ -1,11 +1,11 @@
 {
   "carrier": "ysd-post",
   "entries": [
-    {"wording": "Mainland China, CN, Arrived at origin facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The line's first scan of the parcel, at its facility in China."},
-    {"wording": "Mainland China, CN, Departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Mainland China, CN, Arrived at origin facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The line's first scan of the parcel, at its facility in China.", "template": "received_by_carrier"},
+    {"wording": "Mainland China, CN, Departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_sorting_center"},
     {"wording": "Export customs clearance started", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance at Shenzhen, before the flight from Hong Kong: the parcel is not held."},
     {"wording": "Export customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Export clearance success", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Hong Kong's export clearance done, before the flight: the parcel is not held."},
+    {"wording": "Export clearance success", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Hong Kong's export clearance done, before the flight: the parcel is not held.", "template": "export_customs_cleared"},
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

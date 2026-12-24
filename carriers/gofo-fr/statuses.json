@@ -24,7 +24,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "The round could not reach the recipient or the delivery point; the next round delivered the parcel."
+      "note": "The round could not reach the recipient or the delivery point; the next round delivered the parcel.",
+      "template": "delivery_failed"
     },
     {
       "code": "206",
@@ -174,6 +175,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered_to_recipient"
+    },
+    {
+      "code": "206",
+      "wording": "Livraison échouée, motif : Coordonnées de contact incorrectes",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
     }
   ]
 }

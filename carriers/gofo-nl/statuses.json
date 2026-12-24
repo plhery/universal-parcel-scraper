@@ -30,7 +30,8 @@
       "wording": "In voorbereiding voor bezorging",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "201",
@@ -156,6 +157,15 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
+      "template": "delivered"
+    },
+    {
+      "code": "205",
+      "wording": "Bezorgd op het bezorgadres, Deurnummer: …",
+      "language": "nl",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
       "template": "delivered"
     }
   ]

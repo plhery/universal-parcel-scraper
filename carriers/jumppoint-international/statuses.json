@@ -43,25 +43,29 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
-      "note": "The delivering carrier collects the parcel after its flight, before its own scans."
+      "note": "The delivering carrier collects the parcel after its flight, before its own scans.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Arrival at Destination Airport",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_airport"
     },
     {
       "wording": "Departure from Origin Airport",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_departed"
     },
     {
       "wording": "Handover to Linehaul",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Arrival at Origin Warehouse",
@@ -87,7 +91,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The last mile carrying the parcel."
+      "note": "The last mile carrying the parcel.",
+      "template": "on_the_way"
     }
   ]
 }

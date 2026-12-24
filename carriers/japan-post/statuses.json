@@ -127,7 +127,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "The destination post's delivery office has the item, logged with its round and delivery; it does not say the recipient can collect it."
+      "note": "The destination post's delivery office has the item, logged with its round and delivery; it does not say the recipient can collect it.",
+      "template": "held_at_depot"
     },
     {
       "wording": "Processing at delivery Post Office",

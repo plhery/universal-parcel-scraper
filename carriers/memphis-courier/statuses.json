@@ -8,7 +8,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "The order is created; the page counts it as its first step, \"Criado\"."
+      "note": "The order is created; the page counts it as its first step, \"Criado\".",
+      "template": "shipment_info_received"
     },
     {
       "code": "CHK",
@@ -17,7 +18,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "Checked in at a distribution centre the scan does not name."
+      "note": "Checked in at a distribution centre the scan does not name.",
+      "template": "arrived_facility"
     },
     {
       "code": "ENO",
@@ -26,7 +28,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "In transit."
+      "note": "In transit.",
+      "template": "on_the_way"
     },
     {
       "code": "TRA",
@@ -35,7 +38,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "Moved between sites."
+      "note": "Moved between sites.",
+      "template": "on_the_way"
     },
     {
       "code": "DEP",
@@ -62,7 +66,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "The airport's cargo terminal receives the parcel, before clearance starts."
+      "note": "The airport's cargo terminal receives the parcel, before clearance starts.",
+      "template": "arrived_facility"
     },
     {
       "code": "BRP",
@@ -71,7 +76,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "note": "Clearance starts; the tracking page's customs step.",
-      "firstSeen": "2026-11-16"
+      "firstSeen": "2026-11-16",
+      "template": "import_customs_started"
     },
     {
       "code": "HOC",
@@ -80,7 +86,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "Customs inspects the parcel."
+      "note": "Customs inspects the parcel.",
+      "template": "in_customs"
     },
     {
       "code": "ANV",
@@ -89,7 +96,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "ANVISA, Brazil's health regulator, inspects the parcel during clearance."
+      "note": "ANVISA, Brazil's health regulator, inspects the parcel during clearance.",
+      "template": "in_customs"
     },
     {
       "code": "CLA",
@@ -160,6 +168,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered"
+    },
+    {
+      "code": "ARR",
+      "wording": "Seu pedido chegou ao aeroporto de destino (…)",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_airport"
+    },
+    {
+      "code": "CLA",
+      "wording": "Encomenda desembaraçada",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "DEP",
+      "wording": "A encomenda saiu da origem e está a caminho do aeroporto de destino (…)",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_origin_country"
     }
   ]
 }

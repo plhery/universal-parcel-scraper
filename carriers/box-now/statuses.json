@@ -1,11 +1,11 @@
 {
   "carrier": "box-now",
   "entries": [
-    { "code": "new", "wording": "Parcel has been registered in the system", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The API sends the code only; the wording is the partner API manual's definition. Its place is the sender, which the adapter drops." },
+    { "code": "new", "wording": "Parcel has been registered in the system", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The API sends the code only; the wording is the partner API manual's definition. Its place is the sender, which the adapter drops.", "template": "shipment_info_received" },
     { "code": "accepted-to-locker", "wording": "The parcel has been placed in the locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The sender's drop-off at a locker or BOX NOW store; the wording is the Cypriot tracker's English one." },
     { "code": "accepted-in-locker", "wording": "The parcel has been placed in the locker", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "The Bulgarian tracker shows it like accepted-to-locker." },
     { "code": "in-transit", "wording": "Parcel is being transferred to a specific location", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen as a parcel's state; the trackers then show the newest scan's type." },
-    { "code": "in-depot", "wording": "Parcel is in one of our warehouses", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Its place names the hub or depot." },
+    { "code": "in-depot", "wording": "Parcel is in one of our warehouses", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Its place names the hub or depot.", "template": "processing_at_facility" },
     { "code": "wait-for-load", "wording": "Parcel is waiting in a specific APM to be taken over by BOX NOW courier", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "note": "The manual adds that the courier takes it back to the sender or on to another locker." },
     { "code": "final-destination", "wording": "Parcel has reached its final destination, waiting for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Its place names the recipient's locker.", "template": "ready_for_pickup" },
     { "code": "in-final-destination", "wording": "Parcel has reached its final destination, waiting for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The state of a parcel whose newest scan is final-destination.", "template": "ready_for_pickup" },

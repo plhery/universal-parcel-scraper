@@ -355,6 +355,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "out_for_delivery"
+    },
+    {
+      "code": "69",
+      "wording": "DELIVERY MAY BE DELAYED DUE (Parcel delayed)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delayed"
+    },
+    {
+      "wording": "DELIVERED (…)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

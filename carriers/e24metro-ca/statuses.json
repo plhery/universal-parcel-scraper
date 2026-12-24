@@ -129,7 +129,8 @@
       "stage": "out_for_delivery",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The bilingual wording of the driver's next stop."
+      "note": "The bilingual wording of the driver's next stop.",
+      "template": "next_stop"
     },
     {
       "wording": "Undelivered",

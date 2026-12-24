@@ -1,11 +1,11 @@
 {
   "carrier": "benben",
   "entries": [
-    {"code": "ARRIVAL", "wording": "Arrive at the delivery point", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The warehouse's receipt; the delivery point is where the shipper hands the parcel over, not the recipient's."},
+    {"code": "ARRIVAL", "wording": "Arrive at the delivery point", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The warehouse's receipt; the delivery point is where the shipper hands the parcel over, not the recipient's.", "template": "received_by_carrier"},
     {"code": "SHIPMENT", "wording": "Cargo leaving the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse's departure."},
-    {"wording": "Parcel Data Received,Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The shipment's data, before the warehouse has the parcel."},
+    {"wording": "Parcel Data Received,Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The shipment's data, before the warehouse has the parcel.", "template": "label_created"},
     {"wording": "Shipping Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivering carrier's label, made as the warehouse takes the parcel in."},
-    {"wording": "Arrived at export airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08"},
+    {"wording": "Arrived at export airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "template": "arrived_origin_airport"},
     {"wording": "Export customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Export clearance done, before the flight: the parcel is not held."},
     {"wording": "Departed from export airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08"},
     {"wording": "Arrived at airport of Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08"},

@@ -147,7 +147,8 @@
       "wording": "Arrived at GOFO Delivery Station",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "IN_TRANSIT_CARRIER",
@@ -532,7 +533,7 @@
     {"code": "OTHER", "wording": "Sender goods issue", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender dispatching the parcel to the origin facility, hours before the facility's first scan."},
     {"code": "OTHER", "wording": "The booking of the delivery is completed.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender's booking of the parcel's delivery to the origin facility, before the facility's first scan."},
     {"code": "PICKUP_CARGO_TERMINAL", "wording": "Collected at Cargo Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel collected from the airport's cargo terminal the day after the landing, a minute before the customs broker's warehouse takes it in: on the way, before the clearance."},
-    {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts."},
+    {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts.", "template": "arrived_facility"},
     {"code": "READY_FOR_OUTBOUND", "wording": "Shipment is ready for outbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel ready to leave the facility after its import clearance."},
     {"wording": "Shipment processing at facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's row without a node code."},
     {"wording": "Shipment information received.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's order row without a node code, with a full stop.", "template": "shipment_info_received"},
@@ -572,6 +573,9 @@
     {"wording": "【EX DS】Dispatch task assigned to DA.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same last mile: the station giving the parcel to a driver the afternoon before the round, so not the round itself."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same last mile's round."},
     {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"},
-    {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearence", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"}
+    {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearence", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"},
+    {"code": "TRANSITHUB_ARRIVE", "wording": "Arrived at local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"code": "IN_TRANSIT_CARRIER", "wording": "Arriving at the delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
+    {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
   ]
 }

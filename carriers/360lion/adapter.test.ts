@@ -231,8 +231,9 @@ describe('360Lion guest adapter', () => {
   it('maps every recorded code and group to its stage, and leaves the stageless groups as gaps', () => {
     for (const entry of statuses.entries as { code: string; wording: string; stage: string; language?: string }[]) {
       const known = lionScan(entry.code, entry.wording) ?? lionGroup(entry.code)!;
-      // The replies in Spanish word a scan with its own sentence in brackets, under the same code.
-      if (entry.language !== 'es') expect(known.en).toBe(entry.wording);
+      // The replies in Spanish word a scan with its own sentence in brackets, under the same code, and the last mile
+      // with the offices it names in 【】.
+      if (entry.language !== 'es' && !entry.wording.includes('【')) expect(known.en).toBe(entry.wording);
       expect(known.stage).toBe(entry.stage);
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase())).toBe(entry.stage);
       expect(STAGES).toContain(entry.stage);

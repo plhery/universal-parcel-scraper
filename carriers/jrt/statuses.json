@@ -82,7 +82,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "Handed to the delivering carrier on the air line to Spain, after the transport from the Netherlands. It is not the first acceptance."
+      "note": "Handed to the delivering carrier on the air line to Spain, after the transport from the Netherlands. It is not the first acceptance.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "On the way",
@@ -276,7 +277,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-16"
+      "firstSeen": "2026-10-16",
+      "template": "arrived_facility"
     },
     {
       "wording": "The goods have been packed and sent to the airline",
@@ -448,7 +450,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-17",
-      "note": "Copied from DHL."
+      "note": "Copied from DHL.",
+      "template": "arrived_facility"
     },
     {
       "wording": "loaded to movement / tour vehicle",
@@ -456,7 +459,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-17",
-      "note": "Copied from DHL, for a trunk run or a round. The adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts)."
+      "note": "Copied from DHL, for a trunk run or a round. The adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts).",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "pick-up was successful.",
@@ -489,7 +493,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "Copied from DHL."
+      "note": "Copied from DHL.",
+      "template": "arrived_facility"
     },
     {
       "wording": "not delivered-consignee could not be reached",
@@ -608,7 +613,8 @@
       "wording": "Sending to the airport",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_airport"
     },
     {
       "wording": "Arriving at the airport - arranging flights",
@@ -694,7 +700,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Released by import customs, waiting to be sent on."
+      "note": "Released by import customs, waiting to be sent on.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Ready for transit to last mile operator",
@@ -1203,7 +1210,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
-      "note": "On the way to the delivering carrier after the clearance."
+      "note": "On the way to the delivering carrier after the clearance.",
+      "template": "on_the_way"
     },
     {
       "wording": "Delivery to final service provider",
@@ -1211,7 +1219,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
-      "note": "Handed to the delivering carrier, such as DHL. It is not a delivery to the recipient."
+      "note": "Handed to the delivering carrier, such as DHL. It is not a delivery to the recipient.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "The international shipment has been processed in the parcel center of origin",
@@ -1353,7 +1362,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "CTT Express's pre-advice of a parcel in international transit to it, its code 3900, copied on the line into Spain in CTT's words and at CTT's instant, between JRT's own transit rows after the parcel left. Read as the transit its words name: a pending step there would read as a step back."
+      "note": "CTT Express's pre-advice of a parcel in international transit to it, its code 3900, copied on the line into Spain in CTT's words and at CTT's instant, between JRT's own transit rows after the parcel left. Read as the transit its words name: a pending step there would read as a step back.",
+      "template": "on_the_way"
     },
     {
       "wording": "Enviado, Tu envío está en camino",
@@ -1484,7 +1494,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "The parcel on its way to the destination country, which the map reads as an ellipsis."
+      "note": "The parcel on its way to the destination country, which the map reads as an ellipsis.",
+      "template": "to_destination_country"
     },
     {
       "wording": "航班已起飞,The flight has taken off from the origin",
@@ -1647,21 +1658,24 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "USPS's row on the line into the United States: the partner carrying the parcel there collects it in China, before JRT's export clearance. USPS does not have it yet."
+      "note": "USPS's row on the line into the United States: the partner carrying the parcel there collects it in China, before JRT's export clearance. USPS does not have it yet.",
+      "template": "picked_up"
     },
     {
       "wording": "Arrived Shipping Partner Facility, USPS Awaiting Item",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-17"
+      "firstSeen": "2026-11-17",
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed Shipping Partner Facility, USPS Awaiting Item",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-17"
+      "firstSeen": "2026-11-17",
+      "template": "departed_facility"
     },
     {
       "wording": "Departed Shipping Partner Facility",
@@ -1983,7 +1997,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "GOFO's delivery station receives the parcel, before its round."
+      "note": "GOFO's delivery station receives the parcel, before its round.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Delivered, Door/Yard.",
@@ -2436,6 +2451,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "sender_preparing"
+    },
+    {
+      "wording": "Received at the … distribution center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Goods sent to Hong Kong",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
     }
   ]
 }

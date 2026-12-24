@@ -1,9 +1,9 @@
 {
   "carrier": "a-tu-hora-express",
   "entries": [
-    {"code": "0", "wording": "Documentado", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The first row of a history: the sender recorded the shipment."},
+    {"code": "0", "wording": "Documentado", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The first row of a history: the sender recorded the shipment.", "template": "shipment_info_received"},
     {"code": "1", "wording": "En tránsito", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
-    {"code": "11", "wording": "En agencia distribución", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The parcel reached the delivering depot."},
+    {"code": "11", "wording": "En agencia distribución", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The parcel reached the delivering depot.", "template": "arrived_delivery_depot"},
     {"code": "2", "wording": "En reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
     {"code": "3", "wording": "Incidencia - Pendiente nuevo reparto", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "An incident: the delivery failed and the parcel goes out again. Incidents share code 3; the reason after the dash tells them apart."},
     {"code": "4", "wording": "Realizado con éxito", "stage": "delivered", "language": "es", "confirmedBy": "live", "template": "delivered"},
@@ -17,6 +17,7 @@
     {"wording": "Incidencia - No cumplimiento agencia", "stage": "exception", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express. The delivering agency did not carry out the delivery."},
     {"wording": "Incidencia - Incumplimiento de la agencia", "stage": "exception", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express. The delivering agency did not carry out the delivery."},
     {"wording": "Devuelto", "stage": "returned", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express."},
-    {"wording": "Incidencia - Concertado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivery agreed with the recipient for another day."}
+    {"wording": "Incidencia - Concertado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivery agreed with the recipient for another day."},
+    {"code": "3", "wording": "Incidencia - Ausente", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "recipient_absent"}
   ]
 }

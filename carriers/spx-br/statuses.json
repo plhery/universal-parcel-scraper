@@ -48,7 +48,8 @@
       "language": "pt",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The seller in China sent the parcel on, after F000 and before Shopee's sorting centre there takes it in (F200)."
+      "note": "The seller in China sent the parcel on, after F000 and before Shopee's sorting centre there takes it in (F200).",
+      "template": "shipped"
     },
     {
       "code": "F098",
@@ -364,7 +365,8 @@
       "wording": "Pedido em trânsito",
       "language": "pt",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "A103",
@@ -604,7 +606,8 @@
       "language": "pt",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Fleet feed: paired with F510. The sorting centre, in brackets before the line, is the place."
+      "note": "Fleet feed: paired with F510. The sorting centre, in brackets before the line, is the place.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "Return_SOC_Received",
@@ -663,7 +666,8 @@
       "language": "pt",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Fleet feed: paired with F599. The last-mile hub, in brackets before the line, is the place."
+      "note": "Fleet feed: paired with F599. The last-mile hub, in brackets before the line, is the place.",
+      "template": "arrived_facility"
     },
     {
       "code": "Delivering",
@@ -843,6 +847,150 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "import_customs_cleared"
+    },
+    {
+      "code": "A103",
+      "wording": "Seu pedido foi conferido e liberado para separação em",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "A103",
+      "wording": "Seu pedido foi conferido e liberado para separação",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "F001",
+      "wording": "Não conseguimos coletar o pedido: …",
+      "language": "pt",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collection_failed"
+    },
+    {
+      "code": "SOC_LHTransporting",
+      "wording": "Pacote está sendo transportado para …",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "A103",
+      "wording": "Seu pedido já está na área de transporte em … aguardando veículo, aguarde novas atualizações.",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "A103",
+      "wording": "Seu pedido já está na área de transporte aguardando veículo, aguarde novas atualizações.",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "A103",
+      "wording": "Está tudo certo com o seu pedido, ele está a caminho do próximo centro logístico em …",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "A103",
+      "wording": "Está tudo certo com o seu pedido, ele está a caminho do próximo centro logístico!",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "A103",
+      "wording": "Em breve o seu pedido seguirá para o entregador responsável pela sua região. Assim que isso acontecer, avisaremos você!",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_in_preparation"
+    },
+    {
+      "code": "F650",
+      "wording": "Houve um imprevisto durante a entrega do seu pedido e, por isso, ela não pôde ser concluída hoje. Estamos reorganizando a rota para realizar uma nova tentativa o quanto antes. Motivo: Área de risco",
+      "language": "pt",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "F200",
+      "wording": "[China] O pedido chegou ao centro de triagem de …",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "A103",
+      "wording": "Seu pedido logo entrará na próxima etapa de envio, aguarde novas atualizações.",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "A106",
+      "wording": "Seu pedido vai sair para entrega. Vamos fazer uma nova tentativa até o fim do dia de hoje.",
+      "language": "pt",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "Delivered",
+      "wording": "Seu pacote foi entregue a […]",
+      "language": "pt",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "DOP_Received",
+      "wording": "[…] Seu pacote foi recebido pelo ponto de coleta",
+      "language": "pt",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "dropped_off_shop"
+    },
+    {
+      "code": "F650",
+      "wording": "Houve um imprevisto durante a entrega do seu pedido e, por isso, ela não pôde ser concluída hoje. Estamos reorganizando a rota para realizar uma nova tentativa o quanto antes. Motivo: …",
+      "language": "pt",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed_retry"
     }
   ]
 }

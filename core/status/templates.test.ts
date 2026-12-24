@@ -123,8 +123,8 @@ describe('scan templates', () => {
       ['bestfulfill', '【Example City】【Example DS】Tu envío ha llegado a【Example Hub】', 'arrived_facility', 'es'],
       ['wanbexpress', '【Beispielstadt】Die Sendung ist bei【Example Hub】 angekommen.', 'arrived_facility', 'de'],
       ['techlink', '【Example DS】Delivered, Receiver Type:【Self or family】.', 'delivered', 'en'],
+      ['js-express', '【Example DS】 Back To DS.', 'returned_to_depot', 'en'],
     ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
-    expect(scanTemplate('js-express', { description: '【Example DS】 Back To DS.' })).toBeUndefined();
     expect(scanTemplate('speedaf', { description: 'Issue Parcel Reason【No Answer】' })).toBeUndefined();
   });
 
@@ -161,6 +161,19 @@ describe('scan templates', () => {
     expect(scanTemplate('dpd-fr', { description: "Le destinataire est informé par SMS de l'étape actuelle de sa livraison" }))
       .toEqual({ id: 'recipient_notified', language: 'fr' });
     expect(templates.recipient_notified!.stage).toBeNull();
+  });
+
+  it('gives a scan of any stage the notice its wording is, such as a delivery put off or a parcel kept at its depot', () => {
+    expect(scanTemplate('dhl', { description: 'Ihr Paket wird bei uns gelagert und am gewünschten Liefertag zugestellt.' }))
+      .toEqual({ id: 'held_at_depot', language: 'de' });
+    expect(templates.held_at_depot!.stage).toBeNull();
+  });
+
+  it('tells two scans of one wording apart by their codes', () => {
+    // DPD Germany's sentence is the round's under one code and the trip's under the others.
+    expect(scanTemplate('dpd-de', { providerCode: 'DLO', description: 'Ihr Paket ist unterwegs' })).toEqual({ id: 'out_for_delivery', language: 'de' });
+    expect(scanTemplate('dpd-de', { providerCode: 'DLS', description: 'Ihr Paket ist unterwegs' })).toEqual({ id: 'on_the_way', language: 'de' });
+    expect(scanTemplate('dpd-de', { description: 'Ihr Paket ist unterwegs' })).toBeUndefined();
   });
 
   it('names the side of customs only where the wording does', () => {
@@ -205,7 +218,8 @@ describe('scan templates', () => {
   it('reads a wording another carrier\'s entry templates, unless carriers mean different things by it', () => {
     expect(scanTemplate('la-poste', { description: 'Delivered.' })).toEqual({ id: 'delivered', language: 'en' });
     expect(scanTemplate('lex-th', { description: 'Out for delivery' })).toEqual({ id: 'out_for_delivery', language: 'en' });
-    // One carrier's "Departure" leaves a warehouse; another's could be a flight's.
+    // Two carriers' "Departure" leaves a facility; another's could be a flight's.
+    expect(scanTemplate('china-post', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
     expect(scanTemplate('kuehne-nagel', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
     expect(scanTemplate('la-poste', { description: 'Departure' })).toBeUndefined();
   });
@@ -238,7 +252,8 @@ describe('scan templates', () => {
   });
 
   it('names no template for a scan no entry templates', () => {
-    expect(scanTemplate('js-express', { description: 'During security check operation' })).toBeUndefined();
+    // GlobalPost's own word for a scan it hides, which says nothing to a reader.
+    expect(scanTemplate('globalpost', { description: 'Suppress' })).toBeUndefined();
     expect(scanTemplate('la-poste', { description: '' })).toBeUndefined();
   });
 });

@@ -15,7 +15,8 @@
       "wording": "Your item has been handed to An Post",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "48",
@@ -381,6 +382,33 @@
       "stage": "returned",
       "confirmedBy": "bundle",
       "note": "The app files it under return to sender; wording of a return still under way narrows it to an exception."
+    },
+    {
+      "code": "49",
+      "wording": "Your item is going to a sorting office for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "13",
+      "wording": "We tried to deliver your item but there was no answer at the address. Tracking will update shortly with further information",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_absent"
+    },
+    {
+      "code": "6",
+      "wording": "We have received your item",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

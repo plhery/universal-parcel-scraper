@@ -33,7 +33,8 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     expect(result.events?.every(e => !e.location)).toBe(true);
     for (const entry of statuses.entries) {
-      expect(classifySeurStatus(entry.code, seurStatusGroup(entry.code)!, entry.wording)?.stage).toBe(entry.stage);
+      // A scan's comment follows its label in brackets.
+      expect(classifySeurStatus(entry.code, seurStatusGroup(entry.code)!, entry.wording.replace(/ \(.*\)$/, ''))?.stage).toBe(entry.stage);
     }
   });
 

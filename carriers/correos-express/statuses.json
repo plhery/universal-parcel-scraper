@@ -5,7 +5,7 @@
     { "wording": "ADMITIDO", "language": "es", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier" },
     { "wording": "ADMITIDO EN OFICINA DE CORREOS", "language": "es", "stage": "accepted", "confirmedBy": "live" },
     { "wording": "EN RUTA A LOCALIDAD DE DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live" },
-    { "wording": "EN DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live" },
+    { "wording": "EN DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot" },
     { "wording": "EN REPARTO", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live" },
     { "wording": "Su envío no ha podido ser entregado", "language": "es", "stage": "failed_attempt", "confirmedBy": "live" },
     { "wording": "ENTREGADO EN PUNTO DE CONVENIENCIA", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Left at the pickup point, the collection instructions still to come; the form can show the same scan as EN REPARTO towards that point." },
@@ -35,7 +35,7 @@
     { "code": "X020000V", "wording": "En ruta a la localidad de destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way" },
     { "code": "X040000V", "wording": "En ruta a la localidad de destino", "language": "es", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "X050000V", "wording": "Redirigido", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sorted to the wrong place by mistake and already on its way to the right one (\"REDIRIGIDO\" on the form)." },
-    { "code": "X060000V", "wording": "En destino", "language": "es", "stage": "in_transit", "confirmedBy": "live" },
+    { "code": "X060000V", "wording": "En destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot" },
     { "code": "X080000V", "wording": "En reparto", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery" },
     { "code": "X090010R", "wording": "Estacionado", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "The address is incomplete or wrong. The form shows only the failed round's note." },
     { "code": "X090060R", "wording": "Estacionado", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "The recipient was not found. The form shows only the failed round's note." },
@@ -70,6 +70,7 @@
     { "code": "X390000V", "wording": "DISPONIBLE EN PUNTO DE CONVENIENCIA. Tu envío está disponible para que lo recojas en el punto indicado.", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
     { "code": "X060000V", "wording": "EN DESTINO. Tu envío ha llegado a las instalaciones de destino. Seguimos avanzando para su entrega.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot" },
     { "code": "X010000V", "wording": "INFORMADO. Hemos recibido la información de tu envíos. Te informaremos cuando lo tengamos en nuestras instalaciones.", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" },
-    { "code": "X020000V", "wording": "EN RUTA A LOCALIDAD DE DESTINO. Tu envío está en camino hacia el destino. Seguimos avanzando para su entrega.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way" }
+    { "code": "X020000V", "wording": "EN RUTA A LOCALIDAD DE DESTINO. Tu envío está en camino hacia el destino. Seguimos avanzando para su entrega.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way" },
+    {"code": "X090070R", "wording": "ESTACIONADO. Hemos detectado una incidencia con tu envío. El acceso a la zona de entrega estaba limitado o no disponible.", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_failed"}
   ]
 }

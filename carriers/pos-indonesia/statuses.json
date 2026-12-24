@@ -28,6 +28,10 @@
     {"wording": "Alamat Tidak Jelas", "stage": "failed_attempt", "language": "id", "confirmedBy": "source", "note": "Address unclear. Listed in Parcelsapp's Pos Indonesia status table."},
     {"wording": "Penerima Tidak Dikenal", "stage": "failed_attempt", "language": "id", "confirmedBy": "source", "note": "Recipient not known at the address. Listed in Parcelsapp's Pos Indonesia status table."},
     {"wording": "Rumah Kosong / Pindah Alamat", "stage": "failed_attempt", "language": "id", "confirmedBy": "source", "note": "House empty or recipient moved. Listed in Parcelsapp's Pos Indonesia status table."},
-    {"wording": "Ditolak", "stage": "failed_attempt", "language": "id", "confirmedBy": "source", "note": "Refused by the recipient. Listed in Parcelsapp's Pos Indonesia status table."}
+    {"wording": "Ditolak", "stage": "failed_attempt", "language": "id", "confirmedBy": "source", "note": "Refused by the recipient. Listed in Parcelsapp's Pos Indonesia status table."},
+    {"code": "On Shipping", "wording": "On Shipping | Paket tiba di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "On Shipping", "wording": "On Shipping | Paket keluar dari …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
+    {"code": "On Shipping", "wording": "On Shipping | Paket diproses di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"},
+    {"code": "Accepted at Post Office", "wording": "Accepted at Post Office | Paket diterima di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
   ]
 }

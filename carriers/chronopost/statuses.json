@@ -95,7 +95,8 @@
       "firstSeen": "2026-11-20",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The sender's drop-off at a Chronopost counter, hours before the departure agency's sort.",
       "wording": "Colis déposé en point de vente Chronopost",
-      "language": "fr"
+      "language": "fr",
+      "template": "dropped_off_shop"
     },
     {
       "code": "PC",
@@ -142,7 +143,8 @@
       "firstSeen": "2026-11-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. An export parcel's first depot after the sender's preparation.",
       "wording": "Colis en cours de traitement dans l'agence export",
-      "language": "fr"
+      "language": "fr",
+      "template": "processing_at_facility"
     },
     {
       "code": "TS",
@@ -161,7 +163,8 @@
       "firstSeen": "2026-11-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. Customs released the export parcel before it entered the destination country; it moves on.",
       "wording": "Colis dédouané",
-      "language": "fr"
+      "language": "fr",
+      "template": "customs_cleared"
     },
     {
       "code": "E",
@@ -170,7 +173,8 @@
       "firstSeen": "2026-11-24",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The customs release under another code, a minute after the hub's transit scan and hours before ST repeats it.",
       "wording": "Colis dédouané",
-      "language": "fr"
+      "language": "fr",
+      "template": "customs_cleared"
     },
     {
       "code": "PE",
@@ -260,7 +264,8 @@
       "firstSeen": "2026-10-08",
       "note": "The recipient's delivery instruction, such as a redelivery day or an address complement. It moves nothing: the scan keeps the stage the parcel already had.",
       "wording": "Instruction de livraison reçue",
-      "language": "fr"
+      "language": "fr",
+      "template": "delivery_preference_set"
     },
     {
       "code": "PM",
@@ -371,7 +376,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. Written after the delivery depot's Saturday sort: from Friday to Sunday it plans the delivery for the coming Monday, which becomes the expected delivery.",
       "wording": "Livraison prévue lundi prochain",
-      "language": "fr"
+      "language": "fr",
+      "template": "delivery_next_monday"
     },
     {
       "code": "SD",
@@ -672,7 +678,8 @@
       "firstSeen": "2026-10-30",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. A depot repacked the parcel, a minute after its sort, and sent it on.",
       "wording": "Colis reconditionné pendant l'acheminement",
-      "language": "fr"
+      "language": "fr",
+      "template": "repacked"
     },
     {
       "code": "FI",
@@ -1013,6 +1020,174 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "processed_sorting_center"
+    },
+    {
+      "code": "SD",
+      "wording": "Sorted at delivery location (Parcel ready for delivery)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "CL",
+      "wording": "Delivery instruction received",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "O",
+      "wording": "Outbound linehaul scan (Carried on an international line)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "O",
+      "wording": "Outbound linehaul scan (Acheminé sur une liaison internationale)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "TP",
+      "wording": "Parcel in transit (Parcel loaded, departed from the site)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "TP",
+      "wording": "Parcel in transit (Chargement du colis et départ du site)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "P",
+      "wording": "Delivery failed due to the absence of the recipient (Votre colis n'a pas pu être livré. Notre livreur vous a contacté ou a tenté de vous joindre durant sa tournée)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "Colis retardé durant l'acheminement (Livraison reportée de …)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delayed"
+    },
+    {
+      "code": "CR",
+      "wording": "Colis retardé durant l'acheminement (Livraison reportée)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delayed"
+    },
+    {
+      "code": "TP",
+      "wording": "Parcel in transit (Transport arrived at destination)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "EC",
+      "wording": "Sorting done at departure depot (Colis pris en charge par Chronopost, en cours d'acheminement)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "EC",
+      "wording": "Sorting done at departure depot (Parcel accepted by Chronopost, on its way)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "I",
+      "wording": "Colis en attente (Nouvelle présentation programmée le lendemain)",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_scheduled"
+    },
+    {
+      "code": "R",
+      "wording": "Colis en retour expéditeur (Délai d'instance dépassé)",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "returning_to_sender"
+    },
+    {
+      "code": "NA",
+      "wording": "Echec de livraison, en attente d'instructions pour nouvelle livraison (Colis présenté à l'adresse indiquée mais destinataire absent. Impossibilité de laisser un avis de passage)",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_absent"
+    },
+    {
+      "code": "P",
+      "wording": "Echec de livraison suite à l'absence du destinataire. (Votre colis sera déposé dans un point de proximité dans un délai de …h. Afin de connaître celui-ci, nous vous remercions de consulter notre page ultérieurement.)",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "failed_to_pickup_point"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (Parcel handed over against a secure Chrono Pass)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_to_recipient"
+    },
+    {
+      "code": "TP",
+      "wording": "Parcel in transit (Arrivée transport à destination)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "S",
+      "wording": "Colis bloqué : colis endommagé ou emballage insuffisant (Contact expéditeur en cours)",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "damaged"
     }
   ]
 }

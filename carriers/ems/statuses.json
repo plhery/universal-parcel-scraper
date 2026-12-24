@@ -6,14 +6,16 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Arrived at export office",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "arrived_facility"
     },
     {
       "wording": "Presented to export customs and security",
@@ -34,7 +36,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "departed_origin_country"
     },
     {
       "wording": "Held for export customs inspection",
@@ -48,7 +51,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Held at destination import office",

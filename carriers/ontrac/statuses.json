@@ -20,7 +20,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "code": "LOAD"
+      "code": "LOAD",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Business closed. Please provide hours",
@@ -41,7 +42,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "code": "SFCT"
+      "code": "SFCT",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Origin Scan",

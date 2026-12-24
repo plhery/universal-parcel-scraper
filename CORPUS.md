@@ -90,12 +90,14 @@ An entry can also name a `template` of [data/scan-templates.json](data/scan-temp
 common scan, such as an arrival at a sorting center, with its text in every language the app
 shows, so a reader of another language reads it in theirs. The template says what the carrier's
 wording says, no more: a wording that adds a fact, such as where it was left, takes a template
-that says it too, or none. A template without a stage is a notice, such as "The recipient has
-been notified": it goes on entries without one, whose note says that the scan keeps the stage of
-the one before it. The entry needs its `language`. It keys the template by its wording;
-one with a placeholder by the words around it, and one without a wording by its code. The same
-words then take that template with every other carrier, unless the entries that hold them differ
-in template or stage, or the wording is one word that a single carrier's entry templates. When a
+that says it too, or none. A template with a stage goes on entries of that stage. One without is a
+notice, such as "The recipient has been notified" or "Delivery scheduled", which moves the parcel
+nowhere by itself: it goes on entries of any stage, or of none. The entry needs its `language`. It
+keys the template by its wording, and by its code too where the same wording has another template
+under another code; one with a placeholder by the words around it, and one without a wording by its
+code. The same words then take that template with every other carrier, unless the entries that hold
+them differ in template or stage, or the wording is one word that a single carrier's entry
+templates, or "Arrival" or "Departure" alone. When a
 carrier publishes a scan in several languages, each translation is an entry with the same
 template. `scanTemplate()` in the app entry names a scan's template;
 `node scripts/generate-scan-templates.mjs` checks the entries and indexes them.

@@ -475,7 +475,8 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "The same hand-over at the pickup point, before the shop checks the parcel in."
+      "note": "The same hand-over at the pickup point, before the shop checks the parcel in.",
+      "template": "pickup_ready_soon"
     },
     {
       "code": "LM_DELIVERY_FAILURE",
@@ -505,7 +506,8 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "The same hand-over at the pickup point, before the shop checks the parcel in."
+      "note": "The same hand-over at the pickup point, before the shop checks the parcel in.",
+      "template": "pickup_ready_soon"
     },
     {
       "code": "RT_DO_ARRIVE",
@@ -612,6 +614,24 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "template": "wrong_address"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Your shipment delivery attempt failed […]",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "PUDO_DELIVERY_FAILURE",
+      "wording": "Your shipment has been failed to be delivered to the parcelshop […]",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
     }
   ]
 }

@@ -239,7 +239,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "Relayed from USPS hours after Yanwen's pickup scan, while the parcel is still in China: a notice that keeps the stage before it and drops the label's US origin as its place."
+      "note": "Relayed from USPS hours after Yanwen's pickup scan, while the parcel is still in China: a notice that keeps the stage before it and drops the label's US origin as its place.",
+      "template": "label_created"
     },
     {
       "wording": "TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US",
@@ -277,7 +278,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
-      "note": "A delivering post's new delivery estimate, relayed with its hub where a place goes while Yanwen's terminal in China still has the parcel: a notice that keeps the stage before it."
+      "note": "A delivering post's new delivery estimate, relayed with its hub where a place goes while Yanwen's terminal in China still has the parcel: a notice that keeps the stage before it.",
+      "template": "delivery_date_updated"
     },
     {
       "wording": "Scheduled to <2026-11-27> .",
@@ -414,7 +416,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "USPS's acceptance scan at that sorting centre, after Yanwen's own pickup: on the way, not a new acceptance."
+      "note": "USPS's acceptance scan at that sorting centre, after Yanwen's own pickup: on the way, not a new acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrived at USPS Facility",
@@ -545,7 +548,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "UPS's arrival at one of its facilities, after Yanwen's batch handover at the destination port."
+      "note": "UPS's arrival at one of its facilities, after Yanwen's batch handover at the destination port.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed UPS Facility",
@@ -721,7 +725,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "The same last mile's depot taking the parcel in before the round; no round has started yet."
+      "note": "The same last mile's depot taking the parcel in before the round; no round has started yet.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Sorteret på: terminal …",
@@ -1418,7 +1423,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
-      "note": "GOFO's delivery station receiving the parcel before its round."
+      "note": "GOFO's delivery station receiving the parcel before its round.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Out for Delivery",
@@ -1958,7 +1964,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "Canada Post's scan between its processing and its departure scans, relayed in capitals and again in its own case."
+      "note": "Canada Post's scan between its processing and its departure scans, relayed in capitals and again in its own case.",
+      "template": "on_the_way"
     },
     {
       "wording": "Item departed",
@@ -2094,7 +2101,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "The parcel at the destination's customs warehouse, before its release."
+      "note": "The parcel at the destination's customs warehouse, before its release.",
+      "template": "customs_warehouse"
     },
     {
       "wording": "Parcel arrived at bonded warehouse",
@@ -2276,7 +2284,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "International Bridge taking the parcel in, in the United States, days after Yanwen's batch delivery to it: a hand-over on the way, not the parcel's acceptance."
+      "note": "International Bridge taking the parcel in, in the United States, days after Yanwen's batch delivery to it: a hand-over on the way, not the parcel's acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.",
@@ -2350,7 +2359,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "USPS's parcel between its facilities, expected late, relayed on its day: still in transit."
+      "note": "USPS's parcel between its facilities, expected late, relayed on its day: still in transit.",
+      "template": "delayed"
     },
     {
       "wording": "Received NOA",
@@ -2358,7 +2368,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A destination agent's notice of the flight's arrival, hours after the port of destination's arrival: on the way."
+      "note": "A destination agent's notice of the flight's arrival, hours after the port of destination's arrival: on the way.",
+      "template": "awaiting_terminal_pickup"
     },
     {
       "wording": "Vehicle Arrives at the cargo terminal",
@@ -2366,7 +2377,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The same agent's vehicle at the cargo terminal, before the import release: on the way."
+      "note": "The same agent's vehicle at the cargo terminal, before the import release: on the way.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Inbound",
@@ -2382,7 +2394,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The local courier collecting the parcel from that agent under LH40: a hand-over on the way, no round yet."
+      "note": "The local courier collecting the parcel from that agent under LH40: a hand-over on the way, no round yet.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "报关中",
@@ -2504,7 +2517,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
-      "note": "The same courier's delivery station taking the parcel, an hour before the round: on the way, not the round."
+      "note": "The same courier's delivery station taking the parcel, an hour before the round: on the way, not the round.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Packet has been prepared to be dispatched from depo, … to Z-BOX …",
@@ -2560,7 +2574,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The parcel at a hub on Yanwen's line, after that collection."
+      "note": "The parcel at a hub on Yanwen's line, after that collection.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Depart Hub",
@@ -2568,7 +2583,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "Its departure from that hub."
+      "note": "Its departure from that hub.",
+      "template": "departed_facility"
     },
     {
       "wording": "收货扫描",
@@ -2576,7 +2592,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A forwarder's receiving scan in China, after Yanwen's hand-over to it: on the way."
+      "note": "A forwarder's receiving scan in China, after Yanwen's hand-over to it: on the way.",
+      "template": "arrived_facility"
     },
     {
       "wording": "已称重",
@@ -2584,7 +2601,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same forwarder weighing the parcel."
+      "note": "The same forwarder weighing the parcel.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "已打包",
@@ -2592,14 +2610,16 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same forwarder packing it for the flight."
+      "note": "The same forwarder packing it for the flight.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "已预报. Tracking number：…，Carrier：…",
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same forwarder's record of the last-mile carrier and number booked for the parcel: data, so it keeps the stage the parcel already had."
+      "note": "The same forwarder's record of the last-mile carrier and number booked for the parcel: data, so it keeps the stage the parcel already had.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "Departed From Origin",
@@ -2607,7 +2627,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The forwarder's flight leaving China."
+      "note": "The forwarder's flight leaving China.",
+      "template": "departed_facility"
     },
     {
       "wording": "Flight Arrived",
@@ -2623,7 +2644,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The destination's customs taking the parcel in."
+      "note": "The destination's customs taking the parcel in.",
+      "template": "in_customs"
     },
     {
       "wording": "Shipment Released by Customs",
@@ -2631,7 +2653,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "Its release: the journey goes on."
+      "note": "Its release: the journey goes on.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Picked Up",
@@ -2773,7 +2796,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A delay on the way, between the flight's scans."
+      "note": "A delay on the way, between the flight's scans.",
+      "template": "delayed"
     },
     {
       "wording": "Accepted at USPS Destination Sort Facility",
@@ -2781,7 +2805,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "USPS receiving the parcel after the flight, a hand-over on the way, which the shared rules read as an acceptance."
+      "note": "USPS receiving the parcel after the flight, a hand-over on the way, which the shared rules read as an acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed warehouse",
@@ -2789,7 +2814,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A partner's warehouse sending the parcel on."
+      "note": "A partner's warehouse sending the parcel on.",
+      "template": "departed_facility"
     },
     {
       "wording": "Received at warehouse",
@@ -2797,7 +2823,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A partner's warehouse receiving it after Yanwen's hand-over."
+      "note": "A partner's warehouse receiving it after Yanwen's hand-over.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment arrived to destination country",
@@ -3336,7 +3363,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "note": "A partner's record of the parcel's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
+      "note": "A partner's record of the parcel's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "Order received. Shipping Label Created.",
@@ -3375,6 +3403,21 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Parcel received by ….",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "已预报. Tracking number：，Carrier：",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_data_received"
     }
   ]
 }

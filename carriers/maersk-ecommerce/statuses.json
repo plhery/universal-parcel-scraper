@@ -8,7 +8,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "The client's manifest lists the parcel before Maersk has it."
+      "note": "The client's manifest lists the parcel before Maersk has it.",
+      "template": "shipment_info_received"
     },
     {
       "code": "70001",
@@ -17,7 +18,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Maersk's label, created once the parcel reaches its network: it can follow the receipt by minutes."
+      "note": "Maersk's label, created once the parcel reaches its network: it can follow the receipt by minutes.",
+      "template": "label_created"
     },
     {
       "code": "70002",
@@ -26,7 +28,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Maersk's first scan of the parcel."
+      "note": "Maersk's first scan of the parcel.",
+      "template": "received_by_carrier"
     },
     {
       "code": "72001",
@@ -34,7 +37,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-25"
+      "firstSeen": "2026-10-25",
+      "template": "arrived_facility"
     },
     {
       "code": "72002",
@@ -42,7 +46,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-25"
+      "firstSeen": "2026-10-25",
+      "template": "processing_at_facility"
     },
     {
       "code": "72004",
@@ -50,7 +55,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-25"
+      "firstSeen": "2026-10-25",
+      "template": "departed_facility"
     },
     {
       "code": "77100",
@@ -104,7 +110,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "A scan the last-mile carrier reports."
+      "note": "A scan the last-mile carrier reports.",
+      "template": "on_the_way"
     },
     {
       "code": "77203",
@@ -470,6 +477,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The last-mile carrier recording the pickup point chosen for the delivery, hours after its shipping data and days before Maersk's facility scans: a notice that moves nothing, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "code": "77538",
+      "wording": "Lastmile Notice: Shipping data received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

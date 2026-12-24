@@ -96,7 +96,8 @@
       "wording": "Delivery location has been changed",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Status code in the current public movement feed."
+      "note": "Status code in the current public movement feed.",
+      "template": "delivery_address_changed"
     },
     {
       "code": "112",
@@ -365,6 +366,68 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "received_by_carrier"
+    },
+    {
+      "code": "5",
+      "wording": "Arrived at the the sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "5",
+      "wording": "Arrived at the branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "6",
+      "wording": "Arrived at the branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "5",
+      "wording": "Left customs terminal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "6",
+      "wording": "Transferred to delivery partner UPS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_carrier"
+    },
+    {
+      "code": "9",
+      "wording": "Received at branch …",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_by_recipient"
+    },
+    {
+      "code": "5",
+      "wording": "Arrived at customs terminal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
     }
   ]
 }

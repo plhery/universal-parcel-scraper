@@ -55,6 +55,10 @@
     {"code": "F586", "wording": "Pesanan dibatalkan karena melebihi batas waktu pengiriman.", "stage": "exception", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Cancelled, the delivery window passed."},
     {"code": "F668", "wording": "Pesanan telah melewati batas pengiriman dan akan dikembalikan ke Penjual", "stage": "exception", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery window has passed and the parcel will go back."},
     {"code": "A104", "wording": "Pengembalian Pesanan sedang dalam perjalanan menuju lokasi selanjutnya.", "stage": "in_transit", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A progress notice between a return's scans, where the adapter reads a movement as the return under way."},
-    {"code": "F500", "wording": "Pesanan telah sampai di lokasi transit", "stage": "in_transit", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Followed by the hub: arrived there."}
+    {"code": "F500", "wording": "Pesanan telah sampai di lokasi transit", "stage": "in_transit", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Followed by the hub: arrived there."},
+    {"code": "F580", "wording": "Pesanan tiba di lokasi transit ….", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "F515", "wording": "Pesanan telah disortir di ….", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
+    {"code": "F510", "wording": "Pesanan diproses di lokasi sortir ….", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "at_sorting_center"},
+    {"code": "F550", "wording": "Pesanan dikirim dari lokasi sortir … ke … via darat dengan estimasi waktu … hari.", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_sorting_center"}
   ]
 }

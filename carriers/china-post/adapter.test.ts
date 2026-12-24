@@ -337,8 +337,8 @@ describe('China Post adapter', () => {
   });
 
   it('shows every state label in English, which its map answers with the same stage', () => {
-    for (const entry of statuses.entries as { wording?: string; english?: string; stage: string }[]) {
-      if (!entry.wording) continue;
+    for (const entry of statuses.entries as { wording?: string; language?: string; english?: string; stage: string }[]) {
+      if (!entry.wording || entry.language === 'en') continue;
       expect(entry.english, entry.wording).toBeTruthy();
       expect(chinaPostEnglish(entry.wording), entry.wording).toBe(entry.english);
       expect(statusMap.stage(null, normalizeStatusWording(entry.english!)), entry.english).toBe(entry.stage);

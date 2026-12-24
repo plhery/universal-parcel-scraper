@@ -8,7 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
-import { australiaPostStatus } from './status.js';
+import { australiaPostCodeParts, australiaPostStatus } from './status.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -208,7 +208,8 @@ const scan = (eventCode: string, description: string, location: string, localeDa
 describe('Australia Post status codes and places', () => {
   it('maps every recorded code and label to its recorded stage', () => {
     for (const entry of statuses.entries) {
-      const classified = 'code' in entry ? australiaPostStatus('', entry.code) : australiaPostStatus(entry.wording);
+      const { code, milestone = '' } = australiaPostCodeParts('code' in entry ? entry.code : '');
+      const classified = code ? australiaPostStatus(milestone, code) : australiaPostStatus(entry.wording);
       expect(classified?.stage, 'code' in entry ? entry.code : entry.wording).toBe(entry.stage);
     }
   });

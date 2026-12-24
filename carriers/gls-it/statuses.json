@@ -34,7 +34,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
       "note": "At the receiving depot, before the delivery round.",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "The shipment has not yet arrived at the receiving GLS Depot.",
@@ -50,7 +50,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The receiving depot's first delay notice for a shipment it expected."
+      "note": "The receiving depot's first delay notice for a shipment it expected.",
+      "template": "delayed"
     },
     {
       "wording": "Delivery scheduled during the day.",
@@ -124,7 +125,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "On a shipment sent on to another GLS country, that country's receipt of it from GLS Italy, after the sending depot's dispatch. It is no acceptance."
+      "note": "On a shipment sent on to another GLS country, that country's receipt of it from GLS Italy, after the sending depot's dispatch. It is no acceptance.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.",
@@ -156,7 +158,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "A depot of the next GLS country received the shipment."
+      "note": "A depot of the next GLS country received the shipment.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "The parcel is expected to be delivered during the day.",
@@ -306,7 +309,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "The Italian version of the arrival at the receiving depot."
+      "note": "The Italian version of the arrival at the receiving depot.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Consegna prevista nel corso della giornata odierna.",
@@ -369,7 +373,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "The Italian version of the receiving depot's first delay notice."
+      "note": "The Italian version of the receiving depot's first delay notice.",
+      "template": "delayed"
     },
     {
       "wording": "Consegna prevista per il giorno lavorativo successivo.",

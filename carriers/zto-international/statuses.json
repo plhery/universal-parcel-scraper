@@ -27,7 +27,7 @@
     {"code": "232", "wording": "Line-haul has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "At a customs-supervised warehouse in China."},
     {"code": "235", "wording": "Flight transfer", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "330", "wording": "Pick up for custom clearance", "language": "en", "stage": "customs", "confirmedBy": "live"},
-    {"code": "360", "wording": "Import customs in progress.", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"code": "360", "wording": "Import customs in progress.", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "import_customs_started"},
     {"code": "370", "wording": "clearance finish", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "371", "wording": "clearance finish", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The Chinese line adds that the parcel enters domestic transport."},
     {"code": "373", "wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Chinese customs picked the parcel for inspection."},

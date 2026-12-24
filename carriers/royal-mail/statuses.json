@@ -521,7 +521,8 @@
       "language": "en",
       "unmapped": true,
       "confirmedBy": "live",
-      "note": "A booked collection the courier could not make: the parcel was not ready when called for. No movement, so the item keeps the stage of the scan before it."
+      "note": "A booked collection the courier could not make: the parcel was not ready when called for. No movement, so the item keeps the stage of the scan before it.",
+      "template": "collection_failed"
     },
     {
       "code": "EVNFS",
@@ -613,6 +614,17 @@
     {"wording": "Accepted at … Super Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
     {"wording": "Accepted at … Parcel Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
     {"wording": "Accepted at PSC …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
-    {"wording": "Item Despatched to … DO", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"}
+    {"wording": "Item Despatched to … DO", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"wording": "Item received at …", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
+    {"code": "EVKSF", "wording": "Delivered to Safeplace by …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_safe_place"},
+    {"code": "EVOAC", "wording": "Item received at …", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
+    {"code": "EVIAV", "wording": "Accepted at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "EVPPA", "wording": "Accepted at … Post Office", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
+    {"code": "EVORW", "wording": "Arrived at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "EVODO", "wording": "Item Despatched to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"code": "EVKSF", "wording": "Delivered to … by …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"code": "EVKOP", "wording": "Delivered by …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"code": "EVKLS", "wording": "Delivered to Your Collection Point by …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "pickup_ready_soon"},
+    {"code": "PSPPA", "wording": "Accepted at Your Local Convenience Royal Mail Shop", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_shop"}
   ]
 }

@@ -12,7 +12,8 @@
       "wording": "Picked Up by Courier",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "wording": "Shipment Loaded",
@@ -24,7 +25,8 @@
       "wording": "Departed CNE Facility",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Arrived at CNE Facility",
@@ -652,7 +654,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "CNE's sorting centre in China weighs and measures the parcel again."
+      "note": "CNE's sorting centre in China weighs and measures the parcel again.",
+      "template": "processing_at_facility"
     },
     {
       "code": "2",

@@ -16,7 +16,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The shipment's data entering Express One's system. Filed as registered when nothing but the sender's data came before it, and in transit after a hub scan, which it usually follows within minutes."
+      "note": "The shipment's data entering Express One's system. Filed as registered when nothing but the sender's data came before it, and in transit after a hub scan, which it usually follows within minutes.",
+      "template": "shipment_info_received"
     },
     {
       "code": "INB",

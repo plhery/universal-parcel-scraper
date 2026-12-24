@@ -1,14 +1,14 @@
 {
   "carrier": "ubi-smart-parcel",
   "entries": [
-    {"code": "INF", "wording": "SHIPPING INFORMATION RECEIVED", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The shipper’s data reaches UBI, before UBI has the parcel."},
-    {"code": "RCV", "wording": "RECEIVED SHIPMENT", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"code": "SCN", "wording": "PROCESSED AT ORIGIN HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"code": "SCN", "wording": "ITEM DESPATCHED TO TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"code": "CCD-EXP", "wording": "EXPORT CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"code": "LHL", "wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "UBI lists the flight it books ahead of time; the adapter keeps it once its time has come."},
+    {"code": "INF", "wording": "SHIPPING INFORMATION RECEIVED", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The shipper’s data reaches UBI, before UBI has the parcel.", "template": "shipment_info_received"},
+    {"code": "RCV", "wording": "RECEIVED SHIPMENT", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-12", "template": "received_by_carrier"},
+    {"code": "SCN", "wording": "PROCESSED AT ORIGIN HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "template": "processing_at_facility"},
+    {"code": "SCN", "wording": "ITEM DESPATCHED TO TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "template": "to_next_facility"},
+    {"code": "CCD-EXP", "wording": "EXPORT CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "template": "export_customs_cleared"},
+    {"code": "LHL", "wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "UBI lists the flight it books ahead of time; the adapter keeps it once its time has come.", "template": "flight_departed"},
     {"code": "INF", "wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"code": "ARR", "wording": "COLLECTED FROM AIRPORT TERMINAL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
+    {"code": "ARR", "wording": "COLLECTED FROM AIRPORT TERMINAL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "template": "collected_from_terminal"},
     {"code": "CCD", "wording": "CLEARED BY CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The destination’s import clearance, relayed by Australia Post."},
     {"code": "BSE", "wording": "ARRIVED AT FACILITY IN DESTINATION COUNTRY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
     {"code": "HDD", "wording": "RECEIVED BY AUSTRALIA POST FOR TRANSPORTATION TO PROCESSING FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The hand-over to the delivering carrier."},
@@ -22,7 +22,7 @@
     {"code": "INF-OFD", "wording": "WITH AUSTRALIA POST FOR DELIVERY TODAY", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-12"},
     {"code": "DLD", "wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-12"},
     {"code": "DLD", "wording": "DELIVERED - LEFT IN A SAFE PLACE", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"wording": "Uplifted From Transshipment Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight from the transshipment hub, relayed without its code LHL in title case, a day after the export clearance."},
+    {"wording": "Uplifted From Transshipment Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight from the transshipment hub, relayed without its code LHL in title case, a day after the export clearance.", "template": "flight_departed"},
     {"wording": "Arrived At Destination Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight's landing, relayed the same way without its code INF, hours after that flight."}
   ]
 }

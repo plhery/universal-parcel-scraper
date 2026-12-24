@@ -153,7 +153,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "Official routes opCode 33 with the remark code 77 carries for a parcel waiting for space on a flight, an hour after the collection: on its way."
+      "note": "Official routes opCode 33 with the remark code 77 carries for a parcel waiting for space on a flight, an hour after the collection: on its way.",
+      "template": "awaiting_flight"
     },
     {
       "code": "658",
@@ -670,7 +671,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Official Taiwan routes opCode 77 with this remark, after the collection: the parcel waits for space on a flight, on its way. Other remarks of the code stay unclassified."
+      "note": "Official Taiwan routes opCode 77 with this remark, after the collection: the parcel waits for space on a flight, on its way. Other remarks of the code stay unclassified.",
+      "template": "awaiting_flight"
     },
     {
       "code": "77",
@@ -1484,6 +1486,60 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "departed_facility"
+    },
+    {
+      "code": "649",
+      "wording": "Shipment in transit at …, please wait patiently",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "649",
+      "wording": "Shipment in transit at …, please wait in patience",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "116",
+      "wording": "The shipment flight temporarily stopped in …, and it will depart to … soon.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "116",
+      "wording": "The shipment flight temporary stopped in…, and it will departure to … soon.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "36",
+      "wording": "The shipment has departed from … ,has been sent to …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "305",
+      "wording": "The shipment has arrived at…",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
     }
   ]
 }

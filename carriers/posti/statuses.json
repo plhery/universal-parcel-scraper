@@ -106,7 +106,7 @@
     {"wording": "Item arrived in warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item has arrived to warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item has been sorted in country of origin.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
-    {"wording": "Item has departed from country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item has departed from country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "departed_origin_country"},
     {"wording": "Item has departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item is in transport in country of origin.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item is in transport in destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
@@ -169,6 +169,8 @@
     {"wording": "Item is in delivery transportation. The item is in vehicle on its way to the recipient.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"wording": "We sent the recipient an OmaPosti notification about the item.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"},
     {"wording": "We have tried to reach the recipient again by email", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"},
-    {"wording": "We have tried to reach the recipient again by SMS", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"}
+    {"wording": "We have tried to reach the recipient again by SMS", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"},
+    {"wording": "The item is in sorting. Items are usually sorted 1–2 times. For longer routes, items are sorted more often.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "at_sorting_center"},
+    {"wording": "We have received information about an upcoming delivery from the sender. The item has not yet arrived to us. Tracking view will update once we have the item.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
   ]
 }

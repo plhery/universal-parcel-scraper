@@ -16,7 +16,7 @@
     {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: loaded at a hub for the next one, not the delivery round."},
     {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO."},
     {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO."},
-    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: its station before the delivery round."},
+    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: its station before the delivery round.", "template": "arrived_delivery_depot"},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: its delivery round."},
     {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO, without the support line it appends; the record's `track_status` reads `CC` (派送妥投)."}
   ]

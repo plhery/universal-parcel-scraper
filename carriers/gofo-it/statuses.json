@@ -139,6 +139,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered_to_recipient"
+    },
+    {
+      "code": "205",
+      "wording": "Consegnato da Consegna all'indirizzo designato",
+      "language": "it",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "206",
+      "wording": "Consegna fallita, tipo:Destinatario assente o indirizzo irraggiungibile",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
     }
   ]
 }

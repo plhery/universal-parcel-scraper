@@ -537,7 +537,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
-      "note": "Without a code, after the sorting centre's departure: the parcel waits to go to the partner that delivers it."
+      "note": "Without a code, after the sorting centre's departure: the parcel waits to go to the partner that delivers it.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Order information received. We're expecting your parcel to arrive with us.",
@@ -569,7 +570,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "note": "InPost's line on a parcel to the UK, without a code, minutes after the parcel on its way to InPost and the day before WanbExpress's sorting centre takes it in."
+      "note": "InPost's line on a parcel to the UK, without a code, minutes after the parcel on its way to InPost and the day before WanbExpress's sorting centre takes it in.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "We have your parcel. Please check back for updates",
@@ -577,7 +579,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "InPost's line on a parcel to the UK, without a code, after the parcel on its way to InPost and the day before WanbExpress's sorting centre takes it in."
+      "note": "InPost's line on a parcel to the UK, without a code, after the parcel on its way to InPost and the day before WanbExpress's sorting centre takes it in.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "We'll apply your My Account preferences to this parcel delivery",
@@ -801,7 +804,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "A sorting centre's processing after the import clearance, beside the partner's own row."
+      "note": "A sorting centre's processing after the import clearance, beside the partner's own row.",
+      "template": "at_sorting_center"
     },
     {
       "code": "LastMileWarehouseProcess",
@@ -827,7 +831,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "CTT Express's transit branch, with its promise to deliver soon."
+      "note": "CTT Express's transit branch, with its promise to deliver soon.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Delegación de tránsito. Te entregaremos tu envío lo antes posible.",
@@ -835,7 +840,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "The same row as results show it, a full stop after its title."
+      "note": "The same row as results show it, a full stop after its title.",
+      "template": "arrived_facility"
     },
     {
       "wording": "En Tránsito",
@@ -1334,7 +1340,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-22"
+      "firstSeen": "2026-12-22",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Departed GOFO Regional Hub",
@@ -1532,6 +1539,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered_reception"
+    },
+    {
+      "code": "SupplierAndLastMileReceive",
+      "wording": "【…】【…】Ihr Sendung wurde abgeholt.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "OriginalWarehouseDeparture",
+      "wording": "Parcel departure in Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "OriginalWarehouseReceive",
+      "wording": "Parcel received at Sorting Centre.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

@@ -99,7 +99,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The order's first row, its apostrophe curly, ahead of the shipper's warehouse row or Take Send's forecast: the order's data, before the parcel."
+      "note": "The order's first row, its apostrophe curly, ahead of the shipper's warehouse row or Take Send's forecast: the order's data, before the parcel.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "The Item is at the shippers warehouse",
@@ -132,7 +133,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "Take Send's own distribution centre taking the parcel in: its first scan of the parcel."
+      "note": "Take Send's own distribution centre taking the parcel in: its first scan of the parcel.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Leaving the distribution center",
@@ -140,7 +142,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "Leaving Take Send's distribution centre."
+      "note": "Leaving Take Send's distribution centre.",
+      "template": "departed_facility"
     },
     {
       "wording": "Scan receipt",
@@ -320,7 +323,7 @@
     {"wording": "READY FOR DEPARTURE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel ready for its flight, after it left for overseas."},
     {"wording": "Shipment despatched to overseas", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The parcel sent overseas from the transshipment hub."},
     {"wording": "Shipment received at transshipment hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The transshipment hub taking the parcel in after the origin hub sent it there: already under way, not the first handover."},
-    {"wording": "Next stop, airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to the destination's airport."},
+    {"wording": "Next stop, airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel on its way to the destination's airport.", "template": "to_destination_country"},
     {"wording": "Shipment arrived at destination port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel landed in the destination country after its flight."},
     {"wording": "IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel moving on in the destination country, between its arrival and its customs release."},
     {"wording": "Shipment released from customs/ government check point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The destination's import release, with no hold before it."},

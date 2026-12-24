@@ -7,7 +7,8 @@
       "stage": "registered",
       "language": "he",
       "confirmedBy": "live",
-      "note": "Information received about a parcel to be sent: the sender's data, before the post has the parcel."
+      "note": "Information received about a parcel to be sent: the sender's data, before the post has the parcel.",
+      "template": "shipment_info_received"
     },
     {
       "code": "2",
@@ -25,7 +26,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: the parcel was rerouted."
+      "note": "Same category: the parcel was rerouted.",
+      "template": "rerouted"
     },
     {
       "code": "3",
@@ -150,7 +152,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Category \"arrived in the destination country\" (הגיע לארץ היעד), from the delivering courier: received at a sorting centre."
+      "note": "Category \"arrived in the destination country\" (הגיע לארץ היעד), from the delivering courier: received at a sorting centre.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "33",
@@ -168,7 +171,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: leaving the Modi'in sorting centre on its way to its destination."
+      "note": "Same category: leaving the Modi'in sorting centre on its way to its destination.",
+      "template": "departed_sorting_center"
     },
     {
       "code": "33",

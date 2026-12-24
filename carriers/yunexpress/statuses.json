@@ -327,7 +327,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "Relayed from GOFO in the US, as GOFO reads its own scan."
+      "note": "Relayed from GOFO in the US, as GOFO reads its own scan.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Out for Delivery",
@@ -600,7 +601,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "Relayed from DHL for a trunk run and the delivery round alike, as DHL's own row at the same second shows. The adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts)."
+      "note": "Relayed from DHL for a trunk run and the delivery round alike, as DHL's own row at the same second shows. The adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts).",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Movement / tour vehicle arrived",
@@ -624,7 +626,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "On the way to the last-mile carrier, as in the line that names DHL."
+      "note": "On the way to the last-mile carrier, as in the line that names DHL.",
+      "template": "on_the_way"
     },
     {
       "wording": "The shipment is in transit to Carrier",
@@ -664,7 +667,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "Relayed from the same carrier: its delivering depot's receipt, before the delivery round."
+      "note": "Relayed from the same carrier: its delivering depot's receipt, before the delivery round.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Out for delivery.",
@@ -1447,7 +1451,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "The US shipping partner's regional hub, after its collection for the last-mile carrier; GOFO's map reads the same wording with its own name as transit."
+      "note": "The US shipping partner's regional hub, after its collection for the last-mile carrier; GOFO's map reads the same wording with its own name as transit.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed Carrier's Regional Hub",
@@ -1455,7 +1460,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "The US shipping partner's regional hub sending the parcel on, after its arrival there."
+      "note": "The US shipping partner's regional hub sending the parcel on, after its arrival there.",
+      "template": "departed_facility"
     },
     {
       "wording": "Accepted at USPS Facility",
@@ -1488,7 +1494,7 @@
     {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Votre Colissimo est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Arrived at Pickup Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Delegación de tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "CTT Express's transit branch, relayed for a parcel it delivers, at the minute of CTT Express's own \"Enviado\"."},
+    {"wording": "Delegación de tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "CTT Express's transit branch, relayed for a parcel it delivers, at the minute of CTT Express's own \"Enviado\".", "template": "arrived_facility"},
     {"wording": "En Transito Internacional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "Relayed from CTT Express, delivering in Spain: its international leg, before its transit branch."},
     {"wording": "Recepción provisional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Relayed from CTT Express: its provisional receipt, hours after the hand-over to the local carrier and days before its transit branch. A hand-over on the way, not the parcel's acceptance."},
     {"wording": "Delegación destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed from CTT Express: its destination branch, after its transit branch."},
@@ -1505,14 +1511,14 @@
     {"wording": "Out For Delivery Today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Relayed from the same carrier: its delivery round.", "template": "out_for_delivery_today"},
     {"wording": "Scheduled delivery date", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Relayed from the same carrier without a place, beside its delivery: a note of the delivery day, not a movement, so it has no stage and the parcel keeps the one it had."},
     {"wording": "Status updated", "language": "en", "confirmedBy": "live", "note": "Relayed several times beside the last mile's label and the sea leg: it names no step, so it has no stage and the parcel keeps the one it had."},
-    {"wording": "輸送中", "language": "ja", "english": "In transit", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The Japanese last mile moving the parcel between its centers, after its collection (集荷)."},
-    {"wording": "Departed from the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "PostNL's departure from its sorting center, in English, beside its Dutch row."},
-    {"wording": "配達中", "language": "ja", "english": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The Japanese last mile's round from its branch, after its move between centers (輸送中)."},
+    {"wording": "輸送中", "language": "ja", "english": "In transit", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The Japanese last mile moving the parcel between its centers, after its collection (集荷).", "template": "on_the_way"},
+    {"wording": "Departed from the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "PostNL's departure from its sorting center, in English, beside its Dutch row.", "template": "departed_sorting_center"},
+    {"wording": "配達中", "language": "ja", "english": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The Japanese last mile's round from its branch, after its move between centers (輸送中).", "template": "out_for_delivery"},
     {"wording": "Arrived at the regional hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's regional hub in the Netherlands, in English beside its Dutch row (Aangekomen in de regionale hub)."},
     {"wording": "Departed from the regional hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO leaving its regional hub in the Netherlands, beside its Dutch row (Vertrokken uit de regionale hub)."},
     {"wording": "Arrived in your region", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's arrival in the delivery region in the Netherlands, before its preparation for delivery, beside its Dutch row (Aangekomen in uw regio)."},
     {"wording": "Out for delivery with the courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's courier round in the Netherlands, beside its Dutch row (Bezorger is onderweg)."},
-    {"wording": "Die Sendung wurde erfolgreich abgeholt und wird derzeit für den Transport vorbereitet", "language": "de", "english": "The shipment was successfully picked up and is being prepared for transport", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "J&T Germany's pickup of the parcel handed to it, at the minute of its English row (The shipment has been successfully picked up and is being prepared for transportation): a hand-over after the scans that brought the parcel to it, as J&T Express Australia's pickup reads."},
+    {"wording": "Die Sendung wurde erfolgreich abgeholt und wird derzeit für den Transport vorbereitet", "language": "de", "english": "The shipment was successfully picked up and is being prepared for transport", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "J&T Germany's pickup of the parcel handed to it, at the minute of its English row (The shipment has been successfully picked up and is being prepared for transportation): a hand-over after the scans that brought the parcel to it, as J&T Express Australia's pickup reads.", "template": "ready_for_transport"},
     {"wording": "Die Sendung ist im Umschlagzentrum eingetroffen und wird für den Weitertransport zur nächsten Station vorbereitet", "language": "de", "english": "The shipment arrived at the transit center and is being prepared for transport to the next station", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "J&T Germany's arrival at its transit center, at the minute of its English row (The shipment arrives at the distribution center and is prepared for transport to the next destination.)."},
     {"wording": "Die Sendung wird vom Umschlagzentrum an den nächsten Bestimmungsort versandt", "language": "de", "english": "The shipment is sent from the transit center to the next destination", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "J&T Germany's departure from its transit center, at the minute of its English row (The shipment is dispatched from the transit center to the next destination)."},
     {"wording": "Die Sendung ist verladen und wird Ihnen in Kürze zugestellt", "language": "de", "english": "The shipment is loaded and will be delivered to you shortly", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "J&T Germany's van loading for the round, at the minute of its English row (Your package has been loaded and is on its way to you), which J&T Germany's map reads as out for delivery."},
@@ -1616,7 +1622,7 @@
     {"wording": "Your parcel arrived at our delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same last mile's depot that delivers the parcel, two hours after its first depot."},
     {"wording": "Release to be returned", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Customs releasing the parcel to go back: the return starts."},
     {"wording": "Customs inspection - Export", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export inspection."},
-    {"wording": "Arrived at Carrier Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A regional hub of the last mile."},
+    {"wording": "Arrived at Carrier Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A regional hub of the last mile.", "template": "arrived_facility"},
     {"wording": "Arrivé au hub régional du transporteur", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same hub in French."},
     {"wording": "The shipment item is under transportation.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "PostNord's row, as its own map reads it."},
     {"wording": "Your item is being processed at our sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "PostNord's sorting, as its own map reads it."},
@@ -1671,6 +1677,8 @@
     {"wording": "Parcel was picked up by consignee from Pickup point.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"},
     {"wording": "Completed Unloading at Delivery Location:Normal Status", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "Loaded on Truck:Normal Status", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
-    {"wording": "Arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The landing in the destination country, on its clock, after \"Departed from airport\"."}
+    {"wording": "Arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The landing in the destination country, on its clock, after \"Departed from airport\"."},
+    {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_failed_retry"},
+    {"wording": "集荷", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
   ]
 }

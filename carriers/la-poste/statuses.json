@@ -218,7 +218,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Under AARIREF: the packaging strengthened, alone or right after an incident (AARAREF/PB1). The parcel goes on."
+      "note": "Under AARIREF: the packaging strengthened, alone or right after an incident (AARAREF/PB1). The parcel goes on.",
+      "template": "repacked"
     },
     {
       "code": "DO2",
@@ -808,6 +809,294 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "received_by_carrier"
+    },
+    {
+      "code": "AARPAY/DO4",
+      "wording": "Les droits et taxes de douane de cet envoi ont été payés en ligne.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "duties_paid"
+    },
+    {
+      "code": "AARPAY/DO4",
+      "wording": "Vous avez payé vos droits et taxes de douane en ligne.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "duties_paid"
+    },
+    {
+      "code": "AARTAXDOU/DO2",
+      "wording": "Les formalités d’importation de votre envoi sont terminées et il sera livré contre paiement de droits et taxes de douane.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "duties_due"
+    },
+    {
+      "code": "AARTAXDOU/DO2",
+      "wording": "Les formalités d’importation de votre colis sont terminées et il sera livré contre paiement de droits et taxes de douane.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "duties_due"
+    },
+    {
+      "code": "ACHIECA/ET1",
+      "wording": "Une erreur s'est produite dans l'acheminement de votre envoi. Nous mettons tout en œuvre pour qu'il reprenne son parcours et vous prions d'accepter nos excuses.",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "problem_on_the_way"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Votre envoi est en cours d'acheminement vers la plate-forme logistique.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "DISICHOIX/ET1",
+      "wording": "Nous avons bien pris en compte votre demande de distribution à la date de votre choix.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "DISICHOIX/ET1",
+      "wording": "Vous avez choisi de vous faire livrer à la date de votre choix. Votre colis sera mis en livraison à cette date.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "ACHORI/ET2",
+      "wording": "Your parcel is ready to be forwarded from its foreign territory. It will be given to the carrier for forwarding.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "ACHORI/ET2",
+      "wording": "Votre colis est prêt à partir de son territoire d’expédition. Il va être remis au transporteur pour son acheminement.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "EDRINT/PC2",
+      "wording": "Your parcel has been dropped off by the sender with our postal partner in the country of origin.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "EDRDEP/PC1",
+      "wording": "Your parcel has been dropped off by the sender in a postal point.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "AARAREF/PB1",
+      "wording": "Votre colis subit un incident. Il est en cours de traitement par nos services.",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "problem_on_the_way"
+    },
+    {
+      "code": "AARENDDOU/DO2",
+      "wording": "Votre colis est en cours d'acheminement dans son pays de destination.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ACHINT/ET1",
+      "wording": "Votre colis est en cours d'acheminement dans son pays de destination.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "DISINTAS/ET3",
+      "wording": "Votre envoi poursuit son acheminement sur son territoire de destination.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "DISINTAS/ET3",
+      "wording": "Votre colis poursuit son acheminement sur son territoire de destination.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "EDRDEP/PC1",
+      "wording": "Your item has been handed over to La Poste.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "EDRDEP/PC1",
+      "wording": "Votre envoi a été remis à La Poste.",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "DISINTAS/ET3",
+      "wording": "Your item continues its journey to its destination territory.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_destination_country"
+    },
+    {
+      "code": "DISTOU/MD1",
+      "wording": "Your item has arrived at its delivery hub. We are preparing its delivery.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "preparing_delivery"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Votre Colissimo est en transit sur nos plateformes logistiques.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "DISILIEU/MD2",
+      "wording": "Vous avez choisi de vous faire livrer dans un point postal. Votre colis va y être acheminé. Vous recevrez une notification dès que votre colis sera disponible.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_pickup_point"
+    },
+    {
+      "code": "DISILIEU/MD2",
+      "wording": "Vous avez choisi de vous faire livrer dans un relais commerçant. Votre colis va y être acheminé. Vous recevrez une notification dès que votre colis sera disponible.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_pickup_point"
+    },
+    {
+      "code": "EXPBAL/PC1",
+      "wording": "Vous avez choisi le service d'envoi en boite aux lettres pour votre Colissimo. Nous l'avons bien récupéré dans votre boite aux lettres. Vous avez reçu une notification de prise en charge par mail, si ce n’est pas le cas, un avis de prise en charge a été laissé dans votre boite aux lettres.",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "code": "EXPELV/DR1",
+      "wording": "Votre demande d’envoi à partir de votre boîte aux lettres a bien été prise en compte.",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "code": "ACHERI/PC1",
+      "wording": "Your shipment is being sorted on its departure platform.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "being_processed"
+    },
+    {
+      "code": "EP1",
+      "wording": "Livraison prévue lundi prochain",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_next_monday"
+    },
+    {
+      "code": "DISIECHEC/MD3",
+      "wording": "Votre envoi n'a pas pu être distribué. Pour plus d'informations, reportez-vous à l'avis de passage que le facteur a déposé dans la boîte à lettres.",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "EP1",
+      "wording": "Livraison reportée de …",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delayed"
+    },
+    {
+      "code": "AARNAT/ET1",
+      "wording": "Your item is in transit to its delivery hub.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "EXPANN/DR1",
+      "wording": "La Poste is ready to handle your item. As soon as it is given to us, you can follow its progress here.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

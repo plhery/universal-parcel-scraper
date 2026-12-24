@@ -1,8 +1,8 @@
 {
   "carrier": "shipentegra",
   "entries": [
-    {"wording": "ShipEntegra Currently Awaiting Shipment and Tracking Will Be Updated When Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "ShipEntegra's first scan: the seller has the label and has not handed the parcel over."},
-    {"wording": "Package Received at ShipEntegra Distribution Center", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "ShipEntegra received the parcel at its Istanbul centre."},
+    {"wording": "ShipEntegra Currently Awaiting Shipment and Tracking Will Be Updated When Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "ShipEntegra's first scan: the seller has the label and has not handed the parcel over.", "template": "sender_preparing"},
+    {"wording": "Package Received at ShipEntegra Distribution Center", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "ShipEntegra received the parcel at its Istanbul centre.", "template": "received_by_carrier"},
     {"wording": "PROCESSING", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "ShipEntegra made the partner's label, which the reply calls \"Shipment label created.\"; the tracker's status then reads in transit."},
     {"wording": "Shipment is accepted. TR custom not cleared.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line's partner took the parcel over before Turkish export clearance."},
     {"wording": "Shipment customs clearance is started.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Turkish export clearance."},
@@ -26,7 +26,7 @@
     {"wording": "Recolección realizada a …", "stage": "accepted", "language": "es", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "The partner's pickup made, naming whom it collected from."},
     {"wording": "Recibida en sucursal de …", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "A partner branch's receipt on the way, naming the branch."},
     {"wording": "Recibida en sucursal destino", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "The receipt at the partner's destination branch, which delivers the parcel or keeps it; it says neither."},
-    {"wording": "Item received for processing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A partner's receipt of the parcel for processing, in its own words, after ShipEntegra's distribution centre took it in: on the way."},
+    {"wording": "Item received for processing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A partner's receipt of the parcel for processing, in its own words, after ShipEntegra's distribution centre took it in: on the way.", "template": "processing_at_facility"},
     {"wording": "Received into final destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The same partner's arrival in the destination country, before its import clearance."},
     {"wording": "Customs cleared and lodged with local Post", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The partner's import clearance done and the parcel handed to the destination's post for delivery."},
     {"code": "PENDING", "wording": "Pending", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The tracker's status for the shipment (status_description) while it waits to be shipped."},

@@ -152,7 +152,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-04",
-      "note": "The Processing category also covers handling after acceptance."
+      "note": "The Processing category also covers handling after acceptance.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "The item is at the local sorting centre",
@@ -177,7 +178,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The Processing category also covers handling after acceptance."
+      "note": "The Processing category also covers handling after acceptance.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Consignment received at the PostNL Acceptance Centre",
@@ -219,7 +221,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "Status 6010 in the Transit category: the customs declaration filed for the item, which comes before PostNL's acceptance on most parcels. Its data, not a scan; after a movement the shared reading makes it transit."
+      "note": "Status 6010 in the Transit category: the customs declaration filed for the item, which comes before PostNL's acceptance on most parcels. Its data, not a scan; after a movement the shared reading makes it transit.",
+      "template": "customs_data_sent"
     },
     {
       "wording": "Item is nested to commercial bag",
@@ -295,7 +298,8 @@
       "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "A label of PostNL's domestic tracker, seconds after the sorting: its first estimate of the delivery time, a forecast, not a scan, so it keeps the stage of the scan before it."
+      "note": "A label of PostNL's domestic tracker, seconds after the sorting: its first estimate of the delivery time, a forecast, not a scan, so it keeps the stage of the scan before it.",
+      "template": "delivery_date_updated"
     },
     {
       "code": "A27",
@@ -397,7 +401,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "A label of PostNL's domestic tracker, with observation code J04: scanned into a driver's round minutes after the sort (J01)."
+      "note": "A label of PostNL's domestic tracker, with observation code J04: scanned into a driver's round minutes after the sort (J01).",
+      "template": "on_the_way"
     },
     {
       "wording": "Shipment is ready for transport to the country of destination",
@@ -472,7 +477,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "A label of PostNL's domestic tracker, with observation code X08, on a parcel it delivers abroad."
+      "note": "A label of PostNL's domestic tracker, with observation code X08, on a parcel it delivers abroad.",
+      "template": "at_sorting_center"
     },
     {
       "code": "X07",
@@ -594,7 +600,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A label of PostNL's domestic tracker: PostNL's receipt of the parcel, after the pre-advice. A later receipt reads as in transit."
+      "note": "A label of PostNL's domestic tracker: PostNL's receipt of the parcel, after the pre-advice. A later receipt reads as in transit.",
+      "template": "received_by_carrier"
     },
     {
       "code": "K70",
@@ -613,7 +620,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A label of PostNL's domestic tracker, within the hour after a missed delivery (K70): the driver handed the parcel to the PostNL point, where it waits for the recipient."
+      "note": "A label of PostNL's domestic tracker, within the hour after a missed delivery (K70): the driver handed the parcel to the PostNL point, where it waits for the recipient.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "Y33",
@@ -622,7 +630,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit."
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit.",
+      "template": "delayed"
     },
     {
       "code": "J30",
@@ -640,7 +649,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "A label of PostNL's domestic tracker: the driver taking the parcel to a PostNL point, after a missed delivery (K70) or in place of a full parcel locker (J42), hours before the hand-over there (J21). On its way, not the recipient's round."
+      "note": "A label of PostNL's domestic tracker: the driver taking the parcel to a PostNL point, after a missed delivery (K70) or in place of a full parcel locker (J42), hours before the hand-over there (J21). On its way, not the recipient's round.",
+      "template": "to_next_facility"
     },
     {
       "code": "J02",
@@ -900,6 +910,102 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "collected_from_terminal"
+    },
+    {
+      "code": "J40",
+      "wording": "Pre-alerted and sorted on journey",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "J40",
+      "wording": "Sorted on the way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "A25",
+      "wording": "Reminder service notifications (…)",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "pickup_reminder"
+    },
+    {
+      "code": "3179/preparing",
+      "wording": "Item is being processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
+    },
+    {
+      "code": "3033/transit",
+      "wording": "The item is being processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "The item is being processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
+    },
+    {
+      "code": "34/customs",
+      "wording": "The item is being processed by customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "6061/transit",
+      "wording": "Duties and Taxes confirmed by customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
+    },
+    {
+      "code": "2121/transit",
+      "wording": "The freight handler received the Notification of Arrival of the shipment",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_terminal_pickup"
+    },
+    {
+      "wording": "The freight handler received the Notification of Arrival of the shipment",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_terminal_pickup"
+    },
+    {
+      "code": "J30",
+      "wording": "Held by PostNL's planning desk",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "held_at_depot"
     }
   ]
 }

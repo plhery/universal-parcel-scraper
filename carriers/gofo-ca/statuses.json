@@ -27,7 +27,8 @@
       "wording": "Arrived at GOFO Delivery Station",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "208",

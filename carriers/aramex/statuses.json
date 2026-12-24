@@ -30,7 +30,8 @@
       "wording": "The shipment is on its way to our Aramex facility",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "wording": "Shipment collected from the shipper",
@@ -99,7 +100,8 @@
       "wording": "The shipment has arrived at the Aramex office at the destination and is being prepared for customer pickup/delivery",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Shipment is on its way to the final destination's sorting facility and will be updated once ready for collection/delivery",
@@ -131,7 +133,8 @@
       "wording": "The shipment is being processed and on its way to the next destination",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "wording": "The delivery has to be rescheduled for the following business day",

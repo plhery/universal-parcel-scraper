@@ -1547,7 +1547,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "The local delivery company relabelling the parcel with its own number at its facility, seen with Maersk eCommerce in the United States."
+      "note": "The local delivery company relabelling the parcel with its own number at its facility, seen with Maersk eCommerce in the United States.",
+      "template": "tracking_number_changed"
     },
     {
       "code": "GTMS_SC_DEPART",
@@ -1889,7 +1890,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",
-      "note": "The seller's pickup order closed before any pickup, in Cainiao's AE_GROUP_CANCELLED group, the order's only trace under its \"Abnormal status\": the shipment is cancelled and will not be delivered."
+      "note": "The seller's pickup order closed before any pickup, in Cainiao's AE_GROUP_CANCELLED group, the order's only trace under its \"Abnormal status\": the shipment is cancelled and will not be delivered.",
+      "template": "shipment_cancelled"
     },
     {
       "code": "SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK",
@@ -1898,7 +1900,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-28",
-      "note": "The sorting centre's order for the parcel cancelled, the order's only trace: the shipment is cancelled, as with a closed pickup order."
+      "note": "The sorting centre's order for the parcel cancelled, the order's only trace: the shipment is cancelled, as with a closed pickup order.",
+      "template": "shipment_cancelled"
     },
     {
       "code": "EXCEPTION",
@@ -2622,7 +2625,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-14",
-      "note": "The order's delivery details changed, which moves no parcel: it keeps the stage of the scan before it."
+      "note": "The order's delivery details changed, which moves no parcel: it keeps the stage of the scan before it.",
+      "template": "shipment_data_updated"
     },
     {
       "code": "CHANGE_ADDRESS",
@@ -2835,6 +2839,60 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "in_customs"
+    },
+    {
+      "code": "CW_COMMON_PROCESSING1",
+      "wording": "Processing at warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
+    },
+    {
+      "code": "GTMS_RELABEL",
+      "wording": "Changement de numéro de suivi",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "tracking_number_changed"
+    },
+    {
+      "code": "GTMS_RELABEL",
+      "wording": "Trackingnummer geändert",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "tracking_number_changed"
+    },
+    {
+      "code": "GTMS_RELABEL",
+      "wording": "Se ha cambiado el número de rastreo",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "tracking_number_changed"
+    },
+    {
+      "code": "GTMS_RELABEL",
+      "wording": "Numero di tracciamento modificato",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "tracking_number_changed"
+    },
+    {
+      "code": "GTMS_RELABEL",
+      "wording": "Número de rastreamento alterado",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "tracking_number_changed"
     }
   ]
 }

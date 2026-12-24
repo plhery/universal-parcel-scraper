@@ -39,6 +39,7 @@
     {"code": "In Transit", "wording": "Arrival at Processing Center [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"code": "In Transit", "wording": "Arrival at Destination Gateway [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"code": "Customs", "wording": "Customs Clearance Completed [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "export_customs_cleared"},
-    {"code": "Picked Up", "wording": "Shipment accepted [<town>], received by SZHYWL", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
+    {"code": "Picked Up", "wording": "Shipment accepted [<town>], received by SZHYWL", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
+    {"code": "In Transit", "wording": "Received by Carrier […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_carrier"}
   ]
 }

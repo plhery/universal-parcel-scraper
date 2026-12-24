@@ -223,7 +223,8 @@
       "wording": "LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.",
       "language": "es",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "other_pickup_point"
     },
     {
       "code": "LJ300",
@@ -258,7 +259,8 @@
       "language": "es",
       "confirmedBy": "live",
       "unmapped": true,
-      "note": "A delay notice in the EN DEMORA group, not a movement: the row keeps the stage of the one before it."
+      "note": "A delay notice in the EN DEMORA group, not a movement: the row keeps the stage of the one before it.",
+      "template": "delayed"
     },
     {
       "code": "LI582",
@@ -266,7 +268,8 @@
       "language": "es",
       "confirmedBy": "live",
       "unmapped": true,
-      "note": "A delay notice in the EN DEMORA group, read like LI300. The parcel seen with it moved on to an agreed delivery day."
+      "note": "A delay notice in the EN DEMORA group, read like LI300. The parcel seen with it moved on to an agreed delivery day.",
+      "template": "delayed"
     },
     {
       "code": "LI557",
@@ -275,7 +278,8 @@
       "confirmedBy": "live",
       "unmapped": true,
       "firstSeen": "2026-10-22",
-      "note": "LI582's wording under another code, read like it. The parcel seen with it moved on from the origin's receipt to an agreed delivery day."
+      "note": "LI582's wording under another code, read like it. The parcel seen with it moved on from the origin's receipt to an agreed delivery day.",
+      "template": "delayed"
     },
     {
       "code": "LI587",
@@ -293,7 +297,8 @@
       "confirmedBy": "live",
       "unmapped": true,
       "firstSeen": "2026-11-07",
-      "note": "LI582's wording under another code. The delay wording in the EN DEMORA group is read as a delay notice whatever its code."
+      "note": "LI582's wording under another code. The delay wording in the EN DEMORA group is read as a delay notice whatever its code.",
+      "template": "delayed"
     },
     {
       "code": "LI511",
@@ -302,7 +307,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "In the EN DEMORA group, but it says where the parcel is: between the origin's receipt and the transit to the destination's facility."
+      "note": "In the EN DEMORA group, but it says where the parcel is: between the origin's receipt and the transit to the destination's facility.",
+      "template": "on_the_way"
     },
     {
       "code": "LC003",
@@ -363,7 +369,8 @@
       "wording": "EL ENVÍO NO SE HA ENTREGADO POR AUSENCIA O CIERRE. SE PUEDE REPROGRAMAR UNA NUEVA ENTREGA.",
       "language": "es",
       "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "recipient_absent"
     },
     {
       "code": "LI503",
@@ -388,7 +395,8 @@
       "wording": "EL ENVÍO NO SE HA ENTREGADO PORQUE NO ES LA DIRECCIÓN ACTUAL DEL DESTINATARIO.",
       "language": "es",
       "stage": "exception",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "address_incomplete"
     },
     {
       "code": "LI573",
@@ -555,7 +563,26 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A delivery day agreed with the shopping centre, as LJ100."
+      "note": "A delivery day agreed with the shopping centre, as LJ100.",
+      "template": "delivery_scheduled"
+    },
+    {
+      "code": "LC009",
+      "wording": "EN ENVÍO ESTÁ EN REPARTO. (EL ENVÍO ESTÁ EN REPARTO.)",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "LI856",
+      "wording": "EN REVISIÓN POR ADUANAS. (ES POSIBLE QUE HAYA UN RETRASO. LO ESTAMOS GESTIONANDO PARA QUE LLEGUE A DESTINO LO ANTES POSIBLE.)",
+      "language": "es",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
     }
   ]
 }

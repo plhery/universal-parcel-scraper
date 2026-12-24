@@ -57,6 +57,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "ready_for_pickup"
+    },
+    {
+      "code": "已揽件",
+      "wording": "Picked up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
     }
   ]
 }

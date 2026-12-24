@@ -612,14 +612,16 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English: a notice to the recipient, which keeps the stage it had."
+      "note": "The English, for a reader of English: a notice to the recipient, which keeps the stage it had.",
+      "template": "recipient_notified"
     },
     {
       "wording": "The consignee is informed by e-mail of the arrival of his parcel in our network",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English: a notice to the recipient, which keeps the stage it had."
+      "note": "The English, for a reader of English: a notice to the recipient, which keeps the stage it had.",
+      "template": "recipient_notified"
     },
     {
       "wording": "Your parcel is on its way through our network",
@@ -875,6 +877,75 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "picked_up"
+    },
+    {
+      "wording": "Votre colis a été réorienté et poursuit son acheminement",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "rerouted"
+    },
+    {
+      "wording": "L'adresse de livraison nécessite un complément d'informations de la part de l'expéditeur",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "address_incomplete"
+    },
+    {
+      "wording": "Nous n'avons pas pu livrer votre colis L'adresse de livraison nécessite un complément d'informations de la part de l'expéditeur",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "address_incomplete"
+    },
+    {
+      "wording": "Le destinataire est informé par e-mail de la prise en charge de son colis dans notre réseau",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_notified"
+    },
+    {
+      "wording": "Le destinataire est informé par SMS de la prise en charge de son colis dans notre réseau",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_notified"
+    },
+    {
+      "wording": "Votre colis dépasse le poids maximal autorisé, il poursuit son acheminement",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Votre colis dépasse les dimensions maximales autorisées, il poursuit son acheminement",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "La livraison de votre colis est reportée d'un jour ouvré à cause d'une erreur d'acheminement",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delayed"
+    },
+    {
+      "wording": "La livraison de votre colis est programmée Date",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_scheduled"
     }
   ]
 }

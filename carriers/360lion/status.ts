@@ -41,6 +41,9 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   ['AF', { en: 'package processed in operation hub', stage: 'in_transit' }],
   ['DF', { en: 'package left operation hub (lastmile tracking number <number> )', stage: 'in_transit' }],
   ['WSO04', { en: 'departed from airport', stage: 'in_transit' }],
+  // The hand-over to the flight, and the last mile's line haul between its hubs.
+  ['WSO05', { en: 'package handover to air transport', stage: 'in_transit' }],
+  ['WSD17', { en: 'Inicio de fase de transporte troncal-local.', stage: 'in_transit' }],
   // The transit country's customs letting the parcel out, the day after the flight from China, and the
   // gateway's release to the destination country, an hour before the landing there.
   ['CD001', { en: 'Salida de Aduana', stage: 'in_transit' }],

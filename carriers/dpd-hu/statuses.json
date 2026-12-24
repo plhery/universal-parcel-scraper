@@ -7,7 +7,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Moves the result to in_transit; no milestone of its own, as in DPD's map."
+      "note": "Moves the result to in_transit; no milestone of its own, as in DPD's map.",
+      "template": "received_by_carrier"
     },
     {
       "code": "IN_TRANSIT",

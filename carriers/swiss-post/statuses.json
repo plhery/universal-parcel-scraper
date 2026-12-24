@@ -868,7 +868,8 @@
       "wording": "Fehlleitung",
       "language": "de",
       "confirmedBy": "live",
-      "note": "A misrouting notice, not a movement: the item is sent on, so it is left without a stage and the shipment summary decides."
+      "note": "A misrouting notice, not a movement: the item is sent on, so it is left without a stage and the shipment summary decides.",
+      "template": "rerouted"
     },
     {
       "code": "9299",
@@ -892,7 +893,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The recipient's order to forward the shipment, not a movement: left without a stage so the shipment summary decides."
+      "note": "The recipient's order to forward the shipment, not a movement: left without a stage so the shipment summary decides.",
+      "template": "rerouted"
     },
     {
       "code": "811",
@@ -1045,7 +1047,8 @@
       "wording": "Order triggered by recipient: Forward",
       "language": "en",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "rerouted"
     },
     {
       "code": "9202",
@@ -1373,6 +1376,78 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered_safe_place"
+    },
+    {
+      "code": "PARCEL.*.1.1201",
+      "wording": "L'envoi a été trié en vue de sa distribution",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "PARCEL.*.1.1202",
+      "wording": "L'envoi a été trié",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "PARCEL.*.2.1202",
+      "wording": "L'invio è stato spartito",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "PARCEL.*.34.1202",
+      "wording": "L'invio è stato spartito",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "LETTER.*.106.3800",
+      "wording": "Zugestellt im Ablagefach",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "PARCEL.*.1.3800",
+      "wording": "Distribué dans le compartiment annexe/Boîte aux lettres",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "PARCEL.*.2.2102",
+      "wording": "Eingelagert im MyPost24-Automaten",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_at_locker"
+    },
+    {
+      "code": "LETTER.*.93.4020",
+      "wording": "Abgang ins Ausland",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_origin_country"
     }
   ]
 }

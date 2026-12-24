@@ -81,7 +81,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Seen in the German app's scan list, which carries wording only."
+      "note": "Seen in the German app's scan list, which carries wording only.",
+      "template": "dropped_off_shop"
     },
     {
       "wording": "Parcel handed to DPD Pickup station by consignor.",
@@ -126,7 +127,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
-      "note": "A hub's scan, recorded without a code, of a parcel DPD's automated sorters cannot carry and which DPD handles by hand (https://www.dpd.ie/Shipping/Non-Conveyable-Items): seen at a German hub after the collection, and again before the parcel left for Ireland."
+      "note": "A hub's scan, recorded without a code, of a parcel DPD's automated sorters cannot carry and which DPD handles by hand (https://www.dpd.ie/Shipping/Non-Conveyable-Items): seen at a German hub after the collection, and again before the parcel left for Ireland.",
+      "template": "at_sorting_center"
     },
     {
       "wording": "Non Conveyable",
@@ -134,7 +136,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
-      "note": "The same scan's shorter wording, at the minute DPD says the parcel is travelling through its network."
+      "note": "The same scan's shorter wording, at the minute DPD says the parcel is travelling through its network.",
+      "template": "at_sorting_center"
     },
     {
       "wording": "In transit.",
@@ -186,7 +189,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-27",
-      "note": "A driver collects the parcel from a Pickup shop: after the parcel waited there for its recipient it starts the way back, otherwise the driver takes on the parcel the sender dropped there."
+      "note": "A driver collects the parcel from a Pickup shop: after the parcel waited there for its recipient it starts the way back, otherwise the driver takes on the parcel the sender dropped there.",
+      "template": "collected_from_shop"
     },
     {
       "wording": "Pick-up from the DPD Pickup station by DPD driver",
@@ -200,14 +204,16 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
-      "note": "DPD's English for \"Die Daten Ihrer Wunschzustellung wurden übermittelt\": the recipient moved the delivery to another day, address or Pickup shop by phone or online (https://www.paketda.de/status-daten-wunschzustellung-uebermittelt.html). The parcel does not move, so the scans around it give the stage."
+      "note": "DPD's English for \"Die Daten Ihrer Wunschzustellung wurden übermittelt\": the recipient moved the delivery to another day, address or Pickup shop by phone or online (https://www.paketda.de/status-daten-wunschzustellung-uebermittelt.html). The parcel does not move, so the scans around it give the stage.",
+      "template": "delivery_preference_set"
     },
     {
       "wording": "We are exchanging data internally",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-25",
-      "note": "DPD's ENA recorded without its code: a data exchange inside DPD's systems before the parcel reaches the origin depot, not a scan. It keeps the stage of the scan before it, as with its code."
+      "note": "DPD's ENA recorded without its code: a data exchange inside DPD's systems before the parcel reaches the origin depot, not a scan. It keeps the stage of the scan before it, as with its code.",
+      "template": "shipment_data_updated"
     },
     {
       "wording": "Transfer to DPD Pickup station by DPD driver.",
@@ -223,7 +229,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Seen in the German app's scan list, which carries wording only. The driver takes the parcel on to a Pickup shop, like the transfer to a Pickup station; the drop-off at the shop follows."
+      "note": "Seen in the German app's scan list, which carries wording only. The driver takes the parcel on to a Pickup shop, like the transfer to a Pickup station; the drop-off at the shop follows.",
+      "template": "to_pickup_point"
     },
     {
       "wording": "Redirected to the following Pickup parcelshop:",
@@ -828,6 +835,209 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Order received / DPD awaiting parcel",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Parcel collected by DPD Driver",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Your parcel is travelling through the DPD network",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Security Inbound",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "security_check"
+    },
+    {
+      "code": "ORI",
+      "wording": "Your parcel arrived at our depot",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "DEHD",
+      "wording": "Ihr Paket wurde an einen Abholort geliefert",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "pickup_ready_soon"
+    },
+    {
+      "code": "DODEH",
+      "wording": "Your parcel has been collected by the driver from the retrieval point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_from_shop"
+    },
+    {
+      "code": "DODEH",
+      "wording": "Das Paket wurde unserem Zusteller von der Abgabestelle übergeben",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_from_shop"
+    },
+    {
+      "code": "413",
+      "wording": "ANOMALIA OPERACIONAL",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "problem_on_the_way"
+    },
+    {
+      "code": "DLR",
+      "wording": "Wir konnten Ihre Pakete nicht liefern und mussten sie ins Paketzustellzentrum zurückschicken",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "COLLECTED",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "code": "MIA",
+      "wording": "We received your delivery instructions",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "MII",
+      "wording": "Your parcel will be delivered to a safe place according to your instructions",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "DLW",
+      "wording": "Your delivery has been scheduled according to your instructions",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "MIA",
+      "wording": "Your delivery has been scheduled according to your instructions",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "DEX",
+      "wording": "We couldn't deliver your parcel, the address is incorrect",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "wrong_address"
+    },
+    {
+      "wording": "Leider konnten wir Ihr Paket nicht zustellen. (Pickup parcelshop delivery after first delivery attempt)",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "International Hub - In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ENA",
+      "wording": "Nous avons bien reçu et intégré vos données",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "DLO",
+      "wording": "Ihr Paket ist unterwegs",
+      "language": "de",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "DLS",
+      "wording": "Ihr Paket ist unterwegs",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "DLO",
+      "wording": "Votre colis est en route",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "DLS",
+      "wording": "Votre colis est en route",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "SPL",
+      "wording": "Votre colis est en route",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
     }
   ]
 }

@@ -212,7 +212,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "picked_up"
     },
     {
       "code": "AFC-ER16",
@@ -221,7 +222,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "picked_up"
     },
     {
       "code": "AFC-ER31",
@@ -230,7 +232,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "received_by_carrier"
     },
     {
       "code": "INT-2144",
@@ -248,7 +251,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The post abroad accepts an item bound for Australia."
+      "note": "The post abroad accepts an item bound for Australia.",
+      "template": "received_by_carrier"
     },
     {
       "code": "AFP-ER59",
@@ -257,7 +261,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "rerouted"
     },
     {
       "code": "AFP-ER73",
@@ -321,7 +326,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "delivery_address_changed"
     },
     {
       "code": "TTP-ER37",
@@ -357,7 +363,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Australia Post's first scan of an item lodged in Australia or cleared into it, the adapter's acceptance when no scan moved the parcel before it."
+      "note": "Australia Post's first scan of an item lodged in Australia or cleared into it, the adapter's acceptance when no scan moved the parcel before it.",
+      "template": "to_next_facility"
     },
     {
       "code": "INT-0008",
@@ -376,7 +383,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "flight_booked"
     },
     {
       "code": "INT-2177",
@@ -439,7 +447,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A scan by the post abroad."
+      "note": "A scan by the post abroad.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "INT-0035",
@@ -448,7 +457,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A scan by the post abroad."
+      "note": "A scan by the post abroad.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "INT-0030",
@@ -457,7 +467,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "in_customs"
     },
     {
       "code": "INT-0031",
@@ -475,7 +486,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "in_customs"
     },
     {
       "code": "INT-0074",
@@ -637,6 +649,42 @@
       "firstSeen": "2026-12-23",
       "note": "Filed under the in-transit milestone; the round failed, and the item is on its way to the post office whose own scan (DD-ER4) says it waits there.",
       "template": "failed_to_pickup_point"
+    },
+    {
+      "code": "AFC-ER36/It's on its way",
+      "wording": "Lodged by Sender",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "AFC-ER36/We've got it",
+      "wording": "Lodged by Sender",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "AFC-ER31/It's on its way",
+      "wording": "Received by Australia Post",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "AFC-ER31/We've got it",
+      "wording": "Received by Australia Post",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

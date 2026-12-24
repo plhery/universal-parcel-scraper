@@ -246,6 +246,67 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "The round that takes a product collected in exchange, or a parcel sent back, to its seller."
+    },
+    {
+      "wording": "In Transit (Package loaded and moving to a facility near you | …)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "Delivered (Package delivered successfully after verification)",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "wording": "Manifested (Pickup unsuccessful: Package not ready)",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collection_failed"
+    },
+    {
+      "wording": "PICKUP (Shipment picked up)",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "PICKUP",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "In Transit (Package arrived at our … facility)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Pending (Package arrived at facility near you - …)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Dispatched (Our executive … is on their way to deliver your package)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
     }
   ]
 }

@@ -1070,7 +1070,8 @@ describe('Yanwen result projection', () => {
     for (const entry of statuses.entries) {
       if (entry.code === 'LM40') expect(yanwenStatus(entry.wording ?? '', entry.code)?.stage, entry.code).toBe(entry.stage);
       else if (entry.code) expect(yanwenCategory(entry.code)?.stage, entry.code).toBe(entry.stage);
-      else expect(yanwenStatus(entry.wording ?? '')?.stage, entry.wording).toBe(entry.stage);
+      // A US hub's receipt names it by its code.
+      else expect(yanwenStatus((entry.wording ?? '').replace(/(?<= received by )…/, 'ORD01'))?.stage, entry.wording).toBe(entry.stage);
     }
   });
 

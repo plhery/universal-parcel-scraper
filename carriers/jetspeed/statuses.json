@@ -458,7 +458,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The destination's processing facility, named by its town."
+      "note": "The destination's processing facility, named by its town.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment information has been received for destination processing. ….",
@@ -593,7 +594,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Parcel received at the processing facility.",
@@ -601,7 +603,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Parcel departed the processing facility.",
@@ -609,7 +612,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "departed_facility"
     },
     {
       "wording": "Parcel sorted and ready for international dispatch.",
@@ -617,7 +621,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Origin processing completed.",
@@ -625,7 +630,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Parcel arrived at the local delivery station.",
@@ -699,6 +705,62 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "processing_at_facility"
+    },
+    {
+      "wording": "Handed over to the carrier for transportation [<town>]",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "Shipment arrived at <town> Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_airport"
+    },
+    {
+      "wording": "Order information received by the carrier.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Arrived at [<town>] warehouse, Sorting in progress",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "at_sorting_center"
+    },
+    {
+      "wording": "Shipment information has been received for destination processing.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_data_received"
+    },
+    {
+      "wording": "About to be sent to the [<town>] warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "Arrived at the delivery station <town>, <state>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
     }
   ]
 }

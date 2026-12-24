@@ -27,7 +27,7 @@
     { "wording": "Pre-Shipment", "language": "en", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Label created, item not yet with USPS. Adapter result status: pending." },
     { "wording": "Shipping Label Created", "language": "en", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: pending.", "template": "label_created" },
     { "wording": "Shipping Label Printed at Post Office", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "Dated by its day alone, the day of the \"USPS in possession of item\" scan that follows it and carries the acceptance.", "template": "label_created" },
-    { "wording": "Merchant Order Receipt Notification", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "A merchant's electronic notice that it received the order, first in a history with no scan yet; dated on UTC like the label rows, as its facility's zone put it after the lookup." },
+    { "wording": "Merchant Order Receipt Notification", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "A merchant's electronic notice that it received the order, first in a history with no scan yet; dated on UTC like the label rows, as its facility's zone put it after the lookup.", "template": "shipment_info_received" },
     { "wording": "USPS Awaiting Item", "language": "en", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: pending." },
     { "wording": "Origin Post is Preparing Shipment", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The status of incoming international mail from the origin post's electronic notice, undated; it stands for the item only until USPS dates a scan." },
     { "wording": "Notice Left", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Sandbox example. Adapter result status: exception." },
@@ -59,7 +59,7 @@
     { "wording": "Oversize / Overweight item picked up by customer", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The item could not be mailed and was taken back." },
     { "wording": "Delivered, To Original Sender", "language": "en", "stage": "returned", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The item back with its sender; also when the history has no scan that started the return." },
     { "wording": "Return to Sender", "language": "en", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
-    { "wording": "Awaiting Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "Seen at 9 pm local time after an out-for-delivery scan with no delivery scan that day; the delivery moves to the next business day." },
+    { "wording": "Awaiting Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "Seen at 9 pm local time after an out-for-delivery scan with no delivery scan that day; the delivery moves to the next business day.", "template": "delivery_in_preparation" },
     { "wording": "International Dispatch Ready", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "The international service center's export dispatch, beside its arrival scan, before the flight abroad." },
     { "wording": "Tracking Not Available", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-09-20", "note": "Rendered verdict banner for unknown or expired numbers; the adapter reports the unlocated unknown result, never a stage." },
     {"wording": "Delivery Delay, Local Weather Issue", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A notice that local weather delays the delivery, after the round began: not a scan of the parcel."},
@@ -74,6 +74,11 @@
     {"wording": "Arrived at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"wording": "Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"},
     {"wording": "USPS picked up item", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
-    {"wording": "Pre-Shipment Info Sent to USPS", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
+    {"wording": "Pre-Shipment Info Sent to USPS", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
+    {"wording": "Shipping Label Printed at Self-Service Kiosk", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "label_created"},
+    {"wording": "Customs Clearance Processing Complete", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "customs_cleared"},
+    {"wording": "Inbound Out of Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "customs_cleared"},
+    {"wording": "Held at Post Office, At Customer Request", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_pickup"},
+    {"wording": "Shipment Received, Package Acceptance Pending", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "acceptance_pending"}
   ]
 }

@@ -252,6 +252,60 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "PortArrival",
+      "wording": "Arrived At The Port Of Origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_origin_airport"
+    },
+    {
+      "code": "ClearanceSuccessed_Export",
+      "wording": "Export Customs Clearance Completed Successfully",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "export_customs_cleared"
+    },
+    {
+      "code": "LastmileCenterArrival",
+      "wording": "Arrived At The Processing Center Of The Last Mile Provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "InboundScan",
+      "wording": "Acceptance, Sent To …",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "PreAlert",
+      "wording": "Pre-Shipment Info Sent To …",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "DeliveryStationArrival",
+      "wording": "Arrived At The Delivery Office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
     }
   ]
 }

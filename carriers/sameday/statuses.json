@@ -16,7 +16,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "code": "1/147",
@@ -25,7 +26,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The sender's drop-off at a pickup point, under the order's state: Sameday holds the parcel. On the return leg the adapter files it under exception, the return under way."
+      "note": "The sender's drop-off at a pickup point, under the order's state: Sameday holds the parcel. On the return leg the adapter files it under exception, the return under way.",
+      "template": "received_by_carrier"
     },
     {
       "code": "2/4",
@@ -33,7 +35,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "received_by_carrier"
     },
     {
       "code": "17/84",
@@ -50,7 +53,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "to_next_facility"
     },
     {
       "code": "3/6",
@@ -263,6 +267,41 @@
       "stage": "exception",
       "confirmedBy": "bundle",
       "note": "State PARCEL_CANNOT_BE_DELIVERED in the official app, a final state."
+    },
+    {
+      "code": "7/7",
+      "wording": "Your parcel is in tranzit.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "2/145",
+      "wording": "The parcel has been picked up by the courier from the drop-off point and is being taken to the warehouse.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "code": "20/99",
+      "wording": "The delivery point is busy. We will try loading your parcel again later, and get back to you with news. (Lack of capacity)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "9/137",
+      "wording": "We have redirected your parcel to the nearest available pickup point. We will let you know when you can collect it.",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "other_pickup_point"
     }
   ]
 }

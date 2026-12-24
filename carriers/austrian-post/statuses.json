@@ -2325,6 +2325,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered"
+    },
+    {
+      "code": "PUG",
+      "wording": "Sendung an Logistikpartner∗in übergeben",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_carrier"
+    },
+    {
+      "code": "AN",
+      "wording": "Sendung in Post-Geschäftsstelle zum Versand angenommen",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

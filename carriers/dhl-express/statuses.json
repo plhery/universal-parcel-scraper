@@ -233,7 +233,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "A delivery booked for a later round, as after a failed attempt; the courier's round comes as its own scan."
+      "note": "A delivery booked for a later round, as after a failed attempt; the courier's round comes as its own scan.",
+      "template": "delivery_scheduled"
     },
     {
       "wording": "Shipment has departed from a DHL facility",
@@ -300,7 +301,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-19",
-      "note": "The recipient's duties or fees are paid between clearance updates; the parcel stays in customs until the clearance completes. Paid before the parcel leaves, on its way or once the courier has it, it keeps the stage of the scan before it. The unified feed codes it PY, which stages it in any wording."
+      "note": "The recipient's duties or fees are paid between clearance updates; the parcel stays in customs until the clearance completes. Paid before the parcel leaves, on its way or once the courier has it, it keeps the stage of the scan before it. The unified feed codes it PY, which stages it in any wording.",
+      "template": "duties_paid"
     },
     {
       "code": "SA",
@@ -364,7 +366,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "The missed delivery cycle, at the delivery facility minutes after the parcel arrived there and before any round: its delivery put off to a later one, with no attempt at the door. The unified feed codes it MD, which stages it in any wording."
+      "note": "The missed delivery cycle, at the delivery facility minutes after the parcel arrived there and before any round: its delivery put off to a later one, with no attempt at the door. The unified feed codes it MD, which stages it in any wording.",
+      "template": "redelivery_booked"
     },
     {
       "code": "PL",
@@ -596,6 +599,95 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "customs_status_updated"
+    },
+    {
+      "wording": "Clearance processing complete at …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CR",
+      "wording": "Dédouanement accompli à …",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "PY",
+      "wording": "Montant des droits et taxes acquitté",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "duties_paid"
+    },
+    {
+      "code": "IC",
+      "wording": "Processed for clearance at …",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "PY",
+      "wording": "Die Zahlung ist eingegangen und für versandbezogene Gebühren erfasst",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "duties_paid"
+    },
+    {
+      "code": "PY",
+      "wording": "El pago de las tasas del envío ha sido recibido y registrado",
+      "language": "es",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "duties_paid"
+    },
+    {
+      "code": "PY",
+      "wording": "Il pagamento delle tasse previste per la spedizione risulta ricevuto e registrato",
+      "language": "it",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "duties_paid"
+    },
+    {
+      "code": "CR",
+      "wording": "Verzollung abgeschlossen in …",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CR",
+      "wording": "Despacho de aduanas finalizado …",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CR",
+      "wording": "Spedizione sdoganata …",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
     }
   ]
 }

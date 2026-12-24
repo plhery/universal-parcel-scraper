@@ -280,6 +280,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "SingPost's own scan as 17TRACK relays it, under 17TRACK's code. The destination country follows the wording."
+    },
+    {
+      "code": "DO",
+      "wording": "Despatched to overseas (Country code: …)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "AD",
+      "wording": "Arrival at Destination Post (Country: …)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
     }
   ]
 }

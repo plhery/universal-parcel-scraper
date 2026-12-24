@@ -424,6 +424,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "out_for_delivery"
+    },
+    {
+      "code": "710",
+      "wording": "派件扫描 (专属号码, …)",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
     }
   ]
 }

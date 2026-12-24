@@ -63,7 +63,8 @@
       "wording": "Onboard - the parcel is onboard the Courier vehicle.",
       "stage": "out_for_delivery",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "FD3",

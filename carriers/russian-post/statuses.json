@@ -173,7 +173,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Import of international mail without an attribute, on an item Russian Post sent abroad: written the day after it left Russia, at the minute the destination post's office of exchange received it, and before the destination's customs."
+      "note": "Import of international mail without an attribute, on an item Russian Post sent abroad: written the day after it left Russia, at the minute the destination post's office of exchange received it, and before the destination's customs.",
+      "template": "arrived_destination_country"
     },
     {
       "code": "9.1",
@@ -215,7 +216,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-28",
-      "note": "Operation type 24, \"Продление срока выпуска таможней\" (customs extending the release) in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php), which lists attributes 1-5 and 1019-1099; the page writes it without an attribute for the origin country's customs. Every attribute reads as customs."
+      "note": "Operation type 24, \"Продление срока выпуска таможней\" (customs extending the release) in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php), which lists attributes 1-5 and 1019-1099; the page writes it without an attribute for the origin country's customs. Every attribute reads as customs.",
+      "template": "in_customs"
     },
     {
       "code": "14.1",
@@ -249,7 +251,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The carrier's leg abroad under another attribute, worded as 31.24 is."
+      "note": "The carrier's leg abroad under another attribute, worded as 31.24 is.",
+      "template": "on_the_way"
     },
     {
       "code": "31.24",
@@ -258,7 +261,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The carrier's leg abroad, told twice over two days between the release from Russia and the arrival in the destination country."
+      "note": "The carrier's leg abroad, told twice over two days between the release from Russia and the arrival in the destination country.",
+      "template": "on_the_way"
     },
     {
       "code": "31.21",
@@ -267,7 +271,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The arrival in the destination country, which the wording names, half an hour before the hand-over to its post."
+      "note": "The arrival in the destination country, which the wording names, half an hour before the hand-over to its post.",
+      "template": "arrived_destination_country"
     },
     {
       "code": "33.3",
@@ -630,6 +635,12 @@
     {"code": "51.2", "wording": "ПВЗ закрыт постоянно", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
     {"code": "51.3", "wording": "Отказ ПВЗ в приеме", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
     {"code": "51.4", "wording": "Курьер не успел", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
-    {"code": "8.2", "wording": "Ready for pickup at delivery place", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"}
+    {"code": "8.2", "wording": "Ready for pickup at delivery place", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"},
+    {"code": "8.13", "wording": "Arrived to Russian Federation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"},
+    {"code": "8.6", "wording": "Handed over for delivery within Russia", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"code": "8.5", "wording": "Arrived at the customs of …", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "in_customs"},
+    {"code": "33.1", "wording": "Released from …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_origin_country"},
+    {"code": "33.2", "wording": "Handed over to … for further delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_carrier"},
+    {"code": "9.1", "wording": "Registered", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"}
   ]
 }

@@ -54,7 +54,8 @@ describe('BRT direct tracking', () => {
       'local 2026-01-13T21:00:00', 'local 2026-01-13T18:00:00', 'local 2026-01-10T14:57:00']);
     expect(result.events?.every(event => !event.provider_code)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
-    for (const entry of statuses.entries) expect(classifyBrtStatus(entry.wording)?.stage).toBe(entry.stage);
+    // An entry with a code is of the DPD leg, whose hand-over the scans before it stage.
+    for (const entry of statuses.entries) if (!('code' in entry)) expect(classifyBrtStatus(entry.wording)?.stage).toBe(entry.stage);
     for (const word of ['constructor', 'toString', 'DELIVERY PLANNED', 'RETURN REQUESTED']) expect(classifyBrtStatus(word)).toBeUndefined();
   });
 

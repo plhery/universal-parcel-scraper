@@ -503,6 +503,87 @@
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
       "note": "State label from the app's own state table (return to the sender pending); consulted only for scan codes without a mapping. The English is a plain rendering."
+    },
+    {
+      "code": "989",
+      "wording": "Departure",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "516",
+      "wording": "Arrive at the place of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_region"
+    },
+    {
+      "code": "423",
+      "wording": "Closed into an export dispatch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "404",
+      "wording": "Handed to the carrier for transport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_carrier"
+    },
+    {
+      "code": "EXC",
+      "wording": "Export customs release",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "export_customs_cleared"
+    },
+    {
+      "code": "461",
+      "wording": "Arrived at the delivery office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "493",
+      "wording": "Held by import customs abroad for inspection",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "954",
+      "wording": "Arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "EXA",
+      "wording": "Presented to export customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
     }
   ]
 }

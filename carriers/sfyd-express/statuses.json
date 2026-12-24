@@ -16,7 +16,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The first scan in China, whose other wording reads \"We have your Package, Arrived at Facility\"."
+      "note": "The first scan in China, whose other wording reads \"We have your Package, Arrived at Facility\".",
+      "template": "received_by_carrier"
     },
     {
       "code": "DF",

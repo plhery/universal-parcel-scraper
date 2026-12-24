@@ -172,7 +172,48 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "DTDC's first receipt of the parcel, which the page labels \"Booked\" when no collection was scanned before."
+      "note": "DTDC's first receipt of the parcel, which the page labels \"Booked\" when no collection was scanned before.",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Pick up request received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "wording": "Received at … Processing Centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Shipment is out for Delivery …",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "On its way between … and …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Shipment arrived at …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
     }
   ]
 }

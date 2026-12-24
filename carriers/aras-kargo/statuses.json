@@ -40,7 +40,8 @@
       "language": "tr",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Movement: loaded onto a vehicle at a branch."
+      "note": "Movement: loaded onto a vehicle at a branch.",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "ŞUBEDE ARAÇ İNDİRME",
@@ -80,7 +81,8 @@
       "language": "tr",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Movement: unloaded from a branch vehicle at a transfer centre. The page spells it without Turkish letters."
+      "note": "Movement: unloaded from a branch vehicle at a transfer centre. The page spells it without Turkish letters.",
+      "template": "arrived_facility"
     },
     {
       "wording": "AKTARMADA TORBA DOLDURMA",
@@ -88,7 +90,8 @@
       "language": "tr",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Movement: bagged at a transfer centre."
+      "note": "Movement: bagged at a transfer centre.",
+      "template": "at_sorting_center"
     },
     {
       "wording": "TESLİMAT GÜN İÇERİSİNDE YAPILAMADI",

@@ -99,7 +99,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "505",
@@ -651,6 +652,32 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "At the sorting centre abroad, not booked in yet."
+    },
+    {
+      "code": "101",
+      "wording": "Posting collection",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "101",
+      "wording": "Posting / Collection",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Відправлено (DEPARTURE FROM OUTWARD OFFICE OF EXCHANGE)",
+      "language": "uk",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_origin_country"
     }
   ]
 }

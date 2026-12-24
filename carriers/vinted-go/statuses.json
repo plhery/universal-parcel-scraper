@@ -38,7 +38,7 @@
     { "code": "return/in_transit", "wording": "Return: At sorting center in <town>, <country>", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Every movement on the return leg takes the parcel back to its sender." },
     { "code": "return/ready_for_pickup", "wording": "Return ready to collect", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "The tracker's label: the returned parcel waits for its sender at a point." },
     { "code": "return/returned", "wording": "Return delivered", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The tracker's label." },
-    { "code": "dispose/lost", "wording": "Parcel lost", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Later scans can show the parcel found again." },
+    { "code": "dispose/lost", "wording": "Parcel lost", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Later scans can show the parcel found again.", "template": "lost" },
     { "code": "dispose/in_transit", "wording": "At sorting center in <town>, <country>", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Every movement on the disposal leg takes away a parcel that will not arrive; the tracker's banner says it couldn't be delivered. Also \"In transit to <town>, <country>\"." },
     { "code": "dispose/ready_for_pickup", "wording": "Ready to collect at the locker", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "On the disposal leg: the parcel does not wait for its recipient." },
     { "code": "dispose/disposed", "wording": "Couldn’t be delivered", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "The tracker's label." },
@@ -65,6 +65,13 @@
     { "code": "delivery/delivered", "wording": "Colis retiré par le destinataire", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The French, for a reader of French.", "template": "collected_by_recipient" },
     { "code": "delivery/delivered", "wording": "Consegnato", "language": "it", "english": "Delivered", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Italian, for a reader of Italian.", "template": "delivered" },
     { "code": "delivery/delivered", "wording": "Entregue", "language": "pt", "english": "Delivered", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Portuguese, for a reader of Portuguese.", "template": "delivered" },
-    { "code": "delivery/delivered", "wording": "Afgeleverd", "language": "nl", "english": "Delivered", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Dutch, for a reader of Dutch.", "template": "delivered" }
+    { "code": "delivery/delivered", "wording": "Afgeleverd", "language": "nl", "english": "Delivered", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Dutch, for a reader of Dutch.", "template": "delivered" },
+    {"code": "delivery/in_transit", "wording": "Sorted for delivery to pick-up point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
+    {"code": "delivery/in_transit", "wording": "Le colis est en chemin vers la consigne", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_pickup_point"},
+    {"code": "delivery/in_transit", "wording": "Le colis est en chemin vers le point relais", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_pickup_point"},
+    {"code": "delivery/in_transit", "wording": "Colis trié et préparé pour la livraison", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
+    {"code": "delivery/in_transit", "wording": "The parcel is on its way to the parcel shop (…)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_pickup_point"},
+    {"code": "delivery/left_our_network", "wording": "Parcel is on the way to Germany", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_destination_country"},
+    {"code": "dispose/disposed", "wording": "Shipment was disposed", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "disposed"}
   ]
 }

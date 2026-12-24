@@ -23,7 +23,7 @@
     {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
     {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
     {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
-    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
+    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied.", "template": "arrived_delivery_depot"},
     {"wording": "Departed GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's scan, copied."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GOFO's scan, copied."},
     {"wording": "Delivery Exception, …", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "GOFO's failed attempt during its round, copied with GOFO's support line, which the adapter drops. Seen as \"Delivery Exception, Incorrect/Insufficient Address.\"; GOFO's own map reads every reason after the comma as a failed attempt (code 206), and so does this one."},

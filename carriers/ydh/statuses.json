@@ -233,7 +233,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "GOFO's scan in the United States, relayed without a code."
+      "note": "GOFO's scan in the United States, relayed without a code.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Departed GOFO Delivery Station",

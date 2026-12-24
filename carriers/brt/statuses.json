@@ -364,7 +364,8 @@
       "language": "it",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "recipient_absent"
     },
     {
       "wording": "DOCUMENTI DOGANALI MANCANTI",
@@ -399,7 +400,8 @@
       "language": "it",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "rerouted"
     },
     {
       "wording": "NON RITIRATA AL PARCEL SHOP",
@@ -827,6 +829,24 @@
       "stage": "exception",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PARCEL_HANDED",
+      "wording": "Parcel handed to DPD",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "PARCEL_HANDED",
+      "wording": "Parcel handed to BRT",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

@@ -41,7 +41,7 @@
     {"wording": "Loaded on Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's scan, relayed after the last-mile hand-over."},
     {"wording": "Departed GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's scan, relayed after the last-mile hand-over."},
     {"wording": "In Transit to Next Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's scan, relayed after the last-mile hand-over."},
-    {"wording": "Arrived at GOFO Delivery Station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's scan, relayed after the last-mile hand-over."},
+    {"wording": "Arrived at GOFO Delivery Station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's scan, relayed after the last-mile hand-over.", "template": "arrived_delivery_depot"},
     {"wording": "Arrived at GOFO Regional Destination Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's scan, relayed after the last-mile hand-over."},
     {"wording": "Your package is being prepared by the sender and will be handed over to us soon", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's order, before DHLink's warehouse receives the parcel."},
     {"wording": "Shipment in transit for trunk transfer to destination hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Trucking between hubs after the last-mile pickup, before the round."},

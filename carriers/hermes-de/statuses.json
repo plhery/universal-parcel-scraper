@@ -812,6 +812,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_destination_country"
+    },
+    {
+      "code": "RETOURE_SORTED",
+      "wording": "The retoure was prepared in … for further shipping.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "RETOURE_SORTED",
+      "wording": "Die Retoure wurde in … für den Weiterversand vorbereitet.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "RETOURE_ANNOUNCED",
+      "wording": "The retoure was announced to Hermes electronically.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "RETOURE_DROP_OFF",
+      "wording": "The retoure was dropped off in the Hermes parcel shop ….",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "dropped_off_shop"
     }
   ]
 }

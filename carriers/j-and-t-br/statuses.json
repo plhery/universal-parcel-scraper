@@ -107,7 +107,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "The courier could not collect the parcel from its sender, often several times before the collection (10). Those before a collection read registered: the parcel was still its sender's."
+      "note": "The courier could not collect the parcel from its sender, often several times before the collection (10). Those before a collection read registered: the parcel was still its sender's.",
+      "template": "collection_failed"
     },
     {
       "code": "110",
@@ -310,6 +311,69 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered_to_recipient"
+    },
+    {
+      "code": "94",
+      "wording": "O entregador … está enviando a encomenda. Se você tiver algum problema ou reclamação, ligue para o número da filial: …",
+      "language": "pt",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "110",
+      "wording": "Falha na coleta. Em caso de dúvidas, entre em contato com o entregador da J&T: …",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collection_failed"
+    },
+    {
+      "code": "110",
+      "wording": "Falha na entrega. Em caso de dúvidas, entre em contato com o entregador da J&T: …",
+      "language": "pt",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "100",
+      "wording": "O pacote foi assinado! O signatário é […], …",
+      "language": "pt",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "100",
+      "wording": "O pacote foi assinado! O signatário é [porteiro], …",
+      "language": "pt",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_reception"
+    },
+    {
+      "code": "50",
+      "wording": "Retorno-[…] Saída da encomenda expressa […] enviada para […]",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "returning_to_sender"
+    },
+    {
+      "code": "90",
+      "wording": "Retorno-[…] Chegada da encomenda expressa […]",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "returning_to_sender"
     }
   ]
 }

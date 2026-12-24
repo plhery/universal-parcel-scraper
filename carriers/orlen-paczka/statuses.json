@@ -8,7 +8,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka w trakcie przygotowania. The sender has created the parcel."
+      "note": "Short category: Paczka w trakcie przygotowania. The sender has created the parcel.",
+      "template": "sender_preparing"
     },
     {
       "code": "200",
@@ -37,7 +38,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka odebrana przez kuriera. A courier collected the parcel from the sender."
+      "note": "Short category: Paczka odebrana przez kuriera. A courier collected the parcel from the sender.",
+      "template": "picked_up"
     },
     {
       "code": "100",
@@ -46,7 +48,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Followed by the sorting centre's town, which the adapter keeps as the scan's location. Short category: Paczka w sortowni regionalnej."
+      "note": "Followed by the sorting centre's town, which the adapter keeps as the scan's location. Short category: Paczka w sortowni regionalnej.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "100",
@@ -75,7 +78,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The destination's sorting centre, followed by its town, which can be missing. Short category: Paczka w sortowni regionalnej."
+      "note": "The destination's sorting centre, followed by its town, which can be missing. Short category: Paczka w sortowni regionalnej.",
+      "template": "at_sorting_center"
     },
     {
       "code": "680",
@@ -84,7 +88,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka w drodze do punktu odbioru. On its way to the pickup point."
+      "note": "Short category: Paczka w drodze do punktu odbioru. On its way to the pickup point.",
+      "template": "to_pickup_point"
     },
     {
       "code": "690",
@@ -401,6 +406,24 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "Given only to a parcel sent back to the sending warehouse (attribute 2_POWROT)."
+    },
+    {
+      "code": "210",
+      "wording": "Z przyjemnością informujemy, że Twoja paczka została nadana",
+      "language": "pl",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "100",
+      "wording": "W sortowni regionalnej",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "at_sorting_center"
     }
   ]
 }

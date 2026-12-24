@@ -26,7 +26,7 @@
     { "code": "REQUESTED_DELIVERY", "wording": "Requested delivery", "language": "en", "confirmedBy": "bundle", "note": "The delivery the booking asked for, not a scan: left out of the history." },
     { "code": "ENT", "wording": "Booked", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "A former DB Schenker road shipment was booked." },
     { "code": "COT", "wording": "Out for collection", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },
-    { "code": "COL", "wording": "Collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Picked up from the shipper." },
+    { "code": "COL", "wording": "Collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Picked up from the shipper.", "template": "picked_up" },
     { "code": "DET", "wording": "Delivered to terminal by shipper", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },
     { "code": "NCL", "wording": "Not Collected", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments. The pickup failed." },
     { "code": "ENM", "wording": "Arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Arrived at a terminal.", "template": "arrived_facility" },

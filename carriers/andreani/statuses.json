@@ -27,6 +27,10 @@
     {"wording": "No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Not collected from the branch by its deadline; a return is still to come, as DHL's uncollected parcel reads. Under the En camino milestone."},
     {"wording": "No logramos realizar la entrega de tu envío. Motivo: Ausente -.", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "A delivery that did not happen, with its reason. Under the En camino milestone."},
     {"wording": "Te informamos que no pudimos entregar tu envío.", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The end of a parcel that was not delivered, weeks after its last move."},
-    {"wording": "No entregado", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The milestone that closes the page in the place of \"Entregado\"."}
+    {"wording": "No entregado", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The milestone that closes the page in the place of \"Entregado\"."},
+    {"wording": "¡Ya tenemos tu envío! El circuito comienza en …. Pronto lo enviaremos a la sucursal encargada de la entrega.", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
+    {"wording": "La sucursal … ya está procesando tu envío. ¡Pronto tendrás novedades!", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"},
+    {"wording": "Tu envío se encuentra en camino a la sucursal ….", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"wording": "Tu envío salió de la sucursal …, en la localidad … de la provincia ….", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"}
   ]
 }

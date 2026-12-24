@@ -9,16 +9,17 @@
  * code another scan. The rest key it by their wording, and by its `english`. data/scan-templates.json holds the
  * templates' text in every language. The script fails on a template that is not there, an entry without a
  * language, a stage the template's disagrees with, and two templates for one key of a carrier. A template whose
- * stage is null is a notice, for an entry that leaves its scan without a stage.
+ * stage is null is a notice, which moves the parcel nowhere by itself: an entry of any stage, or of none, may name it.
  *
  * A code takes any wording under it and a pattern anything in place of its placeholder, the pattern with the most words
  * first. An entry they would tell as another scan is told apart: with a code and a wording, by both; without a template,
- * by none.
+ * by none. So are two entries of one wording whose codes give it two templates.
  *
  * A template says no more than its wording does, so a wording one carrier's entry templates is the same scan
  * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
- * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
+ * nine carriers in ten give its stage. So does a single word only one carrier's entry templates, and
+ * "Arrival" or "Departure" alone, whose entries can agree and still not say what arrives.
  *
  * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them, and a sentence in another language
  * that names its sites so, "【…】Arrived.", with the brackets left empty. Results show the brackets no more
@@ -75,6 +76,8 @@ const given = (wording, language, stage) => {
 
 /** A word alone, such as "Departure", which can be a flight's with one carrier and a truck's with another. */
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
+/** The words alone that stay with the carriers that template them, however many do: a facility's scan or a flight's. */
+const eitherWay = new Set(['arrival', 'departure']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -90,8 +93,8 @@ for (const [id, template] of Object.entries(templates)) {
   }
 }
 
-/** Whether a stage is the template's. The way back is an exception until the sender has the parcel, or a return where the history ends with it. */
-const says = (template, stage) => stage === template?.stage || (template?.stage === 'returned' && stage === 'exception');
+/** Whether a stage is the template's, or the template is a notice, which any stage can hold. The way back is an exception until the sender has the parcel, or a return where the history ends with it. */
+const says = (template, stage) => template?.stage === null || stage === template?.stage || (template?.stage === 'returned' && stage === 'exception');
 
 const carriers = {};
 /** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
@@ -109,6 +112,15 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     } else keys.set(key, value);
   };
   const { entries } = read(file);
+  /** The templates each wording has, to key the ones a code tells apart by both. */
+  const said = new Map();
+  for (const { wording, template, language, code } of entries) {
+    if (!wording || !template || code === undefined || placeholder.test(wording)) continue;
+    const key = normalize(wording);
+    said.set(key, (said.get(key) ?? new Set()).add(`${template}/${language}`));
+  }
+  const toldByCode = (entry) => entry.code !== undefined && said.get(normalize(entry.wording))?.size > 1;
+  const both = new Map();
   entries.forEach((entry, at) => {
     for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
       const bare = wording && (placeholder.test(wording) || wording.includes('【】')) ? withoutNames(wording) : undefined;
@@ -139,20 +151,21 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
         && (other.template !== entry.template || other.language !== entry.language));
       if (ownCode) add(codes, String(entry.code), key, at);
       const said = entry.wording.split(placeholder).join('').replace(/[^\p{L}]/gu, '');
-      if (said.length > 5) {
+      // A Chinese character says as much as two letters.
+      if (said.length + (said.match(/\p{Script=Han}/gu)?.length ?? 0) > 5) {
         for (const [wording, language] of given(entry.wording, entry.language, entry.stage)) {
           if (placeholder.test(wording)) add(patterns, patternOf(wording), [entry.template, language], at);
           else add(wordings, normalize(wording), [entry.template, language], at);
         }
       } else if (!ownCode && !withoutNames(entry.wording)) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
-    } else {
+    } else if (toldByCode(entry)) add(both, `${entry.code} ${normalize(entry.wording)}`, key, at);
+    else {
       const inEnglish = entry.english ? given(entry.english, 'en', entry.stage) : [];
       for (const [wording, language] of [...given(entry.wording, entry.language, entry.stage), ...inEnglish]) add(wordings, normalize(wording), [entry.template, language], at);
     }
   });
   const mostWords = [...patterns].sort(([a], [b]) => b.length - a.length || a.localeCompare(b));
   const compiled = mostWords.map(([source, key]) => [new RegExp(`^${source}$`, 'u'), key]);
-  const both = new Map();
   entries.forEach((entry, at) => {
     if (!entry.wording) return;
     const code = entry.code === undefined ? undefined : String(entry.code);
@@ -178,7 +191,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   }
 }
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: stated }]) => {
-  if (!wording || keys.size !== 1 || (named.size < 2 && oneWord.test(wording))) return [];
+  if (!wording || keys.size !== 1 || (oneWord.test(wording) && (named.size < 2 || eitherWay.has(wording)))) return [];
   const [template, language] = JSON.parse([...keys][0]);
   // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
   const agree = new Set([...stated].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));

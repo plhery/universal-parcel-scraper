@@ -17,6 +17,7 @@
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Also the summary's status of a delivered parcel." },
     { "wording": "New", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status, kept after the first scan; it speaks only for a parcel without scans." },
     { "wording": "Creat", "language": "ro", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status, the Romanian wording of New." },
-    { "wording": "In warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status of a parcel in a warehouse." }
+    { "wording": "In warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status of a parcel in a warehouse." },
+    {"wording": "Received in warehouse … […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
   ]
 }

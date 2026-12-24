@@ -7,7 +7,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
-      "note": "The shipper's pickup booked, the day before the pickup run and Shipment Picked Up: the parcel is not with Blue Dart yet."
+      "note": "The shipper's pickup booked, the day before the pickup run and Shipment Picked Up: the parcel is not with Blue Dart yet.",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "wording": "Pickup Employee Is Out To P/U Shipment",
@@ -77,7 +78,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
-      "note": "The hub's paperwork done, at the minute of its paper work inscan, before the onward connection."
+      "note": "The hub's paperwork done, at the minute of its paper work inscan, before the onward connection.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Delivery Scheduled For Next Working Day",
@@ -92,7 +94,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "note": "At the delivery office, which brings the parcel at a time agreed with the receiver: no round yet."
+      "note": "At the delivery office, which brings the parcel at a time agreed with the receiver: no round yet.",
+      "template": "delivery_scheduled"
     },
     {
       "wording": "Delivery Delayed",
@@ -119,7 +122,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-26",
-      "note": "The same delay in Blue Dart's network, at a hub between two connections; the hub's arrival scan follows."
+      "note": "The same delay in Blue Dart's network, at a hub between two connections; the hub's arrival scan follows.",
+      "template": "delayed"
     },
     {
       "wording": "Network Delay, Will Impact Delivery",
@@ -127,7 +131,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The same delay in shorter words, after a hub's onward connection and before the next hub's arrival scan."
+      "note": "The same delay in shorter words, after a hub's onward connection and before the next hub's arrival scan.",
+      "template": "delayed"
     },
     {
       "wording": "Contact Customer Service",

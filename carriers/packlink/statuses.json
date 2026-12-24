@@ -3,8 +3,8 @@
   "entries": [
     {"code": "READY_FOR_COLLECTION", "wording": "SIN RECEPCION", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "Correos Express has the booking but not the parcel yet."},
     {"code": "READY_FOR_COLLECTION", "wording": "RECIBIDO EN ORIGEN", "language": "es", "stage": "accepted", "confirmedBy": "live", "note": "SEUR's origin depot received the parcel, which Packlink still files as waiting for collection."},
-    {"code": "IN_TRANSIT", "wording": "EN ARRASTRE", "language": "es", "stage": "in_transit", "confirmedBy": "live"},
-    {"code": "IN_TRANSIT_02", "wording": "DELEGACION DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "IN_TRANSIT", "wording": "EN ARRASTRE", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way"},
+    {"code": "IN_TRANSIT_02", "wording": "DELEGACION DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot"},
     {"code": "OUT_FOR_DELIVERY", "wording": "EN REPARTO", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "OUT_FOR_DELIVERY_INCIDENT_02", "wording": "REPARTO FALLIDO", "language": "es", "stage": "failed_attempt", "confirmedBy": "live"},
     {"code": "DELIVERED", "wording": "ENTREGADO", "language": "es", "stage": "delivered", "confirmedBy": "live"},
@@ -92,6 +92,7 @@
     {"code": "IN_TRANSIT", "wording": "Drop-Off", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "UPS: the sender handed the parcel in at an access point.", "template": "dropped_off_shop"},
     {"code": "IN_TRANSIT", "wording": "Dropped off at a UPS Access Point by Customer", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same scan in other words."},
     {"code": "IN_TRANSIT", "wording": "The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Right after the drop-off. UPS writes it again when an uncollected parcel goes back: after a transit scan the adapter reads it as transit."},
-    {"code": "IN_TRANSIT", "wording": "Admitido", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Correos took the parcel in, right after the label."}
+    {"code": "IN_TRANSIT", "wording": "Admitido", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Correos took the parcel in, right after the label."},
+    {"code": "IN_TRANSIT", "wording": "TRANSITO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"}
   ]
 }

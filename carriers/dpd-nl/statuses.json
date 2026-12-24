@@ -27,6 +27,56 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The origin depot's parcel, waiting for its line haul."
+    },
+    {
+      "code": "PARCEL_HANDED",
+      "wording": "Parcel handed to DPD",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "ORI",
+      "wording": "Your parcel arrived at our depot",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "HUI",
+      "wording": "Your parcel arrived at our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "DLE",
+      "wording": "We are exchanging data internally",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_data_updated"
+    },
+    {
+      "code": "ENA",
+      "wording": "We are exchanging data internally",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_data_updated"
+    },
+    {
+      "code": "SPW",
+      "wording": "Your parcel is on our premises",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
     }
   ]
 }

@@ -106,14 +106,16 @@
       "wording": "Item departure",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "P_WEPL",
       "wording": "Arrival at inward office of exchange (Poland)",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "code": "P_ZWOLDDOR",
@@ -438,6 +440,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "in_customs"
+    },
+    {
+      "code": "P_REJ_KN1",
+      "wording": "Przygotowana",
+      "language": "pl",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "P_WEOC",
+      "wording": "Przyjęta w kraju przeznaczenia",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
+    },
+    {
+      "code": "P_WEPL",
+      "wording": "Przyjęta w Polsce",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
     }
   ]
 }

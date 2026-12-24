@@ -6,7 +6,8 @@
       "wording": "Order info received",
       "stage": "registered",
       "language": "en",
-      "confirmedBy": "source"
+      "confirmedBy": "source",
+      "template": "shipment_info_received"
     },
     {
       "code": "pickedUpFromClient",
@@ -28,14 +29,16 @@
       "wording": "Arrived at Veho facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "source"
+      "confirmedBy": "source",
+      "template": "arrived_facility"
     },
     {
       "code": "PackageArrivedAtFacility",
       "wording": "At Veho facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "source"
+      "confirmedBy": "source",
+      "template": "arrived_facility"
     },
     {
       "code": "PackageDepartedFromFacility",

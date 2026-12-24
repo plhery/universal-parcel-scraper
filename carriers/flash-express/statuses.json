@@ -36,6 +36,11 @@
     { "code": "CUSTOMER_CHANGE_PARCEL_INFO", "wording": "You have modified parcel information.", "language": "en", "unmapped": true, "confirmedBy": "documentation", "note": "Flash's open platform documentation. Not seen in a reply." },
     { "code": "REVISION_TIME", "wording": "You have changed delivery time：<date> (please do not operate frequently)", "language": "en", "unmapped": true, "confirmedBy": "documentation", "note": "Flash's open platform documentation. Not seen in a reply." },
     {"wording": "Out For Pickup", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A row without a code: the courier on the way to collect the parcel from the sender, before the courier's pickup (RECEIVED)."},
-    {"wording": "บริษัทขนส่งทำการเข้ารับพัสดุไม่สำเร็จเนื่องจาก พัสดุไม่พร้อมจัดส่ง จึงขอเลื่อนการรับ", "stage": "registered", "language": "th", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A row without a code: the pickup put off because the parcel was not ready to send, before the courier's pickup (RECEIVED)."}
+    {"wording": "บริษัทขนส่งทำการเข้ารับพัสดุไม่สำเร็จเนื่องจาก พัสดุไม่พร้อมจัดส่ง จึงขอเลื่อนการรับ", "stage": "registered", "language": "th", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A row without a code: the pickup put off because the parcel was not ready to send, before the courier's pickup (RECEIVED)."},
+    {"code": "ARRIVAL_WAREHOUSE_SCAN", "wording": "Your package has arrived …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "SHIPMENT_WAREHOUSE_SCAN", "wording": "Your shipment is in transit from … to ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"code": "RECEIVE_WAREHOUSE_SCAN", "wording": "Your parcel has arrived at […].", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
+    {"code": "ARRIVAL_WAREHOUSE_SCAN", "wording": "Your parcel has arrived at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "DELIVERY_TICKET_CREATION_SCAN", "wording": "Your package is currently being delivered by a Flash Express courier. (…)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"}
   ]
 }

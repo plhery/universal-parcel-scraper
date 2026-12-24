@@ -24,6 +24,10 @@
     { "code": "41", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Hours after the carrier's receipt (40): the item in transit with that carrier. Not in the site's status table." },
     { "code": "57", "wording": "Contact recipient", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The delivery officer's call to the recipient. It keeps the stage of the scan before it, out for delivery where it was seen, and never sets the parcel's stage. Its detail masks the recipient's phone number, so only the label is read." },
     {"code": "49", "wording": "The transport arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight at an airport on its way."},
-    {"code": "53", "wording": "The transport departed from transit airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its departure from there."}
+    {"code": "53", "wording": "The transport departed from transit airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its departure from there."},
+    {"code": "25", "wording": "Departure from […] to […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
+    {"code": "24", "wording": "Arrival at Mail center […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "18", "wording": "Arrival at Inward Office of Exchange […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "3", "wording": "Posting/Collection […]", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"}
   ]
 }

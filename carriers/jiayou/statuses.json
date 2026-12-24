@@ -20,7 +20,8 @@
       "wording": "New tracking number assigned …",
       "language": "en",
       "confirmedBy": "live",
-      "note": "JiaYou's number for the parcel, written as its warehouse scans the parcel in: it moves nothing and keeps the stage of the row before it."
+      "note": "JiaYou's number for the parcel, written as its warehouse scans the parcel in: it moves nothing and keeps the stage of the row before it.",
+      "template": "tracking_number_changed"
     },
     {
       "wording": "Shipping information received. Your parcel is on its way to UniUni for delivery to you",
@@ -33,7 +34,8 @@
       "wording": "shipping information received. your parcel is on its way to NB for delivery to you",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Neighbour Express's notice that it expects the parcel, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it."
+      "note": "Neighbour Express's notice that it expects the parcel, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "shipment data generated in NB system",
@@ -59,7 +61,8 @@
       "wording": "Your package has completed export customs clearance",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Your parcel arrives at the airport of the country of origin",
@@ -178,7 +181,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The airline's freight station in Canada has the parcel ready for JiaYou to collect."
+      "note": "The airline's freight station in Canada has the parcel ready for JiaYou to collect.",
+      "template": "awaiting_terminal_pickup"
     },
     {
       "wording": "Your parcel had been recovery from Airline",
@@ -233,7 +237,8 @@
       "wording": "Parcel in transit to local UniUni warehouse for delivery",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "wording": "the shipment has arrived at NB hub warehouse and is waiting to be transferred to the local warehouse",
@@ -332,6 +337,7 @@
     {"wording": "Driver has scanned the parcel and it is waiting to be loaded.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (370), copied: at the depot, before the round."},
     {"wording": "the shipment arrived at NB last-mile dispatch facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (515), copied: the depot that dispatches the round."},
     {"wording": "Your parcel has been collected from the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "collected_from_terminal"},
-    {"wording": "The shipment is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UniUni's facility in Canada sending the parcel on, after it received it and before its round."}
+    {"wording": "The shipment is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UniUni's facility in Canada sending the parcel on, after it received it and before its round."},
+    {"wording": "Electronic information submitted by shipper", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_data_received"}
   ]
 }

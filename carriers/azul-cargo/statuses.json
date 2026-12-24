@@ -4,16 +4,17 @@
     {"wording": "Preparação", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The tracker's first phase. Its scan, Encomenda enviada, names the origin terminal."},
     {"wording": "Encomenda enviada", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The first scan, at the origin terminal, before the parcel leaves it. It can name a unit's code in capitals after a comma in place of the terminal; the map reads the wording."},
     {"wording": "Trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The tracker's phase for the flights between terminals."},
-    {"wording": "Deixou a unidade Azul Cargo Express", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Left a terminal, which the scan names."},
-    {"wording": "Embarque no veículo para transferência", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Loaded on a vehicle for the transfer between terminals, between the flights: on the way."},
+    {"wording": "Deixou a unidade Azul Cargo Express", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Left a terminal, which the scan names.", "template": "departed_facility"},
+    {"wording": "Embarque no veículo para transferência", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Loaded on a vehicle for the transfer between terminals, between the flights: on the way.", "template": "loaded_on_vehicle"},
     {"wording": "Saída do voo", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The flight left the terminal the scan names.", "template": "flight_departed"},
-    {"wording": "Chegada do voo", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The flight reached the terminal the scan names."},
+    {"wording": "Chegada do voo", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The flight reached the terminal the scan names.", "template": "flight_landed"},
     {"wording": "Em Separação no Destino", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The tracker's phase for sorting at the destination."},
     {"wording": "Base de Destino", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Reached the destination terminal; whether it waits there for collection is the phase's to say."},
     {"wording": "Saiu para Entrega", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "source", "note": "One of the six phases in the tracker's status filter.", "template": "out_for_delivery"},
     {"wording": "Disponível para Retirada", "stage": "ready_for_pickup", "language": "pt", "confirmedBy": "live", "note": "Waits at the destination terminal for the recipient, on a shipment for collection."},
     {"wording": "Entrega Realizada", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "The tracker's last phase."},
     {"wording": "Encomenda entregue no destino", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "Handed over at the destination; the scan names who took it.", "template": "delivered"},
-    {"wording": "Tentativa de Entrega", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A delivery attempt, numbered after the wording (\"Tentativa de Entrega 3\"), with its reason after it once the adapter reads the line below (\"Tentativa de Entrega 3: Local de entrega fechado\"); the map holds it without either. The tracker's phase can read Saiu para Entrega again after one, for the next round."}
+    {"wording": "Tentativa de Entrega", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A delivery attempt, numbered after the wording (\"Tentativa de Entrega 3\"), with its reason after it once the adapter reads the line below (\"Tentativa de Entrega 3: Local de entrega fechado\"); the map holds it without either. The tracker's phase can read Saiu para Entrega again after one, for the next round."},
+    {"wording": "Saída do voo , …", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"}
   ]
 }

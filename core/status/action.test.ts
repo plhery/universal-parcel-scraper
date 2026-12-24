@@ -115,6 +115,8 @@ describe('recipient actions', () => {
       'epost-global duties: Duty &/or tax fees requested',
       'israel-post duties: פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
       'kazpost duties: Customs payment required',
+      'la-poste duties: Les formalités d’importation de votre envoi sont terminées et il sera livré contre paiement de droits et taxes de douane.',
+      'la-poste duties: Les formalités d’importation de votre colis sont terminées et il sera livré contre paiement de droits et taxes de douane.',
       'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
       'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
       'maltapost duties: Item held at inbound mail sorting centre. Awaiting payment of charges. Unsuccessful attempt-Recipient notified',
@@ -132,6 +134,7 @@ describe('recipient actions', () => {
       'smsa-express documents: Delivery on Hold - Waiting Customs Info/Invoice Completion',
       'speedpak duties: On hold awaiting for payment of shipment related fees',
       'ups documents: Customs requires additional information or documents for clearance. Awaiting information from the customer.',
+      'ups duties: Duties or taxes are due on this package.',
       'usps duties: Payment of charges - Item being held, addressee being notified',
     ]);
   });

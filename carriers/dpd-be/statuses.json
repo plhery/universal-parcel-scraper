@@ -31,7 +31,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "Scan code (Origin depot - In), unmapped as in DPD's map. The adapter reads it as accepted only before anything moved the parcel; after the sender's hand-in at a pickup point and the driver's collection there, its wording reads it in transit."
+      "note": "Scan code (Origin depot - In), unmapped as in DPD's map. The adapter reads it as accepted only before anything moved the parcel; after the sender's hand-in at a pickup point and the driver's collection there, its wording reads it in transit.",
+      "template": "arrived_facility"
     },
     {
       "code": "AVAILABLE_FOR_COLLECTION",
@@ -67,7 +68,44 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The parcel sorted at DPD's hub, waiting for its line haul."
+      "note": "The parcel sorted at DPD's hub, waiting for its line haul.",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "HUI",
+      "wording": "Your parcel arrived at our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "PKO",
+      "wording": "Your parcel will be collected soon",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "code": "DEHD",
+      "wording": "Your parcel has been delivered to the retrieval point, it will soon be available for collection",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "pickup_ready_soon"
+    },
+    {
+      "code": "DODEH",
+      "wording": "Your parcel has been collected by the driver from the retrieval point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_from_shop"
     }
   ]
 }

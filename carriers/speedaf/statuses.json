@@ -14,10 +14,10 @@
     {"code": "350", "wording": "Clearance handover", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Collected from the airport for import clearance, before the clearance scans. The destination country in 【】 comes first."},
     {"code": "360", "wording": "Customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "in_customs"},
     {"code": "360", "wording": "清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "template": "in_customs"},
-    {"code": "360:36001", "wording": "pending Tax", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Duty to pay before clearance."},
+    {"code": "360:36001", "wording": "pending Tax", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Duty to pay before clearance.", "template": "duties_due"},
     {"code": "360:36006", "wording": "Long Time Tax No Paid,Email To Sender", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"code": "360:3010", "wording": "Products not for personal use", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "A customs query; an exception followed."},
-    {"code": "361", "wording": "Customs clearance tax paid", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The plugin does not list the action."},
+    {"code": "361", "wording": "Customs clearance tax paid", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The plugin does not list the action.", "template": "duties_paid"},
     {"code": "401", "wording": "exception of customs", "language": "en", "stage": "exception", "confirmedBy": "source", "note": "The plugin's label."},
     {"code": "401:5728", "wording": "Clearance Exception", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The destination country in 【】 comes first and the reason in 【】 after."},
     {"code": "370", "wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination country in 【】 comes before the wording.", "template": "import_customs_cleared"},
@@ -58,6 +58,7 @@
     {"code": "4", "wording": "【<station>】scanned for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery"},
     {"code": "370", "wording": "【<town>】Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "import_customs_cleared"},
     {"code": "5", "wording": "Shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
-    {"code": "220", "wording": "Cargo flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"}
+    {"code": "220", "wording": "Cargo flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"},
+    {"code": "375", "wording": "【…】Arrived at DC Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
   ]
 }

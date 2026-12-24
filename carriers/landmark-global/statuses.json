@@ -45,7 +45,8 @@
       "wording": "Transmitted customs information",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "customs_data_sent"
     },
     {
       "wording": "Customs cleared",
@@ -76,7 +77,8 @@
       "wording": "Crossing border and in transit to carrier hub",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "wording": "Scanned at Landmark crossdock facility",
@@ -113,7 +115,8 @@
       "wording": "Received at international processing center",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Incoming scan at facility",
@@ -311,7 +314,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "The export from the sending country's office of exchange, after the crossing scans."
+      "note": "The export from the sending country's office of exchange, after the crossing scans.",
+      "template": "departed_facility"
     },
     {
       "wording": "Arrival from abroad",
@@ -374,7 +378,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "Landmark's facility grouping the parcel, days after its processing and before its outgoing scan."
+      "note": "Landmark's facility grouping the parcel, days after its processing and before its outgoing scan.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Grouped at partner facility",
@@ -412,7 +417,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "A facility's arrival in bpost's words, a day after the depot's departure and two before the outgoing scan."
+      "note": "A facility's arrival in bpost's words, a day after the depot's departure and two before the outgoing scan.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Out for delivery - First Delivery Attempt",
@@ -476,7 +482,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "The delivering partner collecting the parcel after Landmark grouped it at its facility: a hand-over on the way, not the acceptance the shared rules read."
+      "note": "The delivering partner collecting the parcel after Landmark grouped it at its facility: a hand-over on the way, not the acceptance the shared rules read.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Package is in transit and has been received at a carrier location.",
@@ -484,7 +491,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "The delivering partner's facility receiving the parcel, at the minute of its collection from Landmark."
+      "note": "The delivering partner's facility receiving the parcel, at the minute of its collection from Landmark.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrived at branch",
@@ -523,7 +531,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The delivering partner's departure."
+      "note": "The delivering partner's departure.",
+      "template": "departed_facility"
     },
     {
       "wording": "Parcel received at the depot",

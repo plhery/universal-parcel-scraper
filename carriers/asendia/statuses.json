@@ -247,7 +247,8 @@
       "stage": "in_transit",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
-      "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
+      "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded.",
+      "template": "departed_facility"
     },
     {
       "wording": "arrived at destination",
@@ -896,7 +897,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-22",
-      "note": "A1 partner scan wording (Broadreach B8), matched exactly; the shared rules would read it as customs."
+      "note": "A1 partner scan wording (Broadreach B8), matched exactly; the shared rules would read it as customs.",
+      "template": "customs_cleared"
     },
     {
       "wording": "scanned to pallet",
@@ -920,7 +922,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "A1 partner scan wording (Broadreach B9), matched exactly: the cross-dock's receipt, an hour before the customs release."
+      "note": "A1 partner scan wording (Broadreach B9), matched exactly: the cross-dock's receipt, an hour before the customs release.",
+      "template": "arrived_facility"
     },
     {
       "wording": "scanned to receptacle AB",
@@ -1001,7 +1004,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "USPS's regional facility."
+      "note": "USPS's regional facility.",
+      "template": "processing_at_facility"
     },
     {
       "code": "BB",
@@ -1019,7 +1023,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The destination province, after the flight."
+      "note": "The destination province, after the flight.",
+      "template": "arrived_delivery_region"
     },
     {
       "code": "B23",
@@ -1028,7 +1033,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The delivering carrier's receipt."
+      "note": "The delivering carrier's receipt.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "airline misroute – under investigation with airline",
@@ -1046,6 +1052,58 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "code": "2",
+      "wording": "Processed by Asendia",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "being_processed"
+    },
+    {
+      "code": "2.1",
+      "wording": "Sorted by Asendia",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "2.2",
+      "wording": "Dispatched by Asendia",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "DEPSUB",
+      "wording": "Departed Asendia facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Pre-Shipment, USPS Awaiting Item",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_data_received"
+    },
+    {
+      "wording": "A new tracking number, …, has been assigned as the package has been transferred to a partner carrier for continued delivery to the destination with an updated address.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "tracking_number_changed"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "carrier": "ceska-posta",
   "entries": [
-    {"code": "-L", "wording": "Receipt of data about consignment.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's data, before Česká pošta has the item."},
-    {"code": "-M", "wording": "Receipt of data about consignment.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's data, before Česká pošta has the item."},
+    {"code": "-L", "wording": "Receipt of data about consignment.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's data, before Česká pošta has the item.", "template": "shipment_info_received"},
+    {"code": "-M", "wording": "Receipt of data about consignment.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's data, before Česká pošta has the item.", "template": "shipment_info_received"},
     {"code": "21", "wording": "The consignment was sent for transportation.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Posted: the first row with a post office or depot.", "template": "received_by_carrier"},
     {"code": "01", "wording": "The consignment was sent for transportation.", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Code 21's posting under another code: the first row with a post office, after the sender's data.", "template": "received_by_carrier"},
     {"code": "8Q", "wording": "The consignment is being transported to post office.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "On its way to a post office, right after the posting."},
@@ -21,7 +21,7 @@
     {"code": "-K", "wording": "The consignment is being transported to Balikovna.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "On its way to the Balíkovna pickup point that will hold it, not there yet."},
     {"code": "51", "wording": "The consignment is being prepared for delivery.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Reached the delivery office or depot. Also seen at the sender's depot on the way back.", "template": "delivery_in_preparation"},
     {"code": "53", "wording": "The consignment is being delivered.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery"},
-    {"code": "82", "wording": "The consignment was deposited - addressee not at home.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The courier found nobody; the row names the post office the item waits at."},
+    {"code": "82", "wording": "The consignment was deposited - addressee not at home.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The courier found nobody; the row names the post office the item waits at.", "template": "ready_for_pickup"},
     {"code": "P2", "wording": "The consignment was deposited to Balíkovna.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The row names the Balíkovna point or box the item waits at."},
     {"code": "97", "wording": "The consignment was sent back to the sender - the consignment was not picked up by the addressee in the set Collection Time.", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "A return under way. A delivery after it is the sender's."},
     {"code": "P3", "wording": "The consignment was sent back - the consignment was not picked up by the addressee in the set pickup period.", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "A return from a Balíkovna point under way. A delivery after it is the sender's."},
@@ -53,6 +53,9 @@
     {"code": "13", "wording": "The consignment was cancelled - expired time limit for data acceptance.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The sender's data expired before Česká pošta had the item, a week after they were sent."},
     {"code": "I2", "wording": "The consignment has entered the sorting centre in the destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The destination post's sorting centre, for an item sent abroad."},
     {"code": "-E", "wording": "The consignment is being transported to post office of exchange.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "On the way to the office that sends the item abroad."},
-    {"code": "91", "wording": "The consignment was delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"}
+    {"code": "91", "wording": "The consignment was delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"code": "43", "wording": "E-mail alert for the addressee - the consignment was sent for transportation.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "recipient_notified"},
+    {"code": "42", "wording": "SMS alert for the addressee - failed delivery attempt, the consignment was deposited.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_pickup"},
+    {"code": "43", "wording": "Email alert for the addressee - failed delivery attempt, the consignment was deposited.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_pickup"}
   ]
 }

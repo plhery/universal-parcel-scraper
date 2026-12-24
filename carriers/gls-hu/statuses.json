@@ -91,6 +91,9 @@
     {"code": "04", "wording": "Kézbesítésre átvéve", "language": "hu", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"code": "54", "wording": "CsomagAutomatában elhelyezve", "language": "hu", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_locker"},
     {"wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"},
-    {"wording": "Depó beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"}
+    {"wording": "Depó beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
+    {"code": "01", "wording": "Irányítás és súly rögzítése, beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "51", "wording": "Ügyfeles adat fogadva", "language": "hu", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
+    {"code": "86", "wording": "Csomag felvéve", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"}
   ]
 }

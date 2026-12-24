@@ -36,7 +36,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "picked_up"
     },
     {
       "code": "PickupReceived",
@@ -241,7 +242,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-11",
-      "note": "The same row as results show it."
+      "note": "The same row as results show it.",
+      "template": "returning_to_sender"
     },
     {
       "code": "RtoExpected",
@@ -266,6 +268,47 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Scanned in at a hub on its way back to the seller."
+    },
+    {
+      "wording": "Dispatched to …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "Received at …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Delivery attempt failed(No response from customer)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "dispatched",
+      "wording": "dispatched - …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "received - …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
     }
   ]
 }

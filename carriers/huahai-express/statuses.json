@@ -19,7 +19,7 @@
     {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot"},
     {"wording": "Departed GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Delivered to local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel handed to the delivering carrier, UniUni."},
     {"wording": "Order received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "UniUni's first row, its record of the order, written after the line handed the parcel over."},

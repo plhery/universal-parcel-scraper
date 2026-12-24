@@ -15,7 +15,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "Picked in JD's own warehouse abroad, which holds the goods."
+      "note": "Picked in JD's own warehouse abroad, which holds the goods.",
+      "template": "being_processed"
     },
     {
       "code": "3043",
@@ -24,7 +25,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "Weighed in the same warehouse before it ships."
+      "note": "Weighed in the same warehouse before it ships.",
+      "template": "being_processed"
     },
     {
       "code": "3052",
@@ -97,7 +99,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "being_processed"
     },
     {
       "code": "CXWHSP",
@@ -106,7 +109,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
-      "note": "Consolidated with other parcels for the flight; not a delivery."
+      "note": "Consolidated with other parcels for the flight; not a delivery.",
+      "template": "being_processed"
     },
     {
       "code": "CXWHSO",
@@ -123,7 +127,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "arrived_facility"
     },
     {
       "code": "CXCCOE",
@@ -212,7 +217,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
-      "note": "The clearance agent collects the cleared parcel, as JD spells it; not a pickup by the recipient."
+      "note": "The clearance agent collects the cleared parcel, as JD spells it; not a pickup by the recipient.",
+      "template": "collected_from_terminal"
     },
     {
       "code": "CXLMHL",
@@ -288,7 +294,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "DMLMOP",

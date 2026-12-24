@@ -132,7 +132,8 @@
       "wording": "Picked up/Collected",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "code": "5002",
@@ -141,14 +142,16 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "The origin post's depot on an item from abroad, before its departure."
+      "note": "The origin post's depot on an item from abroad, before its departure.",
+      "template": "processing_at_facility"
     },
     {
       "code": "5007",
       "wording": "International departure",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_origin_country"
     },
     {
       "code": "5015",
@@ -181,7 +184,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",
-      "note": "The item presented to the border agency after its arrival at the office of exchange."
+      "note": "The item presented to the border agency after its arrival at the office of exchange.",
+      "template": "in_customs"
     },
     {
       "code": "5188",
@@ -206,7 +210,8 @@
       "wording": "At local/regional depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "5019",
@@ -265,63 +270,72 @@
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5199",
       "wording": "Processed at outbound depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "5213",
       "wording": "Processed at outbound depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "5280",
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5282",
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5283",
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5284",
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5285",
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5292",
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "5303",
@@ -335,14 +349,16 @@
       "wording": "At local/regional depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "6025",
       "wording": "International departure",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_origin_country"
     },
     {
       "code": "6028",
@@ -386,7 +402,8 @@
       "wording": "In transit with airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "6071",
@@ -618,6 +635,41 @@
       "firstSeen": "2026-12-24",
       "note": "At the depot that delivers, hours after the first In Transit there (5361) and before the courier takes the parcel.",
       "template": "on_the_way"
+    },
+    {
+      "code": "22",
+      "wording": "Delivered (Your parcel has been delivered by your local courier driver based at …)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "203",
+      "wording": "Authority to Leave Parcel (We have received the authority to leave your parcel without a signature.)",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_preference_set"
+    },
+    {
+      "code": "22",
+      "wording": "Delivered (Your parcel has been delivered by your local courier driver based at ….)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "5022",
+      "wording": "Delivered (Your item has been successfully delivered and was signed for by …)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_to_recipient"
     }
   ]
 }

@@ -98,7 +98,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-08",
-      "note": "Minutes after a regional hub's arrival: the address is wrong or incomplete, and the parcel waits until someone adds details."
+      "note": "Minutes after a regional hub's arrival: the address is wrong or incomplete, and the parcel waits until someone adds details.",
+      "template": "address_incomplete"
     },
     {
       "code": "601",
@@ -107,7 +108,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "Code 322's wording, the day after a failed attempt (206) for an incorrect or insufficient address: the parcel waits until someone adds details."
+      "note": "Code 322's wording, the day after a failed attempt (206) for an incorrect or insufficient address: the parcel waits until someone adds details.",
+      "template": "address_incomplete"
     },
     {
       "code": "225",
@@ -159,7 +161,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "template": "arrived_facility"
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "203",
@@ -209,7 +211,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-30",
-      "note": "A sort at a GOFO facility after the parcel's arrival at its regional hub."
+      "note": "A sort at a GOFO facility after the parcel's arrival at its regional hub.",
+      "template": "processing_at_facility"
     },
     {
       "code": "208",
