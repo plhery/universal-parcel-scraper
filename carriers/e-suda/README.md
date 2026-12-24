@@ -28,7 +28,8 @@ all of the company's waybills, so other forwarders' sites can link the same page
 ## Limitations
 
 - No E-Suda order has been seen found: the found reply is read in the layout the page's script reads.
-- The line name, destination and proof-of-delivery files the page shows are not read.
+- The order's destination, which the page shows by its name, is read by its country code.
+- The line name and proof-of-delivery files the page shows are not read.
 
 ## Numbers
 

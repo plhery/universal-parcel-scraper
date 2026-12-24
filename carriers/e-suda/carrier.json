@@ -31,7 +31,8 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "destination_country"
   ],
   "portal": {
     "url": "https://v6.hstsz.com/oms/#/logisticsTracking?companyId=80100&nos={trackingNumber}",
@@ -44,14 +45,16 @@
       "provider_code",
       "service_name",
       "proof_of_delivery",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination_country"
     ],
     "discarded": [
       "service_name",

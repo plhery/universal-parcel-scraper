@@ -77,6 +77,8 @@ export function parseESuda(payload: unknown, raw: string): CarrierResult {
   const lead = summary ? undefined : leadingScan(events, statusMap);
   const stage = (summary ?? lead?.stage) as Stage | undefined;
   const latest = events[0]!;
+  // The code of the country the page shows as 目的地.
+  const destination = text(entry.destCode, 8).toUpperCase();
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: summary ? 'carrier_map' : lead!.stage_source } : {}),
@@ -84,6 +86,7 @@ export function parseESuda(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description ?? null,
     last_update: latest.time ?? null,
     expected_delivery: null,
+    ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     events,
   };
 }

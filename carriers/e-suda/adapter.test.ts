@@ -40,7 +40,7 @@ describe('E-Suda tracking lookup', () => {
   it('reads the rows newest first as instants, without planned times, and the stage from the latest code', () => {
     const result = parseESuda(eSudaPayload(200, found), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map', provider_code: 'OL',
-      last_status_text: '目的地海关清关中', last_update: '2099-01-08T07:30:00Z', expected_delivery: null });
+      last_status_text: '目的地海关清关中', last_update: '2099-01-08T07:30:00Z', expected_delivery: null, destination_country: 'US' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2099-01-08T07:30:00Z', 'OL', '目的地海关清关中', 'LOS ANGELES', 'customs'],
       ['2099-01-05T14:10:00Z', 'DA', '出货', '深圳', 'in_transit'],
@@ -50,6 +50,9 @@ describe('E-Suda tracking lookup', () => {
     ]);
     const delivered = reply((entry) => { entry.lastPodStatusCode = 'OK'; });
     expect(parseESuda(delivered, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'OK' });
+    for (const destCode of ['', 'LAX', null]) {
+      expect(parseESuda(reply((entry) => { Object.assign(entry, { destCode }); }), NUMBER), String(destCode)).not.toHaveProperty('destination_country');
+    }
     // Without a latest code the newest staged row leads.
     const uncoded = reply((entry) => { entry.lastPodStatusCode = ''; });
     expect(parseESuda(uncoded, NUMBER)).toMatchObject({ current_stage: 'customs' });

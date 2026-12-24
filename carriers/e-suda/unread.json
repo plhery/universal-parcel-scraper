@@ -1,0 +1,7 @@
+{
+  "data[].daDatetime": "The clock the page counts the days to the signature from, which is no scan's.",
+  "data[].destName": "The destination country's name, whose code is read.",
+  "data[].lastPodDatetime": "The clock of the newest row, which is read with the others.",
+  "data[].withStatName": "The forwarder's branch that took the order in.",
+  "msg": "The platform's words for its answer, whose code is read."
+}
