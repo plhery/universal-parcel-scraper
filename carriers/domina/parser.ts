@@ -77,8 +77,8 @@ export function isUnknownGuide(body: string): boolean {
 }
 
 /**
- * The shipment for one guía: its history newest first, staged by its wording, and its status. The sender, the
- * recipient, the origin and the destination are not kept.
+ * The shipment for one guía: its history newest first, staged by its wording, its status, the sender, the
+ * recipient and the destination. The origin is not kept.
  */
 export function parseDominaReply(body: string, raw: string): CarrierResult {
   const number = normalizeDominaNumber(raw);
@@ -117,6 +117,12 @@ export function parseDominaReply(body: string, raw: string): CarrierResult {
   if (!events.length && !status) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const worded = status ? classifyWording(status, 'in_transit') : null;
   const stated = worded && worded.source !== 'none' ? worded : null;
+  const [sender, recipient, destination] = [text(shipment.sender, 160), text(shipment.recipient, 160), text(shipment.destination, 160)];
+  const parties = {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+  };
   if (!events.length) {
     return {
       status: stated ? languageStageStatus(stated.stage) : 'unknown',
@@ -124,6 +130,7 @@ export function parseDominaReply(body: string, raw: string): CarrierResult {
       last_status_text: status,
       last_update: null,
       expected_delivery: null,
+      ...parties,
       summary_only: true,
       events: [],
     };
@@ -142,6 +149,7 @@ export function parseDominaReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...parties,
     events,
   };
 }

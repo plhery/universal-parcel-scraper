@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, CAPTCHA, LOOKUP } from './adapter.js';
 import { parseDominaReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -26,7 +27,9 @@ describe('Domina', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'TU ENVIO FUE ENTREGADO', last_update: null, last_update_local: '2026-03-16T11:05:12', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/PRUEBA|MEDELLIN|BOGOTA/);
+    expect(result).toMatchObject({ sender_name: 'REMITENTE DE PRUEBA S.A.S.', receiver_name: 'DESTINATARIO DE PRUEBA', receiver_address: 'BOGOTA' });
+    expect(viewerText(result)).not.toMatch(/DESTINATARIO|BOGOTA/);
+    expect(JSON.stringify(result)).not.toMatch(/MEDELLIN/);
   });
 
   it('reads day-first and twelve-hour times as wall clocks, and a time with its offset as an instant', () => {
@@ -40,7 +43,7 @@ describe('Domina', () => {
 
   it('reads the unknown message as not found, a shipment without history as a summary or no history, and a refusal or another guía as inconclusive', () => {
     expect(() => parseDominaReply(missing, '99000000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(parseDominaReply(withShipment({ tracking: [] }), '99000000123')).toEqual({ status: 'delivered', current_stage: 'delivered',
+    expect(parseDominaReply(withShipment({ tracking: [], sender: null, recipient: '', destination: {} }), '99000000123')).toEqual({ status: 'delivered', current_stage: 'delivered',
       current_stage_source: 'wording:language', last_status_text: 'TU ENVIO FUE ENTREGADO', last_update: null, expected_delivery: null,
       summary_only: true, events: [] });
     expect(() => parseDominaReply(withShipment({ tracking: [], status: '' }), '99000000123')).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));

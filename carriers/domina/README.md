@@ -32,8 +32,8 @@ try with a new CAPTCHA.
   stage when the rules read it; otherwise the rows do.
 - The page shows a row's date as the service writes it, and no found reply has been seen. The parser reads ISO
   and day-first times, keeps a time without an offset as a wall clock, and refuses another form as unreadable.
-- The sender, the recipient, the origin and the destination are not kept. The proof of delivery needs a code
-  sent to the recipient (`/api/v1/tracking/requestCode` and `validateCode`), so the adapter does not read it.
+- The sender, the recipient and the destination town are read; the origin is not. The proof of delivery needs a
+  code sent to the recipient (`/api/v1/tracking/requestCode` and `validateCode`), so the adapter does not read it.
 - No public guía answers, so the found reply is synthetic, in the layout the tracking page's script reads.
 
 ## Links
