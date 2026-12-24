@@ -37,6 +37,9 @@ describe('partial carrier answers', () => {
     const relayed = { ...history, last_status_text: 'Ready for collection', last_update: arrival.time, events: [arrival, ...history.events] };
     expect(fillPartialAnswer('ups', NUMBER, waits, { ...relayed, current_stage: 'ready_for_pickup' })).toHaveProperty('pickup_deadline', '2026-01-09');
     expect(fillPartialAnswer('ups', NUMBER, waits, { ...relayed, current_stage: 'delivered', status: 'delivered' })).not.toHaveProperty('pickup_deadline');
+    const coded = { ...summary, pickup_code: 'EXAMPLE1' };
+    expect(fillPartialAnswer('ups', NUMBER, coded, relayed)).toHaveProperty('pickup_code', 'EXAMPLE1');
+    expect(fillPartialAnswer('ups', NUMBER, coded, { ...relayed, current_stage: 'delivered', status: 'delivered' })).not.toHaveProperty('pickup_code');
     // A carrier's withdrawn estimate is one of its facts too.
     const withdrawn = { ...summary, expected_delivery: null, expected_delivery_withdrawn: true as const };
     const stale = { ...history, expected_delivery: summary.expected_delivery, expected_delivery_from: '2026-01-04' };
