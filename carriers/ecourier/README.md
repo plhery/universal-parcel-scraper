@@ -24,14 +24,14 @@ its tracking page.
   a zone. Bangladesh keeps one zone without daylight saving time, so they are read as Dhaka
   time.
 - Scans have no code, so their wording stages them. Each names its location, which is kept, and
-  the staff member, branch or rider who made it, with the rider's phone number, and their
-  group, which are not. The page lists some scans twice at the same minute; they are kept
-  once.
+  who made it with their group. The rider of the delivery, whose group is `Agent`, is the
+  courier, with the phone number `On the way to Delivery` gives; other staff and branches are
+  not kept. The page lists some scans twice at the same minute; they are kept once.
 - `Delivery Agent Assigned` is the rider taking the parcel at the delivering branch, so it stays
   in transit; `On the way to Delivery` is out for delivery.
-- `Delivery Type` is the service name. The recipient's name and address are read from the second
-  of the delivery information's two entries, with the city and its postcode on their own line.
-  The order's creation day and the time since, and the merchant's name and address, are not kept.
+- `Delivery Type` is the service name. The delivery information's two entries give the merchant's
+  name, then the recipient's name and address, with the city and its postcode on their own line.
+  The order's creation day and the time since, and the merchant's address, are not kept.
 - eCourier's merchant API needs the merchant's keys and is not used.
 
 ## Limitations

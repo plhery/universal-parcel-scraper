@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ecourierPageUrl, EcourierTracker } from './adapter.js';
 import { normalizeEcourierNumber, parseEcourier } from './parser.js';
@@ -37,12 +38,13 @@ describe('eCourier HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel newest first in Dhaka time, once per scan, with its recipient, without staff, riders or the merchant', () => {
+  it('reads a delivered parcel newest first in Dhaka time, once per scan, with its merchant, recipient and rider, without staff', () => {
     const result = parseEcourier(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-04T15:05:00+06:00', expected_delivery: null,
-      service_name: 'Standard', delivered_at: '2026-03-04T15:05:00+06:00', receiver_name: 'SYNTHETIC RECIPIENT',
+      service_name: 'Standard', delivered_at: '2026-03-04T15:05:00+06:00', sender_name: 'Synthetic Shop Ltd.', receiver_name: 'SYNTHETIC RECIPIENT',
+      courier_name: 'Synthetic Rider', courier_phone: '01700000000',
       receiver_address: 'House 0, Road 0, Example Area, Area: RIVERSIDE 3, Thana: Riverside\nDhaka-0000',
       events: [
         { time: '2026-03-04T15:05:00+06:00', description: 'Delivered', location: 'Riverside Branch (D90) - Dhaka - RIVERSIDE 3',
@@ -63,12 +65,21 @@ describe('eCourier HTTP adapter', () => {
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined }))
-      .not.toMatch(/Synthetic|SYNTHETIC|0170|Example|Fullfillemnt|\(riverside\)|Elapsed/);
+    expect(viewerText({ ...result, sender_name: undefined })).not.toMatch(/Synthetic|SYNTHETIC|0170|Example/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shop,|Synthetic (?:Staff|Packer)|D0001|Fullfillemnt|\(riverside\)|Elapsed/);
     // Without the merchant's entry before it, an entry cannot be told to be the recipient's.
     const alone = parseEcourier(fixture('delivered').replace(/<li><span>Synthetic Shop Ltd\.<\/span>[^\n]*\n/, ''), DELIVERED);
     expect(alone).not.toHaveProperty('receiver_name');
     expect(alone).not.toHaveProperty('receiver_address');
+    expect(alone).not.toHaveProperty('sender_name');
+  });
+
+  it('names no courier for a parcel that goes back, and no phone of another rider', () => {
+    const back = parseEcourier(fixture('delivered').replace('<b>Delivered</b>', '<b>Returned to Merchant</b>'), DELIVERED);
+    expect(back).not.toHaveProperty('courier_name');
+    const other = parseEcourier(fixture('delivered').replace('Synthetic Rider(D0001)', 'Another Rider(D0002)'), DELIVERED);
+    expect(other).toMatchObject({ courier_name: 'Another Rider' });
+    expect(other).not.toHaveProperty('courier_phone');
   });
 
   it('reads a parcel in transit through the adapter', async () => {
@@ -84,7 +95,10 @@ describe('eCourier HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).toMatchObject({ receiver_name: 'SYNTHETIC RECIPIENT',
       receiver_address: 'House 0, Road 0, Example Area, Area: HILLTOP, Thana: Hilltop\nChattogram-0000' });
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|0180/);
+    expect(result.sender_name).toBe('Synthetic Shop Ltd.');
+    // The rider who picked the parcel up is not the courier.
+    expect(result).not.toHaveProperty('courier_name');
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Rider|Staff)|0180/);
   });
 
   it('keeps phone numbers out of a status and stages wording the map does not know by the shared rules', () => {

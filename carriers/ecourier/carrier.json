@@ -65,15 +65,15 @@
       "offset_timestamps",
       "delivered_at",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "driver_name"
     ],
     "discarded": [
       "awb_date",
       "transit_time",
-      "sender_name",
       "sender_address",
       "staff_details",
-      "driver_name",
       "contact_details"
     ],
     "unavailable": [

@@ -3,6 +3,7 @@ import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -74,12 +75,21 @@ function details($: CheerioAPI, box: Cheerio<Element>, status: Element): Map<str
   return found;
 }
 
-interface Scan { event: CarrierEvent; at: number; order: number }
+interface Scan { event: CarrierEvent; at: number; order: number; rider?: NamedCourier }
+
+/** The rider of a delivery scan: an agent, as "Name (phone)" on the way and "Name (staff number)" once delivered. */
+function riderOf(lines: Map<string, string>): NamedCourier | undefined {
+  if (!/^agent$/i.test(clean(lines.get('group'), 40))) return undefined;
+  const written = clean(lines.get('name'), 160);
+  const name = clean(written.replace(/\s*\(.*$/, ''), 120);
+  const phone = clean(written.match(PHONE)?.[0], 30);
+  return /\p{L}/u.test(name) ? { name, ...(phone ? { phone } : {}) } : undefined;
+}
 
 /**
- * One scan: its status in bold, its minute and its location. The staff
- * member or rider it names, with their phone number, and the group they
- * belong to are not kept.
+ * One scan: its status in bold, its minute, its location and the rider of a
+ * delivery. The staff member or branch another scan names, and the group they
+ * belong to, are not kept.
  */
 function scanOf($: CheerioAPI, row: Element, day: string, order: number): Scan {
   const minute = clean($(row).children('h4').first().text(), 20);
@@ -88,19 +98,21 @@ function scanOf($: CheerioAPI, row: Element, day: string, order: number): Scan {
   const description = scrubbed(status.text(), 200);
   if (!box.length || !status.length || !description) throw new SchemaError(PROVIDER, 'eCourier returned a scan without its status');
   const when = scanClock(day, minute);
-  const location = scrubbed(details($, box, status[0]!).get('location') ?? '', 160);
+  const lines = details($, box, status[0]!);
+  const location = scrubbed(lines.get('location') ?? '', 160);
   const staged = ecourierStage(description);
+  const rider = staged && ['out_for_delivery', 'delivered'].includes(staged.stage) ? riderOf(lines) : undefined;
   return {
     event: {
       time: when.time, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     },
-    at: when.at, order,
+    at: when.at, order, ...(rider ? { rider } : {}),
   };
 }
 
 /** The scans, newest first, once each: the page lists some twice. */
-function history($: CheerioAPI, content: Cheerio<Element>): CarrierEvent[] {
+function history($: CheerioAPI, content: Cheerio<Element>): Scan[] {
   const days = content.find('.track-info > ul > li').toArray();
   if (days.length > MAX_DAYS) throw new SchemaError(PROVIDER, 'eCourier returned an oversized history');
   const seen = new Set<string>();
@@ -119,7 +131,16 @@ function history($: CheerioAPI, content: Cheerio<Element>): CarrierEvent[] {
     }
   }
   // The page lists the scans newest first; a tie keeps its order.
-  return scans.sort((a, b) => b.at - a.at || a.order - b.order).map(({ event }) => event);
+  return scans.sort((a, b) => b.at - a.at || a.order - b.order);
+}
+
+/** The newest rider the scans name, with the phone an earlier scan gives for them. */
+function courierOf(scans: readonly Scan[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  // The round of a parcel that went back is its merchant's.
+  if (scans.some(({ event }) => event.stage === 'returned')) return {};
+  const riders = scans.flatMap(({ rider }) => (rider ? [rider] : []));
+  const name = riders[0]?.name;
+  return courierFields([riders.find((rider) => rider.name === name && rider.phone) ?? riders[0]]);
 }
 
 /** A value of the package information list, by its label. */
@@ -133,20 +154,21 @@ function info($: CheerioAPI, content: Cheerio<Element>, label: string): string {
 }
 
 /**
- * The recipient's name and address: the second of the delivery information's
- * two entries, after the merchant's. The address names its area and thana on
- * one line and ends with the city and its postcode, which go on the next.
+ * The delivery information's two entries: the merchant, whose name is kept,
+ * then the recipient with their address. The address names its area and thana
+ * on one line and ends with the city and its postcode, which go on the next.
  */
-function recipientOf($: CheerioAPI, content: Cheerio<Element>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+function partiesOf($: CheerioAPI, content: Cheerio<Element>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
   const entries = content.find('.track-delivery-info li').toArray();
   if (entries.length !== 2) return {};
+  const merchant = scrubbed($(entries[0]).children('span').first().text(), 120);
   const entry = $(entries[1]).clone();
   const name = scrubbed(entry.children('span').first().text(), 120);
   entry.children('span').first().remove();
   const written = scrubbed(entry.text(), 300);
   const city = /,\s*City:\s*([^,]+)$/i.exec(written);
   const address = city ? [clean(written.slice(0, city.index), 300), clean(city[1], 80)].filter(Boolean).join('\n') : written;
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  return { ...(merchant ? { sender_name: merchant } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
@@ -169,7 +191,8 @@ export function parseEcourier(html: string, raw: string): CarrierResult {
   if (!shown) throw new SchemaError(PROVIDER, 'eCourier returned a result without its ID');
   if (normalizeTrackingNumber(shown) !== number) throw new IndeterminateError(PROVIDER, 'eCourier answered for another ID');
 
-  const events = history($, content);
+  const scans = history($, content);
+  const events = scans.map(({ event }) => event);
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
@@ -182,7 +205,8 @@ export function parseEcourier(html: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
-    ...recipientOf($, content),
+    ...partiesOf($, content),
+    ...courierOf(scans),
     ...(stage === 'delivered' ? { delivered_at: current!.time } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
