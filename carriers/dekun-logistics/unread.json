@@ -1,0 +1,15 @@
+{
+  "result[].content": "The row's text again, with the signer and the phones, which is read cleaned.",
+  "result[].createdTime": "The row's time again.",
+  "result[].createdate": "The row's time again.",
+  "result[].hi": "The row's time again.",
+  "result[].tracedate": "The row's time again.",
+  "result[].tracetype*": "A shorter name or number for the row's kind, which is read.",
+  "result[].num": "What the goods are, how they are packed and how many pieces; no field holds it.",
+  "result[].packing": "What the goods are, how they are packed and how many pieces; no field holds it.",
+  "result[].varieties": "What the goods are, how they are packed and how many pieces; no field holds it.",
+  "result[].operationMan": "Who made the scan, or their branch.",
+  "result[].operationPointId": "Dekun's internal number for the branch.",
+  "result[].operationPointName": "The branch, which the row's text names; read when the row gives no town.",
+  "result[].startStationName": "The town the freight leaves from; no field holds it."
+}

@@ -30,7 +30,7 @@ through the lookup its tracking page's widget makes.
 
 ## Limitations
 
-- No sender, weight or service.
+- No weight or service.
 - The widget also finds shipments by bill of lading, purchase order or pickup number; the adapter
   tracks only the PRO number.
 - Eight or nine digits are shared by many carriers, so no rule claims them and preflight does not

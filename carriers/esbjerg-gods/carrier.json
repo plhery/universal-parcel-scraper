@@ -23,7 +23,10 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "destination_country",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://t.alicetms.dk/#/Esbjerg-gods/TrackAndTrace/{trackingNumber}",
@@ -42,22 +45,26 @@
       "proof_of_delivery",
       "signature",
       "signatory",
-      "eta_window"
+      "eta_window",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "history",
-      "scan_times"
+      "scan_times",
+      "destination_country",
+      "recipient_address",
+      "signatory",
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "postcodes",
       "customer_reference",
       "parcel_count",
       "event_details",
       "proof_of_delivery",
       "signature",
-      "signatory",
       "eta_window"
     ],
     "unavailable": []

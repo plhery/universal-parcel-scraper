@@ -30,7 +30,8 @@
     "provider_code",
     "offset_timestamps",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://gecko.logistiq.io/#/order/tracking?awb={trackingNumber}",
@@ -49,7 +50,8 @@
       "customer_reference",
       "invoice_reference",
       "payment_details",
-      "order_contents"
+      "order_contents",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -59,12 +61,13 @@
       "offset_timestamps",
       "remarks",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "recipient_address",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "sender_address",
       "customer_reference",
       "invoice_reference",

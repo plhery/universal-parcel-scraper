@@ -183,6 +183,13 @@ class Reader {
     return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
   }
 
+  /** The shipper's name, unless the carrier itself is the shipper. */
+  shipperOf(payload: Record<string, unknown>): Pick<CarrierResult, 'sender_name'> {
+    const shipper = this.text(this.record(payload, 'objShipper'), 'name', 120);
+    const carrier = [this.tenant.provider, this.tenant.name].some((own) => nameKey(own) === nameKey(shipper));
+    return shipper && !carrier ? { sender_name: shipper } : {};
+  }
+
   /** Who signed for a delivered shipment, as the reply names them. */
   signerOf(payload: Record<string, unknown>): Pick<CarrierResult, 'signed_by'> {
     const signer = this.text(payload, 'signedBy', 120);
@@ -204,6 +211,7 @@ class Reader {
       ...(clock.local_time ? { last_update_local: clock.local_time } : {}),
       expected_delivery: null,
       ...(clock.time ? { delivered_at: clock.time } : {}),
+      ...this.shipperOf(payload),
       ...this.consigneeOf(payload),
       ...this.signerOf(payload),
       summary_only: true, events: [],
@@ -259,6 +267,7 @@ class Reader {
       ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
       expected_delivery: settled ? null : estimate,
       ...(delivery?.time ? { delivered_at: delivery.time } : {}),
+      ...this.shipperOf(payload),
       ...this.consigneeOf(payload),
       ...(stage === 'delivered' ? this.signerOf(payload) : {}),
       events,
@@ -273,8 +282,8 @@ class Reader {
  * shipment must name the PRO number asked in `proNum`. Its scans come oldest first. The reply
  * also holds the shipper's and the consignee's names and addresses, who signed, the bill of
  * lading, purchase order and pickup numbers, the pallet count and the ship and delivery days.
- * The consignee and, once delivered, who signed are kept; the shipper's state only settles the
- * clocks' zone.
+ * The consignee, the shipper's name and, once delivered, who signed are kept; the shipper's state
+ * only settles the clocks' zone.
  */
 export function parseTrackingprod(tenant: TrackingprodTenant, payload: unknown, raw: string): CarrierResult {
   return new Reader(tenant).parse(payload, raw);

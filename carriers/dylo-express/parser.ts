@@ -96,7 +96,8 @@ export function isDyloNotFound(body: string): boolean {
 
 /**
  * The tracker's reply for one guide: its scans newest first, staged by their wording, and the guide's status.
- * The origin's and destination's names, the tags and the carrier stay out.
+ * The service and the destination's town and state are read. The origin, the destination's name, the tags and
+ * the carrier stay out.
  */
 export function parseDyloReply(body: string, raw: string): CarrierResult {
   const number = normalizeDyloNumber(raw);
@@ -140,6 +141,9 @@ export function parseDyloReply(body: string, raw: string): CarrierResult {
   const parcel = PARCEL_STAGES.get(text(guide.estatus, 40).toUpperCase().replace(/\s+/gu, ' '));
   const lead = leadingScan(events, statusMap);
   const stage = parcel ?? (lead?.stage as Stage | undefined);
+  // The app shows the service beside the guide, and where it goes as a town and its state.
+  const service = text(guide.servicio, 80);
+  const destination = isRecord(data.destination) ? [text(data.destination.city, 80), text(data.destination.state, 80)].filter(Boolean).join(', ') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: parcel ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -147,6 +151,8 @@ export function parseDyloReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(service ? { service_name: service } : {}),
     events,
   };
 }

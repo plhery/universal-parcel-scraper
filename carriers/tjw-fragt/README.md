@@ -31,8 +31,8 @@ shipment the company holds with the platform's reader, shared with
 - An event's time is kept as the instant the page shows. Events carry a name and no code, which the shared
   wording rules do not read in Danish, so a shipment's status stays unknown until the platform's event names
   are known.
-- The adapter keeps the events' names and times only, not the places, references, notes, photos or
-  signatures the page shows.
+- The adapter keeps the events' names and times, the recipient's postcode, town and country, and the signer's
+  name on a delivery. The sender's place, the references, notes, photos and signatures the page shows stay out.
 - No public number is known, so the found layout is tested with Esbjerg Gods' synthetic reply, and no rule
   offers TJW Fragt.
 

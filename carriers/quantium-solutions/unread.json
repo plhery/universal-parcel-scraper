@@ -1,0 +1,15 @@
+{
+  "ExceptionType": "The service's own failure; its message is enough to tell it.",
+  "InnerException*": "The service's own failure; its message is enough to tell it.",
+  "[].cargo_ava_date": "When the shipper entered or handed over the parcel, which the first scans say.",
+  "[].submit_date": "When the shipper entered or handed over the parcel, which the first scans say.",
+  "[].cnee_country.code": "Only a made-up reply gives a record here.",
+  "[].cnee_state": "The recipient's state; the address is read as the shipper wrote it.",
+  "[].cst_ref_no": "The shipper's own number for the order; no field holds it.",
+  "[].flight_no": "A flight or bag number; no field holds it.",
+  "[].history[].status_desc[]": "Only a made-up reply gives a list or a record here.",
+  "history.status_desc.b": "Only a made-up reply gives a list or a record here.",
+  "[].order_id": "Quantium's internal number.",
+  "[].shpr_country*": "The country and state the parcel leaves from; no field holds them.",
+  "[].shpr_state": "The country and state the parcel leaves from; no field holds them."
+}

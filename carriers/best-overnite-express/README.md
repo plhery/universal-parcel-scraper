@@ -39,14 +39,14 @@ lookup its tracking page's widget makes.
   day and time and who signed; the adapter keeps the delivery as a summary.
 - The reply gives an estimated delivery day, which the page does not show. It is kept until the
   delivery.
-- The reply names the consignee with its address and who signed, which the adapter reads. It also
-  names the shipper, the bill of lading, purchase order and pickup numbers, the pallet count and
-  the ship and delivery days; of these only the shipper's state is read, to settle the clocks'
-  zone.
+- The reply names the consignee with its address, the shipper and who signed, which the adapter
+  reads; a shipper that is the carrier itself gives no sender. Of the shipper's address only the
+  state is read, to settle the clocks' zone. The bill of lading, purchase order and pickup
+  numbers, the pallet count and the ship and delivery days are left out.
 
 ## Limitations
 
-- No sender, weight or service.
+- No weight or service.
 - PRO numbers run densely without a check digit, so a mistyped number can open another
   shipment, and the adapter cannot tell.
 - The widget also finds shipments by bill of lading, purchase order or pickup number, and the

@@ -7,7 +7,8 @@
  *
  * The rows' sentences name the seller, the recipient and riders, and one carries the release code
  * that frees the parcel at its pickup point. The reader words each row as the page words its
- * state and keeps no sentence. It keeps the pickup point's name, which the page shows.
+ * state and keeps no sentence. It keeps the pickup point's name, which the page shows, the
+ * seller's, the estate a door-to-door parcel goes to, and the release code while the parcel waits.
  */
 import { validatePickupMtaaniTrackingUrl } from '../../core/catalog/urls.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -32,8 +33,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const JS_DATE = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{2}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT([+-]\d{2})(\d{2})(?: \([^)]{1,60}\))?$/;
 // The row that tells the recipient their release code.
 const RELEASE_CODE = /\brelease code\b/i;
+// The code itself, "Release code 0000 has been sent to …": letters and digits, one of them a digit.
+const CODE_VALUE = /\brelease code\s*(?:is|:)?\s+(?=[A-Z]*\d)([A-Z\d]{3,12})\b/i;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+const nameOf = (value: unknown) => (isRecord(value) ? text(value.name, 120) : '');
 
 /** A Pickup Mtaani package code or tracking id, trimmed. */
 export function normalizePickupMtaaniNumber(raw: string): string {
@@ -90,8 +94,7 @@ function pickupPoint(details: Record<string, unknown>, category: string): string
   const receiver = details.agents_details_agent_agent_sent_packages_receieverAgentID_idToagents_details
     ?? (category === 'shelf' ? details.agents_details : undefined);
   if (!isRecord(receiver)) return '';
-  const area = isRecord(receiver.agent_locations) ? text(receiver.agent_locations.name, 120) : '';
-  return [...new Set([text(receiver.business_name, 120), area].filter(Boolean))].join('\n');
+  return [...new Set([text(receiver.business_name, 120), nameOf(receiver.agent_locations)].filter(Boolean))].join('\n');
 }
 
 /** The reply's error, as the page reads it: not found, ambiguous, or anything else. */
@@ -136,10 +139,15 @@ export function parsePickupMtaaniReply(body: string, raw: string): CarrierResult
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   const at = new Map<CarrierEvent, number>();
+  let releaseCode = '';
   for (const row of rows) {
     if (!isRecord(row)) continue;
     // The page reads a row's sentence from `desc`, else `descriptions`.
-    if (RELEASE_CODE.test(text(row.desc, 500) || text(row.descriptions, 500))) continue;
+    const sentence = text(row.desc, 500) || text(row.descriptions, 500);
+    if (RELEASE_CODE.test(sentence)) {
+      releaseCode = CODE_VALUE.exec(sentence)?.[1] ?? releaseCode;
+      continue;
+    }
     const state = text(row.state, 60);
     const time = readTime(row.time);
     if (!state || !time) throw new SchemaError(PROVIDER, `${PROVIDER} returned a row without its state or time`);
@@ -163,6 +171,8 @@ export function parsePickupMtaaniReply(body: string, raw: string): CarrierResult
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const point = service === 'point' ? pickupPoint(details, category) : '';
+  const seller = nameOf(details.businesses);
+  const estate = service === 'door' ? nameOf(details.doorstep_destination) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -170,7 +180,10 @@ export function parsePickupMtaaniReply(body: string, raw: string): CarrierResult
     last_status_text: latest.description!,
     last_update: latest.time!,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
+    ...(seller ? { sender_name: seller } : {}),
+    ...(estate ? { receiver_address: estate } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(service === 'point' && stage === 'ready_for_pickup' && releaseCode ? { pickup_code: releaseCode } : {}),
     expected_delivery: null,
     events,
   };

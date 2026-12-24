@@ -98,6 +98,28 @@ describe('ZIM tracking replies', () => {
       time_zone: 'Asia/Shanghai' });
   });
 
+  it('keeps the arrival ZIM still expects at the port of discharge as a planned step, and names the country the route ends in', () => {
+    const legs = (reply: Reply) => (reply.consgListItem[0]!.blRouteLeg as { vpBrl: Row[] }).vpBrl;
+    const sailing = (edit: (leg: Row, reply: Reply) => void) => read(BILL, reply => {
+      container(reply).unitActivities.unitActivitiesItem = activities(reply).filter(move => !String(move.placeFrom).startsWith('US'));
+      const leg = legs(reply).find(row => row.portToType === 'POD')!;
+      leg.arrivalInd = 'ETA';
+      edit(leg, reply);
+    });
+    expect(sailing(() => {})).toMatchObject({ current_stage: 'in_transit', expected_delivery: null, destination_country: 'US', planned_events: [
+      { time: '2026-07-20T02:00:00-04:00', location: JACKSONVILLE, description: 'Vessel arrival to Port of Discharge', stage: 'in_transit' }] });
+    // An actual arrival, one the activities have passed and a malformed one are no planned step.
+    for (const change of [{ arrivalInd: 'ATA' }, { arrivalDateDt: '2026-06-01T02:00:00.000+03:00' }, { arrivalDateDt: 20260720 }, { portNameTo: null }]) {
+      expect(sailing(leg => Object.assign(leg, change))).not.toHaveProperty('planned_events');
+    }
+    expect(sailing((leg, reply) => legs(reply).push({ ...leg, portToType: 'DEL', countryCodeTo: 'CA', portNameTo: 'TORONTO (ON)' }))).toMatchObject({ destination_country: 'CA' });
+    expect(sailing((_leg, reply) => { reply.consgListItem[0]!.blRouteLeg = 'SYNTHETIC'; })).not.toHaveProperty('destination_country');
+    expect(read(BILL)).toMatchObject({ destination_country: 'US' });
+    expect(read(BILL)).not.toHaveProperty('planned_events');
+    expect(read(CONTAINER)).toMatchObject({ destination_country: 'US' });
+    expect(read(CONTAINER)).not.toHaveProperty('planned_events');
+  });
+
   it('delivers a bill only once every container is returned empty, and keeps the activities its containers share once', () => {
     const second = (reply: Reply, keep: (moves: Row[]) => Row[]) => {
       container(reply).unitActivities.unitActivitiesItem = activities(reply);

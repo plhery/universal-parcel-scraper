@@ -50,11 +50,11 @@
       "offset_timestamps",
       "provider_code",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

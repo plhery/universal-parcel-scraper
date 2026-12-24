@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { aliceCompanyKnown, aliceNumber, aliceResult, parseAliceTrace } from './alicetms.js';
 
 const PROVIDER = 'Esbjerg Gods';
@@ -14,7 +15,7 @@ const withShipment = (fields: Record<string, unknown>) => withShipments({ ...shi
 const read = (body: string, number = NUMBER) => aliceResult([parseAliceTrace(body, number, PROVIDER)], PROVIDER);
 
 describe('AliceTMS track and trace', () => {
-  it('reads the events newest first as instants, once each, and leaves notes, places, photos and signatures out', () => {
+  it('reads the events newest first as instants, once each, with the recipient’s town, and leaves notes, photos and the pickup’s signature out', () => {
     const result = read(found, ' eg 0000000001 ');
     expect(result.events!.map(({ time, description }) => [time, description])).toEqual([
       ['2026-03-10T14:05:00.000Z', 'Leveret'],
@@ -25,7 +26,23 @@ describe('AliceTMS track and trace', () => {
     // The shared rules do not read Danish: an event they cannot stage leaves the status unknown.
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Leveret', last_update: '2026-03-10T14:05:00.000Z', expected_delivery: null });
     expect(result.events!.every((event) => !event.local_time && !event.location && !event.stage)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Example|0000-0000|55\.5/);
+    expect(result).toMatchObject({ receiver_address: '0000 Example City', destination_country: 'DK' });
+    // Nothing tells the delivery's signature from the pickup's while the event names are unknown.
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/Example (?!City)|0000-0000|55\.5/);
+  });
+
+  it('names who signed on the event the shared rules read as the delivery', () => {
+    const [created, collected] = shipment.Events;
+    const events = [created, collected, { ...created, Date: '/Date(1773160000000)/', EventTypeName: 'Delivered', SignatureName: 'Ana Exemplu' }];
+    const result = read(withShipment({ Events: events }));
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Ana Exemplu' });
+    expect(viewerText(result)).not.toContain('Ana Exemplu');
+    expect(read(withShipment({ Events: [collected, { ...events[2], SignatureName: 7 }] }))).not.toHaveProperty('signed_by');
+    for (const DeliveryPoint of [null, { Address: null }, { Address: { Zipcode: 1, City: null, Country: 'XX' } }]) {
+      const bare = read(withShipment({ DeliveryPoint }));
+      for (const field of ['receiver_address', 'destination_country']) expect(bare).not.toHaveProperty(field);
+    }
   });
 
   it('stages an event the shared rules read', () => {

@@ -1,0 +1,16 @@
+{
+  "details*": "The error's details; its code and number are read.",
+  "message": "The error in words; its code and number are read.",
+  "status": "The error in words; its code and number are read.",
+  "type": "The error in words; its code and number are read.",
+  "events[].id": "An internal number.",
+  "events[].identifier": "An internal number.",
+  "events[].task_id": "An internal number.",
+  "events[].current_status.codename": "The trip's own status; the order's is read.",
+  "events[].start_delivery_promise_datetime": "The trip's own promise; the order's is read.",
+  "events[].end_delivery_promise_datetime": "The trip's own promise; the order's is read.",
+  "events[].driver_vehicle.name": "The vehicle of the trip; no field holds it.",
+  "events[].task_type": "A letter for the kind of trip, without its meaning.",
+  "order_number": "The shop's own number for the order; no field holds it.",
+  "organization.image_url": "The address of the shop's logo; the reply has no name for the shop."
+}

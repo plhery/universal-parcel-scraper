@@ -30,7 +30,11 @@
     "history",
     "location",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.spedire.com/tracking/{trackingNumber}",
@@ -45,19 +49,25 @@
       "destination_country",
       "delivery_tracking_number",
       "sender",
-      "receiver"
+      "receiver",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name"
     ],
     "discarded": [
-      "origin_country",
-      "sender",
-      "receiver"
+      "origin_country"
     ],
     "unavailable": [
       "offset_timestamps",

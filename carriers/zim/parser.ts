@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { canadaProvinceTimeZone, countryTimeZone, isoTime, usStateTimeZone } from '../../core/time/index.js';
 import { zimStage } from './status.js';
@@ -21,6 +22,7 @@ const BILL = /^(?:ZIMU)?([A-Z]{3}\d{7,9})$/;
 const MAX_CONTAINERS = 500;
 const MAX_ACTIVITIES = 500;
 const MAX_EVENTS = 500;
+const MAX_LEGS = 50;
 
 /** What ZIM's page tracks: a bill of lading, or a container by its ISO 6346 number. */
 export type ZimQuery = { kind: 'bill' | 'container'; number: string };
@@ -159,6 +161,42 @@ function currentStage(histories: readonly CarrierEvent[][]): Stage | undefined {
   return latest.length && latest.length === histories.length ? 'delivered' : undefined;
 }
 
+/** The legs of the shipment's route, or of a container's; none when ZIM gives them another shape. */
+function routeLegs(reply: Row, query: ZimQuery): Row[] {
+  const [item] = (query.kind === 'bill' ? reply.consgListItem : reply.unitListItem) as Row[];
+  const holder = query.kind === 'bill' ? item!.blRouteLeg : item!.vpBrl;
+  return isRecord(holder) && Array.isArray(holder.vpBrl) ? holder.vpBrl.filter(isRecord).slice(0, MAX_LEGS) : [];
+}
+
+const legText = (leg: Row, key: string) => typeof leg[key] === 'string' ? leg[key].trim() : '';
+const legCountry = (leg: Row) => /^[A-Z]{2}$/.exec(legText(leg, 'countryCodeTo'))?.[0] ?? '';
+
+/** The country the route ends in: the final destination's when the bill names one past the port of discharge. */
+function destinationCountry(legs: readonly Row[]): string {
+  const to = (type: string) => legs.filter(leg => legText(leg, 'portToType') === type).map(legCountry).find(Boolean);
+  return to('DEL') ?? to('POD') ?? '';
+}
+
+/**
+ * The vessel's arrival at the port of discharge while ZIM only estimates it (`ETA`; `ATA` is an
+ * actual one), in the words of the activity it becomes. Its offset is ZIM's server's: the wall
+ * clock is the port's. An estimate the activities have passed says nothing.
+ */
+function expectedArrival(legs: readonly Row[], newest: CarrierEvent): CarrierEvent[] {
+  return legs.flatMap(leg => {
+    const reading = legText(leg, 'arrivalDateDt');
+    const place = legText(leg, 'portNameTo').slice(0, 100);
+    if (legText(leg, 'portToType') !== 'POD' || legText(leg, 'arrivalInd') !== 'ETA' || !place || !validTime(reading)) return [];
+    const local = reading.slice(0, 19);
+    const country = legCountry(leg);
+    const zone = placeZone(place, country);
+    const time = zone ? isoTime(local, zone)?.iso : undefined;
+    const step: CarrierEvent = { ...(time ? { time } : { local_time: local }), location: [place, country].filter(Boolean).join(', '),
+      description: 'Vessel arrival to Port of Discharge', stage: 'in_transit' };
+    return instant(step) > instant(newest) ? [step] : [];
+  });
+}
+
 const containerNumber = (row: Row) => `${text(row, 'unitPrefix', 10)}${text(row, 'unitNo', 20)}`;
 
 /**
@@ -227,12 +265,16 @@ export function zimResult(reply: unknown, query: ZimQuery): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER, 'ZIM lists the shipment without activities', { reason: 'listed' });
   const newest = events[0]!;
   const stage = currentStage(histories);
+  const legs = routeLegs(reply, query);
+  const country = destinationCountry(legs);
+  const planned = stage === 'delivered' ? [] : plannedEvents(expectedArrival(legs, newest));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
-    expected_delivery: null, ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
+    expected_delivery: null, ...(country ? { destination_country: country } : {}), ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    events: events.slice(0, MAX_EVENTS), ...(planned.length ? { planned_events: planned } : {}),
   };
 }
 

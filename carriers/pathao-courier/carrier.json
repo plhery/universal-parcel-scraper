@@ -32,7 +32,9 @@
     "offset_timestamps",
     "eta",
     "eta_window",
-    "delivered_at"
+    "delivered_at",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://merchant.pathao.com/public-tracking?consignment_id={trackingNumber}",
@@ -54,7 +56,8 @@
       "recipient_name",
       "recipient_address",
       "pickup_point",
-      "coordinates"
+      "coordinates",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -66,7 +69,8 @@
       "eta_window",
       "delivered_at",
       "driver_name",
-      "contact_details"
+      "contact_details",
+      "driver_phone"
     ],
     "discarded": [
       "remarks",

@@ -1,0 +1,16 @@
+{
+  "data.agent*": "The rider, whom the out-for-delivery scan names, with their phone.",
+  "data.review.agent.name": "The rider, whom the out-for-delivery scan names, with their phone.",
+  "data.business.address": "The seller's address and phone.",
+  "data.business.phone": "The seller's address and phone.",
+  "data.logs[].date_time": "The scan's time without its offset; the one with it is read.",
+  "data.states[].happened_at": "The step's time as the page writes it; the exact one beside it is read.",
+  "data.order.cod_fee": "The price of the delivery and what the recipient pays; no field holds it.",
+  "data.order.collectable_amount": "The price of the delivery and what the recipient pays; no field holds it.",
+  "data.order.delivery_fee": "The price of the delivery and what the recipient pays; no field holds it.",
+  "data.order.total_fee": "The price of the delivery and what the recipient pays; no field holds it.",
+  "data.order.created_at": "When the seller booked the parcel, which its first scan says.",
+  "data.order.quantity": "A count of items; no field holds one.",
+  "data.order.tracking_link": "The address of the merchant site's own page for the parcel.",
+  "data.order.weight": "A number without its unit."
+}

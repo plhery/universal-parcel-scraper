@@ -1,0 +1,15 @@
+{
+  "code": "The error's name; its kind and the HTTP status are read.",
+  "error": "The error in words; its kind and the HTTP status are read.",
+  "message": "The error in words; its kind and the HTTP status are read.",
+  "display*": "The error as the page words it; its kind and the HTTP status are read.",
+  "exposure": "A setting of the error itself.",
+  "severity": "A setting of the error itself.",
+  "packageDetails.*_tracks.descriptions[].time": "The same rows as the reply's own list, which is read.",
+  "packageDetails.agents_details.*": "The agent who took the parcel in from the seller; no field holds one.",
+  "packageDetails.agents_details_agent_agent_sent_packages_senderAgentID_idToagents_details.*": "The agent who took the parcel in from the seller; no field holds one.",
+  "packageDetails.createdAt": "When the seller booked the parcel, which its first scan says.",
+  "packageDetails.updatedAt": "When the newest scan was made, which the scan says.",
+  "packageDetails.state": "The newest scan's state, which is read there.",
+  "packageDetails.type": "The same as the category, which is read."
+}

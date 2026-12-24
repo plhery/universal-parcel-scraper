@@ -1,0 +1,23 @@
+{
+  "data.list[].businessType": "AnserX's own code for the account's kind of business.",
+  "data.list[].createDate": "When AnserX's system wrote or changed the record.",
+  "data.list[].updateDate": "When AnserX's system wrote or changed the record.",
+  "data.list[].creator": "AnserX's own number for who wrote the record.",
+  "data.list[].updater": "AnserX's own number for who wrote the record.",
+  "data.list[].customerCode": "The account's code at AnserX, not a name.",
+  "data.list[].customerNo": "The customer's own order number; no field holds it.",
+  "data.list[].deliveryChannelCode": "The delivering carrier, which its number, read, already names.",
+  "data.list[].departureCountry": "The country the parcel leaves from; no field holds it.",
+  "data.list[].graphFlag": "A setting of AnserX's own program.",
+  "data.list[].planGraphTime": "A time of AnserX's own program, the same as when the record was written.",
+  "data.list[].id": "AnserX's internal number.",
+  "data.list[].logisticsChannelCode": "A code for the shipping line, without its name.",
+  "data.list[].no": "The number asked again.",
+  "data.list[].version": "A count of changes to the record.",
+  "data.list[].tksTrackingDetailDTOList[].createDate": "When AnserX's system wrote the scan; the time it happened is read.",
+  "data.list[].tksTrackingDetailDTOList[].creator": "AnserX's own number for who wrote the scan.",
+  "data.list[].tksTrackingDetailDTOList[].id": "AnserX's internal number.",
+  "data.list[].tksTrackingDetailDTOList[].trackingContentCn": "The scan's wording in Chinese; the English one is read.",
+  "data.normalCount": "How many of the numbers asked were found.",
+  "msg": "The service's own word that the request worked."
+}

@@ -1,0 +1,11 @@
+{
+  "description": "The error in words; its code is read.",
+  "package.destination_location*": "A point on the map, blurred on purpose; no field holds one.",
+  "package.pickup_location*": "A point on the map, blurred on purpose; no field holds one.",
+  "package.driver*": "The driver's position on the map; the reply doesn't name them.",
+  "package.eta.duration_from_*": "Seconds of driving that the expected time, read, already counts.",
+  "package.shortcode": "A shorter name for the number, which the lookup doesn't take.",
+  "package.stops_before_start_count": "How many stops the driver makes first; no field holds it.",
+  "package.tracking_code[]": "Only a made-up reply gives a list here.",
+  "tenant*": "The operator's own settings, not the parcel."
+}

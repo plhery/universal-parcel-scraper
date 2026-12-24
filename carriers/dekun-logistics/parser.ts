@@ -68,7 +68,11 @@ export function dekunWording(info: string): string {
     .trim();
 }
 
-interface Row { readonly event: CarrierEvent; readonly at: number; readonly code: string; readonly city: string; readonly vehicle: boolean }
+/** Who signed for the freight, "货物已由【…】签收", as a delivery's row names them. */
+const signerOf = (info: string): string => clean(/货物已由【([^】]{1,40})】签收/.exec(info)?.[1] ?? '', 80);
+
+interface Row { readonly event: CarrierEvent; readonly at: number; readonly code: string; readonly city: string; readonly vehicle: boolean;
+  readonly signer: string; readonly destination: string }
 
 /** One row on its instant: `operationTime` is China's wall clock, which `centem` states to the minute in epoch seconds. */
 function row(item: unknown, number: string): Row | undefined {
@@ -80,7 +84,8 @@ function row(item: unknown, number: string): Row | undefined {
   if (!instant || typeof centem !== 'number' || Math.floor(instant.timestamp / 60_000) * 60 !== centem) {
     throw new SchemaError(PROVIDER, 'Dekun returned a row time that disagrees with its clock');
   }
-  const description = dekunWording(text(item, 'operationInfo', 400));
+  const info = text(item, 'operationInfo', 400);
+  const description = dekunWording(info);
   if (!description) return undefined;
   const code = text(item, 'operationType', 40);
   const city = text(item, 'cityName', 60);
@@ -92,6 +97,8 @@ function row(item: unknown, number: string): Row | undefined {
     at: instant.timestamp, code, city,
     // ZHONG_JIAO's GPS pings and positions typed in (MANUAL) carry their source; Dekun's own rows carry none.
     vehicle: text(item, 'trackingSource', 40) !== '',
+    signer: stage === 'delivered' ? signerOf(info) : '',
+    destination: typeof item.destinationStationName === 'string' ? clean(item.destinationStationName, 80) : '',
   };
 }
 
@@ -119,8 +126,9 @@ function onTheRoad(rows: readonly Row[]): Row[] {
 /**
  * The reply of `POST /goodsnew_detail_cx-num_<waybill>.html`: `status` 1 with the waybill's rows
  * newest first, or exactly `{"status":0,"result":[]}` for a waybill the tracker does not hold. Every
- * row must name the whole waybill asked. The staff who scanned (`operationMan`), the goods, their
- * packing and count are never read.
+ * row must name the whole waybill asked and repeats the town the freight goes to
+ * (`destinationStationName`). The staff who scanned (`operationMan`), the goods, their packing and
+ * count are never read.
  */
 export function parseDekun(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDekunNumber(raw);
@@ -147,11 +155,16 @@ export function parseDekun(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const newestFirst = [...oldestFirst].reverse();
+  const signer = stage === 'delivered' ? newestFirst.find(item => item.signer)?.signer : undefined;
+  const destination = newestFirst.find(item => item.destination)?.destination;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

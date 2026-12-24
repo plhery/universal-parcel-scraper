@@ -1,0 +1,21 @@
+{
+  "errors.consignment_id[]": "Pathao's words about a number its form refuses; that it refuses it is read.",
+  "data.log[].desc[]": "Only a made-up reply fills it.",
+  "data.log[].notes": "Notes of the staff to each other and to the merchant, with the cash taken; they can name people.",
+  "data.order.agent.*": "The rider's record, whose name the scan of the delivery round gives with the phone.",
+  "data.order.cash_on_delivery": "About the cash to collect; no field holds an amount.",
+  "data.order.collect*_amount": "About the cash to collect; no field holds an amount.",
+  "data.order.payment_methods[].*": "About the cash to collect; no field holds an amount.",
+  "data.order.total_payment_amount": "About the cash to collect; no field holds an amount.",
+  "data.order.created_at": "When the merchant entered the order, which the first scan says.",
+  "data.order.delivery_hub_l*": "Where the delivery hub is on the map; no scan or pickup point is said to be there.",
+  "data.order.is_ecom_merchant": "What kind of account the merchant has.",
+  "data.order.merchant_logo": "A picture; the merchant's name comes only with the recipient's phone number.",
+  "data.order.order_description": "What the merchant sold.",
+  "data.order.order_id": "Pathao's internal number.",
+  "data.order.order_type_id": "Pathao's internal number.",
+  "data.order.ts_id": "Pathao's internal number for the status.",
+  "data.order.transfer_status*": "The newest status again, with its time.",
+  "data.state.id": "Pathao's internal number for the step, whose name is read.",
+  "data.state.transition_id": "Pathao's internal number for the step, whose name is read."
+}

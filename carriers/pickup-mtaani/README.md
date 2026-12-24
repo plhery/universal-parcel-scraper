@@ -25,10 +25,11 @@ inconclusive.
 The reply gives the package's service and its rows, each a state, a time and a sentence. The
 sentences name the seller, the recipient and riders, and one carries the release code that frees
 the parcel at its pickup point; the reply also holds the customer's name and phone. The adapter
-words each row as the page words its state, keeps no sentence and drops the release code's row. A
+words each row as the page words its state, keeps no sentence and drops the release code's row; the
+code is the pickup code while the parcel waits at its point. A
 state's wording and stage depend on the service, as on the page: `delivered` is ready for collection
 at a pickup point and delivered at the door. The pickup point is the receiving agent's business and
-area.
+area. The seller is the reply's business, and a door-to-door parcel's destination its estate.
 
 Times come as milliseconds since 1970 or as a date string with its offset, so they are instants.
 

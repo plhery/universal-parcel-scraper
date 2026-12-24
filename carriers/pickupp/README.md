@@ -27,8 +27,10 @@ suffix. The adapter reads the public order lookup the merchant portal's tracker 
   pending pick-up, and so does the adapter. An action the portal does not label keeps its code
   as its description, without a stage.
 - Times keep the offset the gateway states.
-- The order also carries its pick-up and drop-off waypoints with their contacts, addresses,
-  districts and coordinates, its time windows and the courier assigned, which are not read.
+- The order also carries its pick-up and drop-off waypoints. The drop-off's contact and address are
+  read, unless the order has several, and so is the courier the newest assignment names. The
+  contacts' phones, the pick-up's address, the districts and coordinates are left out. So are the
+  waypoints' time windows, as no reply shows whether a delivery keeps to them.
 
 ## Limitations
 

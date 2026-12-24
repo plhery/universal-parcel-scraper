@@ -29,7 +29,12 @@
     "offset_timestamps",
     "eta",
     "eta_window",
-    "delivered_at"
+    "delivered_at",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://carrybee.com/track/{trackingNumber}",
@@ -49,7 +54,8 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "weight"
+      "weight",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -59,16 +65,16 @@
       "offset_timestamps",
       "eta",
       "eta_window",
-      "delivered_at"
-    ],
-    "discarded": [
-      "driver_name",
-      "contact_details",
-      "order_contents",
-      "payment_details",
+      "delivered_at",
       "sender_name",
       "recipient_name",
       "recipient_address",
+      "driver_name",
+      "driver_phone"
+    ],
+    "discarded": [
+      "order_contents",
+      "payment_details",
       "weight"
     ],
     "unavailable": [

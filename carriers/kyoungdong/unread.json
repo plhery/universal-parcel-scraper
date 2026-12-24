@@ -1,0 +1,16 @@
+{
+  "data.acctType": "A code for how the freight is paid, without its meaning.",
+  "data.bran*Telno": "A branch's telephone; no field holds an office's.",
+  "data.scanList[].strtPointTelno": "A branch's telephone; no field holds an office's.",
+  "data.count": "A count of pieces; no field holds one.",
+  "data.prodCode.code": "Only a made-up reply fills it.",
+  "data.scanList[].scanTypeNm[]": "Only a made-up reply fills it.",
+  "data.prodName": "What the sender sent.",
+  "data.wrapStatus": "How the goods are packed.",
+  "data.prodRegDt": "When the parcel was entered, which its first scan says.",
+  "data.rvCustTel": "The recipient's own phone.",
+  "data.snCustAddr": "The sender's address.",
+  "data.snCustTel": "The sender's phone.",
+  "org.springframework.*": "The search form, which the server repeats around the parcel.",
+  "searchVO.*": "The search form, which the server repeats around the parcel."
+}

@@ -21,16 +21,26 @@
       "direct"
     ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "receiver_name",
+    "receiver_address",
+    "courier_name"
+  ],
   "portal": {
     "url": "https://fastershipe.com/track.php?id={trackingNumber}",
     "searchUrl": "https://fastershipe.com/track.php",
     "canaryUrl": "https://fastershipe.com/track.php",
     "shows": [
-      "status"
+      "status",
+      "recipient_name",
+      "recipient_address",
+      "driver_name"
     ],
     "scraped": [
-      "status"
+      "status",
+      "recipient_name",
+      "recipient_address",
+      "driver_name"
     ],
     "discarded": [],
     "unavailable": []

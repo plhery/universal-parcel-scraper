@@ -36,7 +36,10 @@
     "location",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://app.gogoxpress.com/track/{trackingNumber}",
@@ -63,7 +66,8 @@
       "proof_of_delivery",
       "order_contents",
       "payment_details",
-      "coordinates"
+      "coordinates",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -72,13 +76,13 @@
       "location",
       "eta",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "recipient_name",
-      "signatory",
-      "driver_name",
-      "contact_details",
       "proof_of_delivery",
       "order_contents",
       "payment_details",

@@ -32,7 +32,11 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://mylerz.net/track/{trackingNumber}",
@@ -51,18 +55,19 @@
       "parcel_count",
       "origin",
       "destination",
-      "delivery_options"
+      "delivery_options",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "sender_name",
       "recipient_address",
       "driver_name",
-      "contact_details",
+      "driver_phone"
+    ],
+    "discarded": [
       "payment_details",
       "parcel_count",
       "origin",

@@ -1,0 +1,14 @@
+{
+  "blNum": "The shipper's own paper number; no field holds it.",
+  "poNum": "The shipper's own paper number; no field holds it.",
+  "deliveryDate": "The day of the delivery, which its scan says with the time.",
+  "historyCount": "How many scans the reply holds.",
+  "objShipper.addresS1": "The shipper's address.",
+  "objShipper.city": "The shipper's address.",
+  "objShipper.zip": "The shipper's address.",
+  "shipDate": "The day of the pickup, which its scan says.",
+  "palletCount": "A count of pallets; no field holds one.",
+  "pickNum": "The carrier's own number for the pickup; no field holds it.",
+  "collHistories[].location[]": "Only a made-up reply fills it.",
+  "signedBy.name": "Only a made-up reply fills it."
+}

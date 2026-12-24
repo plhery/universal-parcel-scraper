@@ -1,0 +1,17 @@
+{
+  "data.destination": "A copy of the item's IPS record, which is read under raw.data.",
+  "data.events*": "A copy of the item's IPS record, which is read under raw.data, there with the times.",
+  "data.origin": "The country the item comes from; no field holds it.",
+  "data.raw.data.ORIG_COUNTRY": "The country the item comes from; no field holds it.",
+  "data.status": "The newest scan's name, which is read there.",
+  "data.statusDescription": "The newest scan's name, which is read there.",
+  "data.weight": "A copy of the item's IPS record, which is read under raw.data.",
+  "data.raw.data.MAIL_CLASS": "The postal class, parcel or letter, which the number's first letters say.",
+  "data.raw.data.POSTAL_STATUS": "A setting of the postal record, \"Normal\" for the only item seen.",
+  "data.raw.data.events[].INB_OTB_IND": "Whether the item comes in or goes out, which the scan's name says.",
+  "data.raw.data.events[].ITEM_CONDITION": "The item's condition at a scan; no field holds it.",
+  "data.raw.data.events[].NEXT_OFFICE": "The office the item goes to next; no field holds it.",
+  "data.raw.data.events[].STATE_INDICATOR": "Whether the item is in a mail bag; no field holds it.",
+  "data.raw.message": "The site's own word that the lookup worked.",
+  "data.raw.timestamp": "When the site asked for the record."
+}

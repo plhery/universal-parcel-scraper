@@ -11,7 +11,7 @@ is known, so there is no rule.
 
 ## Retrieval
 
-The tracking page requests `/api/track.php?id=<number>`. The API identifies the shipment and marks its current milestone. Earlier and future milestones have no scan clocks, so the adapter returns a status summary. A missing shipment has a specific Arabic error on HTTP 404.
+The tracking page requests `/api/track.php?id=<number>`. The API identifies the shipment and marks its current milestone. Earlier and future milestones have no scan clocks, so the adapter returns a status summary, with the recipient's name and town and, once the parcel is on its way to them, the driver's name. The weight has no unit and the estimate, such as 24 hours, no start, so neither is read. A missing shipment has a specific Arabic error on HTTP 404.
 
 ## Links
 

@@ -28,6 +28,11 @@ describe('JTS Express tracking service', () => {
       expected_delivery: null, receiver_name: 'SAMPLE CONSIGNEE', receiver_address: '100 SAMPLE AVE\nMIAMI, FL 33100',
       signed_by: 'A.SAMPLE',
     });
+    // JTS Express ships its own freight here, which is no sender's name.
+    expect(result).not.toHaveProperty('sender_name');
+    const shop = fixture('delivered');
+    shop.objShipper.name = 'EXEMPLU LAMPS CO';
+    expect(parseJts(shop, PRO).sender_name).toBe('EXEMPLU LAMPS CO');
     // A shipment to Florida keeps wall clocks: only one within Pacific states is read in Pacific time.
     expect(result.events).toEqual([
       { local_time: '2004-06-15T08:00:00', description: 'DELIVERED (CLEAR)', stage: 'delivered', stage_source: 'carrier_map' },

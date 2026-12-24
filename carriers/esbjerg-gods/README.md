@@ -35,7 +35,8 @@ events of the shipment either holds. The reader, [alicetms.ts](alicetms.ts), is 
 - Events carry a name and no code. The shared wording rules do not read Danish, so a shipment's status stays
   unknown until the platform's event names are known.
 - The page shows the sender's and the recipient's postcode, town and country, references, packages, event
-  notes, photos and signatures. The adapter keeps the events' names and times only.
+  notes, photos and signatures. The adapter keeps the events' names and times, the recipient's postcode, town
+  and country, and the signer's name on an event the shared wording rules read as the delivery.
 - No public number is known, so the found reply is synthetic, in the layout the page's template reads, and
   no rule offers Esbjerg Gods.
 

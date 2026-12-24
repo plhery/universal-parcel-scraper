@@ -1,0 +1,11 @@
+{
+  "contents": "What is in the parcel; no field holds it.",
+  "createdAt": "When the parcel was entered; no scan or field holds it.",
+  "date": "When the parcel was entered; no scan or field holds it.",
+  "deliveryPhoto": "A picture of the delivery.",
+  "eta": "A length of time, such as 24 hours, that doesn't say from when.",
+  "senderCity": "The sender's town.",
+  "shipmentType": "A word for the kind of parcel, \"ordinary\" in the only reply seen, not the name of a service.",
+  "timeline[].icon": "A small picture beside the milestone.",
+  "weight": "A number without its unit."
+}

@@ -1,0 +1,8 @@
+{
+  "[].destination": "The airport the freight goes to, without its country; the scans made there name it.",
+  "[].origin": "The airport the freight leaves from; no field holds the origin.",
+  "[].events[].flightNumber": "The flight of a scan, which the scan's wording names.",
+  "[].status": "The newest scan's status again.",
+  "timings[].tier": "About our own browser's run, not the parcel.",
+  "timings[].reason": "About our own browser's run, not the parcel."
+}

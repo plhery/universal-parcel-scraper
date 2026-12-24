@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseTracking } from './parser.js';
 
 const fixture = (file: string) => readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url), 'utf8');
@@ -8,6 +9,19 @@ describe('Faster Shipe public tracking', () => {
     const result = parseTracking(fixture('found'), 'FS877284074', 200);
     expect(result.current_stage).toBe('delivered');
     expect(result.events?.length).toBe(0);
+  });
+  it('names the recipient, their town and the driver who has the parcel', () => {
+    const reply = { ...JSON.parse(fixture('found')), receiverName: 'Ana Exemplu', receiverCity: 'Sample Town', driver: 'Mihai Exemplu' };
+    const result = parseTracking(JSON.stringify(reply), 'FS877284074', 200);
+    expect(result).toMatchObject({ receiver_name: 'Ana Exemplu', receiver_address: 'Sample Town', courier_name: 'Mihai Exemplu' });
+    for (const name of ['Ana Exemplu', 'Mihai Exemplu']) expect(viewerText(result)).not.toContain(name);
+    expect(JSON.stringify(result)).not.toContain('get-photo');
+    // The driver named before the round may be the one who collects the parcel.
+    const waiting = { ...reply, status: 'received', receiverName: null, receiverCity: 7,
+      timeline: reply.timeline.map((step: { status: string }) => ({ ...step, current: step.status === 'received' })) };
+    const early = parseTracking(JSON.stringify(waiting), 'FS877284074', 200);
+    expect(early.current_stage).toBe('registered');
+    for (const field of ['receiver_name', 'receiver_address', 'courier_name']) expect(early).not.toHaveProperty(field);
   });
   it('rejects a different identity', () => {
     expect(() => parseTracking(fixture('found'), 'FS000000000', 200)).toThrow();

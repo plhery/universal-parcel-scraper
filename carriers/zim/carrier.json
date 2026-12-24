@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.zim.com/tools/track-a-shipment",
@@ -37,20 +38,20 @@
       "history",
       "location",
       "origin",
-      "destination",
       "vehicle",
-      "eta"
+      "destination_country",
+      "future_milestones"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country",
+      "future_milestones"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "vehicle",
-      "eta"
+      "vehicle"
     ],
     "unavailable": [
       "sender_name",

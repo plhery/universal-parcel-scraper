@@ -1,0 +1,16 @@
+{
+  "data.order.id": "Pickupp's internal key of the order.",
+  "data.order.created_at": "When the order was made: the timeline's first entry says so.",
+  "data.order.status": "The order's own state, which the timeline says closer.",
+  "data.order.order_timeline_status": "The newest entry of the timeline again.",
+  "data.order.service_type": "Only a made-up reply fills it, and with a code: the service's name as Pickupp shows it isn't known.",
+  "data.order.old_order_timeline[].id": "Pickupp's internal key of the entry.",
+  "data.order.old_order_timeline[].details.reason": "Only a made-up reply fills it, so the reasons Pickupp gives aren't known.",
+  "data.order.waypoints[].contact_phone": "The sender's and the recipient's own phones, which stay out.",
+  "data.order.waypoints[].district_level_3": "Pickupp's internal code of the district.",
+  "data.order.waypoints[].lat": "The position of a stop, not of a scan.",
+  "data.order.waypoints[].lng": "The position of a stop, not of a scan.",
+  "data.order.waypoints[].earliest_time": "A stop's time window: no reply shows whether a delivery keeps to it.",
+  "data.order.waypoints[].latest_time": "A stop's time window: no reply shows whether a delivery keeps to it.",
+  "meta.error_message": "The words of the error, whose type is read."
+}

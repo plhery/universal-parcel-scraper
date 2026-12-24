@@ -28,7 +28,15 @@
     "location",
     "provider_code",
     "offset_timestamps",
-    "weight"
+    "weight",
+    "eta",
+    "eta_window",
+    "receiver_name",
+    "receiver_address",
+    "destination_country",
+    "courier_name",
+    "courier_phone",
+    "dimensions"
   ],
   "portal": {
     "url": "https://www.sendy.com.my/en/track/{trackingNumber}",
@@ -49,7 +57,10 @@
       "driver_phone",
       "vehicle",
       "coordinates",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "eta_window",
+      "destination_country",
+      "dimensions"
     ],
     "scraped": [
       "status",
@@ -57,14 +68,17 @@
       "location",
       "provider_code",
       "offset_timestamps",
-      "weight"
-    ],
-    "discarded": [
+      "weight",
       "eta",
+      "eta_window",
       "recipient_name",
       "recipient_address",
+      "destination_country",
       "driver_name",
       "driver_phone",
+      "dimensions"
+    ],
+    "discarded": [
       "vehicle",
       "coordinates",
       "proof_of_delivery"

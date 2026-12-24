@@ -1,0 +1,7 @@
+{
+  "shipment.courier_logo": "The file name of a logo.",
+  "shipment.main_alias": "Which of the group's sites booked the parcel.",
+  "shipment.pickups*": "The booking of the pickup at the sender; no field holds it.",
+  "shipment.sender_city": "The sender's town and country.",
+  "shipment.sender_country": "The sender's town and country."
+}

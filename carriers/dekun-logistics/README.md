@@ -17,7 +17,8 @@ Every row must be the whole waybill asked. A row's operation type, such as åˆ°è´
 and its city the location, or its branch when it names no city. Rows give China's wall clock and,
 in `centem`, the same minute in epoch seconds; the adapter returns the instant after checking that
 the two agree. The wording is the row's text without the signer, the closing notice and the
-branches' phone numbers. The staff who scanned, the goods and their packing are never read.
+branches' phone numbers. The signer a delivery's row names and the town the freight goes to are read.
+The staff who scanned, the goods and their packing are never read.
 
 ## Truck positions
 

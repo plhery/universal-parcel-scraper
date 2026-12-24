@@ -1,0 +1,11 @@
+{
+  "data.destination.name": "Only a made-up reply fills it, so whether it is a person or a branch isn't known.",
+  "data.origin*": "Where the parcel leaves from; no field holds it.",
+  "data.guide.carrier": "Dylo's own name in the only reply known, which is made up; which partners it can name isn't known.",
+  "data.guide.eta_real": "The day of the delivery, which its scan says with the time.",
+  "data.guide.fecha": "When the guide was made, which its first scan says.",
+  "data.tags[]": "A count of packages in words; no field holds one.",
+  "error": "The error's name; its message is read.",
+  "path": "The address of a route the service doesn't have.",
+  "statusCode": "The HTTP status again."
+}

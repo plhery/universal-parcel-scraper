@@ -35,7 +35,10 @@
   },
   "capabilities": [
     "history",
-    "pickup_point"
+    "pickup_point",
+    "pickup_code",
+    "sender_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://new.pickupmtaani.com/track-package",
@@ -45,12 +48,18 @@
       "status",
       "history",
       "pickup_point",
-      "progress_rail"
+      "progress_rail",
+      "sender_name",
+      "recipient_address",
+      "pickup_code"
     ],
     "scraped": [
       "status",
       "history",
-      "pickup_point"
+      "pickup_point",
+      "sender_name",
+      "recipient_address",
+      "pickup_code"
     ],
     "discarded": [],
     "unavailable": []

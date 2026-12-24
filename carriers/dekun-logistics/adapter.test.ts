@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { DekunTracker } from './adapter.js';
 import { dekunJson, dekunLookupUrl, dekunPage, dekunWording, normalizeDekunNumber, parseDekun } from './parser.js';
 import { statusMap } from './status.js';
@@ -29,7 +30,7 @@ describe('Dekun Logistics guest adapter', () => {
       last_status_text: '货物已签收', last_update: '2026-11-17T15:17:02+08:00' });
   });
 
-  it('keeps instants, branches and the truck\'s positions on the way, without the signer, staff or phones', () => {
+  it('keeps instants, branches and the truck\'s positions on the way, with the signer apart and without staff or phones', () => {
     const result = parseDekun(fixture('delivered.json'), DELIVERED);
     expect(result.events!.map(event => [event.time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-17T15:17:02+08:00', '签收', '货物已签收', '定西市', 'delivered'],
@@ -50,7 +51,9 @@ describe('Dekun Logistics guest adapter', () => {
       ['2026-11-10T22:03:42+08:00', '受理开单', '深圳【深圳龙华大浪百丽营业部】已开单入库', '深圳市', 'accepted'],
     ]);
     expect(result.events!.every(event => event.time && !event.local_time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/测试签收人|测试员工|13000000|电话|如有疑问|道闸|木架|\d{11}/);
+    expect(result).toMatchObject({ signed_by: '测试签收人', receiver_address: '定西市' });
+    expect(viewerText(result)).not.toContain('测试签收人');
+    expect(JSON.stringify(result)).not.toMatch(/测试员工|13000000|电话|如有疑问|道闸|木架|\d{11}/);
   });
 
   it('keeps a truck position only between a departure and the next arrival, and only where the town changes', () => {
@@ -63,6 +66,15 @@ describe('Dekun Logistics guest adapter', () => {
     // With the line haul's departure gone, no position follows the distribution centre's arrival.
     const parked = parseDekun(edited(reply => { reply.result = reply.result.filter(item => item.operationType !== '分单配载'); }), DELIVERED);
     expect(parked.events!.filter(event => event.description!.startsWith('车辆驶入'))).toEqual([]);
+  });
+
+  it('names no signer without one in the delivery\'s row, nor a destination in another shape', () => {
+    const plain = parseDekun(edited(reply => {
+      row(reply, '签收').operationInfo = '货物已签收';
+      for (const item of reply.result) item.destinationStationName = 7;
+    }), DELIVERED);
+    expect(plain).toMatchObject({ status: 'delivered' });
+    for (const field of ['signed_by', 'receiver_address']) expect(plain).not.toHaveProperty(field);
   });
 
   it('cuts the signer, closing notice and phones from any row', () => {

@@ -29,7 +29,11 @@
     "location",
     "provider_code",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://exline.kz/ru/tracking?id={trackingNumber}",
@@ -56,7 +60,10 @@
       "payment_details",
       "payment_link",
       "order_reference",
-      "remarks"
+      "remarks",
+      "recipient_address",
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -64,18 +71,19 @@
       "location",
       "provider_code",
       "eta",
-      "weight"
+      "weight",
+      "recipient_address",
+      "signatory",
+      "courier_name",
+      "driver_phone",
+      "delivery_instructions",
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
-      "destination",
-      "recipient_name",
       "delivered_at",
       "delivery_method",
-      "delivery_instructions",
-      "postcodes",
-      "courier_name",
-      "contact_details",
       "coordinates",
       "payment_details",
       "payment_link",

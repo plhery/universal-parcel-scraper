@@ -26,7 +26,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://www.dekuncn.com/",
@@ -34,26 +36,27 @@
       "status",
       "history",
       "office_contact_details",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
-      "office_contact_details",
-      "signatory"
+      "office_contact_details"
     ],
     "unavailable": [
       "eta",
       "weight",
       "service_name",
       "proof_of_delivery",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [],

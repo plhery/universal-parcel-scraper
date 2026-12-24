@@ -30,7 +30,10 @@
     "delivered_at",
     "eta",
     "offset_timestamps",
-    "receiver_address"
+    "receiver_address",
+    "sender_name",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.jtsexpress.com/shipment-tracking/",
@@ -57,12 +60,12 @@
       "offset_timestamps",
       "signatory",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "postcodes"
     ],
     "discarded": [
-      "sender_name",
-      "sender_address",
-      "postcodes"
+      "sender_address"
     ],
     "unavailable": [
       "provider_code",

@@ -1,0 +1,22 @@
+{
+  "data.createTime": "When the order was entered; the route's first row says so.",
+  "data.orderTime": "When the order was entered; the route's first row says so.",
+  "data.updateTime": "When HUBO's system last changed the record.",
+  "data.customerChannelCode": "An internal code for the shipping line, whose name is read.",
+  "data.customerChargeType": "A code for how the freight is charged.",
+  "data.deliveryWarehouseCode": "A code for the warehouse in China the goods were handed in at.",
+  "data.lastWarehouse*": "The last warehouse in China the goods passed; no field holds it.",
+  "data.destPostalCode": "The ZIP code, which the address read already has.",
+  "data.destWarehouseCode": "Amazon's code for the warehouse, whose address is read.",
+  "data.id": "HUBO's internal number.",
+  "data.routeList[].countryName": "The country's name in Chinese; its code is read.",
+  "data.routeList[].createTime": "When HUBO's system wrote or changed the row; the row's own time is read.",
+  "data.routeList[].updateTime": "When HUBO's system wrote or changed the row; the row's own time is read.",
+  "data.routeList[].eta": "The day the ship should reach port, not a delivery day; the row's wording says it, and later rows change it in words alone.",
+  "data.routeList[].id": "HUBO's internal number.",
+  "data.routeList[].type": "A code for how the row was made, without its meaning.",
+  "data.totalCarton": "A count of cartons or goods; no field holds one.",
+  "data.totalPiece": "A count of cartons or goods; no field holds one.",
+  "data.totalVolume": "The volume of the whole order; no field holds one.",
+  "msg": "The service's own word that the request worked."
+}

@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizePickupMtaaniNumber, parsePickupMtaaniReply, PICKUP_MTAANI_PAGE, pickupMtaaniCaseLost, pickupMtaaniCode, pickupMtaaniLookup,
   pickupMtaaniState, PickupMtaaniTracker } from './adapter.js';
 
@@ -32,8 +33,21 @@ describe('Pickup Mtaani replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'collected',
       last_status_text: 'Collected', last_update: '2024-02-24T12:34:53.445Z', delivered_at: '2024-02-24T12:34:53.445Z',
-      pickup_point: 'ARCADELINK\nDONHOLM', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/private|Release|Example Shop/);
+      sender_name: 'Example Shop', pickup_point: 'ARCADELINK\nDONHOLM', expected_delivery: null });
+    expect(JSON.stringify(result)).not.toMatch(/private|Release/);
+    // The code is of no use once the parcel is collected.
+    expect(result).not.toHaveProperty('pickup_code');
+  });
+
+  it('gives the release code while the parcel waits at its pickup point', () => {
+    const sent = (sentence: string, ...more: string[]) => reply('agent', [{ state: 'request', time: 1_726_000_000_000, descriptions: 'x' },
+      { state: 'request', time: 1_726_000_100_000, desc: sentence }, ...more.map((state, index) => ({ state, time: 1_726_000_200_000 + index }))]);
+    const waiting = parsePickupMtaaniReply(sent('Release code 4821 has been sent to [private]', 'delivered'), POINT);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_code: '4821' });
+    expect(waiting.events).toHaveLength(2);
+    expect(viewerText(waiting)).not.toContain('4821');
+    expect(parsePickupMtaaniReply(sent('Release code 4821 has been sent to [private]', 'warehouse-transit'), POINT)).not.toHaveProperty('pickup_code');
+    expect(parsePickupMtaaniReply(sent('Release code has been sent to [private]', 'delivered'), POINT)).not.toHaveProperty('pickup_code');
   });
 
   it('reads a door-to-door parcel, whose first row gives its time as a date string with its offset', () => {
@@ -47,7 +61,7 @@ describe('Pickup Mtaani replies', () => {
       ['2024-09-14T05:48:37.889Z', 'Delivery paid', null],
       ['2024-09-14T08:47:59+03:00', 'Order submitted', 'registered'],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered' });
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', sender_name: 'Example Shop', receiver_address: 'Example Estate' });
     expect(result).not.toHaveProperty('pickup_point');
   });
 

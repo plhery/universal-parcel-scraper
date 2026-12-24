@@ -1,0 +1,17 @@
+{
+  "consignmentId": "The consignment's internal key; its short number is read.",
+  "consignmentItems[].consignmentItemId": "The parcel's internal key.",
+  "consignmentItems[].partNumber": "The parcel's place in its consignment, without a number that finds it.",
+  "consignmentItems[].trackingEvents[].attachments[].href[]": "The links to the signature and the photo of the delivery, which stay out.",
+  "consignmentItems[].trackingEvents[].barcode": "The barcode's text at the scan, with the sender's own codes.",
+  "consignmentItems[].trackingEvents[].branchCode": "The depot's internal code.",
+  "consignmentItems[].trackingEvents[].runNumber": "The delivery run's internal number.",
+  "consignmentItems[].trackingEvents[].location.country": "The scan's country, always New Zealand.",
+  "consignmentItems[].trackingEvents[].location.town": "The postal town; the place is the suburb and region the tracking page shows.",
+  "consignmentMilestone": "The step the page's progress bar stands at, which the scans say.",
+  "consignmentState": "Whether the consignment moves, waits or is delivered, which the scans say.",
+  "consignmentStatusTitle": "The page's headline, one of a few for all parcels; the newest scan says more.",
+  "status": "The page's short status, which the newest scans say.",
+  "onboardDateTime": "The time of the newest round again.",
+  "pickupDateTime": "The time of the pickup's scan again."
+}

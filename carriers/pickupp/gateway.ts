@@ -8,7 +8,7 @@
  * not found".
  *
  * The order also carries its pick-up and drop-off waypoints with their contacts, addresses and
- * coordinates, and the courier assigned, none of which is read.
+ * coordinates, and the courier assigned: the drop-off's contact and address and the courier's name are read.
  */
 import type { TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
@@ -101,6 +101,30 @@ function readEvent(entry: unknown, index: number, region: PickuppRegion): { inde
   } };
 }
 
+const named = (value: unknown): string => {
+  const text = clean(value, 160);
+  return /[\p{L}\p{N}]/u.test(text) ? text : '';
+};
+
+/** Who the order goes to and where, by its drop-off waypoint; contacts' telephones and the pick-up's stay out. */
+function recipient(order: Json): Partial<CarrierResult> {
+  const stops = Array.isArray(order.waypoints) ? order.waypoints.filter((stop): stop is Json => record(stop) && stop.type === 'DROPOFF') : [];
+  // An order with several drop-offs names several recipients.
+  if (stops.length !== 1) return {};
+  const name = named(stops[0]!.contact_name);
+  const address = [named(stops[0]!.address_line_1), named(stops[0]!.city)].filter(Boolean).join('\n');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** The courier the newest assignment names. */
+function courier(timeline: readonly { index: number }[], rows: readonly unknown[]): string {
+  for (const { index } of timeline) {
+    const row = rows[index];
+    if (record(row) && row.action === 'assign' && row.object === 'agent' && named(row.object_name)) return named(row.object_name);
+  }
+  return '';
+}
+
 /** The gateway's reply for one order number, with its HTTP status. */
 export function parsePickuppOrder(text: string, raw: string, region: PickuppRegion, status = 200): CarrierResult {
   const { provider } = region;
@@ -126,6 +150,7 @@ export function parsePickuppOrder(text: string, raw: string, region: PickuppRegi
   const events = entries.map(({ event }) => event);
   const current = entries.find((entry) => entry.stage)?.stage;
   const newest = events[0];
+  const agent = courier(entries, timeline);
   return {
     // An order lists its creation first; one without any entry yet is read as pending.
     status: current ? languageStageStatus(current) : 'pending',
@@ -134,6 +159,8 @@ export function parsePickuppOrder(text: string, raw: string, region: PickuppRegi
     last_update: newest?.time ?? null,
     expected_delivery: null,
     timezone: region.timezone,
+    ...recipient(order),
+    ...(agent ? { courier_name: agent } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

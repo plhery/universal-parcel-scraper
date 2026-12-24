@@ -1,0 +1,15 @@
+{
+  "acquirers*": "The ways to pay the sender's price; no field holds them.",
+  "awb": "Another of the order's own numbers; the one asked is the number Exline tracks.",
+  "barcode": "Another of the order's own numbers; the one asked is the number Exline tracks.",
+  "ordercode": "An internal number of the order.",
+  "coords*": "The courier's position on the map; no field holds one.",
+  "delivereddate": "The day of the delivery, which its scan says with the time.",
+  "delivery_price": "What the delivery costs or what the recipient pays; no field holds it.",
+  "price": "What the delivery costs or what the recipient pays; no field holds it.",
+  "error.message": "MeaSoft's error in words; the reply's error code and detail are read.",
+  "quantity": "A count of pieces; no field holds one.",
+  "status.title[]": "Only a made-up reply gives a list here.",
+  "statushistory[].message": "The branch a transfer goes to, or the day of the delivery and who took it, which the order says too and which is read there.",
+  "type": "A code for the way of delivering, without its meaning."
+}

@@ -75,10 +75,10 @@ describe('Quantium Solutions HTTP adapter', () => {
       ['2026-02-28T13:00:00', 'Shipment created', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map' && !event.provider_code)).toBe(true);
-    // The recipient's name and address are read; the shipper's, the states, references and the partner's number are not.
-    expect(result).toMatchObject({ receiver_name: 'EXAMPLE RECIPIENT', receiver_address: '1 SAMPLE STREET\nTESTTOWN 00000' });
+    // The recipient's name and address and the shipper's name are read; the shipper's address, the states, references and the partner's number are not.
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SHIPPER', receiver_name: 'EXAMPLE RECIPIENT', receiver_address: '1 SAMPLE STREET\nTESTTOWN 00000' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SHIPPER|EXAMPLE ROAD|TESTVILLE|SAMPLE STATE|EXAMPLE STATE|0000000000|ZZ000000000XX|Malaysia/);
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE ROAD|TESTVILLE|SAMPLE STATE|EXAMPLE STATE|0000000000|ZZ000000000XX|Malaysia/);
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result).not.toHaveProperty('delivery_carrier');
   });
@@ -91,6 +91,9 @@ describe('Quantium Solutions HTTP adapter', () => {
     const phoned = parseQuantium(changed('in-transit', (shipment) => { shipment.cnee_addr = 'EXAMPLE PERSON\r\nTEL: 0000000000'; }), IN_TRANSIT);
     expect(phoned.receiver_name).toBe('EXAMPLE PERSON');
     expect(phoned).not.toHaveProperty('receiver_address');
+    for (const shpr_addr of [null, 7, 'TEL: 0000000000']) {
+      expect(parseQuantium(changed('in-transit', (shipment) => { shipment.shpr_addr = shpr_addr; }), IN_TRANSIT)).not.toHaveProperty('sender_name');
+    }
     const reversed = parseQuantium(changed('in-transit', (shipment) => {
       const rows = (shipment.history as string).match(/<history>.*?<\/history>/g)!;
       shipment.history = `<history_list>${rows.reverse().join('')}</history_list>`;

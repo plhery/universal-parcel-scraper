@@ -32,7 +32,11 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://kdexp.com/service/delivery/etc/delivery.do?barcode={trackingNumber}",
@@ -63,19 +67,19 @@
       "history",
       "location",
       "provider_code",
-      "delivered_at"
-    ],
-    "discarded": [
+      "delivered_at",
       "sender_name",
-      "sender_address",
       "recipient_name",
       "recipient_address",
+      "driver_name"
+    ],
+    "discarded": [
+      "sender_address",
       "contact_details",
       "order_contents",
       "parcel_count",
       "origin",
       "destination",
-      "driver_name",
       "office_contact_details",
       "proof_of_delivery"
     ],

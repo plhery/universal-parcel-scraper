@@ -1,0 +1,14 @@
+{
+  "query.@attributes.count": "A count of scans or pieces; no field holds one.",
+  "query.track.@attributes.count": "A count of scans or pieces; no field holds one.",
+  "query.track[].@attributes.count": "A count of scans or pieces; no field holds one.",
+  "query.track*@attributes.latitude": "Where the driver stood; no scan names the place, and a delivery's is the recipient's door.",
+  "query.track*@attributes.longitude": "Where the driver stood; no scan names the place, and a delivery's is the recipient's door.",
+  "query.track[].@attributes.comment": "The scan's action in other words, or a number.",
+  "query.track[].@attributes.signature": "A picture of the signature, or its number.",
+  "query.track[].signature.*": "A picture of the signature, and the name that the scan already gives.",
+  "query.track.agent.*": "The driver who collected the parcel from its sender.",
+  "query.track[].agent.@attributes.business": "The driver's own firm; their name is read.",
+  "query.track[].agent.@attributes.data": "APD's own number for the driver.",
+  "query.track[].agent.@attributes.id": "APD's own number for the driver."
+}
