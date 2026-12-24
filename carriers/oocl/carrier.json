@@ -40,19 +40,21 @@
       "vehicle",
       "eta",
       "weight",
-      "customs_status"
+      "customs_status",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "origin",
       "destination",
       "vehicle",
-      "weight",
       "customs_status"
     ],
     "unavailable": [

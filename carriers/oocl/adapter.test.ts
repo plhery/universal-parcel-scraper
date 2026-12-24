@@ -41,10 +41,23 @@ const carrier = (browserExecutablePath: string | null = '/synthetic/chromium', r
 const rows = (result: ReturnType<typeof read>) => result!.events!.map(event => [event.time, event.provider_code, event.location, event.stage]);
 
 describe('OOCL cargo tracking replies', () => {
+  it('adds up the containers’ weights only when each has one, and names no country where OOCL’s China may be Taiwan', () => {
+    const twice = (weight: string) => read(BILL, 'blNumber', reply => {
+      const [summary] = reply.result.summaryList;
+      summary!.containerList.push({ ...summary!.containerList[0]!, grossWeight: weight });
+    });
+    expect(twice('1000.5 KG')).toMatchObject({ weight_kg: 9202.11 });
+    expect(twice('')).not.toHaveProperty('weight_kg');
+    expect(twice('18000 LB')).not.toHaveProperty('weight_kg');
+    const taiwan = read(BILL, 'blNumber', reply => { reply.result.summaryList[0]!.routes.at(-1)!.countryCode = 'CN'; });
+    expect(taiwan).not.toHaveProperty('destination_country');
+  });
+
   it('reads every milestone of a bill\'s containers, newest first, on the clocks OOCL names', () => {
     const result = read(BILL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty Return', last_update: '2026-11-06T12:48:00-05:00', expected_delivery: null });
+      last_status_text: 'Empty Return', last_update: '2026-11-06T12:48:00-05:00', expected_delivery: null,
+      weight_kg: 8201.61, destination_country: 'US' });
     expect(result).not.toHaveProperty('planned_events');
     expect(rows(result)).toEqual([
       ['2026-11-06T12:48:00-05:00', 'Empty Return (Inbound)', 'Conley Terminal, Boston, Massachusetts, United States', 'delivered'],

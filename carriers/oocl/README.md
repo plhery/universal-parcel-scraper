@@ -36,7 +36,10 @@ and a browser passes its check.
   it is a delivery.
 - A departure from the first port of loading or a transshipment port without its actual time,
   and the arrival at the last port of discharge without its actual time, are planned steps.
-- Vessels, voyages, weights, customs and the parties are not read.
+- The weight is the containers' gross weight together, when each has one in kilograms. The route's last country is
+  the destination, unless it is China, under which OOCL files Taiwan. The final destination's date is the
+  container's arrival there, not a delivery.
+- Vessels, voyages, customs and the parties are not read.
 
 ## Limitations
 

@@ -258,6 +258,12 @@ function vesselPlans(routes: readonly Record<string, unknown>[], stops: readonly
   });
 }
 
+/** A container's gross weight as OOCL writes it, "8201.61 KG"; null in another unit. */
+function kilograms(value: string): number | null {
+  const weight = Number(/^(\d{1,6}(?:\.\d{1,3})?) KG$/.exec(value)?.[1]);
+  return weight > 0 ? weight : null;
+}
+
 /**
  * The shipments a summary reply holds for the number it was asked about, or null when it
  * holds none. A bill of lading or booking reads every container's milestones; a container
@@ -274,6 +280,8 @@ export function ooclResult(reply: Record<string, unknown>, query: OoclQuery, loo
   if (!summaries.length) return null;
   const events: CarrierEvent[] = [];
   const planned: CarrierEvent[] = [];
+  const loads: (number | null)[] = [];
+  const ends = new Set<string>();
   for (const summary of summaries) {
     const containers = rowsOf(summary, 'containerList');
     const routes = rowsOf(summary, 'routes');
@@ -289,6 +297,8 @@ export function ooclResult(reply: Record<string, unknown>, query: OoclQuery, loo
       if (!held) throw new SchemaError(PROVIDER, 'OOCL returned another shipment');
     }
     for (const container of read) events.push(...milestones(container, stops));
+    loads.push(...read.map(container => kilograms(text(container, 'grossWeight', 40))));
+    ends.add(stops.at(-1)?.country ?? '');
     planned.push(...vesselPlans(routes, stops));
   }
   const steps = plannedEvents(planned);
@@ -304,12 +314,17 @@ export function ooclResult(reply: Record<string, unknown>, query: OoclQuery, loo
   }
   const newest = history[0]!;
   const stage = history.find(item => item.stage)?.stage as Stage | undefined;
+  // The containers' weights add up only when each has one.
+  const weight = loads.every(load => load !== null) ? Math.round(loads.reduce<number>((sum, load) => sum + load, 0) * 1000) / 1000 : 0;
+  // The route ends in the country the cargo goes to. OOCL files Taiwan under China, so its China names neither.
+  const [country] = ends.size === 1 ? ends : [];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
-    expected_delivery: null, events: history, ...(steps.length ? { planned_events: steps } : {}),
+    expected_delivery: null, ...(weight > 0 ? { weight_kg: weight } : {}),
+    ...(country && country !== 'CN' ? { destination_country: country } : {}), events: history, ...(steps.length ? { planned_events: steps } : {}),
   };
 }
 
