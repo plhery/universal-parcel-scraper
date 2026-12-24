@@ -29,13 +29,14 @@ through that summary.
 - Scans keep the page's order, the newest first, and their codes stage them. The page's
   wording differs from the Freight API's names for the same codes; both are in
   [statuses.json](statuses.json).
-- The consignment's own status line, its zones, the pickup and delivery records with their
-  signers' names and signatures, and the sender's reference are not kept. The sender's name
-  and the service are.
+- The sender's name, the service, the town the page delivers to and, once delivered, the name
+  that signed the delivery are read. A freight zone in the town's place, such as `QLD Zone 2`, is
+  no address. The consignment's own status line, the pickup's signer, the signatures and the
+  sender's reference are not kept.
 
 ## Limitations
 
-- No delivery estimate, weight, item count or recipient.
+- No delivery estimate, weight, item count or recipient's name.
 - TRAWL is required in practice: the direct request meets Cloudflare's check.
 - A consignment reaches the adapter when it is filed under Hi-Trans or opened from a summary
   link.

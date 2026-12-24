@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HiTransTracker, hiTransSummaryUrl } from './adapter.js';
 import { normalizeHiTransNumber, parseHiTrans } from './parser.js';
 import { hiTransStage } from './status.js';
@@ -89,6 +90,18 @@ describe('Hi-Trans Express adapter', () => {
     expect(() => parseHiTrans(fixture(DELIVERED), ON_BOARD)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     const empty = fixture(DELIVERED).replace(/"consignmentStatusHistory":\[.*?\],"pickupsDeliveries"/s, '"consignmentStatusHistory":[],"pickupsDeliveries"');
     expect(() => parseHiTrans(empty, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+  });
+
+  it('reads the town it goes to and who signed the delivery, not who signed the pickup or a freight zone', () => {
+    const named = (html: string) => html.replace(/("typeName":"Delivery".*?"pName":)(?:"[^"]*"|null)/s, '$1"Sample Signer"')
+      .replace(/("typeName":"Pickup".*?"pName":)(?:"[^"]*"|null)/s, '$1"Sample Shipper"');
+    const result = parseHiTrans(named(fixture(DELIVERED)), DELIVERED);
+    expect(result).toMatchObject({ current_stage: 'delivered', receiver_address: 'Melbourne', signed_by: 'Sample Signer' });
+    expect(JSON.stringify(result)).not.toContain('Sample Shipper');
+    expect(viewerText(result)).not.toContain('Sample Signer');
+    const onBoard = parseHiTrans(named(fixture(ON_BOARD)), ON_BOARD);
+    expect(onBoard).not.toHaveProperty('signed_by');
+    expect(onBoard).not.toHaveProperty('receiver_address');
   });
 
   it('keeps a scan’s wall clock alone when its depot’s state is not known', () => {

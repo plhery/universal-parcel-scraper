@@ -95,12 +95,19 @@ export function parseHiTrans(html: string, number: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const service = text(data.serviceDescription, 80);
   const sender = text(data.senderName, 120);
+  // The page's "Deliver To": a town, or a freight zone such as "QLD Zone 2", which is no address.
+  const town = text(data.receiverZone, 80);
+  // Its "Signed By Name", on the delivery's own record rather than the pickup's.
+  const records: unknown[] = Array.isArray(data.pickupsDeliveries) ? data.pickupsDeliveries : [];
+  const signers = records.map(row => isRecord(row) && text(row.typeName, 20) === 'Delivery' ? text(row.pName, 120) : '').filter(Boolean);
+  const signer = stage === 'delivered' ? signers[0] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: newest.description, last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }), expected_delivery: null,
     ...(service ? { service_name: service } : {}), ...(sender ? { sender_name: sender } : {}),
+    ...(town && !/\d/.test(town) ? { receiver_address: town } : {}), ...(signer ? { signed_by: signer } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
   };
 }
