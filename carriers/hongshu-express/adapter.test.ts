@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HONGSHU_LOOKUP, HONGSHU_SITE, HongshuTracker } from './adapter.js';
 import { normalizeHongshuNumber, parseHongshu } from './parser.js';
 import { hongshuStage, statusMap } from './status.js';
@@ -32,7 +33,7 @@ describe('HongShu Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'hongshu-express', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the sample newest first, each row on its own clock, without the recipient or the courier', () => {
+  it('reads the sample newest first, each row on its own clock, without the recipient or the courier in their words', () => {
     const result = parseHongshu(raw('delivered'), NUMBER, READ_AT);
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '经客户同意，快件已放', last_update: '2024-08-25T10:51:00+08:00', last_update_local: '2024-08-25T10:51',
@@ -53,7 +54,8 @@ describe('HongShu Express tracking lookup', () => {
       ['2024-08-01T11:04', '2024-08-01T11:04:00-04:00', 'accepted']]);
     expect(events.at(-1)).toEqual({ time: '2024-08-01T11:02:00-04:00', time_zone: 'America/Toronto', time_zone_basis: 'carrier',
       local_time: '2024-08-01T11:02', description: '货单上传', stage: 'registered', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/某某|张三|13800000000|门卫|电话|如有|主单总件数|收件人/);
+    expect(result).toMatchObject({ receiver_name: '某某', courier_name: '张三', courier_phone: '13800000000', delivery_note: '门卫' });
+    expect(viewerText(result)).not.toMatch(/某某|张三|13800000000|门卫|电话|如有|主单总件数|收件人/);
   });
 
   it('leaves out a row dated after the lookup', () => {

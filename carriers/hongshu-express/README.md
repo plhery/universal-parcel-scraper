@@ -21,13 +21,14 @@ form on its own site.
 
 - After customs the page copies SF Express's rows, each with its city in square brackets first. Those rows
   name the courier and their phone, where the parcel was left, and notes; a row keeps its sentence without
-  them, through the reader Huaxia Express uses for the same copied rows.
+  them, through the reader Huaxia Express uses for the same copied rows, and the courier, who signed and where
+  the parcel was left are result fields.
 - Each row is dated on its own clock, neither written with a zone: SF's rows and the 【中国】 milestones on
   China's, the 【加拿大】 milestones and the store's own rows on Toronto's. The milestones are entered by hand,
   most at midnight; a milestone at midnight keeps its day alone.
 - The bar names the domestic courier, and SF Express is reported as the delivery carrier when it does. Its
-  number is shown only to whoever gives the recipient's phone, so it is not read. The recipient is never
-  read.
+  number is shown only to whoever gives the recipient's phone, so it is not read. The bar's
+  recipient is the result's receiver name.
 - `statuses.json` writes the facility in a sentence as `…`. The delivery station's courier assignment moves
   nothing.
 

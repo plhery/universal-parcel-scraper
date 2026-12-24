@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -43,7 +44,7 @@ interface Row { readonly local: string; readonly zone: string | null; readonly b
 /**
  * A row's wording, place and clock. The domestic courier's rows name their Chinese city and are
  * on China's clock; they lose the courier's name and phone, where the parcel was left and the
- * notes after them. A milestone on Canada is on Toronto's clock and one on China on China's; a
+ * notes after them, which are fields of the result. A milestone on Canada is on Toronto's clock and one on China on China's; a
  * milestone dated at midnight was entered without its time and keeps its day alone. HongShu's
  * other rows are its Mississauga store's, on Toronto's clock.
  */
@@ -75,8 +76,8 @@ function wallClock(value: string): { day: string; minute: string } {
 /**
  * The page HongShu's tracker renders for one waybill: a heading, then a bar
  * with the waybill, the recipient and the domestic courier, then a table of
- * rows, oldest first. The waybill must be the whole number asked. The
- * recipient is never read. A row dated after the lookup is left out.
+ * rows, oldest first. The waybill must be the whole number asked. A
+ * row dated after the lookup is left out.
  */
 export function parseHongshu(html: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeHongshuNumber(raw);
@@ -97,6 +98,7 @@ export function parseHongshu(html: string, raw: string, readAt = Date.now()): Ca
   const cells = bar.next('table').find('tbody > tr');
   if (cells.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   cells.each((_, element) => {
     const columns = $(element).children('td');
     if (columns.length !== 2) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
@@ -109,13 +111,15 @@ export function parseHongshu(html: string, raw: string, readAt = Date.now()): Ca
     const instant = firstOccurrence(DateTime.fromISO(read.local, { zone: read.zone ?? HOME }));
     if (instant.toMillis() > readAt + CLOCK_SKEW_MS) return;
     const staged = hongshuStage(description);
-    events.push({
+    const event: CarrierEvent = {
       ...(read.zone && read.basis ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: read.zone, time_zone_basis: read.basis } : {}),
       local_time: read.local,
       ...(read.location ? { location: read.location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, text);
+    events.push(event);
   });
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first: the page lists the rows oldest first.
@@ -125,6 +129,7 @@ export function parseHongshu(html: string, raw: string, readAt = Date.now()): Ca
   const stage = lead?.stage as Stage | undefined;
   // The domestic courier is named; its number is shown only to whoever gives the recipient's phone.
   const courier = field('国内快递单号:') ?? '';
+  const recipient = field('收件人:');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -132,6 +137,8 @@ export function parseHongshu(html: string, raw: string, readAt = Date.now()): Ca
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(/^顺丰/u.test(courier) ? { delivery_carrier: 'sf-express' } : {}),
     events,
   };
