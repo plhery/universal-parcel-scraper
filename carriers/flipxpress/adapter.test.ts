@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLIP_LOOKUP, flipLookupForms } from './adapter.js';
 import { normalizeFlipNumber, parseFlip } from './parser.js';
 import { statusMap } from './status.js';
@@ -76,11 +77,11 @@ describe('Flip Xpress tracking adapter', () => {
 });
 
 describe('Flip Xpress replies', () => {
-  it('reads the delivered sample, newest first, with UTC instants and without the driver or recipient', () => {
+  it('reads the delivered sample, newest first, with UTC instants, the address and who took it, without the driver', () => {
     const result = parseFlip(JSON.parse(DELIVERED), SAMPLE.toLowerCase());
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered - Normal',
-      last_update: '2026-02-09T12:40:27.208Z', expected_delivery: null,
+      last_update: '2026-02-09T12:40:27.208Z', expected_delivery: null, receiver_address: '[recipient address]', signed_by: '[recipient]',
       events: [
         { time: '2026-02-09T12:40:27.208Z', description: 'Delivered - Normal', provider_code: '2', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-02-09T04:03:18.855Z', description: 'Out for delivery', provider_code: '6', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -91,8 +92,9 @@ describe('Flip Xpress replies', () => {
         { time: '2026-02-07T15:09:45.793Z', description: 'Created', provider_code: '12', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
+    expect(viewerText(result)).not.toContain('[recipient');
     const serialized = JSON.stringify(result);
-    for (const withheld of ['[recipient', '[sender', 'XPS', 'Received by', '[30]']) expect(serialized).not.toContain(withheld);
+    for (const withheld of ['[sender', 'XPS', 'Received by', '[30]']) expect(serialized).not.toContain(withheld);
   });
 
   it('accepts only an entry for the number asked, and names an exception beside its status', () => {
@@ -101,6 +103,7 @@ describe('Flip Xpress replies', () => {
     payload.data[0]!.tracking.push({ status_code: '99', status_real_name: 'Undelivered', exception: 'Customer not reachable',
       timestamp: '2026-02-10T08:00:00Z' });
     expect(parseFlip(payload, SAMPLE)).toMatchObject({ last_status_text: 'Undelivered - Customer not reachable', last_update: '2026-02-10T08:00:00Z' });
+    expect(parseFlip(payload, SAMPLE)).not.toHaveProperty('signed_by');
     payload.data[0]!.tracking = [];
     expect(() => parseFlip(payload, SAMPLE)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
   });

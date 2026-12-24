@@ -12,9 +12,9 @@ entry whose `awb_number` is the number asked. An unknown waybill gets an empty l
 only answer read as not found; refusals, block pages, redirects and changed replies keep their own kinds.
 
 Statuses come oldest first, each with a code, the wording the page shows (`status_real_name`) and a UTC
-instant; the adapter lists them newest first and stages them by code. The status's other wording, which
-adds the driver's code and the name of whoever took the parcel, the addresses and the contents are
-never read.
+instant; the adapter lists them newest first and stages them by code. The recipient's address is read, and
+once the parcel is delivered the name of whoever took it, from the end of the status's other wording
+(`status_name`). The sender's address, the driver's code and the contents are never read.
 
 ## Numbers
 

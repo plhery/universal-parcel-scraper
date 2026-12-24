@@ -63,8 +63,8 @@ function text(value: unknown, max: number, what: string): string {
 
 /**
  * One status: its code, its wording and the instant. `status_real_name` is the wording the
- * tracking page shows; `status_name` adds the driver's code and the name of whoever took the
- * parcel, so it is never read, nor is the driver's code.
+ * tracking page shows; `status_name` adds the driver's code, which is never read, and on a delivery
+ * the name of whoever took the parcel, which `signerOf` reads.
  */
 function eventOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) return invalid('Flip Xpress returned an invalid status');
@@ -86,12 +86,18 @@ function eventOf(row: unknown): CarrierEvent {
   };
 }
 
+/** Who took the parcel, which the delivered status's other wording ends with: "Delivered - Normal [30] - Received by …". */
+function signerOf(row: unknown): string {
+  const name = isRecord(row) && typeof row.status_name === 'string' ? /\]\s*-\s*Received by\s+(.+)$/i.exec(clean(row.status_name, 300))?.[1] : '';
+  return clean(name ?? '', 120);
+}
+
 /**
  * The reply of `GET portal.flipxp.com/apis/manifest_status_multiple`, the lookup Flip Xpress's
  * tracking page makes: one entry per waybill it holds among those asked, each with its statuses,
  * oldest first. An unknown waybill gets an empty list.
  *
- * The sender's and recipient's addresses, the parcel's contents and the drivers' codes are never read.
+ * The sender's address, the parcel's contents and the drivers' codes are never read.
  */
 export function parseFlip(payload: unknown, raw: string): CarrierResult {
   const number = normalizeFlipNumber(raw);
@@ -111,12 +117,17 @@ export function parseFlip(payload: unknown, raw: string): CarrierResult {
   if (!newest) throw new NoHistoryError(PROVIDER, 'Flip Xpress lists the shipment without a status', { reason: 'listed' });
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const address = isRecord(entry.address) && typeof entry.address.receiver_address === 'string' ? clean(entry.address.receiver_address, 300) : '';
+  // Statuses come oldest first: the last one is the newest.
+  const signer = stage === 'delivered' ? signerOf(entry.tracking[entry.tracking.length - 1]) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }
