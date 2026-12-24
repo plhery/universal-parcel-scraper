@@ -54,7 +54,7 @@ describe('KMTC replies', () => {
   it('reads a container\'s moves newest first, at its port\'s zone, a terminal shift as transit', () => {
     const result = read(SINGLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty Container Return', last_update: '2026-11-13T00:01:00-08:00', expected_delivery: null });
+      last_status_text: 'Empty Container Return', last_update: '2026-11-13T00:01:00-08:00', expected_delivery: null, destination_country: 'US' });
     expect(result).not.toHaveProperty('history_truncated');
     expect(rows(result)).toEqual([
       ['2026-11-13T00:01:00-08:00', '2026-11-13T00:01:00', 'Empty Container Return', SSA, 'delivered'],
@@ -114,7 +114,7 @@ describe('KMTC replies', () => {
 
   it('reads a booking\'s containers under their bill, and a container listed under several bookings', () => {
     const query = kmtcQuery(BOOKING);
-    expect(kmtcContainers(fixture(`search-${BOOKING}`), query)).toEqual([{ container: BOOKING_CONTAINER, bill: BOOKING_BILL, booking: BOOKING }]);
+    expect(kmtcContainers(fixture(`search-${BOOKING}`), query)).toEqual([{ container: BOOKING_CONTAINER, bill: BOOKING_BILL, booking: BOOKING, country: 'US' }]);
     expect(read(BOOKING)).toMatchObject({ status: 'delivered', last_update: '2026-11-09T23:13:00-08:00' });
     const shared = kmtcContainers(edited<Search>(`search-${BOOKING}`, reply => { reply.cntrList[0]!.bkgNo = `KR00000001<br>${BOOKING}`; }), query)!;
     expect(shared).toHaveLength(1);

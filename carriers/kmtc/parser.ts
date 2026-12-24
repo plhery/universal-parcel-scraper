@@ -44,7 +44,7 @@ const list = (reply: Record<string, unknown>, key: string, max = MAX_ROWS) => {
 };
 
 /** A container of the shipment, with the bill and booking KMTC lists it under. */
-export type KmtcContainer = { container: string; bill: string; booking: string };
+export type KmtcContainer = { container: string; bill: string; booking: string; country?: string };
 
 /**
  * The containers KMTC lists for a bill or booking, once each, or none when it holds no such
@@ -69,7 +69,8 @@ export function kmtcContainers(reply: unknown, query: KmtcQuery): KmtcContainer[
     if (!CONTAINER.test(container) || !/^[A-Z\d]{0,20}$/.test(bill) || !/^(?:[A-Z\d]{1,20}(?:<br>[A-Z\d]{1,20}){0,9})?$/.test(booking)) {
       throw new SchemaError(PROVIDER, 'KMTC returned an invalid container');
     }
-    if (!seen.has(container)) seen.set(container, { container, bill, booking });
+    const country = /^[A-Z]{2}$/.exec(text(row, 'dlyCtrCd', 5))?.[0];
+    if (!seen.has(container)) seen.set(container, { container, bill, booking, ...(country ? { country } : {}) });
   }
   return [...seen.values()];
 }
@@ -161,6 +162,7 @@ export function kmtcResult(containers: readonly KmtcContainer[] | null, details:
   if (!containers) throw new NotFoundError(PROVIDER, 'KMTC does not hold this number');
   const histories = containers.map(({ container }) => containerHistory(details.get(container) ?? []));
   const truncated = containers.some(({ container }) => !details.has(container));
+  const country = containers.find((container) => container.country)?.country;
   const seen = new Set<string>();
   const events = histories.flat().sort(newestFirst).filter(event => {
     const key = JSON.stringify([event.local_time, event.provider_code, event.location ?? '']);
@@ -176,7 +178,7 @@ export function kmtcResult(containers: readonly KmtcContainer[] | null, details:
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     last_update: newest.time ?? null, ...(newest.time ? {} : { last_update_local: newest.local_time }),
-    expected_delivery: null, ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
+    expected_delivery: null, ...(country ? { destination_country: country } : {}), ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
   };
 }
 

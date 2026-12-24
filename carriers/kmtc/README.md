@@ -33,7 +33,8 @@ fraction of a second. No account, cookie or CAPTCHA is needed.
   marked truncated.
 - Times are wall clocks at the move's place, read in its country's zone, or for a US port in its
   state's zone where the adapter knows it. Others keep their wall clock.
-- Vessels, voyages, estimated dates and rail legs (`inlandList`) are not read.
+- The country of the place of delivery is read. Vessels, voyages, estimated dates, which are the
+  ship's at the ports, and rail legs (`inlandList`) are not.
 
 ## Limitations
 
