@@ -28,12 +28,13 @@ service behind its tracking page at track.parcel100.com.
 - The reply states no zone, and Parcel100's rows and the relayed rows need not share a clock, so every
   row keeps its wall clock alone.
 - The relayed rows give the courier's and the pickup point's phones and sometimes the courier's name.
-  A bracket or clause that gives a contact is left out.
+  A bracket or clause that gives a contact is left out of the wording. The courier with their phone, who
+  took the parcel, the point it waits at and its code are result fields; the point's phone is not read.
 - Parcel100 may close a parcel as signed for (签收成功) weeks after the courier's own delivery row.
 
 ## Limitations
 
-- No delivery estimate, weight, sender or recipient, and the courier in China is not named as a field.
+- No delivery estimate, weight, sender or recipient, and the reply does not say which firm delivers in China.
 - The tracking page takes a number typed into its form and has no address for one parcel, so the
   catalog links none.
 

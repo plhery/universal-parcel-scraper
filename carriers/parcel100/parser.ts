@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -68,12 +69,13 @@ function wallClock(value: unknown): string {
  * The parcel's rows, newest first as the tracker lists them. A row keeps its wall clock alone: the
  * reply states no zone, and its own rows and the courier's rows it relays need not share one.
  * Its own rows carry their code; a relayed row (code 0) is staged by its wording and its first
- * bracket names the place. A repeated row is read once.
+ * bracket names the place. A repeated row is read once. `sentences` gives each row's whole text.
  */
-function rowsOf(logs: readonly unknown[]): CarrierEvent[] {
+function rowsOf(logs: readonly unknown[]): { events: CarrierEvent[]; sentences: Map<CarrierEvent, string> } {
   if (logs.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
   const read: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, log] of logs.entries()) {
     if (!isRecord(log) || typeof log.status_name !== 'string' || typeof log.status_code !== 'number'
       || !Number.isSafeInteger(log.status_code) || log.status_code < 0) {
@@ -92,14 +94,17 @@ function rowsOf(logs: readonly unknown[]): CarrierEvent[] {
     const worded = relayed ? classifyWording(description, 'in_transit') : null;
     const stage = relayed ? (worded!.source === 'none' ? undefined : worded!.stage) : parcel100CodeStage(code);
     const source = relayed ? worded!.source : 'carrier_map';
-    read.push({ local, index, event: {
+    const event: CarrierEvent = {
       local_time: local, ...(location ? { location } : {}), description,
       ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage, stage_source: source } : {}),
-    } });
+    };
+    sentences.set(event, log.status_name);
+    read.push({ local, index, event });
   }
-  return read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
+  const events = read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
     .map((row) => row.event);
+  return { events, sentences };
 }
 
 /**
@@ -122,7 +127,7 @@ export function parseParcel100(payload: unknown, raw: string): CarrierResult {
     && normalizeTrackingNumber(entry.parcel_number) === number);
   if (!isRecord(parcel)) throw new SchemaError(PROVIDER, `${PROVIDER} did not answer for the parcel asked`);
   if (!Array.isArray(parcel.logs)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history`);
-  const events = rowsOf(parcel.logs);
+  const { events, sentences } = rowsOf(parcel.logs);
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the parcel without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
@@ -134,6 +139,7 @@ export function parseParcel100(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

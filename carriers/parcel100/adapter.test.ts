@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeParcel100Number, PARCEL100_TRACK, Parcel100Tracker, parcel100LookupUrl, parcel100Text, parseParcel100 } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -52,7 +53,7 @@ describe('Parcel100 tracking lookup', () => {
       provider_code: '60', stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
-  it('reads the courier\'s relayed rows by their wording and place, without contacts', () => {
+  it('reads the courier\'s relayed rows by their wording and place, without contacts in their words', () => {
     const result = parseParcel100(json('relayed'), RELAYED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '签收成功',
       last_update_local: '2025-03-29T21:24:30' });
@@ -67,7 +68,8 @@ describe('Parcel100 tracking lookup', () => {
     expect(events.find((event) => event.provider_code === '11')).toMatchObject({ description: '已下载1次面单' });
     expect(events.find((event) => event.provider_code === '11')).not.toHaveProperty('stage');
     expect(events.at(-1)).toMatchObject({ local_time: '2025-01-08T18:05:23', provider_code: '10', stage: 'registered' });
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000|0577-|11183|电话/);
+    expect(result).toMatchObject({ signed_by: '南口孝柱便利店中邮驿站', pickup_point: '南口孝柱便利店中邮驿站', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/某某|13800000000|0577-|11183|电话/);
   });
 
   it('leaves out a bracket or clause that gives a contact', () => {
