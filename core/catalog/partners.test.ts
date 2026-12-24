@@ -13,6 +13,15 @@ describe('the carrier a partner\u2019s number names', () => {
     expect(carrierOfPartnerNumber('1234567890123', 'DE')).toBeUndefined();
   });
 
+  it('names an integrator, which the catalog lists no countries for, wherever the parcel goes', () => {
+    for (const country of ['US', 'FR', 'NZ']) expect(carrierOfPartnerNumber('1Z999AA10123456784', country)).toBe('ups');
+    expect(namedPartner('example', 'UPS', 'https://www.ups.com', '1Z999AA10123456784', 'US')).toBe('ups');
+    expect(namedPartner('example', 'FedEx', 'https://www.fedex.com', '123456789012', 'US')).toBe('fedex');
+    expect(namedPartner('example', 'FedEx', 'https://www.fedex.com', 'GFUS01000000000001', 'US')).toBeUndefined();
+    // A postal number's rule names a platform, which delivers nowhere.
+    expect(carrierOfPartnerNumber('LX000000001ZZ', 'ZZ')).toBeUndefined();
+  });
+
   it('names a post by a postal number only at home', () => {
     expect(carrierOfPartnerNumber('ZZ000000005GB', 'GB')).toBe('royal-mail');
     expect(carrierOfPartnerNumber('ZZ000000005GB', 'FR')).toBeUndefined();

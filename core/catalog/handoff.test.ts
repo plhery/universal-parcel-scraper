@@ -84,12 +84,16 @@ describe('general delivery handoff candidates', () => {
     expect(deliveryHandoff('aliexpress', 'RR123456785MG', { destination_country: 'CA' }))
       .toEqual({ carrier: 'canada-post', number: 'RR123456785MG', basis: 'destination' });
   });
-  it('hands Japan Post no customs label, which it does not track', () => {
-    expect(deliveryHandoff('aliexpress', 'RA123456785CN', { destination_country: 'JP' }))
-      .toEqual({ carrier: 'japan-post', number: 'RA123456785CN', basis: 'destination' });
-    expect(deliveryHandoff('aliexpress', 'UA123456785CN', { destination_country: 'JP' })).toBeNull();
-    expect(deliveryHandoff('aliexpress', 'UA123456785CN', { destination_country: 'FR' }))
-      .toEqual({ carrier: 'la-poste', number: 'UA123456785CN', basis: 'destination' });
+  it.each([['JP', 'japan-post'], ['FR', 'la-poste']])('hands the post of %s no customs label, which it does not track', (destination_country, post) => {
+    expect(deliveryHandoff('aliexpress', 'RA123456785CN', { destination_country }))
+      .toEqual({ carrier: post, number: 'RA123456785CN', basis: 'destination' });
+    expect(deliveryHandoff('aliexpress', 'UA123456785CN', { destination_country })).toBeNull();
+    expect(deliveryHandoff('aliexpress', 'UA123456785CN', { destination_country: 'US' }))
+      .toEqual({ carrier: 'usps', number: 'UA123456785CN', basis: 'destination' });
+  });
+  it('hands La Poste no customs label a reply names it for either', () => {
+    expect(deliveryHandoff('spring-gds', 'LOCAL1', { delivery_carrier: 'la-poste', delivery_tracking_number: 'RR123456785NL' })?.carrier).toBe('la-poste');
+    expect(deliveryHandoff('spring-gds', 'LOCAL1', { delivery_carrier: 'la-poste', delivery_tracking_number: 'UA123456785NL' })).toBeNull();
   });
   it('hands Algérie Poste EMS and parcels from abroad, the mail its tracker holds', () => {
     expect(deliveryHandoff('emirates-post', 'EE123456785AE', { destination_country: 'DZ' }))
@@ -159,8 +163,8 @@ describe('general delivery handoff candidates', () => {
     // DHL's answer for an item Deutsche Post does not scan: no history, no destination.
     const unscanned: CarrierResult = { status: 'unknown', last_update: null, expected_delivery: null, events: [] };
     expect(detectCarrierMatch('UL999999987DE')).toMatchObject({ carrier: 'dhl', confidence: 'high' });
-    expect(deliveryHandoff('dhl', 'UL999999987DE', unscanned, 'FR'))
-      .toEqual({ carrier: 'la-poste', number: 'UL999999987DE', basis: 'destination' });
+    expect(deliveryHandoff('dhl', 'UL999999987DE', unscanned, 'CH'))
+      .toEqual({ carrier: 'swiss-post', number: 'UL999999987DE', basis: 'destination' });
     for (const hint of ['DE', null]) expect(deliveryHandoff('dhl', 'UL999999987DE', unscanned, hint), String(hint)).toBeNull();
   });
 

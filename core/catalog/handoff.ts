@@ -5,7 +5,7 @@ import { activeRequirements, AUTOMATIC_CARRIER_IDS, carrierAdapter, requiredRequ
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import { isColisPriveCredential } from './postcode.js';
 import { carrierIdFromName, carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
-import { followsPartnerNumbers } from './partners.js';
+import { followsPartnerNumbers, serves } from './partners.js';
 import { dhlExpressPieceId } from '../detection/dhlExpress.js';
 import { detectCarrierMatch, isValidDhlExpressWaybill, isValidS10TrackingNumber, supportsSwissPostHandoff, type CarrierDetection } from '../detection/index.js';
 import { isAcsVoucherNumber } from '../detection/acsCourier.js';
@@ -57,7 +57,7 @@ export interface DeliveryHandoff {
   basis: 'partner' | 'destination' | 'reference';
 }
 
-// Adapters that refuse every other reference before a request: asking them
+// Adapters that refuse every other reference, most before a request: asking them
 // about a partner's number only fails, however often the hand-off is retried.
 const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>> = {
   sicepat: isSicepatReference,
@@ -94,6 +94,8 @@ const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>
   'acs-courier': isAcsVoucherNumber,
   // Skroutz's own numbers; ACS names it for the parcels it hands over, by ACS's voucher.
   'skroutz-last-mile': (number) => /^[A-Z0-9]{13}$/.test(number),
+  // La Poste refuses every number of the U series, whatever post issued it (carriers/la-poste/adapter.ts).
+  'la-poste': (number) => !/^U[A-Z]\d{9}[A-Z]{2}$/.test(number),
   'correos-chile': isCorreosChileLookup,
   'qatar-post': isValidS10TrackingNumber,
   // Colis Privé opens a parcel only with its own number and the recipient's postcode, which no partner names.
@@ -277,7 +279,7 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     const issuer = detected.confidence === 'high' && detected.carrier !== carrier && !isValidS10TrackingNumber(number)
       ? detected.carrier : null;
     const local = !country ? []
-      : issuer ? [issuer].filter((candidate) => CARRIER_DEFINITIONS[candidate]?.countries?.includes(country))
+      : issuer ? [issuer].filter((candidate) => serves(candidate, country))
       : detected.candidates.includes(carrier as CarrierId) ? detected.candidates.filter((candidate) => candidate !== carrier
         && CARRIER_DEFINITIONS[candidate]?.countries?.[0] === country) : [];
     if (local.length === 1) { target = local[0]; basis = 'reference'; }

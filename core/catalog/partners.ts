@@ -53,9 +53,12 @@ export function hasPartnerShape(partner: string, reference: string, link: string
   return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
 }
 
-/** Whether the catalog lists the country, an ISO code, among those a carrier works in. */
-const serves = (carrier: string, country: string): boolean =>
-  CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.includes(country) ?? false;
+/** The integrators that deliver everywhere. The catalog gives a network without a home market no countries, as it does a platform. */
+const WORLDWIDE: ReadonlySet<string> = new Set(['dhl-express', 'fedex', 'tnt', 'ups']);
+
+/** Whether a carrier works in the country, an ISO code: the catalog lists it there, or it delivers everywhere. */
+export const serves = (carrier: string, country: string): boolean =>
+  WORLDWIDE.has(carrier) || (CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.includes(country) ?? false);
 
 /**
  * The carrier a partner's number names by itself for a parcel to `country`: the one a catalog rule claims it for at
