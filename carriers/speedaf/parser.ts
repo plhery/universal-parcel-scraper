@@ -2,7 +2,6 @@ import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -111,16 +110,6 @@ function roundCourier(newestFirst: readonly CarrierEvent[]): Pick<CarrierResult,
     return { courier_name: name, ...(/^\+?[\d\s().-]{6,}$/.test(phone) ? { courier_phone: phone } : {}) };
   }
   return {};
-}
-
-// The site's notice to collect the parcel: "Your parcel arrived at 【site】. Please come to collect with the Pick-Up Code."
-const COLLECT_AT = /^Your parcel arrived at\s*【([^】]+)】/i;
-
-/** The site a parcel waits at, or was collected from: the one its notice names, unless it has moved since. */
-function collectionSite(stage: Stage | undefined, newestFirst: readonly CarrierEvent[]): string {
-  if ((stage !== 'ready_for_pickup' && stage !== 'delivered') || lastMovement(newestFirst) !== 'ready_for_pickup') return '';
-  const notice = newestFirst.find((event) => event.stage === 'ready_for_pickup');
-  return clean(COLLECT_AT.exec(notice?.description ?? '')?.[1], 120);
 }
 
 /** The offset `timezone` gives in hours, in minutes; null when it gives none a clock can have. */
@@ -319,7 +308,6 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
   const delivered = stage === 'delivered' && typeof current!.time === 'string' ? current!.time : null;
   // A piece's entry has no country of its own; its scans name the recipient's.
   const destination = country || rows.map((row: Record<string, unknown>) => text(row, 'receiverCountryCode', 8).toUpperCase()).find(Boolean) || '';
-  const site = collectionSite(stage, newestFirst);
   const signer = stage === 'delivered' ? speedafSigner(current!.description ?? '') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -331,7 +319,6 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...roundCourier(newestFirst),
-    ...(site ? { pickup_point: site } : {}),
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

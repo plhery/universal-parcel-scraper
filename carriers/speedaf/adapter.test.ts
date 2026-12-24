@@ -126,20 +126,6 @@ describe('Speedaf HTTP adapter', () => {
     expect(shared).not.toMatch(/Sample Courier|0000000000|SAMPLE RECIPIENT/);
   });
 
-  it('gives the site a parcel waits at, or was collected from, until it moves on', () => {
-    const waiting = (...later: Row[]) => normalizeCarrierResult(parseSpeedaf(changed('delivered', (_body, entry) => {
-      const [last] = entry.tracks;
-      const scan = (row: Row) => ({ ...last!, subAction: row.action, ...row });
-      entry.tracks = [...later.map(scan), scan({ action: '18', msgEng: 'Your parcel arrived at 【SMP02-Site】. Please come to collect with the Pick-Up Code.', time: '2026-04-29 15:00:00' }),
-        ...entry.tracks.slice(2)];
-    }), DELIVERED)).pickup_point;
-    expect(waiting()).toBe('SMP02-Site');
-    expect(waiting({ action: '5' })).toBe('SMP02-Site');
-    expect(waiting({ action: '5' }, { action: '4', time: '2026-04-29 15:30:00' })).toBeUndefined();
-    expect(waiting({ action: '3', msgEng: 'Arrived at Site【SMP01-Site】' })).toBeUndefined();
-    expect(parseSpeedaf(fixture('delivered'), DELIVERED)).not.toHaveProperty('pickup_point');
-  });
-
   it('asks the recipient for the duties on the scans that link to their payment, until they are paid', () => {
     const pending = (taxPayStatus: number) => parseSpeedaf(changed('delivered', (_body, entry) => {
       entry.taxPayStatus = taxPayStatus;
