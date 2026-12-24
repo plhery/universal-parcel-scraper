@@ -95,8 +95,8 @@ export function gofoDeliveryDate(value: unknown): string | null {
   return date && DateTime.fromISO(date, { zone: 'UTC' }).isValid ? date : null;
 }
 
-/** Where a delivery's fixed wording says the parcel was left: "Delivered, Door/Yard.", "Delivered, Mail Room.". */
-const LEFT_AT = /^Delivered, ([^.]{2,60})(?:\.|$)/;
+/** Where a delivery's fixed wording says the parcel was left: "Delivered, Door/Yard.", "Delivered, Mail Room."; not who fetched it. */
+const LEFT_AT = /^Delivered, (?!signed\b|individual picked up|to )([^.]{2,60})(?:\.|$)/i;
 
 /** The weight GOFO gives with a parcel, in kilograms: Nova Poshta's figure for the same parcel is the same. */
 function gofoWeight(value: unknown): number | undefined {

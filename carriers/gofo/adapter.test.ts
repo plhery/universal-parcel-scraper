@@ -97,7 +97,8 @@ describe('GOFO US history', () => {
     const result = normalizeCarrierResult(parseGofo(fixture(), NUMBER));
     expect(result.delivery_note).toBe('Door/Yard');
     expect(viewerText(result)).not.toMatch(/Door\/Yard|PRIVATE_SYNTHETIC_DETAIL/);
-    for (const [wording, left] of [['Delivered, Mail Room.', 'Mail Room'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered', undefined]] as const) {
+    for (const [wording, left] of [['Delivered, Mail Room.', 'Mail Room'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered', undefined],
+      ['Delivered, Individual Picked Up at Post Office.', undefined], ['Delivered, To Agent for Final Delivery.', undefined]] as const) {
       const value = fixture(); item(value).trackEventList[0].processContent = wording; bind(value);
       expect(parseGofo(value, NUMBER).delivery_note, wording).toBe(left);
     }
