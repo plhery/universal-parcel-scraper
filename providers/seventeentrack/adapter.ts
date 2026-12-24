@@ -1062,6 +1062,16 @@ function estimateDay(value: unknown): string | null {
   return day && DateTime.fromISO(day).isValid ? day : null;
 }
 
+/** Where the parcel goes, its weight and its service, where the carrier's page gave them to 17TRACK. */
+function parcelFacts(shipment: Record<string, unknown>): Pick<CarrierResult, 'destination_country' | 'weight_kg' | 'service_name'> {
+  const misc: Record<string, unknown> = isRecord(shipment.misc_info) ? shipment.misc_info : {};
+  const country = recipientCountry(shipment);
+  const kilograms = Number(text(misc.weight_kg));
+  const service = text(misc.service_type).replace(/\s+/g, ' ').trim();
+  return { ...(country ? { destination_country: country } : {}), ...(kilograms > 0 && kilograms < 100_000 ? { weight_kg: kilograms } : {}),
+    ...(/\p{L}/u.test(service) && service.length <= 80 ? { service_name: service } : {}) };
+}
+
 /**
  * The carrier's delivery estimate 17TRACK relays, `time_metrics.estimated_delivery_date`
  * with source `Official`, as days: one, or a range from `from` to `to`. 17TRACK's own
@@ -1458,6 +1468,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
   }
   const answer = result(genericAcceptances(returnLegsInTransit(events)), SOURCE);
   return { ...answer, ...carrierEstimate(shipment, answer.current_stage), ...(undated ? { undated_event_count: undated } : {}),
+    ...parcelFacts(shipment),
     ...universalCarrierHints(tracking.providers.map((provider) =>
     isRecord(provider) && isRecord(provider.provider) ? seventeenTrackLegName(provider.provider) : undefined), number),
     ...localPartner(shipment, number) };

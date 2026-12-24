@@ -1,0 +1,4 @@
+{
+  "data.landWaybillLists[].localProviderName": "The courier's name in Chinese; `localProviderEnName` is read.",
+  "data.landWaybillLists[].nodeStatus": "Whether Track123 could read the courier's site: read when there is no scan."
+}

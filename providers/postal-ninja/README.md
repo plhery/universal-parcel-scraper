@@ -230,7 +230,7 @@ capture failure.
   acceptance. Other scans go through the wording rules every provider applies. A line's
   "Received by carrier", which those rules read as transit, is the acceptance when no scan
   moved the parcel before it: ParcelsApp words the same step "Accepted by carrier".
-- `track.toAddress` is never read. At most 1000 events.
+- `track.destCn` is `destination_country`. `track.toAddress` is never read. At most 1000 events.
 
 ## Rejected approaches
 

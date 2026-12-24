@@ -510,9 +510,11 @@ carrier.
   `local_key` 0): the number then names the one carrier whose high-confidence rule alone claims
   it, as a Poste Italiane 5P code does, unless the recipient's country 17TRACK states is not among
   that carrier's. The number asked, or one no carrier claims so, is left out.
+- The recipient's country (`shipping_info.recipient_address.country`) is `destination_country`.
+- The parcel's weight (`misc_info.weight_kg`) and its service (`service_type`) are told where the
+  carrier's page gave them. `weight_raw` alone has no unit.
 - At most 20 carrier legs and 1000 events. Per-event `address` is never read, and of
-  `shipping_info` only the recipient's country, for an NZ Post, Poland Post or Swiss Post leg and
-  for the last mile's carrier: the address can be the recipient's street.
+  `shipping_info` only the countries: the address can be the recipient's street.
 
 ## Rejected approaches
 

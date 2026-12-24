@@ -224,7 +224,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
   if (first?.stage === 'in_transit' && /^received by carrier[.!]?$/i.test(first.description ?? '')) first.stage = 'accepted';
   // Services on different clocks interleave in Postal Ninja's order. Once
   // every scan has an instant, they are ordered by it.
-  return { ...result(kept, SOURCE, kept.some((scan) => !scan.time)), ...hints };
+  return { ...result(kept, SOURCE, kept.some((scan) => !scan.time)), ...(destination && /^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}), ...hints };
 }
 
 export interface PostalNinjaOptions extends Omit<UniversalBrowserOptions, 'signal'> {

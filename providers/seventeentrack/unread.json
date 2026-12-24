@@ -1,0 +1,8 @@
+{
+  "shipments[].shipment.latest_status.sub_status": "The newest scan's own `sub_status` again.",
+  "shipments[].shipment.shipping_info.recipient_address.phone": "The recipient's own phone.",
+  "shipments[].shipment.shipping_info.recipient_address.street": "Empty in 17TRACK's replies; the fixture's is invented.",
+  "shipments[].shipment.tracking.providers[].events[].address": "Empty in 17TRACK's replies: `location` holds the place.",
+  "shipments[].shipment.tracking.providers[].provider.homepage": "The carrier's own contact, which the catalog holds.",
+  "shipments[].shipment.tracking.providers[].provider.tel": "The carrier's own contact, which the catalog holds."
+}

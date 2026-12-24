@@ -1,0 +1,7 @@
+{
+  "data.recipient_name": "Empty in Ship24's replies; the fixture's is invented.",
+  "data.recipient_address": "Empty in Ship24's replies; the fixture's is invented.",
+  "data.couriers[].translation.phone": "The courier's own contact, which the catalog holds.",
+  "data.couriers[].translation.website": "The courier's own contact, which the catalog holds.",
+  "statusCode": "The status of the HTTP reply again."
+}

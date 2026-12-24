@@ -128,6 +128,7 @@ describe('Postal Ninja result parsing', () => {
       .toEqual(['2026-11-20T08:15:00.000Z', '2026-11-19T16:40:00.000Z']);
     // GOFO's clock follows its network, named by the destination.
     const gofo = (destCn?: string) => postal(number, destCn, [{ ds: 'GOFO Express', dt: '2026-08-17T11:17:00', dsc: 'Delivered' }]);
+    expect([parsePostalNinjaResponse(gofo('US'), number), parsePostalNinjaResponse(gofo(), number)].map((parsed) => parsed.destination_country)).toEqual(['US', undefined]);
     expect(parsePostalNinjaResponse(gofo('US'), number).last_update).toBe('2026-08-17T18:17:00.000Z');
     expect(parsePostalNinjaResponse(gofo('FR'), number).last_update).toBe('2026-08-17T09:17:00.000Z');
     expect(parsePostalNinjaResponse(gofo('IT'), number).last_update).toBe('2026-08-17T09:17:00.000Z');

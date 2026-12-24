@@ -892,7 +892,8 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     return timed;
   });
   const kept = events.filter((_event, index) => !relayedCopy(index, events, readings));
-  return { ...result(kept, SOURCE), ...names, ...listedPartner(data, data.events, number) };
+  return { ...result(kept, SOURCE), ...names, ...(journey.destination ? { destination_country: journey.destination } : {}),
+    ...listedPartner(data, data.events, number) };
 }
 
 /**

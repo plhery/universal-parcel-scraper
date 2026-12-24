@@ -42,6 +42,12 @@ function fixture(executablePath: string | null = '/test/chromium') {
 afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 describe('Ship24 result parsing', () => {
+  it('tells the country the parcel goes to, where Ship24 names one', () => {
+    const to = (country: unknown) => parseShip24Response({ data: { tracking_number: number, origin_country_code: 'CN', destination_country_code: country,
+      events: [{ timestamp: '2026-09-20T12:00:00', status: 'In transit' }] } }, number).destination_country;
+    expect([to('IT'), to('UK'), to(null), to(undefined)]).toEqual(['IT', 'GB', undefined, undefined]);
+  });
+
   it('retains the aggregated history in the carriers\' words, scan places and courier names, without recipient fields or courier contacts', () => {
     const parsed = parseShip24Response(delivered, number);
     expect(parsed).toMatchObject({ status: 'delivered', current_stage: 'delivered', tracking_provider: 'Ship24' });

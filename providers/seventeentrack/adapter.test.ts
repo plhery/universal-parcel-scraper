@@ -88,6 +88,28 @@ describe('17TRACK result parsing', () => {
       expect(parse17TrackResponse(reply(official, [done, moving]), number)).not.toHaveProperty('expected_delivery_from');
     }
   });
+  it("tells the country the parcel goes to, where 17TRACK names one", () => {
+    const to = (address: Record<string, unknown> | null) => {
+      const base = history().shipments[0]!;
+      return parse17TrackResponse({ meta: { code: 200 }, shipments: [{ ...base, shipment: { ...base.shipment as Record<string, unknown>,
+        shipping_info: { shipper_address: { country: 'CN' }, recipient_address: address } } }] }, number).destination_country;
+    };
+    expect(to({ country: 'MX', city: null, postal_code: null })).toBe('MX');
+    for (const none of [null, {}, { country: null }, { country: 'Mexico' }]) expect(to(none)).toBeUndefined();
+  });
+  it("tells the weight in kilograms and the carrier's service, where 17TRACK has them", () => {
+    const facts = (misc: Record<string, unknown> | null) => {
+      const base = history().shipments[0]!;
+      const { weight_kg, service_name } = parse17TrackResponse({ meta: { code: 200 },
+        shipments: [{ ...base, shipment: { ...base.shipment as Record<string, unknown>, misc_info: misc } }] }, number);
+      return [weight_kg, service_name];
+    };
+    expect(facts({ weight_raw: '1.85 LB', weight_kg: '0.84', service_type: 'Expedited Parcels' })).toEqual([0.84, 'Expedited Parcels']);
+    // A weight without its unit is not turned into kilograms.
+    for (const none of [null, {}, { weight_raw: '400', weight_kg: null, service_type: '' }, { weight_kg: 'n/a', service_type: '12' }]) {
+      expect(facts(none)).toEqual([undefined, undefined]);
+    }
+  });
   it("keeps the last mile's number 17TRACK lists, with the carrier it names or whose high rule alone claims it", () => {
     const local = (misc: Record<string, unknown>, recipient?: string): Payload => {
       const base = history().shipments[0]!;

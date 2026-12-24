@@ -268,6 +268,7 @@ No account, cookie, fingerprint or issued token is used.
   when the newest scan's courier follows it (`crawler_codes`) and that courier's carrier's own
   rule claims it, as Hermes Germany's barcode for a parcel wnDirect hands to it. Only one such
   number names one.
+- The country Ship24 says the parcel goes to (`destination_country_code`) is `destination_country`.
 - The aggregator's delivery estimate, courier phone/website and other alternate numbers are
   not kept.
 
