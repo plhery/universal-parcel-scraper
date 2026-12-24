@@ -33,7 +33,8 @@ is asked once the other carriers have missed the number.
 ## Limitations
 
 - An Amazon order that only its buyer's account may open is not found, as on Amazon's other trackers.
-- The merchant's name, the recipient's contact and the proof of delivery are never read.
+- The shop, the recipient, who took the parcel and where it was left are read as [Amazon Shipping](../amazon-shipping/README.md)
+  describes. The recipient's contact and the pictures that prove a delivery are not.
 
 ## Testing
 

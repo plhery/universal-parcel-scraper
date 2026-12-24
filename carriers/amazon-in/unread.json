@@ -1,0 +1,12 @@
+{
+  "eventHistory[].eventMetadata.deliveryAttemptDetails.callToAction.ctaURL": "A link to the page of the same parcel, where the recipient changes the delivery.",
+  "eventHistory[].shipmentType": "Whether the scan belongs to the outward or the return trip, which the scan's code says.",
+  "legType": "Whether the parcel is on its outward or its return trip, which the scans' codes say.",
+  "packageMarketplaceDetail.packageCountryCode": "The country of the marketplace, India for every parcel of this tracker, and not a destination.",
+  "progressMeter.milestoneList[].*": "The page's progress bar, which repeats scans of the history.",
+  "summary.metadata.*.type": "The kind of the value beside it, such as a date or a text.",
+  "summary.metadata.isLastLegCarrierAmazon.value": "Whether Amazon makes the delivery itself, as it does for every parcel of this tracker.",
+  "summary.metadata.lastLegCarrier.stringValue": "The carrier of the last leg, Amazon itself.",
+  "summary.metadata.promisedDeliveryDate.date": "The day first promised; the one Amazon now expects is read.",
+  "summary.valueAddedServices[]": "What the sender ordered with the delivery, such as a check of the address, for which a result has no field."
+}

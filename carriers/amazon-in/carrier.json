@@ -58,12 +58,12 @@
       "eta",
       "provider_code",
       "delivered_at",
+      "sender_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "signature"
     ],
     "discarded": [
-      "sender_name",
-      "signature",
       "delivery_photo"
     ],
     "unavailable": []
