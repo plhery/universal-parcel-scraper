@@ -49,6 +49,7 @@ describe('Dropp HTTP adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel delivered', last_update: null, last_update_local: '2026-05-07T17:05:00', expected_delivery: null,
+      sender_name: 'Sample Shop',
       events: [
         { local_time: '2026-05-07T17:05:00', description: 'Parcel delivered', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-05-06T13:20:00', description: 'Parcel ready for pickup', provider_code: 'consignment', stage: 'ready_for_pickup',
@@ -62,7 +63,7 @@ describe('Dropp HTTP adapter', () => {
         { local_time: '2026-05-02T08:15:00', description: 'Parcel expected', provider_code: 'added', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Sample Shop|12:00/);
+    expect(JSON.stringify(result)).not.toContain('12:00');
   });
 
   it('reads a parcel on its way to Iceland, and the step to the door of a home delivery as out for delivery', () => {

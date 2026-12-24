@@ -87,6 +87,7 @@ export function parseDropp(payload: unknown, raw: string): CarrierResult {
   // Newest first; of two steps in the same minute, the later step comes first.
   const sorted = [...steps].sort((a, b) => (a.local === b.local ? b.order - a.order : a.local < b.local ? 1 : -1));
   const { stage } = furthest;
+  const store = typeof payload.store === 'string' ? clean(payload.store, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -94,6 +95,7 @@ export function parseDropp(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: sorted[0]!.local,
     expected_delivery: null,
+    ...(store ? { sender_name: store } : {}),
     events: sorted.map((item) => item.event),
   };
 }

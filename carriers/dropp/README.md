@@ -40,7 +40,7 @@ makes.
   since the pickup point's own step follows.
 - The clocks are wall clocks to the minute, with no zone. The step on the way to Iceland can be
   recorded abroad, and the reply does not say where, so every clock stays `local_time`.
-- The sender's name is not kept.
+- The shop is the sender's name.
 
 ## Limitations
 
