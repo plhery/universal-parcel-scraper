@@ -51,12 +51,12 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "eta"
-    ],
-    "discarded": [
-      "origin",
+      "eta",
       "destination",
       "signatory"
+    ],
+    "discarded": [
+      "origin"
     ],
     "unavailable": [
       "service_name",

@@ -43,13 +43,13 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
-    ],
-    "discarded": [
+      "scan_times",
       "sender_name",
       "recipient_name",
-      "origin",
       "destination"
+    ],
+    "discarded": [
+      "origin"
     ],
     "unavailable": [
       "location",

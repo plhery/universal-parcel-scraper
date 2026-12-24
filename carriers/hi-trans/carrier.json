@@ -53,13 +53,13 @@
       "location",
       "provider_code",
       "sender_name",
-      "service_name"
+      "service_name",
+      "destination",
+      "signatory"
     ],
     "discarded": [
       "status",
-      "destination",
-      "proof_of_delivery",
-      "signatory"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "offset_timestamps",

@@ -60,13 +60,15 @@
       "status",
       "history",
       "location",
-      "recipient_name"
+      "recipient_name",
+      "weight",
+      "service_name",
+      "destination_country"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule",
       "estimated_delivery",
       "documents"

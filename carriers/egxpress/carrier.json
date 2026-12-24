@@ -63,14 +63,14 @@
       "provider_code",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "weight",
+      "sender_name"
     ],
     "discarded": [
       "origin",
       "destination",
-      "weight",
       "parcel_count",
-      "sender_details",
       "customer_reference",
       "cod_amount",
       "goods_description",

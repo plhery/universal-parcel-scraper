@@ -67,7 +67,9 @@
       "eta",
       "weight",
       "pickup_point",
-      "recipient_name"
+      "recipient_name",
+      "sender_name",
+      "dimensions"
     ],
     "discarded": [
       "volume",
@@ -80,7 +82,6 @@
       "payment_details"
     ],
     "unavailable": [
-      "sender_name",
       "offset_timestamps"
     ]
   },

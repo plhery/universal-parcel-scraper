@@ -69,15 +69,15 @@
       "delivered_at",
       "offset_timestamps",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "courier_name"
     ],
     "discarded": [
       "progress_rail",
       "origin",
       "destination",
-      "sender_name",
       "customer_reference",
-      "courier_name",
       "contact_details",
       "signature",
       "proof_of_delivery"

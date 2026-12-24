@@ -65,12 +65,12 @@
       "delivered_at",
       "offset_timestamps",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "sender_name",
       "recipient_contact",
       "order_contents",
       "weight",

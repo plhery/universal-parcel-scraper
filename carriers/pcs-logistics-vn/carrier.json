@@ -65,15 +65,16 @@
       "provider_code",
       "delivered_at",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "origin",
       "weight",
       "parcel_count",
       "departure_date",
-      "customer_reference",
-      "recipient_name"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

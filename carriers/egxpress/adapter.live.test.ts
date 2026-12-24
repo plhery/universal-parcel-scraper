@@ -12,8 +12,6 @@ describe('EGXPRESS guest domestic tracking', () => {
     expect(result.events!.every((event) => event.description && event.provider_code && !event.time
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
     expect(result.events!.filter((event) => event.provider_code === 'POD').every((event) => event.description === 'Delivered')).toBe(true);
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('cod_amount');
     await expect(carrier.recognize!(process.env.EGXPRESS_TRACKING_NUMBER!)).resolves.toMatchObject({ known: true, lastActivityAt: null,
       lastActivityLocal: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) });
