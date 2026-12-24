@@ -1,8 +1,9 @@
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { statusMap } from './status.js';
 
@@ -65,6 +66,27 @@ function scan(raw: unknown): CarrierEvent {
   };
 }
 
+/** The carrier that brings the parcel and its number there, which the page shows beside Navlungo's own. */
+function deliveringCarrier(shipment: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const partner = carrierIdFromPartner(clean(shipment.carrier_name, 80), clean(shipment.carrier_tracking_url, 500));
+  if (!partner || partner === 'navlungo' || partner === 'unknown') return {};
+  const reference = cleanScalar(shipment.carrier_tracking_id, 64).toUpperCase();
+  return { delivery_carrier: partner, ...(/^(?=.*\d)[A-Z0-9]{8,30}$/.test(reference) && reference !== number ? { delivery_tracking_number: reference } : {}) };
+}
+
+/** The recipient as the page shows them: the name with all but its first letters starred, and the town without its street. */
+function recipient(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const field = (key: string) => {
+    const value = cleanScalar(shipment[key], 120);
+    return /[\p{L}\d]/u.test(value) ? value : '';
+  };
+  const name = field('recipient_name');
+  const city = field('recipient_city');
+  const town = [field('recipient_district'), city].filter(Boolean).join(', ');
+  return { ...(name ? { receiver_name: name } : {}),
+    ...(city ? { receiver_address: [field('recipient_post_code'), town].filter(Boolean).join(' ') } : {}) };
+}
+
 export function parseNavlungo(reply: string, number: string): CarrierResult {
   const shipment = readShipment(reply, number);
   if (!isRecord(shipment.logs) || !Array.isArray(shipment.logs.post)
@@ -77,12 +99,16 @@ export function parseNavlungo(reply: string, number: string): CarrierResult {
   if (events.length === 0) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const description = clean(shipment.post_status_name, 180) || events[0]!.description!;
   const stage = statusMap.stage(String(shipment.post_status), description);
+  const service = clean(shipment.post_type_name, 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: description,
     last_update: null,
     expected_delivery: null,
+    ...(service ? { service_name: service } : {}),
+    ...deliveringCarrier(shipment, number),
+    ...recipient(shipment),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };

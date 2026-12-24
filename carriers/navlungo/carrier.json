@@ -25,7 +25,11 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "service_name",
+    "delivery_partner",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://domestic-track.navlungo.com/en/check/{trackingNumber}/",
@@ -36,6 +40,10 @@
       "status",
       "history",
       "provider_code",
+      "service_name",
+      "delivery_partner",
+      "recipient_name",
+      "recipient_address",
       "parcel_count",
       "weight",
       "progress_rail"
@@ -43,7 +51,11 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "service_name",
+      "delivery_partner",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",

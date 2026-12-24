@@ -1,0 +1,7 @@
+{
+  "[]": "The page component's frame.",
+  "[].data.data.updated_at": "When the record was last written; the scans carry their own clocks.",
+  "[].data.data.sender_name": "The sender's name, starred; it can be a private person's.",
+  "[].data.data.post_desi": "The volumetric weight (desi), which is not the parcel's weight.",
+  "[].data.data.post_package_count": "The number of pieces, for which a result has no field."
+}

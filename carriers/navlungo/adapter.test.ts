@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseNavlungo } from './parser.js';
 
@@ -19,6 +20,18 @@ describe('Navlungo domestic guest tracking', () => {
     expect(result.events?.[4]).toMatchObject({ stage: 'registered', provider_code: '1' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.every(event => event.local_time && !event.time)).toBe(true);
+  });
+
+  it('names the service, the delivering carrier with its number, and the recipient as the page stars them', () => {
+    const result = parseNavlungo(delivered, deliveredNumber);
+    expect(result).toMatchObject({
+      service_name: 'Standart Delivery', delivery_carrier: 'aras-kargo', delivery_tracking_number: '6000000000001',
+      receiver_name: 'De*** Al***', receiver_address: '06690 Çankaya, Ankara',
+    });
+    expect(result).not.toHaveProperty('sender_name');
+    expect(viewerText(result)).not.toMatch(/De\*|06690|Çankaya/);
+    const starred = parseNavlungo(delivered.replace(/"(recipient_(?:name|city|district|post_code)|carrier_name|carrier_tracking_url)":"[^"]*"/g, '"$1":"***"'), deliveredNumber);
+    for (const field of ['receiver_name', 'receiver_address', 'delivery_carrier', 'delivery_tracking_number']) expect(starred).not.toHaveProperty(field);
   });
 
   it('checks the requested delivery number and classifies only the native miss as not found', () => {
