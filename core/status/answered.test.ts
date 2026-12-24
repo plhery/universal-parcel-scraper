@@ -16,7 +16,7 @@ describe('answered requests', () => {
       'We received your instructions to deliver to your neighbour', 'We received your request to reschedule your delivery',
       'Unfortunately we have not been able to deliver your parcel. New delivery date agreed upon.',
       "L'instruction de livraison est transmise et traitée par GLS", 'A opção de alteração de entrega foi salva no sistema GLS e será implementada conforme solicitado.',
-      'Consegna prenotata il 05/11/26', 'Du hast einen neuen Liefertermin am 30.11.2026 von 08:00 - 12:00 Uhr beauftragt.',
+      'Votre Colissimo sera livré à la date convenue entre le destinataire et le site de livraison.', 'Consegna prenotata il 05/11/26', 'Du hast einen neuen Liefertermin am 30.11.2026 von 08:00 - 12:00 Uhr beauftragt.',
       'MUDANÇA DE DESTINO. A incidência já foi gerida e o envio está a avançar novamente. Será entregue na data prevista.',
     ]) expect(isRequestAnswered(wording), wording).toBe(true);
     for (const wording of [
@@ -78,6 +78,7 @@ describe('answered requests', () => {
       'Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet.',
       'Für die Sendung wurde ein WunschNachbar gebucht.',
       'Für die Sendung wurde ein WunschPaketShop gebucht.',
+      'Instruction de livraison reçue',
       'LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.',
       'LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS: CAMBIO DE DIRECCIÓN.',
       'LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS: CAMBIO DE DOMICILIO.',

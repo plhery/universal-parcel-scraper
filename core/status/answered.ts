@@ -42,7 +42,9 @@ const WORDINGS: readonly RegExp[] = [
   /^du hast den liefertermin bestatigt$/,
   /^der liefertermin deines auftrags wurde dir per \S+ mitgeteilt$/,
   /^du hast einen neuen liefertermin am .+ beauftragt$/,
-  // Chronopost, ACS, and the postal event as relays word it.
+  // Chronopost, La Poste, ACS, and the postal event as relays word it.
+  /^instruction de livraison recue$/,
+  /^votre colissimo sera livre a la date convenue entre le destinataire et le site de livraison$/,
   /^(?:new )?delivery instructions? received$/,
   /^delivery instructions (?:are|have been) provided by the (?:recipient|receiver)$/,
   // GOFO, SpeedX, PDN Express, Cainiao's last miles and the lines that relay them.
