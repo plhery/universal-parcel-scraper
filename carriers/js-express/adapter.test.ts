@@ -236,6 +236,15 @@ describe('JS Express tracking adapter', () => {
     expect(kept.events![0]).toMatchObject({ description: '【Sample01】Delivered, Receiver Type:【Self】.', stage: 'delivered' });
   });
 
+  it('tells where USPS or GOFO left a delivered parcel, from the scan that says it', () => {
+    const read = (wording: string) => parseJsExpress(withList([row('2026-05-10 17:30:00', 'Sample Town, TX', wording),
+      row('2026-05-08 19:00:00', 'LAX', 'Delivery to local courier')]), DELIVERED);
+    expect(read('Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 5:30 pm on May 10, 2026 in SAMPLE TOWN, TX 00000.'))
+      .toMatchObject({ current_stage: 'delivered', delivery_note: 'In/At Mailbox' });
+    expect(read('Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）')).toMatchObject({ delivery_note: 'Mailbox' });
+    expect(read('Delivered by post man')).not.toHaveProperty('delivery_note');
+  });
+
   it('moves a courier\'s place into the location, stages a delivery without who took it or a phone, and shows both', () => {
     expect(jsExpressScan('Delivered (Sample Town, ON)', 'Sample Town')).toEqual({ description: 'Delivered', location: 'Sample Town, ON' });
     // A place the label does not name stays in the wording.

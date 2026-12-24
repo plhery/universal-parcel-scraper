@@ -50,7 +50,7 @@ function statedMinute(wording: string): string | undefined {
 // Where USPS and GOFO say they left a parcel, in the words they always use: "Delivered, In/At Mailbox", "Delivered,
 // Door/Yard." A town after the comma ("Delivered, Example Town") is no such spot.
 const LEFT_AT = new RegExp(String.raw`^Delivered(?:,| by) (In/At Mailbox|Mailbox|Front Door/Porch|Porch|Door/Yard|Parcel Locker|PO Box|Mail Room`
-  + String.raw`|Front Desk/Reception(?:/Mail Room)?|Garage(?:[ /or]+Other [A-Za-z/ ]+? at Address)?|Left with Individual|To Agent)(?=\s*(?:[.\-]|$))`, 'i');
+  + String.raw`|Front Desk/Reception(?:/Mail Room)?|Garage(?:[ /or]+Other [A-Za-z/ ]+? at Address)?|Left with Individual|To Agent)(?=\s*(?:[.\-]|, PIN:|$))`, 'i');
 
 /** Where the courier left a delivered parcel, as a row copied from USPS or GOFO says it, or nothing. */
 export const hualeiLeftAt = (wording: string | undefined): string => LEFT_AT.exec(wording ?? '')?.[1] ?? '';

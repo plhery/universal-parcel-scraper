@@ -190,6 +190,11 @@ describe('YunExpress captured response projection', () => {
     const result = parse(payload, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-20T13:39:00-04:00' });
     expect(result.events?.[1]!.stage).toBe('in_transit');
+    expect(result).not.toHaveProperty('delivery_note');
+    // GOFO's words name where the parcel was left.
+    item.TrackInfo.LastTrackEvent.ProcessContent = 'Delivered, Door/Yard. Please contact the sender.';
+    item.TrackData.ProcessGroupList[0].ProcessDetailList[0].ProcessContent = 'Delivered, Door/Yard. Please contact the sender.----Example facility';
+    expect(parse(payload, NUMBER)).toMatchObject({ current_stage: 'delivered', delivery_note: 'Door/Yard' });
     item.TrackInfo.LastTrackEvent.ProcessContent = 'Different description';
     expect(() => parse(payload, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });

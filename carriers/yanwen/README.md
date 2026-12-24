@@ -135,6 +135,9 @@ offset are the town's clock. Canada Post's notices ("Expected delivery date
 updated") stand an hour after the scan or notice they go with and take its time.
 The page lists its rows by their digits, so the adapter orders them by instant.
 
+Where USPS's or GOFO's delivery says it left the parcel ("Delivered, Front Door/Porch") is the
+`delivery_note`.
+
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog
 knows it and its own detection offers the reference. A bare brand ("DHL", "J&T")

@@ -13,6 +13,7 @@ import { isRecord } from '../../core/types.js';
 import { countryZones, mainZone, otherRegionZones } from '../../places/zones.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
@@ -595,6 +596,7 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
     };
   }
   const newest = events[0]!;
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(events.find((event) => event.stage === 'delivered')?.description) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source! } : {}),
@@ -604,6 +606,7 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...destination,
     ...(events.some((event) => COLIS_PRIVE.test(event.description ?? '')) ? { delivery_carrier: 'colis-prive' } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
     ...(ahead ?? {}),

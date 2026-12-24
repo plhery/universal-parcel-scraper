@@ -262,6 +262,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   Nachbarn ist【…】"), the signatory too. A row keeps the phone it gives, such as the local courier's in JS
   Express's notice, whose English takes it in brackets, and is staged without it. A phone's label with nothing after it, "当地电话：" or
   "Local phone number:/", is left out.
+- Where USPS's or GOFO's delivery says it left the parcel ("Delivered, In/At Mailbox") is the
+  `delivery_note`.
 
 ## Limitations
 

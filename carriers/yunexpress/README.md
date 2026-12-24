@@ -157,7 +157,8 @@ its last, until a newer scan passes it; no public sample shows one, so a date in
 year, a month and a day is only named as unread. Notes that open beside a scan, a proof of
 delivery's pictures and the history of a parcel sent again under a new number have places in the
 page's script, and are not read: no public sample shows what they hold. A delivery of GOFO's can
-carry coordinates, which are the recipient's door and not a facility: they are not told. The
+carry coordinates, which are the recipient's door and not a facility: they are not told. Where its
+words, or USPS's, say the parcel was left ("Delivered, Door/Yard") is the `delivery_note`. The
 customer's order number only binds a lookup made by it and is never reported. The consignee's name
 and address become `receiver_name` and `receiver_address`. A reply without the consignee gives the
 name on its latest event.

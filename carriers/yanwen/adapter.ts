@@ -15,6 +15,7 @@ import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { isEmileScan, relaysEmile } from '../js-express/clock.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { isYanwenPlaceholder } from './app.js';
@@ -467,6 +468,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const handoff = lastMile !== number && /^[A-Z0-9]{4,40}$/.test(lastMile) ? lastMile : '';
     const notes = block.find('.addNotes p').toArray().map((line) => clean($(line).text(), 300));
     const point = ['ready_for_pickup', 'delivered'].includes(stage ?? reading(heading)) ? pickupPoint(events) : '';
+    const leftAt = hualeiLeftAt(delivery?.description);
     const partner = handoff ? distributor(notes, handoff, events.flatMap((event) => event.location || []), country) : undefined;
     results.push({ status, ...(stage ? { current_stage: stage } : {}),
       last_status_text: (yanwenCodeOnly(latest.description ?? '') ? heading : latest).description, last_update: latest.time ?? null,
@@ -474,7 +476,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
       ...(delivery ? { delivered_at: delivery.time } : {}), ...(parcel !== number ? { canonical_tracking_number: parcel } : {}),
       ...(handoff ? { delivery_tracking_number: handoff, ...(partner ? { delivery_carrier: partner } : {}) } : {}),
       ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), ...(point ? { pickup_point: point } : {}),
-      events: events.slice(0, 100).map(atHomeTerminal) });
+      ...(leftAt ? { delivery_note: leftAt } : {}), events: events.slice(0, 100).map(atHomeTerminal) });
   }
   // The server renders desktop and mobile copies. Require them to agree so
   // responsive duplicates cannot silently hide a different result.

@@ -531,7 +531,7 @@ describe('Hualei track interface', () => {
 describe('rows copied from USPS and GOFO', () => {
   it('reads where the parcel was left from the words they always use, and no town or person', () => {
     for (const [wording, spot] of [['Delivered, In/At Mailbox', 'In/At Mailbox'], ['Delivered, Door/Yard. For delivery issues, contact GOFO', 'Door/Yard'],
-      ['Delivered, Front Door/Porch -> Your item was delivered', 'Front Door/Porch'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered by Mailbox', 'Mailbox'],
+      ['Delivered, Front Door/Porch -> Your item was delivered', 'Front Door/Porch'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered by Mailbox', 'Mailbox'], ['Delivered by Mailbox, PIN: No, Door NO: -.', 'Mailbox'],
       ['Delivered, Garage or Other Location at Address', 'Garage or Other Location at Address'], ['Delivered, Parcel Locker -', 'Parcel Locker']] as const) {
       expect(hualeiLeftAt(wording), wording).toBe(spot);
     }

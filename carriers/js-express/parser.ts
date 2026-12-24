@@ -13,6 +13,7 @@ import { readLateAcceptances } from '../../providers/shared/acceptance.js';
 import { countryZones, hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyTime, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
 import { kennedyCustomsInUtc } from '../ock-cn/clock.js';
@@ -611,6 +612,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   const moved = (event: CarrierEvent) => event.stage && event.stage_source !== 'none';
   const current = events.find((event) => moved(event) && event.stage !== 'pending') ?? events.find(moved);
   const stage = current?.stage as Stage | undefined;
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(current!.description) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -619,6 +621,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(stage === 'delivered' && receivers.get(current!) ? { signed_by: receivers.get(current!) } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null
       : (stage === 'out_for_delivery' ? roundDay(current!) : null) ?? estimateDay(waybill),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),

@@ -21,6 +21,7 @@ import { hasSeveralClocks, keepsZone, mainZone } from '../../places/zones.js';
 import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
 import { emileStage } from '../emile/status.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, isCttExpressRow, namesCttExpress, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
@@ -522,10 +523,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const stage = classified?.stage;
   // The first event is the exact latest event, so its code belongs to it.
   const status = classified?.status ?? yunExpressCodeStatus(last.TrackingStatus) ?? 'unknown';
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(decided?.description) : '';
   return { ...(ordered ? { canonical_tracking_number: ordered } : {}), status, ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
-    ...(stage === 'delivered' && decided?.time ? { delivered_at: decided.time } : {}),
+    ...(stage === 'delivered' && decided?.time ? { delivered_at: decided.time } : {}), ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(status === 'delivered' || stage?.startsWith('return') ? {} : plannedDelivery(info, dated)),
     ...(handoff ? { delivery_tracking_number: handoff, ...(partner ? { delivery_carrier: partner } : {}) } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), events: dated.slice(0, 100) };

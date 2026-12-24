@@ -188,6 +188,8 @@ numbers `shouwu-1` offers.
   map reads on its own gives the row its stage.
 - A last mile's notice can name the recipient's e-mail address, as DPD's "Predict information sent
   to: …". Results drop it, as they do for every carrier.
+- Where USPS's or GOFO's delivery says it left the parcel ("Delivered, In/At Mailbox") is the
+  `delivery_note`.
 - The destination is `order.countryCodeTwo`. The status text (`traceStatusDesc`) and the
   destination's name are not read.
 - The request carries the page's `x-locale`, `zh-cn` unless a visitor chose another language.

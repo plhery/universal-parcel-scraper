@@ -129,6 +129,11 @@ describe('Yanwen result projection', () => {
       delivered_at: '2026-03-05T12:00:00+01:00' });
   });
 
+  it('tells where USPS or GOFO left a delivered parcel, from the scan that says it', () => {
+    expect(parse(reworded('Delivered, Front Door/Porch', true).html(), NUMBER)).toMatchObject({ current_stage: 'delivered', delivery_note: 'Front Door/Porch' });
+    expect(parse(reworded('Delivered by Example DO', true).html(), NUMBER)).not.toHaveProperty('delivery_note');
+  });
+
   it.each([
     ['正在派送', 'out_for_delivery', 'out_for_delivery'], ['到达待取', 'out_for_delivery', 'ready_for_pickup'], ['制单完成', 'pending', 'registered'],
     ['投递失败', 'exception', 'failed_attempt'], ['包裹异常', 'exception', 'exception'], ['包裹退回', 'exception', 'returned'],
