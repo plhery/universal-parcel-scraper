@@ -9,6 +9,7 @@ import { adapter, FOLLOWMONT_BOOKING_API, FOLLOWMONT_TRACE_API, FollowmontTracke
 import { followmontBookingWindow, normalizeFollowmontNumber, parseFollowmontBooking, parseFollowmontTrace } from './parser.js';
 import { followmontMappedStage, followmontStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '12345679';
 const IN_TRANSIT = 'P123456789';
@@ -66,8 +67,11 @@ describe('Followmont HTTP adapter', () => {
       { local_time: '2026-03-02T10:05:00', location: 'SAMPLETON', description: 'Pickup', provider_code: 'PICKUP', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    // Addresses, parties, the account code and handling notes stay out.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE ST|SAMPLE RD|PTY LTD|SAMPLE001|TRACE MATCH|0000|-000\d/);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER PTY LTD', receiver_name: 'EXAMPLE RECEIVER PTY LTD',
+      receiver_address: '2 SAMPLE RD\nTESTVILLE QLD 0000' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE RECEIVER|SAMPLE RD/);
+    // The pickup address, the account code and handling notes stay out.
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE ST|SAMPLE001|TRACE MATCH|-000\d/);
   });
 
   it('keeps the estimate in transit, a booking row without a stage and no address as a place', () => {
@@ -82,13 +86,14 @@ describe('Followmont HTTP adapter', () => {
       ['2026-07-06T14:10:00', 'PICKUP', 'SAMPLE CREEK', 'accepted'],
       ['2026-07-03T11:00:00', 'ADDED', null, null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/TEST LANE|EXAMPLE AVE|SAMPLE SUPPLIES|TEST CUSTOMER|SAMPLE DOCK|SAMPLE002/);
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE AVE|SAMPLE DOCK|SAMPLE002/);
   });
 
   it('reads a consignment the freight system holds without scans as booked', () => {
     const empty = changed('in-transit', (consignment) => { consignment.Events = []; });
     expect(parseFollowmontTrace(empty, IN_TRANSIT)).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_status_text: 'Shipment Info Received', last_update: null, expected_delivery: '2026-07-09', summary_only: true, events: [] });
+      last_status_text: 'Shipment Info Received', last_update: null, expected_delivery: '2026-07-09', summary_only: true, events: [],
+      sender_name: 'SAMPLE SUPPLIES', receiver_name: 'TEST CUSTOMER', receiver_address: '4 TEST LANE\nEXAMPLE DOWNS QLD 0000' });
     const unlisted = changed('in-transit', (consignment) => { delete (consignment as Row).Events; });
     expect(parseFollowmontTrace(unlisted, IN_TRANSIT)).toMatchObject({ current_stage: 'registered', summary_only: true });
     const recorded = changed('in-transit', (consignment) => { consignment.Events = consignment.Events.slice(0, 1); });

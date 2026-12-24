@@ -40,8 +40,9 @@ New South Wales. Tracked through the lookups its Track & Trace page makes.
 - The estimate is a calendar day the reply writes as its last second, and is dropped after a
   delivery. The system writes 30 December 1899 where it has no date; such an estimate is empty
   and such an event is left out. A location with a digit is an address or a dock, not a town.
-- Addresses, the sender, the receiver, the account code, delivery-proof flags, item barcodes
-  and handling notes are not kept, nor the booking's suburbs, zones and dates.
+- The sender, the receiver and the delivery address are read. The pickup address, the account
+  code, delivery-proof flags, item barcodes and the depots' handling notes are not kept, nor the
+  booking's suburbs, zones and dates.
 - No recognition: no detection rule offers Followmont's numbers.
 
 ## Limitations

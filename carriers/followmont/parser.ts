@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { followmontStage, isFollowmontBookkeeping } from './status.js';
 
@@ -108,6 +108,15 @@ function scanOf(row: unknown): Scan | null {
   };
 }
 
+/** The parties of the consignment, and the delivery address, whose street the reply parts from its town with two spaces. */
+function partiesOf(consignment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const [sender, receiver] = [cleanScalar(consignment.Sender, 120), cleanScalar(consignment.Reciever, 120)];
+  const address = typeof consignment.DeliveryAddress === 'string'
+    ? consignment.DeliveryAddress.trim().split(/\s{2,}/).map((line) => clean(line, 160)).filter(Boolean).slice(0, 5).join('\n') : '';
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}) };
+}
+
 /** A consignment Followmont holds without an event, as the page shows it. */
 function booked(expected: string | null): CarrierResult {
   return { status: languageStageStatus('registered'), current_stage: 'registered', current_stage_source: 'carrier_map',
@@ -121,8 +130,8 @@ function booked(expected: string | null): CarrierResult {
  * order; `Status: "N"` with "Not Found" means the system holds none, and gives
  * `null` so the bookings can be asked.
  *
- * The consignment must name the whole number asked. Its addresses, sender,
- * receiver, account code, delivery-proof flags and handling notes are not read.
+ * The consignment must name the whole number asked. Its pickup address,
+ * account code, delivery-proof flags and handling notes are not read.
  */
 export function parseFollowmontTrace(payload: unknown, raw: string): CarrierResult | null {
   const number = normalizeFollowmontNumber(raw);
@@ -163,7 +172,7 @@ export function parseFollowmontTrace(payload: unknown, raw: string): CarrierResu
     events.unshift(scan.event);
   }
   const expected = estimate(consignment);
-  if (!events.length) return booked(expected);
+  if (!events.length) return { ...booked(expected), ...partiesOf(consignment) };
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
@@ -177,6 +186,7 @@ export function parseFollowmontTrace(payload: unknown, raw: string): CarrierResu
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: stage && FINAL.has(stage) ? null : expected,
+    ...partiesOf(consignment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
