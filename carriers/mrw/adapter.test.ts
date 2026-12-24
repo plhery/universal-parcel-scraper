@@ -53,6 +53,11 @@ describe('MRW anonymous tracking', () => {
       pickup_point: 'LIBRERIA EJEMPLO, CALLE EJEMPLO 1, 40000 MUESTRA' });
     const collected = parseMrwHistory(fixture('history').replace('<td>02600 Ejemplo</td>', '<td>40000 Muestra</td>'), NUMBER, summary());
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'LIBRERIA EJEMPLO, CALLE EJEMPLO 1, 40000 MUESTRA' });
+    // The page's own link names the place, the point, its address over two lines, its phone and its hours.
+    const linked = (phone: string) => parseMrwHistory(waiting.replace(/openMap\([^)]*\)/, `openMap(0, 0, '40000 Muestra', 'LIBRERIA EJEMPLO', `
+      + `'Calle Ejemplo, 1, Local 2<br>40000 Muestra (Muestra)', '${phone}', 'De 10:00 a 16:00')`), NUMBER, current).pickup_point;
+    expect(linked('')).toBe('LIBRERIA EJEMPLO\nCalle Ejemplo, 1, Local 2\n40000 Muestra (Muestra)');
+    expect(linked('900000000')).toBe(linked(''));
     // Without an address in the link, there is none to give.
     expect(parseMrwHistory(waiting.replace(/openMap\([^)]*\)/, 'openMap(0, 0)'), NUMBER, current).pickup_point).toBeUndefined();
   });

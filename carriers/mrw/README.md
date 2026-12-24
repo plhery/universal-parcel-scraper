@@ -60,9 +60,9 @@ zone: the office town's, else the nearest row's ([clocks](../../places/README.md
 The newest row's instant is the last update, and the delivery's when it
 delivered.
 
-The place of a hand-over to a PointCorner links to its map. The address that
-link holds is the `pickup_point` while the parcel waits there and once it was
-collected there; the coordinates are not read.
+The place of a hand-over to a PointCorner links to its map. The point's name and
+address in that link are the `pickup_point` while the parcel waits there and once it was
+collected there; its coordinates, phone and hours are not read.
 
 The adapter queries www.mrw.es, which words statuses in Spanish. www.mrw.pt renders
 the same history in Portuguese; the status map reads both, so relayed Portuguese

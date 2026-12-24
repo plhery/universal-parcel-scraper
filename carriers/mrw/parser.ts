@@ -119,11 +119,15 @@ function officeZone(location: string, points: ReadonlySet<string>, townZones: Re
   return province === 52 ? 'Europe/Gibraltar' : province === 60 ? 'Europe/Andorra' : null;
 }
 
-/** The address of the pickup point a row's place links to: the text its map link opens the map with. */
+/**
+ * The pickup point a row's place links to, from the text its map link opens the map with: the place, the point's name, its
+ * address over two lines, its phone and its hours. It gives the name and the address, or the one text a shorter link holds.
+ */
 function pointAddress(link: string | undefined): string {
   const args = /openMap\(([^()]*(?:\([^()]*\)[^()]*)*)\)/.exec(link ?? '')?.[1] ?? '';
-  return [...args.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, text]) => clean(text!.replace(/\\(.)/g, '$1'), 200))
-    .filter((text) => /\p{L}{2}/u.test(text)).join('\n');
+  const texts = [...args.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, text]) => text!.replace(/\\(.)/g, '$1'));
+  const lines = texts.length === 5 ? [texts[1]!, ...texts[2]!.split(/<br\s*\/?>/i)] : texts.length === 1 ? texts : [];
+  return lines.map((text) => clean(text, 200)).filter((text) => /\p{L}{2}/u.test(text)).join('\n');
 }
 
 /** A wall clock's instant in the zone; none for a clock the zone skips when its clocks go forward. */
