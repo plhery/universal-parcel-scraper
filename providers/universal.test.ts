@@ -450,6 +450,18 @@ describe('universal discovery chain', () => {
     await expect(tracker.fetchSource('Track123', '50417268', 20_000, null, null, undefined, null, 'dhl')).rejects.not.toMatchObject({ reason: 'short_number' });
   });
 
+  it('gives a waiting parcel the point its scan names, in the form of the carrier that wrote it, and its last day', async () => {
+    const waiting = (description: string) => new UniversalTracker({ providers: ['Ship24'], browserLookup: vi.fn().mockResolvedValue({ ...seen('Ship24', 'ready_for_pickup'),
+      events: [{ time: '2026-08-31T18:50:50.000Z', description, stage: 'ready_for_pickup' }] }) }).fetchSource('Ship24', number, 20_000);
+    for (const [description, point] of [
+      ['Przesyłka oczekuje na odbiór w Automat DHL BOX 24/7:Przykładowa 1 00-000 Przykładowo Godziny otwarcia: Pon.00:00 - 23:59', 'Automat DHL BOX 24/7\nPrzykładowa 1 00-000 Przykładowo'],
+      ['快件已由兔兔快递员示例快递员送达菜鸟驿站暂存,取件地址:示例路1号示例驿站,请及时取件。', '菜鸟驿站\n示例路1号示例驿站'],
+      ['您的快件已到达[代收点](示例百货)示例路1号，请及时取件', '示例百货\n示例路1号'],
+    ]) expect((await waiting(description!)).pickup_point, description).toBe(point);
+    expect((await waiting('5 days left to pick up the parcel from the Locker')).pickup_deadline).toBe('2026-09-05');
+    expect(await waiting('快件已由兔兔快递员示例快递员送达代收点暂存,请及时取件。')).not.toHaveProperty('pickup_point');
+  });
+
   it('takes an answer for a number that short only when it names the carrier, its brand or the partner after its own leg', async () => {
     const answer = (names: string[], discovered?: string, partner?: string): CarrierResult => ({
       status: 'delivered', current_stage: 'delivered', last_update: '2026-01-02T12:00:00.000Z',

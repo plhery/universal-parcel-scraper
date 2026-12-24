@@ -515,8 +515,9 @@ place; J&T Express Australia's depots give none), then its planned scans are hel
 letters restored, local clocks dated, a UPU office of exchange's code ("DEFRAA") shown as its
 town, repeats read once, late registrations and an unstaged newest scan read as no step back, a
 USPS partner's rows written ahead of the parcel read as its pre-advice
-([preAdvice.ts](places/preAdvice.ts)), and a missed delivery whose address was corrected since read as on its way
-([answered.ts](core/result/answered.ts)), as in universal providers' answers. It and
+([preAdvice.ts](places/preAdvice.ts)), a missed delivery whose address was corrected since read as on its way
+([answered.ts](core/result/answered.ts)), and the pickup point and last day a waiting parcel's own scans name read
+where the answer has none ([waiting.ts](core/result/waiting.ts)), as in universal providers' answers. It and
 `UniversalTracker` hand adapters and providers the normalized number, as `createTracker()` does: a number stored as typed, with a
 letter O for a zero in an S10 serial, reaches them corrected. A caller that holds a delivery
 estimate can pass it as `knownEstimate` with the `last_update` it came with: an adapter whose
@@ -526,7 +527,8 @@ shows. An answer without an estimate says nothing about an earlier one; a carrie
 estimate no longer holds, without a new one, marks the answer `expected_delivery_withdrawn`. An estimate
 ends with the delivery or the return, even when the carrier's reply still shows it. Until
 when a waiting parcel can be collected goes in `pickup_deadline`, only as the carrier states it for
-that parcel: a rule its site prints for every parcel, such as seven days, is none. An adapter with `recordsSteps` reports its own lookup, so dispatch
+that parcel, as a day or as the days its notice gives from its scan: a rule its site prints for every parcel, such as
+seven days, is none. An adapter with `recordsSteps` reports its own lookup, so dispatch
 does not wrap its telemetry a second time. The errors a `StepRecorder` receives keep what
 explains a failure, the tracking number, postcode or phone digits in a query or body included,
 and no house number or credential where a serializer finds it: `UpstreamHttpError` and `UpstreamNetworkError`

@@ -35,6 +35,7 @@ import { withoutSecondWordings } from '../core/result/twoWordings.js';
 import { readAnsweredProblems } from '../core/result/answered.js';
 import { readBookedDay } from '../core/result/booked.js';
 import { readRoundHours, readUspsRounds } from '../core/result/round.js';
+import { readWaiting } from '../core/result/waiting.js';
 import { withUspsLabels } from '../core/result/uspsSentence.js';
 import { withPlainWords } from '../core/result/plainWords.js';
 import { withReturnStates } from '../core/status/returnState.js';
@@ -63,6 +64,9 @@ export type { UniversalSource } from './shared/result.js';
 
 export * from './plan.js';
 import { linkTokenKept } from './linkToken.js';
+import { dhlPolandPoint } from '../carriers/dhl-ecommerce-pl/status.js';
+import { jAndTCnPickupPoint } from '../carriers/j-and-t-cn/wording.js';
+import { ytoPickupPoint } from '../carriers/yto/wording.js';
 import { universalPlan, universalSourceBudget, universalSourcePatience } from './plan.js';
 
 /**
@@ -73,6 +77,9 @@ import { universalPlan, universalSourceBudget, universalSourcePatience } from '.
 const MIN_SOURCE_BUDGET_MS = 50;
 /** The longest number providers are asked about only for a named carrier. */
 const SHORT_NUMBER_LENGTH = 7;
+
+/** Carriers whose own adapters read the pickup point from the sentence that providers pass on. */
+const POINT_READERS = [dhlPolandPoint, jAndTCnPickupPoint, ytoPickupPoint];
 
 const FACTORIES = {
   'Ship24': ship24Adapter,
@@ -242,9 +249,9 @@ export class UniversalTracker {
     }
     const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
       withUspsLabels(withScopedWording(withOneWording(withPlainWords(result), source), source)), source)))));
-    return nameExchangeOffices(readAnsweredProblems(withReturnStates(withVintedGoDrop(withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
+    return readWaiting(nameExchangeOffices(readAnsweredProblems(withReturnStates(withVintedGoDrop(withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutPlacelessCopies(withoutSecondWordings(withoutRepeatedScans(history, { distinguishCodes: true })),
-        { distinguishCodes: true })))), carrier)), carrier))));
+        { distinguishCodes: true })))), carrier)), carrier)))), POINT_READERS);
   }
 
   /** One provider adapter, built from this tracker's environment. */

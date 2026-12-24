@@ -29,11 +29,14 @@ export function jAndTCnReceiver(sentence: string): string {
 const POINTS = [/^您的快件已暂存于【([^【】]{1,100})】/u, /^快件已由兔兔快递员[^，,。；;！!]{0,40}?送达([^，,。；;！!]{1,20}?)暂存/u,
   /^您的包裹已等候多时，暂由【([^【】]{1,100})】/u];
 
+/** What J&T calls any point that keeps parcels, which names none without its address. */
+const UNNAMED = /^(?:代收点|驿站|快递柜|智能柜|自提柜|自提点)$/u;
+
 /** The pickup point a sentence says keeps the parcel: its name, then its address when the sentence gives one (取件地址). */
 export function jAndTCnPickupPoint(sentence: string): string {
   const name = POINTS.map((pattern) => pattern.exec(sentence.trim())?.[1]!.trim()).find(Boolean);
-  const address = /取件地址\s*[:：]\s*([^，,。；;]{2,120})/u.exec(sentence)?.[1]!.trim();
-  return name ? [name, address].filter(Boolean).join('\n') : '';
+  const address = /取件地址\s*[:：]\s*([^，,。；;]{2,120})/u.exec(sentence)?.[1]!.trim().replace(/^【([^【】]*)】$/u, '$1');
+  return name && (address || !UNNAMED.test(name)) ? [name, address].filter(Boolean).join('\n') : '';
 }
 
 /** A hub or site's name: no brackets and no run of three digits, as a phone or an address has. */
