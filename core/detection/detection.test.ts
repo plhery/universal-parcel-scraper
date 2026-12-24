@@ -1321,6 +1321,15 @@ describe('the detection engine', () => {
     for (const text of ['Parcel 12 34 or so', 'Colis 123 45 euros']) expect(parseTrackingInput(text).source, text).toBe('none');
   });
 
+  it('reads a number between the underscores a mail app marks a link’s words with, and leaves one inside a word', () => {
+    // Synthetic numbers and hosts.
+    for (const [text, number] of [
+      ['_1ZDEMO202600000001[https://shop.example/_t/c/A1B2]', '1ZDEMO202600000001'], ['_1ZDEMO202600000001_', '1ZDEMO202600000001'],
+      ['Tracking: _384756102938_', '384756102938'], ['see 1ZDEMO202600000001_A1 for details', ''], ['BTS_1234567890', 'BTS_1234567890'],
+      ['https://shop.example/a?ref=_1ZDEMO202600000001', ''],
+    ] as const) expect(parseTrackingInput(text).trackingNumber, text).toBe(number);
+  });
+
   it("reads no bank account and no scan's date as an Amazon number", () => {
     // Accounts from the IBAN registry's own examples.
     for (const [text, number] of [
@@ -1333,6 +1342,10 @@ describe('the detection engine', () => {
       expect(recognizedNumberInText(text) ?? '', text).toBe(number);
       expect(parseTrackingInput(text).carrier, text).not.toBe('amazon-logistics');
     }
+    // Nor as any other: its label says what it is.
+    for (const text of ['IBAN BE68 5390 0754 7034', 'IBAN: DE89 3704 0044 0532 0130 00', 'IBAN BE68539007547034']) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '', source: 'none' });
+    }
     // Amazon's own digits are read in groups, whole beside another number, and after a country's letters.
     for (const [text, number] of [
       ['Your parcel: FR 0000-000001', 'FR 0000-000001'], ['Parcel DE1234567890 2 items', 'DE1234567890'], ['PL 99 99 99 99 99, today', 'PL 99 99 99 99 99'],
@@ -1344,7 +1357,16 @@ describe('the detection engine', () => {
       // Two numbers name none, as "or" between them says; a label's first number stays its own.
       ['01234567890128\n01234567890135', ''], ['384756102938 384756102949', ''], ['5555666677 and 7777888899', ''],
       ['Tracking 01234567890128 01234567890135', '01234567890128'],
-      ['1234567899 04.12.2026', '1234567899'], ['2026-12-04 1234567899', '1234567899'], ['Tracking 1234 5678 9012 04.12.2026', '1234 5678 9012'],
+      ['1234567899 04.12.2026', '1234567899'], ['2026-12-04 1234567899', '1234567899'],
+      ['20261204 1234567899', '1234567899'], ['Tracking 20261204 1234567899', '1234567899'],
+      ['Votre colis 20261204 1234567899 arrive demain', '1234567899'],
+      ['12345678901\n20261204', '12345678901'],
+      // No calendar day, or beside a number no longer than itself, eight digits are a group. So is a day where a
+      // carrier's number has one: the first of APC Overnight's, the last of SEUR's.
+      ['20261204 01234567890123', '20261204 01234567890123'], ['Tracking 20261204 01234567890123', '20261204 01234567890123'],
+      ['1234567890123 20261204', '1234567890123 20261204'],
+      ['20261304 1234567899', '20261304 1234567899'], ['20261204 12345678', '20261204 12345678'],
+      ['Tracking 1234 5678 9012 04.12.2026', '1234 5678 9012'],
       ['Tracking 01234567890128\nTel 0800 123 4567', '01234567890128'],
       // Joined, these would fit Colis Privé's and Ecoscooting's shapes for certain.
       ['515596488142\n10115 Berlin', ''], ['16497000004159 24.12.2026', '16497000004159'],
@@ -1360,6 +1382,7 @@ describe('the detection engine', () => {
       'Tracking 1234 5678 or 9999 8888', 'Suivi colis 12 10 2026 merci',
       // Year first too, whether the label is the whole entry or starts a sentence.
       "Date d'envoi : 2026-11-12", 'Fecha de envío: 2026-11-12', 'Data di spedizione: 2026-11-12', 'Tracking: 2026-11-12',
+      "Date d'envoi : 20261112", 'Fecha de envío: 20261112', 'Date du colis 20261112', 'Ship date 20261112',
       'Tracking: 2026/11/12', 'Tracking: 2026.11.12.', 'Tracking: 2026 11 12', 'Votre colis du 2026-11-12 arrive demain']) {
       expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '', source: 'none' });
       expect(keywordNumberInText(text), text).toBeUndefined();
@@ -1369,6 +1392,7 @@ describe('the detection engine', () => {
       expect(parseTrackingInput('Tracking number ' + groups.join(separator)).trackingNumber).toBe(groups.join(separator));
     }
     expect(parseTrackingInput('Tracking number 2024 02 29').source).toBe('none');
+    expect(parseTrackingInput("Date d'envoi : 20261112\nNuméro de suivi : 1234567899").trackingNumber).toBe('1234567899');
     // A number of the same length is still read.
     expect(keywordNumberInText('Tracking: 20261112')).toBe('20261112');
   });

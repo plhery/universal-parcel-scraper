@@ -11,7 +11,7 @@ import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../catalog/postcode.js';
-import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isDateToken, keywordNumberMatchInText, numberBesideName, numberOfNamed, recognizedNumberInScan, type CandidateScan } from './candidates.js';
+import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isCompactDate, isDateToken, isDayBeforeNumber, keywordNumberMatchInText, numberBesideName, numberOfNamed, recognizedNumberInScan, withoutLabelledDates, type CandidateScan } from './candidates.js';
 import { pathCarriedAddress } from './carriedAddress.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
@@ -166,6 +166,11 @@ const GLUED_TRACKING_WORD = new RegExp(`^(?:${TRACKED})[.:#_-]*(?=\\p{L})`, 'iu'
 const TRAILING_TRACKING_WORD = new RegExp(`[.:#_-]*(?:${TRACKED})$`, 'iu');
 // What a page's copy button says once pressed, selected with the number beside it: "01234567890128Copied!".
 const COPIED = /(?<=\d[A-Z]{0,3})\s*(?:copied|copié|kopiert|copiado|copiato|gekopieerd|skopiowano)!?$/iu;
+// Underscores at a word's edge, a mail app's mark of a link's words: "_1ZDEMO202600000001[https://…]". Inside a word, one
+// is the number's own.
+const EDGE_MARKS = /(?<=^|[\s([{"'*:])_+(?=[\p{L}\d])|(?<=[\p{L}\d])_+(?=$|[\s()[\]{}"'*,;:])/gu;
+// A bank account behind its label: "IBAN BE68 5390 0754 7034".
+const LABELLED_ACCOUNT = /^iban[\s:.]*[A-Z]{2}\d{2}(?=[A-Z\d\s])/i;
 // A label of another number: an order's, a customer's, an invoice's, a phone's or a voucher's.
 const OTHER_NUMBER = /order|bestell|auftrag|commande|pedido|ordine|zam[oó]wieni|kunden|customer|client|rechnung|invoice|factur|telefon|phone|gutschein|voucher|coupon|rabatt|promo/iu;
 // A word among the groups of an entry. The letters a number prints apart are
@@ -201,17 +206,23 @@ function numberAndWords(entry: string): { number: string; words: string; carrier
 /**
  * The numbers of an entry that white space parts, when it holds several or a date or a phone's number beside one;
  * undefined when it can be one number in groups. Those are short: two of ten characters or more are two numbers. Two of
- * eight, or one of ten beside other digits, are parted only where no carrier's shape fits them together.
+ * eight, or one of ten beside other digits, are parted only where no carrier's shape fits them together. A day printed
+ * with no separator is a date before one of ten characters or more ("20261112 1234567899"), and after it by the same
+ * rule: SEUR's twenty-one digits end with one.
  */
 function numbersApart(entry: string): string[] | undefined {
   const groups = entry.split(/\s+/).filter((group) => /\d/.test(group));
   if (groups.length < 2) return undefined;
   const { confidence } = detectCarrierMatch(entry);
   if (confidence === 'high') return undefined;
-  const undated = groups.filter((group) => !isDateToken(group));
+  const isLong = (group: string) => /^[A-Z0-9]{10,}$/i.test(group);
+  const isDay = (group: string, index: number) => isCompactDate(group) && (confidence === 'none'
+    ? groups.some((other) => isLong(other) && detectCarrierMatch(other).confidence !== 'none')
+    : isLong(groups[index + 1] ?? '') && isDayBeforeNumber(group, groups[index + 1]!));
+  const undated = groups.filter((group, index) => !isDateToken(group) && !isDay(group, index));
   if (undated.length && undated.length < groups.length) return numbersApart(undated.join(' ')) ?? [undated.join(' ')];
   const whole = groups.filter((group) => normalizeTrackingNumber(group).length >= 8 && validTrackingNumber(group));
-  const long = whole.filter((group) => /^[A-Z0-9]{10,}$/i.test(group));
+  const long = whole.filter(isLong);
   if (long.length > 1 || (whole.length > 1 && confidence === 'none')) return whole;
   return long.length && confidence === 'none' && detectCarrierMatch(long[0]!).confidence !== 'none' ? long : undefined;
 }
@@ -224,11 +235,11 @@ function numbersApart(entry: string): string[] | undefined {
  * colis 12345678" holds no number whole, and short words after the number are
  * left out, "384756102938 from DHL" naming DHL where the number's shape fits.
  * A label of an order's or a phone's number names no tracking number, and a
- * date after a label is no number. Two numbers beside each other are none, and
- * a date or a phone's number beside one is no part of it.
+ * date after a label is no number, nor is a bank account. Two numbers beside
+ * each other are none, and a date or a phone's number beside one is no part of it.
  */
 function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
-  if (input.includes('://') || isHostName(input)) return undefined;
+  if (input.includes('://') || isHostName(input) || LABELLED_ACCOUNT.test(input)) return undefined;
   const alternatives = input.split(/\s+/).reduce<string[]>((groups, word) => {
     if (ALTERNATIVE.test(word)) groups.push('');
     else groups[groups.length - 1] += word;
@@ -295,22 +306,24 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
     if (match) return match;
   }
 
+  // The mail app's marks, and a day its label says is a date, are no part of the text.
+  const text = withoutLabelledDates(input.replace(EDGE_MARKS, ' ')).trim();
   // A link was read decoded above. Read raw, a percent escape would run into what follows it,
   // "%3D201234567" into "3D201234567", so escapes are set apart, in a link and in prose alike.
-  const recognized = recognizedNumberInScan(input.replace(/%[0-9A-F]{2}/gi, ' '), scan);
+  const recognized = recognizedNumberInScan(text.replace(/%[0-9A-F]{2}/gi, ' '), scan);
   if (recognized) {
-    return trackingMatch(recognized, input === recognized ? 'number' : 'text');
+    return trackingMatch(recognized, text === recognized ? 'number' : 'text');
   }
 
   // A carrier's name typed beside a number no carrier claims names its carrier: "01234567890128DPD".
-  const named = numberBesideName(input);
+  const named = numberBesideName(text);
   if (named) return named;
 
   // An entry that holds its number whole keeps the groups it prints apart: "Sendungsnummer 0034 0434 …".
-  const whole = numberEnteredWhole(input);
+  const whole = numberEnteredWhole(text);
   if (whole) return whole;
 
-  const labelled = keywordNumberMatchInText(input);
+  const labelled = keywordNumberMatchInText(text);
   if (labelled) return labelled;
 
   return {

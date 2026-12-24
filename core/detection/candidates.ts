@@ -247,6 +247,42 @@ export function isDateToken(token: string): boolean {
 }
 
 /**
+ * Whether a group is a calendar day printed with no separator: "20261112". A short number can spell one as well, so it
+ * is a date only for what stands beside it: a date's label, or a longer number.
+ */
+export function isCompactDate(group: string): boolean {
+  const [, year, month, day] = /^(20[23]\d)(\d{2})(\d{2})$/.exec(group) ?? [];
+  return year !== undefined && calendarDay(Number(year), Number(month), Number(day)) !== null;
+}
+
+// A date's label and the day after it, printed with no separator: "Date d'envoi : 20261112", "Fecha de envío: 20261112",
+// "Ship date 20261112". The words a parcel is named by, "envoi" or "colis", would introduce it as a number.
+const LABELLED_DATE = new RegExp(
+  String.raw`(?<!\p{L})(?:(?:date|data|fecha|datum)\s+(?:d['’]|(?:de|du|di|da|do|del|of)\s+(?:la\s+|l['’])?)?\p{L}{3,20}`
+  + String.raw`|(?:ship(?:ping|ment)?|dispatch|delivery)\s+date)\s*[:：-]?\s*(?<day>\d{8})(?!\d)`,
+  'giu',
+);
+/** A text without the days its labels say are dates (LABELLED_DATE). */
+export const withoutLabelledDates = (text: string) =>
+  text.replace(LABELLED_DATE, (written, day: string) => isCompactDate(day) ? ' ' : written);
+
+/**
+ * Whether a day printed with no separator is a date beside the number after it: some carrier's shape fits that number,
+ * and none asks for the day as the first digits of one longer number, as APC Overnight's waybill does.
+ */
+export function isDayBeforeNumber(day: string, number: string): boolean {
+  if (!isCompactDate(day) || detectCarrierMatch(number, { inText: true }).confidence === 'none') return false;
+  const { candidates } = detectCarrierMatch(`${day.slice(0, 4)}9999${number}`);
+  return detectCarrierMatch(day + number).candidates.every((carrier) => candidates.includes(carrier));
+}
+
+// A day printed with no separator, and the longer number after it: "Tracking 20261112 1234567899".
+const DAY_BEFORE_NUMBER = /(?<![\p{L}\d./-])(?<day>\d{8})[ \t]+(?=(?<number>[A-Z]*\d[A-Z\d]{9,39})(?![\p{L}\d]|[./-]\d))/giu;
+/** A text without the days that stand before a number (`isDayBeforeNumber`). */
+const withoutDaysBeforeNumbers = (text: string) =>
+  text.replace(DAY_BEFORE_NUMBER, (written, day: string, number: string) => isDayBeforeNumber(day, number) ? '' : written);
+
+/**
  * Last resort: a number introduced by a "tracking number:" style label. A
  * label that offers two numbers names neither, and a date is no number, though
  * a later label may still introduce one. A number printed in groups is read
@@ -275,7 +311,8 @@ export function keywordNumberMatchInText(raw: string): TrackingInputMatch | unde
 /** A number a label introduces, and the carriers the label names: none, a carrier, or a brand's networks. */
 interface LabelledNumber { number: string; carriers: CarrierId[] }
 
-function labelledTrackingNumber(raw: string): LabelledNumber | undefined {
+function labelledTrackingNumber(text: string): LabelledNumber | undefined {
+  const raw = withoutDaysBeforeNumbers(withoutLabelledDates(text));
   const labelled = labelledNumberInText(raw);
   return labelled === undefined ? namedNumberInText(raw) ?? namedLineNumberInText(raw) : labelled ?? undefined;
 }
