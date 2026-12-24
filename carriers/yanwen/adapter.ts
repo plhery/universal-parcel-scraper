@@ -340,6 +340,14 @@ function onDayAlone(event: CarrierEvent): CarrierEvent {
   return day;
 }
 
+// The airport terminal in China the parcel leaves from, between Yanwen's outbound scan and the export: "domestic" is China,
+// which readers abroad take for their own country.
+const HOME_TERMINAL = 'Arrived at domestic terminal station';
+
+/** The scan at the terminal in China, which Yanwen gives no place, says the country. */
+const atHomeTerminal = (event: CarrierEvent): CarrierEvent =>
+  event.description === HOME_TERMINAL && !event.location ? { ...event, location: 'China' } : event;
+
 /** A scan's stage, where the map leaves a partner's row to the shared rules as the consumer reads it. */
 const reading = (event: CarrierEvent) => event.stage ?? classifyWording(event.description ?? '', 'pending').stage;
 
@@ -475,7 +483,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
       ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),
       ...(delivery ? { delivered_at: delivery.time } : {}), ...(parcel !== number ? { canonical_tracking_number: parcel } : {}),
       ...(handoff ? { delivery_tracking_number: handoff, ...(partner ? { delivery_carrier: partner } : {}) } : {}),
-      ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), ...(point ? { pickup_point: point } : {}), events: events.slice(0, 100) });
+      ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), ...(point ? { pickup_point: point } : {}),
+      events: events.slice(0, 100).map(atHomeTerminal) });
   }
   // The server renders desktop and mobile copies. Require them to agree so
   // responsive duplicates cannot silently hide a different result.

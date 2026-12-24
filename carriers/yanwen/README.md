@@ -52,6 +52,9 @@ A last mile's scan that keeps the parcel at a shop, a locker or a post office ca
 give the point's address where its other scans give a town: such a place, one with a
 house number, is the `pickup_point`, and so are the name and address in GAASH's.
 A partner's wording that came with its accents misread ("reÃ§u") is read back.
+"Arrived at domestic terminal station" is the terminal in China the parcel is exported from, after
+Yanwen's outbound scan. The page gives it no place, and a reader abroad takes "domestic" for their
+own country, so the adapter places it in China.
 USPS's "Shipping Label Created, USPS Awaiting Item", relayed while Yanwen still
 has the parcel in China, is a notice: it keeps the stage of the scan before it
 and loses its place, the label's US origin, where the parcel has not been.

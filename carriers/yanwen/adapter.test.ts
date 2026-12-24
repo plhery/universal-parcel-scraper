@@ -287,6 +287,21 @@ describe('Yanwen result projection', () => {
     ]).events?.map((event) => [event.time, event.location])).toEqual([['2026-03-03T10:00:00+08:00', 'Example facility']]);
   });
 
+  it('places the domestic terminal in China, where the parcel leaves from, unless the scan names its place', () => {
+    const result = history([
+      ['2026-03-04', '10:00:00 [GMT+08]', 'Example facility', 'Arrived at domestic terminal station'],
+      ['2026-03-03', '10:00:00 [GMT+08]', '', 'Arrived at domestic terminal station'],
+      ['2026-03-03', '04:57:00 [GMT+08]', '', 'Yanwen facility - Outbound'],
+    ], undefined, 'US');
+    expect(result.events?.map((event) => [event.time, event.location, event.stage])).toEqual([
+      ['2026-03-04T10:00:00+08:00', 'Example facility', 'in_transit'], ['2026-03-03T10:00:00+08:00', 'China', 'in_transit'],
+      ['2026-03-03T04:57:00+08:00', '', 'in_transit'],
+    ]);
+    // A row stored without the place gains it.
+    const scan = { stage: 'in_transit', description: 'Arrived at domestic terminal station', location: '', providerCode: '' };
+    expect(sameInstantIdentityPolicy.matches?.({ ...scan, location: 'China' }, scan)).toBe(true);
+  });
+
   it("reads the last mile's scans stated an hour ahead of the destination's clock on that clock", () => {
     const rows: Row[] = [
       ['2026-12-09', '11:15:30 [GMT+01]', 'EXAMPLE TOWN', 'Delivered by', 'LM40'],
