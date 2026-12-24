@@ -1,0 +1,18 @@
+{
+  "auditLogs[].*": "The staff's own notes on sorting the parcel.",
+  "driverTracking.*": "The driver's position, route and round; the window the page promises is read.",
+  "tourDetails.*": "The driver's position, route and round; the window the page promises is read.",
+  "stopsAway": "The driver's position, route and round; the window the page promises is read.",
+  "merchantId": "The service's key for the record.",
+  "shipmentId": "The service's key for the record.",
+  "merchantProfileName": "The shop's company or warehouse; the shop's own name is read.",
+  "senderName": "The shop's company or warehouse; the shop's own name is read.",
+  "product": "A code for the service; the reply does not give its name.",
+  "recipientLocation.latitude": "The position of the recipient's door.",
+  "recipientLocation.longitude": "The position of the recipient's door.",
+  "recipientLocation.postal_code": "The recipient's postcode, read only when its other field is empty.",
+  "region": "Trunkrs' code for the delivery region.",
+  "stateHistory[].reasonCode.code": "A changed reply made up by a test.",
+  "timeSlot.high": "A second slot beside `from` and `to`, which the page shows.",
+  "timeSlot.low": "A second slot beside `from` and `to`, which the page shows."
+}

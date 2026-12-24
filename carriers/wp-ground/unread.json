@@ -1,0 +1,7 @@
+{
+  "code": "The service's own word on the call.",
+  "message": "The service's own word on the call.",
+  "data.trackAddress.senderInfo[].osaCity": "The sender's town, for which a result has no field.",
+  "data.trackFiles[].path": "The address of a photograph of the delivery.",
+  "data.type": "The kind of the page's answer, a setting of its own."
+}

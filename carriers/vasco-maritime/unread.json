@@ -1,0 +1,18 @@
+{
+  "[].BL_DATE": "The date and kind of the bill of lading.",
+  "[].BL_SURRENDERED": "The date and kind of the bill of lading.",
+  "[].COLLECT": "Who pays the freight, and whether the bill is an export or an import.",
+  "[].EXP_IMP": "Who pays the freight, and whether the bill is an export or an import.",
+  "[].CONNECTING_VESSEL": "The ship and its voyage, for which a result has no field.",
+  "[].CONNECTING_VOYAGE": "The ship and its voyage, for which a result has no field.",
+  "[].VESSEL_NAME": "The ship and its voyage, for which a result has no field.",
+  "[].VOYAGE_NUMBER": "The ship and its voyage, for which a result has no field.",
+  "[].CUSTOMER_NAME": "The line's customer; nothing says whether it is the sender or the recipient.",
+  "[].FPOD_ETA": "When the ship reaches or leaves a port, not when the cargo is delivered.",
+  "[].POD_ETA": "When the ship reaches or leaves a port, not when the cargo is delivered.",
+  "[].POL_ATD": "When the ship reaches or leaves a port, not when the cargo is delivered.",
+  "[].POL_ETA": "When the ship reaches or leaves a port, not when the cargo is delivered.",
+  "[].POL_ETD": "When the ship reaches or leaves a port, not when the cargo is delivered.",
+  "[].POO_ETA": "When the ship reaches or leaves a port, not when the cargo is delivered.",
+  "[].POL_COUNTRY": "The country of the port of loading; the destination's is read."
+}

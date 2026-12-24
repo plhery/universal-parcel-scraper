@@ -1,0 +1,19 @@
+{
+  "data.*[].orderNo[]": "A changed reply made up by a test.",
+  "data.*[].trace[].eventDescription.text": "A changed reply made up by a test.",
+  "data.*[].created": "When the record was made or changed; the scans have their own clocks.",
+  "data.*[].updated": "When the record was made or changed; the scans have their own clocks.",
+  "data.*[].lastInfo": "The newest scan again, which the list of scans holds.",
+  "data.*[].lastTrack.*": "The newest scan again, which the list of scans holds.",
+  "data.*[].origin": "The country of the warehouse the order left, for which a result has no field.",
+  "data.*[].rowspan": "The order's number again, for the layout of the page's table.",
+  "data.*[].statusIcon": "The picture of the status, read only when no tab lists the shipment.",
+  "data.*[].trace[].eventStatus": "The scan's name in WINIT's warehouse, read only when the scan has no description.",
+  "data.*[].trace[].lastEvent": "Whether the page draws the scan as the last one.",
+  "data.*[].trace[].operator": "The login of the staff member who made the scan.",
+  "data.*[].trace[].subTrackingType": "A group for the scan, which its code and wording give more finely.",
+  "data.*[].trace[].trackingType": "A group for the scan, which its code and wording give more finely.",
+  "data.count.*": "How many orders each tab of the page holds.",
+  "data.orderNosRepetitions.{}": "How often the number was asked in one search.",
+  "data.noQuery[][].findNoBl": "The sign for an unknown number, which counts only beside the number asked."
+}

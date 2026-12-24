@@ -1,0 +1,18 @@
+{
+  "data.shipment.origin.*": "The airport at either end, not the consignee's town.",
+  "data.shipment.destination.*": "The airport at either end, not the consignee's town.",
+  "data.shipment.latest_bookings[].*": "The flights booked for the freight; the movements are read.",
+  "data.shipment.movements[].description_cyrillic": "The Russian wording, read only when the English one is missing.",
+  "data.shipment.movements[].location.cyrillic_city_name": "The Russian wording, read only when the English one is missing.",
+  "data.shipment.movements[].flight.airline": "The airline of the flight.",
+  "data.shipment.movements[].moved_at": "The movement's instant again; `time_utc` is read.",
+  "data.shipment.movements[].pieces": "What the movement carried, without units.",
+  "data.shipment.movements[].volume": "What the movement carried, without units.",
+  "data.shipment.movements[].weight": "What the movement carried, without units.",
+  "data.shipment.pieces": "The number of pieces, for which a result has no field.",
+  "data.shipment.pieces_in_airports[].*": "The number of pieces, for which a result has no field.",
+  "data.shipment.volume": "A weight and a volume without units.",
+  "data.shipment.weight": "A weight and a volume without units.",
+  "datetime": "The time of the answer and the service's own word on the call.",
+  "info": "The time of the answer and the service's own word on the call."
+}

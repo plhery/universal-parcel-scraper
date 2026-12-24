@@ -1,0 +1,11 @@
+{
+  "data.packaging": "How the goods are packed.",
+  "packaging": "How the goods are packed.",
+  "data.receiptCode": "The number of the sending receipt.",
+  "receiptCode": "The number of the sending receipt.",
+  "data.receiverToPayCedis": "What the recipient has to pay.",
+  "receiverToPayCedis": "What the recipient has to pay.",
+  "data.sourceBranch": "The office the parcel was handed in at, for which a result has no field.",
+  "sourceBranch": "The office the parcel was handed in at, for which a result has no field.",
+  "error.*": "The service's own word on the call; the error's message is read."
+}

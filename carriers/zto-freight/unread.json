@@ -1,0 +1,13 @@
+{
+  "meta.message": "The service's own word on the call.",
+  "traces[].dispOrRecManCode": "The driver's staff number.",
+  "traces[].isCenter": "The kind of branch that made the scan.",
+  "traces[].scanSiteType": "The kind of branch that made the scan.",
+  "traces[].pickGoodsMode": "How the waybill is handed over, by delivery or collection, the same on each scan.",
+  "traces[].preOrNextSiteCode": "The code of a branch; its name is read.",
+  "traces[].scanSiteCode": "The code of a branch; its name is read.",
+  "traces[].preOrNextSitePhone": "The telephone of a branch.",
+  "traces[].scanSitePhone": "The telephone of a branch.",
+  "traces[].remark": "A free remark for the driver.",
+  "traces[].scanProv": "The province of the scan's town, which is read."
+}
