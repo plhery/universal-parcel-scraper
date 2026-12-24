@@ -34,7 +34,7 @@ function json(relativePath: string): unknown {
 
 const carrier = json('./carrier.json') as { capabilities: readonly string[] };
 
-function successRoute(overrides: Record<string, unknown> = {}): unknown {
+function successRoute(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return { ...json('./fixtures/delivered-order.json') as Record<string, unknown>, ...overrides };
 }
 
