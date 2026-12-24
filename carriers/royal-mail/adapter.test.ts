@@ -1087,6 +1087,30 @@ describe('Royal Mail lookup steps', () => {
     });
   });
 
+  it('takes the newest scan as the status when the summary has neither a status nor a category', async () => {
+    const lookup = (summary: object, events?: object[]) => {
+      const fetcher = vi.fn().mockResolvedValue(Response.json({
+        tier: 3, statusCode: 200, html: '<html>tracking app</html>', capturedResponses: [
+          { url: royalMailSummaryApiUrl(IN_TRANSIT_NUMBER), status: 200, headers: {}, body: JSON.stringify({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, summary } }) },
+          ...(events ? [{ url: royalMailEventsApiUrl(IN_TRANSIT_NUMBER), status: 200, headers: {}, body: JSON.stringify({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, events } }) }] : []),
+        ],
+      }));
+      return new RoyalMailTracker({ trawl: new TrawlClient(TRAWL_URL, fetcher), fetcher, fullHistory: events !== undefined }).fetch(IN_TRANSIT_NUMBER);
+    };
+    const events = [
+      { eventCode: 'EVKNA', eventName: '**Delivery Attempted - No Answer**', eventDateTime: '2026-01-20T09:45:57+00:00', locationName: 'Example Depot' },
+      { eventCode: 'EVGPD', eventName: '**Due to be delivered today**', eventDateTime: '2026-01-20T06:25:09+00:00', locationName: 'Example Depot' },
+    ];
+    const result = await lookup({ lastEventCode: 'EVKNA', lastEventDateTime: '2026-01-20T09:45:57+00:00' }, events);
+    expect(result).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery Attempted - No Answer', last_update: '2026-01-20T09:45:57Z' });
+    expect(result.events).toHaveLength(2);
+    await expect(lookup({}, [])).rejects.toMatchObject({ name: 'SchemaError' });
+    // Without the history, the summary's own newest scan stands in, and a summary with nothing at all still fails.
+    await expect(lookup({ lastEventCode: 'EVKNA', lastEventName: '**Delivery Attempted - No Answer**' }))
+      .resolves.toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery Attempted - No Answer' });
+    await expect(lookup({})).rejects.toMatchObject({ name: 'SchemaError' });
+  });
+
   it('keeps the summary estimate when the history reply has none', async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json({
       tier: 3, statusCode: 200, html: '<html>tracking app</html>', capturedResponses: [

@@ -262,7 +262,7 @@ export function fetchRoyalMailInBrowser(number: string, executablePath: string, 
         }, recovery?.solve, solvingMs);
       // The summary issues an API session. The application's details handler
       // uses it, or performs its own CAPTCHA refresh when the session expires.
-      parseRoyalMailTrackingResponse({ mailPieces: summary }, number);
+      parseRoyalMailTrackingResponse({ mailPieces: summary }, number, fullHistory);
       const history = fullHistory ? await captureRoyalMailReply(page, royalMailEventsApiUrl(number), number, 'events', session,
         Math.min(15_000, remainingMs()), () => page.locator('#btn-more-details').click({ timeout: timeout() }), recovery?.solve, solvingMs) : undefined;
       session.throwIfAborted();

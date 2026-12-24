@@ -11,6 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryTimeZone, firstOccurrence, regionHasTown, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { glsGatewayZone } from '../../places/zones.js';
 import { EPOST_GLOBAL_GLS_ZONE } from '../epost-global/status.js';
 import { globalpostStage } from './status.js';
 
@@ -330,8 +331,6 @@ function dated(events: CarrierEvent[], fromUnitedStates: boolean): CarrierEvent[
 
 // GLS's European network, whose tracking runs on Central European time wherever the depot is.
 const GLS_EUROPE = /^gls-(?!us$|ca$)[a-z]{2}$/;
-// GLS's gateway abroad, as GLS writes it: "US ORD gateway", "US ORD gateway west".
-const GLS_GATEWAY = /^[A-Z]{2} [A-Z]{3} gateway(?: [a-z]+)?$/;
 
 /**
  * GLS's rows GlobalPost relays for a parcel GLS's European network delivers: the scan at GLS's gateway and
@@ -339,7 +338,7 @@ const GLS_GATEWAY = /^[A-Z]{2} [A-Z]{3} gateway(?: [a-z]+)?$/;
  * gateway's town would put them on its own clock, hours away. Scans are newest first.
  */
 function glsClock(events: CarrierEvent[], partner: string | undefined): CarrierEvent[] {
-  const gateway = partner && GLS_EUROPE.test(partner) ? oldest(events, (event) => GLS_GATEWAY.test(event.location ?? '')) : -1;
+  const gateway = partner && GLS_EUROPE.test(partner) ? oldest(events, (event) => glsGatewayZone(event.location ?? '') !== null) : -1;
   return events.map((event, index) => {
     if (index > gateway || event.time || !event.local_time) return event;
     const time = instant(event.local_time, EPOST_GLOBAL_GLS_ZONE);

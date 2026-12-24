@@ -49,6 +49,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // SFC's local courier, InPost's hub in the UK, Ciblex's check, Colis Privé's driver receiving the parcel before the round,
   // an Italian line's weighing and departure.
   ['in_transit', /^(?:(?:delivery )?task assigned|[a-z]{2,5}dc received|local courier warehouse, received and ready for processing|the courier has received this parcel|your parcel is at our national hub|we have your item and will process it for delivery|your shipment is at the distribution center\. we are preparing it for delivery|the package has been received at the branch|colis controle(?: - \S.{0,60})?|colis recu par le distributeur|pesato|spedizione partita|center[ _]check[ _]weight)$/],
+  // YTO's overseas centres, which name themselves before the label, receiving a parcel.
+  ['in_transit', /^[^,，【】]{1,60}[,，] ?已收入$/u],
   // JD's departure and its long haul, as `plainWords` leaves the sentences ParcelsApp cuts.
   ['in_transit', /^(?:您的(?:生鲜|医药冷链)?快件已离开|正在长途运输中，距离下一站\d+km)$/u],
   // Sameday's warehouses in Bulgarian, the local or the central one, and the way to them.
@@ -58,9 +60,15 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['customs', /^(?:到达海关指定机构|境外海关批准进口[，,]但需转关清关|regulatory warehouse inbound)$/u],
   // DPD's courier in the Baltics and Finland scanning the parcel on the way out of the terminal, as YunExpress's map reads it.
   ['out_for_delivery', /^parcel was scanned by courier before going out of terminal for delivery to consignee$/],
+  // YTO's overseas station sending it out, and DPD France's word to the recipient, minutes after the round starts, that the
+  // parcel comes today, as those carriers' maps read both.
+  ['out_for_delivery', /^[^,，【】]{1,60}[,，] ?派送扫描$/u],
+  ['out_for_delivery', /^the consignee is informed by (?:e-?mail|sms) of the delivery of his parcel today$/],
   // The round: InPost's driver in the UK, the parcel entered into the courier's scanner, DPD Portugal's "Em distribuição",
   // Correo Argentino's postman and Sameday's courier in Bulgarian.
   ['out_for_delivery', /^(?:en poder del cartero|your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
+  // A post's missed delivery in the UPU's words.
+  ['failed_attempt', /^(?:second )?unsuccessful \(physical\) delivery$/],
   // DHL eCommerce Netherlands' status codes in words, as ParcelsApp relays them: nobody home, and the recipient's wish for
   // another delivery, as that carrier's map reads both codes.
   ['failed_attempt', /^(?:delivery not attempted|not home new delivery)$/],

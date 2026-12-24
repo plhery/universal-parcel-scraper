@@ -19,17 +19,44 @@
   "timezone": "Australia/Brisbane",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "one-express-au",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "searchUrl": "https://www.one-express.cn/app/Index/track",
     "canaryUrl": "https://www.one-express.cn/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "destination_country",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
   },
   "links": [],
   "detection": []

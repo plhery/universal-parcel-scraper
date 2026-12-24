@@ -949,6 +949,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   center's clock put a parcel's from the East an hour late. The rows do not show that ZIP code, so
   they lend its clock to no other row; with none, or one of a state of several clocks that no
   town settles, they keep their wall clock.
+- GLS's rows at its gateway abroad ("US ORD gateway") are on GLS's clock under any name
+  (`glsGatewayZone`). ParcelsApp files GLS's rows on a [GlobalPost](../../carriers/globalpost/README.md)
+  parcel under GlobalPost's name: those that name another country are on their depot's clock, not
+  on GlobalPost's, New York's, which put an arrival at Utrecht six hours late.
 - So do Paack's scans. Paack's timeline gives instants, not wall clocks, and ParcelsApp's
   `date` is their UTC instant: Paack's own lookup gives the same instants scan for scan.
   Read on Paack's Paris clock, they came out two hours early in summer.

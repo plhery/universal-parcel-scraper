@@ -218,8 +218,11 @@ export function royalMailUnconfirmed(errors: readonly unknown[]): IndeterminateE
   return hasCode(errors, 'E1283') ? new IndeterminateError('Royal Mail', 'Royal Mail does not track this service') : null;
 }
 
-/** Only the field vocabulary consumed by the public tracking application. */
-export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
+/**
+ * Only the field vocabulary consumed by the public tracking application. `historyFollows` is for a summary checked by
+ * itself while the events reply is still to come: one without a status then passes, as the newest scan gives it.
+ */
+export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber: string, historyFollows = false): CarrierResult {
   const number = normalizeRoyalMailNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError('Royal Mail', 'Royal Mail returned an invalid tracking response');
   const errors = Array.isArray(payload.errors) ? payload.errors.filter(isRecord) : [];
@@ -351,8 +354,11 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   }
   const trimmed = events.slice(0, MAX_EVENTS_TO_RETURN);
   const summaryCategory = cleanScalar(summary.statusCategory);
-  const statusText = summaryText || summaryCategory || trimmed[0]?.description;
-  if (!statusText) throw new SchemaError('Royal Mail', 'Royal Mail returned no usable tracking status');
+  const newest = trimmed[0];
+  // A summary can come without a status or a category, a missed delivery's for instance: its newest scan is the status.
+  const wordless = !summaryText && !summaryCategory;
+  const statusText = summaryText || summaryCategory || newest?.description || cleanScalar(lastScan.eventName).replace(/\*\*/g, '').trim();
+  if (!statusText && !historyFollows) throw new SchemaError('Royal Mail', 'Royal Mail returned no usable tracking status');
   // The summary repeats the newest scan's label, which a scan abroad corrects.
   const lastText = cleanScalar(summary.lastEventDateTime, 64);
   const lastClock = abroad.get(lastText);
@@ -361,8 +367,8 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   // receipt and the day's round, "We've got it" the acceptance and the mail centre's receipt after
   // a drop-off. When it repeats the newest scan, a round, customs or receipt scan's code places the
   // parcel further along. Receipts after a first receipt, the acceptance itself, stay under it.
-  const summaryStage = royalMailSummaryStage(summaryCategory, statusText) ?? undefined;
-  const newest = trimmed[0];
+  const summaryStage = (wordless ? newest?.stage as Stage | undefined ?? royalMailEventStage(cleanScalar(summary.lastEventCode, 64)) : null)
+    ?? royalMailSummaryStage(summaryCategory, statusText) ?? undefined;
   const repeated = newest?.stage_source === 'carrier_map' && !(receiptAccepted && newest.stage === 'in_transit')
     && (Boolean(lastTime) && lastTime === newest.time
       || events.every(event => event.time) && cleanScalar(summary.lastEventCode, 64) === newest.provider_code);

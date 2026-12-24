@@ -1,4 +1,37 @@
 {
   "carrier": "one-express-au",
-  "entries": []
+  "entries": [
+    {
+      "code": null,
+      "wording": "Label Created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The parcel's first row, days before the warehouse handles it."
+    },
+    {
+      "code": null,
+      "wording": "Processed at origin facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The first scan that handles the parcel, after \"CHINA:\"."
+    },
+    {
+      "code": null,
+      "wording": "Parcel dispatched from facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "After \"CHINA:\": the parcel leaves the warehouse for the airport."
+    },
+    {
+      "code": null,
+      "wording": "Arrived at Airport, Awaiting Departure Flight",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "After \"CHINA:\": the airport of departure."
+    }
+  ]
 }

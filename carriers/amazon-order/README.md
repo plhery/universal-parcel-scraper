@@ -53,7 +53,8 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
   A day and month is the one nearest the read, so "3 January" read on 30 December is next year's.
   A line that names no day, names one already past or more than two, or whose weekday disagrees
   with its date gives none, and so does a page with an exception or a parcel past delivery.
-  Amazon's LOST page and its passed estimate (`EDD_IN_THE_PAST_PRE_FRD`) withdraw an earlier one.
+  Amazon's LOST page withdraws an earlier one, and so does its passed estimate
+  (`EDD_IN_THE_PAST_PRE_FRD`) unless its line names a new day ("Estimated to arrive by 28 December").
   Languages whose months the engine names with digits, as Japanese, are read from the day's marks
   ("12月23日").
 - A delivered parcel's line gives the delivery by its day ("Delivered 31 October", "Heute zugestellt"),

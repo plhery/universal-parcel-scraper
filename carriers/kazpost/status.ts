@@ -142,6 +142,8 @@ export const KAZPOST_CODES: Readonly<Record<string, Entry>> = {
   // Not in the page's dictionary: the payment customs asks of the recipient, before the import clearance goes on. The
   // words are the code's.
   PaymentRequired: ['Customs payment required', 'customs'],
+  // The scan after a sorting centre's receipt (PRC), at that centre.
+  SCANNED_UP: ['Scanned', 'in_transit'],
 };
 
 /**

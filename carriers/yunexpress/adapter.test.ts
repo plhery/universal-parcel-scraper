@@ -1054,7 +1054,7 @@ describe('YunExpress captured response projection', () => {
     }
     // GOFO's missed round at a closed business, Royal Mail's notice of the sender's despatch and Colissimo's sort into the round.
     for (const [description, stage] of [['Delivery Exception, Business Closed. Please contact the sender.', 'failed_attempt'],
-      ['Sender has despatched item', 'registered'],
+      ['Sender has despatched item', 'registered'], ['Delivered,handed_to_customer', 'delivered'], ['Delivered,pod_upload', 'delivered'],
       ['Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'out_for_delivery']] as const) {
       expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }

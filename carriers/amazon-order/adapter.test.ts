@@ -145,6 +145,20 @@ describe('Amazon shared tracking pages', () => {
     expect(lost).not.toHaveProperty('expected_delivery');
   });
 
+  it('gives the new day of a passed estimate, and withdraws the old one when the line names none still to come', () => {
+    const read = (line: string, exception = 'EDD_IN_THE_PAST_PRE_FRD') => parseAmazonOrder(fixture('delivered-by-amazon')
+      .replace('"shortStatus":"DELIVERED"', '"shortStatus":"IN_TRANSIT"').replace('"promiseMessage":"Delivered 31 October"', `"promiseMessage":"${line}"`)
+      .replace(/"exceptionStateIdentifier":"[^"]*"/, `"exceptionStateIdentifier":"${exception}"`), UK, 'co.uk', READ_AT);
+    const moved = read('Estimated to arrive by 28 December');
+    expect(moved).toMatchObject({ current_stage: 'in_transit', provider_code: 'EDD_IN_THE_PAST_PRE_FRD', expected_delivery: '2026-12-28' });
+    expect(moved).not.toHaveProperty('expected_delivery_withdrawn');
+    for (const [line, exception] of [['Estimated to arrive by 12 December'], ['Running late'], ['Estimated to arrive by 28 December', 'LOST']] as const) {
+      const late = read(line, exception);
+      expect(late, line).toMatchObject({ provider_code: exception ?? 'EDD_IN_THE_PAST_PRE_FRD', expected_delivery_withdrawn: true });
+      expect(late, line).not.toHaveProperty('expected_delivery');
+    }
+  });
+
   it('reads today, tomorrow, a weekday, a day and month and a range in the languages of the share page', () => {
     // Saturday 19 December 2026, mid-morning in Europe.
     const read = (line: string, locale: string, zone = 'Europe/Paris', at = Date.parse('2026-12-19T10:00:00Z')) =>

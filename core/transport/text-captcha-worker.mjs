@@ -5,6 +5,8 @@ import sharp from 'sharp';
 import characters from './text-captcha-model/characters.json' with { type: 'json' };
 import arithmeticCharacters from './text-captcha-model/arithmetic-characters.json' with { type: 'json' };
 
+const digits = Object.fromEntries(Object.entries(arithmeticCharacters).filter(([, character]) => /^\d?$/.test(character)));
+
 const profiles = {
   'viettel-post': { width: 200, height: 50, format: 'png' },
   'chunghwa-post': { width: 162, height: 54, format: 'jpeg' },
@@ -36,13 +38,17 @@ const profiles = {
   annto: { width: 90, height: 30, format: 'jpeg', keepAspect: true },
   // CXC Express's four characters, crossed by two lines, read best with a margin like DTDC's.
   'cxc-express': { width: 90, height: 37, format: 'png', margin: 10 },
+  // OneExpress's four digits, crossed by lines and dots on a picture as small as Rongtong's, read best kept to the
+  // proportions of what is left without the frame drawn round it. The model takes its slashed zeros for letters, so
+  // only digits are read.
+  'one-express-au': { width: 50, height: 22, format: 'png', crop: { left: 1, top: 1, width: 48, height: 20 }, inputWidth: 154, fit: 'fill', characters: digits, only: true },
   // MTCaptcha's photographic pictures run to tens of kilobytes. The text keeps to the middle, and the
   // model reads it best cut from the margins and stretched to its input.
   mtcaptcha: { width: 350, height: 100, format: 'gif', maxBytes: 200_000, crop: { left: 30, top: 10, width: 300, height: 80 }, fit: 'fill' },
 };
 const profile = profiles[workerData?.profile ?? 'viettel-post'];
 // The model's input is 64 pixels high; most profiles stretch the picture to 256 wide.
-const inputWidth = profile?.keepAspect ? Math.round(profile.width * 64 / profile.height) : 256;
+const inputWidth = profile?.inputWidth ?? (profile?.keepAspect ? Math.round(profile.width * 64 / profile.height) : 256);
 
 ort.env.wasm.numThreads = 1;
 // The original model's declared output shape is stale; its actual tensor is checked below.
@@ -70,7 +76,7 @@ async function solve(bytes) {
   const input = new ort.Tensor('float32', Float32Array.from(pixels, value => value / 127.5 - 1), [1, 1, 64, inputWidth]);
   const output = (await session.run({ input1: input }))['387'];
   if (!output || output.type !== 'float32') throw new Error('Invalid OCR output');
-  return decodeTextCaptchaLogits(output.data, output.dims, profile.characters ?? characters);
+  return decodeTextCaptchaLogits(output.data, output.dims, profile.characters ?? characters, profile.only);
 }
 
 parentPort?.on('message', async ({ id, bytes }) => {

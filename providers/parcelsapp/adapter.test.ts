@@ -4399,6 +4399,17 @@ describe('ParcelsApp result parsing', () => {
     ])?.map(([time]) => time)).toEqual(['2026-10-23T18:12:29.000Z', '2026-10-23T13:39:42.000Z']);
   });
 
+  it("reads GLS's rows on a GlobalPost parcel on GLS's clock at its gateway abroad and on the depot's after it", () => {
+    const state = (date: string, location: string, status = 'The parcel has left the parcel center.') => ({ date, status, carrier: 0, location });
+    const clocks = (carrier: string) => parseParcelsAppResponse({ carriers: [carrier], states: [
+      state('2026-11-25T03:12:20Z', 'Utrecht, Netherlands'), state('2026-11-19T04:26:31Z', 'US ORD gateway'),
+      state('2026-11-17T07:31:00Z', 'Itasca, IL', 'Arrived at GlobalPost Facility'),
+    ] }, number, identity(), 'America/New_York').events?.map((scan) => [scan.time, scan.time_zone]);
+    expect(clocks('GlobalPost')).toEqual([['2026-11-25T02:12:20.000Z', 'Europe/Amsterdam'], ['2026-11-19T03:26:31.000Z', 'Europe/Berlin'],
+      ['2026-11-17T12:31:00.000Z', 'America/New_York']]);
+    expect(clocks('GLS')?.slice(0, 2)).toEqual([['2026-11-25T02:12:20.000Z', 'Europe/Amsterdam'], ['2026-11-19T03:26:31.000Z', 'Europe/Berlin']]);
+  });
+
   it("reads ePost Global's feed, filed under EasyShip, on the clocks ePost Global's own tracker gives it", () => {
     const state = (date: string, status: string, location?: string) => ({ date, status, carrier: 0, ...(location ? { location } : {}) });
     const states = [
@@ -4412,8 +4423,8 @@ describe('ParcelsApp result parsing', () => {
     // GLS Europe's row on Berlin's clock, even at its US gateway; a processing center's scan on its state's;
     // ePost Global's handover and label keep their wall clocks, as its own tracker's rows do.
     expect(clocks(states)).toEqual(['2026-11-06T05:30:09.000Z', '2026-11-04T08:21:34.000Z', '2026-11-04T02:22:34.000', '2026-11-03T08:43:30.000']);
-    // Without ePost Global's label or handover, an EasyShip feed is read as before.
-    expect(clocks([states[0]!])).toEqual(['2026-11-06T14:30:09.000Z']);
+    // Without ePost Global's label or handover, an EasyShip feed is read as before; GLS's gateway is on GLS's clock in any feed.
+    expect(clocks([state('2026-11-06T06:30:09Z', 'Departed Hub', 'Los Angeles, CA'), states[0]!])).toEqual(['2026-11-06T14:30:09.000Z', '2026-11-06T05:30:09.000Z']);
     // Royal Mail's British partner's rows on London's clock, even one placed in the United States.
     expect(clocks([
       state('2026-11-07T14:30:00Z', 'Ready for Collection'),

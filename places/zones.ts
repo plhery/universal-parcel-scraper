@@ -302,3 +302,15 @@ export function pointZone(country: string, latitude: number, longitude: number):
   }
   return nearest[0];
 }
+
+// GLS's gateway abroad, as GLS writes it: "US ORD gateway", "US ORD gateway west".
+const GLS_GATEWAY = /^[A-Z]{2} [A-Z]{3} gateway(?: [a-z]+)?$/;
+
+/**
+ * The clock of a scan at the gateway abroad of GLS's European network, or null for any other place. GLS stamps it, as every
+ * scan of its network, on Central European time: so read, its record of a parcel's data comes within a minute of the
+ * forwarder's own arrival scan in Illinois, and seven hours after it on Chicago's clock.
+ */
+export function glsGatewayZone(location: string): string | null {
+  return GLS_GATEWAY.test(location.trim()) ? 'Europe/Berlin' : null;
+}

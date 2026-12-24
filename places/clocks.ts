@@ -9,7 +9,7 @@ import { CLOCK_SKEW_MS } from '../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../core/result/index.js';
 import { EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../core/time/index.js';
 import { airportTimeZone, placesForEvents, placeTimeZone, type EventPlace } from './index.js';
-import { hasSeveralClocks, keepsZone, mainZone } from './zones.js';
+import { glsGatewayZone, hasSeveralClocks, keepsZone, mainZone } from './zones.js';
 
 /**
  * How a deduced zone was chosen: the scan's own place; the place of a scan
@@ -170,7 +170,9 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     && IANAZone.isValidZone(text(event.time_zone)) ? text(event.time_zone) : null;
   // A scan's own zone: the one its carrier read from its place, which dates it already, else its place's, or an airport's
   // its code alone names. Read apart from its carrier, GOFO's hub in Vernon, California, was Vernon in British Columbia.
-  const own = places.map((place, at) => stated(scans[at]!) ?? (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))));
+  // GLS's gateway abroad is on GLS's clock, not its town's.
+  const gateways = scans.map((event) => glsGatewayZone(text(event.location)));
+  const own = places.map((place, at) => gateways[at] ?? stated(scans[at]!) ?? (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))));
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
   // carrier that delivers there recording the parcel ahead of it, as DHL's record of the sender's data that lines from
   // China copy before the parcel leaves: that office's clock, which the paperwork it files beside it shares (UPS's note
@@ -204,10 +206,10 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // The zone of the leg the parcel was on: the last scan before with a zone of its own,
   // or once a scan since says the parcel landed (`crossed`), the next one after, else what `landing`
   // makes of the last one. With none before, the next one, unless the parcel lands on the way there or, from abroad, in it.
-  const leg = (at: number, fits: (place: EventPlace | null) => boolean,
+  const leg = (at: number, fits: (place: EventPlace | null, other: number) => boolean,
     landing: (zone: string | null) => Zoned | null = neighbour): Zoned | null => {
     const lent = (other: number) => (ahead[other] && !beside(at, other) ? null : own[other]) ?? null;
-    const zoned = (other: number) => lent(other) && fits(places[other] ?? null);
+    const zoned = (other: number) => lent(other) && fits(places[other] ?? null, other);
     let before = at - 1;
     while (before >= 0 && !zoned(before)) before -= 1;
     let after = at + 1;
@@ -229,12 +231,12 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   const destination = destinationZone(carrier, country ?? '', home);
   const zoneAt = (at: number): Zoned | null => {
     const place = named[at];
-    if (own[at]) return { zone: own[at], basis: 'place' };
+    if (own[at]) return { zone: own[at], basis: gateways[at] ? 'carrier' : 'place' };
     // It lends that clock to no other scan.
     const office = !places[at] && filed[at] ? zoneOf(filed[at]) : null;
     if (office) return { zone: office, basis: 'place' };
     if (place) {
-      const town = leg(at, (other) => other?.country === place.country);
+      const town = leg(at, (other, step) => other?.country === place.country && !gateways[step]);
       if (town) return town;
       // A country of several clocks named alone, with no state: the carrier's own clock there, if it keeps one.
       if (!place.region && ownCountryClock(place.country, home)) return { zone: home!, basis: 'carrier' };

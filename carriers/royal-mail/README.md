@@ -67,6 +67,8 @@ errors and confirmed answers. An unavailable browser fails fast.
 - The summary names the newest scan's code, wording, clock and place as the history does. The
   history can lag it by minutes, a delivery missing from it, so a summary scan newer than every
   listed scan is added as that scan.
+- A summary can come with neither a status nor a category. The newest scan then gives the parcel's
+  status, or the event the summary names, once the events reply is in.
 - An item sent to a Post Office for collection gets the delivery office's delivery scan, then
   "Delivered to your collection point" (`EVKLC`, `EVKLS`), then the branch's "Available for collection".
   The first two are the way to the branch and read as transit. A delivery scan followed straight

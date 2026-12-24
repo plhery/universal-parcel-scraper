@@ -103400,7 +103400,8 @@
     "timezone": "Australia/Brisbane",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "one-express-au",
+      "localClocks": true
     },
     "canaryUrl": "https://www.one-express.cn/",
     "trackingSearchUrl": "https://www.one-express.cn/app/Index/track",

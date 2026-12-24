@@ -738,7 +738,10 @@ describe('4PX result projection', () => {
   it("reads GLS Spain's and Evri's rows by what they say, and leaves GLS Spain's desk work without a stage", () => {
     for (const [tkCode, tkDesc, stage] of [['FPX_O_IR', 'Grabado', 'registered'], ['FPX_D_SD', 'En plataforma de destino', 'in_transit'],
       ['FPX_D_FAD', 'En reparto', 'out_for_delivery'], ['FPX_D_FAD', 'Ausente (anotado 28/03/2026 14:30:03) --', 'failed_attempt'],
-      ['FPX_O_IRD', 'Accepted by evri gateway', 'in_transit'], ['FPX_O_IRO', 'Collected by evri', 'in_transit']] as const) {
+      ['FPX_O_IRD', 'Accepted by evri gateway', 'in_transit'], ['FPX_O_IRO', 'Collected by evri', 'in_transit'],
+      // The sender's processing, before the pickup, and Colissimo's sites in France.
+      ['FPX_O_IR', 'Order processed by shipper', 'registered'], ['FPX_M_TD', 'Votre colis est en transit sur nos plateformes logistiques.', 'in_transit'],
+      ['', 'Votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit']] as const) {
       const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode, tkDesc });
       expect(parse(payload, NUMBER).events?.[0], tkDesc).toMatchObject({ stage, stage_source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'four-px', providerCode: tkCode, description: tkDesc }), tkDesc).toEqual({ kind: 'mapped', stage });

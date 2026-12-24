@@ -71,8 +71,10 @@ function namedCarrier($: CheerioAPI, store: string): string | undefined {
 
 // The stages whose promise line is a delivery day: a delivered, returned or lost parcel's line is not one.
 const PROMISED: ReadonlySet<Stage> = new Set(['registered', 'in_transit', 'out_for_delivery']);
-// Amazon's own codes for an estimate that no longer holds: the late parcel it apologises for, and the estimate passed.
-const WITHDRAWN = new Set(['LOST', 'EDD_IN_THE_PAST_PRE_FRD']);
+// Amazon's own codes for an estimate that no longer holds: the late parcel it apologises for, and the estimate passed,
+// whose line can name a new day ("Estimated to arrive by 28 December").
+const ESTIMATE_PASSED = 'EDD_IN_THE_PAST_PRE_FRD';
+const WITHDRAWN = new Set(['LOST', ESTIMATE_PASSED]);
 
 /** The page's own clock: its `timezone`, else the store's country's when it keeps one. */
 function pageZone(state: Record<string, unknown>, store: string): string | null {
@@ -88,19 +90,20 @@ function pageLocales(state: Record<string, unknown>): ReadonlySet<string> {
 
 /**
  * The delivery day the promise line names, on the page's own clock and in its language. Nothing on a page with an
- * exception, or a stage past delivery; a withdrawn estimate where Amazon says its estimate no longer holds.
+ * exception, or a stage past delivery; a withdrawn estimate where Amazon says its estimate no longer holds and its
+ * line names no day still to come.
  */
 function promisedDays(line: string, state: Record<string, unknown>, store: string, stage: Stage | undefined,
   exception: string | undefined, readAt: number): AmazonPromiseWindow & Pick<CarrierResult, 'expected_delivery_withdrawn'> {
-  if (exception) return WITHDRAWN.has(exception) ? { expected_delivery_withdrawn: true } : {};
-  if (!line || !stage || !PROMISED.has(stage)) return {};
+  const none = exception && WITHDRAWN.has(exception) ? { expected_delivery_withdrawn: true as const } : {};
+  if (exception && exception !== ESTIMATE_PASSED || !line || !stage || !PROMISED.has(stage)) return none;
   const zone = pageZone(state, store);
-  if (!zone) return {};
+  if (!zone) return none;
   for (const locale of pageLocales(state)) {
     const read = amazonPromiseDays(line, locale, zone, readAt);
-    if (read.found) return read.window ?? {};
+    if (read.found) return read.window ?? none;
   }
-  return {};
+  return none;
 }
 
 /**

@@ -38,13 +38,17 @@ export const POSTNL_UTC_RECORD = /^(?:the shipping label has been created|the it
 
 /**
  * The destination post's scans that PostNL's tracker copies: the arrival in the destination country, its customs and the
- * release there (X02 to X04 in its feed), as PostNL words them and as PostNL International Mail words the destination
- * post's own events. They keep the destination's wall clock (`observationClock` in adapter.ts), which universal providers
- * that copy them label with Amsterdam's offset: Russian Post's arrival at 14:18 Moscow time came at 11:18 UTC, not 13:18.
+ * release there (X02 to X04 in its feed), as PostNL words them, and every scan from the arrival to the delivery as PostNL
+ * International Mail words the destination post's own events. They keep the destination's wall clock (`observationClock`
+ * in adapter.ts), which universal providers that copy them label with Amsterdam's offset: Russian Post's arrival at 14:18
+ * Moscow time came at 11:18 UTC, not 13:18.
  */
 export const POSTNL_DESTINATION_SCAN = new RegExp('^(?:yes! your shipment has arrived in the destination country'
   + '|arrived in destination country, customs clearance in progress|shipment has been released from customs and forwarded to the addressee'
-  + '|the item has been processed in the country of destination|the item is (?:at|released by) customs)[.!]?$', 'i');
+  + '|the (?:item|consignment) has arrived in the country of destination|the item has been processed in the country of destination'
+  + '|the item is (?:at|released by|being processed by) customs|the item is (?:at|on transport to) the local sorting centre'
+  + '|the item is at the local delivery office|the item is out for delivery|the item will be scheduled for a new delivery attempt'
+  + '|the item is available at the pick-?up ?point|the item has been delivered successfully)[.!]?$', 'i');
 
 /**
  * The zone of the destination's wall clock on PostNL's copies of its scans: Moscow's for Russia, since mail from the

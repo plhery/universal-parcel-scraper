@@ -242,10 +242,10 @@ carrier.
   PostNL keeps its customs stamps, and its label record without a place, on UTC, as Ship24,
   ParcelsApp and Postal Ninja read their copies ([clock.ts](../../carriers/spring-gds/clock.ts)):
   read on Amsterdam's clock, a customs clearance came an hour before PostNL's own row. Those rows
-  are read on UTC. Its copies of the destination post's arrival and customs scans show that
-  post's wall clock and are read on the destination's clock, as PostNL's adapter reads them,
-  Moscow's for Russia: read on Amsterdam's, Russian Post's arrival came two hours late. A
-  destination on several clocks keeps 17TRACK's reading.
+  are read on UTC. Its copies of the destination post's scans, from the arrival in the country
+  to the delivery, show that post's wall clock and are read on the destination's clock, as
+  PostNL's adapter reads them, Moscow's for Russia: read on Amsterdam's, Russian Post's arrival
+  came two hours late. A destination on several clocks keeps 17TRACK's reading.
 - Aramex's leg (carrier key 100006) shows the digits Aramex's portal shows at the scan's place,
   and 17TRACK labels them all with the Emirates' `+04:00`: so read, a collection in South Africa
   came two hours before its local time. A row placed in a country on one clock is read on that

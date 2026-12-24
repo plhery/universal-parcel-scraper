@@ -716,6 +716,21 @@ describe('dateLocalClocks', () => {
     expect(read('carrier')).toEqual(['2026-01-10T11:10:40-05:00', 'America/New_York', 'destination']);
   });
 
+  it('dates GLS’s gateway abroad on GLS’s clock, and lends it to the scans after it without a place', () => {
+    const events: CarrierEvent[] = [
+      { local_time: '2026-11-20T15:48:00', description: 'In-Transit', stage: 'in_transit' },
+      { local_time: '2026-11-19T04:26:00', description: 'In Transit', location: 'US ORD gateway', stage: 'in_transit' },
+      { local_time: '2026-11-17T08:05:00', description: 'In-Transit', stage: 'in_transit' },
+      { local_time: '2026-11-17T06:31:00', description: 'Arrived at GlobalPost Facility', location: 'Itasca, IL', stage: 'accepted' },
+    ];
+    expect(dateLocalClocks('unknown', { status: 'in_transit', destination_country: 'IT', events }).events!.map(dated)).toEqual([
+      ['2026-11-20T15:48:00+01:00', 'Europe/Berlin', 'neighbour'],
+      ['2026-11-19T04:26:00+01:00', 'Europe/Berlin', 'carrier'],
+      ['2026-11-17T08:05:00-06:00', 'America/Chicago', 'neighbour'],
+      ['2026-11-17T06:31:00-06:00', 'America/Chicago', 'place'],
+    ]);
+  });
+
   it('leaves instants, offset-less times and scans dated by their day alone as they are', () => {
     const events: CarrierEvent[] = [
       { time: '2026-03-02T11:00:00+01:00', description: 'Delivered', location: 'Madrid' },

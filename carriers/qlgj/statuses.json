@@ -1000,6 +1000,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "Copied from DHL: its export centre in Germany, which these texts call the destination's."
+    },
+    {
+      "wording": "Prepared by the Sender The Sender informed us that they had prepared the parcel for shipment The journey of the parcel has not yet begun",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "InPost's notice in Poland that the sender announced the parcel, relayed after the Shenzhen sorting centre received it: the last mile's data, so the parcel keeps the stage of the scan before it.",
+      "template": "awaiting_delivery_company"
     }
   ]
 }

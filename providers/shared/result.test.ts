@@ -799,6 +799,11 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00-08:00', 'Photo available, delivered')).not.toBeNull();
   });
 
+  it("leaves out GlobalPost's internal flag, which Ship24 relays as a row", () => {
+    expect(event('2026-01-07T12:45:00Z', 'Suppress')).toBeNull();
+    expect(event('2026-01-07T12:45:00Z', 'Suppressed scan')).not.toBeNull();
+  });
+
   it("reads a last-mile courier's driver en route, relayed without its carrier, as the round", () => {
     expect(classifyEvent('Driver enroute')).toEqual({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
     expect(classifyEvent('Driver en-route to pickup location').stage).not.toBe('out_for_delivery');

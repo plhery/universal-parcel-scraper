@@ -180,8 +180,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Preparing for delivery', { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's pickup point that has the parcel only the next working day.
   ['Ready for pickup next business day', { status: 'in_transit', stage: 'in_transit' }],
-  // A last mile's delivery with its code for how it was made.
+  // A last mile's delivery with its code for how it was made, and the proof of delivery it uploads the second before.
   ['Delivered,handed_to_customer', { status: 'delivered', stage: 'delivered' }],
+  ['Delivered,pod_upload', { status: 'delivered', stage: 'delivered' }],
   // Last-mile wording the feed relays without codes. DPD files its data
   // record before the parcel leaves China and its proof of delivery after the
   // delivery scan. The DHL Parcel Netherlands lines follow that carrier's codes.

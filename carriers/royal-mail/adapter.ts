@@ -251,7 +251,7 @@ export class RoyalMailTracker {
     const summaryPayload = readCaptured(summaryUrl);
     if (summaryPayload !== undefined) {
       // Validate the summary independently before merging its status with history.
-      const summaryResult = this.#structuredResult(number, summaryPayload);
+      const summaryResult = this.#structuredResult(number, summaryPayload, this.#fullHistory);
       if (!this.#fullHistory) return summaryResult;
       const historyPayload = readCaptured(eventsUrl);
       if (historyPayload !== undefined) {
@@ -294,8 +294,8 @@ export class RoyalMailTracker {
     return reads.length === REFUSAL_RUN_READS && reads.every(read => read.refused && now - read.at <= REFUSAL_RUN_MS);
   }
 
-  #structuredResult(number: string, payload: unknown): CarrierResult {
-    const result = parseRoyalMailTrackingResponse(payload, number);
+  #structuredResult(number: string, payload: unknown, historyFollows = false): CarrierResult {
+    const result = parseRoyalMailTrackingResponse(payload, number, historyFollows);
     result.tracking_url = royalMailTrackingUrl(number);
     result.tracking_source = 'structured-web-response';
     return result;

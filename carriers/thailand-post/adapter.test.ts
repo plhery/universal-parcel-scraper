@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { classifyWording } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -486,5 +487,12 @@ describe('Thailand Post lookup', () => {
     const fetcher = replies(json(`${' '.repeat(1_000_001)}{}`));
     await expect(instance(fetcher).track({ number: DOMESTIC })).rejects.toBeDefined();
     expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("maps the air carrier's scans a universal provider relays without their codes", () => {
+    for (const description of ['In transit', 'The transport arrived at airport', 'The transport departed from transit airport']) {
+      expect(statusMapAnswer({ carrier: 'thailand-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'thailand-post', providerCode: null, description: 'Sample step' })).toEqual({ kind: 'unknown' });
   });
 });

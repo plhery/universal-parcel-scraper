@@ -1498,7 +1498,7 @@ describe('17TRACK result parsing', () => {
       ['2026-11-01T07:10:00.000Z', undefined, undefined],
     ]);
 
-    // PostNL International Mail's copies of the destination post's arrival and customs scans show that post's wall clock.
+    // PostNL International Mail's copies of the destination post's scans show that post's wall clock.
     const bound = (country: string, events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200, shipment: {
       latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country } },
       tracking: { providers: [{ provider: { key: 14044, name: 'PostNL International Mail', country: 'NL' }, events }] } } }] });
@@ -1514,6 +1514,18 @@ describe('17TRACK result parsing', () => {
       ['2026-12-14T06:52:00.000Z', 'Europe/Moscow', 'destination'],
       ['2026-12-14T06:24:00.000Z', 'Europe/Moscow', 'destination'],
       ['2026-12-05T10:00:00.000Z', undefined, undefined],
+    ]);
+    // So do its arrival in the country, its local sorting centre and its round.
+    expect(clocks(bound('SV', [
+      row('+01:00', '2026-11-19', '09:20:00', 'The item is out for delivery', ''),
+      row('+01:00', '2026-11-18', '07:52:00', 'The item is at the local sorting centre', ''),
+      row('+01:00', '2026-11-16', '10:41:00', 'The item has arrived in the country of destination', ''),
+      row('+01:00', '2026-11-16', '10:41:00', 'The consignment has arrived in the country of destination', ''),
+    ]))).toEqual([
+      ['2026-11-19T15:20:00.000Z', 'America/El_Salvador', 'destination'],
+      ['2026-11-18T13:52:00.000Z', 'America/El_Salvador', 'destination'],
+      ['2026-11-16T16:41:00.000Z', 'America/El_Salvador', 'destination'],
+      ['2026-11-16T16:41:00.000Z', 'America/El_Salvador', 'destination'],
     ]);
     // A destination on several clocks keeps 17TRACK's reading.
     expect(clocks(bound('US', destination.slice(2, 3)))).toEqual([['2026-12-14T08:24:00.000Z', undefined, undefined]]);

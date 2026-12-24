@@ -81,14 +81,17 @@ export function thailandPostStage(code: string, label: string, group?: number | 
   return grouped ? { stage: grouped, source: 'carrier_map' } : null;
 }
 
+// The air carrier's scans (41, 49, 53) as a universal provider relays them, without their codes, by `normalizeStatusWording` wording.
+const UNCODED: ReadonlySet<string> = new Set(['in transit', 'the transport arrived at airport', 'the transport departed from transit airport']);
+
 /**
- * The stage this map gives one scan by its code alone. A final delivery's
- * stage depends on its delivery result, a utility row's on its status group,
+ * The stage this map gives one scan by its code alone, or by its wording for the air carrier's scans relayed without one.
+ * A final delivery's stage depends on its delivery result, a utility row's on its status group,
  * and other codes' on the shared wording rules and their group, so the map
  * does not answer for them.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code && Object.hasOwn(CODES, code) ? CODES[code] : undefined),
+  stage: (code, wording) => (code ? (Object.hasOwn(CODES, code) ? CODES[code] : undefined) : UNCODED.has(wording) ? 'in_transit' : undefined),
   gaps: [
     { code: CONTACT_RECIPIENT, note: "The delivery officer's call to the recipient, not a movement: it keeps the stage of the scan before it." },
     { code: COD_REMITTANCE, note: 'The COD amount paid to the seller after the delivery, not a movement: it keeps the stage of the scan before it.' },

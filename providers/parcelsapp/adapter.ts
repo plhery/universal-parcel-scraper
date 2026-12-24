@@ -34,7 +34,7 @@ import { isRecord } from '../../core/types.js';
 import { carrierHomeZone } from '../../places/clocks.js';
 import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
 import { countryName, militaryPostOffice } from '../../places/trackingLocation.js';
-import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
+import { countryZones, glsGatewayZone, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
 import { captureFailure, capturedBodies, loadCapture, type CaptureSpec } from '../shared/capture.js';
 import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE } from '../../carriers/aliexpress/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_UTC_RECORD, postnlCustomsZone } from '../../carriers/spring-gds/clock.js';
@@ -2023,6 +2023,14 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // and arrival in Hong Kong came nine hours after the feed's, read on Seoul's clock, to the minute.
   if (airlineFeedRow(payload, state, status)) return null;
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
+  // GLS's rows at its gateway in the United States are on GLS's clock, whatever name they come under.
+  const gateway = glsGatewayZone(scanLocation(name, state.location));
+  if (gateway) return gateway;
+  // GLS's later rows, which ParcelsApp files under GlobalPost's name on its parcels, are on their depot's clock, as GlobalPost's
+  // adapter reads them: read on New York's, GlobalPost's home, an arrival at Utrecht came six hours late. They name the
+  // country in full, where a code can be a state's ("Itasca, IL").
+  const depotCountry = carrier === 'globalpost' ? lastPlace(scanLocation(name, state.location)) ?? '' : '';
+  if (depotCountry.length > 2 && ![null, 'US'].includes(countryCode(depotCountry))) return undefined;
   const dpdPage = dpdGermanyPageZone(name, number);
   if (dpdPage) return dpdPage;
   // UPS's facility scan of a Ground Saver parcel in USPS's feed, and Canada Post's scans placed in "CANADA" alone, on Eastern time wherever they happen (carriers/usps/clock.ts).

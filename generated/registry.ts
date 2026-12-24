@@ -2008,6 +2008,7 @@ import { adapter as onTheDot } from '../carriers/on-the-dot/adapter.js';
 import { adapter as onTimeCouriers } from '../carriers/on-time-couriers/adapter.js';
 import { adapter as onTimeMessengerService } from '../carriers/on-time-messenger-service/adapter.js';
 import { adapter as onTimeServices } from '../carriers/on-time-services/adapter.js';
+import { adapter as oneExpressAu } from '../carriers/one-express-au/adapter.js';
 import { adapter as oneHourMessenger } from '../carriers/one-hour-messenger/adapter.js';
 import { adapter as oneStopLogistics } from '../carriers/one-stop-logistics/adapter.js';
 import { adapter as oneWorldExpress } from '../carriers/one-world-express/adapter.js';
@@ -5348,6 +5349,7 @@ export const REGISTRY: RegistryDefinition = {
     "on-time-couriers": onTimeCouriers,
     "on-time-messenger-service": onTimeMessengerService,
     "on-time-services": onTimeServices,
+    "one-express-au": oneExpressAu,
     "one-hour-messenger": oneHourMessenger,
     "one-stop-logistics": oneStopLogistics,
     "one-world-express": oneWorldExpress,
@@ -10017,7 +10019,7 @@ export const REGISTRY: RegistryDefinition = {
     "on-time-messenger-service": "on-time-messenger-service",
     "on-time-services": "on-time-services",
     "ondot-courier": "universal",
-    "one-express-au": "universal",
+    "one-express-au": "one-express-au",
     "one-hour-messenger": "one-hour-messenger",
     "one-minute-express": "universal",
     "one-stop-logistics": "one-stop-logistics",

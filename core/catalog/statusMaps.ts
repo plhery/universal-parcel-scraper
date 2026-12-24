@@ -775,6 +775,7 @@ import { statusMap as oldDominion } from '../../carriers/old-dominion/status.js'
 import { statusMap as olvaCourier } from '../../carriers/olva-courier/status.js';
 import { statusMap as omgo } from '../../carriers/omgo/status.js';
 import { statusMap as omniva } from '../../carriers/omniva/status.js';
+import { statusMap as oneExpressAu } from '../../carriers/one-express-au/status.js';
 import { statusMap as oneWorldExpress } from '../../carriers/one-world-express/status.js';
 import { statusMap as onex } from '../../carriers/onex/status.js';
 import { statusMap as ontrac } from '../../carriers/ontrac/status.js';
@@ -2075,7 +2076,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'next-level-delivery': nextLevelDelivery, 'nhat-tin': nhatTin, 'nim-express': nimExpress, 'ninja-van': ninjaVan, nipost, 'nippon-express': nipponExpress, 'no-limit': noLimit, noest, 'norsk-global': norskGlobal,
   northline, 'nova-global': novaGlobal, 'nova-poshta': novaPoshta, 'now-couriers': nowCouriers, nox, 'nz-couriers': nzCouriers, 'nz-post': nzPost, 'oak-harbor': oakHarbor, obibox, oca, ocasa, 'ocs-ana': ocsAna, 'ock-cn': ockCn, 'odm-express': odmExpress,
   'old-dominion': oldDominion, 'olva-courier': olvaCourier, omgo, omniva,
-  'one-world-express': oneWorldExpress, onex, ontrac, 'optima-overnight': optimaOvernight, 'orlen-paczka': orlenPaczka, 'osm-worldwide': osmWorldwide, 'overseas-express': overseasExpress, 'ozon-express-ma': ozonExpressMa, 'ozon-logistics': ozonLogistics, paack, 'pack-man': packMan, packeta, packlink, packs, pactic, padtf,
+  'one-express-au': oneExpressAu, 'one-world-express': oneWorldExpress, onex, ontrac, 'optima-overnight': optimaOvernight, 'orlen-paczka': orlenPaczka, 'osm-worldwide': osmWorldwide, 'overseas-express': overseasExpress, 'ozon-express-ma': ozonExpressMa, 'ozon-logistics': ozonLogistics, paack, 'pack-man': packMan, packeta, packlink, packs, pactic, padtf,
   'parcel-one': parcelOne,
   'paket-cl': paketCl, 'pakistan-post': pakistanPost, palletonline, palletways, 'pandu-logistics': panduLogistics, paperfly, paquetexpress, parcelabc, parcelgrid, parcelpoint, pargo, passport,
   'pathao-courier': pathaoCourier, pbt, 'pcp-express': pcpExpress, 'pcs-logistics-vn': pcsLogisticsVn, 'pdn-express': pdnExpress, peddler,

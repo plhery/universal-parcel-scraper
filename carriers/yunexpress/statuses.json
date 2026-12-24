@@ -1639,7 +1639,7 @@
     {"wording": "Out for delivery with our courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round."},
     {"wording": "Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Aramex's round."},
     {"wording": "Ready for pickup next business day", "language": "en", "template": "pickup_next_working_day", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The pickup point has the parcel only the next working day."},
-    {"wording": "Delivered,handed_to_customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A last mile's delivery with its code for how it was made."},
+    {"wording": "Delivered,handed_to_customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A last mile's delivery with its code for how it was made.", "template": "delivered"},
     {"wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airline's notice of arrival, between the landing and the start of the import customs."},
     {"wording": "Your parcel has been delivered to the retrieval point, it will soon be available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's drop at a pickup point in the Baltics, as DPD's own map reads it."},
     {"wording": "Your parcel is available at the retrieval point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's parcel waiting at the pickup point for its recipient."},
@@ -1683,6 +1683,7 @@
     {"wording": "Arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The landing in the destination country, on its clock, after \"Departed from airport\"."},
     {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "集荷", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
-    {"wording": "CLEARED CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Canada's import release in the feed of a parcel Canada Post delivers, in capitals, after the line handed it over.", "template": "import_customs_cleared"}
+    {"wording": "CLEARED CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Canada's import release in the feed of a parcel Canada Post delivers, in capitals, after the line handed it over.", "template": "import_customs_cleared"},
+    {"wording": "Delivered,pod_upload", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same last mile's proof of delivery, uploaded the second before \"Delivered,handed_to_customer\".", "template": "delivered"}
   ]
 }

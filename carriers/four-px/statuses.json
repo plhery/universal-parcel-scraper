@@ -694,6 +694,9 @@
     {"code": "FPX_M_DFOA", "wording": "Linehaul departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "FPX_O_RR", "wording": "Despatched to overseas", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_origin_country"},
     {"code": "FPX_I_RCUK", "wording": "Customs cleared in destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_cleared"},
-    {"code": "FPX_O_RR", "wording": "Last mile pick up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
+    {"code": "FPX_O_RR", "wording": "Last mile pick up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"code": "FPX_O_IR", "wording": "Order processed by shipper", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sender's processing of the order, seconds after its data and before 4PX's pickup."},
+    {"code": "FPX_M_TD", "wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colissimo's platforms in France, the evening before the delivery."},
+    {"wording": "Votre colissimo est en cours de traitement sur le site de tri local.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colissimo's local sorting site on the morning of the delivery, before its round."}
   ]
 }
