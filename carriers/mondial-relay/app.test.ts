@@ -259,6 +259,23 @@ describe('Mondial Relay app service', () => {
     expect(parseMondialRelayApp(parcel, UID)).toMatchObject({ current_stage: 'accepted' });
   });
 
+  it('takes a wait at the pickup point, or a search for the parcel, over a headline that still has it on its way', () => {
+    const read = (headline: string, label: string) => {
+      const parcel = detail(UID, headline);
+      parcel[0]!.detail.steps = [{ number: 2, status: 'Colis pris en charge', date: '2026-01-02T15:00:00Z', events: [
+        { label, date: '2026-01-04T09:00:00Z' }, { label: 'Colis expédié depuis le site logistique', date: '2026-01-03T06:00:00Z' }] }];
+      return parseMondialRelayApp(parcel, UID);
+    };
+    const [WAITS, SEARCHED] = ['8 jours restants pour retirer le colis en Point Relais', 'Une enquête est actuellement en cours.'];
+    for (const headline of ['En transit vers notre agence', 'Colis en route vers votre Point de retrait', 'En chemin vers votre P.Relais / Locker']) {
+      expect(read(headline, WAITS)).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: WAITS });
+      expect(read(headline, SEARCHED)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: SEARCHED });
+      expect(read(headline, 'Colis en route vers le point de livraison')).toMatchObject({ current_stage: 'in_transit', last_status_text: headline });
+    }
+    // The sender called the parcel off: the label is still its newest scan.
+    expect(read("Envoi annulé par l'expéditeur", "Colis en préparation chez l'expéditeur")).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('reads the merchant\'s receipt as the end of a return the scans started', () => {
     const back = detail(UID, "Votre colis a été livré à l'enseigne.");
     back[0]!.detail.steps = [{ number: 2, status: 'Colis pris en charge', date: '2026-01-02T15:00:00Z', events: [
@@ -566,7 +583,7 @@ describe('InPost last mile', () => {
     ]);
     // The parcel app's review reads the hub's wording through InPost's map.
     expect(statusMap.stage(null, normalizeStatusWording('Out for delivery'))).toBe('out_for_delivery');
-    expect(statusMap.stage(null, normalizeStatusWording('Colis en route vers votre Point de retrait'))).toBeUndefined();
+    expect(statusMap.stage(null, normalizeStatusWording('Colis en route vers votre Point de retrait'))).toBe('in_transit');
   });
 
   it('keeps the app\'s answer when the hub delivers in Mondial Relay\'s network, does not know the parcel, names another or fails', async () => {

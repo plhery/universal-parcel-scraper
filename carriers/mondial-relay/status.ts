@@ -68,7 +68,7 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
       // Not where a relay, a locker or an inventory should have it.
       'absent du casier', 'declare absent par le relais', 'absent lors de l inventaire',
       // Called off by its sender.
-      'annulation du colis', 'annulation par l expediteur', 'annulation d une demande de prise en charge',
+      'annulation du colis', 'annulation par l expediteur', 'annulation d une demande de prise en charge', 'envoi annule par l expediteur',
       'sollicitation pour choix d un relais', 'attente reouverture du point relais',
       // The relay could not take the parcel, which waits for the customer to choose another one.
       'sollicitation client pour replace', 'client sollicite pour replacer le colis',
@@ -142,7 +142,7 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
       // The other relay the customer chose: the parcel goes on to it.
       'relais de substitution',
       // On its way to the relay or locker, between depots, or on the way back from a wrong one.
-      'en route vers le point de retrait', 'en tournee de livraison au relais', 'mise en tournee distribution', 'mise en traction',
+      'en route vers le point de retrait', 'en route vers votre point de retrait', 'en chemin vers votre p relais', 'en tournee de livraison au relais', 'mise en tournee distribution', 'mise en traction',
       'vers la mauvaise agence', 'devoye de tournee',
       // Mondial Relay lists it among its deliveries, but a partner's driver has the parcel.
       'remis au chauffeur partenaire',
@@ -243,6 +243,20 @@ export function readWayBack(scans: readonly { event: CarrierEvent; classified: C
   return back;
 }
 
+const OVERTAKES: ReadonlySet<Stage> = new Set<Stage>(['out_for_delivery', 'ready_for_pickup', 'failed_attempt', 'exception']);
+
+/**
+ * Whether the newest scan is past a headline that still has the parcel on its way: it is on its round, waits at its
+ * pickup point ("8 jours restants pour retirer le colis en Point Relais"), its delivery was missed, or Mondial Relay looks for it.
+ */
+export function headlineBehind(headline: string, scans: readonly ClassifiedStatus[], back: boolean): boolean {
+  return !back && scans[0] !== undefined && OVERTAKES.has(scans[0].stage) && classifyStatus(headline).status === 'in_transit';
+}
+
+/** The words of the newest scan with a stage, of scans newest first. */
+export const newestStaged = (scans: readonly { event: Pick<CarrierEvent, 'description' | 'stage'> }[]): string =>
+  scans.find(({ event }) => event.stage)?.event.description ?? '';
+
 /**
  * The headline's status over the scans, newest first, on the website and in the app alike. The
  * merchant's receipt of a parcel on its way back (`readWayBack`) ends that return, and so does the
@@ -254,7 +268,8 @@ export function readWayBack(scans: readonly { event: CarrierEvent; classified: C
  * The website's headline can also lag its own scans, still reading "Colis pris en charge par Mondial
  * Relay" after a hub's scans while the app already reads the leg to the relay: over a newest scan in
  * transit, a headline that reads the parcel taken in or announced gives way to that scan. So does one that
- * reads it delivered at its hand-over to another network.
+ * reads it delivered at its hand-over to another network, and one in transit behind the parcel's newest scan
+ * (`headlineBehind`).
  */
 export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[], back: boolean): ClassifiedStatus {
   const classified = classifyStatus(headline);
@@ -265,6 +280,7 @@ export function headlineStatus(headline: string, scans: readonly ClassifiedStatu
   }
   const newest = scans[0];
   if (back && newest && classified.stage !== 'delivered') return newest;
+  if (headlineBehind(headline, scans, back)) return newest!;
   if (classified.stage === 'in_transit' && (newest?.stage === 'accepted' || newest?.stage === 'registered')) return newest;
   return (classified.stage === 'accepted' || classified.stage === 'registered') && newest?.stage === 'in_transit' ? newest : classified;
 }

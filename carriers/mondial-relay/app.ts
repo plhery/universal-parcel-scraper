@@ -10,7 +10,7 @@ import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/t
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { pickupDeadline } from './deadline.js';
 import {
-  classifyScan, classifyStatus, closesHandover, headlineStatus, isHandover, isNotice, milestoneNumberStatus, readHandovers, readWayBack, scanSite,
+  classifyScan, classifyStatus, closesHandover, headlineBehind, headlineStatus, isHandover, isNotice, milestoneNumberStatus, newestStaged, readHandovers, readWayBack, scanSite,
   scanWording,
 } from './status.js';
 
@@ -168,7 +168,7 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
   return {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
-    last_status_text: (closesHandover(hint, scans) ? '' : hint)
+    last_status_text: (closesHandover(hint, scans) ? '' : headlineBehind(hint, scans, back) ? newestStaged(parsed) : hint)
       || parsed.find(({ classified }) => !isHandover(classified))?.event.description || 'Tracking information received',
     last_update: events[0]?.time ?? null,
     expected_delivery: null,
