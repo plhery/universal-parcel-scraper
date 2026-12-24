@@ -33,9 +33,11 @@ API its tracker calls.
   delivery courier.
 - `ChangedDate` is a wall clock with a fraction of a second and no zone, and neither the reply
   nor the tracker says which zone it is. Scans keep it as `local_time`, to the second.
-- The address, the courier's name, phone number and picture, the call log and text messages,
-  the merchant, the cash to collect, the payment type, the preferred delivery time, the hubs and
-  the piece count in the reply are not kept.
+- The reply names its courier at any step, and at a hub that can be the one who collected the
+  parcel, so the courier and their phone number are read while the parcel is out for delivery.
+  Afterwards the courier is the one who called the recipient from the round.
+- The courier's picture, the numbers called and text messages, the cash to collect, the payment
+  type, the preferred delivery time, the hubs and the piece count in the reply are not kept.
 
 ## Limitations
 

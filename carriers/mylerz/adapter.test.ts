@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MYLERZ_HOSTS, mylerzTrackingUrl, MylerzTracker } from './adapter.js';
 import { normalizeMylerzNumber, parseMylerz } from './parser.js';
@@ -56,6 +57,7 @@ describe('Mylerz HTTP adapter', () => {
     expect(result).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'In-Transit',
       last_update: null, last_update_local: '2026-05-12T06:15:00', expected_delivery: null,
+      sender_name: 'Sample Store', receiver_address: '2 Sample Road, Flat 3\nSample District, Sample City',
       events: [
         { local_time: '2026-05-12T06:15:00', description: 'In-Transit', provider_code: '3', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-05-11T09:30:00', description: 'Picked from shipper', provider_code: '7', stage: 'accepted', stage_source: 'carrier_map' },
@@ -64,10 +66,12 @@ describe('Mylerz HTTP adapter', () => {
     });
   });
 
-  it('keeps the delivery without the address, the courier, the calls, the merchant, the cash or the repeated scan', () => {
+  it('keeps the delivery with its address, courier and shop, without the calls, the cash or the repeated scan', () => {
     const result = parseMylerz(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered, Enjoy it :-)', last_update: null, last_update_local: '2026-04-02T13:20:41', expected_delivery: null });
+      last_status_text: 'Delivered, Enjoy it :-)', last_update: null, last_update_local: '2026-04-02T13:20:41', expected_delivery: null,
+      courier_name: 'Sample Courier', sender_name: 'Sample Shop', receiver_address: '1 Sample Street, Sample Building\nSample District, Sample City' });
+    expect(viewerText(result)).not.toMatch(/Sample (?:Courier|Street|Building|District|City)/);
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage])).toEqual([
       ['2026-04-02T13:20:41', '2', 'delivered'],
       ['2026-04-02T10:05:12', '4', 'out_for_delivery'],
@@ -76,9 +80,15 @@ describe('Mylerz HTTP adapter', () => {
       ['2026-04-01T11:14:09', '12', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Street|Building|Shop|Courier|District|Hub|City|Merchant)|0100000000|450|Cash|Received by Myler|Answered/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Hub|Merchant)|0100000000|450|Cash|Received by Myler|Answered/);
     const transit = JSON.stringify(parseMylerz(fixture('in-transit'), IN_TRANSIT));
-    expect(transit).not.toMatch(/Sample (?:Driver|Road|Store|Depot)|01000000002|example\.invalid|780|Morning|2026-05-13/);
+    // At a hub, the courier the reply names can be the one who collected the parcel.
+    expect(transit).not.toMatch(/Sample (?:Driver|Depot)|01000000002|example\.invalid|780|Morning|2026-05-13/);
+    const round = parseMylerz(changed('in-transit', (value) => {
+      Object.assign(value.PackageStatusLog[0]!, { StatusId: 2, StatusEnName: 'Received by Myler', StatusBusId: 4, StatusBusEnName: 'mylerz on the way' });
+    }), IN_TRANSIT);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Driver', courier_phone: '01000000002' });
+    expect(viewerText(round)).not.toMatch(/Sample Driver|01000000002/);
   });
 
   it('reads a history listed oldest first newest first, as the tracker shows it', () => {

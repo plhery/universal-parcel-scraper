@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -17,6 +18,7 @@ const NUMBER = /^63\d{12}$/;
 // A wall clock to the second, with the fraction the reply sometimes adds.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const MAX_ROWS = 300;
+const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 /** A Mylerz barcode; anything else is not a number its tracker looks up as one. */
 export function normalizeMylerzNumber(raw: string): string {
@@ -56,13 +58,20 @@ function scanClock(value: unknown): string {
   return local;
 }
 
+/** The courier who called the recipient on a round. */
+function caller(row: Record<string, unknown>): NamedCourier | null {
+  const calls: unknown[] = Array.isArray(row.CallList) ? row.CallList : [];
+  const name = calls.map((call) => (isRecord(call) && typeof call.MemberName === 'string' ? clean(call.MemberName, 80) : '')).find(Boolean);
+  return name ? { name } : null;
+}
+
 /**
  * One row of `PackageStatusLog`. The tracker shows the consumer status
  * (`StatusBusId` and its English name) and the time; the internal status name
- * stands in for a consumer name the row lacks. The courier's calls and text
- * messages on the row are not read.
+ * stands in for a consumer name the row lacks. A round's calls name its
+ * courier; the numbers called and the text messages are not read.
  */
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; courier: NamedCourier | null } {
   const code = statusCode(row.StatusBusId);
   const description = text(row, 'StatusBusEnName') || text(row, 'StatusEnName');
   if (!description) throw new SchemaError(PROVIDER, 'Mylerz returned a scan without wording');
@@ -75,7 +84,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(isMylerzReturning(code) ? { return_state: 'under_way' as const } : {}),
   };
-  return { key: JSON.stringify([local, code, description]), event };
+  return { key: JSON.stringify([local, code, description]), event, courier: staged && ON_ROUND.has(staged.stage) ? caller(row) : null };
 }
 
 /**
@@ -104,12 +113,14 @@ export function parseMylerz(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const couriers = new Map<CarrierEvent, NamedCourier | null>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Mylerz returned an invalid scan');
     const scan = projectRow(row);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
+    couriers.set(scan.event, scan.courier);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the tracker lists them; the sort keeps the reply's order for equal clocks.
@@ -119,6 +130,12 @@ export function parseMylerz(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  // The reply names its courier at any step, the one who collected the parcel too: only a round's is the recipient's.
+  const onRound: NamedCourier | null = stage === 'out_for_delivery'
+    ? { name: text(details, 'MylerFullName', 80), phone: text(details, 'MylerPhone', 40) } : null;
+  const shop = text(details, 'MerchantDisplayName', 120) || text(details, 'MerchantName', 120);
+  const town = [text(details, 'SubZoneEnName', 120), text(details, 'ZoneEnName', 120)].filter(Boolean).join(', ');
+  const address = [text(details, 'Steert', 300), town].filter(Boolean).join('\n');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source } : {}),
@@ -126,6 +143,9 @@ export function parseMylerz(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...courierFields([onRound, ...events.map((event) => couriers.get(event))]),
+    ...(shop ? { sender_name: shop } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }
