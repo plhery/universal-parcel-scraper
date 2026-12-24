@@ -4,6 +4,7 @@ import { ruleFits } from '../../core/detection/rules.js';
 import { InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import type { Stage } from '../../generated/catalog.js';
 
@@ -93,6 +94,8 @@ export function parseRoadie(payload: unknown, requested: string): CarrierResult 
   } else if (row.state === 'delivered' && latest.provider_code !== 'carrier_transfer') {
     current = { description: 'Delivered', stage: 'delivered' };
   }
+  const sender = isRecord(row.sender) ? clean(row.sender.name, 120) : '';
   return { status: status(current.stage), current_stage: current.stage, current_stage_source: 'carrier_map',
-    last_status_text: current.description, last_update: lastUpdate, provider_code: row.state, events };
+    last_status_text: current.description, last_update: lastUpdate, provider_code: row.state,
+    ...(sender ? { sender_name: sender } : {}), events };
 }

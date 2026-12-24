@@ -24,7 +24,7 @@ delivery is an exception, while the API's empty HTTP 404 is a missing delivery. 
 or malformed reply stays a failure.
 
 The delivery's ZIP code only unlocks the address, photos and driver; these are not requested.
-Sender contact details and recipient data are dropped. That API refuses
+The sender's name is read; their phone number and any recipient data are dropped. That API refuses
 requests outside the United States, as the [official API FAQ](https://docs.roadie.com/)
 explains. The block also reaches the browser tracker, whose error screen calls any lookup
 failure a missing delivery. A browser or CAPTCHA solver alone cannot fix this network gate.

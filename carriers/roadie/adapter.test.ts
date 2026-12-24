@@ -7,7 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 const number = `1R${'A'.repeat(26)}`;
 const created = '2026-01-01T08:00:00-05:00', delivered = '2026-01-01T10:00:00-05:00';
 const record = () => ({ tracking_number: number, state: 'delivered', created_at: created,
-  updated_at: '2026-01-01T11:00:00-05:00', sender: { name: 'PRIVATE NAME', phone_number: 'PRIVATE PHONE' },
+  updated_at: '2026-01-01T11:00:00-05:00', sender: { name: 'Example Hardware', phone_number: 'PRIVATE PHONE' },
   recipient: { address: 'PRIVATE ADDRESS' }, events: [
     { event_type: 'delivery_details_added', created_at: '2026-01-01T11:00:00-05:00' },
     { event_type: 'delivery_confirmed', created_at: delivered },
@@ -29,7 +29,9 @@ describe('Roadie guest tracking', () => {
     expect(Date.parse(value.last_update!)).toBe(Date.parse(delivered));
     expect(value.last_update).toContain('-05:00');
     expect(value.events).toHaveLength(3);
+    expect(value.sender_name).toBe('Example Hardware');
     expect(JSON.stringify(value)).not.toContain('PRIVATE');
+    expect(parseRoadie([{ ...record(), sender: { name: 7 } }], number)).not.toHaveProperty('sender_name');
     expect(value.events?.map(event => event.provider_code)).toEqual(['delivery_confirmed', 'pickup_confirmed', 'created']);
   });
 
