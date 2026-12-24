@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CJ_TRACE_API, CjLogisticsTracker } from './adapter.js';
 import { cjBranch, cjWording, normalizeCjNumber, parseCjScans, readCjWaybill } from './parser.js';
@@ -79,7 +80,23 @@ describe('CJ Logistics HTTP adapter', () => {
     ]);
     expect(result.events!.find((event) => event.provider_code === '43')?.description).toBe('소분류');
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/홍길동|010-0000|김샘플|샘플사원|인수자|홍\*|02-0000|031-000|100001|V90/);
+    expect(result).toMatchObject({ courier_name: '홍길동', courier_phone: '010-0000-0000' });
+    expect(viewerText(result)).not.toMatch(/홍길동|010-0000/);
+    expect(JSON.stringify(result.events)).not.toMatch(/홍길동|010-0000/);
+    expect(JSON.stringify(result)).not.toMatch(/김샘플|샘플사원|인수자|홍\*|02-0000|031-000|100001|V90/);
+  });
+
+  it('plans the hours of a departure while the parcel is on its round', () => {
+    const round = (detail: string) => parseCjScans(changed('delivered', (scans) => {
+      scans.splice(-2);
+      scans.at(-1)!.crgStDcdVal = detail;
+    }), DELIVERED)!;
+    expect(round('고객님의 상품을 배송할 예정입니다.(11~13시)(배송담당 : 홍길동 010-0000-0000)'))
+      .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-13 11:00–13:00', courier_name: '홍길동' });
+    for (const detail of ['고객님의 상품을 배송할 예정입니다.(06~08시)', '고객님의 상품을 배송할 예정입니다.(익일 )', '고객님의 상품을 배송할 예정입니다.']) {
+      expect(round(detail).expected_delivery, detail).toBeNull();
+      expect(round(detail), detail).not.toHaveProperty('courier_name');
+    }
   });
 
   it('reads a parcel still between terminals', () => {

@@ -1,6 +1,8 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -52,6 +54,19 @@ const STAFF = /\(\s*(?:배송담당|담당사원|배송예정|담당자?|인수�
 // A Korean phone number, mobile or landline.
 const PHONE = /(?<!\d)0\d{1,2}[\s.)-]{0,2}\d{3,4}[\s.-]?\d{4}(?!\d)/g;
 
+// The courier of the round, with the number they give: "(배송담당 : <name> 010-…)" on a departure, "(담당사원 : …)" on a delivery.
+const COURIER = /\(\s*(?:배송담당|담당사원|배송예정)\s*:\s*([^\d()]{2,40}?)\s*(0\d{1,2}[\s.-]?\d{3,4}[\s.-]?\d{4})?\s*\)/;
+// The hours a departure plans for the delivery: "(11~13시)".
+const SLOT = /\((\d{1,2})\s*~\s*(\d{1,2})시\s*\)/;
+
+/** The hours a departure's line plans on its own day; none once they are over. */
+function slotOf(detail: string, wall: string): WindowEstimate | null {
+  const [, from, to] = SLOT.exec(detail)?.map(Number) ?? [];
+  if (from === undefined || to === undefined || from >= to || to > 23 || to <= Number(wall.slice(11, 13))) return null;
+  const at = (hour: number) => `${wall.slice(0, 10)} ${String(hour).padStart(2, '0')}:00`;
+  return windowEstimate(at(from), at(to));
+}
+
 /**
  * A scan's wording: its name, then the tracker's detail line, as
  * "배송출발: 고객님의 상품을 배송할 예정입니다.(11~13시)". The detail loses
@@ -81,11 +96,14 @@ function scanTime(row: Record<string, unknown>): { iso: string; timestamp: numbe
   return parsed;
 }
 
-function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent } {
+interface Scan { key: string; timestamp: number; event: CarrierEvent; courier: NamedCourier | null; slot: WindowEstimate | null }
+
+function projectRow(row: Record<string, unknown>, number: string): Scan {
   if (typeof row.wblNo !== 'string') throw new SchemaError(PROVIDER, 'CJ Logistics returned a scan without its waybill');
   if (normalizeTrackingNumber(row.wblNo) !== number) throw new IndeterminateError(PROVIDER, 'CJ Logistics answered for another shipment');
   const code = text(row, 'crgStDcd', 16).toUpperCase();
-  const description = cjWording(text(row, 'crgStDnm', 60), text(row, 'crgStDcdVal'));
+  const detail = text(row, 'crgStDcdVal');
+  const description = cjWording(text(row, 'crgStDnm', 60), detail);
   if (!description) throw new SchemaError(PROVIDER, 'CJ Logistics returned a scan without wording');
   const { iso, timestamp } = scanTime(row);
   const location = cjBranch(text(row, 'branNm', 120));
@@ -97,7 +115,10 @@ function projectRow(row: Record<string, unknown>, number: string): { key: string
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([iso, code, description, location]), timestamp, event };
+  // Whoever collected the parcel from its sender is not the courier the recipient waits for.
+  const [, name, phone] = (staged?.stage === 'accepted' ? null : COURIER.exec(detail)) ?? [];
+  return { key: JSON.stringify([iso, code, description, location]), timestamp, event,
+    courier: name ? { name, ...(phone ? { phone } : {}) } : null, slot: staged?.stage === 'out_for_delivery' ? slotOf(detail, iso) : null };
 }
 
 /**
@@ -114,13 +135,13 @@ export function parseCjScans(payload: unknown, raw: string): CarrierResult | nul
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'CJ Logistics returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; index: number; event: CarrierEvent }[] = [];
+  const scans: (Scan & { index: number })[] = [];
   rows.forEach((row, index) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'CJ Logistics returned an invalid scan');
     const scan = projectRow(row, number);
     if (seen.has(scan.key)) return;
     seen.add(scan.key);
-    scans.push({ timestamp: scan.timestamp, index, event: scan.event });
+    scans.push({ ...scan, index });
   });
   // Newest first; on equal clocks, the later row first.
   scans.sort((left, right) => right.timestamp - left.timestamp || right.index - left.index);
@@ -136,8 +157,9 @@ export function parseCjScans(payload: unknown, raw: string): CarrierResult | nul
     ...(stage ? { current_stage: stage, current_stage_source: current.stage_source ?? 'carrier_map' } : {}),
     last_status_text: current.description!,
     last_update: current.time!,
-    expected_delivery: null,
+    ...((stage === 'out_for_delivery' && scans.find(({ event }) => event === current)?.slot) || { expected_delivery: null }),
     ...(stage === 'delivered' ? { delivered_at: current.time! } : {}),
+    ...courierFields(scans.map(({ courier }) => courier)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -29,9 +29,10 @@ the lookups of its tracker on `trace.cjlogistics.com`.
 - A scan's description is its name, then the tracker's line for it, such as
   `배송출발: 고객님의 상품을 배송할 예정입니다.(11~13시)`. The code (`crgStDcd`) stages it; a
   code the map does not know falls to the shared wording rules.
-- Departure and delivery lines lose the courier's name and mobile number, and every line loses
-  phone numbers. The delivery's receiver, which the reply puts in the partner branch field, the
-  staff names and the branch phone numbers are not read. A direct route's branch label
+- The courier's name and mobile number leave the departure and delivery lines for fields of their
+  own, and every line loses phone numbers. A departure's hours are the estimate while the parcel is
+  on its round. The delivery's receiver, which the reply puts masked in the partner branch field,
+  the staff names and the branch phone numbers are not read. A direct route's branch label
   (`…직영`) loses the driver's name it carries in brackets.
 - Couriers sometimes record a departure scan after the delivery. A delivery stays the parcel's
   stage while the newest scan after it is a pickup, a trunk move or a departure.
@@ -44,7 +45,7 @@ the lookups of its tracker on `trace.cjlogistics.com`.
 
 - The lookup keeps scans for three months. An older parcel loses its first scans, then reads
   as not found, as on the tracker.
-- No estimated delivery, weight or service.
+- No estimate before the round, no weight or service.
 - The `www.cjlogistics.com` tracker shows Korea Post's number for parcels it delivers on CJ's
   behalf. The trace lookup does not, so there is no hand-off.
 
