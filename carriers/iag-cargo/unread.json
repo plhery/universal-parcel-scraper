@@ -1,0 +1,15 @@
+{
+  "awb.*City": "The town of the airport, whose code and country are read.",
+  "journeyStations[].flightNumber": "The flight that brings the cargo to the station.",
+  "journeyStations[].*airportName": "The name of the airport, whose code places the scan.",
+  "journeyStations[].*cityName": "The town of the airport, whose code places the scan.",
+  "journeyStations[].milestones[].*countryCode": "The country of the airport, whose code places the scan.",
+  "journeyStations[].milestones[].discrepancies[].weight": "The weight of the pieces that differ from the booking.",
+  "journeyStations[].milestones[].receptionTime": "When the station handed in the milestone: its own time is read.",
+  "journeyStations[].milestones[].sectorOrigin.locationCode": "The airport the milestone's flight left from.",
+  "journeyStations[].milestones[].unitOfWeight": "The unit of the milestone's weight: the waybill's total is read.",
+  "journeyStations[].milestones[].weight": "The weight handled at the milestone: the waybill's total is read.",
+  "shipmentStatusDetails.collectionDateTime": "When the cargo was collected, which its milestone tells.",
+  "shipmentStatusDetails.plannedDepartureDate": "The planned departure, which its milestone tells.",
+  "shipmentStatusDetails.scheduledDepartureDateTime": "The planned departure, which its milestone tells."
+}

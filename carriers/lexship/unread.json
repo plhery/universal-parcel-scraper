@@ -1,0 +1,5 @@
+{
+  "[].Origin": "The country the shipment comes from.",
+  "[].Origin_City": "The town the shipment comes from.",
+  "[].ShipDate": "When the shipment was booked."
+}

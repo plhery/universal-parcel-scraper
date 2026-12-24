@@ -1,0 +1,9 @@
+{
+  "data[].CourierName": "NCS's own name, not a person's.",
+  "data[].L*itude": "The position of the cardholder's door.",
+  "data[].Photo": "A photo of the delivery.",
+  "data[].ReasonCode": "The code of a failed visit's reason, whose words are read.",
+  "data[].ReferenceNumber": "The bank's reference, which can hold the cardholder's name.",
+  "data[].RelationName": "What the taker is to the cardholder, for which a result has no field.",
+  "data[].Signature": "A picture of the signature."
+}

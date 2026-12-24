@@ -1,0 +1,18 @@
+{
+  "Order.@attributes.trackingNo.value": "A changed reply made up by a test.",
+  "Order.Cnstatus[]": "A changed reply made up by a test.",
+  "Order.Scans.ScanDetail[].*": "A changed reply made up by a test.",
+  "Order.Status[].name": "A changed reply made up by a test.",
+  "Order.Destination": "The office that delivers: the recipient's address is read.",
+  "Order.DocmentType": "The code for a parcel or a document.",
+  "Order.No.of.Items": "The number of pieces, for which a result has no field.",
+  "Order.Origin": "The office the shipment comes from.",
+  "Order.POD": "The picture of the signed receipt.",
+  "Order.PickUpDate": "The day of the pickup, which the scans tell.",
+  "Order.ProductType": "A code of the product, without its name.",
+  "Order.Refno": "The sender's own reference.",
+  "Order.Service-Type": "The codes of the services, without their names.",
+  "Order.awb_image_url": "The picture of the waybill.",
+  "Order.book_mfdate": "The day the shipment was put on its first list.",
+  "Order.book_pod_scan": "The file of the signed receipt's picture."
+}

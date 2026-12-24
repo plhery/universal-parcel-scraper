@@ -1,0 +1,10 @@
+{
+  "Address.Email": "The recipient's e-mail address.",
+  "Address.Mobile": "The recipient's phone.",
+  "Code": "The code of an error reply.",
+  "Milestones[].StatusSummary.Consignor": "The app words the sender as an online sender and never names it.",
+  "Milestones[].StatusSummary.MimeType": "The format of the signature's picture.",
+  "Milestones[].StatusSummary.MomentAta": "When the driver arrived, read only when the reply lacks when they left.",
+  "Milestones[].StatusSummary.MomentRt*": "The hours the order was booked for, read only when none are planned.",
+  "Milestones[].StatusSummary.Signature": "A picture of the signature."
+}

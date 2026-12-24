@@ -1,0 +1,19 @@
+{
+  "result[].deliveryDeadline": "The estimate's day again.",
+  "result[].deliveryPlace": "Whether a store or the door is the end, which another field of the reply says too.",
+  "result[].destinationAdvancedPost": "The store that hands out or delivers: its address is read while the parcel waits there.",
+  "result[].events[].agent": "The staff member who made the scan.",
+  "result[].events[].codeDescription": "The code's general words: the scan's own sentence is read.",
+  "result[].events[].pid": "The key of the scan.",
+  "result[].events[].scheduleType": "Whether a leg goes by air or by road.",
+  "result[].header.nf": "The number of the goods' invoice.",
+  "result[].header.pieces": "The number of pieces, for which a result has no field.",
+  "result[].header.reference": "GOLLOG's own reference of the shipment.",
+  "result[].header.service": "The code of the service, whose name is read.",
+  "result[].originAdvancedPost": "The store that took the parcel in.",
+  "result[].routing.destination.document": "The store's tax number.",
+  "result[].routing.destination.email": "The store's e-mail address.",
+  "result[].routing.destination.l*itude": "The store's position: a scan names its station only, which is also the airport.",
+  "result[].routing.destination.officeHours[].*": "The store's hours, for which a result has no field.",
+  "result[].routing.origin.*": "The store that took the parcel in, with its address, contacts and hours."
+}

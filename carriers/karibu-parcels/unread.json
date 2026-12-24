@@ -1,0 +1,7 @@
+{
+  "data.current_location": "The place of the newest step again.",
+  "data.from_location": "The town the parcel comes from.",
+  "data.last_updated": "When the record last changed: the steps' own times are read.",
+  "data.sender_phone": "The sender's phone.",
+  "errors.tracking_id[]": "The words of a refused number."
+}

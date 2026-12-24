@@ -1,0 +1,5 @@
+{
+  "[].closestFacility.*": "The office to ask about the parcel, not a place it went through or can be collected at.",
+  "[].companyId": "The number of the sender's account.",
+  "[].packageId": "The key of the parcel's record."
+}

@@ -1,0 +1,10 @@
+{
+  "Results[].recordsFound": "How many bills the search found.",
+  "Results[].records[].[BOL_PCS]": "The number of pieces, for which a result has no field.",
+  "Results[].records[].[BOL_PLT]": "The number of pallets, for which a result has no field.",
+  "Results[].records[].[ID_NUMBER][]": "The labels of the pieces, whose shape no real reply has shown.",
+  "Results[].records[].[NOTES_COMBINED]": "The office's and the driver's notes in one text.",
+  "Results[].records[].[REF_NUMBER][]": "The sender's own references.",
+  "Results[].records[].[SH_ADDRESS]": "The sender's address.",
+  "Results[].records[].[Status_Service].code": "A changed reply made up by a test."
+}

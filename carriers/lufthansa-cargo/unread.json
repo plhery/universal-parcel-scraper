@@ -1,0 +1,15 @@
+{
+  "awbDetails.actualTimeOfAvailability": "When the cargo could be collected at the airport, not a delivery.",
+  "awbDetails.plannedTimeOfAvailability": "When the cargo is to be ready at the airport, not a delivery.",
+  "*irport.airportName": "The name of the airport, whose code is read.",
+  "awbDetails.lastEventMessageDescriptor.*": "The newest event again.",
+  "awbDetails.latestAcceptanceTime": "The latest time to hand in the cargo.",
+  "awbDetails.latestEvent": "The code of the newest event again.",
+  "awbDetails.originAirport.airportCode": "The airport the cargo comes from.",
+  "awbDetails.piecesInformation.piecesCount": "The number of pieces, for which a result has no field.",
+  "favoriteDetails.favoriteStatus": "Whether a signed-in visitor can keep the waybill in a list.",
+  "lastSegmentDetails.*": "The day and number of the last flight.",
+  "statusHistories[].*CargoEvent.pieceInformation.*": "The pieces and weight of the event: the waybill's total weight is read.",
+  "statusHistories[].flight.flightDate": "The day of the event's flight.",
+  "statusHistories[].flight.originAirport.airportCode": "The airport the event's flight left from."
+}

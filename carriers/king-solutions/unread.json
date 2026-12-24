@@ -1,0 +1,17 @@
+{
+  "trackResults[].externalNotes[].createdBy": "The staff member who wrote the note.",
+  "trackResults[].externalNotes[].modifiedBy": "The staff member who wrote the note.",
+  "trackResults[].externalNotes[].createdDate": "When the note was written, changed or filed: the note's own date is read.",
+  "trackResults[].externalNotes[].lastModifiedDate": "When the note was written, changed or filed: the note's own date is read.",
+  "trackResults[].externalNotes[].modifiedDate": "When the note was written, changed or filed: the note's own date is read.",
+  "trackResults[].externalNotes[].traceTime": "When the note was written, changed or filed: the note's own date is read.",
+  "trackResults[].externalNotes[].loadNumber": "The number of the load.",
+  "trackResults[].externalNotes[].loadTraceNoteId": "The key of the note.",
+  "trackResults[].trackItem.carrierTrackingURL": "The link to the carrier that hauls the freight: its name and number are read.",
+  "trackResults[].trackItem.pickupCity": "The town the freight comes from.",
+  "trackResults[].trackItem.pickupDate": "The day of the pickup.",
+  "trackResults[].trackItem.pickupState": "The state the freight comes from.",
+  "trackResults[].trackItem.pickupZip": "The sender's postcode.",
+  "trackResults[].trackItem.quantity": "The number of pieces, for which a result has no field.",
+  "trackResults[].trackItem.weight": "A weight without a unit."
+}

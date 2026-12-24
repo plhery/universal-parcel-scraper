@@ -1,0 +1,15 @@
+{
+  "consignmentStatusHistory[].branchID": "The number of the branch, without its name.",
+  "consignmentStatusHistory[].consignmentID": "Hi-Trans's key of the consignment.",
+  "consignmentStatusHistory[].reference": "The consignment's number again.",
+  "consignmentStatusHistory[].statusHistoryCreatedDateTimeUTC": "The scan's time in UTC: the one on the branch's clock is read.",
+  "despatchDate": "The day the goods left the sender, which the scans tell.",
+  "pickupsDeliveries[].completed": "When the driver closed the pickup or delivery, which the scans tell.",
+  "pickupsDeliveries[].createdDateTime": "When the record of the pickup or delivery was made.",
+  "pickupsDeliveries[].id": "The key of the pickup or delivery.",
+  "pickupsDeliveries[].pSignature": "A picture of the signature.",
+  "pickupsDeliveries[].podDateTime": "When the proof of delivery was filed: the delivery scan's time is read.",
+  "senderReference": "The sender's own reference.",
+  "senderZone": "The zone the goods come from.",
+  "status": "The current state again: the scans are read."
+}
