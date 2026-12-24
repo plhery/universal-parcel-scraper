@@ -32,9 +32,10 @@ delivers. Tracked through its tracking page.
 - The head office closes a waybill's accounts days after its journey ends; that line moves
   nothing.
 - The JSON reply's sender is read. A rendered waybill also gives the recipient's name and town,
-  who delivered and who took the parcel, and the booked weight in grams, where a single gram
-  stands for a parcel nobody weighed. The addresses and phone numbers, the pickup date, the
-  payment, the item type, the piece count and the scans' remarks are not kept.
+  who took the parcel, and the booked weight in grams, where a single gram stands for a parcel
+  nobody weighed. "Delivered by", which can be a branch as well as a courier, the addresses and
+  phone numbers, the pickup date, the payment, the item type, the piece count and the scans'
+  remarks are not kept.
 - The home page's script still holds an older lookup on connectmesecure.com that no button
   calls. Domex's merchant API also tracks waybills, with an account's token. The adapter uses
   neither.

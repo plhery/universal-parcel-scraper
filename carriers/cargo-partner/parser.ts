@@ -115,7 +115,8 @@ export function parseCargoPartnerReply(body: string, raw: string): CarrierResult
   const lead = coded ? undefined : leadingScan(events, statusMap);
   const stage = coded ?? (lead?.stage as Stage | undefined);
   const source = coded ? 'carrier_map' : lead?.stage_source ?? 'carrier_map';
-  const destination = countryCode(general.consigneeCountryCode);
+  // The page shows `consignee` as the consignee's country.
+  const destination = countryCode(general.consignee);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),

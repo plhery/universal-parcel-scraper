@@ -168,12 +168,13 @@ export function parseDomex(body: string, raw: string): CarrierResult {
 
 /**
  * The rendered page's cells: the sender's name, the recipient's name and town (the page's id is
- * misspelt), the booked weight in grams and, once delivered, who brought the parcel and who took it.
+ * misspelt), the booked weight in grams and, once delivered, who took the parcel. Its "Delivered by"
+ * can be a branch as well as a courier, so it is left out.
  */
 function detailsOf(cell: (id: string) => string, delivered: boolean): Partial<CarrierResult> {
   const grams = /^(\d{1,6}(?:\.\d+)?) ?\(g\)$/.exec(cell('weight'));
   const found = { sender_name: cell('senderName'), receiver_name: cell('ReceiverName'), receiver_address: cell('DistinationCity'),
-    ...(delivered ? { courier_name: cell('deliveredBy'), signed_by: cell('deliveredTo') } : {}) };
+    ...(delivered ? { signed_by: cell('deliveredTo') } : {}) };
   // A gram stands for a parcel nobody weighed.
   return { ...Object.fromEntries(Object.entries(found).filter(([, value]) => value)),
     ...(grams && Number(grams[1]) > 1 ? { weight_kg: Number(grams[1]) / 1000 } : {}) };

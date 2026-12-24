@@ -29,9 +29,9 @@ describe('cargo-partner', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'UNLOADED FROM VESSEL', last_update: '2026-02-11T11:30:00.000Z', expected_delivery: null });
-    // Who entered a milestone and the parties' country names are not read; the consignee's code is the destination.
+    // Who entered a milestone is not read; the consignee's country is the destination.
     expect(JSON.stringify(result)).not.toMatch(/Example Agent|Example (?:Origin|Destination) Country/);
-    expect(parseCargoPartnerReply(found.replace('"consigneeCountryCode": "XB"', '"consigneeCountryCode": "AT"'), '900000001')).toMatchObject({ destination_country: 'AT' });
+    expect(parseCargoPartnerReply(found.replace('Example Destination Country', 'Austria'), '900000001')).toMatchObject({ destination_country: 'AT' });
   });
 
   it('binds the shipment by its whole SPOT ID or reference, and never reads another shipment the search matched in part', () => {

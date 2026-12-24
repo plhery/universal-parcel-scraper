@@ -3,6 +3,7 @@
   "response.shipmentStatus.result[].billOfLadingNumber": "The shipper's own bill of lading number.",
   "response.shipmentStatus.result[].purchaseOrder": "The shipper's own purchase order number.",
   "response.shipmentStatus.result[].billTo.*": "The customer who pays the freight, not a party to the delivery.",
+  "response.shipmentStatus.result[].comment": "The comment the page writes beside the status: it is empty in every recorded reply, so what it holds isn't known.",
   "response.shipmentStatus.result[].city": "The place of the summary's status, which the history gives scan by scan.",
   "response.shipmentStatus.result[].state": "The place of the summary's status, which the history gives scan by scan.",
   "response.shipmentStatus.result[].statusDateTime": "The clock of the summary's status, which can be the invoice's, days after the delivery.",

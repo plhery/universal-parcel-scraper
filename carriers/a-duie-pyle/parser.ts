@@ -174,8 +174,8 @@ function consignee(shipment: Record<string, unknown>): Pick<CarrierResult, 'rece
  * page shows. A PRO it does not know comes back as a result holding the
  * number and `We are unable to find this shipment.`. The result also names
  * the shipper, the consignee and the paying customer with their addresses,
- * and holds the bill of lading, the purchase order and the comment the page
- * shows beside the status; the consignee and a delivery's comment are read.
+ * and holds the bill of lading, the purchase order and a comment; only the
+ * consignee is read.
  */
 export function parsePyle(payload: unknown, raw: string): CarrierResult {
   const number = normalizePyleNumber(raw);
@@ -225,7 +225,6 @@ export function parsePyle(payload: unknown, raw: string): CarrierResult {
   const deliveredAt = delivery ? delivery.end?.time ?? delivery.start.time : null;
   const settled = stage === 'delivered' || stage === 'returned';
   const weight = weightOf(shipment);
-  const comment = stage === 'delivered' ? text(shipment, 'comment', 300) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -236,7 +235,6 @@ export function parsePyle(payload: unknown, raw: string): CarrierResult {
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...consignee(shipment),
-    ...(comment ? { delivery_note: comment } : {}),
     ...handoff(shipment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
