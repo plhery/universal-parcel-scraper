@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, KunExpressTracker } from './adapter.js';
 import { KUN_EXPRESS_ORIGIN, kunExpressClock, parseKunExpressPage, parseKunExpressTrack, repeatsKunExpressRow, splitKunExpressRow } from './parser.js';
@@ -73,6 +74,23 @@ describe('Kun Express tracking adapter', () => {
     for (const value of ['Synthetic Shop', '->', 'Your item', 'OK.', 'On the Way']) {
       expect(text, value).not.toContain(value);
     }
+  });
+
+  it('tells where USPS left the parcel to its owner alone, and the hours USPS promises on the day of the round', () => {
+    const delivered = parseKunExpressTrack(fixture('track'), NUMBER, READ_AT)!;
+    expect(delivered).toMatchObject({ delivery_note: 'In/At Mailbox', expected_delivery: null });
+    expect(viewerText(delivered)).not.toContain('Mailbox');
+    const round = (wording: string) => {
+      const reply = fixture('track');
+      const [record] = reply[0].data;
+      record.trackDetails = record.trackDetails.filter((scan: { track_content: string }) => !scan.track_content.includes('Delivered'));
+      const out = record.trackDetails.find((scan: { track_content: string }) => scan.track_content.includes('Out for Delivery'));
+      out.track_content = out.track_content.replace('Out for Delivery', wording);
+      return parseKunExpressTrack(reply, NUMBER, READ_AT)!;
+    };
+    expect(round('Out for Delivery, Expected Delivery Between 1:15pm and 4:15pm')).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-10 13:15–16:15' });
+    expect(round('Out for Delivery, Expected Delivery by 5:15pm')).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-10' });
+    expect(round('Out for Delivery').expected_delivery).toBeNull();
   });
 
   it('drops a warehouse departure dated a day or more after the delivery', () => {

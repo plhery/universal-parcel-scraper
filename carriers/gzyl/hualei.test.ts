@@ -12,6 +12,7 @@ import {
 } from './hualei.js';
 import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiWording } from './text.js';
 import { hualeiIdentityPolicy } from './identity.js';
+import { hualeiLeftAt, hualeiRoundEstimate } from './usps-rows.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
 import { GZYL } from './parser.js';
 
@@ -524,6 +525,26 @@ describe('Hualei track interface', () => {
     expect(policy?.matches?.({ ...shown, location: 'OTHERTOWN, 99-999' }, stored)).toBe(false);
     expect(policy?.matches?.({ ...shown, description: 'Out for delivery' }, stored)).toBe(false);
     expect(policy?.matches?.({ ...stored, location: '' }, stored)).toBe(false);
+  });
+});
+
+describe('rows copied from USPS and GOFO', () => {
+  it('reads where the parcel was left from the words they always use, and no town or person', () => {
+    for (const [wording, spot] of [['Delivered, In/At Mailbox', 'In/At Mailbox'], ['Delivered, Door/Yard. For delivery issues, contact GOFO', 'Door/Yard'],
+      ['Delivered, Front Door/Porch -> Your item was delivered', 'Front Door/Porch'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered by Mailbox', 'Mailbox'],
+      ['Delivered, Garage or Other Location at Address', 'Garage or Other Location at Address'], ['Delivered, Parcel Locker -', 'Parcel Locker']] as const) {
+      expect(hualeiLeftAt(wording), wording).toBe(spot);
+    }
+    for (const wording of ['Delivered', 'Delivered, Example Town', 'Delivered, Individual Picked Up at Post Office', 'Delivered, signed by Jane Example', 'Delivered by Mailbox Example Shop', undefined]) {
+      expect(hualeiLeftAt(wording), wording).toBe('');
+    }
+  });
+
+  it('takes no day for a promise from a row on Beijing time alone', () => {
+    const round = { stage: 'out_for_delivery', description: 'Out for Delivery, Expected Delivery Between 10:00am and 2:00pm' };
+    expect(hualeiRoundEstimate({ ...round, time: '2026-03-11T00:10:00+08:00' })).toBeNull();
+    expect(hualeiRoundEstimate({ ...round, time: '2026-03-10T09:10:00-07:00', time_zone: 'America/Los_Angeles' })).toBe('2026-03-10 10:00–14:00');
+    expect(hualeiRoundEstimate({ ...round, stage: 'in_transit', local_time: '2026-03-10T09:10:00' })).toBeNull();
   });
 });
 

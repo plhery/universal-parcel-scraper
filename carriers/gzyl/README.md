@@ -164,6 +164,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   record's `trackSignperson`; a number or a word such as "OK" names nobody. The fields for the sender, the
   weights and the number of pieces, and a row's `track_zippost`, are empty on every record seen and
   not read. Fees, signature images and delivery photos are left out.
+- Where USPS or GOFO say they left a parcel ("Delivered, In/At Mailbox"), in the rows a tenant copies, is the
+  `delivery_note`, and the hours USPS promises as it sends the parcel out are the estimate, on that scan's own day. A
+  row on Beijing time alone gives none, since its day can be another.
 - A row's wording is shown whole, with the postcode and the signatory it names. A postcode in its
   place, with a country's letters before it (`CH-`) or not, is a part of the place of its own:
   `Example Town, 00000`. The status maps read the row without them (`hualeiScanText`), and so do

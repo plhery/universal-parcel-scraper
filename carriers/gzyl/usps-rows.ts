@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { comparablePlace } from '../../core/result/repeats.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { uspsScanZone } from '../usps/clock.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
@@ -44,6 +45,31 @@ function statedMinute(wording: string): string | undefined {
   const [day, hour] = found.groups ? [found.groups.day, found.groups.hour] : [found[1], found[2]];
   const stated = DateTime.fromFormat(`${day} ${hour}`, 'MMMM d, yyyy h:mm a', { locale: 'en-US' });
   return stated.isValid ? stated.toFormat(TO_THE_MINUTE) : undefined;
+}
+
+// Where USPS and GOFO say they left a parcel, in the words they always use: "Delivered, In/At Mailbox", "Delivered,
+// Door/Yard." A town after the comma ("Delivered, Example Town") is no such spot.
+const LEFT_AT = new RegExp(String.raw`^Delivered(?:,| by) (In/At Mailbox|Mailbox|Front Door/Porch|Porch|Door/Yard|Parcel Locker|PO Box|Mail Room`
+  + String.raw`|Front Desk/Reception(?:/Mail Room)?|Garage(?:[ /or]+Other [A-Za-z/ ]+? at Address)?|Left with Individual|To Agent)(?=\s*(?:[.\-]|$))`, 'i');
+
+/** Where the courier left a delivered parcel, as a row copied from USPS or GOFO says it, or nothing. */
+export const hualeiLeftAt = (wording: string | undefined): string => LEFT_AT.exec(wording ?? '')?.[1] ?? '';
+
+const PROMISED = /^out for delivery, expected delivery (?:by|between (\d{1,2}:\d{2}) ?([ap]m) and (\d{1,2}:\d{2}) ?([ap]m))\b/i;
+
+/**
+ * The delivery USPS promises as it sends the parcel out, on that scan's own day: "Expected Delivery Between 1:15pm and
+ * 4:15pm" as a slot, "Expected Delivery by 9:00pm" as the day. A row on the platform's clock alone can stand on another day.
+ */
+export function hualeiRoundEstimate(event: CarrierEvent | undefined): string | null {
+  const promised = event?.stage === 'out_for_delivery' ? PROMISED.exec(event.description ?? '') : null;
+  const day = (event?.local_time ?? (event?.time_zone ? event.time : undefined))?.slice(0, 10);
+  if (!promised || !day) return null;
+  const at = (clock: string | undefined, half: string | undefined) => {
+    const read = clock ? DateTime.fromFormat(`${day} ${clock} ${half}`, 'yyyy-LL-dd h:mm a', { locale: 'en-US' }) : undefined;
+    return read?.isValid ? read.toFormat('yyyy-LL-dd HH:mm') : day;
+  };
+  return windowEstimate(at(promised[1], promised[2]), at(promised[3], promised[4])).expected_delivery;
 }
 
 // A place without the country the tracker can add to it: "SAMPLE CITY NY DISTRIBUTION CENTER, US", "US".

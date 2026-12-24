@@ -35,6 +35,7 @@ import { hualeiLastMileClock } from './europe-rows.js';
 import { HualeiOcr } from './ocr.js';
 import { hualeiServiceName } from './service.js';
 import { hualeiPlace, hualeiScanText, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiSigner, hualeiWording } from './text.js';
+import { hualeiLeftAt, hualeiRoundEstimate } from './usps-rows.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export { hualeiScanText };
@@ -803,6 +804,7 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
   const canonical = facts.tracking && identity(facts.tracking) !== identity(facts.number)
     && identity(facts.tracking) !== facts.partner?.number ? facts.tracking : '';
   const signedBy = stage === 'delivered' ? signer || facts.signer : '';
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(current!.description) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: rewritten ? 'carrier_map' : current!.stage_source! } : {}),
@@ -810,12 +812,13 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
-    expected_delivery: null,
+    expected_delivery: hualeiRoundEstimate(newest),
     ...(facts.service ? { service_name: facts.service } : {}),
     ...(/^[A-Z]{2}$/.test(facts.destination) ? { destination_country: facts.destination } : {}),
     ...(facts.receiver ? { receiver_name: facts.receiver } : {}),
     ...(facts.address ? { receiver_address: facts.address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     ...(partner ? { delivery_carrier: partner.carrier } : {}),
     ...(deliveryTrackingNumber ? { delivery_tracking_number: deliveryTrackingNumber } : {}),
