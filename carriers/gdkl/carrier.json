@@ -46,8 +46,7 @@
     "unavailable": [
       "offset_timestamps",
       "eta",
-      "weight",
-      "signatory"
+      "weight"
     ]
   },
   "links": [],

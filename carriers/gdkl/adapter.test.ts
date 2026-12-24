@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GDKL_QUERY } from './adapter.js';
 import { gdklWording, normalizeGdklNumber, parseGdkl } from './parser.js';
 import { gdklStage, statusMap } from './status.js';
@@ -54,6 +55,17 @@ describe('Kuailong Logistics tracker', () => {
     expect(gdklWording('测试 -')).toEqual({ description: '测试' });
     expect(gdklWording('已签收，签收人【某某】 - 佛山')).toEqual({ description: '已签收', location: '佛山' });
     expect(gdklWording('派送中，司机：某某，电话：13800000000 - 广州')).toEqual({ description: '派送中', location: '广州' });
+  });
+
+  it('reads the driver of the round and who signed from the rows, and keeps them out of the wordings', () => {
+    // Synthetic rows in the reply's layout.
+    const round = '<li>2025-12-27 09:00:00 派送中，司机：某某，电话：13800000000 - 广州</li>';
+    const signed = '<li>2025-12-27 15:00:00 已签收，签收人【李某】 - 广州</li>';
+    const read = (rows: string) => parseGdkl(sample.replace('<ul class="kd100ul">', `<ul class="kd100ul">${rows}`), number);
+    const result = read(signed + round);
+    expect(result).toMatchObject({ current_stage: 'delivered', courier_name: '某某', courier_phone: '13800000000', signed_by: '李某' });
+    expect(viewerText(result)).not.toMatch(/某|13800000000/);
+    expect(read(round)).not.toHaveProperty('signed_by');
   });
 
   it('stages every recorded wording, and others by the shared rules', () => {

@@ -4,6 +4,7 @@ import {
 } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -91,6 +92,7 @@ export function parseGdkl(html: string, raw: string, readAt = Date.now()): Carri
   if (!rows.length) return invalid('Kuailong Logistics returned a waybill without rows');
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, [, cell]] of rows.entries()) {
     const line = LINE.exec(textFromHtml(cell, 2000));
     if (!line) return invalid('Kuailong Logistics returned a row without a readable time');
@@ -102,11 +104,13 @@ export function parseGdkl(html: string, raw: string, readAt = Date.now()): Carri
     seen.add(key);
     const time = isoTime(local, GDKL_ZONE);
     const staged = gdklStage(description);
-    scans.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: GDKL_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, line[3]!);
+    scans.push({ local, index, event });
   }
   if (!scans.length) return invalid('Kuailong Logistics returned a list without a scan');
   // Newest first; rows at one clock keep the reply's order.
@@ -121,6 +125,7 @@ export function parseGdkl(html: string, raw: string, readAt = Date.now()): Carri
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
