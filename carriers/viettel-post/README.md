@@ -21,9 +21,12 @@ The capture starts before navigation and retains bounded verification refusals a
 The shipment and every scan must repeat the whole waybill. For a number it holds nothing under,
 an unknown one or one of years ago, the service echoes the number with no milestone groups: that
 is its answer, but no proof of absence. Other hidden echoes and empty histories remain
-inconclusive. Contacts, addresses, recipient prose and delivery controls
-are excluded. The milestone groups are ordered by each scan's local wall clock; no offset
-or delivery estimate is invented. Administrative edits retain the preceding stage.
+inconclusive. The sender, the courier of the newest round (code 500) and the recipient the
+delivery (code 501) names are read as the page shows them, and `EXPECTED_TIME`, its expected
+delivery date, is an unread estimate until the delivery. The page keeps the courier's phone to
+itself, so it is left out, as are contacts, addresses, recipient prose and delivery controls.
+The milestone groups are ordered by each scan's local wall clock; no offset or delivery estimate
+is invented. Administrative edits retain the preceding stage.
 
 The full-history attempt reserves time for the legacy record. When TRAWL is unavailable or
 verification cannot finish, a fresh cookie jar uses `getCaptcha` and `viewTrackingOrders`.

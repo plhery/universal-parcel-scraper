@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
@@ -7,6 +9,16 @@ import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { isViettelCaptchaError, normalizeViettelPostNumber, PROVIDER } from './parser.js';
 import { statusMap, viettelPostHistoryStage } from './status.js';
+
+type Named = { clock: string; code: string; courier: string; recipient: string };
+
+/** The courier of the newest round (500) and the recipient the delivery (501) names, as the page writes them on those scans. */
+function people(scans: readonly Named[]): Pick<CarrierResult, 'courier_name' | 'receiver_name'> {
+  const newest = [...scans].sort((a, b) => b.clock.localeCompare(a.clock));
+  const recipient = newest.find(scan => scan.code === '501' && scan.recipient)?.recipient;
+  return { ...courierFields(newest.filter(scan => scan.code === '500').map(scan => ({ name: scan.courier }))),
+    ...(recipient ? { receiver_name: recipient } : {}) };
+}
 
 /** The current guest tracker groups dated scans by milestone, rather than by time. */
 export function parseViettelPostHistory(payload: unknown, raw: string): CarrierResult {
@@ -36,7 +48,7 @@ export function parseViettelPostHistory(payload: unknown, raw: string): CarrierR
   if (!Array.isArray(shipment.TRACKING_ORDERS) || shipment.TRACKING_ORDERS.length > 30) {
     throw new SchemaError(PROVIDER, 'Viettel Post changed its milestone groups');
   }
-  const events: CarrierEvent[] = [];
+  const events: CarrierEvent[] = [], named: Named[] = [];
   for (const group of shipment.TRACKING_ORDERS) {
     if (!isRecord(group) || !Array.isArray(group.TRACKINGS) || group.TRACKINGS.length > 500) {
       throw new SchemaError(PROVIDER, 'Viettel Post returned an invalid scan group');
@@ -63,7 +75,10 @@ export function parseViettelPostHistory(payload: unknown, raw: string): CarrierR
       const places = [scan.TEN_BUUCUC_DI, scan.TINH].filter((value): value is string => typeof value === 'string' && !!value.trim());
       const location = [...new Set(places.map(value => clean(value, 160)))].join(', ');
       const stage = viettelPostHistoryStage(code);
-      events.push({ local_time: clock.toFormat("yyyy-MM-dd'T'HH:mm:ss"), description, provider_code: code,
+      const local = clock.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+      named.push({ clock: local, code, courier: cleanScalar(isRecord(scan.NHAN_VIEN_PHAT_DETAIL) ? scan.NHAN_VIEN_PHAT_DETAIL.NAME : '', 80),
+        recipient: cleanScalar(scan.RECEIVER_FULLNAME, 120) });
+      events.push({ local_time: local, description, provider_code: code,
         ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
     }
   }
@@ -72,8 +87,12 @@ export function parseViettelPostHistory(payload: unknown, raw: string): CarrierR
   const newest = events[0]!, staged = leadingScan(events, statusMap);
   const stage = staged?.provider_code ? viettelPostHistoryStage(staged.provider_code) : undefined;
   const service = typeof shipment.DICH_VU === 'string' ? clean(shipment.DICH_VU, 80) : '';
+  const sender = cleanScalar(shipment.SENDER_FULLNAME, 120);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' as const } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, provider_code: newest.provider_code, ...(service ? { service_name: service } : {}), events };
+    expected_delivery: null, provider_code: newest.provider_code, ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...people(named),
+    // The page shows it as the expected delivery date; no reply has shown its format.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ 'data[].EXPECTED_TIME': shipment.EXPECTED_TIME })), events };
 }

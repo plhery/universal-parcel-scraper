@@ -18,6 +18,18 @@ describe('Viettel Post current guest history', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
+  it('reads the sender, the courier of the round and the recipient the delivery names, and notes the estimate before it', () => {
+    const delivered = parseViettelPostHistory(historyFixture(), HISTORY_NUMBER);
+    expect(delivered).toMatchObject({ sender_name: 'EXAMPLE SHOP', courier_name: 'EXAMPLE COURIER', receiver_name: 'EXAMPLE RECIPIENT' });
+    expect(delivered).not.toHaveProperty('courier_phone');
+    expect(delivered).not.toHaveProperty('unread_estimates');
+    const moving = historyFixture(); moving.data[0]!.TRACKING_ORDERS.splice(0, 2);
+    const result = parseViettelPostHistory(moving, HISTORY_NUMBER);
+    expect(result).toMatchObject({ unread_estimates: ['data[].EXPECTED_TIME'], unread_estimate_values: { 'data[].EXPECTED_TIME': 'Synthetic estimate' } });
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(result).not.toHaveProperty('courier_name');
+  });
+
   it('requires the root and each nested identity, never using group labels as confirmation', () => {
     const wrongRoot = historyFixture(); wrongRoot.data[0]!.MAVANDON += '1';
     const wrongScan = historyFixture(); wrongScan.data[0]!.TRACKING_ORDERS[0]!.TRACKINGS[0]!.MAVANDON += '1';
