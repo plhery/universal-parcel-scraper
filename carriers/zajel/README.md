@@ -31,7 +31,7 @@ government documents. Tracked through the results page on zajel.com.
 - The current status is the one the tracking service names, by its code. "accept" is its timeline's
   code for "Out For Delivery". The booking service writes its statuses as words, which the page and
   the adapter turn into the same codes.
-- The sender, the recipient, the weight, the destination country and, once the parcel is
+- The sender, the recipient, their town and country, the weight and, once the parcel is
   delivered, who took it are read from the tracking service, as the page shows them to everyone.
 - The page blurs the addresses and phone numbers until the visitor types the recipient's phone
   digits. The replies hold them all the same, and the adapter leaves them, as it does the

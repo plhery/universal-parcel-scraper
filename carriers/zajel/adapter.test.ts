@@ -64,10 +64,10 @@ describe('Zajel HTTP adapter', () => {
       ['2026-06-18T11:09:45', 'pickup_awaited', 'registered'],
     ]);
     expect(result.events!.at(-1)).toMatchObject({ description: 'Yet to receive', location: 'Zajel GDRFA' });
-    // The parties' names, the weight and who took the parcel are read; what the page blurs is not.
+    // The parties' names, the recipient's town, the weight and who took the parcel are read; what the page blurs is not.
     expect(result).toMatchObject({ sender_name: 'Sample Sender', receiver_name: 'Sample Receiver', signed_by: 'Sample Receiver',
-      weight_kg: 1, destination_country: 'AE' });
-    expect(viewerText(result)).not.toMatch(/Sample Receiver/);
+      weight_kg: 1, destination_country: 'AE', receiver_address: 'DUBAI' });
+    expect(viewerText(result)).not.toMatch(/Sample Receiver|DUBAI/);
     expect(JSON.stringify(result)).not.toMatch(/Sample (?:Street|Building|note)|971000|example\.com|25\.2/);
   });
 
@@ -81,7 +81,11 @@ describe('Zajel HTTP adapter', () => {
     const odd = JSON.stringify({ ...JSON.parse(fixture('track-at-hub')) as object, proofOfDelivery: { receivedBy: 'Sample Receiver' }, sender: 'x',
       receiver: { name: 5 }, service: { weightKg: '1' }, destination: null });
     const early = parseZajel(odd, null, AT_HUB);
-    for (const field of ['signed_by', 'sender_name', 'receiver_name', 'weight_kg', 'destination_country']) expect(early).not.toHaveProperty(field);
+    for (const field of ['signed_by', 'sender_name', 'receiver_name', 'receiver_address', 'weight_kg', 'destination_country']) expect(early).not.toHaveProperty(field);
+    // A country alone, or a place whose country has no name in the catalog, gives no town.
+    for (const destination of ['UNITED ARAB EMIRATES', 'SAMPLETON, ATLANTIS']) {
+      expect(parseZajel(JSON.stringify({ ...JSON.parse(odd) as object, destination }), null, AT_HUB)).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads a parcel on its way back from its scan and from the headline', () => {

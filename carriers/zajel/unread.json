@@ -1,0 +1,14 @@
+{
+  "delivered*Label": "The day of the delivery again.",
+  "destinationCoordinates.*": "The position of the recipient's door.",
+  "origin": "The town and country the shipment comes from.",
+  "proofOfDelivery.deliveryNotes": "The staff's note on the delivery: no reply has shown what it holds.",
+  "receiver.addressLine": "The recipient's address, which the page shows only after the digits of their phone are typed.",
+  "receiver.phone": "The recipient's phone.",
+  "sender.addressLine": "The sender's address.",
+  "sender.phone": "The sender's phone.",
+  "service.pieces": "The number of pieces, for which a result has no field.",
+  "shipmentEvents[].signatureImage": "A picture of the signature.",
+  "shipmentFrom.*": "The area, town and country the shipment comes from.",
+  "shipmentTo.*": "Where the shipment goes to, as the booking has it: the tracking service's town and country are read."
+}
