@@ -8,6 +8,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { DPD_DE_APP_RAIL, DpdDeAppClient } from './app.js';
 import { dpdDeEnglish, dpdDeSentence } from './language.js';
@@ -79,6 +80,49 @@ describe('DPD Germany app service', () => {
     expect(result.events).toHaveLength(5);
   });
 
+  const tracked = (tracking: string, scans = fixture('scans')) => service({ getTrackingData: [() => xml(tracking)], getTrackingScanList: [() => xml(scans)] }).track();
+
+  it('reads the recipient’s whole address, but none a shop or a neighbour takes the parcel at', async () => {
+    const addressed = fixture('tracking').replace('<ReceiverName>PRIVATE RECIPIENT</ReceiverName>', '<ReceiverName />').replace(/<LabelAddress>.*<\/LabelAddress>/, '')
+      .replace(/<ShipAddress>.*<\/ShipAddress>/, '<ShipAddress><Name>Ann Example</Name><Street>Musterweg</Street><HouseNo>7</HouseNo><Country>DE</Country>'
+        + '<ZipCode>00000</ZipCode><City>Musterstadt</City></ShipAddress>');
+    const result = await tracked(addressed);
+    expect(result).toMatchObject({ receiver_name: 'Ann Example', receiver_address: 'Musterweg 7\n00000 Musterstadt' });
+    expect(viewerText(result)).not.toMatch(/Ann Example|Musterweg/);
+    for (const elsewhere of ['<DeliveryParcelShop><isParcelShopDelivery>true</isParcelShopDelivery></DeliveryParcelShop>',
+      '<NewDeliveryInfo><NewShipAddressGroup>Neighbour</NewShipAddressGroup></NewDeliveryInfo>']) {
+      const bound = await tracked(addressed.replace('</TrackingData>', `${elsewhere}</TrackingData>`));
+      expect(bound).not.toHaveProperty('receiver_name');
+      expect(bound).not.toHaveProperty('receiver_address');
+    }
+  });
+
+  it('names the driver from live tracking, else from the tip, and no company or role', async () => {
+    const driven = (fields: string) => tracked(fixture('tracking').replace('</TrackingData>', `${fields}</TrackingData>`));
+    const live = await driven('<LiveTracking><DriverName>Bo Example</DriverName></LiveTracking><DriverTip><DriverName>Cy Example</DriverName></DriverTip>');
+    expect(live.courier_name).toBe('Bo Example');
+    expect(viewerText(live)).not.toContain('Bo Example');
+    expect((await driven('<LiveTracking><DriverName /></LiveTracking><DriverTip><DriverName>Cy Example</DriverName></DriverTip>')).courier_name).toBe('Cy Example');
+    for (const name of ['', '-', '0100', 'DPD Zusteller', 'Example Transporte GmbH']) {
+      expect(await driven(`<LiveTracking><DriverName>${name}</DriverName></LiveTracking>`), name).not.toHaveProperty('courier_name');
+    }
+  });
+
+  it('names the product of the newest scan that has one', async () => {
+    const described = (...words: string[]) => tracked(fixture('tracking'), fixture('scans').replaceAll('<ServiceCode>101</ServiceCode>',
+      () => `<ServiceCode>101</ServiceCode><ServiceCode_Description_ENG>${words.shift() ?? ''}</ServiceCode_Description_ENG>`));
+    expect((await described('DPD PARCELLetter', 'DPD CLASSIC,B2C')).service_name).toBe('DPD CLASSIC');
+    expect(await described()).not.toHaveProperty('service_name');
+  });
+
+  it('lists the parcels of a shipment of several, only when it has them all', async () => {
+    const other = '01000000000002';
+    const shipped = (count: number, ...parcels: string[]) => tracked(fixture('tracking').replace('<OrderInfo>',
+      `<OrderInfo><MPSID>MPS${NUMBER}20260101</MPSID><Collis>${count}</Collis><ParcelNoList>${parcels.join(';')}</ParcelNoList>`));
+    expect(await shipped(2, NUMBER, other)).toMatchObject({ shipment_number: `MPS${NUMBER}20260101`, piece_numbers: [NUMBER, other] });
+    for (const partial of [shipped(1, NUMBER), shipped(3, NUMBER, other), shipped(2, other, '01000000000003')]) expect(await partial).not.toHaveProperty('piece_numbers');
+  });
+
   const noAnnouncement = () => fixture('scans').replace(/<TrackingScan>\s*<ScanDate>03\.01\.2026<\/ScanDate>\s*<ScanTime>06:00<\/ScanTime>[\s\S]*?<\/TrackingScan>/, '');
   const withForecast = (fields: string) => fixture('tracking').replace('</TrackingData>', `${fields}</TrackingData>`);
   const window = (from: string, to: string, specified = 'true') => `<LiveTracking><EstimatedDeliveryDateTimeSpecified>${specified}</EstimatedDeliveryDateTimeSpecified>`
@@ -86,14 +130,13 @@ describe('DPD Germany app service', () => {
   const planned = (day: string, specified = 'true', changed = 'false') => `<NewDeliveryInfo><DateChanged>${changed}</DateChanged>`
     + `<PlannedDeliveryDateSpecified>${specified}</PlannedDeliveryDateSpecified><PlannedDeliveryDate>${day}</PlannedDeliveryDate></NewDeliveryInfo>`;
 
-  it('projects the flagged window without changing scan history or retaining driver data', async () => {
+  it('projects the flagged window without changing scan history or telling where the driver is', async () => {
     const from = '2026-01-04T10:15:00+01:00';
     const to = '2026-01-04T12:45:00+01:00';
-    const fields = window(from, to).replace('</LiveTracking>', '<DriverName>PRIVATE DRIVER</DriverName><CarGeoData><Latitude>52</Latitude></CarGeoData></LiveTracking>');
+    const fields = window(from, to).replace('</LiveTracking>', '<CarGeoData><Latitude>52</Latitude></CarGeoData></LiveTracking>');
     const baseline = await service().track();
     const result = await service({ getTrackingData: [() => xml(withForecast(fields))] }).track();
     expect(result).toEqual({ ...baseline, expected_delivery: '2026-01-04 10:15–12:45' });
-    expect(withoutRecipient(result)).not.toContain('PRIVATE');
   });
 
   it.each([

@@ -188,8 +188,9 @@ whose Pickup shops `getParcelShopByID` also knows.
   `DeliveryZipCode_isValid`; a wrong one, or any postcode for an unknown parcel,
   returns `ERROR_TRACKING_DELIVERYZIPCODE_NOT_VALID` with the anonymous view.
   For a delivered parcel, the verified view adds the recipient's name, which is
-  read with the street the reply gives for the delivery address, and driver tip
-  details, which are not.
+  read with the address the parcel goes to, and driver tip details, of which only
+  the driver's name is read when live tracking gives none. The address of a parcel
+  bound for a shop or a neighbour is not read, since it can be theirs.
 - `UpdateNewDeliveryData` and `addParcelIfNoTrackingdataAvailable` stay false,
   so a lookup changes nothing in the session.
 - The recipient address reads Germany for parcels delivered in other
@@ -252,6 +253,9 @@ whose Pickup shops `getParcelShopByID` also knows.
   has none, collected there or not.
 - The order's measured length, width and height are in millimetres. A side of
   zero means no measurement, and the shipper's declared size is not read.
+- A scan names DPD's product and its options, "DPD CLASSIC,B2C"; the product alone
+  is the service. An order that lists as many parcels as it counts gives them all
+  as one shipment.
 - The service reports "no tracking data" for parcels its scan list still
   knows, so that answer is inconclusive. A parcel placed outside Germany goes
   to the `abroad` step.
@@ -260,8 +264,8 @@ whose Pickup shops `getParcelShopByID` also knows.
 
 The guest API's delivery proofs and preference links are discarded. Its verified reply gives the
 recipient's name and address, as for [Switzerland](../dpd/README.md).
-No UK service is inferred from a German result. The app service's driver details
-are not projected. The app service does not name the sender,
+No UK service is inferred from a German result. Where the driver is, is not
+told. The app service does not name the sender,
 nor does the guest API's unverified reply. An estimate requires a forecast in
 DPD's reply. A delivery postcode can unlock the guest API's window.
 

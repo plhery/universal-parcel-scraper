@@ -56,7 +56,9 @@
     "delivered_at",
     "provider_code",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "service_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://tracking.dpd.de/status/en_US/parcel/{trackingNumber}",
@@ -80,7 +82,9 @@
       "delivered_at",
       "provider_code",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "service_name",
+      "driver_name"
     ],
     "discarded": [
       "proof_of_delivery"

@@ -24,6 +24,9 @@ export const DPD_DE_APP_RAIL: Readonly<Record<string, ClassifiedStatus>> = {
   RETURN_TO_SENDER: { status: 'exception', stage: 'exception' },
 };
 
+// A driver's name that is a company's or a role.
+const NO_PERSON = /\b(?:DPD|GmbH|UG|KG|OHG|AG|Transporte?|Logisti(?:k|cs)|Spedition|Kurier(?:dienst)?|Zusteller(?:in)?|Fahrer(?:in)?|Driver)\b/i;
+
 // Wording that names who took the parcel.
 const NAMES_TAKER = /\b(?:delivered to|signed (?:for )?by|received by)\b/i;
 
@@ -132,14 +135,38 @@ function spare(node: XmlNode | undefined, name: string, max: number): string {
 
 /**
  * The recipient as the service shows them: the order's receiver name, else the delivery
- * address's, and the street of the address the parcel goes to, else of its label's. The
- * anonymous view leaves them empty.
+ * address's, and the address the parcel goes to, else its label's. A parcel bound for a shop
+ * or a neighbour can carry theirs there, so only the order's name is read. The anonymous view
+ * leaves them empty.
  */
 function recipientOf(tracking: XmlNode): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const addresses = ['ShipAddress', 'LabelAddress'].map(name => children(tracking, name)).flatMap(found => (found.length === 1 ? found : []));
+  const elsewhere = affirmative(spare(children(tracking, 'DeliveryParcelShop')[0], 'isParcelShopDelivery', 8))
+    || ['ParcelShop', 'Neighbour'].includes(spare(children(tracking, 'NewDeliveryInfo')[0], 'NewShipAddressGroup', 20));
+  const addresses = elsewhere ? [] : ['ShipAddress', 'LabelAddress'].map(name => children(tracking, name)).flatMap(found => (found.length === 1 ? found : []));
+  const line = (address: XmlNode, ...fields: string[]) => fields.map(field => spare(address, field, 120)).filter(Boolean).join(' ');
   const name = spare(children(tracking, 'OrderInfo')[0], 'ReceiverName', 120) || addresses.map(address => spare(address, 'Name', 120)).find(Boolean);
-  const street = addresses.map(address => spare(address, 'Street', 200)).find(Boolean);
-  return { ...(name ? { receiver_name: name } : {}), ...(street ? { receiver_address: street } : {}) };
+  const place = addresses.map(address => [line(address, 'Street', 'HouseNo'), line(address, 'ZipCode', 'City')].filter(Boolean).join('\n')).find(Boolean);
+  return { ...(name ? { receiver_name: name } : {}), ...(place ? { receiver_address: place } : {}) };
+}
+
+/** The driver live tracking names, else the one the delivery's tip is for: a person, never DPD or a haulier. */
+function driverOf(tracking: XmlNode): Pick<CarrierResult, 'courier_name'> {
+  const name = ['LiveTracking', 'DriverTip'].map(part => spare(children(tracking, part)[0], 'DriverName', 60)).find(Boolean) ?? '';
+  return /^\p{L}[\p{L}\p{M} .'’-]+$/u.test(name) && !NO_PERSON.test(name) ? { courier_name: name } : {};
+}
+
+/** Every parcel of a shipment of several, when the order lists as many as it counts, this one among them. */
+function shipmentOf(order: XmlNode, number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const shipment = spare(order, 'MPSID', 40);
+  const pieces = spare(order, 'ParcelNoList', 5000).match(/\b\d{14}\b/g) ?? [];
+  return shipment && pieces.length > 1 && pieces.length === Number(spare(order, 'Collis', 8)) && pieces.includes(number)
+    ? { shipment_number: shipment, piece_numbers: pieces } : {};
+}
+
+/** The product the newest scan names: "DPD CLASSIC" of "DPD CLASSIC,B2C". */
+function serviceOf(rows: readonly XmlNode[]): Pick<CarrierResult, 'service_name'> {
+  const service = rows.map(row => spare(row, 'ServiceCode_Description_ENG', 80).split(',')[0]!.trim()).filter(Boolean).at(-1);
+  return service ? { service_name: service } : {};
 }
 
 /** The measured length, width and height, in millimetres; the shipper's own figures are not read. */
@@ -217,18 +244,18 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
     // The reply goes with the error: it stands when no source abroad holds the parcel.
     let answer: CarrierResult | undefined;
     try {
-      answer = reply(tracking, events, announced, shop).result;
+      answer = reply(tracking, rows, events, announced, shop).result;
     } catch {
       // A reply that cannot be read leaves the parcel placed abroad all the same.
     }
     throw new DpdOtherCountryError(country, answer);
   }
-  return reply(tracking, events, announced, shop);
+  return reply(tracking, rows, events, announced, shop);
 }
 
 /** The result of a reply whose scans come oldest first, and the PUDO id of the shop holding the parcel, else empty. */
 function reply(
-  tracking: XmlNode, scans: readonly CarrierEvent[], announced: string | null, shop: ReturnType<typeof shopOf>,
+  tracking: XmlNode, rows: readonly XmlNode[], scans: readonly CarrierEvent[], announced: string | null, shop: ReturnType<typeof shopOf>,
 ): { result: CarrierResult; shop: string } {
   const events = [...scans].reverse();
   const current = events[0]!;
@@ -267,6 +294,9 @@ function reply(
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickup ? { pickup_point: pickup.name } : {}),
     ...recipientOf(tracking),
+    ...driverOf(tracking),
+    ...serviceOf(rows),
+    ...shipmentOf(order, scalar(tracking, 'ParcelNo', 40)),
     events: events.slice(0, 100),
   };
   return { result, shop: pickup?.id ?? '' };
