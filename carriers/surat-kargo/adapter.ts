@@ -6,7 +6,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { parseSuratHistory, PROVIDER, SURAT_BLOCKED, SURAT_HISTORY, SURAT_ORIGIN, SURAT_PAGE, suratHistoryTokens, suratKargoNumber, suratKargoResult } from './parser.js';
+import { parseSuratHistory, PROVIDER, SURAT_BLOCKED, SURAT_HISTORY, SURAT_ORIGIN, SURAT_PAGE, suratHistoryTokens, suratKargoNumber, suratKargoResult, suratPlannedDelivery } from './parser.js';
 
 export class SuratKargoTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -48,7 +48,7 @@ export class SuratKargoTracker {
         catch { throw new SchemaError(PROVIDER, 'Sürat Kargo returned an invalid history response'); }
         histories.push(parseSuratHistory(payload));
       }
-      return suratKargoResult(histories);
+      return suratKargoResult(histories, suratPlannedDelivery(html));
     } }]);
   }
 }

@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -56,6 +57,13 @@ export function suratHistoryTokens(html: string, raw: string, requestedUrl: stri
   return [...tokens];
 }
 
+/** The planned delivery day the page shows beside the number, as it writes it. No recorded page fills the cell with a known layout. */
+export function suratPlannedDelivery(html: string): string {
+  const $ = load(html);
+  const heading = $('thead tr > th').filter((_, cell) => clean($(cell).text(), 100) === 'Planlanan Teslim Tarihi').first();
+  return clean(heading.closest('thead').next('tbody').find('tr').first().children('td').eq(heading.index()).text(), 100);
+}
+
 export function parseSuratHistory(payload: unknown): CarrierEvent[] {
   if (!Array.isArray(payload) || payload.length > 500) throw new SchemaError(PROVIDER, 'Sürat Kargo returned an invalid history');
   const events = payload.map((row): CarrierEvent => {
@@ -79,7 +87,7 @@ export function parseSuratHistory(payload: unknown): CarrierEvent[] {
 }
 
 /** A piece delivered or back with its sender never completes a shipment whose other pieces are still moving or say nothing. */
-export function suratKargoResult(histories: readonly CarrierEvent[][]): CarrierResult {
+export function suratKargoResult(histories: readonly CarrierEvent[][], planned = ''): CarrierResult {
   const heads = histories.flatMap(events => events.slice(0, 1));
   if (!heads.length) throw new NoHistoryError(PROVIDER);
   const partial = heads.length < histories.length;
@@ -95,6 +103,6 @@ export function suratKargoResult(histories: readonly CarrierEvent[][]): CarrierR
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown',
     ...(current.stage ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: stage === current.stage ? current.description! : `${stage === 'exception' ? 'Return' : 'Delivery'} of individual pieces`, last_update: current.time, last_update_local: current.local_time,
-    expected_delivery: null, events: events.slice(0, 100), ...(partial || events.length > 100 ? { history_truncated: true } : {}),
+    expected_delivery: null, ...(stage === 'delivered' || stage === 'returned' ? {} : unreadEstimates({ 'Planlanan-Teslim-Tarihi': planned })), events: events.slice(0, 100), ...(partial || events.length > 100 ? { history_truncated: true } : {}),
     ...(!partial && !undelivered.length ? { delivered_at: current.time } : {}) };
 }

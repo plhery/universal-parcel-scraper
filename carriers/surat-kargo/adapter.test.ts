@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
-import { parseSuratHistory, SURAT_HISTORY, SURAT_ORIGIN, suratHistoryTokens, suratKargoResult } from './parser.js';
+import { parseSuratHistory, SURAT_HISTORY, SURAT_ORIGIN, suratHistoryTokens, suratKargoResult, suratPlannedDelivery } from './parser.js';
 
 const NUMBER = '82460739162048';
 const PAGE = `${SURAT_ORIGIN}/KargoTakip/?kargotakipno=${NUMBER}`;
@@ -29,6 +29,16 @@ describe('Sürat Kargo merchant tracking flow', () => {
     expect(headers.get('User-Agent')).toBe('SyntheticHost/1.0');
     expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-03-12T13:40:48+03:00', last_update_local: '2026-03-12T13:40:48' });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|aaaaaaaaaaaaaaaa/);
+  });
+
+  it('names the planned delivery day as unread until the parcel is delivered', () => {
+    expect(suratPlannedDelivery(fixture())).toBe('PRIVATE estimate');
+    expect(suratPlannedDelivery('<table></table>')).toBe('');
+    const round = parseSuratHistory(history().slice(1));
+    expect(suratKargoResult([round], 'Sample day')).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null,
+      unread_estimates: ['Planlanan-Teslim-Tarihi'], unread_estimate_values: { 'Planlanan-Teslim-Tarihi': 'Sample day' } });
+    expect(suratKargoResult([round], '')).not.toHaveProperty('unread_estimates');
+    expect(suratKargoResult([parseSuratHistory(history())], 'Sample day')).not.toHaveProperty('unread_estimates');
   });
 
   it('binds capabilities to the whole request and matching masked identifier', () => {
