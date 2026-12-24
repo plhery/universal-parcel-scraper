@@ -6,6 +6,7 @@ import { adapter, LOOKUP } from './adapter.js';
 import { parseEcnReply } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -31,8 +32,11 @@ describe('EC Express Courier Network', () => {
     // The pending notice moves nothing: the failed attempt sets the stage.
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment pending logistics updates', last_update: '2026-10-10T19:00:00Z', expected_delivery: '2026-10-11' });
-    // The sender, the recipient, the postcodes, the images, the map and the notes stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Example|example\.com|7700|IG1|M1 1AE|53\.48|signature|card left/i);
+    expect(result).toMatchObject({ sender_name: 'Example Sender Ltd', receiver_name: 'Alex Example', receiver_address: '2 Example Road\nM1 1AE Manchester',
+      destination_country: 'GB' });
+    expect(viewerText(result)).not.toMatch(/Alex Example|Example Road|M1 1AE/);
+    // The contacts, the sender's address, the events' postcodes, the images, the map and the notes stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Example Street|example\.com|7700|IG1|53\.48|signature|note|card left/i);
   });
 
   it('reads as many events as the order has reached, as the page marks them', () => {

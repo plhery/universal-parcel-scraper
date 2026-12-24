@@ -36,8 +36,9 @@ reach the tracker or hangs gets one more try.
 - Event times carry their offset; one without is an unreadable reply.
 - The expected delivery is the London day of the rescheduled delivery, else of the estimated one,
   while a delivery is ahead. A collection order's date is the collection's, and is not read.
-- The sender, the recipient, the events' postcodes and additional information, the order's note, the
-  proof of delivery's images and the delivery location's map are not read.
+- The sender's name and the recipient's name, address and country are read. Their contacts, the
+  sender's address, the events' postcodes and additional information, the proof of delivery's images
+  and the delivery location's map are not, nor is the order's note, whose author is not proven.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's
   script reads, and no rule offers EC Express Courier Network.
 

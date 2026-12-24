@@ -6,9 +6,9 @@
  * `eventDateTime`, `eventReason` and `eventLocation`). A number it does not hold gets HTTP 404
  * `{"success":false,"message":"Order not found"}`.
  *
- * Event times are the backend's instants, with their offset. The sender, the recipient, the delivery
- * location's map, the proof of delivery's images, the order's note and each event's additional
- * information are not read.
+ * Event times are the backend's instants, with their offset. The sender's name and the recipient's name
+ * and address are read. Their contacts, the delivery location's map, the proof of delivery's images, the
+ * order's note and each event's additional information are not.
  */
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
@@ -16,7 +16,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { statusGapNote } from '../../core/status/statusMap.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { ecnReason, ecnStage, ecnStatusName, statusMap } from './status.js';
@@ -71,6 +71,17 @@ function reached(activeEvent: unknown, index: number, count: number): boolean {
   const reachedCount = typeof activeEvent === 'string' && activeEvent !== '' && Number.isNaN(Number(activeEvent))
     ? count : Number(activeEvent) || 0;
   return index === 0 || index < reachedCount;
+}
+
+/** The sender's name, and the recipient's name, address and country. */
+function parties(order: Record<string, unknown>): Partial<CarrierResult> {
+  const recipient = isRecord(order.recipient) ? order.recipient : {};
+  const place = isRecord(recipient.address) ? recipient.address : {};
+  const [sender, name] = [text(isRecord(order.sender) ? order.sender.name : '', 160), text(recipient.name, 160)];
+  const address = [text(place.street, 200), [text(place.postalCode, 20), text(place.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  const country = countryCode(place.country);
+  return { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 /**
@@ -141,6 +152,7 @@ export function parseEcnReply(body: string, raw: string, httpStatus = 200): Carr
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: expected,
+    ...parties(order),
     events,
   };
 }
