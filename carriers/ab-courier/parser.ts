@@ -34,6 +34,8 @@ const PUROLATOR_DRIVERS = new Set([903, 955, 956, 957]);
 const FEDEX_DRIVERS = new Set([917, 918, 919]);
 const PARTNER_NUMBER = /^[A-Z0-9]{4,40}$/;
 const POUNDS_TO_KG = 0.453_592_37;
+const INCHES_TO_CM = 2.54;
+const BOX = /^(\d{1,3}(?:\.\d{1,2})?)"\s*x\s*(\d{1,3}(?:\.\d{1,2})?)"\s*x\s*(\d{1,3}(?:\.\d{1,2})?)"$/i;
 const COUNTRIES: Readonly<Record<string, string>> = { CAN: 'CA', USA: 'US' };
 const ZONE = 'America/Toronto';
 const SETTLED = new Set<Stage>(['delivered', 'returned', 'exception']);
@@ -157,6 +159,16 @@ function weightOf(detail: Record<string, unknown>): number | null {
   return Math.round(Number(value) * POUNDS_TO_KG * 1000) / 1000;
 }
 
+/** The size of an order's only box, `10"x10"x10"` in inches; `1"x1"x1"` is the size of a box nobody measured. */
+function sizeOf(payload: Record<string, unknown>): string | null {
+  const boxes: unknown = payload.packageDetails;
+  const box: unknown = Array.isArray(boxes) && boxes.length === 1 ? boxes[0] : null;
+  const match = isRecord(box) && typeof box.dimension === 'string' ? BOX.exec(box.dimension.trim()) : null;
+  const sides = match ? match.slice(1, 4).map(Number) : [];
+  if (!sides.length || sides.some((side) => !side) || sides.every((side) => side === 1)) return null;
+  return `${sides.map((side) => Math.round(side * INCHES_TO_CM * 10) / 10).join(' × ')} cm`;
+}
+
 /** The picture over the page: its step and the status it shows. */
 function pictureOf(payload: Record<string, unknown>): { step: string; wording: string } {
   const images: unknown = payload.trackingImages;
@@ -222,6 +234,8 @@ export function parseAbCourier(payload: unknown, raw: string): CarrierResult {
   const service = text(detail, 'serviceType', 80);
   const kilograms = weightOf(detail);
   const country = COUNTRIES[text(detail, 'deliveryCountry', 4).toUpperCase()];
+  const signer = decided?.stage === 'delivered' ? text(detail, 'pod', 120) : '';
+  const size = sizeOf(payload);
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
@@ -232,6 +246,8 @@ export function parseAbCourier(payload: unknown, raw: string): CarrierResult {
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(service ? { service_name: service } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
+    ...(size ? { dimensions_text: size } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(country ? { destination_country: country } : {}),
     ...handoff(detail, decided?.stage),
     summary_only: true,

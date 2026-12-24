@@ -39,10 +39,10 @@ lookup its tracking page makes.
 - The page links to Canpar, Purolator or FedEx tracking for an order handed to a driver it
   reserves for that carrier. The result names the partner and the barcode or waybill the link
   carries; a cancelled order has none.
-- The service, such as `3:00 PM` for delivery by that time, and the total weight, which the page
-  gives in pounds, are kept. The page also names who signed for the delivery and shows the boxes
-  and their sizes; the reply adds the driver's number and the time the order was booked. None of
-  them is read.
+- The service, such as `3:00 PM` for delivery by that time, the total weight, which the page
+  gives in pounds, and who signed for the delivery (`pod`) are kept. So is the size of an order's
+  only box, in inches; a box of one inch each way was not measured. The driver's number, the
+  kinds of box and the time the order was booked are not read.
 
 ## Limitations
 

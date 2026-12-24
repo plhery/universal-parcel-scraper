@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { AB_COURIER_API, abCourierLookupBody, AbCourierTracker, adapter } from './adapter.js';
 import { normalizeAbCourierNumber, parseAbCourier } from './parser.js';
 import { abCourierStage, statusMap } from './status.js';
@@ -54,19 +55,25 @@ describe('A&B Courier HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads an Ontario delivery’s pickup and delivery in Toronto time, without the signer, driver or boxes', () => {
+  it('reads an Ontario delivery’s pickup and delivery in Toronto time, who signed and the size of its box, without the driver', () => {
     const result = parseAbCourier(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Finalized', last_update: '2026-03-09T14:41:00-04:00', expected_delivery: null,
       delivered_at: '2026-03-09T14:41:00-04:00', service_name: '3:00 PM', weight_kg: 5.443, destination_country: 'CA',
-      summary_only: true,
+      dimensions_text: '25.4 × 25.4 × 25.4 cm', signed_by: 'J Sample', summary_only: true,
       events: [
         { time: '2026-03-09T14:41:00-04:00', location: 'Exampleville, ON', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-03-09T09:05:00-04:00', location: 'Sampleton, ON', description: 'Picked Up', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/J Sample|4321|BOX|10"|2026-03-08/);
+    expect(JSON.stringify(result)).not.toMatch(/4321|BOX|10"|2026-03-08/);
+    expect(viewerText(result)).not.toContain('J Sample');
+    const several = fixture('delivered') as { packageDetails: unknown[] };
+    several.packageDetails.push(several.packageDetails[0]);
+    expect(parseAbCourier(several, DELIVERED)).not.toHaveProperty('dimensions_text');
+    expect(parseAbCourier(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('dimensions_text');
+    expect(parseAbCourier(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('signed_by');
   });
 
   it('reads an order on its way from its pickup, with the picture’s wording and the estimate', () => {
