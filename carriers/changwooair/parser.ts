@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -20,6 +21,9 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 const MAX_ROWS = 300;
 // A line that names or reaches a person: the delivery depot's courier and mobile, "派送员: … 010-…".
 const CONTACT = /派送员|派件员|配送员|快递员|收件人|签收人|电话|手机|배송원|배송기사|기사|연락처|전화|\d{2,4}-\d{3,4}-\d{4}|\d{7,}/u;
+
+// The courier's mobile on that line. The word before it is the delivery depot's name, not a person's.
+const COURIER = /派送员\s*[:：]?[^\d\r\n]{0,60}(01\d-?\d{3,4}-?\d{4})(?!\d)/u;
 
 /** A waybill on Changwoo Air's tracker, without spaces or hyphens. */
 export function normalizeChangwooNumber(raw: string): string {
@@ -59,6 +63,7 @@ interface Read {
   readonly local: string;
   readonly tie: number;
   readonly event: CarrierEvent & { local_time: string };
+  readonly courier: NamedCourier;
 }
 
 /**
@@ -90,13 +95,15 @@ export function parseChangwoo(payload: unknown, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = changwooStage(code, description);
-    read.push({ local, tie: index, event: {
+    const phone = COURIER.exec(entry.detail)?.[1];
+    read.push({ local, tie: index, courier: phone ? { phone } : {}, event: {
       local_time: local, description, provider_code: code, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // The reply lists the rows newest first; equal clocks keep its order.
-  const events = read.sort((left, right) => right.local.localeCompare(left.local) || left.tie - right.tie).map((entry) => entry.event);
+  const newestFirst = read.sort((left, right) => right.local.localeCompare(left.local) || left.tie - right.tie);
+  const events = newestFirst.map((entry) => entry.event);
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
@@ -107,6 +114,7 @@ export function parseChangwoo(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: null,
+    ...courierFields(newestFirst.map((entry) => entry.courier)),
     events,
   };
 }

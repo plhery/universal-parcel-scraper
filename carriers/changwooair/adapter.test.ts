@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CHANGWOO_TRACKING, ChangwooTracker } from './adapter.js';
 import { changwooText, normalizeChangwooNumber, parseChangwoo } from './parser.js';
 import { changwooStage, statusMap } from './status.js';
@@ -60,7 +61,7 @@ describe('Changwoo Air tracking lookup', () => {
     const result = parseChangwoo(json('delivered'), NUMBER);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '韩国 首尔市 派送完毕', last_update: null, last_update_local: '2019-02-22T17:30:04', expected_delivery: null,
-      events: expect.any(Array) });
+      courier_phone: '010-0000-0000', events: expect.any(Array) });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.stage])).toEqual([
       ['2019-02-22T17:30:04', '60', '韩国 首尔市 派送完毕', 'delivered'],
       ['2019-02-22T17:29:27', '50', '韩国 首尔市 已到达 准备派送中', 'in_transit'],
@@ -71,7 +72,16 @@ describe('Changwoo Air tracking lookup', () => {
       ['2019-02-21T20:48:27', '10', '深圳已取件', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/派送员|예시배송|010-/);
+    expect(viewerText(result)).not.toMatch(/派送员|예시배송|010-/);
+    expect(JSON.stringify(result)).not.toMatch(/派送员|예시배송/);
+  });
+
+  it('reads the mobile of the courier alone, never another number', () => {
+    const phone = (detail: string) => parseChangwoo({ checkresult: 'ok', message: null, para1: [{ reg_dt: '2019-02-22 10:00:00', ARRIVE_TYPE: 60, detail }] }, NUMBER).courier_phone;
+    expect(phone('韩国 首尔市 派送完毕\n派送员: 예시배송 010-0000-0001')).toBe('010-0000-0001');
+    for (const line of ['收件人: 예시 010-0000-0001', '电话 02-000-0001', '派送员: 예시배송', '派送员: 예시배송 010-0000-000123']) {
+      expect(phone(`韩国 首尔市 派送完毕\n${line}`), line).toBeUndefined();
+    }
   });
 
   it('takes the courier\'s line and mobile out of a row and keeps the place', () => {

@@ -35,11 +35,13 @@
     "helpUrl": "http://www.changwooair.com/Home/%E8%81%94%E7%B3%BB%E6%88%91%E4%BB%AC",
     "shows": [
       "status",
-      "history"
+      "history",
+      "driver_phone"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

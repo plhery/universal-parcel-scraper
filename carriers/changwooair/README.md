@@ -23,7 +23,8 @@ China and Korea. Tracked through the form on its tracking page.
 - Each row has a code (`ARRIVE_TYPE`) that gives the stage, and a text naming the place, such as 深圳已取件 or
   韩国 首尔市 派送完毕. `statuses.json` records each code with the text seen for it.
 - The Shenzhen and Seoul rows share one wall clock without a zone, so each keeps its wall clock alone.
-- The Seoul rows add a line naming the delivery depot and its courier's mobile; the adapter leaves that line out.
+- The Seoul rows add a line (`派送员`) naming the delivery depot and its courier's mobile. The mobile is the
+  courier's phone; the line is left out of the rows' words, and no person is named.
 
 ## Limitations
 
