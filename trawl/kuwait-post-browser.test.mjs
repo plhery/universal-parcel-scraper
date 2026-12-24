@@ -10,7 +10,7 @@ const number = 'ZZ987654326KW', url = kuwaitPostPageUrl(number), capture = { cap
 const scan = (extra = {}) => ({ MAILITM_LOCAL_ID: 'PRIVATE', COUNTRY: 'KW', COUNTRY_NM: 'Kuwait', EVENT_TYPE_CD: 1,
   DEFAULT_EVENT_TYPE_NM: 'Receive item from customer (Otb)', EVENT_TYPE_NM: 'Receive item from customer (Otb)', MAIL_CATEGORY_NM: 'Air',
   NEXT_OFFICE: 'SAMPLE OFFICE', EVENT_LOCAL_DT: '2026-08-01 09:15:00.000', LOCATION: 'SAMPLE OFFICE', NON_DELIVERY_REASON_NM: null,
-  NON_DELIVERY_MEASURE_NM: null, RETENTION_REASON_NM: null, SIGNATORY_NM: 'PRIVATE', SIGNATURE_FILE_PATH: 'PRIVATE', CONDITION_NM: 'Item Received in good condition', ...extra });
+  NON_DELIVERY_MEASURE_NM: null, RETENTION_REASON_NM: null, SIGNATORY_NM: 'J. EXAMPLE', SIGNATURE_FILE_PATH: 'PRIVATE', CONDITION_NM: 'Item Received in good condition', ...extra });
 const reply = value => `0:{"a":"$@1","f":"","b":"build"}\n1:${JSON.stringify(value)}\n`;
 const found = reply({ success: true, message: '', data: [scan()], groupedByCountry: [{ country: 'PRIVATE' }] });
 const body = (n = number, token = 'PRIVATE') => JSON.stringify([{ trackingId: n, captchaToken: token }]);
@@ -68,7 +68,7 @@ test('reads the action\'s value and keeps each scan\'s outcome fields only', () 
   assert.deepEqual(Object.keys(projected), ['success', 'message', 'data']);
   assert.deepEqual(projected.data[0], { COUNTRY: 'KW', COUNTRY_NM: 'Kuwait', EVENT_TYPE_CD: 1, EVENT_TYPE_NM: 'Receive item from customer (Otb)',
     DEFAULT_EVENT_TYPE_NM: 'Receive item from customer (Otb)', EVENT_LOCAL_DT: '2026-08-01 09:15:00.000', LOCATION: 'SAMPLE OFFICE',
-    NON_DELIVERY_REASON_NM: null, NON_DELIVERY_MEASURE_NM: null, RETENTION_REASON_NM: null });
+    NON_DELIVERY_REASON_NM: null, NON_DELIVERY_MEASURE_NM: null, RETENTION_REASON_NM: null, SIGNATORY_NM: 'J. EXAMPLE' });
   assert(!JSON.stringify(projected).includes('PRIVATE'));
   assert.deepEqual(JSON.parse(projectKuwaitPostReply(kuwaitPostReplyValue(reply({ success: false, message: 'rate_limit_exceeded', retryAfterSeconds: 60, data: [] })))),
     { success: false, message: 'rate_limit_exceeded', retryAfterSeconds: 60, data: [] });

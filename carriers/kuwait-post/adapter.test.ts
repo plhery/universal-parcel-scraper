@@ -8,6 +8,7 @@ import { normalizeKuwaitPostNumber, parseKuwaitPost } from './parser.js';
 import { kuwaitPostStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import numbers from './numbers.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = numbers.records[0]!.number;
 const capture = (data: unknown = fixture, extra: Record<string, unknown> = {}) => ({ url: KUWAIT_POST_PAGE, status: 200, trackingNumberSubmitted: NUMBER,
@@ -42,6 +43,17 @@ describe('Kuwait Post tracking', () => {
     expect(result.events).toHaveLength(8);
     expect(result).toMatchObject({ current_stage: 'failed_attempt',
       last_status_text: 'Unsuccessful item delivery attempt (Inb): Addressee absent; Item held at delivery office' });
+  });
+
+  it('reads who signed for a delivered item, for its owner alone', () => {
+    const at = (clock: string, extra: Record<string, unknown>) => ({ ...fixture.data[6]!, EVENT_LOCAL_DT: clock, ...extra });
+    const handed = at('2018-08-07 09:00:00.000', { EVENT_TYPE_NM: 'Deliver item (Inb)', SIGNATORY_NM: 'J. EXAMPLE' });
+    const result = parseKuwaitPost({ ...fixture, data: [...fixture.data, handed] }, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'J. EXAMPLE' });
+    expect(viewerText(result)).not.toContain('EXAMPLE');
+    // A later scan that says it isn't delivered after all takes the name away.
+    const back = at('2018-08-08 09:00:00.000', { EVENT_TYPE_NM: 'Unsuccessful item delivery attempt (Inb)' });
+    expect(parseKuwaitPost({ ...fixture, data: [...fixture.data, handed, back] }, NUMBER).signed_by).toBeUndefined();
   });
 
   it('reads the tracker\'s refusals apart from a history', () => {

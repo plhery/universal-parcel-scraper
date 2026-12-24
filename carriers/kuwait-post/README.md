@@ -25,7 +25,8 @@ omits its certificate's intermediate, so the helper relays the site's own reques
 - The reply's refusals are `no_data_found` (not found), `captcha_invalid` (a challenge),
   `rate_limit_exceeded` with a wait in seconds, and `tracking_unavailable` (a transport failure).
   The site answers 404 for a stale action id, which is not the item's absence.
-- The next office, the mail category, the item's condition and the signatory are dropped.
+- Who signed is read into `signed_by` while the item is delivered. The next office, the mail category,
+  the item's condition and the picture of the signature are dropped.
 
 ## Limitations
 

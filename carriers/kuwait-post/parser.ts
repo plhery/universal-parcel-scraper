@@ -39,7 +39,7 @@ function wallClock(value: unknown): string {
   return `${day}T${match[4]}:${match[5]}:${match[6]}`;
 }
 
-interface Scan { event: CarrierEvent; country: string | null; wording: string }
+interface Scan { event: CarrierEvent; country: string | null; wording: string; signatory: string }
 
 function scanOf(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Kuwait Post returned an invalid scan');
@@ -58,7 +58,7 @@ function scanOf(row: unknown): Scan {
     description: details.length ? `${wording}: ${details.join('; ')}` : wording,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, country: countryCode(row.COUNTRY) ?? countryCode(countryName), wording };
+  return { event, country: countryCode(row.COUNTRY) ?? countryCode(countryName), wording, signatory: clean(row.SIGNATORY_NM, 120) };
 }
 
 /**
@@ -100,6 +100,8 @@ export function parseKuwaitPost(data: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
+  // Who signed, from the delivery scan of an item that is delivered now.
+  const signedBy = stage === 'delivered' ? scans.find(scan => scan.event.stage)?.signatory : undefined;
   // An inward scan is recorded in the country the item was sent to; the newest names the latest.
   const destination = scans.find(scan => scan.country && INWARD.test(scan.wording))?.country;
   return {
@@ -109,6 +111,7 @@ export function parseKuwaitPost(data: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(signedBy ? { signed_by: signedBy } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events,
   };

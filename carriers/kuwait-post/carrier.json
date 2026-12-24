@@ -50,13 +50,13 @@
       "location",
       "event_details",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [
       "next_office",
       "item_category",
-      "item_condition",
-      "signatory"
+      "item_condition"
     ],
     "unavailable": [
       "eta",

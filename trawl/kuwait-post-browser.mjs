@@ -13,9 +13,9 @@ const S10 = /^[A-Z]{2}\d{9}[A-Z]{2}$/;
 const ACTION = /^[0-9a-f]{20,64}$/i;
 const CHALLENGE = /_cf_chl_opt|cf-chl-|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected/i;
 // The scan fields an adapter reads. The office's local id, the next office, the mail category,
-// the item's condition and the signatory and signature stay behind.
+// the item's condition and the picture of the signature stay behind.
 const FIELDS = ['COUNTRY', 'COUNTRY_NM', 'EVENT_TYPE_CD', 'EVENT_TYPE_NM', 'DEFAULT_EVENT_TYPE_NM', 'EVENT_LOCAL_DT', 'LOCATION',
-  'NON_DELIVERY_REASON_NM', 'NON_DELIVERY_MEASURE_NM', 'RETENTION_REASON_NM'];
+  'NON_DELIVERY_REASON_NM', 'NON_DELIVERY_MEASURE_NM', 'RETENTION_REASON_NM', 'SIGNATORY_NM'];
 const ORIGIN = 'https://moc.gov.kw';
 // The page loads about fifty files of its own; pictures, fonts and media are not needed.
 const MAX_RELAYED = 150;
