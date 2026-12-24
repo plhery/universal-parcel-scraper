@@ -34,8 +34,8 @@ has been seen live.
 
 ## Limitations
 
-- The customer's references, cash on delivery, the depot's phones and the outcomes' notes, which can name people,
-  are not read. Pieces, volume and the delivery town are not read either.
+- The delivery town is the recipient's address. The customer's references, cash on delivery, pieces, volume, the
+  depot's phones and the outcomes' notes, whose meaning no reply has shown, are not read.
 
 ## Links
 

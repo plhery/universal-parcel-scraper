@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { pallexRefusal, parsePallexReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -28,7 +29,9 @@ describe('Pallex Italia', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'In Consegna', last_update: null, last_update_local: '2026-03-13T08:05:41', expected_delivery: '2026-03-13', weight_kg: 480 });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-REFERENCE|EXAMPLE-DEPOT-CODE|000 0000000|Example note|EXAMPLE TOWN/);
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-REFERENCE|EXAMPLE-DEPOT-CODE|000 0000000|Example note/);
+    expect(result.receiver_address).toBe('EXAMPLE TOWN (XX)');
+    expect(viewerText(result)).not.toContain('EXAMPLE TOWN');
   });
 
   it('takes the booked delivery day over the forecast, and none once delivered', () => {

@@ -138,6 +138,7 @@ export function parsePallexReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const due = stage && SETTLED.has(stage) ? null : estimate(shipment);
+  const town = text(shipment.localitaConsegna, 120);
   const weight = typeof shipment.pesoSpedizione === 'number' && shipment.pesoSpedizione > 0 && shipment.pesoSpedizione < 100_000
     ? shipment.pesoSpedizione : null;
   return {
@@ -148,6 +149,7 @@ export function parsePallexReply(body: string, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: due,
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

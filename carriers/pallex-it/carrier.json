@@ -60,13 +60,13 @@
       "location",
       "scan_times",
       "eta",
-      "weight"
+      "weight",
+      "destination"
     ],
     "discarded": [
       "delivered_at",
       "parcel_count",
       "volume",
-      "destination",
       "customer_reference",
       "payment_details",
       "delivery_partner",
