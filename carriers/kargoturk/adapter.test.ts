@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeKargoturkNumber, parseKargoturk } from './parser.js';
 import { kargoturkStage, statusMap } from './status.js';
 
@@ -8,14 +9,30 @@ const NUMBER = '974681350246', RETURN = '1974681350246';
 const fixture = (name = 'tracking') => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 
 describe('KargoTurk history', () => {
-  it('binds both whole barcodes and projects branch/activity clocks without names or proof links', () => {
+  it('binds both whole barcodes and projects branch/activity clocks without the shipper or proof links', () => {
     const result = parseKargoturk(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-07-04T13:30:00' });
     expect(result.events).toHaveLength(6);
     expect(result.events![0]).toMatchObject({ stage: 'delivered', location: 'EXAMPLE ŞUBE' });
     expect(result.events![1]).not.toHaveProperty('stage'); expect(result.events![2]).not.toHaveProperty('stage');
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private-proof/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE (?:SHIPPER|PROOF)|private-proof/);
+  });
+
+  it('names the courier of the round, the town after a masked street and the weight', () => {
+    const page = (address: string, couriers: Record<number, string>) => {
+      const $ = load(fixture());
+      $('.trk-info-value').last().text(address);
+      $('main').append('<div class="trk-info-row"><span class="trk-info-label">Ağırlık</span><span class="trk-info-value">1.40 kg</span></div>');
+      for (const [row, name] of Object.entries(couriers)) $('table tbody tr').eq(Number(row)).children('td').eq(1).text(name);
+      return parseKargoturk($.html(), NUMBER);
+    };
+    const result = page('ÖRN* * * 12 * ÖRNEKKÖY/ÖRNEKİL', { 0: 'TOPLAYAN KİŞİ', 1: '-', 2: 'AYŞE ÖRNEK', 3: 'ÖRNEK-OPERASYON', 4: 'DENİZ CAN ÖRNEK', 5: 'ÖRNEK ŞUBE' });
+    expect(result).toMatchObject({ courier_name: 'DENİZ CAN ÖRNEK', receiver_address: 'ÖRNEKKÖY/ÖRNEKİL', weight_kg: 1.4 });
+    expect(viewerText(result)).not.toMatch(/DENİZ|AYŞE|TOPLAYAN|ÖRNEKKÖY/);
+    // The office's accounts, a single word and whoever took the parcel in are nobody on the round.
+    const offices = page('ÖRN* * * 12', { 0: 'TOPLAYAN KİŞİ', 1: 'TOPLAYAN KİŞİ', 2: 'ÖRNEK ŞUBE 2', 3: 'TOPLAYAN KİŞİ', 4: 'ÖRNEK', 5: 'ÖRNEK-OPERASYON' });
+    for (const field of ['courier_name', 'receiver_address']) expect(offices).not.toHaveProperty(field);
   });
 
   it('distinguishes depot return from completed return to the sending company', () => {

@@ -13,8 +13,9 @@ wall clocks. A return to the origin branch remains a depot movement; only the ex
 to the sending company establishes a completed sender return. Communication and carry-over
 notices stay unstaged. The current summary must agree with a known closing activity.
 
-Only operation, branch and scan clock columns are projected. Courier names, recipient and
-shipper fields, addresses, signatures and proof links are omitted.
+The courier is the person the newest scan of the round names; that column also holds branch
+accounts, which are left out. The page masks the names, the phone and the street, so the
+recipient's address is the town and province after them. Proof links are left out.
 
 ## Testing
 
