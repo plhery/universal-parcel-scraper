@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, caifengLookupUrl } from './adapter.js';
 import { caifengWording, normalizeCaifengNumber, parseCaifeng } from './parser.js';
 import { caifengStage, statusMap } from './status.js';
@@ -72,9 +73,19 @@ describe('Caifeng Logistics tracker', () => {
       '货物已由南昌分公司揽收',
     ]);
     const text = JSON.stringify(parseCaifeng(delivered, number));
-    for (const leak of ['0768', '0791', '13800000000', '粤A00000', '测试司机', '操作员', '开单员', '发货人', '收货单位']) expect(text).not.toContain(leak);
+    for (const leak of ['0768', '0791', '13800000000', '粤A00000', '测试司机', '操作员', '开单员']) expect(text).not.toContain(leak);
     // Synthetic: a mobile number without a label goes too.
     expect(caifengWording('货物已到达深圳分公司 13900000000，司机：李四')).toBe('货物已到达深圳分公司');
+  });
+
+  it('reads the sender, the recipient, the town the goods go to and who took them', () => {
+    const waybill = JSON.parse(delivered) as Record<string, unknown> & { result: Record<string, unknown>[] };
+    const result = parseCaifeng(JSON.stringify({ ...waybill, CONSIGNCLIENTNAME_VCHR: '示例工厂', RECEIVECLIENTNAME_VCHR: '示例收货',
+      result: waybill.result.map((row, index) => (index === 0 ? { ...row, content: '客户已签收，提货人:示例提货 13800000000' } : row)) }), number);
+    expect(result).toMatchObject({ sender_name: '示例工厂', receiver_name: '示例收货', receiver_address: '彩塘', signed_by: '示例提货' });
+    // The trucks' drivers bring nothing to the door.
+    expect(result).not.toHaveProperty('courier_name');
+    expect(viewerText(result)).not.toMatch(/示例收货|示例提货|13800000000/);
   });
 
   it('stages every recorded operation whatever its sentence, and others by their wording', () => {

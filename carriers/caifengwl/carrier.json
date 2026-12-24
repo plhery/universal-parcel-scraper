@@ -35,19 +35,24 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination",
+      "sender_name",
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
-    ],
-    "discarded": [
-      "origin",
+      "provider_code",
       "destination",
       "sender_name",
       "recipient_name",
+      "signatory"
+    ],
+    "discarded": [
+      "origin",
       "order_contents",
       "parcel_count",
       "staff_details",
@@ -58,8 +63,7 @@
     "unavailable": [
       "offset_timestamps",
       "eta",
-      "weight",
-      "signatory"
+      "weight"
     ]
   },
   "links": [],

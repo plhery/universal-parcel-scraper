@@ -25,7 +25,8 @@ platform's refusals (a database it has not opened, a request it cannot read) are
 - The sentence is the description, without the branch phones, the truck's plate and the driver it names.
   The location is the department that recorded the row, except that an arrival row (车辆已到达…) is placed at
   the branch it names, since the branch the truck left records it.
-- The parties, the goods, the piece count and the staff who recorded each row are not read.
+- The sender, the recipient and the town the goods go to are read, and who signed for them or collected them.
+  The goods, the piece count and the staff who recorded each row are not.
 - The site's page sends numbers of CF and fourteen more characters to a second lookup on port 8089 of the
   site, which did not answer; such numbers are not taken.
 
