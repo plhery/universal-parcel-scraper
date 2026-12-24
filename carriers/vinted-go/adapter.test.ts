@@ -6,7 +6,7 @@ import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { adapter, VINTED_GO_ENDPOINT, VintedGoTracker } from './adapter.js';
 import { vintedGoWording, VINTED_GO_LANGUAGES } from './language.js';
-import { normalizeVintedGoNumber, parseVintedGo } from './parser.js';
+import { normalizeVintedGoNumber, parseVintedGo, parseVintedGoMapPoint } from './parser.js';
 import { statusMap, vintedGoStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -126,6 +126,41 @@ describe('Vinted Go HTTP adapter', () => {
     rows(moving).shift();
     expect(parseVintedGo(moving, READY)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(parseVintedGo(moving, READY).pickup_point).toBeUndefined();
+  });
+
+  it('names a redirected parcel\'s point from the public map, by the id of its ready scan', async () => {
+    const page = (point: Record<string, unknown>) => `0:{"P":null}\n2:T12,"points":[\n5:${JSON.stringify(['$', '$L1', null, { points: [
+      { id: 900008, point_type: 'locker', name: 'Other point', country_code: 'PT', address: '9 Other Road', city: 'Exampleville' },
+      { id: 900002, point_type: 'locker', name: 'Sample Locker ', country_code: 'PT', address: '2 Sample Road', city: 'Exampleville', ...point }] }])}\n`;
+    const redirected = fixture('ready');
+    rows(redirected).splice(1, 0, { id: 9000000029, message: 'Parcel redirected to the parcel shop', timestamp: '2026-09-25T09:00:00.000Z',
+      metadata: { point_id: 900002 }, banner_message: null, group_header: null, group: 'redirected', state: 'delivery' });
+    const answers = (payload: unknown, map: () => Response) => vi.fn<typeof fetch>().mockImplementation(async (url) => (
+      String(url).startsWith(VINTED_GO_ENDPOINT) ? new Response(JSON.stringify(payload), { status: 200, headers: { 'Content-Type': json } }) : map()));
+    const fetcher = answers(redirected, () => new Response(page({})));
+    await expect(carrier(fetcher).track({ number: READY })).resolves.toMatchObject({ pickup_point: 'Sample Locker\n2 Sample Road, Exampleville, PT' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(String(fetcher.mock.calls[1]![0])).toBe('https://vintedgo.com/en/carrier-locations?country=fr&region=europe&selected_point=900002');
+    expect(fetcher.mock.calls[1]![1]?.headers).toMatchObject({ RSC: '1' });
+    // The address the scans leave out comes from it too.
+    const unaddressed = fixture('ready');
+    rows(unaddressed)[0]!.metadata = { point_id: 900002 };
+    await expect(carrier(answers(unaddressed, () => new Response(page({})))).track({ number: READY }))
+      .resolves.toMatchObject({ pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT' });
+    // The map leaves a neighbourhood point unnamed; without the point, or without the map, the scans' own words stand.
+    for (const map of [() => new Response(page({ point_type: 'social' })), () => new Response(page({ id: 900003 })), () => new Response('5:["points":['),
+      () => new Response(null, { status: 503 }), () => { throw new TypeError('fetch failed'); }]) {
+      await expect(carrier(answers(redirected, map)).track({ number: READY }))
+        .resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '2 Sample Road, Exampleville, PT' });
+    }
+    // A point the scans name in full, or that has no id, asks nothing more.
+    rows(redirected)[0]!.metadata = { address: '2 Sample Road, Exampleville, PT', point_id: '900002' };
+    for (const payload of [fixture('ready'), redirected]) {
+      const once = answers(payload, () => new Response(page({})));
+      await carrier(once).track({ number: READY });
+      expect(once).toHaveBeenCalledTimes(1);
+    }
+    expect(parseVintedGoMapPoint(page({}), '90000')).toBeNull();
   });
 
   it('reads every scan of the return leg as the return under way until it is delivered, and a loss as an exception', () => {

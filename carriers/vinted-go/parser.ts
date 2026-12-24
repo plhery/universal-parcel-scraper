@@ -105,26 +105,63 @@ function pointName(before: readonly Scan[], kind: string): string {
   return '';
 }
 
+/** A pickup point as the scans tell it: a name or an address they leave out is empty, and so is an id. */
+export interface VintedGoPoint { id: string; name: string; address: string }
+
 /**
  * The point a parcel waits at: its name, from the scan that sent the parcel
- * there, and the address its newest ready-to-collect scan gives.
+ * there, and the address and id its newest ready-to-collect scan gives.
  * On a delivered parcel, the point it was collected from.
  */
-function pickupPoint(scans: readonly Scan[], stage: Stage | undefined): string {
+function pickupPoint(scans: readonly Scan[], stage: Stage | undefined): VintedGoPoint | null {
   const events = scans.map((scan) => scan.event);
   const ready = scans.findIndex((scan) => scan.event.stage === 'ready_for_pickup');
-  if (ready < 0) return '';
+  if (ready < 0) return null;
   if (stage === 'delivered') {
-    if (lastMovement(events.slice(1)) !== 'ready_for_pickup') return '';
+    if (lastMovement(events.slice(1)) !== 'ready_for_pickup') return null;
   } else if (stage !== 'ready_for_pickup' || ready !== 0) {
-    return '';
+    return null;
   }
   const { event, metadata } = scans[ready]!;
   const kind = READY_AT.exec(event.description)?.[1];
-  if (!kind) return '';
-  // The address only adds to the point: one that is no text is left out.
+  if (!kind) return null;
+  // The address and the id only add to the point: one of another type is left out.
   const address = typeof metadata.address === 'string' ? text(metadata, 'address', 200) : '';
-  return [pointName(scans.slice(ready + 1), kind), address].filter(Boolean).join('\n');
+  const id = Number.isSafeInteger(metadata.point_id) && Number(metadata.point_id) > 0 ? String(metadata.point_id) : '';
+  return { id, name: pointName(scans.slice(ready + 1), kind), address };
+}
+
+/** The point's name, then its address. */
+export function vintedGoPointText({ name, address }: Pick<VintedGoPoint, 'name' | 'address'>): string {
+  return [name, address].filter(Boolean).join('\n');
+}
+
+/** The `points` of the first object that has them, anywhere in a row of the map's page. */
+function mapPoints(value: unknown): unknown[] | null {
+  if (typeof value !== 'object' || value === null) return null;
+  if (isRecord(value) && Array.isArray(value.points)) return value.points as unknown[];
+  for (const child of Object.values(value)) {
+    const points = mapPoints(child);
+    if (points) return points;
+  }
+  return null;
+}
+
+/**
+ * The point of one id on Vinted Go's public map, from the React Server Components rows of its page, one JSON value a
+ * line. The map leaves a neighbourhood point ("social"), which can be a home, unnamed.
+ */
+export function parseVintedGoMapPoint(page: string, id: string): Pick<VintedGoPoint, 'name' | 'address'> | null {
+  for (const line of page.split('\n')) {
+    const row = /^[\da-f]+:(?=[[{])(.*"points":.*)$/.exec(line)?.[1];
+    if (!row) continue;
+    const point = mapPoints(JSON.parse(row))?.find((entry) => isRecord(entry) && String(entry.id) === id);
+    if (!isRecord(point)) continue;
+    const street = clean(point.address, 160);
+    return { name: point.point_type === 'social' ? '' : clean(point.name, 120),
+      address: street && [street, clean(point.city, 80), clean(point.country_code, 2)].filter(Boolean).join(', ') };
+  }
+  return null;
 }
 
 /**
@@ -157,13 +194,20 @@ function collectedAgain(scan: Scan, older: Scan | undefined): boolean {
 
 /**
  * The reply of `GET /public/v3/tracking_events/{number}`. It does not echo the
- * number: the scans belong to the one in the request's path. The pickup
- * point's id, banners and questions in the same reply are never read. The
+ * number: the scans belong to the one in the request's path. Banners and
+ * questions in the same reply are never read. The
  * reply is read in English; the scans are then worded as the service words
  * them in `language`. A scan without a stage keeps its English, which the
  * shared wording rules read.
  */
 export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now(), language: VintedGoLanguage | 'en' = 'en'): CarrierResult {
+  return readVintedGo(payload, raw, readAt, language).result;
+}
+
+/** The reply, with the point the parcel waits at or was collected from. */
+export function readVintedGo(payload: unknown, raw: string, readAt = Date.now(), language: VintedGoLanguage | 'en' = 'en'): {
+  result: CarrierResult; point: VintedGoPoint | null;
+} {
   const number = normalizeVintedGoNumber(raw);
   if (!isRecord(payload) || !Array.isArray(payload.tracking_events)) throw new SchemaError(PROVIDER, 'Vinted Go returned an unexpected reply');
   const rows = payload.tracking_events as unknown[];
@@ -193,20 +237,22 @@ export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now()
   const known = current.source !== 'none';
   const stage = known ? current.stage : undefined;
   const point = pickupPoint(listed, stage);
+  const pointText = point ? vintedGoPointText(point) : '';
   const worded = (event: Scan['event']) => (event.stage ? { ...event, description: vintedGoWording(event.description, language) } : event);
-  return {
+  const result: CarrierResult = {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current.source } : {}),
     last_status_text: worded(newest).description,
     last_update: newest.time,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: newest.time } : {}),
-    ...(point ? { pickup_point: point } : {}),
+    ...(pointText ? { pickup_point: pointText } : {}),
     ...collectBy(stage, isRecord(payload.meta) ? payload.meta.expiration_time : null),
     ...handover(listed, number),
     events: listed.slice(0, MAX_EVENTS).map((scan) => worded(scan.event)),
     ...(listed.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
+  return { result, point };
 }
 
 /**
