@@ -1,0 +1,7 @@
+{
+  "data[].OrderNumber": "A member's order that matches the text sent, not the parcel asked for.",
+  "data[].TrackingNumber": "A member's order that matches the text sent, not the parcel asked for.",
+  "data[].UserName": "The name on a member's order that matches the text sent, not the parcel asked for.",
+  "data[].UserPhone": "The phone on a member's order that matches the text sent, not the parcel asked for.",
+  "rows[].Id": "The key of the row's record."
+}

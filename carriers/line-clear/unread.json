@@ -1,0 +1,9 @@
+{
+  "[][].Description": "The scan's status again with its branch code, its day and the staff member who scanned it, whom the tracking page does not show; nothing says that this is the courier.",
+  "[][].LastModifiedOn": "The scan's day and clock in one text, read from the reply's separate day and clock.",
+  "[][].ShortCN": "A second, shorter number beside the waybill number, which the tracking page does not show and the reply does not explain.",
+  "[][].ToBranchCode": "The code of the branch a manifest goes to, which the page does not show; the next scan names it on arrival.",
+  "[][].UndelCode": "The code of a failed delivery's reason; the reason itself is read.",
+  "[][].StatusCode[]": "A changed reply made up by a test.",
+  "[].*": "A changed reply made up by a test: the scans without the list that holds them."
+}

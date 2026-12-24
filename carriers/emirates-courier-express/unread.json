@@ -1,0 +1,20 @@
+{
+  "details[].destinationDateTime": "The scan's clock in words. `d` gives it as a date.",
+  "details[].id": "The piece's reference, for which a result has no field.",
+  "details[].piece.id": "The piece's reference, for which a result has no field.",
+  "details[].pieceReference": "The piece's reference, for which a result has no field.",
+  "pieces[].id": "The piece's reference, for which a result has no field.",
+  "details[].lifeCycle": "The page's step for the scan. The scan's code stages it more finely.",
+  "details[].milestoneDescription": "Emirates's own wording of the code. The result keeps the wording the page shows.",
+  "details[].status": "The page's step in one word. The scan's code stages it more finely.",
+  "details[].piece.lastUpdateDate": "When the piece was last scanned, which its newest scan says.",
+  "details[].piece.pieceStatus": "The piece's latest code, which its newest scan carries.",
+  "details[].piece.status": "The piece's latest status in words, which its newest scan says.",
+  "details[].piece.onHoldStatusDescription": "The reason of an exception in words. `pieceException` gives its code, which stages the scan.",
+  "pieces[].lastUpdateDate": "When the piece was last scanned, which its newest scan says.",
+  "pieces[].pieceStatus": "The piece's latest code, which its newest scan carries.",
+  "pieces[].status": "The piece's latest status in words, which its newest scan says.",
+  "estimatedDelivery": "On a delivered parcel, a day after the request. On one still on its way the result names it as an unread estimate.",
+  "estimatedDeliveryDate": "On a delivered parcel, a day after the request. On one still on its way the result names it as an unread estimate.",
+  "origin": "The sender's town."
+}

@@ -1,0 +1,8 @@
+{
+  "driverLocation.*": "Where the driver is at the moment, which no field holds.",
+  "images[].*": "The keys of the delivery photos.",
+  "isDelivered": "Whether the parcel is delivered, which its last row says.",
+  "logs[].task.*": "The key, the kind and the driver's key of the stop. The row's wording says what happened.",
+  "logs[].visable": "The page's own flag for showing the row.",
+  "stopsAway": "How many stops come before this one, which no field holds."
+}

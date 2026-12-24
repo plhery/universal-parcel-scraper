@@ -1,0 +1,6 @@
+{
+  "page": "Paging. The reply has one page.",
+  "total": "Paging. The reply has one page.",
+  "result": "Whether the reply answers. Its record count tells it.",
+  "rows[].level": "The step of a row, on another scale than the waybill's, which the page never shows."
+}

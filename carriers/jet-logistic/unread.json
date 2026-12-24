@@ -1,0 +1,7 @@
+{
+  "answer[]": "A changed reply made up by a test.",
+  "code": "The code of a reply that worked; whether it found the cargo is read from `success`.",
+  "pay_data.TID": "The cargo's number again, for the payment.",
+  "pay_data.valuta_pl": "The currency of the payment.",
+  "pay_info": "The payment link, which the adapter does not ask for."
+}

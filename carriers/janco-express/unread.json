@@ -1,0 +1,12 @@
+{
+  "[].act_weight": "A weight without a unit.",
+  "[].vol_weight": "The weight worked out from the size.",
+  "[].booking_date": "The day of the booking.",
+  "[].co_loader_track_no": "The number of another firm on the way, which the row does not name.",
+  "[].cst_ref_no_1": "The customer's reference.",
+  "[].docu_type": "The kind of record the lookup asked for.",
+  "[].frt_term": "Who pays the freight, as a code.",
+  "[].tax_pay_at": "Who pays the taxes, as a code.",
+  "[].prt_load_name": "The port the order leaves.",
+  "[].prt_dest_name": "The port the order goes to, which can be a city and names no recipient."
+}

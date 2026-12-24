@@ -1,0 +1,7 @@
+{
+  "data[].aloc.town": "A changed reply made up by a test.",
+  "data[].astatus[]": "A changed reply made up by a test.",
+  "data[].id": "The key of the row's record.",
+  "data[].trackinfo": "The row in one line: its date, status and town, each of which is read from a field of its own.",
+  "msg": "The reply's status in words. Its code is read."
+}

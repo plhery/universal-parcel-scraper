@@ -1,0 +1,17 @@
+{
+  "data.CCNumber": "L-POST's own help line.",
+  "data.IsCard": "Whether the order can be paid by card.",
+  "data.IsCash": "Whether the order can be paid in cash.",
+  "data.Order_type": "A number for the kind of order, without its meaning.",
+  "data.trackingData.CCNumber": "L-POST's own help line.",
+  "data.trackingData.IsCard": "Whether the order can be paid by card.",
+  "data.trackingData.IsCash": "Whether the order can be paid in cash.",
+  "data.trackingData.Order_type": "A number for the kind of order, without its meaning.",
+  "data.trackingData.Lat": "The pickup point's position, whose address is read.",
+  "data.trackingData.Lon": "The pickup point's position, whose address is read.",
+  "data.trackingData.NumberOfFittingRooms": "How many fitting rooms the pickup point has.",
+  "data.trackingData.PickupMetro": "The metro station near the pickup point, whose address and directions are read.",
+  "data.trackingData.SellerName.name": "A changed reply made up by a test.",
+  "data.trackingData.TXT_Status_RU[]": "A changed reply made up by a test.",
+  "history[].ID_StatusPrev": "The status before the row's, which the row below it has."
+}

@@ -1,0 +1,6 @@
+{
+  "[].data[].trackDetails[].business_id": "The key of the order in the platform's database.",
+  "[].data[].trackDetails[].system_id": "The key of the system a row came from.",
+  "[].data[].trackDetails[].track_id": "The key of the row in the platform's database.",
+  "[].data[].trackDetails[].track_signdate": "The row's own time again, on the delivery."
+}

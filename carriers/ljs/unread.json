@@ -1,0 +1,10 @@
+{
+  "[].data[].businessId": "The key of the parcel's order in the platform's database.",
+  "[].data[].businessStatus": "The order's state in one word, which the newest scan words with its time and place.",
+  "[].data[].businessStatusCode": "The order's state as a two-letter code of the platform; the scans' own wording stages the parcel.",
+  "[].data[].product_id": "The key of the shipping product, without its name.",
+  "[].data[].track_cid": "A key of the platform's database that the reply does not explain.",
+  "[].data[].trackDetails[].business_id": "The key of the order in the platform's database, repeated on each scan.",
+  "[].data[].trackDetails[].system_id": "The key of the system a scan came from.",
+  "[].data[].trackDetails[].track_id": "The key of the scan in the platform's database."
+}

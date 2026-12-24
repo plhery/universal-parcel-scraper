@@ -1,0 +1,12 @@
+{
+  "active_transit_sequence": "The step of the page's progress rail the parcel is at.",
+  "label_description": "The newest step's wording, read from the step.",
+  "label_status": "The newest step's name, read from the step.",
+  "status": "The HTTP status repeated in an error.",
+  "transit_flow[].description": "The wording of a step of the page's progress rail.",
+  "transit_flow[].sequence": "The order of the steps of the page's progress rail.",
+  "transit_steps[].description[]": "A changed reply made up by a test.",
+  "transit_steps[].location.town": "A changed reply made up by a test.",
+  "transit_steps[].updated_at": "When the step's record was last changed, not when it happened.",
+  "error_message": "The error's message again."
+}

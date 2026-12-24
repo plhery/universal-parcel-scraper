@@ -11,7 +11,7 @@ shops. Its site is emole-express.com.
 2. `retry`: one more read after a network failure or a timeout. The first gets half of the budget.
 
 - The reply is the parcel's status, numbered 1 to 6, its scans, each a wording, a place, a day and a time of day,
-  and its recipient, which is not kept.
+  and `to`, two lines of which the page shows the second as the current place. `to` is not read.
 - A number the tracker holds nothing for gets HTTP 404 with code `NOT_FOUND`. Only that answer is not found. Another
   refusal is inconclusive, a redirect or an error status is a tracker out of service, HTTP 403 or a verification
   page is a challenge, and a reply that is not the expected JSON is a schema failure.
