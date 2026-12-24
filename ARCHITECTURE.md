@@ -367,7 +367,7 @@ lookup's answer is. Adopting it is the consumer's choice. A provider's answer na
 by a number that the own rule of its newest scan's carrier claims, as ParcelsApp's next
 number for the parcel or a number Ship24 lists for that carrier. A checksum-valid
 S10 item with no partner named proposes the post of the destination country its answer
-reports, or for a DHL Paket parcel the partner DHL names there, if that partner looks up
+reports, or for a DHL Paket parcel the partner that delivers DHL's there, if that partner looks up
 DHL's number. When none is reported, a consumer may give
 `deliveryHandoff` the country the parcel is looked up from, which stands in unless it issued
 the item. It does not stand in for a post's own item whose first letter S10 does not give to mail

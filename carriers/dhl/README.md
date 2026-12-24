@@ -262,11 +262,18 @@ how a consumer learns that DHL holds one behind a postcode.
   Meest in Ukraine, which deliver the parcels themselves, so their own records
   propose no post. DHL Express in Poland and Switzerland and Itella in
   Lithuania and Latvia do not look up DHL's number, so no one is asked there
-  until the arrival scan links the partner. Nor is anyone asked for Spain and
-  Italy, where the pages name Correos and SDA but DHL's arrival scans link DHL
-  Parcel Spain and DHL Express, and Correos does not know the parcels, or for
+  until the arrival scan links the partner. Nor is anyone asked for
+  Italy, where the page names SDA but DHL's arrival scans link DHL Express, or for
   Bulgaria, where Speedy delivers and Bulgarian Posts does not know them.
-  Slovakia's partner is SPS, whose track-and-trace host the arrival scan links,
+- In the Netherlands, Spain and Portugal, the `C` parcel is proposed to DHL's own network there,
+  [DHL eCommerce Netherlands](../dhl-ecommerce-nl/README.md) or
+  [DHL eCommerce Spain](../dhl-ecommerce-es/README.md), from the announcement on. DHL Paket's
+  tracker gets no scan of some of them and still says announced once the network has delivered
+  them. The page names PostNL for the Netherlands, but DHL's arrival scans link its own network
+  there. Correos and CTT deliver some in Spain and Portugal, and DHL's arrival scan then links
+  them, which comes first. DHL eCommerce Poland holds DHL's parcels too, but it is not asked: each
+  lookup of its history takes a browser and a challenge.
+- Slovakia's partner is SPS, whose track-and-trace host the arrival scan links,
   not Slovakia's post. SPS's adapter takes only SPS's own references, so it is
   not asked about DHL's number either.
   Deutsche Post's letter-post items go to the destination's post.

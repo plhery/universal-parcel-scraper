@@ -51,9 +51,9 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 - The gateway also follows parcels of DHL's European road network that enter
   the Benelux, including German `JJD` numbers, and DHL Paket's international
   `C…DE` parcels it delivers in the Netherlands, from the pre-advice on, with
-  the delivery round and its window. Detection leaves those with DHL Paket; the
-  adapter accepts them when the carrier is named or DHL Paket's arrival scan
-  links this network.
+  the delivery round and its window. Detection leaves those with DHL Paket, whose
+  parcels to the Netherlands are proposed to this network as their delivery partner
+  from the announcement on; the adapter also accepts them when the carrier is named.
 - `JJD000090` and fourteen to sixteen digits are plates this network issues
   itself. DHL Paket's tracker holds no record of them and sends the reader to
   DHL's global tracking, which names DHL eCommerce, so detection selects this

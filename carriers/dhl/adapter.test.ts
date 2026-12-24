@@ -855,7 +855,8 @@ describe('DHL public tracking normalization', () => {
   }
   it.each([
     ['Finland', 'postnord'], ['Ukraine', 'meest'], ['Poland', null], ['Switzerland', null],
-    ['Lithuania', null], ['Latvia', null], ['Spain', null], ['Italy', null], ['Slovakia', null],
+    ['Lithuania', null], ['Latvia', null], ['Italy', null], ['Slovakia', null],
+    ['Netherlands', 'dhl-ecommerce-nl'], ['Spain', 'dhl-ecommerce-es'], ['Portugal', 'dhl-ecommerce-es'],
   ])('proposes a parcel bound for %s to the partner DHL names there, when it looks up DHL’s number', (zielland, partner) => {
     expect(deliveryHandoff('dhl', PARCEL, parcel(zielland))).toEqual(partner && { carrier: partner, number: PARCEL, basis: 'destination' });
     expect(deliveryHandoff('dhl', PARCEL, { status: 'in_transit' }, countryCode(zielland))?.carrier ?? null).toBe(partner);
@@ -867,6 +868,12 @@ describe('DHL public tracking normalization', () => {
     expect(deliveryHandoff('postnord', PARCEL, { destination_country: 'FI' })).toBeNull();
     expect(deliveryHandoff('aliexpress', PARCEL, { destination_country: 'UA' })?.carrier).toBe('ukrposhta');
     expect(deliveryHandoff('meest', 'RR123456785DE', { destination_country: 'UA' })?.carrier).toBe('ukrposhta');
+    // DHL's own network delivers it whoever else follows it, never the post; other mail from Germany is the post's.
+    for (const [country, network, post] of [['NL', 'dhl-ecommerce-nl', 'spring-gds'], ['ES', 'dhl-ecommerce-es', 'correos-spain'], ['PT', 'dhl-ecommerce-es', 'ctt']] as const) {
+      expect(deliveryHandoff(network, PARCEL, { destination_country: country }), country).toBeNull();
+      expect(deliveryHandoff('aliexpress', PARCEL, { destination_country: country })?.carrier).toBe(network);
+      expect(deliveryHandoff('dhl', 'RR123456785DE', { destination_country: country })?.carrier).toBe(post);
+    }
   });
 
   it.each([['Poland', 'poczta-polska'], ['Switzerland', 'swiss-post']])('proposes a letter-post item bound for %s to its post', (zielland, post) => {
@@ -880,6 +887,9 @@ describe('DHL public tracking normalization', () => {
       .toEqual({ carrier: 'posti', number: PARCEL, basis: 'partner' });
     expect(deliveryHandoff('dhl', PARCEL, parcel('Spain', `https://clientesparcel.dhl.es/LiveTracking/ModifyMyShipment/en?codigo=${PARCEL}&app=TRACKING`)))
       .toEqual({ carrier: 'dhl-ecommerce-es', number: PARCEL, basis: 'partner' });
+    // The post delivers some of DHL's parcels in Spain and Portugal, and DHL then links it.
+    expect(deliveryHandoff('dhl', PARCEL, parcel('Spain', 'https://www.correos.es'))).toEqual({ carrier: 'correos-spain', number: PARCEL, basis: 'partner' });
+    expect(deliveryHandoff('dhl', PARCEL, parcel('Portugal', 'https://www.ctt.pt'))).toEqual({ carrier: 'ctt', number: PARCEL, basis: 'partner' });
     const express = parcel('Italy', `https://www.logistics.dhl/it-it/home/tracking/tracking-express.html?submit=1&tracking-id=${PARCEL}`);
     expect(express.delivery_carrier).toBe('dhl-express');
     expect(deliveryHandoff('dhl', PARCEL, express)).toBeNull();

@@ -106,14 +106,19 @@ const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>
 // DHL names for their destination, not always that country's post: DHL Express
 // in Poland and Switzerland, PostNord in Finland, Itella in Lithuania and
 // Latvia, Meest in Ukraine, SPS in Slovakia, which is asked only about its own
-// references (`REFERENCES_LOOKED_UP`). Null where the partner does not look up DHL's
-// number, or where DHL's arrival scans link another partner than its country
-// page names: DHL Parcel Spain rather than Correos, DHL Express in Italy rather
-// than SDA, Speedy in Bulgaria rather than Bulgarian Posts, which does not know
-// these numbers. DHL's arrival scan then links the one that delivers. A partner's own
-// record of the parcel proposes no post: Meest delivers in Ukraine itself.
+// references (`REFERENCES_LOOKED_UP`). In the Netherlands, Spain and Portugal it is
+// DHL's own network there, which holds them from the announcement on: DHL Paket's
+// tracker gets no scan of some, and still says announced once they are delivered.
+// The post delivers some in Spain and Portugal; DHL's arrival scan then links it,
+// and a linked partner comes first. Null where the partner does not look up DHL's
+// number, or where DHL's arrival scans link another partner than its country page
+// names: DHL Express in Italy rather than SDA, Speedy in Bulgaria rather than
+// Bulgarian Posts, which does not know these numbers. DHL's arrival scan then links
+// the one that delivers. A partner's own record of the parcel proposes no post:
+// Meest delivers in Ukraine itself.
 const DHL_PARCEL_PARTNERS: Readonly<Record<string, CarrierId | null>> = {
-  BG: null, CH: null, ES: null, FI: 'postnord', IT: null, LT: null, LV: null, PL: null, SK: 'slovak-parcel-service', UA: 'meest',
+  BG: null, CH: null, ES: 'dhl-ecommerce-es', FI: 'postnord', IT: null, LT: null, LV: null, NL: 'dhl-ecommerce-nl', PL: null,
+  PT: 'dhl-ecommerce-es', SK: 'slovak-parcel-service', UA: 'meest',
 };
 
 // The letters UPU's S10 standard gives mail between countries: parcels, EMS, letter post and e-commerce
@@ -272,9 +277,11 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     const country = countryCode(destination ?? looked);
     const partner = /^C[A-Z]\d{9}DE$/.test(reference) && country && Object.hasOwn(DHL_PARCEL_PARTNERS, country)
       ? DHL_PARCEL_PARTNERS[country] : undefined;
-    // The partner delivers DHL's parcel itself: its own record proposes no post.
-    target = carrier === 'dhl' && partner !== undefined ? partner ?? undefined
-      : partner && carrier === partner ? undefined : nationalPostCandidate(destination ?? looked);
+    // The partner delivers DHL's parcel itself: its own record proposes no post. A network of DHL's
+    // delivers it whoever else follows it.
+    target = partner && carrier === partner ? undefined
+      : partner !== undefined && (carrier === 'dhl' || (partner && DHL_PARCEL_NETWORKS.has(partner))) ? partner ?? undefined
+      : nationalPostCandidate(destination ?? looked);
     if ((target === 'japan-post' || target === 'chunghwa-post') && reference.startsWith('U')) target = undefined;
     // EMS Champion Post Algérie's tracker holds the EMS items and parcels other posts send to Algeria, not their registered mail.
     if (target === 'algerie-poste' && !/^[CE]/.test(reference)) target = undefined;

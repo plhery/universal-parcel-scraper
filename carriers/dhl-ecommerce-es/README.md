@@ -71,7 +71,8 @@ the gateway behind its customer tracking page. German DHL Paket is
   `000268`, `000269` or `000368`, with fourteen more, are issued by this network. DHL
   Paket's tracker holds no record of them, so detection selects this carrier.
   Twelve and twenty-two digits, other `JJD` plates and S10 numbers are accepted
-  when the carrier is named and claimed by no rule here.
+  when the carrier is named and claimed by no rule here. DHL Paket's `C…DE` parcels to Spain
+  and Portugal are proposed to this network as their delivery partner.
 - The tracking page's shipment links are `ModificarEnvio` in Spanish,
   `ModificarMeuEnvio` in Portuguese and `ModifyMyShipment` in English. A pasted
   one gives its number and this carrier, and leaves out the postcode a link can
