@@ -32,8 +32,9 @@ date and the estimated delivery. A lookup that fails to reach the tracker or han
   text without codes, so the shared wording rules stage them otherwise.
 - The estimated delivery date is kept until a receipt arrives.
 - Scan dates and times come without a zone and are kept as wall clocks; a scan without a time keeps its date.
-- The sender, the recipient, the signatory, the references, the order's details and the proof-of-delivery
-  links stay out of the result.
+- The sender, the recipient and their address are read, and who signed the receipt. The sender's address, the
+  references, the order's details and the proof-of-delivery links stay out; the page states no unit for the
+  weight.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads,
   and no rule offers Ramberg.
 

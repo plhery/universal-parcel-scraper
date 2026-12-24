@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseRambergReply, rambergQuery } from './parser.js';
 
@@ -23,7 +24,10 @@ describe('Ramberg', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Levert', last_update: null, last_update_local: '2026-03-14T11:02:00', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/Example|EXAMPLE|example\.com|000001/);
+    expect(result).toMatchObject({ sender_name: 'Example Sender AS', receiver_name: 'Example Recipient AS', receiver_address: 'Examplegata 2\n0001 EXAMPLE',
+      signed_by: 'EXAMPLE SIGNATORY' });
+    expect(viewerText(result)).not.toMatch(/Recipient|Examplegata|0001|SIGNATORY/);
+    expect(JSON.stringify(result)).not.toMatch(/Examplevegen|EXAMPLE-REF|example\.com|000001/);
   });
 
   it('reads the expected delivery before a receipt, and stages the scans by the shared rules', () => {
@@ -31,6 +35,7 @@ describe('Ramberg', () => {
       trackTraceEvents: [{ dato: '2026-03-13', tid: '06:15:30', tekst: 'Shipment in transit' }] }), 'TEST0000000001');
     expect(open).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
       expected_delivery: '2026-03-16', last_update_local: '2026-03-13T06:15:30' });
+    expect(open).not.toHaveProperty('signed_by');
     const unstaged = parseRambergReply(withReply({ kvDato: '', etaDt: '', trackTraceEvents: reply.trackTraceEvents.slice(0, 2) }), 'TEST0000000001');
     expect(unstaged).toMatchObject({ status: 'unknown', expected_delivery: null });
     expect(unstaged).not.toHaveProperty('current_stage');

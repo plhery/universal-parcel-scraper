@@ -69,6 +69,16 @@ function readClock(date: unknown, time: unknown): string | null {
   return `${day}T${hours[1]}:${hours[2]}:${hours[3] ?? '00'}`;
 }
 
+/** The sender, the recipient with the street, then the postcode and town, and who signed a dated receipt. */
+function parties(reply: Record<string, unknown>, receipted: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const sender = textFromHtml(reply.avsender, 160);
+  const receiver = textFromHtml(reply.mottaker, 160);
+  const address = [textFromHtml(reply.mottAdr1, 200), textFromHtml(reply.mottAdr3, 120)].filter(Boolean).join('\n');
+  const signer = receipted ? textFromHtml(reply.kvittert, 160) : '';
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}) };
+}
+
 /** Whether the tracker's echo is the number asked for; a parcel number may come back with its 00. */
 function echoes(reply: Record<string, unknown>, query: RambergQuery): boolean {
   const echoed = clean(query.field === 'sendnummer' ? reply.inp_sndnr : reply.inp_kllnr, 64).toUpperCase().replace(/\s+/gu, '');
@@ -130,6 +140,7 @@ export function parseRambergReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: receipt ? null : eta,
+    ...parties(reply, receipt !== null),
     events,
   };
 }
