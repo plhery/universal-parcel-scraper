@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError,
 } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -167,6 +168,7 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...roundCourierFields(newestFirst),
     ...(town ? { receiver_address: town } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -10,6 +10,7 @@ import { withoutRepeatedScans } from '../../core/result/repeats.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { UniversalTracker } from '../../providers/universal.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, J_AND_T_MX_API, JAndTMxTracker } from './adapter.js';
 import { normalizeJAndTMxNumber, parseJAndTMx } from './parser.js';
 
@@ -75,7 +76,8 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado (¡Envío entregado! La persona que recibió el envío【Sample Recipient】. Si requieres mayor información, comunícate al: 5500000000)',
       last_update: '2026-05-14T16:42:10-06:00', delivered_at: '2026-05-14T16:42:10-06:00', signed_by: 'Sample Recipient', receiver_address: 'Sample City',
-      expected_delivery: null });
+      courier_name: 'Sample Courier', courier_phone: '5500000000', expected_delivery: null });
+    expect(viewerText(result)).not.toMatch(/Sample Recipient|Sample Courier|5500000000/);
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-05-14T16:42:10-06:00',
         'Entregado (¡Envío entregado! La persona que recibió el envío【Sample Recipient】. Si requieres mayor información, comunícate al: 5500000000)',

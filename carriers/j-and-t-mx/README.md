@@ -44,7 +44,8 @@ digits of the recipient's or sender's phone the tracker asks for.
   wording rules stage any other.
 - A scan's location is the place set apart in brackets at the head of its sentence. A phone there
   is left out, as the sentence does not say whose it is.
-- Who took the parcel, as a delivery's sentence names them, is `signed_by`, and the reply's
+- Who took the parcel, as a delivery's sentence names them, is `signed_by`, the courier the round's
+  sentence names, with their phone, is `courier_name` and `courier_phone`, and the reply's
   `receiverCityName` is the `receiver_address`. The sender's town is not read.
 - The tracker writes each `scanTime` in the zone the request's `timezone` header names. The
   adapter asks for Mexico City's `GMT-0600` and reads every scan as an instant at `-06:00`.
