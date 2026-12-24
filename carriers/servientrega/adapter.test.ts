@@ -8,6 +8,7 @@ import { normalizeServientregaNumber, parseServientrega } from './parser.js';
 import { servientregaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '9100000011';
 const IN_TRANSIT = '9100000022';
@@ -50,7 +51,10 @@ describe('Servientrega HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entrega verificada', last_update: '2026-03-05T17:30:00-05:00', expected_delivery: null,
       delivered_at: '2026-03-05T14:42:00-05:00', service_name: 'Mercancia premier',
-      receiver_name: 'DESTINATARIA DE MUESTRA', receiver_address: 'CARRERA FALSA 4 56', signed_by: 'FIRMANTE DE MUESTRA' });
+      sender_name: 'REMITENTE DE MUESTRA SAS',
+      receiver_name: 'DESTINATARIA DE MUESTRA', receiver_address: 'CARRERA FALSA 4 56', weight_kg: 2,
+      courier_name: 'MENSAJERO DE MUESTRA', signed_by: 'FIRMANTE DE MUESTRA' });
+    expect(viewerText(result)).not.toMatch(/DESTINATARIA|CARRERA FALSA|MENSAJERO|FIRMANTE/);
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.description, event.location, event.stage ?? null]))
       .toEqual([
         // A movement logged after the delivery does not undo it.
@@ -64,8 +68,8 @@ describe('Servientrega HTTP adapter', () => {
         ['2026-03-02T11:40:00-05:00', '2', 'Admision del envio en cds', 'Villa Ejemplo (Antioquia)', 'accepted'],
         ['2026-03-02T09:15:00-05:00', '1', 'Guia generada', 'Villa Ejemplo (Antioquia)', 'registered'],
       ]);
-    // The sender, contacts, the addressee's identity number, the picture, the courier and internal concepts stay out.
-    expect(JSON.stringify(result)).not.toMatch(/MUESTRA SAS|CALLE FALSA|example\.com|300000000|1000000000|iVBOR|MENSAJERO|SALIDA A ZONA|ARTICULO/);
+    // The sender's address, contacts, the addressee's identity number, the picture and internal concepts stay out.
+    expect(JSON.stringify(result)).not.toMatch(/CALLE FALSA|example\.com|300000000|1000000000|iVBOR|SALIDA A ZONA|ARTICULO/);
     // The record's town follows the street when it gives one.
     const town = changed('delivered', (guide) => { (guide.destinatario as Row).ciudad = 'SAN MUESTRA'; });
     expect(parseServientrega(town, DELIVERED).receiver_address).toBe('CARRERA FALSA 4 56\nSAN MUESTRA');
@@ -98,6 +102,9 @@ describe('Servientrega HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Entrega verificada', last_update: '2026-05-12T11:37:00-05:00' });
     expect(result).not.toHaveProperty('delivered_at');
+    // The round of a guide that went back is its sender's.
+    expect(parseServientrega(changed('returned', (guide) => { for (const row of guide.movimientos) row.Operador = 'MENSAJERO DE MUESTRA'; }), RETURNED))
+      .not.toHaveProperty('courier_name');
     expect(result.events!.map((event) => [event.time, event.description, event.stage ?? null]).slice(0, 7)).toEqual([
       ['2026-05-12T11:37:00-05:00', 'Entrega verificada', 'returned'],
       ['2026-05-12T08:53:00-05:00', 'En zona de distribucion', 'out_for_delivery'],
@@ -129,7 +136,7 @@ describe('Servientrega HTTP adapter', () => {
   it('reads a guide without movements as a summary of its state', () => {
     expect(parseServientrega(changed('in-transit', (guide) => { guide.movimientos = null as never; }), IN_TRANSIT)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'EN PROCESAMIENTO',
-      last_update: null, expected_delivery: null, service_name: 'Mercancia premier',
+      last_update: null, expected_delivery: null, service_name: 'Mercancia premier', sender_name: 'REMITENTE DE MUESTRA SAS', weight_kg: 2,
       receiver_name: 'DESTINATARIA DE MUESTRA', receiver_address: 'CARRERA FALSA 4 56', summary_only: true, events: [] });
     expect(parseServientrega(changed('in-transit', (guide) => { guide.movimientos = []; guide.estadoActual = 'EN BODEGA'; }), IN_TRANSIT))
       .toMatchObject({ status: 'unknown', last_status_text: 'EN BODEGA', summary_only: true });

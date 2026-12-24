@@ -60,7 +60,10 @@ function clock(value: string, domestic: boolean): { time?: string; local_time?: 
   return { time: zoned.toISO({ suppressMilliseconds: true })!, at: zoned.toMillis() };
 }
 
-interface Scan { event: CarrierEvent; at: number; order: number }
+// The movements of a round, whose operator is the courier.
+const ON_ROUND: ReadonlySet<string | undefined> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
+
+interface Scan { event: CarrierEvent; at: number; order: number; courier: string }
 
 /** One movement: its process code, the carrier's Spanish wording with any incident, the town and the clock. */
 function readScan(row: unknown, order: number, domestic: boolean): Scan {
@@ -80,7 +83,7 @@ function readScan(row: unknown, order: number, domestic: boolean): Scan {
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at: when.at, order };
+  return { event, at: when.at, order, courier: ON_ROUND.has(staged?.stage) ? clean(row.Operador, 80) : '' };
 }
 
 /** The guide's addressee: their name, and their street above their town when the record gives one. */
@@ -90,6 +93,16 @@ function recipientOf(record: Record<string, unknown>): Pick<CarrierResult, 'rece
   const name = text(party, 'nombreDestinatario', 160);
   const address = [text(party, 'direccion'), text(party, 'ciudad', 120)].filter(Boolean).join('\n');
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** What the record says besides its movements: the service, the sender's name, the addressee and the weight. */
+function detailsOf(record: Record<string, unknown>): Partial<CarrierResult> {
+  const service = text(record, 'tipoProducto', 100);
+  const sender = isRecord(record.remitente) ? clean(record.remitente.nombreRemitente, 160) : '';
+  const weight = cleanScalar(record.Peso, 16);
+  const kilograms = /^\d{1,4}(?:\.\d+)?$/.test(weight) ? Number(weight) : 0;
+  return { ...(service ? { service_name: service } : {}), ...(sender ? { sender_name: sender } : {}), ...recipientOf(record),
+    ...(kilograms > 0 ? { weight_kg: kilograms } : {}) };
 }
 
 function country(record: Record<string, unknown>, key: string): number | null {
@@ -117,9 +130,9 @@ function shownResults(payload: unknown): unknown[] {
  * The reply of the tracker's `ControlRastreovalidaciones` for one guide. The
  * guide's record names it, holds its overall state and its movements, oldest
  * first; a guide Servientrega does not know is the single result `null`.
- * The addressee's name and address are read, and who signed for a delivered
- * guide. The sender, contacts, the proof-of-delivery picture and
- * customer-service tasks in the record are not.
+ * The sender's name, the addressee's name and address, the weight, the courier
+ * of the round and who signed for a delivered guide are read. Contacts, the
+ * proof-of-delivery picture and customer-service tasks in the record are not.
  */
 export function parseServientrega(payload: unknown, raw: string): CarrierResult {
   const number = normalizeServientregaNumber(raw);
@@ -132,7 +145,6 @@ export function parseServientrega(payload: unknown, raw: string): CarrierResult 
 
   const state = text(record, 'estadoActual');
   const stateStage = state ? servientregaStateStage(state) : undefined;
-  const service = text(record, 'tipoProducto', 100);
   const movements = record.movimientos ?? [];
   if (!Array.isArray(movements)) throw new SchemaError(PROVIDER, 'Servientrega returned invalid movements');
   if (movements.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Servientrega returned an oversized history');
@@ -163,8 +175,7 @@ export function parseServientrega(payload: unknown, raw: string): CarrierResult 
       last_status_text: state,
       last_update: null,
       expected_delivery: null,
-      ...(service ? { service_name: service } : {}),
-      ...recipientOf(record),
+      ...detailsOf(record),
       summary_only: true,
       events: [],
     };
@@ -182,6 +193,8 @@ export function parseServientrega(payload: unknown, raw: string): CarrierResult 
   const reported = stateStage === 'delivered' && domestic ? text(record, 'fechaRealEntrega', 32) : '';
   const delivered = reported ? clock(reported, true).time : final?.stage === 'delivered' ? final.time : undefined;
   const signer = stage === 'delivered' ? text(record, 'Firmadopor', 120) : '';
+  // The round of a guide that went back is its sender's.
+  const courier = stage === 'returned' ? undefined : scans.find((scan) => scan.courier)?.courier;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -189,8 +202,8 @@ export function parseServientrega(payload: unknown, raw: string): CarrierResult 
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
-    ...(service ? { service_name: service } : {}),
-    ...recipientOf(record),
+    ...detailsOf(record),
+    ...(courier ? { courier_name: courier } : {}),
     ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
