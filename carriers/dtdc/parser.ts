@@ -81,10 +81,13 @@ export function parseDtdc(payload: unknown, trackingNumber: string): CarrierResu
   const destination = isRecord(data.consignment.dstAddress) ? data.consignment.dstAddress : {};
   const recipient = clean(destination.name, 160);
   const address = clean(destination.street, 300);
+  const origin = isRecord(data.consignment.srcAddress) ? data.consignment.srcAddress : {};
+  // The way back is a leg of its own, from the recipient's town: whom it names as its sender isn't proven.
+  const sender = returning ? '' : clean(origin.name, 160);
   return { status: stage === mapped?.stage ? mapped?.status ?? 'unknown' : 'exception',
     ...(stage ? { current_stage: stage } : {}),
     last_status_text: wording, last_update: snapshot.time, timezone: 'Asia/Kolkata',
     ...(mapped?.stage === 'delivered' && !returning ? { delivered_at: snapshot.time } : {}),
     ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
-    events: events.slice(0, 100) };
+    ...(sender ? { sender_name: sender } : {}), events: events.slice(0, 100) };
 }

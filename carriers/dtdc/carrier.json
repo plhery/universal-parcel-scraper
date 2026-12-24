@@ -47,6 +47,7 @@
       "history",
       "location",
       "eta",
+      "sender_name",
       "recipient_name",
       "recipient_address"
     ],
