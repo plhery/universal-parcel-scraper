@@ -118,10 +118,11 @@ function projectRow(row: Record<string, unknown>): Scan | null {
   return { key: JSON.stringify([iso, code, description, location]), millis, event, ...(signer ? { signer } : {}) };
 }
 
-/** The shipment's receiver details, empty when the reply has none. */
-function receiverOf(shipment: Record<string, unknown>): Record<string, unknown> {
+/** The shipment's `receiverDetails` or `senderDetails`, empty when the reply has none. */
+function partyOf(shipment: Record<string, unknown>, party: 'receiverDetails' | 'senderDetails'): Record<string, unknown> {
   const details = isRecord(shipment.orderTackingDetails) ? shipment.orderTackingDetails : {};
-  return isRecord(details.receiverDetails) ? details.receiverDetails : {};
+  const found = details[party];
+  return isRecord(found) ? found : {};
 }
 
 /** The destination country, from the city line the page shows. */
@@ -191,7 +192,8 @@ export function parseAjex(payload: unknown, raw: string): CarrierResult {
   const stage = scanned?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? scanned!.time : undefined;
   const signer = stage === 'delivered' ? scans.find((scan) => scan.event === scanned)?.signer : undefined;
-  const receiver = receiverOf(shipment);
+  const receiver = partyOf(shipment, 'receiverDetails');
+  const sender = text(partyOf(shipment, 'senderDetails'), 'name', 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
@@ -199,6 +201,7 @@ export function parseAjex(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...recipient(receiver),
     ...destination(receiver),
     events: events.slice(0, MAX_EVENTS),

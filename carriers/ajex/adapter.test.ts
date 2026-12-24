@@ -125,11 +125,11 @@ describe('AJEX HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Sample goods|AJEX0000|SMPHUB|ARRIVED AT ADDRESS/);
   });
 
-  it('adds the newer system’s notes to its statuses, and reads the recipient without the row the page hides or the sender', () => {
+  it('adds the newer system’s notes to its statuses, and reads the sender and the recipient without the row the page hides', () => {
     const result = parseAjex(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'In Transit: Arrived At Destination', last_update: '2026-05-12T07:10:00Z', destination_country: 'SA',
-      receiver_name: 'Sample Recipient', receiver_address: '1 Sample Street, Sample Town' });
+      sender_name: 'Sample Shop', receiver_name: 'Sample Recipient', receiver_address: '1 Sample Street, Sample Town' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.location ?? null, event.description])).toEqual([
@@ -144,7 +144,7 @@ describe('AJEX HTTP adapter', () => {
       ['AJ0002', 'registered', 'Sample City', 'Booking Confirmed: Booking Approved'],
       ['AJ0001', 'registered', null, 'Booking Placed: Booking created'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Shop|Road|goods)|0000000000|Pickup Driver/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Road|goods)|0000000000|Pickup Driver/);
   });
 
   it('keeps a delivery’s note and reads who took the parcel from it, with a holding scan of the newer system', () => {

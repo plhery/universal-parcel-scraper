@@ -35,9 +35,10 @@ the UAE and Bahrain. Tracked through the lookup its shipment-status page makes.
   Phone numbers are taken out of every line.
 - Rows without a status, such as a pickup driver being assigned, are left out, as the page
   does. The page also takes "AJEX" out of a city's name.
-- The recipient's name and address are read from the reply, the full address followed by the
-  postcode and town when it does not already end with them. The phones, the sender, the goods
-  and the weight are not kept; the older system's weights are placeholders such as 0.001.
+- The sender's name and the recipient's name and address are read from the reply, the full
+  address followed by the postcode and town when it does not already end with them. The phones,
+  the sender's address, the goods and the weight are not kept: the reply gives the weight no
+  unit, and the older system's are placeholders such as 0.001.
 - The reply's `estimatedDate`, which the page does not show, is sometimes the time of the
   lookup itself, so it is not kept.
 
