@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ODM_TRACKING, OdmTracker, odmTrackingUrl } from './adapter.js';
 import { normalizeOdmGuide, odmWording, parseOdm } from './parser.js';
 import { odmStage } from './status.js';
@@ -46,8 +47,10 @@ describe('ODM Express tracking adapter', () => {
       ['2025-04-29T11:48:00', 'C.P. DOCUMENTADA', null, 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    // The people the rows name, the route references and the receipt stay out.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|RECIBIO|Guia|acuses|firma/i);
+    expect(result).toMatchObject({ signed_by: 'SAMPLE RECEIVER', courier_name: 'SAMPLE COURIER' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE/);
+    // The employee who documented the guide, the route references and the receipt stay out.
+    expect(JSON.stringify(result)).not.toMatch(/USUARIO|RECIBIO|Guia|acuses|firma/i);
   });
 
   it('cuts the route references and the people out of an observation', () => {

@@ -1,6 +1,7 @@
 import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -33,6 +34,8 @@ const REFERENCE = /\[\s*Gu[ií]a(?:\s+Paq\.)?\s*:\s*\d+\s*\]\s*:?/gi;
 // Where a row goes on to name a person: the employee who documented the guide, the
 // courier on the round, and whoever took the delivery, after its day.
 const PERSON = /\s+POR\s+USUARIO\b|,?\s*MENSAJERO\s*:|,?\s*(?:\d{2}\/\d{2}\/\d{4}\s+)?RECIBI[OÓ]\s*:/i;
+const COURIER = /\bMENSAJERO\s*:\s*([\s\S]+)$/i;
+const SIGNER = /\bRECIBI[OÓ]\s*:\s*([\s\S]+)$/i;
 // "RECIBIDA EN : CEDIS LEON, GTO, ORIGEN : CEDIS VALLEJO": the centre that received it.
 const RECEIVED = /^RECIBIDA EN\s*:\s*(.+?)\s*,?\s*(?:ORIGEN\s*:.*)?$/i;
 
@@ -48,6 +51,12 @@ export function odmWording(observation: string): string {
   const text = observation.replace(REFERENCE, ' ');
   const person = PERSON.exec(text);
   return clean(person ? text.slice(0, person.index) : text, 300).replace(/^[\s:,]+/, '');
+}
+
+/** The person an observation names after `role`. */
+function named(role: RegExp, observation: string): string {
+  const name = clean(role.exec(observation.replace(REFERENCE, ' '))?.[1], 80).replace(/[\s:,.]+$/, '');
+  return /\p{L}/u.test(name) && !name.includes('*') ? name : '';
 }
 
 interface Row { month: number; day: number; clock: string; year?: number; observation: string }
@@ -112,8 +121,8 @@ export function parseOdm(html: string, raw: string, now = Date.now()): CarrierRe
     if (CHALLENGE.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'ODM Express answered with a browser check');
     throw new SchemaError(PROVIDER, 'ODM Express did not return its tracking page');
   }
-  const named = clean(cards.first().find('.odm-track-status strong').first().text(), 80).replace(/^GUÍA\s+/i, '').toUpperCase();
-  if (cards.length !== 1 || named !== guide) throw new IndeterminateError(PROVIDER, 'ODM Express answered for another guide');
+  const answered = clean(cards.first().find('.odm-track-status strong').first().text(), 80).replace(/^GUÍA\s+/i, '').toUpperCase();
+  if (cards.length !== 1 || answered !== guide) throw new IndeterminateError(PROVIDER, 'ODM Express answered for another guide');
   const items = cards.find('ol.odm-track-events > li').toArray();
   if (!items.length) throw new SchemaError(PROVIDER, 'ODM Express returned an unrecognized history');
   if (items.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'ODM Express returned an oversized history');
@@ -134,6 +143,8 @@ export function parseOdm(html: string, raw: string, now = Date.now()): CarrierRe
   });
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
+  const couriers = rows.map((row, index): NamedCourier | null => (events[index]!.stage === 'out_for_delivery' ? { name: named(COURIER, row.observation) } : null));
+  const signer = stage === 'delivered' ? rows.map((row) => named(SIGNER, row.observation)).find(Boolean) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -141,6 +152,8 @@ export function parseOdm(html: string, raw: string, now = Date.now()): CarrierRe
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(couriers),
     events,
   };
 }

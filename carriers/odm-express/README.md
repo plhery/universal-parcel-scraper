@@ -22,8 +22,9 @@ that is not ahead of the read, so an undelivered guide older than a year is date
 The clocks carry no zone and ODM's branches run on several of Mexico's, so each scan keeps its
 wall clock. A row received at a distribution centre names it, which becomes the scan's place.
 The observations also name the bus or route a guide went on, the employee who documented it,
-the courier on the round and whoever took the delivery; the adapter keeps the bus and drops the
-references and the people. The scanned receipt of a delivered guide is not read.
+the courier on the round and whoever took the delivery. The scan keeps the bus; the courier and
+the signatory become the result's own fields, and the references and the employee are dropped.
+The scanned receipt of a delivered guide is not read.
 
 ## Numbers
 
