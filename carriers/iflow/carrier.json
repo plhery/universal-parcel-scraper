@@ -57,11 +57,11 @@
       "eta_window",
       "failed_delivery_reason",
       "canonical_tracking_number",
-      "recipient_name"
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
-      "merchant",
       "order_reference",
       "shipping_label"
     ],

@@ -48,8 +48,8 @@ number from that address. The tracker's `/tracking/<id>` pages use the internal 
 
 ## Limitations
 
-- No place, weight, service, proof of delivery or delivery partner. The seller's name and order
-  number, the label link and the satisfaction survey are not read.
+- No place, weight, service, proof of delivery or delivery partner. The seller is `sender_name`; its
+  order number, the label link and the satisfaction survey are not read.
 - No public number answers on the tracker now, so the found path rests on a synthetic fixture.
 
 ## Testing
