@@ -57,7 +57,8 @@ it; everything user-facing says PostNL.
      `pickup_point` while the parcel waits there, and after the delivery when the reply says it was collected
      (`isPickedUpAtRetailLocation`). It comes as soon as the parcel is bound for the point, which is not read yet then. The
      international tracker names no point, so an item only it answers for has none.
-   - The reply names the recipient and their address, which are read, and the sender, who is not.
+   - The reply names the recipient and their address, the sender, and the weight and size PostNL
+     measured, in grams and millimetres; all are read, except the sender's address.
      Errors leave out the request address, which holds the postcode.
    - An S10 number PostNL issued (ending `NL`) is on both trackers: the international one
      has the item's way to PostNL and abroad, the domestic one its handling in PostNL's

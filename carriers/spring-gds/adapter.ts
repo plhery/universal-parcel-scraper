@@ -404,31 +404,47 @@ function domesticObservations(collo: JsonObject, observations: readonly JsonObje
   }).sort((a, b) => Math.sign(observedAt(b) - observedAt(a)) || 0);
 }
 
-/** Whom the domestic reply names as the recipient, by person or else company, and their address. */
-function domesticRecipient(collo: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const recipient = record(collo.recipient);
-  const names = record(recipient.names);
-  const address = record(recipient.address);
-  const name = domesticText(names.personName) || domesticText(names.companyName);
-  const town = [domesticText(address.postalCode), domesticText(address.town)].filter(Boolean).join(' ');
-  const lines = [domesticText(address.street), town].filter(Boolean);
-  return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
+/** The fields of the domestic reply that hold whichever tracker has the newer scan. */
+const DOMESTIC_DETAILS = ['receiver_name', 'receiver_address', 'sender_name', 'weight_kg', 'dimensions_text'] as const;
+
+/** An address as PostNL's page shows it: the street with the house number and its suffix, then the postcode and town. */
+function domesticAddress(address: JsonObject): string[] {
+  const [street, number, suffix, postcode, town] = ['street', 'houseNumber', 'houseNumberSuffix', 'postalCode', 'town']
+    .map((key) => domesticText(typeof address[key] === 'number' ? String(address[key]) : address[key]));
+  return [[street, street && number].filter(Boolean).join(' ') + (street && number && suffix ? `-${suffix}` : ''),
+    [postcode, town].filter(Boolean).join(' ')].filter(Boolean);
 }
 
 /**
- * The PostNL point or parcel locker the reply names, as PostNL's page shows it: its name, its street with the house
- * number, then its postcode and town. Its opening hours and coordinates are not read.
+ * Whom the domestic reply names as the recipient, by person or else company, with their address, the shop or person
+ * the parcel comes from, and what PostNL measured: grams and millimetres.
+ */
+function domesticDetails(collo: JsonObject): Pick<CarrierResult, (typeof DOMESTIC_DETAILS)[number]> {
+  const recipient = record(collo.recipient);
+  const names = record(recipient.names);
+  const sender = record(record(collo.sender).names);
+  const name = domesticText(names.personName) || domesticText(names.companyName);
+  const from = domesticText(sender.companyName) || domesticText(sender.personName);
+  const lines = domesticAddress(record(recipient.address));
+  const size = record(record(collo.details).dimensions);
+  const measured = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+  const grams = measured(size.weight);
+  const sides = [size.depth, size.width, size.height].map(measured);
+  return {
+    ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}),
+    ...(from ? { sender_name: from } : {}), ...(grams === null ? {} : { weight_kg: grams / 1000 }),
+    ...(sides.every((side) => side !== null) ? { dimensions_text: `${sides.map((side) => side / 10).join(' × ')} cm` } : {}),
+  };
+}
+
+/**
+ * The PostNL point or parcel locker the reply names: its name, then its address. Its opening hours and
+ * coordinates are not read.
  */
 function retailPoint(collo: JsonObject): string {
   const point = record(collo.retailDeliveryLocation);
-  const address = record(point.address);
   const name = domesticText(point.locationName);
-  const street = domesticText(address.street);
-  const number = domesticText(address.houseNumber);
-  const suffix = domesticText(address.houseNumberSuffix);
-  const lines = [[street, street && number].filter(Boolean).join(' ') + (street && number && suffix ? `-${suffix}` : ''),
-    [domesticText(address.postalCode), domesticText(address.town)].filter(Boolean).join(' ')].filter(Boolean);
-  return [name, ...lines].filter(Boolean).join('\n');
+  return [name, ...domesticAddress(record(point.address))].filter(Boolean).join('\n');
 }
 
 /**
@@ -436,8 +452,9 @@ function retailPoint(collo: JsonObject): string {
  * observations can leave the delivery out: `isDelivered` says it happened and
  * `deliveryDate`, when present, when, which is also the instant of the
  * observation that reports it when there is one. The estimate holds until
- * delivery, a pick-up point or a return. The recipient comes with it, and the point the
- * parcel waits at or was collected from; sender and route details are not read. Pure: the offline tests target this.
+ * delivery, a pick-up point or a return. The recipient, the sender's name, the
+ * weight and the size come with it, and the point the parcel waits at or was
+ * collected from. Pure: the offline tests target this.
  */
 export function parsePostNLDomesticResponse(value: unknown, trackingNumber: string, destination = 'NL'): CarrierResult {
   const colli = record(value).colli;
@@ -503,7 +520,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     if (phase.index !== 0 || !phaseMessage) throw new NoHistoryError(PROVIDER, 'PostNL lists the parcel without scans', { reason: 'listed' });
     return {
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_status_text: phaseMessage, last_update: null, ...estimate, ...unread, ...domesticRecipient(collo), summary_only: true, events: [],
+      last_status_text: phaseMessage, last_update: null, ...estimate, ...unread, ...domesticDetails(collo), summary_only: true, events: [],
     };
   }
   const events = scans.map(({ observation, description, time, zoned, classified }): CarrierEvent => {
@@ -535,7 +552,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     ...(settled ? { expected_delivery: null } : { ...estimate, ...unread }),
     ...(deliveredAt ? { delivered_at: deliveredAt.iso } : {}),
     ...(point ? { pickup_point: point } : {}),
-    ...domesticRecipient(collo),
+    ...domesticDetails(collo),
     events,
   };
 }
@@ -568,13 +585,12 @@ export function mergePostNLTrackers(domestic: CarrierResult, international: Carr
   const { destination_country } = international;
   if (domestic.status !== 'delivered' && newest(abroad) > newest(home)) {
     const delivered = international.status === 'delivered';
-    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values, receiver_name, receiver_address, pickup_point } = domestic;
+    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values, pickup_point } = domestic;
     return {
       ...international,
       // The point only the domestic tracker names, while the item still waits there or once it was collected.
       ...(pickup_point && ['ready_for_pickup', 'delivered'].includes(international.current_stage ?? '') ? { pickup_point } : {}),
-      ...(receiver_name ? { receiver_name } : {}),
-      ...(receiver_address ? { receiver_address } : {}),
+      ...Object.fromEntries(DOMESTIC_DETAILS.flatMap((field) => (domestic[field] ? [[field, domestic[field]]] : []))),
       ...(delivered ? {} : {
         expected_delivery: expected_delivery ?? null,
         ...(expected_delivery_from ? { expected_delivery_from } : {}),
