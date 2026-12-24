@@ -62,7 +62,8 @@
       "delivered_at",
       "provider_code",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "pickup_point"
     ],
     "discarded": [
       "proof of delivery extras",
