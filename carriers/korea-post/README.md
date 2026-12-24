@@ -41,8 +41,9 @@ brackets. An item sent back is delivered to its sender with the recipient's
 wording: from "Return to sender" on, the scans are the return's and that delivery
 is `returned`, unless the item leaves Korea again. On the domestic page the basic table's addressee and receiver are read
 and its sender is not. The status cell goes on with the courier's name and phone
-before a delivery, and with who took the parcel on the delivery: a scan keeps
-the cell's whole wording.
+before a delivery, which are read, or with a link to them, which the adapter does not follow, and with who
+took the parcel on the delivery: a scan keeps the cell's whole wording. Both basic tables name the mail type
+(`service_name`), which is often empty.
 
 Run `npm run test:carriers:live -- carriers/korea-post`.
 Set `KOREA_POST_TRACKING_NUMBER` outside the repository for a real international

@@ -586,6 +586,7 @@
       "last_status_text": "Delivery complete",
       "last_update": null,
       "receiver_name": "PRIVATE_RECIPIENT",
+      "service_name": "EMS",
       "events": [
         {
           "local_time": "2026-03-05T11:30:00",

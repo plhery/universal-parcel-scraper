@@ -10,6 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, KoreaPostTracker, parse } from './adapter.js';
 import { statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'EE000000005KR';
 const DOMESTIC = '6000000000000';
@@ -28,7 +29,7 @@ const posted = (country: string, office = '') => {
 describe('Korea Post international history', () => {
   it('binds the requested table, reverses portal order and retains the destination post’s wall clocks', () => {
     const result = normalizeCarrierResult(parse(fixture(), NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, receiver_name: 'PRIVATE_RECIPIENT' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, receiver_name: 'PRIVATE_RECIPIENT', service_name: 'EMS' });
     expect(result.events).toHaveLength(5);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-05T11:30:00', description: 'Delivery complete' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'failed_attempt', 'customs', 'in_transit', 'accepted']);
@@ -282,8 +283,14 @@ describe('Korea Post domestic history', () => {
     expect(result.events?.[0]).toMatchObject({ time: '2026-09-30T01:08:00Z', local_time: '2026-09-30T10:08:00', description: delivery, location: 'EXAMPLE DELIVERY' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.at(-1)).toMatchObject({ time: '2026-09-28T09:05:00Z', description: '운송장출력', location: 'EXAMPLE ORIGIN' });
-    // The courier's name and phone stay in the scan's words.
-    expect(result.events?.[1]?.description).toBe('배달준비(집배원 PRIVATE_COURIER PRIVATE_COURIER_PHONE)');
+    // The courier's name and phone stay in the scan's words too.
+    expect(result.events?.[1]?.description).toBe('배달준비(집배원 홍길동 010-0000-0000)');
+    expect(result).toMatchObject({ courier_name: '홍길동', courier_phone: '010-0000-0000', service_name: 'EXAMPLE_SERVICE' });
+    expect(viewerText(result)).not.toMatch(/PRIVATE|홍길동|010-0000/);
+    // The page can put a link to the courier's name there instead, and leave the service out.
+    const link = parse(fixture('domestic').replace('(집배원 홍길동 010-0000-0000)', '(집배원정보 보기)').replace('EXAMPLE_SERVICE', ' '), DOMESTIC);
+    expect(link).not.toHaveProperty('courier_name');
+    expect(link).not.toHaveProperty('service_name');
     // The sender, the offices' phones and the acceptance photo stay out.
     const json = JSON.stringify(result);
     for (const excluded of ['PRIVATE_SENDER', 'PRIVATE_OFFICE_PHONE', 'PRIVATE_PHOTO']) expect(json).not.toContain(excluded);

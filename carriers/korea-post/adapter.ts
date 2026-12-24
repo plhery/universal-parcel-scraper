@@ -27,6 +27,8 @@ const RECIPIENT = /^Recipient\s*:\s*(.*)$/i;
 const DESTINATION = /^Transit or Destination country\s*:\s*(.+)$/i;
 // The names Korea Post writes its own way.
 const COUNTRY_NAMES: Readonly<Record<string, string>> = { 'U.S.A': 'US', 'CHINA(PEOPLES REP)': 'CN' };
+// The courier a domestic round names after its label, with a phone; "(집배원정보 보기)" is only the link to that name.
+const COURIER = /\(집배원\s*:?\s*(\p{L}[\p{L}*]{1,20})[\s/]+(\d[\d-]{7,14}\d)\)/u;
 // The result a delivery's details repeat beside its status.
 const RESULT = /^Result\s*:/i;
 
@@ -126,6 +128,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   const basicRows = basic.find('tbody > tr');
   if (basic.length !== 1 || basicRows.length !== 1 || clean(basicRows.children('td').first().text()) !== number) throw new SchemaError('Korea Post', 'Korea Post returned a different or ambiguous shipment');
   const addressee = firstLine($, basicRows.children('td').eq(2));
+  const service = clean(basicRows.children('td').eq(4).text(), 80);
   $('br').replaceWith(' ');
   const history = $('table').filter((_, element) => clean($(element).find('thead th').map((__, cell) => clean($(cell).text())).get().join('|')) === 'Date|Status|Post office/Airport|Details');
   if (history.length !== 1) throw new SchemaError('Korea Post', 'Korea Post returned an invalid tracking table');
@@ -181,7 +184,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   const signedBy = stage === 'delivered' ? recipients.get(current) : undefined;
   return { status: stage && stage !== classified?.stage ? languageStageStatus(stage) : classified?.status ?? 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, ...destinationOf(events, stated),
-    ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), events: events.slice(0, 100) };
+    ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), ...(service ? { service_name: service } : {}),
+    events: events.slice(0, 100) };
 }
 
 function domesticTable($: CheerioAPI, header: string) {
@@ -208,6 +212,7 @@ function parseDomestic(html: string, number: string): CarrierResult {
   const parties = basicRows.children('td');
   const addressee = firstLine($, parties.eq(1));
   const receiver = firstLine($, parties.eq(2));
+  const service = clean(parties.eq(3).text(), 80);
   const events: CarrierEvent[] = [];
   const labels = new Map<CarrierEvent, string>();
   const seen = new Set<string>();
@@ -244,10 +249,12 @@ function parseDomestic(html: string, number: string): CarrierResult {
   const latest = events[0]!;
   const classified = koreaPostStatus(labels.get(latest)!);
   const delivered = classified?.stage === 'delivered';
+  const courier = events.map((event) => COURIER.exec(event.description!)).find(Boolean);
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time,
     ...(delivered ? { delivered_at: latest.time } : {}), ...(addressee ? { receiver_name: addressee } : {}),
-    ...(delivered && receiver ? { signed_by: receiver } : {}), events: events.slice(0, 100) };
+    ...(delivered && receiver ? { signed_by: receiver } : {}), ...(courier ? { courier_name: courier[1]!, courier_phone: courier[2]! } : {}),
+    ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
 }
 
 export class KoreaPostTracker {

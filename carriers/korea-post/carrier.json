@@ -61,10 +61,11 @@
       "delivered_at",
       "recipient_name",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "courier_name"
     ],
     "discarded": [
-      "service_name",
       "sender_name",
       "office_contact_details"
     ],
