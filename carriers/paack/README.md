@@ -112,8 +112,9 @@ them, so that shape only suggests Paack as well.
   scan at origin) and `SP043` (just after a delivery issue), history steps with no label that the
   page shows nothing for. The adapter leaves all of them out, unless the history has nothing else.
 - `activeEvent` decides the overall status when it maps: the banner can be ahead of the
-  timeline. It stays on "Out for delivery" after a failed attempt, so a newer failed attempt,
-  courier run, drop-off, delivery or return in the history replaces it. Scheduling notes do not. The history keeps its own per-event stages.
+  timeline. It stays on "Out for delivery" after a failed attempt, so a newer problem, failed
+  attempt, courier run, drop-off, delivery or return in the history replaces it. Scheduling notes do not.
+  The history keeps its own per-event stages.
 - Event descriptions are our own English wording. A failed step adds the reason its label
   stands for, in the words of the page's translations
   (`paack.co/shipments/locales/en/tracking.json`): "Delivery issue (Customer absent)". An address

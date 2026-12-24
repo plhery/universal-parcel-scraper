@@ -46,8 +46,8 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
 const MAX_EVENTS = 100;
 const MAX_REDIRECTS = 1;
-/** Steps of a delivery run that a stale banner must not hide. */
-const ATTEMPT_STAGES = new Set(['failed_attempt', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'returned']);
+/** Steps of a delivery run, and a trouble before it, that a stale banner must not hide. */
+const ATTEMPT_STAGES = new Set(['exception', 'failed_attempt', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'returned']);
 /** The stages of a delivery run that has not ended in a delivery: a courier on the way, or a failed attempt. */
 const RUN_STAGES = new Set(['out_for_delivery', 'failed_attempt']);
 const DEFAULT_ZONE = 'Europe/Paris';
@@ -365,7 +365,7 @@ export function parsePaackTrackingResponse(
     ? { ...active, status: 'out_for_delivery', stage: 'out_for_delivery' }
     : active && active.status !== 'unknown' ? active : null;
   // The banner stays on "Out for delivery" after a failed attempt; a newer step
-  // of a delivery run, or the way back, replaces it. Scheduling notes and corrections do not.
+  // of a delivery run, a trouble or the way back replaces it. Scheduling notes and corrections do not.
   const newer = banner && activeTime
     ? parsedEvents.find((event) => event.status !== 'unknown' && event.timestamp > activeTime.timestamp
       && (ATTEMPT_STAGES.has(event.event.stage ?? '') || event.event.description?.startsWith(PAACK_RETURNING)))

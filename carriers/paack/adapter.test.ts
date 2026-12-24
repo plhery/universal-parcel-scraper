@@ -736,6 +736,13 @@ describe('Paack history beside the timeline', () => {
     expect(result.events?.map((event) => event.stage)).toEqual(['registered', 'accepted', 'registered']);
   });
 
+  it('lets a newer problem replace the banner', () => {
+    const refused = step('SA001', 'rejected', '2024-07-28T09:00:00.000Z', true);
+    const result = parsePaackTrackingResponse(failedAttemptRoute([refused, inDelivery, scanned, manifested]), LABEL_POSTCODE);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Shipment exception (Rejected by customer)',
+      last_update: refused.timestamp });
+  });
+
   it('gives a state the map does not know no stage, so it is no step before the acceptance', () => {
     const unknown = step('SX999', 'brandNewState', '2024-07-27T16:38:18.000Z', true);
     const result = parsePaackTrackingResponse(
