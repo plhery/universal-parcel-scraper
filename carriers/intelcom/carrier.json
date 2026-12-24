@@ -99,6 +99,11 @@
       "confidence": "low"
     },
     {
+      "id": "intelcom-esig",
+      "pattern": "^ESIG\\d{14}$",
+      "confidence": "low"
+    },
+    {
       "id": "intelcom-named",
       "pattern": "^[A-Z]{5}\\d{15}$",
       "confidence": "low",

@@ -117824,8 +117824,13 @@
   {
     "input": "ESIG50011000560695",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
+    ]
   },
   {
     "input": "ESNGO21003105609",

@@ -292,6 +292,15 @@ describe('Intelcom recognition', () => {
       .resolves.toEqual({ known: false });
   });
 
+  it('is suggested for the ESIG references of a shipper and asked about them', () => {
+    const ESIG = 'ESIG00000000000000';
+    expect(detectCarrierMatch(ESIG)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['intelcom'] });
+    expect(recognitionAskedCarriers(ESIG)).toEqual(['intelcom']);
+    for (const number of ['ESIG0000000000000', 'ESIG000000000000000', 'ESIH00000000000000']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('intelcom');
+    }
+  });
+
   it('is offered after Stallion Express for the SE labels Stallion hands to Intelcom, and only for them', async () => {
     const SE = 'SE261201ZZ99';
     expect(detectCarrierMatch(SE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['stallion-express', 'intelcom'] });

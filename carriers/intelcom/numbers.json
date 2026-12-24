@@ -326,9 +326,12 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
       },
-      "note": "A shipper reference whose archived Intelcom tracking reply holds its history. The live service no longer finds it, and nothing in it names Intelcom."
+      "note": "A shipper reference whose archived Intelcom tracking reply holds its history. The live service no longer finds it. Nothing in it names Intelcom, so detection only suggests it."
     },
     {
       "number": "DT99000132801",

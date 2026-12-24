@@ -72998,6 +72998,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^ESIG\\d{14}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^SE2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?=\\d{0,3}[A-Z])[0-9A-Z]{4}$",
         "confidence": "low"
       }
