@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { NacexTracker, adapter } from './adapter.js';
 import { nacexPlace } from './identity.js';
@@ -29,7 +30,9 @@ describe('NACEX direct tracking', () => {
   it('projects identity-bound calendar-grouped scans, repeated positions and safe movement localities', () => {
     const result = normalizeCarrierResult(parseNacex(html, NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null, signed_by: 'JANE EXAMPLE',
-      service_name: 'TEST SERVICE' });
+      service_name: 'TEST SERVICE', delivery_note: 'LLAMAR ANTES DE ENTREGAR' });
+    expect(viewerText(result)).not.toMatch(/JANE|LLAMAR/);
+    expect(parseNacex(html.replace('LLAMAR ANTES DE ENTREGAR', 'INCIDENCIA GESTIONADA'), NUMBER)).not.toHaveProperty('delivery_note');
     expect(result.events).toHaveLength(14);
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered', local_time: '2026-01-16' });
     expect(result.events?.[0]!.location).toBeUndefined();
@@ -73,6 +76,8 @@ describe('NACEX direct tracking', () => {
     }), NUMBER).signed_by;
     expect(signedBy('<br>9901 - JANE EXAMPLE', 'J EXAMPLE')).toBe('JANE EXAMPLE');
     expect(signedBy('', 'J EXAMPLE')).toBe('J EXAMPLE');
+    // The label cuts a long name the field gives in full.
+    expect(signedBy('<br>9901-13 - JANE Q. EXAMPLE SYNT', 'JANE Q. EXAMPLE SYNTHETIC')).toBe('JANE Q. EXAMPLE SYNTHETIC');
     // An agency's code, a dash or a picture names nobody.
     for (const [scan, signature] of [['<br>9901 - ', '-'], ['', 'https://example.invalid/firma.png'], ['', '<img src="firma.png">']]) {
       expect(signedBy(scan!, signature!)).toBeUndefined();

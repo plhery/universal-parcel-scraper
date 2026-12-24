@@ -6,7 +6,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { nacexPlace } from './identity.js';
-import { classifyNacexStatus, isNacexMovement, isNacexNotice } from './status.js';
+import { classifyNacexStatus, isNacexArrangement, isNacexMovement, isNacexNotice } from './status.js';
 
 // Headings name the month in the request's language: English without one, Spanish with `es`.
 const MONTHS = new Map([['january', 'enero'], ['february', 'febrero'], ['march', 'marzo'], ['april', 'abril'],
@@ -208,15 +208,21 @@ export function parseNacex(html: string, raw: string): CarrierResult {
   }
   const estimate = block && !block.delivered && newestDay && current?.stage !== 'exception'
     ? nearestDay(newestDay, block.month, block.day) : null;
-  // Who took the parcel, written after the delivery's label, else in the signature field of the detail.
-  const signer = mapped?.status === 'delivered' ? latestPhysical?.note || noteText(detail('Firma/sello', 160)[0] ?? '') : '';
+  // Who took the parcel, written after the delivery's label, where a long name is cut to twenty letters, or in full in
+  // the signature field of the detail.
+  const signature = noteText(detail('Firma/sello', 160)[0] ?? '');
+  const taker = latestPhysical?.note ?? '';
+  const signer = mapped?.status !== 'delivered' ? '' : taker && !signature.startsWith(taker) ? taker : signature;
+  // What was agreed for the next delivery, "LLAMAR ANTES DE ENTREGAR"; not that the agency dealt with an incident.
+  const agreed = scans.find(scan => isNacexArrangement(String(scan.event.provider_status)) && scan.note && !/^INCIDENCIA\b/i.test(scan.note))?.note;
   // The detail names the service twice, once in each of its layouts.
   const services = new Set(detail('Servicio', 80).filter(Boolean));
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     ...(services.size === 1 ? { service_name: [...services][0]! } : {}),
     last_status_text: shown === events[0]!.provider_status ? events[0]!.description : mapped?.status === 'delivered' ? 'Delivered' : shown,
     last_update: null, ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
-    ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
+    ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...(agreed ? { delivery_note: agreed } : {}), events: events.slice(0, 100) };
 }
 
 /**

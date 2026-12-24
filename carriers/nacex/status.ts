@@ -36,6 +36,11 @@ export function isNacexNotice(label: string): boolean {
   return notices.has(key(label));
 }
 
+/** The scan of a delivery agreed with the recipient, whose note says how. */
+export function isNacexArrangement(label: string): boolean {
+  return key(label) === 'SOLUCION DE ENTREGA CONCERTADA';
+}
+
 const gaps = [
   { wording: 'notificado', note: 'A notice recorded the day the shipment is booked: it keeps the stage of the scan before it, and registers only a shipment that has no scan yet.' },
   { wording: 'sin estado', note: 'An administrative note: it keeps the stage of the scan before it, and registers only a shipment that has no scan yet.' },
