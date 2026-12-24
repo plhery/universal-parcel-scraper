@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, COURIER_PLUS_LOOKUP, COURIER_PLUS_PAGE, COURIER_PLUS_PUBLIC_TOKEN, courierPlusRequest, CourierPlusTracker, normalizeCourierPlusNumber,
   parseCourierPlusReply } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -27,6 +28,7 @@ describe('CourierPlus replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Package Delivered', last_update: null,
       last_update_local: '2026-03-11T14:20:00', expected_delivery: '2026-03-12', receiver_address: 'Lagos', signed_by: 'A. Recipient' });
+    expect(viewerText(result)).not.toMatch(/Lagos|A\. Recipient/);
     expect(JSON.stringify(result)).not.toMatch(/FCT/);
     // Only a delivery names who took the parcel.
     const moving = parseCourierPlusReply(answer({ awbNo: NUMBER, tracking_status: [{ ...row('2026-03-11 08:05:00', 'Out For Delivery'),

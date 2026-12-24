@@ -3,6 +3,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP, normalizeWorldnetNumber, parseWorldnetShipment, parseWorldnetSteps, worldnetResult, WorldnetTracker } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // A made-up number, and the lookup's answer for a number the firm holds nothing under, as it gave it.
 const UNKNOWN = 'TEST0000000001';
@@ -56,9 +57,13 @@ describe('Worldnet International', () => {
   it('reads the destination city, who signed once delivered, and the day the page estimates before that', () => {
     const read = (fields: Record<string, unknown>) => worldnetResult(parseWorldnetShipment(shipment([row(fields)]), UNKNOWN), []);
     const estimate = { actual_delivery_date: '2026-12-04', actual_delivery_time: '12:00:00' };
-    expect(read(estimate)).toMatchObject({ receiver_address: 'Milan', expected_delivery: '2026-12-04' });
+    const estimated = read(estimate);
+    expect(estimated).toMatchObject({ receiver_address: 'Milan', expected_delivery: '2026-12-04' });
+    expect(viewerText(estimated)).not.toMatch(/Milan/);
     expect(read(estimate)).not.toHaveProperty('signed_by');
-    expect(read({ ...estimate, status: 'Delivered', recipient: 'J EXAMPLE' })).toMatchObject({ signed_by: 'J EXAMPLE', expected_delivery: null });
+    const delivered = read({ ...estimate, status: 'Delivered', recipient: 'J EXAMPLE' });
+    expect(delivered).toMatchObject({ signed_by: 'J EXAMPLE', expected_delivery: null });
+    expect(viewerText(delivered)).not.toMatch(/J EXAMPLE/);
     expect(read({ ...estimate, actual_delivery_date: '2026-02-30' }).expected_delivery).toBeNull();
   });
 

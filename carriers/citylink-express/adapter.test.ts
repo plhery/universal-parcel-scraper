@@ -7,6 +7,7 @@ import { adapter, CITYLINK_API, CitylinkTracker } from './adapter.js';
 import { citylinkCode, citylinkWording, normalizeCitylinkNumber, parseCitylink } from './parser.js';
 import { citylinkStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '960300000000002';
 const IN_TRANSIT = '960300000000001';
@@ -47,6 +48,7 @@ describe('City-Link Express HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package Delivered', last_update: '2026-03-07T15:20:30+08:00', expected_delivery: null,
       delivered_at: '2026-03-07T15:20:30+08:00', weight_kg: 1.25, courier_name: 'Sample Courier', signed_by: 'Sample Person' });
+    expect(viewerText(result)).not.toMatch(/Sample Courier|Sample Person/);
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage, event.description])).toEqual([
       ['2026-03-07T15:20:30+08:00', 'DL:91', 'delivered', 'Package Delivered'],
       ['2026-03-07T09:44:00+08:00', 'OD', 'out_for_delivery', 'With City-Link delivery courier'],
@@ -72,6 +74,7 @@ describe('City-Link Express HTTP adapter', () => {
       Object.assign(data.trackDetails[5]!, { CP_Code: 'OD', status: 'With City-Link delivery courier: Sample Rider 000-000 0000' });
     }), IN_TRANSIT);
     expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Rider' });
+    expect(viewerText(result)).not.toMatch(/Sample Rider/);
     expect(result).not.toHaveProperty('courier_phone');
     expect(result).not.toHaveProperty('signed_by');
   });

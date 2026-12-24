@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, CARGOMINI_PAGE, cargominiLookupUrl, CargominiTracker } from './adapter.js';
 import { normalizeCargominiNumber, parseCargomini } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample: a consignment flown into Türkiye, cleared and delivered by Kolay Gelsin.
 const ITEM = '190230529212TR';
@@ -47,6 +48,7 @@ describe('CargoMini tracking adapter', () => {
       delivery_tracking_number: PARTNER, sender_name: 'shan xi ming lu dian zi shang wu you xian gong si UniMarket',
       receiver_name: 'R***** N****', receiver_address: 'RECIPIENT TOWN', destination_country: 'TR', weight_kg: 0.63,
     });
+    expect(viewerText(result)).not.toMatch(/R\*\*\*\*\* N\*\*\*\*|RECIPIENT TOWN/);
     // Kolay Gelsin has no detection rule, so the number stays without a carrier.
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.events).toHaveLength(19);

@@ -12,6 +12,7 @@ import { adapter, PILOT_API, pilotLookupUrl, PilotFreightTracker } from './adapt
 import { normalizePilotNumber, parsePilot } from './parser.js';
 import { pilotStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '123456780';
 const IN_TRANSIT = '987654321';
@@ -65,6 +66,7 @@ describe('Pilot Freight Services HTTP adapter', () => {
       service_name: 'Second Day', weight_kg: 70.534, receiver_address: 'EXAMPLEVILLE, OH', signed_by: 'J SAMPLESON',
       sender_name: 'SAMPLE RETAILER', destination_country: 'US', delivery_note: 'Front Porch',
     });
+    expect(viewerText(result)).not.toMatch(/EXAMPLEVILLE, OH|J SAMPLESON|Front Porch/);
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('expected_delivery_from');
     // The repeated hub event is kept once. Texas keeps two zones, so its clocks stay wall clocks.
@@ -94,6 +96,7 @@ describe('Pilot Freight Services HTTP adapter', () => {
       expected_delivery: '2026-01-23T16:00:00-05:00', expected_delivery_from: '2026-01-23T12:00:00-05:00',
       service_name: 'Economy', weight_kg: 23.587, receiver_address: 'EXAMPLE FALLS, NY',
     });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE FALLS, NY/);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('signed_by');
     // An event recorded by phone has no place; a Pacific place under an Eastern offset keeps its wall clock.
@@ -111,6 +114,7 @@ describe('Pilot Freight Services HTTP adapter', () => {
       Object.assign(info.PackageConsignee, { Name: 'S****** E******', Address: '1 SAMPLE ROAD', PostalCode: '00000' });
     }), IN_TRANSIT);
     expect(result).toMatchObject({ receiver_name: 'S****** E******', receiver_address: '1 SAMPLE ROAD\nEXAMPLE FALLS, NY 00000' });
+    expect(viewerText(result)).not.toMatch(/S\*\*\*\*\*\* E\*\*\*\*\*\*|1 SAMPLE ROAD|EXAMPLE FALLS, NY 00000/);
   });
 
   it('reads the estimate as days where the consignee’s state does not settle the offset, and leaves other appointments out', () => {

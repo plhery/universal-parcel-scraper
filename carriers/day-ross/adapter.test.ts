@@ -3,6 +3,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
 import { dayRossOrder, parseDayRoss } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const number = 'A99900001';
 const order = { shipmentNumber: number, probillNumber: null, orderId: 99900001 };
@@ -36,6 +37,7 @@ describe('Day & Ross', () => {
     expect(answer).toMatchObject({ carrier: 'day-ross', source: 'day-ross', result: { current_stage: 'delivered',
       last_update: '2026-04-16T12:00:00-03:00', last_update_local: '2026-04-16T12:00:00', service_name: 'Standard',
       receiver_address: 'Example City, ZZ', destination_country: 'CA', signed_by: 'SAMPLE SIGNER' } });
+    expect(viewerText(answer.result)).not.toMatch(/Example City, ZZ|SAMPLE SIGNER/);
     expect(answer.result).not.toHaveProperty('weight_kg');
     expect(answer.result.events).toHaveLength(3);
     expect(JSON.stringify(answer.result)).not.toContain('PRIVATE');

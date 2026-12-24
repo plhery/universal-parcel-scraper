@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOGISTICS_SOLUTION_ENDPOINT, LogisticsSolutionTracker } from './adapter.js';
 import { parseLogisticsSolution } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'LSX000000001';
 type Event = { eventCode?: unknown; eventMessage?: unknown; eventTime?: unknown; eventLocation?: unknown; weightGrams?: unknown };
@@ -24,6 +25,7 @@ describe('Logistics Solution tracking', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-16T14:02:00+04:00', sender_name: 'Sample Sender', receiver_name: 'Sample Recipient',
       destination_country: 'AM', weight_kg: 1.2 });
+    expect(viewerText(result)).not.toMatch(/Sample Recipient/);
     expect(result.events).toEqual([
       { time: '2026-03-16T14:02:00+04:00', description: 'Delivered', provider_code: 'DELIVERED', stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-03-15T08:00:00+04:00', description: 'Arrived at the delivery depot', provider_code: 'ITEM_AT_DELIVERY_DEPOT', location: 'Yerevan',

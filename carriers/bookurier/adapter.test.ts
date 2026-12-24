@@ -9,6 +9,7 @@ import { adapter, BookurierTracker } from './adapter.js';
 import { BOOKURIER_API, BOOKURIER_PAGE, normalizeBookurierNumber, parseBookurier, readBookurierToken } from './parser.js';
 import { bookurierStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'BOK9000001';
 const IN_TRANSIT = 'BOK9000002';
@@ -69,6 +70,7 @@ describe('Bookurier tracking adapter', () => {
       last_status_text: 'Livrat', last_update: '2026-02-11T15:27:08+02:00', expected_delivery: null,
       delivered_at: '2026-02-11T15:27:08+02:00', weight_kg: 3.5, sender_name: 'EXEMPLU LIBRARIE SRL',
       receiver_name: 'S******** E****', receiver_address: 'Brasov, Brasov' });
+    expect(viewerText(result)).not.toMatch(/S\*\*\*\*\*\*\*\* E\*\*\*\*|Brasov, Brasov/);
     expect(result.events!.map((event) => [event.time, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-02-11T15:27:08+02:00', 'Livrat', 'delivered', 'delivered'],
       ['2026-02-11T10:01:40+02:00', 'In masina spre livrare', 'out_for_delivery', 'out_for_delivery'],

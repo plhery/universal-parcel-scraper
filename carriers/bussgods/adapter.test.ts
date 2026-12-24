@@ -9,6 +9,7 @@ import { adapter, BUSSGODS_API, BussgodsTracker } from './adapter.js';
 import { normalizeBussgodsNumber, parseBussgods } from './parser.js';
 import { bussgodsStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'BG9000000018';
 const IN_TRANSIT = 'BG9000000026';
@@ -51,6 +52,7 @@ describe('Bussgods tracking adapter', () => {
       pickup_point: 'Sample Agent Sampleby', service_name: 'Sample Freight', receiver_address: 'SAMPLEBY',
       shipment_number: 'BG9000000018', piece_numbers: ['90000000180001', '90000000180002'], events: expect.any(Array),
     });
+    expect(viewerText(result)).not.toMatch(/SAMPLEBY/);
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location])).toEqual([
       // The cash-on-delivery payout moves nothing.
       ['2026-10-28T08:00:05+01:00', '6', null, 'SAMPLEBY'],

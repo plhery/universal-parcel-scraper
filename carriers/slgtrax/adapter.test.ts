@@ -11,6 +11,7 @@ import { normalizeSlgtraxNumber, parseSlgtrax, slgtraxReason } from './parser.js
 import { slgtraxStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '10009999999980';
 const IN_TRANSIT = '10000000000002';
@@ -53,6 +54,7 @@ describe('SLGTrax HTTP adapter', () => {
       last_status_text: 'Shipment - Delivered', last_update: '2026-03-12T16:40:21+05:00', expected_delivery: null,
       delivered_at: '2026-03-12T16:40:21+05:00', receiver_name: 'Sample Person',
       receiver_address: 'House 0, Sample Street, Sample Town\nOther City' });
+    expect(viewerText(result)).not.toMatch(/Sample Person|House 0, Sample Street, Sample Town|Other City/);
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-03-12T16:40:21+05:00', 'Shipment - Delivered', 'delivered'],
       ['2026-03-12T10:05:09+05:00', 'Shipment - Out for Delivery', 'out_for_delivery'],

@@ -4,6 +4,7 @@ import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
 const parts = { 1: 'travel', 2: 'booking', 3: 'delivery' } as const;
@@ -47,6 +48,7 @@ describe('Shree Nandan Courier', () => {
     const record = delivery.view.delivery_details[0]!;
     expect(result).toMatchObject({ sender_name: booking.view.booking.s_name, receiver_name: booking.view.booking.r_name,
       courier_name: record.delivery_boy, signed_by: record.received_by });
+    expect(viewerText(result)).not.toMatch(new RegExp([booking.view.booking.r_name, record.delivery_boy, record.received_by, '392001 BHARUCH'].join('|')));
     expect(result.events?.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-10-26', 'Delivered', 'BHARUCH', 'delivered'],
       ['2026-10-26T10:33:24', 'Shipment Reached at BHARUCH', 'BHARUCH', 'in_transit'],
@@ -62,6 +64,7 @@ describe('Shree Nandan Courier', () => {
   it('keeps the booking\'s delivered status over scans written after the delivery, and same-clock rows in order', () => {
     const result = parseTracking(replies('6538262000059'), '6538262000059');
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-10-05T10:54:31', receiver_address: '382427 AHMEDABAD' });
+    expect(viewerText(result)).not.toMatch(/382427 AHMEDABAD/);
     for (const field of ['receiver_name', 'signed_by', 'courier_name']) expect(result).not.toHaveProperty(field);
     expect(result.events?.map((event) => [event.local_time, event.description])).toEqual([
       ['2026-10-05T10:54:31', 'Shipment Reached at SURAT HUB'],

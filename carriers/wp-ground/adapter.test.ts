@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, WP_GROUND_ENDPOINT, WpGroundTracker } from './adapter.js';
 import { parseWpGround } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'WPG0000000001';
 type Row = { trackingNumber?: string; trackTime?: string; nodeCode?: string; trackAddress?: string; remarks?: string };
@@ -32,6 +33,7 @@ describe('WP Ground tracking', () => {
         stage: expect.any(String), stage_source: expect.any(String) },
     ]);
     expect(result).toMatchObject({ receiver_address: 'Example Town', weight_kg: 4.082, dimensions_text: '101.6 × 50.8 × 25.4 cm' });
+    expect(viewerText(result)).not.toMatch(/Example Town/);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Private|91101|90001/);
     const unitless = answer(scans);
     Object.assign(unitless.data.sizeAndWeight[1]!, { weightUnit: '', sizeUnit: 'x' });

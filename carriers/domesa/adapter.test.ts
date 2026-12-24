@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDomesaReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -25,6 +26,7 @@ describe('Domesa', () => {
       last_status_text: 'ENTREGADO', last_update: null, last_update_local: '2026-03-16T11:05:12', expected_delivery: null, weight_kg: 1.25 });
     expect(result.events!.every((event) => !event.time)).toBe(true);
     expect(result).toMatchObject({ receiver_address: 'CARACAS', signed_by: 'PERSONA DE PRUEBA' });
+    expect(viewerText(result)).not.toMatch(/CARACAS|PERSONA DE PRUEBA/);
     // The page leaves out the sender and the recipient.
     expect(JSON.stringify(result)).not.toMatch(/REMITENTE|DESTINATARIO|EJEMPLO|:"VALENCIA"/);
   });
@@ -35,9 +37,11 @@ describe('Domesa', () => {
     expect(moving).not.toHaveProperty('signed_by');
     const unworded = parseDomesaReply(withRow({ estatus: 'EN PROCESO', gestiones: row.gestiones.slice(0, 5) }), '999000000001');
     expect(unworded).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'wording:language', last_status_text: 'EN PROCESO' });
-    expect(parseDomesaReply(withRow({ estatus: 'EN TRANSITO', gestiones: [], pesofisico: '' }), '999000000001')).toEqual({
+    const summary = parseDomesaReply(withRow({ estatus: 'EN TRANSITO', gestiones: [], pesofisico: '' }), '999000000001');
+    expect(summary).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language', last_status_text: 'EN TRANSITO',
       last_update: null, expected_delivery: '2026-03-17', receiver_address: 'CARACAS', summary_only: true, events: [] });
+    expect(viewerText(summary)).not.toMatch(/CARACAS/);
   });
 
   it('reads the unknown row as not found, a guía without status or scans as no history, and another guía as inconclusive', () => {

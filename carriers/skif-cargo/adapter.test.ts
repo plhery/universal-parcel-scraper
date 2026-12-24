@@ -9,6 +9,7 @@ import { adapter, SKIF_LOOKUP, SKIF_PAGE, SKIF_PROFILE, SkifTracker } from './ad
 import { normalizeSkifNumber, parseSkif } from './parser.js';
 import { skifStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The two public samples, by their digits, and a synthetic number for replies that name none.
 const DELIVERED = '161683384';
@@ -85,6 +86,7 @@ describe('Skif-Cargo HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('planned_events');
     expect(result).toMatchObject({ sender_name: 'ООО "Импэкс"', receiver_name: 'ООО «АССО-Продукт»', receiver_address: 'Ижевск' });
+    expect(viewerText(result)).not.toMatch(/ООО «АССО-Продукт»|Ижевск/);
     // The payer, the cargo, its volume and pieces, and the price stay out.
     expect(JSON.stringify(result)).not.toMatch(/РЦ|Хозтовары|21141|4\.3|Оплачена/);
 

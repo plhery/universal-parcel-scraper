@@ -7,6 +7,7 @@ import { dyexpressText, normalizeDyexpressNumber, parseDyexpress, placeOf } from
 import { dyexpressStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = numbers.records[0]!.number;
 const UNKNOWN = '5930264817';
@@ -81,6 +82,7 @@ describe('Dayi Express tracking lookup', () => {
       .replace('正在派件，请耐心等待...', '正在派件，派件员电话13800000000');
     const result = parseDyexpress(body, NUMBER, READ_AT);
     expect(result).toMatchObject({ signed_by: '某某', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/某某|13800000000/);
     expect(JSON.stringify(result.events)).not.toMatch(/某某|13800000000/u);
     expect(result.events![1]!.description).toBe('正在派件，派件员电话');
     expect(dyexpressText('已签收，签收人：某某')).toBe('已签收');

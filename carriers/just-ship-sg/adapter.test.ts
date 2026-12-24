@@ -6,6 +6,7 @@ import { adapter, JUST_SHIP_LOOKUP } from './adapter.js';
 import { normalizeJustShipNumber, parseJustShip } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample's reply; the tests derive invented shipments from it.
 const SAMPLE = '240915A001R01';
@@ -87,6 +88,7 @@ describe('JustShip replies', () => {
         { time: '2024-09-14T16:03:37Z', description: 'Order Created', provider_code: 'created', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
+    expect(viewerText(result)).not.toMatch(/Leipzig/);
     // The pickup slot stays behind.
     expect(JSON.stringify(result)).not.toMatch(/9:00 am/);
   });

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { parseAtcExpressReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -23,6 +24,7 @@ describe('ATC Express', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
       last_status_text: 'Выпущено таможней', last_update: null, last_update_local: '2026-03-11T16:45:00', expected_delivery: null,
       sender_name: 'Example Shop', receiver_address: 'Москва, Примерная улица, 1', weight_kg: 0.5 });
+    expect(viewerText(result)).not.toMatch(/Москва, Примерная улица, 1/);
     const kept = JSON.stringify(result);
     for (const dropped of ['Образцы', 'example.com', 'tie_order']) expect(kept).not.toContain(dropped);
     const bare = parseAtcExpressReply(withReply({ marketplace: '', address: null, goods: { weight: 0 } }), 'ATC2026030200001');

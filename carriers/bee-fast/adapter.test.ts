@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, BEE_FAST_LOOKUP, BEE_FAST_SITE, BeeFastTracker, beeFastStage, normalizeBeeFastNumber, parseBeeFastReply } from './adapter.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -30,6 +31,7 @@ describe('BeeFast replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-04T14:20:00',
       receiver_address: 'Melbourne', signed_by: 'A. Example' });
+    expect(viewerText(result)).not.toMatch(/Melbourne|A\. Example/);
     expect(JSON.stringify(result)).not.toMatch(/Example Street|Sample|example\.com|2000|3000/);
   });
 

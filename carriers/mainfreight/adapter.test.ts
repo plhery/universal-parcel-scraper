@@ -13,6 +13,7 @@ import {
 import { listedJobs, masterBillsOf, normalizeMainfreightNumber, parseMainfreight, searchedShipment } from './parser.js';
 import { mainfreightMappedStage, mainfreightStage, placedWording, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const JOB = 'S09990001';
 const TRANSIT_JOB = 'S09990003';
@@ -105,6 +106,7 @@ describe('Mainfreight tracking adapter', () => {
     const result = await carrier(fetcher).track({ number: SENDER_REFERENCE });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'At Delivery Depot',
       last_update: '2026-05-12T06:41:00+10:00', expected_delivery: null, weight_kg: 42, receiver_address: 'EXAMPLE HILL', canonical_tracking_number: CONSIGNMENT });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE HILL/);
     expect(result.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
       ['2026-05-12T06:41:00+10:00', 'EXAMPLE HILL', 'At Delivery Depot', 'in_transit'],
       // A leg is no place.
@@ -139,6 +141,7 @@ describe('Mainfreight tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Goods delivered',
       last_update: '2026-01-16T10:30:00-08:00', delivered_at: '2026-01-16T10:30:00-08:00', service_name: 'LTL', receiver_address: 'EXAMPLE CITY 00001',
       destination_country: 'US' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE CITY 00001/);
     expect(result.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
       ['2026-01-16T10:30:00-08:00', 'EXAMPLE CITY, CALIFORNIA, 00001', 'Goods delivered', 'delivered'],
       ['2026-01-16T08:00:00-08:00', 'EXAMPLE CITY, CALIFORNIA, 00001', 'On drivers vehicle en-route', 'out_for_delivery'],
@@ -157,6 +160,7 @@ describe('Mainfreight tracking adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment loaded into line haul truck',
       last_update: null, last_update_local: '2026-06-02T10:45:00', expected_delivery: '2026-06-04', weight_kg: 310.5, service_name: 'Standard',
       receiver_address: 'EXAMPLESTADT', destination_country: 'DE' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLESTADT/);
     expect(result.events!.map(event => [event.local_time, event.description, event.stage])).toEqual([
       ['2026-06-02T10:45:00', 'Shipment loaded into line haul truck', 'in_transit'], ['2026-06-01T17:52:00', 'Order received', 'registered'],
     ]);

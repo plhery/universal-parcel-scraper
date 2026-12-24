@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { FlechaAmarillaTracker } from './adapter.js';
 import { normalizeFlechaNumber, parseFlecha, parseFlechaReply } from './parser.js';
 import { flechaStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // Public samples: archived lookups on the carrier's former tracker (numbers.json), and the tracker's replies for them.
 const fixture = (name: 'C1503571' | 'P286186') => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -57,12 +58,15 @@ describe('Paquetería Flecha Amarilla guest adapter', () => {
     // The sender and the destination, as the page shows them. The addressee's name and the delivery note stay out.
     const { nombreRemitente, nombreDestinatario } = fixture('C1503571').respuesta[0];
     expect(result).toMatchObject({ sender_name: nombreRemitente, receiver_address: 'MONTERREY' });
+    expect(viewerText(result)).not.toMatch(/MONTERREY|FELIPE POMPOSO/);
     const text = JSON.stringify(result);
     for (const left of [nombreDestinatario, 'Entregado a']) expect(text).not.toContain(left);
     const unnamed = parseFlecha(changed(guia => { guia.nombreRemitente = ' '; guia.nombreDestino = null; }), 'C1503571');
     for (const field of ['sender_name', 'receiver_address']) expect(unnamed).not.toHaveProperty(field);
-    expect(parseFlecha(fixture('P286186'), 'P 286186')).toMatchObject({ current_stage: 'delivered', signed_by: 'MARTINEZ CORTES WILLIAMS',
+    const other = parseFlecha(fixture('P286186'), 'P 286186');
+    expect(other).toMatchObject({ current_stage: 'delivered', signed_by: 'MARTINEZ CORTES WILLIAMS',
       delivered_at: '2016-07-22T11:06:15-06:00', events: expect.arrayContaining([expect.objectContaining({ location: 'CENTRAL MEX' })]) });
+    expect(viewerText(other)).not.toMatch(/MARTINEZ CORTES WILLIAMS/);
   });
 
   it('keeps a scan\'s clock only when its wall clock and its instant agree', () => {

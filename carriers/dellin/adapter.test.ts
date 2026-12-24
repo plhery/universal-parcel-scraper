@@ -7,6 +7,7 @@ import { adapter, DELLIN_API, dellinDeviceId, DellinTracker } from './adapter.js
 import { normalizeDellinNumber, parseDellin } from './parser.js';
 import { dellinStage, dellinState, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '26-00000000017';
 const SECOND_WAYBILL = '26-00000000025';
@@ -62,6 +63,7 @@ describe('Delovye Linii HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Заказ завершен', last_update: null, last_update_local: '2026-03-06', expected_delivery: null,
       receiver_address: 'Примерово г (Примерная обл.)' });
+    expect(viewerText(result)).not.toMatch(/Примерово г \(Примерная обл\.\)/);
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events!.map((event) => [event.local_time, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2026-03-06', 'доставлен на адрес получения', null, 'delivered'],
@@ -100,9 +102,11 @@ describe('Delovye Linii HTTP adapter', () => {
     const waiting = changed('in-transit', (order) => {
       Object.assign(order, { state: 'waiting', stateName: 'Ожидает сдачи на терминал', stateDate: '2026-04-09', orderDatesExtended: null });
     });
-    expect(parseDellin(waiting, IN_TRANSIT)).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
+    const parsed = parseDellin(waiting, IN_TRANSIT);
+    expect(parsed).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'Ожидает сдачи на терминал', provider_code: 'waiting', summary_only: true, last_update: null,
       last_update_local: '2026-04-09', expected_delivery: null, receiver_address: 'Примерово г (Примерная обл.)', events: [] });
+    expect(viewerText(parsed)).not.toMatch(/Примерово г \(Примерная обл\.\)/);
     const unknownState = changed('in-transit', (order) => { Object.assign(order, { state: 'synthetic', stateName: null }); });
     expect(parseDellin(unknownState, IN_TRANSIT)).toMatchObject({ status: 'unknown', last_status_text: 'принят на терминале отправки' });
     expect(parseDellin(unknownState, IN_TRANSIT)).not.toHaveProperty('current_stage');

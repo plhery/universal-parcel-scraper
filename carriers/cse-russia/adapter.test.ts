@@ -8,6 +8,7 @@ import { adapter, CSE_API, CseTracker } from './adapter.js';
 import { cseQueries, cseWording, normalizeCseNumber, parseCse } from './parser.js';
 import { cseStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '100000000017';
 const ORDER = '100000000041';
@@ -68,6 +69,7 @@ describe('CSE HTTP adapter', () => {
       last_status_text: 'Доставка завершена', last_update: null, last_update_local: '2026-03-04T16:02:00', expected_delivery: null,
       weight_kg: 3.4, receiver_address: 'Тестовск г', courier_name: 'Доставкин Пётр Сергеевич', courier_phone: '+70000000000',
       events: expect.any(Array) });
+    expect(viewerText(result)).not.toMatch(/Тестовск г|Доставкин Пётр Сергеевич|\+70000000000/);
     expect(rows(result)).toEqual([
       ['2026-03-04T16:02:00', 'Доставка завершена', null, 'delivered'],
       ['2026-03-04T09:26:00', 'Ожидайте курьера сегодня', 'Тестовск г', 'out_for_delivery'],
@@ -202,9 +204,11 @@ describe('CSE HTTP adapter', () => {
       const waiting = changed('in-transit', (item) => {
         Object.assign(item, { History: history, State: 'Накладная сохранена, но ещё не была обработана', StateEn: '' });
       });
-      expect(parseCse(waiting, WAYBILL)).toEqual({ status: 'pending', current_stage: 'registered',
+      const parsed = parseCse(waiting, WAYBILL);
+      expect(parsed).toEqual({ status: 'pending', current_stage: 'registered',
         current_stage_source: 'carrier_map', last_status_text: 'Накладная сохранена, но ещё не была обработана', summary_only: true,
         last_update: null, expected_delivery: '2026-06-18', weight_kg: 0.5, receiver_address: 'Тестовск г', events: [] });
+      expect(viewerText(parsed)).not.toMatch(/Тестовск г/);
     }
     const empty = changed('delivered', (item) => { Object.assign(item, { History: null, State: '' }); });
     expect(() => parseCse(empty, DELIVERED)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
