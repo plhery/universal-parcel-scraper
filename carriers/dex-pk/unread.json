@@ -1,0 +1,10 @@
+{
+  "data.packageCode": "The service's key for the package.",
+  "data[].packageCode": "The service's key for the package.",
+  "data.timeline[].epod.recipientName": "Who took the parcel; the page opens the proof of delivery only after a check of the recipient's telephone.",
+  "data.timeline[].photos[]": "Photographs of the delivery.",
+  "data.timeline[].recipientType": "A code for who took the parcel; no page gives its words.",
+  "data.timeline[].shippingProvider": "The network behind the row; the shipment's first and last networks are read.",
+  "data.trackingNumber.number": "A changed reply made up by a test.",
+  "data[].originalTrackingNumber": "The number asked, again."
+}

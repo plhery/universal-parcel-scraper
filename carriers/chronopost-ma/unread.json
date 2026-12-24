@@ -1,0 +1,4 @@
+{
+  "AllTrackingEvents[].RecipientCity": "The recipient's town and country again on each row; both are read from the newest one.",
+  "AllTrackingEvents[].RecipientCountry": "The recipient's town and country again on each row; both are read from the newest one."
+}

@@ -1,0 +1,5 @@
+{
+  "LoadAddress.*": "The address the goods are loaded at, which is the sender's.",
+  "LoadDate.*": "The hours booked for the loading, not for the delivery.",
+  "headers.*": "Headers of the HTTP answer, repeated in the reply."
+}

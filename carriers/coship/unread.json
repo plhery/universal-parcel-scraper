@@ -1,0 +1,5 @@
+{
+  "resultJson.mArray[].itemcnt": "The number of items, for which a result has no field.",
+  "resultJson.mArray[].itemnm": "What the goods are.",
+  "resultJson.mArray[].stepnm": "A service note, which the page does not explain."
+}

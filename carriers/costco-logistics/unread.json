@@ -1,0 +1,14 @@
+{
+  "orderList[].*": "A changed reply made up by a test.",
+  "serviceResponse.trackingDetails[].address.street": "A changed reply made up by a test.",
+  "serviceResponse.address": "The address again beside the parcel's own, which is read.",
+  "serviceResponse.msc_phone_number": "The telephone of Costco's own support.",
+  "serviceResponse.trackingDetails[].appointment": "Whether the delivery needs an appointment, a yes or no without a day.",
+  "serviceResponse.trackingDetails[].mainStatus": "The current status again; the milestones give it with their clocks.",
+  "serviceResponse.trackingDetails[].statCode": "The current status again; the milestones give it with their clocks.",
+  "serviceResponse.trackingDetails[].orderDetailList[].orderList[].location": "Can be the recipient's own address, so it is no scan's place.",
+  "serviceResponse.trackingDetails[].orderDetailList[].orderList[].status": "The older wording, which is the same for the arrival and for out for delivery; `resultStatus` is read.",
+  "serviceResponse.trackingDetails[].orderNumber": "The number of the retail order.",
+  "serviceResponse.trackingDetails[].shipDate": "The day the order was shipped; the milestones have their own clocks.",
+  "serviceResponse.trackingDetails[].showLink": "A private link that lets its holder change the appointment."
+}

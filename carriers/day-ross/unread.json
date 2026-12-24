@@ -1,0 +1,13 @@
+{
+  "from.city": "The shipper's name and address, which the tracker does not show.",
+  "from.companyName": "The shipper's name and address, which the tracker does not show.",
+  "from.countryCode": "The shipper's name and address, which the tracker does not show.",
+  "from.postalCode": "The shipper's name and address, which the tracker does not show.",
+  "from.provinceCode": "The shipper's name and address, which the tracker does not show.",
+  "to.companyName": "The consignee's name, contact and postcode, which the tracker does not show.",
+  "to.contactEmail": "The consignee's name, contact and postcode, which the tracker does not show.",
+  "to.contactName": "The consignee's name, contact and postcode, which the tracker does not show.",
+  "to.postalCode": "The consignee's name, contact and postcode, which the tracker does not show.",
+  "tracking[].date": "The day above a group of scans; each scan has its own clock.",
+  "weight.value": "A weight without a unit."
+}

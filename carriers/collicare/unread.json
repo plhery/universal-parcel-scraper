@@ -1,0 +1,21 @@
+{
+  "orders[].details.internalOrderId": "ColliCare's own key for the order.",
+  "orders[].details.uniqueId": "ColliCare's own key for the order.",
+  "orders[].details.orderDateAndTime": "When the order was placed, which is no scan.",
+  "orders[].details.recipientReference": "A customer's own reference.",
+  "orders[].details.senderReference": "A customer's own reference.",
+  "orders[].details.totalColli": "The number of packages, for which a result has no field.",
+  "orders[].orderStatuses[].packageCount": "The number of packages, for which a result has no field.",
+  "orders[].details.totalVolume": "The volume, for which a result has no field.",
+  "orders[].from.street": "The sender's address, which a result does not keep.",
+  "orders[].from.zipAndCity": "The sender's address, which a result does not keep.",
+  "orders[].orderStatuses[].latitude": "Nothing says whether it is a terminal's position or the recipient's door.",
+  "orders[].orderStatuses[].longitude": "Nothing says whether it is a terminal's position or the recipient's door.",
+  "orders[].orderStatuses[].podSignatureUrl": "A picture of the signature.",
+  "orders[].orderStatuses[].source": "The computer system the row comes from.",
+  "orders[].orderStatuses[].sourceSystem": "The computer system the row comes from.",
+  "orders[].packages[].packageStatuses[].source": "The computer system the row comes from.",
+  "orders[].packages[].packageStatuses[].sourceSystem": "The computer system the row comes from.",
+  "orders[].orderStatuses[].statusTextRaw": "The row's wording in Norwegian; the page's own wording is read.",
+  "orders[].packages[].packageStatuses[].statusTextRaw": "The row's wording in Norwegian; the page's own wording is read."
+}

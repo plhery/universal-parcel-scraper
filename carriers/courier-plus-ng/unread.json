@@ -1,0 +1,4 @@
+{
+  "data[].tracking_status[].origin": "The state the shipment was sent from, for which a result has no field.",
+  "status": "The HTTP status again, inside the reply."
+}

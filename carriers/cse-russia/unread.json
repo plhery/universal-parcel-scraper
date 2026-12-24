@@ -1,0 +1,19 @@
+{
+  "found[].CreateDate": "The day the waybill was made or the parcel taken; the history's own clocks are read.",
+  "found[].TakeDate": "The day the waybill was made or the parcel taken; the history's own clocks are read.",
+  "found[].FromGeo": "The sender's town, for which a result has no field.",
+  "found[].FromGeoEn": "The sender's town, for which a result has no field.",
+  "found[].Guid": "The service's key for the record.",
+  "found[].ViewStatus[].Guid": "The service's key for the record.",
+  "found[].History.waybill_info[].Document.*": "The waybill of a return, whose history is not this parcel's.",
+  "found[].History.waybill_info[].EventInfo.courier": "A changed reply made up by a test.",
+  "found[].History.waybill_info[].EventPvzInfo.Phones[]": "The pickup point's telephones and opening hours; its name and address are read.",
+  "found[].History.waybill_info[].EventPvzInfo.Schedule[].*": "The pickup point's telephones and opening hours; its name and address are read.",
+  "found[].PlannedDeliveryPeriodMax": "The number of days the service takes; the planned day itself is read.",
+  "found[].PlannedDeliveryPeriodMin": "The number of days the service takes; the planned day itself is read.",
+  "found[].ToGeoEn": "The recipient's town in English; the Russian name is read.",
+  "found[].Type": "The kind of document found, a waybill or an order.",
+  "found[].TypeOfCargo": "The kind of goods, documents or cargo, not a service's name.",
+  "found[].TypeOfCargoEn": "The kind of goods, documents or cargo, not a service's name.",
+  "found[].ViewStatus[].*": "A step of the page's progress rail; the history gives the stage."
+}
