@@ -1,0 +1,13 @@
+{
+  "connoteNumber[]": "A changed reply made up by a test.",
+  "consignmentDate": "The day the consignment was booked.",
+  "consignmentID": "Fliway's key of the consignment.",
+  "consignmentPieces": "The number of pieces, for which a result has no field.",
+  "pod[].PODPieces": "How many pieces the proof of delivery counts.",
+  "pod[].podID": "The key of the proof of delivery.",
+  "pod[].reasonCode": "Whether the proof of delivery notes damage or missing pieces.",
+  "pod[].signature": "A picture of the signature.",
+  "trackingRecords[].atlProvided": "Whether the recipient allowed the driver to leave the goods, without a word on where.",
+  "trackingRecords[].lastFutileTime": "The time of the last failed attempt, which has a scan of its own.",
+  "trackingRecords[].status": "The code of the item's state: the scan's own words are read."
+}

@@ -1,0 +1,6 @@
+{
+  "errmsg": "The words of an error reply, whose code is read.",
+  "result[].consigneeAddressFull": "The recipient's address, which the page doesn't show.",
+  "result[].orderTrackVoList[].remark": "The reason of a failed delivery in free words, which the page doesn't show.",
+  "result[].orderTrackVoList[].sign": "Who signed, which the page doesn't show."
+}

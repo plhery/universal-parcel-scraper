@@ -1,0 +1,7 @@
+{
+  "package.pickup_date": "The day the parcel was collected, for which a result has no field.",
+  "package.receiver_phone": "The recipient's own phone.",
+  "package.sender_city": "The town the parcel comes from, for which a result has no field.",
+  "package.sender_phone": "The sender's phone.",
+  "timeline[].color": "The colour of the page's row."
+}

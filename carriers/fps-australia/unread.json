@@ -1,0 +1,8 @@
+{
+  "data.shipment.destination": "The port or town the freight goes to, not the recipient's address.",
+  "data.shipment.lastUpdated": "When the record last changed, not a scan.",
+  "data.shipment.mode": "Whether the freight goes by sea or air.",
+  "data.shipment.number": "FPS's own job number, beside the reference asked for.",
+  "data.shipment.origin": "The port or town the freight comes from.",
+  "error.message": "The words of an error reply, whose code is read."
+}

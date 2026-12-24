@@ -1,0 +1,23 @@
+{
+  "data.details[].*Remarks": "A free remark on the delivery: no recorded reply shows whose, or what it holds.",
+  "data.details[].TRANSIT_DTLS[].intransitStatus.text": "A changed reply made up by a test.",
+  "data.details[].TRANSIT_DTLS[].milestonestatus": "The number of the page's wide step: the scan's own words are read.",
+  "data.details[].bkgBasis": "How the freight is paid.",
+  "data.details[].bookedDateTime": "The day of the booking, which the first scan tells.",
+  "data.details[].bookingStation": "The station the docket was booked at.",
+  "data.details[].consignorCode": "The sender's account with Gati.",
+  "data.details[].deliveryStation": "The station that delivers, not the recipient's town.",
+  "data.details[].dktFor": "The number of the Gati company the docket belongs to.",
+  "data.details[].dktno.value": "A changed reply made up by a test.",
+  "data.details[].goodsCode": "The code of the kind of goods.",
+  "data.details[].noOfPkgs": "The number of pieces, for which a result has no field.",
+  "data.details[].pod": "The link to the picture of the signed docket.",
+  "data.details[].prodServCode": "The code of the service, whose name is read.",
+  "data.details[].reference": "The sender's own reference.",
+  "data.details[].showeddDate": "Whether the page shows the estimate.",
+  "data.requid": "The key of the request.",
+  "errors.docketNo[]": "The words of a refused number.",
+  "expires_in": "How long the session's token lasts.",
+  "message": "The words of a refused lookup.",
+  "status_code": "The state of the reply, not of the docket."
+}

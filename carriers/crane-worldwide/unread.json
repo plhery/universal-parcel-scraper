@@ -1,0 +1,18 @@
+{
+  "cargo.chargeable*": "The weight the freight is charged by, which can be a volume.",
+  "cargo.totalPieces": "The number of pieces, for which a result has no field.",
+  "carrier": "The shipping line or airline of the main leg, whose number the reply doesn't give.",
+  "dates.*": "The other dates of the summary, whose offset is always zero: the milestones and the day of the estimate are read.",
+  "destination.city": "The place the service ends at, which can be a port and not the recipient's town.",
+  "destination.timezone": "The zone of the destination: the milestones carry their offsets.",
+  "milestones[].estimatedDate": "When a milestone was planned: only those that happened are read.",
+  "milestones[].location.*": "A changed reply made up by a test.",
+  "milestones[].remarks": "A changed reply made up by a test.",
+  "modeOfTransport": "Whether the freight goes by sea, air or road.",
+  "origin.*": "The place the freight comes from.",
+  "page*": "The paging of the list.",
+  "portOf*": "The ports the freight passes.",
+  "provider": "Crane's own code.",
+  "serviceType": "Between which points the service runs: the service's level is read.",
+  "shipments[].*": "The list of hits: the shipment's own record is read."
+}

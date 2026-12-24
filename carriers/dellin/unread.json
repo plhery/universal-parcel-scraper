@@ -1,0 +1,22 @@
+{
+  "errors[].*": "The words of an error reply, whose code is read.",
+  "metadata.*": "The paging and the clock of the reply.",
+  "orders[].arrival.callCenterPhones": "The phones of the call centre.",
+  "orders[].arrival.cityId": "The key of the town, whose name is read.",
+  "orders[].arrival.terminalCity": "The town of the terminal, which its address names.",
+  "orders[].arrival.terminalCoordinates[]": "The position of the terminal, whose address is read once the cargo waits there.",
+  "orders[].arrival.terminalId": "The key of the terminal.",
+  "orders[].arrival.terminalPhones": "The phones of the terminal.",
+  "orders[].arrival.terminalWorktables.*": "The hours of the terminal, for which a result has no field.",
+  "orders[].derival.*": "The town and the terminal the cargo comes from.",
+  "orders[].detailsStatusCaption": "The state and its day in one sentence: the state and the milestones are read.",
+  "orders[].documents[].*": "The order's papers with their sums and payment.",
+  "orders[].listStatusCaption": "The state and its day in one sentence: the state and the milestones are read.",
+  "orders[].orderDates.*": "The calculated schedule, which forecasts the arrival at the terminal and not a delivery: the milestones are read.",
+  "orders[].orderDatesExtended[].date": "The milestone's day in words: its full date is read.",
+  "orders[].orderedAt": "When the order was placed.",
+  "orders[].paymentState": "Whether the order is paid.",
+  "orders[].progressPercent": "How far the page's bar goes.",
+  "orders[].statedValue": "The declared value of the cargo.",
+  "orders[].totalSum": "The price of the order."
+}

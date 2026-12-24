@@ -1,0 +1,13 @@
+{
+  "Code.value": "A changed reply made up by a test.",
+  "Object.MobileShipmentTrackings[].Location[]": "A changed reply made up by a test.",
+  "Object.MobileShipmentTrackings[].MobileShipmentTrackingId": "The key of the scan.",
+  "Object.MobileShipmentTrackings[].ScanStatus.Code": "The scan's code again.",
+  "Object.MobileShipmentTrackings[].ScanStatus.Comment": "The code's general explanation, whose short words are read.",
+  "Object.MobileShipmentTrackings[].ScanStatus.Date*": "When the code was entered in GIG's list.",
+  "Object.MobileShipmentTrackings[].ScanStatus.MobileScanStatusId": "The key of the code.",
+  "Object.MobileShipmentTrackings[].TrackingType": "Which of GIG's systems wrote the scan.",
+  "Object.MobileShipmentTrackings[].User": "The staff member who made the scan.",
+  "Object.Origin": "The sender's address.",
+  "ValidationErrors.Error[]": "The words of an error reply again."
+}

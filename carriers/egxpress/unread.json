@@ -1,0 +1,16 @@
+{
+  "cod_amount": "What the recipient pays the courier for the goods.",
+  "receiver_name": "The recipient's name again: the consignee details give it with the address.",
+  "trackInfo[].shipmentInformation.accountNo": "The sender's account with the carrier.",
+  "trackInfo[].shipmentInformation.agentAWB": "The agent's own reference, without the agent's name.",
+  "trackInfo[].shipmentInformation.awbNo[]": "A changed reply made up by a test.",
+  "trackInfo[].shipmentInformation.customerCash": "What the customer pays the courier.",
+  "trackInfo[].shipmentInformation.destination": "The code and the name of the station that delivers: the recipient's address is read.",
+  "trackInfo[].shipmentInformation.goodsDesc": "What the goods are.",
+  "trackInfo[].shipmentInformation.lastStatus": "The newest scan again.",
+  "trackInfo[].shipmentInformation.origin": "The station the shipment comes from.",
+  "trackInfo[].shipmentInformation.pcs": "The number of pieces, for which a result has no field.",
+  "trackInfo[].shipmentInformation.shipperDetails": "The sender's name with the address: the name alone is read.",
+  "trackInfo[].shipmentInformation.specialInstruct": "Instructions without a word on whose they are, the sender's or the recipient's.",
+  "trackInfo[].trackList[].remarks[]": "A changed reply made up by a test."
+}

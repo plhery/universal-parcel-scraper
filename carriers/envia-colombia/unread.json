@@ -1,0 +1,12 @@
+{
+  "data.codEstado.code": "A changed reply made up by a test.",
+  "data.description": "The current state again.",
+  "data.estadoActual[]": "A changed reply made up by a test.",
+  "data.eventCode": "The current state again.",
+  "data.fec*": "The day of a step, such as the collection or the round: the milestones carry them.",
+  "data.horaEntrega": "The hour of the delivery again: its milestone carries it.",
+  "data.imagen": "The picture of the signed guía.",
+  "data.origin": "The town the parcel comes from, for which a result has no field.",
+  "data.receiverPhone": "The recipient's own phone.",
+  "data.sender*": "The sender's address and phone."
+}

@@ -1,0 +1,7 @@
+{
+  "{}.carrierImageUrl": "The logo of the service.",
+  "{}.carrierName": "DealerSend's own name.",
+  "{}.carrierServiceGuid": "The key of the service, whose name is read.",
+  "{}.lastStatus*": "The newest row again.",
+  "{}.senderCountryCode": "The country the parcel comes from, for which a result has no field."
+}

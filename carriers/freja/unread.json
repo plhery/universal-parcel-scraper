@@ -1,0 +1,18 @@
+{
+  "errors[].id": "The code of an error reply, whose words are read.",
+  "response.addresses[].*AddCountryCode": "The country of an address: the reply's own country fields are read.",
+  "response.addresses[].*itude": "The position of the sender's or the recipient's address.",
+  "response.addresses[].pickupAddZipcode": "The sender's postcode.",
+  "response.bookingNo": "The number of the booking.",
+  "response.company": "The number of Freja's branch company.",
+  "response.deliveryDate": "The day the row of the delivery tells with its time.",
+  "response.dossierNo": "Freja's number of the lorry's papers.",
+  "response.numberOfUnits": "The number of pallets, for which a result has no field.",
+  "response.packagetypes[].*": "The count, kind and volume of one line of pallets.",
+  "response.pickupDate": "The day of the pickup, which the rows tell.",
+  "response.pickupZipcode": "The sender's postcode.",
+  "response.senderref": "The sender's own reference.",
+  "response.statuslogs[].statusText": "The row in the system's words: the ones the page shows are read.",
+  "response.statuslogs[].systemEvent*": "The system's code of the row and its words: the ones the page shows are read.",
+  "response.volume": "The volume, for which a result has no field."
+}

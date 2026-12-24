@@ -1,0 +1,17 @@
+{
+  "dflResults[].deliveryDate": "The delivery's time again: the status carries it.",
+  "dflResults[].deliveryStatus": "The page's sentence on the estimate, whose day and hours are read.",
+  "dflResults[].destinationPartner.*Date": "Until when the partner is asked for its own scans.",
+  "dflResults[].destinationPartner.name": "The name of the partner, which its code gives.",
+  "dflResults[].destinationPartner.pro[]": "A changed reply made up by a test.",
+  "dflResults[].destinationPartner.trackingUrl": "The link to the partner's page, which its number gives.",
+  "dflResults[].originPartner.*": "The partner that collected the freight, whose own scans end with the handover.",
+  "dflResults[].status.activity[]": "A changed reply made up by a test.",
+  "dflResults[].status.city.name": "A changed reply made up by a test.",
+  "dflResults[].status.serviceCenter.*itude": "Where the service center in charge stands: the status names the town of the scan, which can be another.",
+  "dflResults[].status.serviceCenter.address1": "The street of the service center in charge.",
+  "dflResults[].status.serviceCenter.name": "The name of the service center in charge: the status names the town of the scan.",
+  "dflResults[].status.serviceCenter.phone": "The phone of the service center in charge.",
+  "dflResults[].status.serviceCenter.zip": "The postcode of the service center in charge.",
+  "dflResults[].status.trailer": "The number of the trailer."
+}

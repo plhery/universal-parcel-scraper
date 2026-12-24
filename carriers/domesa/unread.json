@@ -1,0 +1,9 @@
+{
+  "[].cantidadenvases": "The number of pieces, for which a result has no field.",
+  "[].ciudadorigen": "The town the parcel comes from, for which a result has no field.",
+  "[].destinatario": "The recipient's name, which the page leaves out.",
+  "[].fechaentrega": "The delivery's time again: the scan's is read.",
+  "[].fechaultimoestatus": "The day of the newest scan again.",
+  "[].gestiones[].direccion": "The street of the office a scan was made at, whose name is read.",
+  "[].remitente": "The sender's name, which the page leaves out."
+}

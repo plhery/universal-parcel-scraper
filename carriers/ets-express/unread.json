@@ -1,0 +1,7 @@
+{
+  "consignee*": "A changed reply made up by a test.",
+  "productKindName": "A changed reply made up by a test.",
+  "referenceNumber": "A changed reply made up by a test.",
+  "trackDetails[].*": "A changed reply made up by a test.",
+  "trackingNumber": "A changed reply made up by a test."
+}
