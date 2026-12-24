@@ -170,10 +170,13 @@ const TO_POINT = /(?:punto de conveniencia seleccionado|ponto de conveniência s
 
 const NETWORK = /^PUNTOS CORREOS\.\s+/i;
 
+/** A sentence about the parcel in place of a point's name, by its letters alone: one the form words anew. */
+const aboutParcel = (note: string): boolean => /^(?:tu|su|(?:o )?seu|sua) (?:envio|remessa)\b/i.test(note.normalize('NFKD').replace(/[^a-z ]/gi, ''));
+
 /** The pickup point the form writes after them: its name, then its address on a line of its own when the form parts them. */
 function namedPoint({ explanation, note = '' }: Scan): string | undefined {
   const onTheWay = TO_POINT.test(explanation);
-  if (!note || !(onTheWay || AT_POINT.test(explanation))) return undefined;
+  if (!note || aboutParcel(note) || !(onTheWay || AT_POINT.test(explanation))) return undefined;
   const written = note.replace(/[.\s]+$/, '');
   const [name, ...address] = (onTheWay ? written.replace(NETWORK, '') : written).split(/\.\s+/);
   return [name, address.join('. ')].filter(Boolean).join('\n');

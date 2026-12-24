@@ -1002,6 +1002,17 @@ describe('Correos Express pages that speak to the recipient', () => {
     expect(point('PUNTOS CORREOS. LIBRERIA EJEMPLO. CALLE EJEMPLO 1')).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1');
   });
 
+  it('never takes a sentence about the parcel for the point, one the form words anew included', () => {
+    const left = 'Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo';
+    const going = 'Tu envío está en reparto hacia el punto de conveniencia seleccionado';
+    const drop = (text: string, explanation: string) => read(page(html, [SPANISH[0]!, ['Mar 01/12/2026 16:14', `EN REPARTO. ${text}`]]),
+      { shipment: NUMBER, scans: [scan('2026-12-01T16:14:01', 'X380000V', explanation)] });
+    for (const [text, explanation] of [[`${left}. ${going}.`, ''], [`${left}. ${going}`, `${left}.`], [`${left}.`, `${going}.`], [`${going}.`, `${left}.`], [`${going} ${left}.`, ''],
+      [`${left}. Tu envío va camino del punto elegido.`, ''], [`${left}. Tu\u200b envío está en reparto hacia el punto de conveniencia seleccionado.`, '']] as const) {
+      expect(drop(text, explanation).pickup_point, `${text} | ${explanation}`).toBeUndefined();
+    }
+  });
+
   it('reads a new round, a warehouse and a new destination on the Portuguese page', () => {
     const problem = 'Detetámos um problema com o seu envio. Não foi possível localizar o destinatário durante a tentativa de entrega.';
     const rows: [string, string][] = [['Qua 02/12/2026 10:00', 'MUDANÇA DE DESTINO. A incidência já foi gerida e o envio está a avançar novamente.'],

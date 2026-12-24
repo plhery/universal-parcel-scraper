@@ -106,7 +106,9 @@ A scan's description is its recognized label, the fixed sentences the
 carrier explains each situation with and whatever else the form writes after
 them, such as a courier's note or a pickup point's name and address. The point
 is also the `pickup_point` while the parcel is on its way to its shelf or waits
-there; the form can name its network first (`PUNTOS CORREOS`), which is left out. A failed delivery round has no label, only a note that opens with
+there; the form can name its network first (`PUNTOS CORREOS`), which is left out.
+A sentence about the parcel in its place, one the form words anew, is no point.
+A failed delivery round has no label, only a note that opens with
 "Su envío no ha podido ser entregado" ("Não foi possivel entregar o seu envio")
 and then gives the reason; it is a failed attempt. The stage is read from the
 label, and the page prints a few of them for two situations that only the
