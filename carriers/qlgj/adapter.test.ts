@@ -70,6 +70,9 @@ describe('Qilin International tracking adapter', () => {
         ...record.trackDetails[0], track_id: id, track_date: date, track_createdate: written, track_content: content, track_location: location,
       });
       record.trackDetails.unshift(
+        copy('20000014', '2026-05-24 11:25:20', '2026-05-24 18:06:00', 'Loaded to movement / tour vehicle'),
+        copy('20000013', '2026-05-24 11:24:13', '2026-05-24 18:05:00', 'The shipment has been processed in the destination parcel center'),
+        copy('20000011', '2026-05-24 10:19:01', '2026-05-24 18:03:00', 'Pick-up was successful.'),
         copy('20000010', '2026-05-24 10:19:00', '2026-05-24 18:02:00', 'The international shipment has been processed in the parcel center of origin'),
         copy('20000009', '2026-05-23 22:02:00', '2026-05-24 06:10:00', '抵达德国，已交服务商', 'FRA'),
       );
@@ -87,7 +90,12 @@ describe('Qilin International tracking adapter', () => {
       });
       // The line's own hand-over to DHL, in Chinese at the airport it names, is on Beijing's, and shows in English.
       expect(row('Arrived in Germany, handed to the delivering carrier')).toMatchObject({ stage: 'in_transit', time: '2026-05-23T22:02:00+08:00' });
-      expect(result.last_update).toBe('2026-05-24T10:19:00+02:00');
+      // Its event texts too: its collection from the line, its export centre and the run out of it, all in Germany.
+      const german = { stage: 'in_transit', stage_source: 'carrier_map', time_zone: 'Europe/Berlin' };
+      expect(row('Pick-up was successful.')).toMatchObject({ ...german, time: '2026-05-24T10:19:01+02:00' });
+      expect(row('The shipment has been processed in the destination parcel center')).toMatchObject({ ...german, time: '2026-05-24T11:24:13+02:00' });
+      expect(row('Loaded to movement / tour vehicle')).toMatchObject({ ...german, time: '2026-05-24T11:25:20+02:00' });
+      expect(result.last_update).toBe('2026-05-24T11:25:20+02:00');
     } finally {
       vi.useRealTimers();
     }

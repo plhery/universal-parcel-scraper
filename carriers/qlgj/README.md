@@ -31,7 +31,8 @@ Recognition asks the same lookup: a row says Qilin holds the number.
   Shanghai's.
 - The rows it copies from DHL, most without a place, are on DHL's clock where DHL scanned the
   parcel: a town's when one is named, Germany's for those before the parcel leaves for the
-  destination country, else the destination's. Read on Beijing's clock, they would come seven
+  destination country, else the destination's. A sort or a loading is on the clock of the scan up
+  to half a day before it. Read on Beijing's clock, they would come seven
   hours before DHL's own rows for the same scans.
 - A record names the delivery carrier's number as its tracking number, beside Qilin's own: DHL's on
   the line to Europe. It is named only when DHL's rule claims the number whole.

@@ -16,6 +16,14 @@ export interface DhlRows {
 // DHL's clock in Germany, where its rows on the lines into Europe start.
 const DHL_ZONE = 'Europe/Berlin';
 
+// A sort or a loading happens in the centre the parcel was last seen in, and within hours of that scan: after a day it
+// can be another's, whose own scan the record leaves out.
+const IN_SAME_CENTRE = /^(?:sorted$|loaded to movement \/ tour vehicle\b)/i;
+const SAME_CENTRE_MS = 12 * 3_600_000;
+
+/** A row's wall clock, to order rows of one record. */
+const wall = (event: CarrierEvent): number => Date.parse(`${(event.local_time ?? '').slice(0, 19)}Z`);
+
 /** The clock of a town DHL names, as "hagen" or "frankfurt, hessian, de", in the destination or Germany. */
 function townZone(location: string, country: string | null): [string, ZoneBasis] | null {
   const place = location.trim() ? locatePlace(location, { countries: country ? [country, 'DE'] : ['DE'] }) : null;
@@ -26,20 +34,31 @@ function townZone(location: string, country: string | null): [string, ZoneBasis]
 /**
  * The result with the rows a Hualei tenant copies from DHL dated, each keeping
  * its wall clock: a row naming a town on that town's clock; else DHL's rows
- * from Germany on DHL's German clock, the others on the destination's, where
- * DHL or its partner delivers, else on DHL's. A country's code beside a row, as
- * the tracker writes the destination's, names no town. The newest row's
- * instant, when it has one, is the last update. The tenant's clock option keeps
- * those rows as wall clocks.
+ * from Germany on DHL's German clock, a sort or a loading on the clock of the
+ * scan before it, the others on the destination's, where DHL or its partner
+ * delivers, else on DHL's. A country's code beside a row, as the tracker writes
+ * the destination's, names no town. The newest row's instant, when it has one,
+ * is the last update. The tenant's clock option keeps those rows as wall clocks.
  */
 export function dateDhlRows(result: CarrierResult, rows: DhlRows): CarrierResult {
   const country = /^[A-Z]{2}$/.test(result.destination_country ?? '') ? result.destination_country! : null;
   const destination = country ? mainZone(country) : null;
-  const events = result.events?.map((event): CarrierEvent => {
+  const copied = (event: CarrierEvent) => !event.time && event.local_time && rows.isRow(event.description ?? '', event.location ?? '');
+  const zones = new Map<CarrierEvent, [string, ZoneBasis]>();
+  let before: { at: number, zone: string } | null = null;
+  for (const event of (result.events ?? []).filter(copied).reverse().sort((a, b) => wall(a) - wall(b))) {
     const description = event.description ?? '';
-    if (event.time || !event.local_time || !rows.isRow(description, event.location ?? '')) return event;
-    const [zone, basis] = townZone(event.location ?? '', country)
-      ?? (rows.isGermanRow(description) || !destination ? [DHL_ZONE, 'carrier'] : [destination, 'destination']);
+    const town = townZone(event.location ?? '', country);
+    const near: string | null = before && IN_SAME_CENTRE.test(description.trim()) && wall(event) - before.at < SAME_CENTRE_MS ? before.zone : null;
+    const zone: [string, ZoneBasis] = town ?? (near ? [near, near === destination ? 'destination' : 'neighbour']
+      : rows.isGermanRow(description) || !destination ? [DHL_ZONE, 'carrier'] : [destination, 'destination']);
+    zones.set(event, zone);
+    before = { at: wall(event), zone: zone[0] };
+  }
+  const events = result.events?.map((event): CarrierEvent => {
+    const dated = zones.get(event);
+    if (!dated || !event.local_time) return event;
+    const [zone, basis] = dated;
     const time = firstOccurrence(DateTime.fromISO(event.local_time, { zone })).toISO({ suppressMilliseconds: true });
     return time ? { ...event, time, time_zone: zone, time_zone_basis: basis } : event;
   });
@@ -50,9 +69,10 @@ export function dateDhlRows(result: CarrierResult, rows: DhlRows): CarrierResult
 }
 
 // DHL's English sentences a tenant copies on a line into Germany, on DHL's wall clock where it scanned the parcel, and
-// those from Germany before the parcel leaves for another destination country. Suoexpress's and YCEX's lines copy them.
+// those from Germany before the parcel leaves for another destination country: its export centre is the "destination
+// parcel center" in them too. Suoexpress's and YCEX's lines copy them.
 const DHL_SENTENCE = /^(?:the (?:international )?shipment\b|the instruction data for this shipment\b|(?:un)?loaded (?:to|from) movement \/ tour vehicle\b)/i;
-const DHL_GERMAN_ROW = /^the instruction data\b|\b(?:of origin|export parcel center|transported to the destination country)\b/i;
+const DHL_GERMAN_ROW = /^the instruction data\b|\b(?:of origin|(?:processed in the destination|export) parcel center|transported to the destination country)\b/i;
 
 /** Whether a row is one of DHL's sentences a tenant copies, on DHL's wall clock. */
 export const isHualeiDhlRow = (wording: string): boolean => DHL_SENTENCE.test(wording.trim());

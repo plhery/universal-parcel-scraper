@@ -56,10 +56,11 @@ const NOTES = new Map(statuses.entries.flatMap(entry => entry.stage === null && 
 
 export const statusMap: CarrierStatusMap = { stage: qlgjStage, gaps: [], gapNote: (_code, wording) => NOTES.get(key(wording)) };
 
-// DHL's sentences the tracker copies on the line into Europe, on DHL's wall clock where it scanned the parcel, most
-// without a place, and those from Germany before the parcel leaves for the destination country.
-const DHL_SENTENCE = /^(?:the (?:international )?shipment\b|the instruction data for this shipment\b)/i;
-const DHL_GERMAN_ROW = /^the instruction data\b|\b(?:of origin|export parcel center|transported to the destination country)\b/i;
+// DHL's sentences and event texts the tracker copies on the line into Europe, on DHL's wall clock where it scanned the
+// parcel, most without a place, and those from Germany before the parcel leaves for the destination country: its
+// collection from the line, and its export centre, which they call the destination's.
+const DHL_SENTENCE = /^(?:the (?:international )?shipment\b|the instruction data for this shipment\b|pick-up was successful\b|(?:un)?loaded (?:to|from) movement \/ tour vehicle\b|movement \/ tour vehicle arrived\b)/i;
+const DHL_GERMAN_ROW = /^(?:the instruction data|pick-up was successful)\b|\b(?:of origin|(?:processed in the destination|export) parcel center|transported to the destination country)\b/i;
 
 /** Whether a row is one the tracker copies from DHL, on DHL's wall clock. */
 export const isQlgjDhlRow = (wording: string): boolean => DHL_SENTENCE.test(wording.trim());

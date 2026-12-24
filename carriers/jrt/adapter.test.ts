@@ -750,6 +750,29 @@ describe('JRT tracking adapter', () => {
     expect(dated('Goods leave the operation center')).toEqual([['2026-03-04T09:40:08+08:00', undefined, undefined]]);
   });
 
+  it('reads DHL’s pickup, sort and loading in Germany on Germany’s clock on the line to Ireland', () => {
+    const payload = fixture('track-dhl') as { data: { consigneeCountry: string, trackDetails: Record<string, string>[] }[] }[];
+    const record = payload[0]!.data[0]!;
+    const rows = record.trackDetails;
+    record.consigneeCountry = 'IE';
+    const row = (date: string, content: string, location = 'ie') => ({ ...rows[0]!, track_content: content, track_createdate: date, track_date: date, track_location: location });
+    const origin = rows.findIndex(({ track_content }) => track_content === 'the shipment has been processed in the parcel center of origin');
+    rows.splice(origin + 1, 0, row('2026-03-12 16:05:26', 'pick-up was successful.'));
+    rows.splice(origin, 0, row('2026-03-12 23:43:02', 'loaded to movement / tour vehicle'), row('2026-03-12 22:51:21', 'sorted'),
+      row('2026-03-12 22:51:20', 'the shipment has been processed in the destination parcel center'));
+    const result = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-03-15T00:00:00Z'))!;
+    // DHL's own rows of the same scans are an hour before Ireland's reading of these wall clocks.
+    expect(result.events?.slice(0, 7).map(({ time, description }) => [time, description])).toEqual([
+      ['2026-03-14T16:11:00+00:00', 'loaded to movement / tour vehicle'],
+      ['2026-03-14T16:10:00+00:00', 'unloaded from movement / tour vehicle'],
+      ['2026-03-12T23:43:02+01:00', 'loaded to movement / tour vehicle'],
+      ['2026-03-12T22:51:21+01:00', 'sorted'],
+      ['2026-03-12T22:51:20+01:00', 'the shipment has been processed in the destination parcel center'],
+      ['2026-03-12T16:05:27+01:00', 'the shipment has been processed in the parcel center of origin'],
+      ['2026-03-12T16:05:26+01:00', 'pick-up was successful.'],
+    ]);
+  });
+
   it('reads DHL’s return as under way until the delivery back to the sender', () => {
     const payload = fixture('track-dhl') as { data: { trackDetails: Record<string, string>[] }[] }[];
     const rows = payload[0]!.data[0]!.trackDetails;

@@ -175,8 +175,9 @@ export const isJrtUpsRow = (wording: string, place: string): boolean => isHualei
 const DHL_SENTENCE = /^the (?:international )?shipment\b|^the instruction data for this shipment\b|^a preferred location was designated as a reception option for this shipment\b|^the recipient (?:was not present|could not be found|has selected)\b/i;
 
 // DHL's rows from Germany, before the parcel leaves for the destination country: the sender's data, the transport to
-// DHL, the parcel centre of origin, the export parcel centre and the transport abroad.
-const DHL_GERMAN_ROW = /^the instruction data\b|\b(?:in transit to dhl|of origin|export parcel center|transported to the destination country)\b/i;
+// DHL, the collection from the line, the parcel centre of origin, the export parcel centre, which its event texts call the
+// destination's, and the transport abroad.
+const DHL_GERMAN_ROW = /^(?:the instruction data|pick-up was successful)\b|\b(?:in transit to dhl|of origin|(?:processed in the destination|export) parcel center|transported to the destination country)\b/i;
 
 // DHL's own event texts, in lower case, as the tracker copies them: "loaded to movement / tour vehicle", and
 // its sentences shortened, as "shipment in transit to dhl".

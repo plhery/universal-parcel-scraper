@@ -974,6 +974,32 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "wording": "Pick-up was successful.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Copied from DHL: DHL in Germany collected the parcel after the line's hand-over, so it is already on its way.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "Loaded to movement / tour vehicle",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Copied from DHL: the run out of its export centre in Germany, at the second of DHL's own transport to the destination country.",
+      "template": "loaded_on_vehicle"
+    },
+    {
+      "wording": "The shipment has been processed in the destination parcel center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Copied from DHL: its export centre in Germany, which these texts call the destination's."
     }
   ]
 }
