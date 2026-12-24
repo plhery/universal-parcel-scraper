@@ -2,6 +2,7 @@ import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.j
 import type { AnyNode, Element } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -43,6 +44,10 @@ const NAMED = /^(?:DELIVERED|SENT)\s+TO\b/i;
 const DELIVERED_TO = /^DELIVERED\s+TO\b/i;
 const RECEIVER = /^DELIVERED\s+TO\s+(.+?)\s+AREA\s*:/i;
 const OUT_FOR_DELIVERY = 'OUT FOR DELIVERY';
+// Who carries the consignment on its delivery round, "… BY <staff> Mobile No:<phone> Pcs:2".
+const CARRIED_BY = /^.*\bBY\s+(\p{L}[\p{L} .'-]{1,60}?)\s*(?:\b(?:Mobile|Phone|Contact)\b[^:]{0,12}:\s*(\+?\d[\d -]{8,14}\d)?.*|\bPcs\b.*)?$/iu;
+// The booking's shipper, "Consignor: <name> Consignee: …".
+const CONSIGNOR = /\bConsignor\s*:\s*(.{1,120}?)\s*\bConsignee\b/i;
 // A run of ten or more digits, as a phone number is written.
 const PHONE = /(?<!\d)\+?\d(?:[\s-]?\d){9,}(?!\d)/g;
 // Firewall and bot check pages, which could stand in for the tracker.
@@ -141,6 +146,12 @@ function receiverOf(description: string): string | undefined {
   return RECEIVER.exec(description)?.[1]?.trim() || undefined;
 }
 
+/** The staff member a delivery round's row says carries the consignment, with their phone; a run of zeros is no phone. */
+function courierOf(status: string): NamedCourier {
+  const [, name, phone] = CARRIED_BY.exec(status) ?? [];
+  return name ? { name, ...(phone && /[1-9]/.test(phone) ? { phone } : {}) } : {};
+}
+
 /** The text of a cell, with its parts spaced apart. */
 function textOf(cell: Cheerio<AnyNode>, limit: number): string {
   const spaced = cell.clone();
@@ -148,7 +159,7 @@ function textOf(cell: Cheerio<AnyNode>, limit: number): string {
   return clean(spaced.text(), limit);
 }
 
-interface Row { day: string; event: CarrierEvent }
+interface Row { day: string; event: CarrierEvent; courier: NamedCourier; sender: string }
 
 /** The history's rows, in the tracker's order, oldest first. */
 function rowsOf($: CheerioAPI, grid: Cheerio<Element>): Row[] {
@@ -163,7 +174,8 @@ function rowsOf($: CheerioAPI, grid: Cheerio<Element>): Row[] {
     const [, date, type, status, , branch] = cells as [Cheerio<Element>, Cheerio<Element>, Cheerio<Element>, Cheerio<Element>, Cheerio<Element>, Cheerio<Element>];
     const code = madhurCode(clean(type.text(), 60));
     if (!code) invalid('Madhur returned a row without its transaction type');
-    const { description, activity } = wordingOf(code, clean(status.text(), 1000));
+    const wording = clean(status.text(), 1000);
+    const { description, activity } = wordingOf(code, wording);
     // The branch that made the entry comes first, then the one it came from or goes to.
     const location = clean(branch.find('a').first().text() || textOf(branch, 200).split('|')[0], 120);
     const staged = madhurStage(code, activity);
@@ -175,7 +187,8 @@ function rowsOf($: CheerioAPI, grid: Cheerio<Element>): Row[] {
       provider_code: code,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    return { day, event };
+    const onRound = staged?.stage === 'out_for_delivery' || staged?.stage === 'delivered';
+    return { day, event, courier: onRound ? courierOf(wording) : {}, sender: code === 'BOOKING' ? CONSIGNOR.exec(wording)?.[1] ?? '' : '' };
   });
 }
 
@@ -185,8 +198,9 @@ function rowsOf($: CheerioAPI, grid: Cheerio<Element>): Row[] {
  * request: the form comes back with the number asked in its field and the
  * C-Note option chosen, and lists one booking at most. A C-Note the tracker
  * holds nothing under gets the same page without a history and without any
- * notice. A delivery sheet's row names who took the consignment; the sender,
- * the delivery staff, their phones and the remarks are not read.
+ * notice. A delivery sheet's row names who took the consignment and the staff
+ * member who carried it, an out-for-delivery row their phone too, and the
+ * booking its shipper. The remarks are not read.
  */
 export function parseMadhurCourier(html: string, rawNumber: string): CarrierResult {
   const number = normalizeMadhurNumber(rawNumber);
@@ -211,7 +225,8 @@ export function parseMadhurCourier(html: string, rawNumber: string): CarrierResu
 
   // Newest first: the tracker lists the rows in the order they were made, which the days keep.
   const seen = new Set<string>();
-  const events = rows.reverse().sort((a, b) => b.day.localeCompare(a.day)).map(({ event }) => event).filter((event) => {
+  const newestFirst = rows.reverse().sort((a, b) => b.day.localeCompare(a.day));
+  const events = newestFirst.map(({ event }) => event).filter((event) => {
     const key = JSON.stringify([event.local_time, event.location, event.provider_code, event.description]);
     return seen.has(key) ? false : (seen.add(key), true);
   });
@@ -219,6 +234,10 @@ export function parseMadhurCourier(html: string, rawNumber: string): CarrierResu
   const decisive = events.find((event) => event.stage === 'delivered') ?? events.find((event) => event.stage);
   const newest = events[0]!;
   const signatory = decisive?.stage === 'delivered' ? receiverOf(decisive.description ?? '') : undefined;
+  // The delivery's row leaves out the phone that the round's earlier row gives for the same person.
+  const courier = courierFields(newestFirst.map((row) => row.courier));
+  const phone = newestFirst.find((row) => row.courier.phone && row.courier.name === courier.courier_name)?.courier.phone;
+  const sender = newestFirst.find((row) => row.sender)?.sender;
   return {
     status: decisive ? languageStageStatus(decisive.stage as Stage) : 'unknown',
     ...(decisive ? { current_stage: decisive.stage, current_stage_source: decisive.stage_source } : {}),
@@ -227,6 +246,9 @@ export function parseMadhurCourier(html: string, rawNumber: string): CarrierResu
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(signatory ? { signed_by: signatory } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...courier,
+    ...(phone ? { courier_phone: phone } : {}),
     events,
   };
 }

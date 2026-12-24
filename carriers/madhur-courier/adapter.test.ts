@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MADHUR_TRACKER, MadhurCourierTracker } from './adapter.js';
 import { madhurSearchFields, madhurSessionUrl, normalizeMadhurNumber, parseMadhurCourier } from './parser.js';
 import { madhurMappedStage, madhurStage, statusMap } from './status.js';
@@ -53,7 +54,7 @@ describe('Madhur Courier tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history newest first by its days and its receiver, without the sender, the staff or a phone', () => {
+  it('reads a delivered history newest first by its days and its receiver, without the sender, the staff or a phone in a row', () => {
     const result = parseMadhurCourier(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED TO SAMPLE RECEIVER AREA:EXAMPLE COLONY IN TESTABAD', last_update: null,
@@ -76,8 +77,23 @@ describe('Madhur Courier tracking adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.every((event) => !('time' in event))).toBe(true);
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
-      expect(JSON.stringify(parseMadhurCourier(page(name), number)), name).not.toMatch(PRIVATE);
+      expect(JSON.stringify(parseMadhurCourier(page(name), number).events), name).not.toMatch(PRIVATE);
     }
+  });
+
+  it('reads the shipper, and the staff member who carries the consignment with the phone of their round', () => {
+    const phoned = page('delivered').replace('Mobile No:0000000000', 'Mobile No:9000000001');
+    const result = parseMadhurCourier(phoned, DELIVERED);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER', courier_name: 'SAMPLE RIDER', courier_phone: '9000000001' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE RIDER|9000000001/);
+    // A run of zeros is no phone, and the phone of an earlier round's staff is not that of whoever delivered.
+    expect(parseMadhurCourier(page('delivered'), DELIVERED)).not.toHaveProperty('courier_phone');
+    const other = parseMadhurCourier(phoned.replace('IN TESTABAD BY SAMPLE RIDER Pcs', 'IN TESTABAD BY OTHER RIDER Pcs'), DELIVERED);
+    expect(other).toMatchObject({ courier_name: 'OTHER RIDER' });
+    expect(other).not.toHaveProperty('courier_phone');
+    const moving = parseMadhurCourier(page('in-transit'), IN_TRANSIT);
+    expect(moving).toMatchObject({ sender_name: 'SAMPLE SENDER' });
+    expect(moving).not.toHaveProperty('courier_name');
   });
 
   it('follows the newest staged row of a consignment on its way', () => {
@@ -118,7 +134,7 @@ describe('Madhur Courier tracking adapter', () => {
     expect(other.events![0]).toMatchObject({ provider_code: 'POD ENTRY', description: 'DELIVERED TO SAMPLE RECEIVER AREA:EXAMPLE COLONY IN TESTABAD',
       stage: 'delivered', stage_source: 'wording:language' });
     expect(other).toMatchObject({ signed_by: 'SAMPLE RECEIVER' });
-    expect(JSON.stringify(missed)).not.toMatch(PRIVATE);
+    expect(JSON.stringify(missed.events)).not.toMatch(PRIVATE);
   });
 
   it('binds the answer to the C-Note in the form’s field and to one booking', () => {

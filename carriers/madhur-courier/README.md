@@ -37,8 +37,10 @@ C-Note tracking page makes.
   rows name the receiver and the delivery staff with their phone. The adapter keeps the booking's
   route and the out-for-delivery row's transaction type. A delivery keeps its receiver and area,
   and its receiver is the signatory; another delivery sheet update keeps its opening words. The
-  staff, the phones, the pieces and the remarks are dropped. The consignee's name runs into
-  their address, so it is not read as the recipient's name.
+  staff, the phones, the pieces and the remarks are dropped from the wording. The consignor is
+  the sender, and whoever carries the consignment on its delivery round is the courier, with the
+  phone of that round. The consignee's name runs into their address, so it is not read as the
+  recipient's name.
 
 ## Limitations
 

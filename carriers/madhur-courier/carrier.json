@@ -44,24 +44,24 @@
       "recipient_address",
       "parcel_count",
       "driver_name",
-      "contact_details",
       "signatory",
-      "remarks"
+      "remarks",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
-      "sender_name",
       "recipient_name",
       "recipient_address",
       "parcel_count",
-      "driver_name",
-      "contact_details",
       "remarks"
     ],
     "unavailable": [
