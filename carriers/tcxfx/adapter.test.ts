@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeTcxfxNumber, parseTcxfx, TCXFX_CAPTCHA, TCXFX_PAGE, TCXFX_SEARCH, tcxfxCodeRefused, tcxfxPicture, TcxfxTracker,
   tcxfxText } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -66,7 +67,7 @@ describe('Zhengxin Xiaofeixia waybill numbers', () => {
 });
 
 describe('Zhengxin Xiaofeixia reply', () => {
-  it('reads the rows newest first on China\'s clock, with the stations and without names or phones', () => {
+  it('reads the rows newest first on China\'s clock, with the stations and without names or phones in the words', () => {
     const result = parseTcxfx(reply('delivered'), SAMPLE, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '快件已被签收', last_update: '2026-11-15T10:11:32+08:00', last_update_local: '2026-11-15T10:11:32', expected_delivery: null });
@@ -79,7 +80,8 @@ describe('Zhengxin Xiaofeixia reply', () => {
       ['2026-11-13T14:27:16+08:00', '2026-11-13T14:27:16', undefined, '运单由商家导入', '1', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/13800000000|某某|示例商家|本人|操作人|快递员|签收人/);
+    expect(result).toMatchObject({ sender_name: '示例商家', courier_name: '某某', courier_phone: '13800000000', signed_by: '本人' });
+    expect(viewerText(result)).not.toMatch(/13800000000|某某|本人|操作人|快递员|签收人/);
   });
 
   it('keeps a row\'s wall clock alone when China\'s clock would date it after the read, and reads a repeated row once', () => {

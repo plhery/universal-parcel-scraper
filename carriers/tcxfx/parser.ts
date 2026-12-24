@@ -1,7 +1,9 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -37,6 +39,10 @@ const BRACKETED = /【[^【】]{0,200}】|[（(][^（）()]{0,200}[）)]/gu;
 const DEPARTED = /^快件(?:已)?从(.{1,30}?)(?:出发)?[，,]?发往/u;
 // "快递员（<station> <name>，<phone>)": the delivering station, numbered as the firm numbers them, before the courier.
 const COURIER_STATION = /快递员[（(](\d{1,3}[^\d\s（）()，,][^\s（）()，,]{0,28})\s/u;
+// The courier after their station, "(6中原-西元一 <name>，<phone>)", or alone, "（<name> <phone>)".
+const COURIER = /快递员[（(]\s*(?:\d{1,3}[^\d\s（）()，,][^\s（）()，,]{0,28}\s+)?([^\s\d（）()，,]{1,30})\s*[，,]?\s*(1[3-9]\d{9})?(?!\d)/u;
+// "运单由商家导入，操作人（<shop>，<phone>)": the merchant who sent the parcel.
+const MERCHANT = /由商家导入[，,]\s*操作人[（(]\s*([^（）()，,]{1,60}?)\s*[，,）)]/u;
 const MAX_ROWS = 200;
 
 /** A number for Zhengxin Xiaofeixia's tracker, without spaces or hyphens. */
@@ -98,11 +104,13 @@ function wallClock(value: unknown): string {
  * with `carrier` as the basis; a clock that would date a row after the read keeps its wall clock
  * alone. The sentence (`trackInfo`) without the names and phones it carries is the description, the
  * step digit (`status`) the code, and the station a row names its place. A repeated row is read once.
+ * `sentences` gives each row's whole sentence.
  */
-function rowsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
+function rowsOf(rows: readonly unknown[], readAt: number): { events: CarrierEvent[]; sentences: Map<CarrierEvent, string> } {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
   const read: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, row] of rows.entries()) {
     if (!isRecord(row) || typeof row.trackInfo !== 'string' || typeof row.status !== 'string' || !STEP.test(row.status.trim())
       || (row.statusName != null && typeof row.statusName !== 'string')) {
@@ -120,14 +128,25 @@ function rowsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
     const location = stationOf(sentence);
     const time = isoTime(local, TCXFX_ZONE);
     const staged = tcxfxStage(code, description);
-    read.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: TCXFX_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description, provider_code: code,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, sentence);
+    read.push({ local, index, event });
   }
-  return read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index))
+  const events = read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index))
     .map((row) => row.event);
+  return { events, sentences };
+}
+
+/** The shop that sent the parcel, the courier of the newest round with their phone, and who took a delivered parcel. */
+function peopleOf(events: readonly CarrierEvent[], sentences: ReadonlyMap<CarrierEvent, string>, stage: Stage | undefined): Partial<CarrierResult> {
+  const read = (pattern: RegExp) => events.map((event) => pattern.exec(sentences.get(event)!)).find(Boolean);
+  const [courier, merchant] = [read(COURIER), read(MERCHANT)];
+  return { ...relayedFields(events, stage, (event) => sentences.get(event)), ...(merchant ? { sender_name: merchant[1]! } : {}),
+    ...courierFields([courier && { name: courier[1], phone: courier[2] }]) };
 }
 
 /**
@@ -148,7 +167,7 @@ export function parseTcxfx(payload: unknown, raw: string, readAt = Date.now()): 
   }
   if (payload.data == null) throw new NotFoundError(PROVIDER, `${PROVIDER} has no waybill under this number`);
   if (!Array.isArray(payload.data)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history`);
-  const events = rowsOf(payload.data, readAt);
+  const { events, sentences } = rowsOf(payload.data, readAt);
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the waybill without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
@@ -160,6 +179,7 @@ export function parseTcxfx(payload: unknown, raw: string, readAt = Date.now()): 
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...peopleOf(events, sentences, stage),
     events,
   };
 }

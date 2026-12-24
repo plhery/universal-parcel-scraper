@@ -29,7 +29,9 @@ sorting centre and delivers them from numbered stations. Tracked through the way
 - Each row has a step digit and its label (1 下单, 2 取件, 3 中转, 4 派件, 5 签收); the digit is the code and
   gives the stage through `statuses.json`. A digit the map does not list is read from the sentence.
 - The sentences name who keyed a row (the merchant or a staff member, with a phone), the courier with a
-  phone, and the signer. Those clauses are dropped. The station a move left, or the numbered station the
+  phone, and the signer. Those clauses are dropped from the wording. The shop
+  that sent the parcel, the courier with their phone and the signer are result fields; the phones of the shop
+  and the staff are not read. The station a move left, or the numbered station the
   courier delivers from, is kept as the place.
 - The firm works in one zone, so rows are dated on China's clock with `carrier` as the basis; a row the
   clock would date after the read keeps its wall clock alone.
