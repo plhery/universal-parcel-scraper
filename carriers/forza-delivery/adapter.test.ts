@@ -57,11 +57,11 @@ describe('Forza Delivery tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered guía newest first, with wall clocks, stage ids and the recipient, without the sender or prices', () => {
+  it('reads a delivered guía newest first, with wall clocks, stage ids, the shop and the recipient, without the place of collection or prices', () => {
     const result = parseForzaReply(text('delivered'), DELIVERED);
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado: Entregado a Sample Recipient, tel. 0000-0000', last_update: null, last_update_local: '2026-03-12T14:07:31',
-      expected_delivery: null, receiver_name: 'Sample Recipient', signed_by: 'Sample Recipient' }));
+      expected_delivery: null, sender_name: 'Sample Customer', receiver_name: 'Sample Recipient', signed_by: 'Sample Recipient' }));
     expect(result).not.toHaveProperty('receiver_address');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.stage])).toEqual([
       ['2026-03-12T14:07:31', '5', 'Entregado: Entregado a Sample Recipient, tel. 0000-0000', 'delivered'],
@@ -79,12 +79,16 @@ describe('Forza Delivery tracking adapter', () => {
     ]);
     expect(result.events!.every((event) => !event.time && !event.location && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Customer|Sender)|00000000|Comprobante|Price|SAMPLEAPP/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Sender|00000000|Comprobante|Price|SAMPLEAPP/);
     // The destination's address, when the order gives one.
     const addressed = parseForza(edited('delivered', (answer) => {
       (answer.ObjectValue.order as Record<string, unknown>).destiny = { address: 'Sample Street 1, Sample Town', receiver: 'Sample Recipient' };
     }), DELIVERED);
     expect(addressed.receiver_address).toBe('Sample Street 1, Sample Town');
+    for (const customer of [null, { id: 0, fullname: null }, { id: 0, fullname: ' ' }]) {
+      expect(parseForza(edited('delivered', (answer) => { (answer.ObjectValue.order as Record<string, unknown>).customer = customer; }), DELIVERED))
+        .not.toHaveProperty('sender_name');
+    }
   });
 
   it('reads a guía between facilities as in transit', async () => {

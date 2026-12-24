@@ -51,8 +51,10 @@ Tracked through the lookup its tracking page makes.
   and are staged by that wording.
 - Descriptions stay as Forza writes them. A clause naming who took the parcel gives
   `signed_by`, and the scan is staged without it. The recipient's name and address come from the
-  order's `destiny`. The customer's and sender's names, who handed the parcel in at a counter among them, the order's phone, the prices, the
-  courier's user, the map points and the proof of delivery are not kept.
+  order's `destiny`. The order's `customer` is `sender_name`: Forza's client, whose own order
+  number the tracker takes too. The place it was collected at, who handed it in at a counter, the
+  order's phone, the prices, the courier's user, the map points and the proof of delivery are not
+  kept.
 - The page also calls `GetTrackingPublic` for a summary with the destination town and an
   estimate. It answers older guías with a relay failure, and the adapter does not ask it.
 

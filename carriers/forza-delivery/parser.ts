@@ -136,8 +136,8 @@ function bindOrder(order: Record<string, unknown>, number: string): void {
  * The `GetNewDeliveryTracking` answer for one guía, decoded from its
  * envelope: `ObjectValue.IdResult` 404 for a guía the tracker does not
  * know, which the page reports as missing, else the order with its
- * milestones, newest first. The recipient's name and address are read; the
- * customer, sender and prices in the order are not.
+ * milestones, newest first. The order's customer is the client of Forza whose
+ * parcel it is, so the sender. The place it was collected at and the prices are not read.
  */
 export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeForzaNumber(rawNumber);
@@ -183,6 +183,7 @@ export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const destiny = isRecord(answer.order.destiny) ? answer.order.destiny : {};
   const receiver = text(destiny, 'receiver', 160);
+  const sender = isRecord(answer.order.customer) ? text(answer.order.customer, 'fullname', 160) : '';
   const address = text(destiny, 'address', 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -191,6 +192,7 @@ export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),

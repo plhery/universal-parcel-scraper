@@ -1,0 +1,16 @@
+{
+  "CodApp": "The relay's name for the tracking page.",
+  "Description": "The relay's own word that it answered.",
+  "Message": "The relay's error, which `StatusCode` already tells.",
+  "Method": "The name of the lookup asked.",
+  "ObjectValue.DataSource": "The database the relay answered from.",
+  "ObjectValue.Message": "The page's sentence for a result that `IdResult` already tells.",
+  "ObjectValue.order.Price_Guide": "What the sender paid for the delivery, for which a result has no field.",
+  "ObjectValue.order.milestones[].attachments[].description": "The title of the proof of delivery, whose picture needs the recipient's phone.",
+  "ObjectValue.order.milestones[].checkpointIcon": "The page's picture for the scan.",
+  "ObjectValue.order.milestones[].eventId": "The scan's place in the list.",
+  "ObjectValue.order.milestones[].source": "The system that shows the scan.",
+  "ObjectValue.order.milestones[].title[]": "A changed reply made up by a test.",
+  "ObjectValue.order.origin.place": "Where the parcel was collected, a shop and a person or a branch in one text. The sender is the order's customer.",
+  "Params.*": "The number asked."
+}
