@@ -14,7 +14,9 @@ app's advanced verification routes are separate and unused.
 
 Both root identifiers and one unique nested shipment must match the whole request. The adapter
 keeps all returned scans, including rows marked invisible to a digital channel, as the app's
-mapping does. It drops contact, address, payment and proof fields. Scan clocks stay local: the
+mapping does. The recipient with their address, the service and, once the item is delivered, who
+signed for it are read. Phone numbers, identity numbers, payment, remarks and the merchant's fields
+are dropped; an item's `exp_delivery_time` is only named in `unread_estimates`. Scan clocks stay local: the
 reply relays overseas facilities too. `expected_time` repeats the scan clock and is not used as
 an estimate. A stated larger history count or a newer summary keeps the answer incomplete, so
 enabled providers can fill it. A bound delivery summary can report completion without a dated scan. Recognized physical scan codes can stage a shipment whose

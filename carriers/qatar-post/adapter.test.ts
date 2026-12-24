@@ -6,16 +6,20 @@ import { deliveryHandoff, hasDirectHandoffAdapter } from '../../core/catalog/han
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'RH904826153GB', OTHER = 'RH904826153QA';
 const scan = (event_code = 'QPS0288', event_name_en = 'Picked up by Customer', date_time = '06/07/2026 10:20:30') => ({
   event_code, event_name_en, event_name_ar: '', date_time, branch: 'Example Branch', expected_time: date_time,
   visible_digital_channel: 'false', remarks: 'PRIVATE CONTACT', source: 'QPS',
 });
-const fixture = () => ({ trackingNumber: NUMBER, orderAWBNumber: NUMBER, customerName: 'PRIVATE', customerMobileNumber: 'PRIVATE',
-  receiverAddress: { street: 'PRIVATE' }, paymentBankReferenceNumber: 'PRIVATE', expectedDeliveryDate: 'PRIVATE', currentStatus: {
+const fixture = () => ({ trackingNumber: NUMBER, orderAWBNumber: NUMBER, customerName: 'EXAMPLE RECIPIENT [ example ]  ', customerMobileNumber: 'PRIVATE',
+  receiverAddress: { customerName: 'EXAMPLE RECIPIENT [ example ]  ', customerMobileNumber: 'PRIVATE', customerAddressZone: 'NA', customerAddressStreet: '0',
+    customerAddressBuilding: '12', customerPOBOXNumber: '99999', customerPostCode: 'NA', customerIdentificationNumber: 'PRIVATE' },
+  deliveryType: 'Global standard-Letter', mailFlow: 'Inbound', merchantName: 'PRIVATE', paymentBankReferenceNumber: 'PRIVATE', expectedDeliveryDate: 'PRIVATE', currentStatus: {
     currentStatusCode: 22, currentStatusDescription: 'Counter Delivery Success', currentStatusCategory: 'Delivered',
-  }, otherDetails: { response: [{ line_item_dtls: { tracking_number: NUMBER, signatory_name: 'PRIVATE' }, total_count: 3,
+  }, otherDetails: { response: [{ line_item_dtls: { tracking_number: NUMBER, signatory_name: 'EXAMPLE SIGNER', signatory_id: 'PRIVATE', signatory_mobile: 'PRIVATE',
+    exp_delivery_time: '06/12/2026 03:00:00', recepient_dtls: { city: 'EXAMPLE TOWN', mobileNo: 'PRIVATE' } }, total_count: 3,
     track_trace_details: [
       { ...scan('EDI0008', 'Dispatched to Destination Country', '06/05/2026 19:20:30'), branch: 'GBSYNTH' },
       scan('QPS0063', 'Item Returned to customs', '06/06/2026 09:00:00'), scan(),
@@ -41,6 +45,24 @@ describe('Qatar Post guest history', () => {
     expect(result.events?.every(e => !e.time)).toBe(true);
     expect(result).not.toHaveProperty('expected_delivery'); expect(result).not.toHaveProperty('history_truncated');
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
+  });
+
+  it('reads the recipient with their address, the service and who signed for a delivery', () => {
+    const result = parseQatarPost(fixture(), NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'EXAMPLE RECIPIENT', receiver_address: 'Building 12\nP.O. Box 99999, EXAMPLE TOWN',
+      signed_by: 'EXAMPLE SIGNER', service_name: 'Global standard-Letter', destination_country: 'QA' });
+    expect(result).not.toHaveProperty('unread_estimates');
+    expect(viewerText(result)).not.toMatch(/EXAMPLE RECIPIENT|EXAMPLE SIGNER|Building 12|99999/);
+    // On the way nobody has signed, and the expected clock is named without being read.
+    const early = fixture();
+    early.currentStatus = { currentStatusCode: 1, currentStatusDescription: 'Synthetic workflow step', currentStatusCategory: '' };
+    early.otherDetails.response[0]!.track_trace_details = [scan('QPS0042', 'Received at Qatar Post', '06/06/2026 09:00:00')];
+    early.otherDetails.response[0]!.total_count = 1;
+    const parsed = parseQatarPost(early, NUMBER);
+    expect(parsed.unread_estimates).toEqual(['otherDetails.response[].line_item_dtls.exp_delivery_time']);
+    for (const field of ['signed_by', 'expected_delivery']) expect(parsed).not.toHaveProperty(field);
+    expect(parseQatarPost({ ...fixture(), customerName: null, receiverAddress: null, deliveryType: null, mailFlow: 'Outbound' }, NUMBER))
+      .toMatchObject({ receiver_address: 'EXAMPLE TOWN', signed_by: 'EXAMPLE SIGNER' });
   });
 
   it('stages partner EDI scans while retaining their clocks and unclassified workflow rows', () => {
