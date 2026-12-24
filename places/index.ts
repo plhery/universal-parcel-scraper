@@ -186,6 +186,10 @@ const PLANE_KMH = 1000;
 const CLOCK_SLACK_HOURS = 2;
 // Two scans no further apart are in one town, which a parcel may seem to leave and come back to.
 const SAME_TOWN_KM = 50;
+// A parcel does not fly abroad, back to the town it came from and out again within this time: a lone scan that says so is a notice
+// filed ahead. A shorter way is a depot across a border, which a parcel sent astray can see twice.
+const FLIGHT_KM = 1000;
+const FILED_AHEAD_MS = 72 * 3_600_000;
 // It takes more scans than this elsewhere to believe a parcel left its destination's country, when the times do not fit.
 const RETURN_SCANS = 5;
 // A county-level city lies this close to the city of its prefecture.
@@ -460,7 +464,8 @@ function instant(time: string | null | undefined): number | null {
  * - the parcel would have flown faster than a plane between it and the
  *   handling scan before or after it;
  * - the handling scans around it are in other countries, and the parcel
- *   only comes to its country later;
+ *   only comes to its country later. For a scan that registers the parcel, those that
+ *   name only a country tell it too: a label made in New Jersey between two in China;
  * - it registers the parcel in a country it names alone, after the parcel
  *   was handled elsewhere and before it was handled there.
  * A scan that handles the parcel can be a notice filed elsewhere too
@@ -477,7 +482,8 @@ function awayScans(
   const paperwork = (index: number) => PAPERWORK_STAGES.has(stages[index] ?? '');
   const handling = places.flatMap((place, index) => place && !paperwork(index) ? [index] : []);
   for (const index of detours(places, handling, times, destination)) away.add(index);
-  const handled = handling.filter((index) => places[index]!.precision === 'city' && !away.has(index));
+  const met = handling.filter((index) => !away.has(index));
+  const handled = met.filter((index) => places[index]!.precision === 'city');
   const end = destination ?? places.filter((place, index) => place && !paperwork(index)).at(-1)?.country;
   const reach = (from: EventPlace, to: EventPlace) => from.precision === 'country'
     ? countryDistanceKm(from.country, to.latitude, to.longitude)
@@ -498,12 +504,15 @@ function awayScans(
     };
     const elsewhere = (other: number | undefined) => other === undefined || places[other]!.country !== place.country;
     // Before any handling scan, the first country is where the parcel started, unless it is the one it ends in.
-    const ahead = () => after !== undefined && elsewhere(before) && elsewhere(after)
-      && (before !== undefined || place.country === end)
-      && places.some((later, at) => at > after && later?.country === place.country && !paperwork(at));
-    const unreached = () => place.precision === 'country' && REGISTRATION_STAGES.has(stages[index] ?? '') && before !== undefined
+    const ahead = (scans: readonly number[]) => {
+      const [last, next] = [scans.filter((at) => at < index).at(-1), scans.find((at) => at > index)];
+      return next !== undefined && elsewhere(last) && elsewhere(next) && (last !== undefined || place.country === end)
+        && places.some((later, at) => at > next && later?.country === place.country && !paperwork(at));
+    };
+    const registers = REGISTRATION_STAGES.has(stages[index] ?? '');
+    const unreached = () => place.precision === 'country' && registers && before !== undefined
       && !handled.some((at) => at < index && places[at]!.country === place.country);
-    if (offWay() || flown(before) || flown(after) || ahead() || unreached()) away.add(index);
+    if (offWay() || flown(before) || flown(after) || ahead(handled) || (registers && ahead(met)) || unreached()) away.add(index);
   });
   return away;
 }
@@ -514,7 +523,9 @@ function awayScans(
  * than 300 km off the way between the two around it, or, before the first, in a country the run only
  * comes to later, was filed elsewhere. One on the way stays: its clock is wrong, not its place.
  * Before that, one between two scans of a town that no plane could have reached and come back from
- * in the time between them was filed elsewhere too.
+ * in the time between them was filed elsewhere too, and so was a lone one far abroad between two scans
+ * of a town within three days, when the parcel comes to that country later: DHL's "Customs clearance status
+ * updated" in Paris and SkyPostal's customs entry in São Paulo, before the flight there.
  */
 function detours(places: readonly (EventPlace | null)[], handled: readonly number[], times: readonly (string | null | undefined)[],
   destination: string | null | undefined): number[] {
@@ -540,7 +551,11 @@ function detours(places: readonly (EventPlace | null)[], handled: readonly numbe
     const around = [...handled.keys()].filter(far);
     const [before, after] = [around.filter((other) => other < index).at(-1), around.find((other) => other > index)];
     if (before === undefined || after === undefined || at[before] === null || at[after] === null || apart(before, after) > SAME_TOWN_KM) return;
-    if (apart(before, index) + apart(index, after) > PLANE_KMH * ((at[after]! - at[before]!) / 3_600_000 + CLOCK_SLACK_HOURS)) back.add(index);
+    const time = at[after]! - at[before]!;
+    const { country } = places[scan]!;
+    const filed = before === index - 1 && after === index + 1 && time <= FILED_AHEAD_MS && apart(before, index) > FLIGHT_KM
+      && places[handled[before]!]!.country !== country && handled.some((later, other) => other > after && places[later]!.country === country);
+    if (filed || apart(before, index) + apart(index, after) > PLANE_KMH * (time / 3_600_000 + CLOCK_SLACK_HOURS)) back.add(index);
   });
   if (back.size) return detours(places, handled.filter((_, index) => !back.has(index)), times, destination).concat([...back].map((index) => handled[index]!));
   if (handled.every((_, index) => index === 0 || flies(index - 1, index))) return [];
@@ -2253,18 +2268,31 @@ export function placesForEvents(
   const guessed = (found: Located) => Boolean(found.partOf) && (found.thousands ?? 0) < LARGE_CITY_THOUSANDS;
   const telling = (found: Located | null, index: number): boolean =>
     found !== null && !doubtful.has(index) && !guessed(found) && (found.text || found.place.precision === 'city');
+  // The clocks the carrier states with its scans, and whether a town keeps one.
+  const clocks = times.map(statedClock);
+  const keepsClock = (place: EventPlace, clock: { at: number; offset: number }) => {
+    const region = townRegion(place);
+    return [placeTimeZone(place), ...region ? [regionZone(place.country, region), ...otherRegionZones(place.country, region)] : []]
+      .some((zone) => zoneOffset(zone, clock.at) === clock.offset);
+  };
   // A world city, or a town far larger than its namesake, keeps its own place over one in a
   // country the parcel is in when it lies nearer the way between the scans around it:
-  // "Warsaw" between Lviv and New York is in Poland.
+  // "Warsaw" between Lviv and New York is in Poland. At the end of a history the clock the carrier states for the scan
+  // tells, where it states others for the rest: the last scan's "AMSTERDAM" at +01:00 is not in New York State.
   const ownPlace = (location: string, found: Located | null, index: number): Located | null => {
     if (!found || found.text || found.place.precision !== 'city') return found;
     const other = (entry: Located | null, at: number) => telling(entry, at) && locations[at]?.trim() !== location.trim();
     const before = nearest(first, index, -1, other)?.place;
     const after = nearest(first, index, 1, other)?.place;
-    const alone = before && after ? cachedPlace(location, [], carriers) : null;
-    if (!before || !after || !alone || alone.place.precision !== 'city' || alone.place.country === found.place.country) return found;
+    const alone = cachedPlace(location, [], carriers);
+    if (!alone || alone.place.precision !== 'city' || alone.place.country === found.place.country) return found;
     const thousands = alone.thousands ?? 0;
     if (thousands < WORLD_CITY_THOUSANDS && (thousands < NAMESAKE_THOUSANDS || thousands < DOMINANT_TIMES * (found.thousands ?? 0))) return found;
+    if (!before || !after) {
+      const clock = clocks[index];
+      return clock && clocks.some((stated) => stated && stated.offset !== clock.offset) && !keepsClock(found.place, clock) && keepsClock(alone.place, clock)
+        ? alone : found;
+    }
     const way = (place: EventPlace) => reach(before, place) + reach(after, place);
     return way(alone.place) < way(found.place) ? alone : found;
   };
@@ -2303,12 +2331,6 @@ export function placesForEvents(
   // in that country keeps its own, different offset; one stating a single offset everywhere does not.
   // Where a country's zones follow its states, a town keeps any clock of its state. A town whose state the text writes is
   // that one whatever the clock: USPS's "HOUSTON, TX 77002" at the East Coast's.
-  const clocks = times.map(statedClock);
-  const keepsClock = (place: EventPlace, clock: { at: number; offset: number }) => {
-    const region = townRegion(place);
-    return [placeTimeZone(place), ...region ? [regionZone(place.country, region), ...otherRegionZones(place.country, region)] : []]
-      .some((zone) => zoneOffset(zone, clock.at) === clock.offset);
-  };
   const keeps = (found: Located | null, at: number) => found !== null && found.place.precision === 'city'
     && ZONED_REGIONS.has(found.place.country) && clocks[at] !== null && keepsClock(found.place, clocks[at]!);
   const clocked = told.map((found, index) => {

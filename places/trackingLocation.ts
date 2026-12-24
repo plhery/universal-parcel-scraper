@@ -79,6 +79,23 @@ const carrierSpellings = new Map([
   ['hong kong', 'HK'], ['macau', 'MO'], ['macao', 'MO'], ['turkey', 'TR'], ['russian federation', 'RU'],
   ['korea', 'KR'], ['republic of korea', 'KR'],
 ]);
+// Names a comma, a bracket or a short name cannot tell: ISO 3166's for the two Congos and the two Koreas, for a country whose
+// short name a town shares, for islands two states share, and former names. A location that is one of them, whole, is that country.
+const officialNames = new Map([
+  ['congo, the democratic republic of the', 'CD'], ['congo, democratic republic of the', 'CD'], ['congo, democratic republic of', 'CD'],
+  ['congo (the democratic republic of the)', 'CD'], ['democratic republic of the congo', 'CD'], ['democratic republic of congo', 'CD'],
+  ['dr congo', 'CD'], ['congo, dr', 'CD'], ['congo, dem. rep.', 'CD'], ['dem. rep. congo', 'CD'],
+  ['republic of the congo', 'CG'], ['republic of congo', 'CG'],
+  ["korea, democratic people's republic of", 'KP'], ["korea (the democratic people's republic of)", 'KP'],
+  ["democratic people's republic of korea", 'KP'], ['korea, north', 'KP'],
+  ['palestine, state of', 'PS'], ['state of palestine', 'PS'], ['palestinian territory, occupied', 'PS'],
+  ['occupied palestinian territory', 'PS'], ['palestinian territory', 'PS'],
+  ['virgin islands, british', 'VG'], ['virgin islands (british)', 'VG'], ['virgin islands, u.s.', 'VI'], ['virgin islands (u.s.)', 'VI'],
+  ['virgin islands, us', 'VI'], ['hong kong, china', 'HK'], ['macao, china', 'MO'], ['macau, china', 'MO'],
+  ['holy see (vatican city state)', 'VA'], ['holy see', 'VA'], ["lao people's democratic republic", 'LA'], ['syrian arab republic', 'SY'],
+  ['slovak republic', 'SK'], ['macedonia, the former yugoslav republic of', 'MK'], ["cote d'ivoire", 'CI'], ['ivory coast', 'CI'],
+  ['swaziland', 'SZ'], ['burma', 'MM'], ['east timor', 'TL'], ['cocos (keeling) islands', 'CC'], ['bonaire, sint eustatius and saba', 'BQ'],
+]);
 // DHL Express's own country names, after the article and any bracket are dropped.
 const dhlSpellings = new Map([
   ['hong kong sar, china', 'HK'], ['macau sar, china', 'MO'], ['macao sar, china', 'MO'], ['china mainland', 'CN'],
@@ -115,6 +132,8 @@ function namedCountry(name: string, display: boolean): string | null {
         const name = names.of(code) ?? code;
         // A name a large town shares ("Granada") names the town as often as the country.
         if (language === 'en' || !townName(name)) countryNames.set(normalized(name), code);
+        // English names Intl abbreviates are written out too: "Bosnia and Herzegovina", "Saint Lucia".
+        if (language === 'en') countryNames.set(normalized(name).replace(/ & /g, ' and ').replace(/^st\. /, 'saint '), code);
       }
     }
     for (const name of chinaNames.values()) countryNames.set(normalized(name), 'CN');
@@ -230,6 +249,8 @@ export function trackingPlace(location: string, context: PlaceContext = {}): Tra
 function writtenPlace(location: string, context: PlaceContext): TrackingPlace {
   const text = location.trim();
   if (militaryPostOffice(text)) return { country: null, place: text };
+  const official = officialNames.get(normalized(text).replace(/[’‘`´]/g, "'"));
+  if (official) return { country: official, place: '' };
   const dashed = /^(.*\S)\s+-\s+(.+)$/.exec(text);
   const dashedCountry = dashed ? dashCountry(dashed[2]!) : null;
   if (dashedCountry) return { country: dashedCountry, place: dashed![1]! };

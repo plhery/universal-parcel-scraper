@@ -34,6 +34,10 @@ describe('tracking places', () => {
     ['Großbritannien', 'GB'], ['Korea Süd', 'KR'], ['Russische Föderation', 'RU'], ['Slowakische Republik', 'SK'], ['Tschechische Republik', 'CZ'],
     // Between empty fields, and a partner's depot abroad by its number.
     [',,,DE', 'DE'], ['FR,', 'FR'], ['SPAIN (12)', 'ES'], ['Republic of Moldova', 'MD'], ['Kingdom of the Netherlands', 'NL'],
+    // Official and former names a comma, a bracket or a short name cannot tell.
+    ["Democratic People's Republic of Korea", 'KP'], ['Congo, The Democratic Republic Of The', 'CD'], ['Republic of the Congo', 'CG'],
+    ['Palestine, State of', 'PS'], ['Virgin Islands, U.S.', 'VI'], ['Hong Kong, China', 'HK'], ['Holy See', 'VA'], ['Ivory Coast', 'CI'],
+    ['Bosnia and Herzegovina', 'BA'], ['Saint Lucia', 'LC'],
   ])('leaves no place when %s is only a country', (location, country) => {
     expect(trackingPlace(location)).toEqual({ country, place: '' });
   });
@@ -44,7 +48,7 @@ describe('tracking places', () => {
     'DHL Paris', 'DHL Netherlands distribution centre', 'JAMAICA NY INTERNATIONAL DISTRIBUTION CENTER', 'Panama City FL',
     'TBILISI - GEORGIA', 'CURITIBA - PR', 'ST.LOUIS', 'PT.ELIZABETH',
     // A short name two states share.
-    'Republic of China', "Democratic People's Republic of Korea",
+    'Republic of China',
   ])('keeps %s whole without guessing a country', (location) => {
     expect(trackingPlace(location)).toEqual({ country: null, place: location });
   });

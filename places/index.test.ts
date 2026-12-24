@@ -1233,6 +1233,8 @@ describe('placesForEvents', () => {
 
   it("places 4PX's Nancheng in Dongguan and San Andrés by Buenos Aires on a parcel to Argentina", () => {
     expect(route(['Nancheng'], { destinationCountry: 'FR', carriers: ['four-px'] })).toEqual(['Dongguan, CN']);
+    // A post it hands parcels to repeats its rows, beside its own.
+    expect(route(['Nancheng', 'LANGLEY HWDC'], { destinationCountry: 'GB', carriers: ['four-px', 'royal-mail'] })[0]).toBe('Dongguan, CN');
     expect(route(['Nancheng'], { destinationCountry: 'CN' })).toEqual(['Nancheng, CN']);
     expect(placesForEvents(['SAN ANDRES', 'Buenos Aires, Buenos Aires'], { destinationCountry: 'AR', carriers: ['mailamericas'] })[0])
       .toMatchObject({ country: 'AR', name: 'San Andrés' });
@@ -1304,6 +1306,14 @@ describe('placesForEvents', () => {
     expect(placesForEvents(['WINSTON-SALEM NC DISTRIBUTION CENTER'], usps)[0]).toMatchObject({ name: 'Winston-Salem' });
   });
 
+  it('reads the last scan of a world city by the clock the carrier states for it', () => {
+    const last = (location: string, offset: string) => placesForEvents(['South Hackensack NJ, 07606', location],
+      { carrierCountries: ['US'], destinationCountry: 'FR', times: ['2026-01-05T08:52:11-05:00', `2026-01-08T09:36:56${offset}`] })[1];
+    expect(last('AMSTERDAM', '+01:00')).toMatchObject({ country: 'NL', name: 'Amsterdam' });
+    // One the clock of its American namesake fits stays there, and one offset for every scan says nothing.
+    expect(last('AMSTERDAM', '-05:00')).toMatchObject({ country: 'US' });
+  });
+
   it('keeps a world city in its own country when a namesake would take it off the way', () => {
     // A Ukrainian parcel flown to the United States leaves from Warsaw and Paris, not from their American namesakes.
     for (const options of [{ destinationCountry: 'US', carriers: ['gofo', 'nova-poshta'] }, { carriers: ['nova-poshta'] }]) {
@@ -1367,7 +1377,22 @@ describe('placesForEvents', () => {
     const there = (back: string) => scans([[istanbul, 'accepted', '2026-01-05T14:20:00Z'], ['PARIS - FRANCE', 'in_transit', '2026-01-05T14:50:00Z'],
       [istanbul, 'in_transit', back], ['PARIS - FRANCE', 'in_transit', '2026-01-06T09:00:00Z']]);
     expect(there('2026-01-05T16:35:00Z')).toEqual(['Istanbul, TR', null, 'Istanbul, TR', 'Paris, FR']);
-    expect(there('2026-01-05T23:35:00Z')).toEqual(['Istanbul, TR', 'Paris, FR', 'Istanbul, TR', 'Paris, FR']);
+    // So is a lone one the parcel would have flown to and back from in a day, before it flies there. A depot across a border can
+    // see a parcel sent astray twice, and a sorted parcel, several scans in Paris, was there.
+    expect(there('2026-01-06T07:35:00Z')).toEqual(['Istanbul, TR', null, 'Istanbul, TR', 'Paris, FR']);
+    expect(scans([['Utrecht', 'in_transit', '2026-01-05T04:00:00Z'], ['Liège', 'in_transit', '2026-01-05T20:00:00Z'],
+      ['Utrecht', 'in_transit', '2026-01-06T04:00:00Z'], ['Liège', 'in_transit', '2026-01-06T20:00:00Z']]))
+      .toEqual(['Utrecht, NL', 'Liège, BE', 'Utrecht, NL', 'Liège, BE']);
+    expect(scans([[istanbul, 'accepted', '2026-01-05T14:20:00Z'], ['PARIS - FRANCE', 'in_transit', '2026-01-05T22:00:00Z'],
+      ['PARIS - FRANCE', 'in_transit', '2026-01-06T02:00:00Z'], [istanbul, 'in_transit', '2026-01-06T12:00:00Z'], ['PARIS - FRANCE', 'in_transit', '2026-01-07T09:00:00Z']]))
+      .toEqual(['Istanbul, TR', 'Paris, FR', 'Paris, FR', 'Istanbul, TR', 'Paris, FR']);
+    // A customs entry lodged ahead of the flight, in the town it lands in.
+    expect(scans([['Miami, FL, US', 'in_transit', '2026-01-05T22:20:00Z'], ['São Paulo, Brazil', 'in_transit', '2026-01-06T16:51:00Z'], ['Miami, FL, US', 'in_transit', '2026-01-07T00:27:00Z'],
+      ['São Paulo, Brazil', 'in_transit', '2026-01-07T08:28:00Z']]).map((found) => found?.slice(-2))).toEqual(['US', undefined, 'US', 'BR']);
+    // A label made at the office of the courier that delivers, between scans that name only the country the parcel is in.
+    expect(scans([['China, Transit Center', 'in_transit', '2026-01-05T08:05:00Z'], ['Linden, NJ', 'registered', '2026-01-05T08:06:00Z'],
+      ['China, Transit Center', 'in_transit', '2026-01-06T00:00:00Z'], ['Linden, NJ', 'in_transit', '2026-01-16T21:00:00Z']]))
+      .toEqual(['China, CN', null, 'China, CN', 'Linden, US']);
     // An import released by a central office the parcel never went to.
     expect(scans([['Barcelona, BC, ES', 'in_transit', '2026-01-05T15:51:00Z'], ['Madrid, MD, ES', 'customs', '2026-01-07T11:07:00Z'],
       ['Barcelona, BC, ES', 'in_transit', '2026-01-08T18:02:00Z']])).toEqual(['Barcelona, ES', null, 'Barcelona, ES']);

@@ -107,7 +107,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   nearest the scans around it wins. A state split between zones keeps either, so Florida's
   Panhandle keeps Central time; a carrier that states one offset everywhere tells nothing.
   A town whose state or postcode the text writes is in that state whatever the offset ("HOUSTON,
-  TX 77002" at the East Coast's).
+  TX 77002" at the East Coast's). At the end of a history, a world city far larger than its namesake is
+  the one meant when only its clock agrees with the scan's: a last "AMSTERDAM" at +01:00 is not in New
+  York State.
   A scan without an offset there takes its town's: Central west of the Apalachicola River,
   except Gulf County south of the Intracoastal Waterway, as 49 CFR 71.5 draws the line, and
   along the county lines it names, Eastern in eastern Tennessee and Central in western Kentucky
@@ -258,8 +260,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   parcel in the city's country and not in the named one: GIG Logistics' "BENIN HUB" is in
   Benin City.
 - A state's official name ("Kingdom of Saudi Arabia", "KOREA, REPUBLIC OF") names its
-  country, unless two states share the short name, as the Koreas and the Chinas do. An
-  official name that names no country places nothing, so "Hellenic Republic" is not in
+  country, unless two states share the short name, as the Koreas and the Chinas do. ISO 3166's
+  names for those that do ("CONGO, THE DEMOCRATIC REPUBLIC OF THE") name their country when they are the
+  whole location. An official name that names no country places nothing, so "Hellenic Republic" is not in
   Republic, Missouri; a town before it is still read.
 
 ## Scans filed away from the parcel
@@ -279,7 +282,8 @@ The scans that handle the parcel in a town say where it is. A scan of paperwork 
   and the handling scan before or after it. Clocks without an offset prove nothing;
 - the handling scans around it are in other countries, and the parcel only comes to its
   country later. Before the first handling scan, only in the country the parcel ends in: any
-  other can be where it started;
+  other can be where it started. For a scan that registers the parcel, handling scans that name only
+  their country count too: a label made in New Jersey between two scans in China;
 - it registers the parcel (`registered` or `pending`) in a country it names alone, after the
   parcel was handled elsewhere and before it was handled there.
 
@@ -296,7 +300,9 @@ when it comes before the run, in a country the run only reaches later. Any other
 its clock is wrong, not its town. Before that, a scan between two of one town, in a country the
 parcel did not start in, is away when a plane could not have gone there and back in the time between
 them, the two hours counted once: "Customs clearance status updated" in Paris half an hour after the
-pickup in Istanbul and two before the departure from there.
+pickup in Istanbul and two before the departure from there. So is a lone one more than 1,000 km away, in
+another country, between two of one town within three days, when the parcel reaches that country later: no
+parcel flies out, back and out again.
 
 The gazetteer loads once per process, from the packaged asset. `preloadPlaces()` loads it
 ahead of the first lookup. Results are cached in memory; consumers decide whether to
