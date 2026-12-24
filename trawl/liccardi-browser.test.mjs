@@ -130,6 +130,19 @@ test('keeps a refused lookup by its status alone, and a check page in place of J
   assert.equal((await runLiccardiBrowser(second.options)).capturedResponses[0].error, 'challenge-html');
 });
 
+test('reads a reply whose own note holds the word a check page is known by', async () => {
+  const { handlers, page, options } = fixture();
+  const noted = structuredClone(reply);
+  noted.tracking.colli[0].esiti[0].note = 'Consegnato a Safeline Srl';
+  page.goto = async () => {
+    handlers.response(response(200, { body: async () => Buffer.from(JSON.stringify(noted)) }));
+    return { status: () => 200 };
+  };
+  const [entry] = (await runLiccardiBrowser(options)).capturedResponses;
+  assert.equal(entry.error, null);
+  assert.equal(JSON.parse(entry.body).tracking.colli[0].esiti[0].note, 'Consegnato a Safeline Srl');
+});
+
 test('ends at once when the page itself is refused, and waits out a check that never passes', async () => {
   const { page, options } = fixture();
   page.goto = async () => ({ status: () => 403 });

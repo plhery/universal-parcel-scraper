@@ -133,9 +133,11 @@ export async function runLiccardiBrowser({ url, handle, tier, maxTimeout, captur
           if (!accepting) return;
           if (body.length > MAX_BODY) { entry.truncated = true; return; }
           const text = body.toString('utf8');
-          if (CHALLENGE.test(text.slice(0, 64_000))) { entry.error = 'challenge-html'; return; }
           let payload;
-          try { payload = JSON.parse(text); } catch { entry.error = 'invalid-json'; return; }
+          // Only a page can be the firewall's check: a reply's own notes may hold any of its words.
+          try { payload = JSON.parse(text); } catch {
+            entry.error = CHALLENGE.test(text.slice(0, 64_000)) ? 'challenge-html' : 'invalid-json'; return;
+          }
           entry.body = projectLiccardiReply(payload);
         }).catch(() => { if (accepting) entry.error = 'Liccardi tracking response could not be read'; })
           .finally(() => { pending.delete(task); finish(); });
