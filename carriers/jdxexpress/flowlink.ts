@@ -10,6 +10,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -194,6 +195,11 @@ export function handoffOf(waybill: Record<string, unknown>, number: string): Han
   return { carrier: named[0]!, number: onward };
 }
 
+/** The province and town of an address the system masks from the street on: "某省某市*****". */
+function unmasked(value: unknown): string {
+  return clean(value, 200).replace(/[\s*]+$/u, '');
+}
+
 /** The waybill the reply gives for the number asked, among those it lists. */
 function waybillOf(site: FlowLinkSite, payload: Record<string, unknown>, number: string): Record<string, unknown> {
   const { data } = payload;
@@ -210,8 +216,9 @@ function waybillOf(site: FlowLinkSite, payload: Record<string, unknown>, number:
  * the number asked is the system's only answer for a number it does not know. The rows come oldest first, each a
  * wall clock without a zone, a text and a code (`CNCode`); a row is read on the tenant's zone, or the one its
  * bracketed place gives for a tenant that reads it, and a zone that would date a row after the lookup, or a tenant
- * without a zone, leaves it its wall clock alone. The recipient's name, address and phone
- * digits beside the rows are never read. The courier in China `OtherName` names becomes the delivery carrier,
+ * without a zone, leaves it its wall clock alone. The recipient's name and address
+ * beside the rows are masked; their phone digits are never read. The rows as written name the courier of the round,
+ * who signed and where the parcel waits. The courier in China `OtherName` names becomes the delivery carrier,
  * with `OtherNum`.
  */
 export function parseFlowLink(site: FlowLinkSite, body: string, raw: string, readAt = Date.now()): CarrierResult {
@@ -238,11 +245,13 @@ export function parseFlowLink(site: FlowLinkSite, body: string, raw: string, rea
   if (error) throw new IndeterminateError(site.provider, `${site.provider} did not complete the lookup`);
   const seen = new Set<string>();
   const read: CarrierEvent[] = [];
+  const written = new Map<CarrierEvent, string>();
   for (const entry of list as unknown[]) {
     if (!isRecord(entry)) throw new SchemaError(site.provider, `${site.provider} returned an invalid row`);
     const local = wallClock(site, entry.time);
     const code = clean(text(site, entry.CNCode, 60), 60);
-    const description = flowlinkText(text(site, entry.context, 2000));
+    const context = text(site, entry.context, 2000);
+    const description = flowlinkText(context);
     if (!description) continue;
     const key = JSON.stringify([local, description]);
     if (seen.has(key)) continue;
@@ -254,12 +263,14 @@ export function parseFlowLink(site: FlowLinkSite, body: string, raw: string, rea
     const zone = placed?.zone ?? (site.zone ? { zone: site.zone, basis: site.zoneBasis ?? 'carrier' } : null);
     const instant = zone ? firstOccurrence(DateTime.fromISO(local, { zone: zone.zone })) : null;
     const staged = flowlinkStage(site, description, code);
-    read.push({
+    const event: CarrierEvent = {
       ...(zone && instant && instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: zone.zone, time_zone_basis: zone.basis } : {}),
       local_time: local, ...(location ? { location } : {}), description, ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    written.set(event, clean(context, 2000));
+    read.push(event);
   }
   if (!read.length) throw new NoHistoryError(site.provider);
   // The system lists the rows in the order they happened; that order stands.
@@ -268,6 +279,8 @@ export function parseFlowLink(site: FlowLinkSite, body: string, raw: string, rea
   const lead = leadingScan(events, site.statusMap);
   const stage = lead?.stage as Stage | undefined;
   const handoff = handoffOf(waybill, number);
+  const recipient = clean(waybill.OrderRecipientName, 100);
+  const address = unmasked(waybill.OrderRecipientAddress);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -276,6 +289,9 @@ export function parseFlowLink(site: FlowLinkSite, body: string, raw: string, rea
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...relayedFields(events, stage, (event) => written.get(event)),
     ...(handoff ? { destination_country: 'CN', delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,
   };

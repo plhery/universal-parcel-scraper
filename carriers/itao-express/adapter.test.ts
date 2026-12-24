@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 
 // A made-up number, and the system's answer for a number it does not know.
@@ -43,7 +44,8 @@ describe('iTao Express', () => {
     expect(result.events!.map((event) => event.stage).reverse()).toEqual(['registered', 'accepted', 'in_transit', 'in_transit', 'in_transit',
       'in_transit', 'in_transit', 'customs', 'customs', 'in_transit']);
     expect(new Set(result.events!.map((event) => event.stage_source))).toEqual(new Set(['carrier_map']));
-    expect(JSON.stringify(result)).not.toMatch(/某|phone/);
+    expect(result).toMatchObject({ receiver_name: '某*', receiver_address: '某省某市' });
+    expect(viewerText(result)).not.toMatch(/某|phone/);
   });
 
   it('sends nothing for a number the lookup cannot be asked for', async () => {

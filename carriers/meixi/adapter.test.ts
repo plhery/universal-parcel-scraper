@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FlowLinkTracker, MEIXI, meixiPlace, normalizeFlowLinkNumber, parseFlowLink } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -60,10 +61,12 @@ describe('Meixi Express tracking lookup', () => {
       local_time: '2026-07-09T02:32:35', description: '包裹已制单，暂未揽收', stage: 'registered', stage_source: 'carrier_map' });
   });
 
-  it('never reads the recipient\'s name, address or phone digits beside the rows', () => {
+  it('reads the recipient\'s masked name and town beside the rows, and never their phone digits', () => {
     const result = parseFlowLink(MEIXI, waybill({ phone4: '0000', OrderRecipientName: '某**', OrderRecipientAddress: '某省某市*****',
       kouan: 'none', ExpressCompanyApiErrorMsg: '[某顺丰Api查询失败/无轨迹]' }), SAMPLE, READ_AT);
-    expect(JSON.stringify(result)).not.toMatch(/0000|某|\*\*|Api/u);
+    expect(result).toMatchObject({ receiver_name: '某**', receiver_address: '某省某市' });
+    expect(viewerText(result)).not.toMatch(/0000|某|\*\*|Api/u);
+    expect(JSON.stringify(result)).not.toMatch(/0000|Api/u);
   });
 
   it('dates a row by its brackets, and one without by its code', () => {

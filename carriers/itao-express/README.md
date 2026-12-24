@@ -22,13 +22,13 @@ texts and the hand-off to a courier in China are the system's, in [`flowlink.ts`
 - Its last row says 顺丰已揽收, "your parcel is out for delivery", and in the same breath that customs may still be
   sampling the parcel: it is the hand-off to SF Express and stays `in_transit`. SF's number is in
   `delivery_tracking_number`; its own scans are asked of SF.
-- The reply also carries the recipient's masked name and address and the last four digits of their phone. They
-  are never read.
+- The reply also carries the recipient's masked name and their address down to the town, which are kept, and the
+  last four digits of their phone, which are never read.
 
 ## Limitations
 
 - The system adds the courier's scans in China only while its own source has them; the delivery is SF's to tell.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name or sender.
 
 ## Numbers
 

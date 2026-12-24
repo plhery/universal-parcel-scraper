@@ -27,12 +27,12 @@ Tracked through the Changyunda FlowLink system its tracking page asks, with the 
 - `OtherName` and `OtherNum` name the courier in China and its number, which the page shows as the hand-off after
   clearance. They become the delivery carrier and the delivery tracking number when `OtherName` names one courier
   and that courier's rules offer the number.
-- The reply also carries the recipient's masked name and address and the last four digits of their phone
-  (`OrderRecipientName`, `OrderRecipientAddress`, `phone4`). They are never read.
+- The reply also carries the recipient's masked name and their address down to the town (`OrderRecipientName`,
+  `OrderRecipientAddress`), which are kept, and the last four digits of their phone (`phone4`), which are never read.
 
 ## Limitations
 
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name or sender.
 - The page can also look parcels up by the recipient's phone. The adapter does not.
 
 ## Numbers

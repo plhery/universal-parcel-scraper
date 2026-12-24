@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JDX_EXPRESS } from './adapter.js';
 import { flowlinkLookupUrl, flowlinkStage, flowlinkText, FlowLinkTracker, normalizeFlowLinkNumber, parseFlowLink, type FlowLinkSite } from './flowlink.js';
 import { statusMap } from './status.js';
@@ -71,7 +72,18 @@ describe('JDX Express tracking lookup', () => {
       local_time: '2026-05-30T01:46:17', location: '新界', description: '[新界][香港九龍倉]已攬件', provider_code: 'G_GOT',
       stage: 'accepted', stage_source: 'carrier_map' });
     // The relayed rows' couriers and phones are gone, whatever the fixture put in their place.
-    expect(JSON.stringify(result)).not.toMatch(/某某|1380000000|0757000|0755000|95543/u);
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|1380000000|0757000|0755000|95543/u);
+    expect(result).toMatchObject({ courier_name: '某某', courier_phone: '13800000001', pickup_point: '深圳西乡永丰八区24号店菜鸟驿站' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toMatch(/某某|1380000000|0757000|0755000|95543/u);
+  });
+
+  it('names who signed and the masked recipient, and never their phone digits', () => {
+    const list = [...json().data[0]!.list.slice(0, -1), { time: '2026-06-02 19:42:55', context: '已签收，签收人：示例某，如有疑问请联系快递员', CNCode: 'G_SIGN' }];
+    const result = parseFlowLink(JDX_EXPRESS, waybill({ list, OrderRecipientName: '示**', OrderRecipientAddress: '示例省示例市****', phone4: '4321' } as Partial<Waybill>), SAMPLE, READ_AT);
+    expect(result).toMatchObject({ signed_by: '示例某', receiver_name: '示**', receiver_address: '示例省示例市', last_status_text: '已签收' });
+    expect(viewerText(result)).not.toMatch(/示例|示\*|4321/u);
+    expect(JSON.stringify(result)).not.toContain('4321');
   });
 
   it('leaves a row the zone would date after the lookup its wall clock alone', () => {

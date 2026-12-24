@@ -37,13 +37,14 @@ Tracked through the Changyunda FlowLink system its tracking page asks.
 - The relayed rows name couriers with their phones, and the branches' and hotlines' numbers. A courier named with a
   phone, a bracket that holds a phone or a contact, a person after their role or handed the parcel for the round
   ("快件交给<name>，正在派送途中"), and each row from its first clause that gives a phone, asks the reader to call or
-  follows the news with a courtesy are left out.
-- The reply also carries the recipient's masked name and address and the last four digits of their phone
-  (`OrderRecipientName`, `OrderRecipientAddress`, `phone4`). They are never read.
+  follows the news with a courtesy are left out of the scan. The courier of the round with their phone, who signed
+  and the station that holds the parcel are read from the row as written into their own fields.
+- The reply also carries the recipient's masked name and their address down to the town (`OrderRecipientName`,
+  `OrderRecipientAddress`), which are kept, and the last four digits of their phone (`phone4`), which are never read.
 
 ## Limitations
 
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name or sender.
 - The system answers a waybill and the number it was handed on under alike; the adapter keeps only the reply whose
   `CNum` is the number asked.
 

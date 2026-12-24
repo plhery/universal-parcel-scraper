@@ -17,14 +17,14 @@ texts and the hand-off to a courier in China are the system's, in [`flowlink.ts`
 ## Notes
 
 - None of the firm's rows has been seen, so their clock is not known: each keeps its wall clock in `local_time`.
-- The reply also carries the recipient's masked name and address and the last four digits of their phone. They
-  are never read.
+- The reply also carries the recipient's masked name and their address down to the town, which are kept, and the
+  last four digits of their phone, which are never read.
 
 ## Limitations
 
 - No parcel of this firm has been seen found, and its own wordings have not been seen: rows are staged by the
   shared wording rules. The live check covers the route and its not-found answer.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name or sender.
 
 ## Numbers
 
