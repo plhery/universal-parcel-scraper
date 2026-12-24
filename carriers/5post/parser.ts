@@ -144,6 +144,7 @@ export function parseFivePost(details: unknown, statuses: unknown, rawOrderId: s
   const deliveredAt = delivered?.time ?? (stage === 'delivered' ? assigned?.iso : undefined);
   const collected = delivered !== undefined && lastMovement(events.slice(events.indexOf(delivered) + 1)) === 'ready_for_pickup';
   const point = stage === 'ready_for_pickup' || collected ? pickupPoint(details) : '';
+  const sender = text(details, 'senderName', 160);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -152,6 +153,7 @@ export function parseFivePost(details: unknown, statuses: unknown, rawOrderId: s
     last_update: updated?.iso ?? null,
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(point ? { pickup_point: point } : {}),
     // The end of the last day, on Moscow's clock.
     ...collectByDay(stage, details.expiredDate),

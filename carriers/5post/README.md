@@ -37,9 +37,9 @@ as Pyaterochka, and to parcel lockers. Tracked through the guest lookup of its a
   has it, though 5Post can send it to a pickup point again. A cancelled order that 5Post already
   had goes back too. `UNDEFINED` ("В работе") and `COMPLETED_BY_PARTNER` say nothing of where the
   parcel is, so they have no stage.
-- The pickup point's name and address are kept while the parcel waits there and once it was
-  collected there, the storage deadline only while it waits. The sender, sums, payment options, opening hours,
-  location ids and the customs broker's contacts are not kept. A guest gets no recipient
+- The sender's name is read, as the shop's. The pickup point's name and address are kept while the
+  parcel waits there and once it was collected there, the storage deadline only while it waits. Sums,
+  payment options, opening hours, location ids and the customs broker's contacts are not kept. A guest gets no recipient
   details and no pickup codes.
 - Shops choose their own order numbers, so two shops' orders can share one. The app then lists
   both and the website asks for phone digits. The adapter cannot tell them apart, so such a

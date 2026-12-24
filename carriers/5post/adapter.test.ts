@@ -61,7 +61,7 @@ describe('5Post HTTP adapter', () => {
     const result = parse(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Получен', last_update: '2026-03-12T17:22:09.903+03:00', expected_delivery: null,
-      delivered_at: '2026-03-12T17:22:09.903+03:00',
+      delivered_at: '2026-03-12T17:22:09.903+03:00', sender_name: 'Пример Маркет',
       pickup_point: 'Постамат в магазине Пятёрочка\nПримерово г, Тестовая ул, 1' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2026-03-12T17:22:09.903+03:00', 'DONE', 'Получен', null, 'delivered'],
@@ -75,8 +75,8 @@ describe('5Post HTTP adapter', () => {
       ['2026-03-02T10:15:00.500+03:00', 'INFORMATION_RECEIVED', 'Ожидается передача заказа в 5post', null, 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
-    // The sender, the broker's contacts, sums and hours are not kept, nor the storage deadline once it was collected.
-    expect(JSON.stringify(result)).not.toMatch(/Пример Маркет|Брокер|broker|1234|22:00|2026-03-17/);
+    // The broker's contacts, sums and hours are not kept, nor the storage deadline once it was collected.
+    expect(JSON.stringify(result)).not.toMatch(/Брокер|broker|1234|22:00|2026-03-17/);
     expect(result).not.toHaveProperty('summary_only');
   });
 
@@ -93,7 +93,8 @@ describe('5Post HTTP adapter', () => {
     ]);
     expect(result).not.toHaveProperty('pickup_point');
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Тестовая|Примерная|Пример"/);
+    expect(result.sender_name).toBe('Пример');
+    expect(JSON.stringify(result)).not.toMatch(/Тестовая|Примерная/);
   });
 
   it('heads the order with its status, which can be newer than the history', () => {
@@ -147,7 +148,7 @@ describe('5Post HTTP adapter', () => {
     });
     expect(parse(fresh, IN_TRANSIT)).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'Ожидается передача заказа в 5post', provider_code: 'INFORMATION_RECEIVED', summary_only: true,
-      last_update: '2026-04-06T19:12:05.410+03:00', expected_delivery: null, events: [] });
+      last_update: '2026-04-06T19:12:05.410+03:00', sender_name: 'Пример', expected_delivery: null, events: [] });
     const working = changed('in-transit', ({ details }) => { details.orderStatus = 'UNDEFINED'; });
     expect(parse(working, IN_TRANSIT)).toMatchObject({ status: 'unknown', last_status_text: 'В работе' });
     expect(parse(working, IN_TRANSIT)).not.toHaveProperty('current_stage');
