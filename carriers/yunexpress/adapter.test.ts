@@ -29,6 +29,8 @@ it.each([
   ["In transit (12)", "in_transit"],
   ["In transit to Sample Parcels", "in_transit"],
   ["Shipment delivered to iMile RDC or Lastmile vendor", "in_transit"],
+  ["Arrived at USPS Regional Facility", "in_transit"],
+  ["Departed USPS Regional Facility", "in_transit"],
   ["Arrived at Origin Hub", "in_transit"],
   ["Departed Destination Hub", "in_transit"],
   ["【Sample DC】Received.", "in_transit"],

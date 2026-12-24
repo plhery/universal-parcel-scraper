@@ -13,7 +13,7 @@ const LABELS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly
 // instant and place; all in `normalizeStatusWording` form.
 const ENGLISH: ReadonlyMap<string, string> = new Map(([
   ['Recolectado', 'Pick-up'], ['En tránsito', 'Shipped'], ['En ruta de entrega', 'Delivery'], ['Entregado', 'Delivered'],
-  ['Paquete con problema', 'Unusual package'], ['已揽件', 'Pick-up'], ['运送中', 'Shipped'], ['派件中', 'Delivery'],
+  ['Paquete con problema', 'Unusual package'], ['已揽件', 'Pick-up'], ['运送中', 'Shipped'], ['派件中', 'Delivery'], ['已签收', 'Delivered'],
 ] as const).map(([other, english]) => [normalizeStatusWording(other), normalizeStatusWording(english)]));
 
 /** A scan's label in English, or as the tracker gives it when no English one is known, in `normalizeStatusWording` form. */

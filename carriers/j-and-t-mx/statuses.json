@@ -14,6 +14,7 @@
     {"wording": "已揽件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "picked_up", "note": "\"Recolectado\" in a Chinese reply: the collection."},
     {"wording": "运送中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "\"En tránsito\" in a Chinese reply, repeated scan after scan.", "template": "on_the_way"},
     {"wording": "派件中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "\"En ruta de entrega\" in a Chinese reply: the round, with the courier in the sentence after it."},
-    {"wording": "En tránsito (Tu envío ha salido de【…】con destino a【…】)", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"}
+    {"wording": "En tránsito (Tu envío ha salido de【…】con destino a【…】)", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
+    {"wording": "已签收", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered", "note": "\"Entregado\" in a Chinese reply: the delivery, with who signed in the sentence after it."}
   ]
 }

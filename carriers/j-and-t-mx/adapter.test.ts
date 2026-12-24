@@ -166,6 +166,9 @@ describe('J&T Express Mexico HTTP adapter', () => {
       ['快件到达 Sample City Hub', 'Sample City Hub', 'in_transit', '运送中'],
       ['已揽件 (您的极兔小哥Sample Courier已取件。)', 'Sample City Branch', 'accepted', undefined],
     ]);
+    // The delivery, whose Chinese and Spanish copies are one scan.
+    expect(moves([['2026-05-14 12:10:00', '已签收', '【Sample City Branch】包裹已签收！签收人是Sample Recipient，如有异常问题或需投诉请拨打网点电话:5500000000']]))
+      .toMatchObject([[expect.stringMatching(/^已签收 \(/), 'Sample City Branch', 'delivered', undefined]]);
     // A sentence in another form, or one with a phone where the next hub should be, follows the label.
     expect(moves([
       ['2026-05-13 22:24:10', 'En tránsito', '【Sample City Hub】Tu envío ha salido de【Sample City Hub】con destino a【5500000000】'],
@@ -327,6 +330,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'en tránsito' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'En ruta de entrega' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'Entregado' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: '已签收' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'Example label' })).toEqual({ kind: 'unknown' });
     // An English reply's labels for the same scans: "Delivery" is the round, at the instant of "En ruta de entrega".
     for (const [label, stage] of [['Pick-up', 'accepted'], ['Shipped', 'in_transit'], ['Delivery', 'out_for_delivery'], ['Unusual package', 'exception']]) {
@@ -365,5 +369,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(policy?.matches?.(worded, spanish)).toBe(true);
     expect(policy?.matches?.({ ...english, description: 'Delivery (Your parcel is on its way)' }, worded)).toBe(true);
     expect(policy?.matches?.(worded, { ...spanish, description: 'En tránsito' })).toBe(false);
+    const delivered = { ...spanish, stage: 'delivered', description: 'Entregado (El paquete ha sido entregado)' };
+    expect(policy?.matches?.({ ...delivered, description: '已签收 (包裹已签收！)' }, delivered)).toBe(true);
   });
 });

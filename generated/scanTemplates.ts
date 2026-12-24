@@ -2640,6 +2640,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en ruta de entrega": ["out_for_delivery","es"],
       "recolectado": ["picked_up","es"],
       "已揽件": ["picked_up","zh"],
+      "已签收": ["delivered","zh"],
       "派件中": ["out_for_delivery","zh"],
       "运送中": ["on_the_way","zh"],
     },
