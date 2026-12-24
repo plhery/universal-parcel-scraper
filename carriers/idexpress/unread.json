@@ -1,0 +1,14 @@
+{
+  "data.invalid[].errorMessage": "The page's sentence for a waybill it does not show; the list it stands in says so already.",
+  "data[].orderNo": "The number of the shop's order.",
+  "data[].scanLineVOS[].bagNo": "The bag the parcel travelled in.",
+  "data[].scanLineVOS[].nextBranchName": "The branch before or after the scan; the one that scanned the parcel is read.",
+  "data[].scanLineVOS[].previousBranchName": "The branch before or after the scan; the one that scanned the parcel is read.",
+  "data[].scanLineVOS[].operationTime": "A second clock of the scan; the page and the app show `recordTime`, which is read.",
+  "data[].scanLineVOS[].operationUserName": "The staff member who made the scan.",
+  "data[].scanLineVOS[].problemCode": "The kind of problem the courier recorded; the scan keeps the page's own sentence, which leaves it out.",
+  "data[].scanLineVOS[].problemType": "The kind of problem the courier recorded; the scan keeps the page's own sentence, which leaves it out.",
+  "data[].senderCityName": "The sender's town, for which a result has no field.",
+  "data[].shippingTime": "When the parcel was collected, which its scan gives.",
+  "total": "The number of records in the reply."
+}

@@ -1,0 +1,7 @@
+{
+  "data.logs[].date_created._nanoseconds": "The fraction of a second; the seconds are read.",
+  "logs[].date_created._nanoseconds": "The fraction of a second; the seconds are read.",
+  "data.logs[].user[]": "The staff member who wrote the log.",
+  "logs[].user[]": "The staff member who wrote the log.",
+  "message": "The service's own word on the call."
+}

@@ -1,0 +1,9 @@
+{
+  "goodsName": "What the goods are.",
+  "latestTrackingDetail.*": "The newest scan again, which the list of scans holds.",
+  "trackingDetails[].level": "The step of the page's progress rail; the scan's code decides the stage.",
+  "msg": "The page's sentence for a number it has no record of.",
+  "receiver.tel": "A telephone number, partly masked.",
+  "sender.tel": "A telephone number, partly masked.",
+  "serviceType": "A code for the kind of service; no page gives its name."
+}

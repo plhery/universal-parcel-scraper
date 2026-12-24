@@ -1,0 +1,20 @@
+{
+  "data[].details[].customerTracking": "A sentence that can name the courier or the recipient with a telephone number.",
+  "data[].details[].remark1": "A sentence that can name the courier or the recipient with a telephone number.",
+  "data[].details[].picUrl": "The address of a photograph of the parcel or its delivery.",
+  "data[].details[].scanTypeName": "The kind of scan in Indonesian, read only when the scan has no status.",
+  "data[].details[].staffName": "The staff member who made the scan.",
+  "data[].details[].uploadTime": "When the scan was sent to the service; the time of the scan itself is read.",
+  "data[].dispatchTime": "When the parcel was sent on, which its scan gives.",
+  "data[].keyword.value": "A changed reply made up by a test.",
+  "services[].slug": "A changed reply made up by a test.",
+  "status": "A changed reply made up by a test.",
+  "data[].packageNumber": "The number of pieces, for which a result has no field.",
+  "data[].packageTotalVolume": "The total for the shipment, which stands again on each of its pieces.",
+  "data[].packageTotalWeight": "The total for the shipment, which stands again on each of its pieces.",
+  "data[].receiverDetailedAddress": "The page shows the parties only after a check of a telephone number.",
+  "data[].receiverName": "The page shows the parties only after a check of a telephone number.",
+  "data[].sendName": "The page shows the parties only after a check of a telephone number.",
+  "data[].sendCode": "How the parcel is handed over, as a code without a name.",
+  "msg": "The service's own word on the call."
+}

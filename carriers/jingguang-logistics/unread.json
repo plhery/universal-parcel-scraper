@@ -1,0 +1,7 @@
+{
+  "data[].billNetwork": "The branch that took the shipment in, again on each row.",
+  "data[].ticketSite": "A part cut out of the row's sentence, a branch, a note or the signer; the sentence itself is read.",
+  "data[].billNetworkMPhone": "The telephone of the branch that took the shipment in.",
+  "data[].billNetworkPhone": "The telephone of the branch that took the shipment in.",
+  "data[].id": "The service's key for the row."
+}

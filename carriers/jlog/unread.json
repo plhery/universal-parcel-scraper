@@ -1,0 +1,11 @@
+{
+  "@context": "The vocabulary and type names of the page's structured data.",
+  "carrier.@type": "The vocabulary and type names of the page's structured data.",
+  "deliveryAddress.@type": "The vocabulary and type names of the page's structured data.",
+  "originAddress.@type": "The vocabulary and type names of the page's structured data.",
+  "carrier.*": "JLog's own name, telephone and site.",
+  "deliveryAddress.*": "It can name another country than the page's own block for the recipient, which is read.",
+  "deliveryStatus": "The shipment's status again; the events give it.",
+  "expectedArrivalUntil": "On a delivered parcel it repeats the clock of the delivery, and no reply for a parcel still on its way has shown it.",
+  "originAddress.*": "The sender's town, for which a result has no field."
+}

@@ -1,0 +1,9 @@
+{
+  "parcel.company": "The page does not say whether the customer is the sender or the recipient.",
+  "parcel.customer": "The page does not say whether the customer is the sender or the recipient.",
+  "parcel.confirmation.signedAt": "The time of the signature again; the delivery's row has its own clock.",
+  "parcel.createdAt": "When the record was made; the history has its own clocks.",
+  "parcel.history[].note": "Free text that can hold a telephone number.",
+  "parcel.parcelName": "What the goods are.",
+  "parcel.pickupLocation": "The address the parcel is collected at, which is the sender's."
+}

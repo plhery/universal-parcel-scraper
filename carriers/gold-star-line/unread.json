@@ -1,0 +1,22 @@
+{
+  "data.message.array.*": "The labels of the page's route table.",
+  "data.message.pod.estimated_time_of_arrival": "When the vessel is due at the port, not when the cargo is delivered.",
+  "data.message.response.blRouteLegs[].arrivalDate*": "When the vessel is due at the port, not when the cargo is delivered.",
+  "data.message.response.finalETA.*": "When the vessel is due at the port, not when the cargo is delivered.",
+  "data.message.pod.*": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.pol.port_of_loading": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.response.blRouteLegs[].port*": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.response.consignmentDetails.consDel": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.response.consignmentDetails.consDelDesc": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.response.consignmentDetails.consPodDesc": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.response.consignmentDetails.consPolDesc": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
+  "data.message.pol.sailingdate": "When the vessel is due to sail.",
+  "data.message.response.blRouteLegs[].sailingDate*": "When the vessel is due to sail.",
+  "data.message.response.blRouteLegs[].vessel*": "The ship and its voyage, for which a result has no field.",
+  "data.message.response.blRouteLegs[].voyage": "The ship and its voyage, for which a result has no field.",
+  "data.message.response.consignmentDetails.consContainerList[].unitActivityList[].vessel*": "The ship and its voyage, for which a result has no field.",
+  "data.message.response.consignmentDetails.consContainerList[].unitActivityList[].voyage": "The ship and its voyage, for which a result has no field.",
+  "data.message.response.consignmentDetails.consContainerList[].cargoType": "The size and kind of the container.",
+  "data.message.result[].*": "The same activities written out for the page's table; the list with their offsets is read.",
+  "message": "The service's own word on the call."
+}

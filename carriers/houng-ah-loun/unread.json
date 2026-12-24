@@ -1,0 +1,22 @@
+{
+  "code": "The HTTP status again, inside the reply.",
+  "shipment_info.delivery_date": "The day the parcel was collected or handed in; the history has its own clocks.",
+  "shipment_info.pickup_date": "The day the parcel was collected or handed in; the history has its own clocks.",
+  "shipment_info.destination_branch_code": "The branch's code; the name of the destination branch is read.",
+  "shipment_info.destination_branch_prefix": "The branch's code; the name of the destination branch is read.",
+  "shipment_info.from_branch_code": "The branch's code; the name of the destination branch is read.",
+  "shipment_info.from_branch_prefix": "The branch's code; the name of the destination branch is read.",
+  "shipment_info.freight_currency": "The charge for the carriage.",
+  "shipment_info.total_freight": "The charge for the carriage.",
+  "shipment_info.from_branch": "The branch the parcel was handed in at, for which a result has no field.",
+  "shipment_info.item_count": "The number of pieces, for which a result has no field.",
+  "shipment_info.total_pieces": "The number of pieces, for which a result has no field.",
+  "shipment_info.order_type": "The kind of order, not a service's name.",
+  "shipment_info.transportation_type": "The kind of order, not a service's name.",
+  "shipment_info.parcel_category_name": "What the goods are.",
+  "shipment_info.receiver_phone_number": "The recipient's telephone number.",
+  "shipment_info.status": "The summary's status, which still reads as a delivery on a return; the history decides.",
+  "shipment_info.total_dimension_length": "One number for the parcel's size, without its sides.",
+  "shipment_info.volume_unit": "The unit of a volume the reply does not give.",
+  "tracking_events[].place[]": "A changed reply made up by a test."
+}

@@ -1,0 +1,16 @@
+{
+  "shipment.DOPU": "The slot and the way the sender hands the parcel over.",
+  "shipment.collectionDate": "The slot and the way the sender hands the parcel over.",
+  "shipment.time": "The slot and the way the sender hands the parcel over.",
+  "shipment.packages[].packageID": "The number of the package within the shipment.",
+  "shipment.packages[].packingType": "Whether JustShip packs the parcel, which is no size or service.",
+  "shipment.packages[].verifiedVolumetricWeight": "The weight worked out from the sides; the parcel's own weight is read.",
+  "shipment.packages[].volumetricWeight": "The weight worked out from the sides; the parcel's own weight is read.",
+  "shipment.senderCountry": "The sender's country, for which a result has no field.",
+  "shipment.submissionDateTime": "When the order was placed, which is no scan.",
+  "shipment.topupButton": "A setting of the page's payment button.",
+  "trackingHistory[].fromLocation*": "The two ends of the leg by their kind; the place of the scan itself is read.",
+  "trackingHistory[].toLocation*": "The two ends of the leg by their kind; the place of the scan itself is read.",
+  "trackingHistory[].id": "The service's key for the row.",
+  "trackingHistory[].trackingInfoID": "The service's key for the row."
+}

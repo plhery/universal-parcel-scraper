@@ -1,0 +1,5 @@
+{
+  "consigneeReference": "A reference of the sender, the recipient or the depot.",
+  "consignorReference": "A reference of the sender, the recipient or the depot.",
+  "depShipmentNumber": "A reference of the sender, the recipient or the depot."
+}

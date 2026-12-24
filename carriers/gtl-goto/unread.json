@@ -1,0 +1,13 @@
+{
+  "code.value": "A changed reply made up by a test.",
+  "data.history[].hub_name.name": "A changed reply made up by a test.",
+  "data.history[].status[]": "A changed reply made up by a test.",
+  "data.detail.service_code": "A code for the service; the reply does not give its name.",
+  "data.detail.weight": "A weight without a unit.",
+  "data.history[].metadata.actor.*": "The system or person that made the scan; the courier of the round is read from its own field.",
+  "data.history[].metadata.hub.hub_code": "The hub's code and place again beside its name, which is read.",
+  "data.history[].metadata.location.*": "The hub's code and place again beside its name, which is read.",
+  "data.history[].metadata.status_platform": "The selling platform's word for the scan; GTL's own code is read.",
+  "data.history[].proof": "The address of a photograph of the delivery.",
+  "message": "The service's own word on the call."
+}
