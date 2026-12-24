@@ -26,10 +26,11 @@ links open; no account, postcode or browser needed.
 - The status code stages the answer, whatever the wording, which varies by attempt: a parcel
   back at its facility after a failed attempt keeps the facility's code with a wording that an
   attempt is scheduled. The codes are those the page's script lists.
-- The estimate is the latest end of the window the page gives. A delivered parcel takes its
+- The estimate is the window the page gives. A delivered parcel takes its
   actual delivery time, else the time its status changed.
 - The merchant is kept as the sender, and the recipient's address and, when the page gives it,
-  name are kept. The Dasher's first name and position and the proof of delivery are left out.
+  name are kept, and on the round the Dasher's first name and initial. The Dasher's position and
+  the proof of delivery are left out.
 - Only DashLink's numbers, DD and fifteen letters and digits, are taken. The page also opens a
   merchant's own Drive delivery ids, which have no fixed shape. Detection offers DoorDash, at low
   confidence, only when the fifteen include a letter: DD and fifteen digits is Colis Privé's.

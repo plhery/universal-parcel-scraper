@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DOORDASH_TRACKING } from './adapter.js';
 import { normalizeDoorDashNumber, parseDoorDash } from './parser.js';
 import { statusMap } from './status.js';
@@ -42,14 +43,16 @@ describe('DoorDash order page', () => {
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       provider_code: 'enroute_to_consumer_order', last_status_text: 'Heading to you',
       last_update: '2026-12-05T20:14:05.120Z', expected_delivery: '2026-12-05T22:40:00Z',
-      sender_name: 'Example Store', receiver_address: '1 Example Street\nSpringfield, IL 62701', summary_only: true, events: [],
+      expected_delivery_from: '2026-12-05T22:20:00Z', sender_name: 'Example Store', receiver_address: '1 Example Street\nSpringfield, IL 62701',
+      courier_name: 'Alex S', summary_only: true, events: [],
     });
   });
 
-  it('reads the recipient\'s name when the page gives it, and leaves out the courier\'s position', () => {
+  it('reads the recipient\'s name when the page gives it, and the courier\'s but not their position', () => {
     const named = withOrder('"consumerDetails":{"name":"$undefined"', '"consumerDetails":{"name":"Jane Example"');
     expect(parseDoorDash(named, number)).toMatchObject({ receiver_name: 'Jane Example' });
-    expect(JSON.stringify(parseDoorDash(onRound, number))).not.toMatch(/Alex|39\.80/);
+    expect(JSON.stringify(parseDoorDash(onRound, number))).not.toMatch(/39\.80/);
+    expect(viewerText(parseDoorDash(named, number))).not.toMatch(/Alex|Jane|Example Street/);
   });
 
   it('dates a delivery by its actual time and gives no estimate after it', () => {
@@ -58,6 +61,8 @@ describe('DoorDash order page', () => {
     expect(parseDoorDash(delivered, number)).toMatchObject({
       status: 'delivered', current_stage: 'delivered', delivered_at: '2026-12-05T22:31:09Z', expected_delivery: null,
     });
+    expect(parseDoorDash(delivered, number)).not.toHaveProperty('expected_delivery_from');
+    expect(parseDoorDash(delivered, number)).not.toHaveProperty('courier_name');
   });
 
   it('keeps a status code the map does not know as unknown, with its wording', () => {
