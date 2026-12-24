@@ -36,6 +36,17 @@ describe('ShyExpress', () => {
     expect(parseShyExpressReply(found, 'SHY0000000017').canonical_tracking_number).toBeUndefined();
   });
 
+  it('gives the channel, the destination country and the transfer number the page’s columns name', () => {
+    const own = parseShyExpressReply(found, 'SHY0000000017');
+    expect(own).toMatchObject({ service_name: 'EXAMPLE-LINE', destination_country_name: '美国', delivery_tracking_number: 'TRK0000000017' });
+    // Asked by the transfer number, the parcel has no other delivery number.
+    expect(parseShyExpressReply(found, 'TRK0000000017')).not.toHaveProperty('delivery_tracking_number');
+    expect(parseShyExpressReply(withOrder({ des: 'US' }), 'SHY0000000017')).toMatchObject({ destination_country: 'US' });
+    const bare = parseShyExpressReply(withOrder({ des: '-', expressModelCode: null, transferNum: null }), 'SHY0000000017');
+    for (const field of ['service_name', 'destination_country', 'destination_country_name', 'delivery_tracking_number']) expect(bare).not.toHaveProperty(field);
+    expect(parseShyExpressReply(withOrder({ transferNum: 'SHY0000000017' }), 'SHY0000000017')).not.toHaveProperty('delivery_tracking_number');
+  });
+
   it('stages by the order’s state when no row is read, keeps a completed or returned state, and keeps a written clock', () => {
     const unread = (status: number) => withOrder({ status }, [{ time: 1795140000000, location: '深圳', info: '货物已入库' }]);
     expect(parseShyExpressReply(unread(21), 'SHY0000000017')).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });

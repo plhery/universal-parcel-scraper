@@ -9,6 +9,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -75,8 +76,8 @@ function rowTime(value: unknown): { time: string } | { local_time: string } {
  * The reply for one number. The entry that names it by its waybill (`waybillNum`) or transfer
  * (`transferNum`) number is read; its rows give a time, a place (`standardLocation`, else `location`) and
  * words (`standardInfo`, else `info`). Rows are staged by the shared wording rules, then by the order's
- * state when none is read; a completed or returned state is kept over a row's wording. The channel and
- * the destination are not read.
+ * state when none is read; a completed or returned state is kept over a row's wording. The channel, the
+ * destination country and the transfer number are read under the headings of the page's table.
  */
 export function parseShyExpressReply(body: string, raw: string): CarrierResult {
   const number = normalizeShyExpressNumber(raw);
@@ -129,7 +130,11 @@ export function parseShyExpressReply(body: string, raw: string): CarrierResult {
   const stage = terminal ? state : fromRows ?? state;
   const source = !terminal && fromRows ? lead!.stage_source ?? 'carrier_map' : 'carrier_map';
   const delivered = stage === 'delivered' && fromRows === 'delivered' ? lead : undefined;
-  const waybill = held.numbers[0]!;
+  const [waybill, transfer] = held.numbers as [string, string];
+  // The page's columns: 运输渠道 (channel), 目的国家 (destination country) and 转单号 (transfer number).
+  const channel = text(held.order.expressModelCode, 80);
+  const destination = text(held.order.des, 80);
+  const country = countryCode(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -139,6 +144,9 @@ export function parseShyExpressReply(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(waybill && waybill !== number && NUMBER.test(waybill) ? { canonical_tracking_number: waybill } : {}),
+    ...(transfer !== number && transfer !== waybill && NUMBER.test(transfer) ? { delivery_tracking_number: transfer } : {}),
+    ...(country ? { destination_country: country } : /\p{L}{2}/u.test(destination) ? { destination_country_name: destination } : {}),
+    ...(/\p{L}{2}/u.test(channel) ? { service_name: channel } : {}),
     events,
   };
 }

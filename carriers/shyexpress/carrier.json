@@ -28,7 +28,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "delivery_tracking_number",
+    "service_name"
   ],
   "portal": {
     "url": "https://tms.shyexpress.com/service/track/list?waybillNum={trackingNumber}",
@@ -40,18 +43,19 @@
       "location",
       "canonical_tracking_number",
       "related_tracking_numbers",
-      "destination_country"
+      "destination_country",
+      "service_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
-    ],
-    "discarded": [
+      "canonical_tracking_number",
       "related_tracking_numbers",
-      "destination_country"
+      "destination_country",
+      "service_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight"

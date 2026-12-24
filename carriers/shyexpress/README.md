@@ -23,7 +23,9 @@ hyphens and underscores, with a digit.
   order's state code, as the page names it, stages the parcel when no row is read, and a completed or
   returned state is kept over a row's wording.
 - When the number asked is the transfer number, the waybill number is the canonical number.
-- The channel, the destination and the transfer number are not read.
+- The page's columns name the channel (运输渠道), which is the service, the destination country (目的国家)
+  and the transfer number (转单号), under which the parcel goes on: it is the delivery number, without a
+  carrier, as the tracker names none.
 
 ## Limitations
 
