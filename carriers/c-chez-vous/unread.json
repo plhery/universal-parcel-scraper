@@ -1,0 +1,8 @@
+{
+  "eDealer.address": "The shop's address.",
+  "parcels[].articles[].name": "What the customer bought.",
+  "parcels[].mail": "The recipient's e-mail address.",
+  "parcels[].mobile": "The recipient's own phone.",
+  "parcels[].parcel_number": "The carrier's internal number of a parcel, which its page doesn't show.",
+  "parcels[].reference": "The shop's reference of an article."
+}

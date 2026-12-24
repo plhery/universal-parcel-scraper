@@ -1,0 +1,7 @@
+{
+  "data.pairs[].booking_date": "The day the item was booked, for which a result has no field.",
+  "data.pairs[].events[].Bag_ID": "The bag the item travels in.",
+  "data.pairs[].events[].Event_Name": "The code of the scan, whose status is read.",
+  "data.pairs[].events[].Item_Type": "The kind of mail, such as a registered letter: no page calls it a service.",
+  "data.pairs[].events[].Status[]": "A changed reply made up by a test."
+}

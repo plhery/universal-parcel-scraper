@@ -1,0 +1,12 @@
+{
+  "tracking[].adress_receiver": "The recipient's address, in a reply asked only for a code whose page has no history: it proves that the code exists, and there is no result to put it in.",
+  "tracking[].name_receiver": "The recipient's name, in a reply asked only for a code whose page has no history: it proves that the code exists, and there is no result to put it in.",
+  "tracking[].date_*": "A clock of the reply that only proves that a code without history exists.",
+  "tracking[].event_": "The state in the reply that only proves that a code without history exists.",
+  "tracking[].id_*": "A key of the reply that only proves that a code without history exists.",
+  "tracking[].keep_period": "How many days an office keeps the item, in the reply that only proves that a code without history exists.",
+  "tracking[].name_destination": "The country the item goes to, in the reply that only proves that a code without history exists.",
+  "tracking[].name_o*": "Where the item comes from, in the reply that only proves that a code without history exists.",
+  "tracking[].parcel_type": "The kind of item, in the reply that only proves that a code without history exists.",
+  "tracking[].weight_real": "The weight, in the reply that only proves that a code without history exists."
+}

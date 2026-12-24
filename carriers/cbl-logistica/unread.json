@@ -1,0 +1,21 @@
+{
+  "*$id": "The running number of a record in the reply.",
+  "ClientErrors[].*": "The number and the field of an error reply, whose words are read.",
+  "ServerErrors[].Number": "The number of an error reply, whose words are read.",
+  "data.datos_expedicion.BULTOS": "The number of pieces, for which a result has no field.",
+  "data.datos_expedicion.DELE_PROP": "The branch the sender belongs to.",
+  "data.datos_expedicion.DESTINO": "The branch that delivers, while the recipient's own address is read.",
+  "data.datos_expedicion.DIA": "The day of the week of the delivery date.",
+  "data.datos_expedicion.EMAIL_*": "The e-mail address of a branch.",
+  "data.datos_expedicion.F_RECOGIDA": "The day the shipment was collected from its sender, which the history tells.",
+  "data.datos_expedicion.F_SITUACION": "When the present state was set, which the history tells.",
+  "data.datos_expedicion.GUID": "The key of the shipment's documents.",
+  "data.datos_expedicion.NENVIO[]": "A changed reply made up by a test.",
+  "data.datos_expedicion.OBSER1": "The sender's free remarks, which hold phones.",
+  "data.datos_expedicion.ORIGEN": "The branch the shipment comes from.",
+  "data.datos_expedicion.REFERENCIA": "The sender's own reference.",
+  "data.datos_expedicion.TELEFONO_*": "The phone of a branch.",
+  "data.datos_expedicion.VOL": "The volume, for which a result has no field.",
+  "data.imagenes[].Tipo*": "The kind of document, such as a signed delivery note.",
+  "data.imagenes[].ViewURL": "The link to a signed document."
+}

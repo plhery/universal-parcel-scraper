@@ -1,0 +1,23 @@
+{
+  "[].customerActions[].*": "What the forwarder with an account can do on the site.",
+  "[].flightPlan.segmentDetails[].booking*": "The booking of a planned flight: only the milestones are scans.",
+  "[].flightPlan.segmentDetails[].modeCode*": "Whether a planned leg goes by air or by road.",
+  "[].flightPlan.segmentDetails[].total*": "The pieces, weight and volume booked on one leg: the waybill's weight is read.",
+  "[].flightPlan.segmentDetails[].transport*": "The clocks of a leg's flight: the milestones tell when the goods left and arrived.",
+  "[].flightPlan.segmentDetails[].vehicleType": "The type of the aircraft or truck of a leg.",
+  "[].milestones.events[].modeCode*": "Whether the leg goes by air or by road: the milestone's wording is read.",
+  "[].milestones.events[].totalGrossWeight.*": "The weight of the pieces a milestone counts: the waybill's weight is read.",
+  "[].milestones.events[].validationStatus": "How the airline's system took the message.",
+  "[].myCargoDropOff.*": "Where and until when the forwarder may hand in the goods.",
+  "[].myCargoPickup.pickUpStationDetails.pickUpAddress.l*itude": "The position of the warehouse, whose name and address are read.",
+  "[].myCargoPickup.pickUpTimings.*": "The history of the pickup estimate: the page's present one is read.",
+  "[].shipment.estimatedPickupTime.*": "The pickup estimate again.",
+  "[].shipment.lastUpdatedTime.*": "When the record last changed, not a scan.",
+  "[].shipment.latestAcceptanceTime.*": "Until when the forwarder may hand in the goods.",
+  "[].shipment.shipmentStage.*": "The wide step of the shipment, which the milestones tell with their times.",
+  "[].shipmentCharacteristics.airlineProductIdentifier": "The code of the product, whose name is read.",
+  "[].shipmentCharacteristics.commodity*": "What the goods are.",
+  "[].shipmentCharacteristics.specialHandling[].code": "The handling codes of the goods.",
+  "[].shipmentCharacteristics.totalVolume.*": "The volume, for which a result has no field.",
+  "[].shipmentLabels[].*": "The site's badges for the forwarder, such as a delivery before the latest hour."
+}

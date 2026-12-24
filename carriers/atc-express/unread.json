@@ -1,0 +1,9 @@
+{
+  "goods.currency": "The currency of the goods' price.",
+  "goods.items[].*": "What the shop sold, with its price, link and weight: the total weight is read.",
+  "goods.price": "The price of the goods.",
+  "messages[]": "The words of the not-found answer, which its status tells.",
+  "orderDatetime": "When the order was placed with the shop.",
+  "orderId": "The shop's order number.",
+  "routes[].routeId": "The number of a leg of the route."
+}

@@ -1,0 +1,15 @@
+{
+  "created": "When the order was booked.",
+  "currentStatusDescription": "The page's general sentence on the state.",
+  "currentStatusHeader": "The state as the page's headline: the scans are read.",
+  "orderId": "The order's own reference.",
+  "orderType": "The number of the kind of order.",
+  "packages[].contents": "What is in the package.",
+  "packages[].packageId": "The package's own label, whose shape no real shipment has shown.",
+  "packages[].statuses[].l*itude": "Where the driver's phone stood, which can be the recipient's door.",
+  "packages[].statuses[].photos[]": "Photos of the delivery.",
+  "packages[].statuses[].signatures[]": "Pictures of the signature.",
+  "packages[].volume": "The volume, for which a result has no field.",
+  "supportUrl": "The page of the customer service.",
+  "userId": "The key of the customer's account."
+}

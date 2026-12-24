@@ -1,0 +1,13 @@
+{
+  "data.from_area": "Where the consignment comes from, for which a result has no field.",
+  "data.trajectory[].sign_user_name": "A changed reply made up by a test.",
+  "data[].from_*": "The sender's street and postcode.",
+  "data[].goods_num*": "The number of items, for which a result has no field.",
+  "data[].to_address": "The recipient's street, which the page doesn't show: the area it shows is read.",
+  "data[].to_post_code": "The recipient's postcode, which the page doesn't show: the area it shows is read.",
+  "data[].trajectory[].high_light": "Whether the page draws the row in colour.",
+  "data[].trajectory[].loading_num": "How many items were loaded on the van.",
+  "data[].trajectory[].send_goods_img[]": "Photos of the delivery.",
+  "data[].trajectory[].sign_user_img": "A picture of the signature.",
+  "time": "The clock of the reply."
+}

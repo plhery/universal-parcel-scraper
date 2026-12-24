@@ -1,0 +1,4 @@
+{
+  "errors[].locations[].*": "Where in the query an error lies.",
+  "errors[].path[]": "Which part of the query an error answers."
+}

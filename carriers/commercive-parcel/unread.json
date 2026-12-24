@@ -1,0 +1,9 @@
+{
+  "carrier": "Commercive Parcel's own name.",
+  "results[].destination_country": "The destination country again.",
+  "results[].origin*ountry": "The country the parcel comes from, for which a result has no field.",
+  "results[].proofOfDelivery.photos[]": "Photos of the delivery.",
+  "results[].service.code": "The code of the service, whose name is read.",
+  "results[].shipping_info.recipient_address.country": "The destination country again.",
+  "results[].shipping_info.shipper_address.country": "The country the parcel comes from, for which a result has no field."
+}

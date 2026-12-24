@@ -1,0 +1,17 @@
+{
+  "{}[].data.details.specialInstructions": "The shipper's instructions for the freight, which name contacts and their phones.",
+  "{}[].data.details.totalPieces": "The number of pieces, for which a result has no field.",
+  "{}[].data.phase": "The wide step of the shipment: its status and the progress rail are read.",
+  "{}[].data.transitStatus.pickedUp": "The pickup's time again: the pickup date the page shows is read.",
+  "{}[].data.transitStatus.serviceCenters.*.airlineCode": "ABF's code of its service center, whose town is read.",
+  "{}[].data.transitStatus.serviceCenters.*.contacts.*": "The office phones of ABF's service center.",
+  "{}[].data.transitStatus.serviceCenters.*.mailingAddress.*": "The postal address of ABF's service center, whose town is read.",
+  "{}[].data.transitStatus.serviceCenters.*.number": "ABF's number of its service center, whose town is read.",
+  "{}[].data.transitStatus.serviceCenters.*.physicalAddress.latLong.*": "Where ABF's service center stands: the pickup and the delivery take place at a customer's.",
+  "{}[].data.transitStatus.serviceCenters.*.physicalAddress.street1": "The street of ABF's service center, whose town is read.",
+  "{}[].data.transitStatus.status.text": "A changed reply made up by a test.",
+  "{}[].href": "The service's own link to the record.",
+  "{}[].meta.page-hint": "Which layout the page should take.",
+  "{}[].meta.security": "How much of the shipment a visitor without an account may see.",
+  "{}[].type": "The kind of record in the list."
+}

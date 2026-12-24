@@ -1,0 +1,13 @@
+{
+  "DestTruck*": "The trucking firm at the destination airport, its address and remarks.",
+  "FrieghtDisp.*": "The map's copy of the waybill, its flights and their airports: the waybill and its statuses are read.",
+  "LstFrieghtDtlEnhanced[].*Date*": "The planned day of the flight, in several forms: a status's own time is read.",
+  "LstFrieghtDtlEnhanced[].*Time": "The planned hours of the flight: a status's own time is read.",
+  "LstFrieghtDtlEnhanced[].IssueCode": "The booking state of a flight.",
+  "LstFrieghtDtlEnhanced[].LstULDDetail[].*": "The containers and pallets the goods fly in.",
+  "LstFrieghtDtlEnhanced[].SendReceive": "Whether the airline's message was sent or received.",
+  "LstFrieghtDtlEnhanced[].Weight": "The weight of a leg: the waybill's is read.",
+  "LstStatus[]": "The codes of the statuses again.",
+  "MasterSeq": "The key of the record.",
+  "TotalHAWB*": "The count, pieces and weight of the forwarder's own waybills under this one."
+}

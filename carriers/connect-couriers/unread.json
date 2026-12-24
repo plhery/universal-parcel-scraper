@@ -1,0 +1,12 @@
+{
+  "data.packageData[].packageDetails.packageOrder": "The place of the piece in its consignment.",
+  "data.packageData[].packageDetails.packageType": "The kind of package.",
+  "data.packageData[].recipient.country": "The destination country in words: its code is read.",
+  "data.packageData[].shipper.country": "The country the parcel comes from, for which a result has no field.",
+  "data.packageData[].stageDateTime": "The newest scan's time again.",
+  "data.trackingHistory[].groupDate": "The day the page groups the scans under.",
+  "data.trackingHistory[].items[].packageCount": "How many pieces the scan counts.",
+  "data.trackingHistory[].items[].stageStatus[]": "A changed reply made up by a test.",
+  "data.trackingHistory[].items[].username": "The staff account behind the scan.",
+  "data.trackingSummary[].*": "The progress rail: the scans are read."
+}

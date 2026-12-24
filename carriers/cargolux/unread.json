@@ -1,0 +1,12 @@
+{
+  "trackings[].airportEvents[].events[].airportCode": "The station again: the group the event stands in names it.",
+  "trackings[].airportEvents[].events[].time*": "The event's time in other forms: the one with the station's offset is read.",
+  "trackings[].airportEvents[].events[].weight": "The weight of the pieces an event counts: the waybill's weight is read.",
+  "trackings[].shipmentSummary.agent": "The forwarder that booked the waybill, which is not the sender of the goods.",
+  "trackings[].shipmentSummary.handlingCodes": "The handling codes of the goods.",
+  "trackings[].shipmentSummary.origin": "The airport the goods come from, for which a result has no field.",
+  "trackings[].shipmentSummary.shipmentDescription": "What the goods are.",
+  "trackings[].shipmentSummary.statedVolume": "The volume, for which a result has no field.",
+  "trackings[].unitOfMeasures.length": "The unit of a length, and the reply gives none.",
+  "trackings[].unitOfMeasures.volume": "The unit of the volume, for which a result has no field."
+}

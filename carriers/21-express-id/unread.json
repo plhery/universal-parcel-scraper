@@ -1,0 +1,11 @@
+{
+  "pod[].branch_id": "The key of the branch the parcel was sent from, the same on every row.",
+  "pod[].city": "The city the parcel was sent from, the same on every row, also of scans made elsewhere.",
+  "pod[].customer_id": "The sender's account with the courier.",
+  "pod[].messenger_id": "The staff number of the driver who collected the parcel.",
+  "pod[].messenger_name": "The driver who collected the parcel from its sender, not the one who delivers it.",
+  "pod[].status_position": "Whether the row was written at a branch or the head office.",
+  "pod[].vdate": "The day the waybill was made out, the same on every row.",
+  "pod[].vtime": "The hour the waybill was made out, the same on every row.",
+  "status[].Status": "The state again: the rows, which give it with its time, are read."
+}

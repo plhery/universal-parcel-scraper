@@ -1,0 +1,13 @@
+{
+  "CREATE_DAT": "When the waybill was entered.",
+  "CREATORNAME_VCHR": "The clerk who entered the waybill.",
+  "FREIGHTNAME_VCHR": "What the goods are.",
+  "FROMREGIONNAME_VCHR": "The town the goods come from, for which a result has no field.",
+  "*operateman": "The clerk who recorded the row.",
+  "*rownum": "The row's place in the list.",
+  "amount_int": "The number of pieces, for which a result has no field.",
+  "createdeptname_vchr": "The branch that entered the waybill.",
+  "haoshi": "How long the goods have been under way.",
+  "notestatus_int": "The number of the waybill's state, which the rows tell in words.",
+  "weblink": "The firm's website."
+}

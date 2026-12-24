@@ -1,0 +1,21 @@
+{
+  "*.created": "When a record was written into the forwarder's system.",
+  "*.createdBy": "The name of the software that wrote a record.",
+  "*.lastModified": "When a record was last written in the forwarder's system.",
+  "*.lastModifiedBy": "The name of the software that wrote a record.",
+  "*.id": "The key of a record.",
+  "*.objectID": "The key of the record another belongs to.",
+  "*.objectType": "The kind of record another belongs to.",
+  "data.container.containerSizeType.*": "The size class of the sea container.",
+  "data.container.weight.measure*ID": "The key of the kind of weight or of its unit, whose names are read.",
+  "data.destination.*ocationType*": "The kind of place, a customer's or a delivery's.",
+  "data.destination.locationID": "The key of the place.",
+  "data.origin.*ocationType*": "The kind of place, a customer's or a pickup's.",
+  "data.origin.locationID": "The key of the place.",
+  "data.events[].jobID": "The key of the consignment.",
+  "data.events[].supplyChain*ID": "The key of a party of the consignment.",
+  "data.events[].timeZone*": "The name of New Zealand's zone: the event's offset is read from its two clocks.",
+  "data.jobType*": "The kind of consignment.",
+  "data.pickupRequiredBy.date*": "Until when the goods should be collected from the sender.",
+  "data[].status": "A changed reply made up by a test."
+}
