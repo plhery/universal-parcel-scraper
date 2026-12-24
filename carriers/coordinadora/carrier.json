@@ -54,11 +54,11 @@
       "history",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination",
       "progress_rail",
       "pickup_point",
       "office_opening_hours",

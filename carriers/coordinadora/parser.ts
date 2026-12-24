@@ -99,7 +99,8 @@ function readRow(row: Record<string, unknown>, order: number): Row | null {
  * holds the guide's states, the newest of each step, and `novedad` its
  * incidents, both newest first. A guide Coordinadora does not know has the
  * single state `0`, which the tracker reports as not found. A full record
- * names the guide; a short one, kept for an old or unused guide, does not.
+ * names the guide and its towns; a short one, kept for an old or unused
+ * guide, does not. The destination, "TOWN (DEP)", is the recipient's.
  */
 export function parseCoordinadora(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCoordinadoraNumber(raw);
@@ -139,6 +140,8 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
       return true;
     }).sort((a, b) => b.at - a.at || a.order - b.order);
   const events = ordered.map(({ event }) => event);
+  const destination = text(entry, 'destino');
+  const town = /\p{L}{2}/u.test(destination) ? { receiver_address: destination } : {};
 
   if (!events.length) {
     // An undated state alone: a guide made and never handed over, or an unused one.
@@ -152,6 +155,7 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
       provider_code: code,
       last_update: null,
       expected_delivery: null,
+      ...town,
       summary_only: true,
       events: [],
     };
@@ -170,6 +174,7 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
+    ...town,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

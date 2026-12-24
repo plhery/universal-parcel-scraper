@@ -10,6 +10,7 @@ import { normalizeCoordinadoraNumber, parseCoordinadora } from './parser.js';
 import { coordinadoraStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '12300000011';
 const IN_TRANSIT = '12300000022';
@@ -50,7 +51,8 @@ describe('Coordinadora HTTP adapter', () => {
     const result = parseCoordinadora(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADA', last_update: '2026-05-08T16:42:05-05:00', expected_delivery: null,
-      delivered_at: '2026-05-08T16:42:05-05:00' });
+      delivered_at: '2026-05-08T16:42:05-05:00', receiver_address: 'PUEBLO EJEMPLO (DEP)' });
+    expect(viewerText(result)).not.toMatch(/PUEBLO/);
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.description, event.stage ?? null]))
       .toEqual([
         ['2026-05-08T16:42:05-05:00', '6', 'ENTREGADA', 'delivered'],
@@ -64,8 +66,8 @@ describe('Coordinadora HTTP adapter', () => {
         ['2026-05-05', '1', 'A RECIBIR POR COORDINADORA', 'registered'],
       ]);
     expect(result.events!.at(-1)).not.toHaveProperty('time');
-    // Towns, the pickup point and the complaints stay out.
-    expect(JSON.stringify(result)).not.toMatch(/MUESTRA|EJEMPLO|droop|reporte|solucion/i);
+    // The origin, the pickup point and the complaints stay out.
+    expect(JSON.stringify(result)).not.toMatch(/MUESTRA|droop|reporte|solucion/i);
   });
 
   it('keeps the last state’s stage under a delay notice and drops a state without a date', () => {
