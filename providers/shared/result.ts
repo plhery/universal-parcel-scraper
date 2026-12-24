@@ -1385,6 +1385,8 @@ const PIN_CODE_UPDATE = /^pin ?code of the destination updated to \d{6}[.!]?$/i;
 // The recipient's choice of a DHL ServicePoint in Poland, which 17TRACK relays and which can come before the sender posts
 // the parcel: the shared rules read a collection from the sender in it (carriers/dhl-ecommerce-pl).
 const POINT_CHOSEN = /^recipient['’]s decision: shipment to be picked up in person in dhl servicepoint[.!]?$/i;
+// InPost UK applying the choices the recipient saved in their account, before it has the parcel or on the way.
+const PREFERENCES_APPLIED = /^we['’]ll apply your my account preferences to this parcel delivery[.!]?$/i;
 
 // Customs refusing the parcel, which the shared rules read as an exception: the provider keeps that reading.
 const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
@@ -1393,7 +1395,7 @@ const CUSTOMS_REFUSAL = /\brefusal\b|\bfailed to clear\b|\breturn allowed\b/i;
 export function isMessageRow(description: string): boolean {
   const wording = description.trim();
   return DPD_DELAY_NOTICE.test(wording) || ADDRESSEE_ALERT.test(wording) || ATTEMPT_POSITION.test(wording) || DELAY_MESSAGE.test(wording)
-    || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording) || PIN_CODE_UPDATE.test(wording) || POINT_CHOSEN.test(wording);
+    || DPD_PL_NOTICE.test(wording) || REDIRECT_NOTICE.test(wording) || PIN_CODE_UPDATE.test(wording) || POINT_CHOSEN.test(wording) || PREFERENCES_APPLIED.test(wording);
 }
 
 // A forwarder's feed, as ParcelsApp relays it, gives China Post's scans with the town and its six-digit postcode before

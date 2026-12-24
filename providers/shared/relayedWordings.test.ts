@@ -76,6 +76,7 @@ describe('whole sentences providers relay', () => {
     'Delivery notice(Last mile courier=Sample. Tracking No.: AB123456789 Tel: 000)', 'Hora estimada de salida 12/18 18:55',
     'Delivery Delay, Local Weather Issue, Sample City, UT 00000', 'Hold at location', 'Collection',
     'Recipient’s decision: shipment to be picked up in person in DHL ServicePoint',
+    "We'll apply your My Account preferences to this parcel delivery",
   ])('leaves %s without a step, with the reason', (wording) => {
     expect(classifyEvent(wording).stage_source).toBe('none');
     const answer = statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording });
