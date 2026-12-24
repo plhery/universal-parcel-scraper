@@ -12,6 +12,8 @@ import { omgoStage } from './status.js';
 export const OMGO_MAX_BYTES = 1_000_000;
 export const OMGO_ENDPOINT = 'https://omgoexpress.cn/wp-admin/admin-ajax.php';
 const PROVIDER = 'OMGO';
+// GOFO France's delivery names where it left the parcel: "Delivered by Mailbox, PIN: No, Door NO: -.".
+const LEFT_AT = /^delivered by (mailbox)\b/i;
 const challenge = (text: string) => /<title>\s*Just a moment|cf-chl-|challenge-platform|cf-turnstile/i.test(text);
 
 export function normalizeOmgoNumber(raw: string): string {
@@ -112,9 +114,11 @@ export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierR
   const stage = milestone?.stage as Stage | undefined;
   const destination = clean(parcel.destinationCountry, 100);
   const service = clean(parcel.shippingMethod, 80);
+  const leftAt = stage === 'delivered' ? LEFT_AT.exec(milestone!.description!)?.[1] : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: milestone!.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: null, ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
-    ...(service ? { service_name: service } : {}), ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
+    ...(service ? { service_name: service } : {}), ...(leftAt ? { delivery_note: leftAt } : {}),
+    ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

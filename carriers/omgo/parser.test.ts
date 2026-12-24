@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { finishAdapterAnswer } from '../../core/adapter/run.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeOmgoNumber, parseOmgoNonce, parseOmgoTrackingJson } from './parser.js';
 import { omgoStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -148,6 +149,18 @@ describe('OMGO tracking parser', () => {
     expect(omgoStage('Inbound scan【Another reference 2】')).toBe('in_transit');
     // The last-mile carrier taking the parcel in after the import release: not yet the round.
     expect(omgoStage('Arrived At The Delivery Company')).toBe('in_transit');
+  });
+
+  it('tells the owner that GOFO left the parcel in the mailbox', () => {
+    const delivered = (message: string) => {
+      const value = payload();
+      value.data.tracking_data[0].trackHistory.unshift({ location: '', time: '2026-01-06 11:00', message });
+      return finishAdapterAnswer('omgo', parse(value));
+    };
+    const result = delivered('Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）');
+    expect(result.delivery_note).toBe('Mailbox');
+    expect(viewerText(result)).not.toContain('Mailbox');
+    expect(delivered('Delivered.')).not.toHaveProperty('delivery_note');
   });
 
   it('rejects malformed JSON and blocked HTML distinctly', () => {

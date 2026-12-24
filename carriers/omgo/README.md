@@ -15,7 +15,9 @@ posts the nonce and whole number as multipart `shi_get_tracking_info` to
 The response must name the requested shipment. Generic "Tracking Code not Found"
 errors remain inconclusive because they carry no shipment identity. They and an
 empty result carry the reason `portal_not_found`, so a consumer can tell OMGO's
-answer from an outage. Invoice references are discarded.
+answer from an outage. The invoice reference repeats OMGO's own number.
+
+A delivery GOFO made in France says it left the parcel in the mailbox, which is the delivery note.
 
 Scans are staged by their wording as recorded in [statuses.json](statuses.json). The sorting
 centre's rows name its city, and an air line's inbound scan the bag it names in brackets, which
