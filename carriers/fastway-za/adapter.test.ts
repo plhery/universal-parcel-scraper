@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseFastwayReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -19,6 +20,17 @@ describe('Fastway South Africa tracking', () => {
       ['RAW', 'in_transit'], ['ADD', 'in_transit'], ['CIP', 'customs'], ['C47', 'registered'],
     ]);
     expect(result.events?.[0]).toMatchObject({ location: 'Johannesburg', description: 'Your parcel has been delivered and signed for.' });
+  });
+
+  it('names who signed for a delivered parcel, for its owner alone', () => {
+    const signed = (name: string, wording = 'Your parcel has been delivered and signed for.') => parseFastwayReply(
+      delivered.replace(/<td>Name: [^<]*<\/td>/g, `<td>Name: ${name}</td>`).replace('Your parcel has been delivered and signed for.', wording), 'D60012157810');
+    const result = signed('SAMPLE RECEIVER');
+    expect(result.signed_by).toBe('SAMPLE RECEIVER');
+    expect(viewerText(result)).not.toMatch(/SAMPLE|RECEIVER/);
+    for (const name of ['', '-', 'N/A', 'Customer']) expect(signed(name), name).not.toHaveProperty('signed_by');
+    // A regional signature can be the on-forwarder's.
+    expect(signed('SAMPLE RECEIVER', 'Signature obtained')).not.toHaveProperty('signed_by');
   });
 
   it('keeps the failed attempt and removes an exact duplicate delivery scan', () => {

@@ -2,6 +2,7 @@ import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -61,6 +62,8 @@ export function parseFastwayReply(body: string, number: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'Fastway lists the label without scans', { reason: 'listed' });
 
   const scans = new Map<string, Scan>();
+  // Who signed, by the scan's clock: a cell "Name: …" under the wording of a signature.
+  const signers = new Map<string, string>();
   for (const node of rows) {
     const row = $(node);
     const written = row.attr('data-scandate') ?? '';
@@ -74,6 +77,8 @@ export function parseFastwayReply(body: string, number: string): CarrierResult {
     const local_time = date.toFormat("yyyy-MM-dd'T'HH:mm:ss");
     const scan = { local_time, provider_code: code, description: wording, ...(location ? { location } : {}) };
     scans.set(JSON.stringify([local_time, code, wording, location]), scan);
+    const signer = row.find('td').toArray().map(cell => /^Name:\s*(.+)$/i.exec(clean($(cell).text(), 120))?.[1]).find(Boolean);
+    if (signer && code === 'YES') signers.set(local_time, signer);
   }
 
   let inNetwork = false;
@@ -91,6 +96,7 @@ export function parseFastwayReply(body: string, number: string): CarrierResult {
   return {
     status: newest.stage ? languageStageStatus(newest.stage) : 'unknown',
     ...(newest.stage ? { current_stage: newest.stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events,
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(newest.stage === 'delivered' ? signerOrSpot(signers.get(newest.local_time) ?? '') : {}), events,
   };
 }

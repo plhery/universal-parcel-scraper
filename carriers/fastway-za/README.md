@@ -11,7 +11,8 @@ The separate customer reference in the header is left out.
 
 Scans keep the franchise's local clock, code, wording and location. A second pickup after a depot
 scan is a handoff in transit. A signature can be from a regional on-forwarder, so the delivered
-stage also requires the explicit delivery wording. The tracker uses the same no-scans reply for
+stage also requires the explicit delivery wording, and only then is the name in the row who signed.
+The tracker uses the same no-scans reply for
 unknown labels and labels still awaiting their first scan.
 
 ## Numbers

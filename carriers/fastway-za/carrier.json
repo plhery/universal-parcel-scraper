@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.fastway.co.za/our-services/track-your-parcel/?l={trackingNumber}",
@@ -44,11 +45,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "signed_by"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [
