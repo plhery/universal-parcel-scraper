@@ -14,7 +14,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { jlogStage } from './status.js';
@@ -73,6 +73,16 @@ function journey($: CheerioAPI): { description: string; location: string }[] {
     description: clean($(row).find('.jl-event-desc').first().text(), 300),
     location: clean($(row).find('.jl-event-loc').first().text(), 120),
   }));
+}
+
+/** The recipient the page's own block names, with the town and the country's code under it. */
+function recipient($: CheerioAPI): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
+  const block = $('.jl-courier-block').filter((_, node) => clean($(node).find('.jl-block-label').first().text(), 40) === 'Receiver').first();
+  const name = clean(block.find('.jl-block-value').first().text(), 120);
+  const place = clean(block.find('.jl-block-meta').first().text(), 160);
+  const code = /,\s*([A-Z]{2})$/.exec(place)?.[1];
+  const country = code ? countryCode(code) : null;
+  return { ...(name ? { receiver_name: name } : {}), ...(place ? { receiver_address: place } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 function readEvents(delivery: Record<string, unknown>, $: CheerioAPI): CarrierEvent[] {
@@ -142,7 +152,7 @@ export function parseJlog(html: string, raw: string, status = 200): CarrierResul
     return {
       status: languageStageStatus(stage.stage), current_stage: stage.stage, current_stage_source: stage.source,
       last_status_text: 'Awaiting collection', last_update: null, expected_delivery: null, timezone: TIMEZONE,
-      summary_only: true, events: [],
+      ...recipient($), summary_only: true, events: [],
     };
   }
   const current = events.find((event) => event.stage);
@@ -154,6 +164,7 @@ export function parseJlog(html: string, raw: string, status = 200): CarrierResul
     last_update: newest.time!,
     expected_delivery: null,
     timezone: TIMEZONE,
+    ...recipient($),
     events,
   };
 }

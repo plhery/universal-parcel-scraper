@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, jlogTrackingUrl } from './adapter.js';
 import { normalizeJlogNumber, parseJlog } from './parser.js';
 import { jlogStage, statusMap } from './status.js';
@@ -65,13 +66,16 @@ describe('JLog tracking', () => {
     await expect(carrier(replying(() => html(delivered()))).track({ number: NUMBER })).resolves.toEqual(result);
   });
 
-  it('reads a shipment awaiting collection as registered without events or the receiver', async () => {
+  it('reads a shipment awaiting collection as registered without events, with the receiver the page names', async () => {
     const result = parseJlog(waiting(), WAITING);
     expect(result).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'Awaiting collection',
       last_update: null, expected_delivery: null, timezone: 'Africa/Johannesburg', summary_only: true, events: [],
+      receiver_name: 'Sample R.', receiver_address: 'LONDON, GB', destination_country: 'GB',
     });
-    expect(JSON.stringify(result)).not.toMatch(/Sample R|LONDON|CAPE TOWN/);
+    expect(viewerText(result)).not.toMatch(/Sample R|LONDON/);
+    // The sender's town is no part of the result.
+    expect(JSON.stringify(result)).not.toContain('CAPE TOWN');
   });
 
   it('keeps a milestone with another step, stages another wording by the shared rules or not at all, and orders by the clock', () => {

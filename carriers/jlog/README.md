@@ -31,8 +31,9 @@ adapter reads its public tracking page.
   pill says in transit. The notice is read as registered, without events.
 - The page loads Cloudflare's passive script on every page. A bot check is a challenge page or a
   CAPTCHA widget in place of the tracker.
-- The page also shows the sender's and the receiver's towns and the receiver's name, which are not
-  read.
+- The block the page labels "Receiver" gives the recipient's name as shortened there, the town and
+  the destination country. The JSON-LD's `deliveryAddress` can name another country, so it is not
+  read, nor is the sender's town.
 
 ## Limitations
 
