@@ -1,0 +1,19 @@
+{
+  "arrivalTime.name": "The label beside the arrival time, which is read.",
+  "deliveryOwnerCode": "The GLS company that delivers the parcel again; its country is read from the list of owners.",
+  "exceptionText": "GLS's sentence for a number it doesn't know, whose error code is read.",
+  "history[].address.countryCode": "The code of the scan's country, whose name is read.",
+  "postalCode": "The delivery postcode, which the adapter itself sent.",
+  "signature.name": "The label beside the signer's name, which is read.",
+  "tuStatus[].arrivalTime.name": "The label beside the arrival time, which is read.",
+  "progressBar.colourIndex": "The colour of the page's progress bar.",
+  "progressBar.evtNos[]": "GLS's code numbers of the scans, whose wordings are read.",
+  "progressBar.level": "How far the page's progress bar is filled.",
+  "progressBar.statusBar[].*": "The names of the progress bar's steps, the same for every parcel.",
+  "progressBar.statusText": "The heading of the page; the newest scan's wording is read.",
+  "tuStatus[].progressBar.colourIndex": "The colour of the page's progress bar.",
+  "tuStatus[].progressBar.evtNos[]": "GLS's code numbers of the scans, whose wordings are read.",
+  "tuStatus[].progressBar.level": "How far the page's progress bar is filled.",
+  "tuStatus[].progressBar.statusBar[].*": "The names of the progress bar's steps, the same for every parcel.",
+  "tuStatus[].progressBar.statusText": "The heading of the page; the newest scan's wording is read."
+}

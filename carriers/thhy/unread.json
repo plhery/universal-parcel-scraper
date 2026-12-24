@@ -1,0 +1,12 @@
+{
+  "[].data[].businessStatus*": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "[].data[].customer_code": "The account of the sender at the forwarder.",
+  "[].data[].product_id": "Hualei's internal key of the service, whose name is read.",
+  "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
+  "[].data[].trackContent": "The newest row's words again.",
+  "[].data[].trackDate": "The newest row's time again.",
+  "[].data[].trackLocation": "The newest row's place again.",
+  "[].data[].business_*weight*": "Hualei's fields for a weight, empty in every reply of the tracker seen: a test's reply fills them.",
+  "[].data[].business_pieces": "Hualei's field for the number of pieces, empty in every reply of the tracker seen: a test's reply fills it.",
+  "[].data[].shipper_*": "Hualei's fields for the sender, empty in every reply of the tracker seen: a test's reply fills them."
+}

@@ -1,0 +1,23 @@
+{
+  "errmsg": "The sentence beside the reply's code, which is read.",
+  "obj.orderId": "17FEIA's internal key of the order.",
+  "obj.orderStatus": "The whole order's state in Chinese, which the scans tell with their dates.",
+  "obj.trackingStatus*": "The newest scan's stage again, as a code and in Chinese.",
+  "obj.lastTrackInfo": "The newest scan again, as one line.",
+  "obj.orderWeight": "A weight without a unit, which 17FEIA's page doesn't show.",
+  "obj.departure": "The town in China the order left. No result field takes it.",
+  "obj.currentOrderTrackInfos[].realStatus": "17FEIA's coarser sorting of the label that `status` gives.",
+  "obj.currentOrderTrackInfos[].status*": "17FEIA's coarser sorting of the label that `status` gives.",
+  "ret.list[].lastDate": "The newest scan's time again.",
+  "ret.list[].lastEvent": "The newest scan's words again.",
+  "ret.list[].lastLoc": "The newest scan's place again.",
+  "ret.list[].msg": "The sentence beside the lookup's result.",
+  "ret.list[].searchNo": "The number asked; the reply's own number for the parcel is read.",
+  "ret.list[].status": "A number for the parcel's state, without a key to it; the scans tell the state.",
+  "ret.list[]._id": "The tracker's internal key of the order.",
+  "ret.list[].trackList[]._id": "The tracker's internal key of the scan.",
+  "ret.list[].trackList[].refId": "The tracker's internal key of the order, on every scan.",
+  "ret.list[].country[]": "A changed reply made up by a test.",
+  "ret.list[].no[]": "A changed reply made up by a test.",
+  "ret.list[].trackList[].event.en": "A changed reply made up by a test."
+}

@@ -1,0 +1,16 @@
+{
+  "*.difficult_phone_*": "The branch's phone number for a parcel with a problem. No result field takes it.",
+  "data.list[].pno_display": "Another number of Flash's for the same parcel, which its page shows; the number asked is the parcel's.",
+  "data.list[].routes[].message[]": "A changed reply made up by a test.",
+  "data.list[].routes[].route_icon": "The picture the page draws beside the scan.",
+  "data.list[].routes[].staff_info_id": "The staff number of the employee who made the scan.",
+  "data.list[].routes[].state*": "The parcel's state after the scan; the scan's own code is read.",
+  "data.list[].routes[].ticket_route_extra_value_vo_list[]": "The courier's calls to the recipient, with a phone number.",
+  "data.list[].sign_info.image_url*": "A link to a picture that proves the delivery or shows the signature. It is not kept.",
+  "data.list[].src_province_name": "The province the parcel was posted in. No result field takes it.",
+  "data.list[].state_text": "The name of the parcel's state, whose number is read.",
+  "data.list[].store_phone": "The phone number of the parcel's branch. No result field takes it.",
+  "data.list[].ticket_pickup_store_id": "The internal key of the branch that collected the parcel.",
+  "data.list[].ticket_pickup_store_name": "The branch that collected the parcel, which the first scan names.",
+  "message": "The sentence beside the reply's code; it is read only for a refusal."
+}

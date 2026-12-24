@@ -1,0 +1,5 @@
+{
+  "data[].operateBy": "The employee or the partner's account that wrote the scan, who is not named.",
+  "data[].zipCode": "The postcode of the scan's place, which the place itself ends with.",
+  "error.message": "A failed lookup made up by a test."
+}

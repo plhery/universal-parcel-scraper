@@ -1,0 +1,3 @@
+{
+  "[].data[].businessStatusCode": "The code of the order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read."
+}

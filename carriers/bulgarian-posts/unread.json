@@ -1,0 +1,4 @@
+{
+  "parcels[].event_name[]": "A changed reply made up by a test.",
+  "parcels[].status_name.text": "A changed reply made up by a test."
+}

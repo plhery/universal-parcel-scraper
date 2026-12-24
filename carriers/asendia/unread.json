@@ -1,0 +1,16 @@
+{
+  "NEXT_PUBLIC_NODE_ENV": "A setting of the page.",
+  "data.brand_id[].brand_name": "The name of the page's owner, in the page's settings.",
+  "data.cname_url": "The address of the page, in the page's settings.",
+  "data[].events[].eventRate": "The step of the page's progress bar.",
+  "data[].events[].recipient_name": "The recipient's name on a scan; the parcel's own is read.",
+  "data[].order_id": "The sender's own number for the order.",
+  "data[].origin_country_name": "The country the parcel comes from. No result field takes it.",
+  "data[].recipient_email": "The recipient's e-mail address, which is not kept.",
+  "data[].shipment_date": "The day the parcel was sent, which the scans tell.",
+  "responseStatus.responseStatusMessage": "The sentence beside the reply's code, which is read.",
+  "responseStatusMessage": "The sentence beside the reply's code, which is read.",
+  "trackingBrandedDetail[].eventLocationDetails.countryName": "The name of the scan's country, whose code is read.",
+  "trackingBrandedSummary.destinationCountry": "The name of the destination, whose code is read.",
+  "trackingBrandedSummary.trackingProgress.*": "The step of the page's progress bar."
+}

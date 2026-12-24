@@ -1,0 +1,4 @@
+{
+  "[].events[].eventId": "Post Plus's internal key of the scan.",
+  "[].events[].eventVersion": "Post Plus's internal key for a change of the scan."
+}

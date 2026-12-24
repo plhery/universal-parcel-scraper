@@ -1,0 +1,10 @@
+{
+  "cachebust": "A number that keeps the browser from reusing an old reply.",
+  "sessionObjectId": "The key of the visitor's session.",
+  "roles[]": "The rights of the visitor, who is a guest.",
+  "locale.*": "The language of the reply, which the adapter asks for.",
+  "instructions[].args.Form*": "Which form of the web app the reply opens.",
+  "instructions[].target": "Which part of the web app the reply is for.",
+  "enumerations.Shipment.CustomerInfo[][]": "The web app's words for yes and no.",
+  "enumerations.StatusConfiguration.ProgressBarStatus[][]": "The names of the steps of the page's progress bar."
+}

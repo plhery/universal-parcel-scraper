@@ -1,0 +1,10 @@
+{
+  "data[].destination_country_name": "The destination's name in Chinese, whose code is read.",
+  "data[].details[].tbs_id": "The platform's internal key of the row.",
+  "data[].details[].trk_id": "The platform's internal key of the row.",
+  "data[].details[].track_code": "The row's code, which names another step than its words on some rows: the words are read.",
+  "data[].details[].track_status_*name": "The name of the group of the row's code, on some rows only: the row's words are read.",
+  "data[].pod_url": "A link to a picture that proves the delivery. No result field takes it.",
+  "data[].shipper_hawbcode": "The sender's own reference of the order.",
+  "data[].track_status_*name": "The name of the parcel's state, whose code is read."
+}

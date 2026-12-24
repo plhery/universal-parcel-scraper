@@ -1,0 +1,15 @@
+{
+  "actionDate": "The newest scan's time again.",
+  "appointmentDate": "A day whose meaning no recorded reply proves: it is the first scan's in one. The page's delivery estimate is read.",
+  "history[].xdockType": "The kind of the scan's site, whose name is read.",
+  "orderNumber": "The shop's number for the order.",
+  "progress.points[].*": "The steps of the page's progress bar.",
+  "receiver.phoneNumber": "The recipient's phone number, which is not kept.",
+  "sender.name": "The shop's name as the reply masks it.",
+  "sender.address.address": "The sender's address, which is not kept.",
+  "sender.phoneNumber": "The sender's phone number, which is not kept.",
+  "requestUri": "The address asked, in the reply to a lookup that failed.",
+  "title": "The heading of the reply to a lookup that failed, whose status is read.",
+  "tenant": "The marketplace the parcel comes from, the same on every reply seen.",
+  "trackingToken": "The key that opens the parcel's page without its number."
+}

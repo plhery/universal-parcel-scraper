@@ -1,0 +1,8 @@
+{
+  "data[].detail.country*": "The destination's name again; it is read from the reply's other name for it.",
+  "data[].origin": "The country the parcel comes from. No result field takes it.",
+  "data[].trackAllDetailList[].id": "The tracker's internal key of the scan.",
+  "data[].trackAllDetailList[].*": "The scans a second time; this list is read only when the first one is missing.",
+  "data[].waybillId": "The tracker's internal key of the parcel.",
+  "msg": "The sentence beside the reply's code, which is read."
+}
