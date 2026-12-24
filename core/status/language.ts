@@ -16,8 +16,21 @@ export function nonterminalEnglishReturn(description: string): boolean {
     .replace(/\bcan't\b|\bcannot\b/g, 'can not').replace(/\b([a-z]+)n't\b/g, '$1 not');
   // Bind the negative or modal to this sender-delivery phrase. A previous
   // failed recipient delivery does not negate an affirmative sender return.
-  if (/\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|return address)\b|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|return address)\b|\bbeing delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|return address)\b/.test(text)) return true;
+  if (/\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant|return address)\b|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant|return address)\b|\bbeing delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant|return address)\b/.test(text)) return true;
   return ENGLISH_RETURN_UNDER_WAY.test(text);
+}
+
+/** A sentence of a longer notice that says what comes next or on a condition. */
+const CONDITIONAL_SENTENCE = /(?<=[.!?] )(?:if|then|otherwise)\b[^.!?]*[.!?]?/gi;
+
+/**
+ * The stage of a scan with an English return still to come: a problem, unless the parcel waits at its pickup point and the
+ * notice only adds what becomes of it if nobody comes ("… Then it will be returned to the Sender").
+ */
+export function englishReturnStage(description: string): 'exception' | 'ready_for_pickup' | undefined {
+  if (!nonterminalEnglishReturn(description)) return undefined;
+  const now = description.replace(CONDITIONAL_SENTENCE, ' ').trim();
+  return now !== description && trackingLanguageStage(now) === 'ready_for_pickup' ? 'ready_for_pickup' : 'exception';
 }
 
 // Hyphens, dashes and underscores separate words alike: a non-breaking hyphen (U+2011) or Unicode's own (U+2010) as an ASCII one.
@@ -45,13 +58,13 @@ const COURIER_COLLECTED = new RegExp(String.raw`(?:^|[\])】] ?)¡?recoleccion e
 const DELIVERY_FORECAST = new RegExp(`${[
   // One that has not come yet, up to the reason it gives: "Your parcel has not yet been delivered", "The parcel hasn't
   // been delivered yet", "… has not yet been delivered because the recipient was not at home".
-  String.raw`\b(?:(?:has|have|had|is|are|was|were)(?:n't| not)|not) (?:yet been delivered|been delivered yet)\b(?! (?:back )?to (?:the )?(?:sender|shipper|return address)\b)(?:(?! (?:because|due to|as|since)\b|,)${SENTENCE})*`,
+  String.raw`\b(?:(?:has|have|had|is|are|was|were)(?:n't| not)|not) (?:yet been delivered|been delivered yet)\b(?! (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant|return address)\b)(?:(?! (?:because|due to|as|since)\b|,)${SENTENCE})*`,
 ].join('|')}|(?:${[
-  String.raw`\b(?:will|would|shall|should|may|might|must|won't|can(?! ?not\b)|could(?! not\b))(?: (?:not|now|then|still|also|likely|probably|possibly|hopefully|soon|shortly|only|normally|usually|again|today|tomorrow))* be (?:corrected and )?(?:re ?)?delivered\b(?! (?:back )?to (?:the )?(?:sender|shipper)\b)`,
+  String.raw`\b(?:will|would|shall|should|may|might|must|won't|can(?! ?not\b)|could(?! not\b))(?: (?:not|now|then|still|also|likely|probably|possibly|hopefully|soon|shortly|only|normally|usually|again|today|tomorrow))* be (?:corrected and )?(?:re ?)?delivered\b(?! (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant)\b)`,
   // An estimate: "Your parcel is estimated to be delivered on: <date>".
-  String.raw`(?:\b(?:is|are|was|were|has been|have been|had been) (?:now |still |also )?)?\b(?:estimated|expected|scheduled|planned|forecast(?:ed)?|projected|due) to be delivered\b(?! (?:back )?to (?:the )?(?:sender|shipper)\b)`,
+  String.raw`(?:\b(?:is|are|was|were|has been|have been|had been) (?:now |still |also )?)?\b(?:estimated|expected|scheduled|planned|forecast(?:ed)?|projected|due) to be delivered\b(?! (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant)\b)`,
   // A condition: "Once the parcel is delivered to the selected machine, the Recipient will receive…".
-  String.raw`\b(?:once|when|until|till|as soon as|if)(?: (?:the|your|this|it|its|[a-z]+))?(?: (?:parcel|package|shipment|item|order|consignment))? (?:is|gets|has been) (?:(?:successfully|finally|actually) )?delivered\b(?! (?:back )?to (?:the )?(?:sender|shipper)\b)`,
+  String.raw`\b(?:once|when|until|till|as soon as|if)(?: (?:the|your|this|it|its|[a-z]+))?(?: (?:parcel|package|shipment|item|order|consignment))? (?:is|gets|has been) (?:(?:successfully|finally|actually) )?delivered\b(?! (?:back )?to (?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant)\b)`,
   String.raw`\b(?:once|until|as soon as) delivered\b`,
   // One to act on if it does not come: "Out for delivery. If your parcel has not been delivered by 8pm, please contact us".
   String.raw`\bif(?: (?:the|your|this|it|its|[a-z]+))?(?: (?:parcel|package|shipment|item|order|consignment))? (?:has|is|was)(?:n't| not)(?: yet)?(?: been)? delivered\b`,
@@ -102,6 +115,51 @@ const COLLECTED_THERE = /(?:\b(?:and|und|e|ed|y)|[,;.:(]) ?(?:(?:then|later|alre
 
 /** The sender a French, German, Italian, Dutch or Polish return goes back to, after its preposition. */
 const SENDER = String.raw`(?:(?:a|chez|vers) (?:l'|son |leur |votre )expediteur|(?:an (?:den )?|zum |zu (?:den |dem )?|dem |den )absender|(?:al|verso il) mittente|(?:naar|bij|aan) (?:de )?afzender|do nadawcy)\b`;
+/** The parcel or shipment, as an English scan opens with it. */
+const THE_PARCEL = String.raw`(?:(?:the |your )?(?:parcel|package|shipment|item|order|consignment) )?(?:(?:is|was|has been) )?`;
+/** A shop, point or locker the recipient collects from, by the names the rules for "delivered to a pickup point" leave out. */
+const OTHER_PICKUP_PLACE = String.raw`(?:parcel ?point|parcelbox|parcel ?machine|post ?net|hive ?box|[\w-]+ point$|(?:drop ?off ?/ ?)?pick ?up cent(?:er|re))`;
+/**
+ * Scans that say "delivered" where the recipient has no parcel, or not the whole of it, and scans that say otherwise that
+ * they have it. Each is read before the broad words for a delivery, a problem and a movement.
+ */
+const DELIVERY_IN_OTHER_WORDS: ReadonlyArray<readonly [RegExp, Stage]> = [
+  // Denied, or taken back by the carrier.
+  [/\bcan no longer be delivered\b/, 'exception'],
+  [/^failed delivered$/, 'failed_attempt'],
+  [/^recall "(?:delivered|delivery failed)"$|^delivery failed status withdrawn\b/, 'in_transit'],
+  // A part of the shipment, the rest still on its way.
+  [new RegExp(String.raw`^${THE_PARCEL}(?:partly|part) delivered$|^${THE_PARCEL}delivered in part$|\bfoi entregue parcialmente$|^only part of the (?:shipment|order) was (?:successfully )?delivered\b|\bwith exception partly delivered$`), 'in_transit'],
+  // The papers of an air waybill, while the goods wait at the airport for their consignee.
+  [/^(?:arrival )?documents delivered\b|^arrival documentation delivered\b|^awb delivered$/, 'ready_for_pickup'],
+  // With damage, and delivered all the same.
+  [new RegExp(String.raw`^${THE_PARCEL}delivered with (?:an )?(?:damage[ds]?|anomaly)\b|\bzostal[ao]? doreczon[aey] z anomalia$|^entregues? volumes danificados$`), 'delivered'],
+  // To its sender, in the words the rules for a return leave out.
+  [/^delivered (?:package|parcel|shipment) returned to (?:the )?(?:shipper|sender)$|\border rto delivered\b|^return & delivered$|\bconsegnat[oa] (?:al|a) mitt(?:ente)?\b/, 'returned'],
+  // At a shop, a point or a locker, to be collected.
+  [new RegExp(String.raw`(?<!\b(?:not|be) )\bdelivered (?:to|at|in(?:to)?) (?:the |a |your )?${OTHER_PICKUP_PLACE}|^delivered col\.? point$`), 'ready_for_pickup'],
+  [/\bzugestellt (?:im|in (?:der|einer|einem)|an (?:der|einer|einem)) (?:[\w-]+ )?(?:packstation|paketshop|parcel ?shop|paketstation|postfiliale)\b|\b(?:ups access point™?|postempfangsbox) zugestellt$/, 'ready_for_pickup'],
+  [/\bentregado (?:al|en(?: el| un)?) punto(?: de venta)?$|\bentregue pela \w+ no ponto de entrega$/, 'ready_for_pickup'],
+  // In InPost's locker, in the long English notices Polish lines copy.
+  [/\bthe parcel will wait for the collection in the parcel machine\b|^placed in the (?:\(collection\) )?parcel machine\b|\byou still have \d+ (?:hours|days) to collect the parcel\b/, 'ready_for_pickup'],
+  // At a branch, or with the next carrier or courier.
+  [/^delivered (?:to|at) (?:the )?(?:branch|depot)\b|\bconsegnata alla filiale$/, 'in_transit'],
+  [/\bdelivered by (?:the )?airline$|\bdelivered from (?:the )?airline to (?:the )?operator$|\bdelivered to (?:the )?connecting line$|^entregado linea aerea$/, 'in_transit'],
+  [/^out for delivery to (?:the |a )?(?:courier|carrier)$/, 'in_transit'],
+  // Handed to the recipient, or sent on to them from the parcel centre in DHL's words.
+  [new RegExp(String.raw`(?:^|, )${THE_PARCEL}handed over to (?:the )?(?:customer|recipient|consignee|addressee)$|^container handed over to consignee$`), 'delivered'],
+  [/^(?:the )?shipment (?:has been )?sent directly from (?:the )?parcel cent(?:er|re) to (?:the )?business customer$/, 'delivered'],
+  [/^zustellung erfolgt(?: \(vollstandig\))?$/, 'delivered'],
+  [/^zustellung ausgefallen\b/, 'failed_attempt'],
+  [/^已[签簽]收[（(]丰巢[签簽]收[)）]/, 'delivered'],
+  // The round, with its courier or the recipient's address beside the Dutch "onderweg".
+  [/^(?!.*\b(?:ophalen|op te halen|afhalen|af te halen)\b)(?:.*\b(?:bezorger|chauffeur|medewerker|koerier) is onderweg\b|onderweg met (?:de |onze )?(?:bezorger|chauffeur|koerier)\b|onderweg naar (?:het |uw |je )?(?:afleveradres|bezorgadres)\b)/, 'out_for_delivery'],
+  // Not ready for collection yet, a return that failed, and a collection from the sender that did.
+  [/^(?:return|rto) failed$/, 'exception'],
+  [new RegExp(String.raw`^${THE_PARCEL}not (?:yet )?ready for (?:pick ?up|collection)\b`), 'in_transit'],
+  [/^(?:pick ?up process: )?(?:failed|unsuccessful) (?:shipment )?(?:pick ?up|collection)(?: attempt)?$|^pick ?up of the item failed$/, 'registered'],
+];
+
 /**
  * A return announced, under way or negated in French, German, Italian, Dutch,
  * Polish, or Spanish and Portuguese instructions: the parcel is not back yet
@@ -696,6 +754,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^la spedizione (?:e'|e) stata creata dal mittente, attendiamo che ci venga affidata(?: per l'invio a destinazione)?$/.test(text)) return 'registered';
   if (/^the shipment has been predicted by the sender, we will start the processing after the handover$/.test(text)) return 'registered';
   if (NOT_YET_WITH_CARRIER.test(text)) return 'registered';
+  for (const [words, stage] of DELIVERY_IN_OTHER_WORDS) if (words.test(text)) return stage;
   // A return delivered is back with the sender ("RTO Delivered", "Return delivered") unless it names a hub or a carrier,
   // and one on its way there is not the recipient's round ("In consegna al mittente"). A return that failed is no
   // failed delivery to the recipient.
@@ -791,7 +850,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   }
 
   // Specific negatives, future steps and handoffs precede broad delivery words.
-  if (nonterminalEnglishReturn(text)) return 'exception';
+  const comingBack = englishReturnStage(text);
+  if (comingBack) return comingBack;
   if (returnUnderWay(text)) return 'exception';
   // BUFFALO's depot taking back a parcel its local courier gave up on ("Returned to BUFFALO warehouse[JHBDC]"), as
   // ParcelsApp relays it beside the courier's failed delivery: no round goes on, and the parcel waits at BUFFALO.
@@ -799,7 +859,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Spanish and Portuguese returns still under way, announced or negated.
   if (/\b(?:en|em) (?:proceso de |processo de )?devolu(?:cion|cao)\b|^devolu(?:cion|cao)$|\bdevolu(?:cion|cao) (?:en curso|em curso|iniciada|solicitada|en transito|em transito)\b|\b(?:devolu(?:cion|cao)|retorno) (?:al|ao|a la|a) (?:remitente|remetente|origen|origem)\b(?! (?:completad|finalizad|concluid|entregad|entregue|realizad|efectuad|efetuad))|\ben camino (?:de vuelta |de regreso )?(?:al|hacia el) remitente\b|\b(?:a caminho (?:de volta )?(?:do|ao)|em transito para o) remetente\b|\b(?:siendo|sendo|a ser) (?:(?:devuelt|devolvid)[oa]s?|entregad[oa]s? al remitente|entregues? ao remetente)\b|\b(?:no|nao) (?:(?:ha|han|se|fue|foi|foram|sido|ser|sera|puede|pode|pudo|podido|todavia|aun|ainda|ya|ja) )*(?:(?:devuelt|devolvid)[oa]s?|entregad[oa]s? al remitente|entregues? ao remetente)\b|\b(?:sera|seran|serao|va a ser|vai ser|puede ser|pode ser|debe ser|deve ser|devera ser) (?:(?:pronto|proximamente|en breve|em breve|brevemente) )?(?:(?:devuelt|devolvid)[oa]s?|entregad[oa]s? al remitente|entregues? ao remetente)\b|\bse (?:le )?devolvera\b/.test(text)) return 'exception';
   if (RETURN_COMPLETED.test(text) || /\breturn (?:was |has been )?(?:successfully )?(?:handed (?:over|back)|delivered) to (?:the )?(?:sender|shipper)\b/.test(text)) return 'returned';
-  if (/returned to (?:the )?sender|retour(?:ne)? a l'expediteur|zuruck an (?:den )?absender|an (?:den )?absender zuruck|retour a l'expediteur|reso al mittente|^resa al mittente$|restituit[oa] al mittente|delivered,? (?:back )?\(?to (?:the )?(?:original )?(?:sender|shipper|return address)/.test(text)) return 'returned';
+  if (/returned to (?:the )?sender|retour(?:ne)? a l'expediteur|zuruck an (?:den )?absender|an (?:den )?absender zuruck|retour a l'expediteur|reso al mittente|^resa al mittente$|restituit[oa] al mittente|(?<!\bnot )(?<!n't )\bdelivered(?: by (?:the |an? )?agent)?,? ?(?:back )?\(?(?:(?:to|at) )?(?:the )?(?:original )?(?:sender|shipper|consignor|seller|merchant|return address)\b(?! (?:warehouse|location|facility|store|shop)\b)/.test(text)) return 'returned';
   if (/^(?:(?:envio|paquete|pedido|objeto|encomenda|pacote|remessa) )?(?:devuelt|devolvid)[oa]$|\b(?:devuelt|devolvid|retornad)[oa]s? (?:al|ao|a la|a) (?:remitente|remetente|origen|origem)\b|\bentregad[oa]s? al? remitente\b|\bentregues? ao remetente\b|\bdevolu(?:cion|cao) (?:(?:al|ao|a la|a) (?:remitente|remetente|origen|origem) )?(?:completad|finalizad|concluid|entregad|entregue|realizad|efectuad|efetuad)/.test(text)) return 'returned';
   // A new attempt announced on its own reschedules the round; with the reason
   // the last one failed ("No payment, new delivery attempt") it stays a failed attempt.

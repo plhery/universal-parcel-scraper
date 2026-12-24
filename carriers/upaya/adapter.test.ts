@@ -265,7 +265,7 @@ describe('Upaya status vocabulary', () => {
   });
 
   it('gives a pickup wording the map does not know no stage the shared rules give a recipient’s pickup or delivery', () => {
-    expect(upayaStage('Pickup Process: Failed pickup attempt')).toBeNull();
+    expect(upayaStage('Pickup Process: Failed pickup attempt')).toMatchObject({ stage: 'registered' });
     expect(upayaStage('Pickup Process: Awaiting pickup')).toBeNull();
     expect(upayaStage('Pickup Process: Picked up by rider')).toMatchObject({ stage: 'accepted' });
     expect(upayaStage('Out for Delivery: Dispatched with rider')).toMatchObject({ stage: 'out_for_delivery' });

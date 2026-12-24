@@ -359,6 +359,33 @@ describe('classifyWording', () => {
     expect(wordingStage('Delivery failed: parcel not ready', 'pending')).not.toBe('registered');
   });
 
+  it('takes no failed message, collection from the sender, return or check for a missed delivery', () => {
+    // A message that was not sent says nothing about the parcel.
+    expect(classifyWording("Driver's notification unsuccessful.", 'pending')).toEqual({ stage: 'pending', source: 'none' });
+    for (const wording of ['Pickup of the item failed.', 'Unsuccessful pick-up', 'Unsuccessful collection attempt', 'Pickup Process: Failed pickup']) {
+      expect(wordingStage(wording), wording).toBe('registered');
+    }
+    for (const wording of ['Return to Branch Failed', 'Return failed', 'Security inspection failed', 'Payment failed', 'Failed to place the order']) {
+      expect(wordingStage(wording), wording).not.toBe('failed_attempt');
+    }
+    // The recipient's own collection, and the round, are missed ones.
+    for (const wording of ['Unsuccessful delivery', 'Failed collection from pickup point', 'Self pickup failed', 'Return trip: delivery failed']) {
+      expect(wordingStage(wording), wording).toBe('failed_attempt');
+    }
+  });
+
+  it('reads "received at" as the acceptance only where it was received', () => {
+    for (const wording of ['NOT RECEIVED AT PILOT HUB', 'Not Received at Warehouse', 'RETURN RECEIVED AT WAREHOUSE']) {
+      expect(wordingStage(wording), wording).not.toBe('accepted');
+    }
+    expect(wordingStage('Item received at delivery office')).toBe('accepted');
+  });
+
+  it('reads the start of a page\'s text pasted into one scan', () => {
+    expect(classifyWording(`Out for delivery${' and more'.repeat(3_000)}`).stage).toBe('out_for_delivery');
+    expect(classifyWording(`${'and more '.repeat(3_000)}delivered`, 'pending')).toEqual({ stage: 'pending', source: 'none' });
+  });
+
   it('reads a handover that has not happened as registered in French, German and Italian too', () => {
     for (const wording of [
       "Le colis n'a pas encore été remis à GLS.", "Le colis n'a pas été remis au transporteur",

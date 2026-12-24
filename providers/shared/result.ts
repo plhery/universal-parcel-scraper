@@ -13,7 +13,7 @@ import { DateTime } from 'luxon';
 import { trackingLanguageStage } from '../../core/status/index.js';
 import { countryCode, countryKeepsOffset, usStateTimeZone } from '../../core/time/index.js';
 import { CHINESE_CITIES, CHINESE_PROVINCES } from './china.js';
-import { deliveryForecastRemainder, nonterminalEnglishReturn } from '../../core/status/language.js';
+import { deliveryForecastRemainder, englishReturnStage } from '../../core/status/language.js';
 import { STAGES as CATALOG_STAGES, type Stage } from '#catalog';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
@@ -351,13 +351,15 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // A delivery still to come is no movement; only the rest of the text counts.
   const reported = deliveryForecastRemainder(description);
   if (reported !== undefined) return reported ? sourceEventStage(reported, includeBroadMovement) : undefined;
-  if (nonterminalEnglishReturn(description)) return 'exception';
+  // A last call at the pickup point says the same beside a parcel that waits: "Final Notice; Item will be returned to sender if …".
+  const comingBack = englishReturnStage(description);
+  if (comingBack) return trackingLanguageStage(description) === 'ready_for_pickup' ? 'ready_for_pickup' : comingBack;
   if (/returned to (?:the )?sender/i.test(description)) return 'returned';
   // USPS's item it cannot forward, and so sends back to the sender, as an aggregator relays it: the addressee's
   // forwarding order expired ("Forward Expired") or they moved without one ("Moved, Left no Address"). It starts the
   // return, as "Return to Sender Processed" and "Refused" do, which these rules read the same way.
   if (/\bforward expired\b|\bmoved,? left no (?:forwarding )?address\b/i.test(description)) return 'exception';
-  if (/not delivered|could not.*deliver|unable to deliver|delivery failed/i.test(description)) return 'failed_attempt';
+  if (/not delivered|could not.*deliver|unable to deliver|(?<!\brecall ["“]?)delivery failed/i.test(description)) return 'failed_attempt';
   // A notice card left for the recipient ends the attempt, as Canada Post reads it.
   if (/^notice (?:card )?left\b/i.test(description)) return 'failed_attempt';
   // A new attempt announced for the next round is no failure; the shared rules tell them apart.
@@ -365,7 +367,7 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Carrier-reported problems that are neither a missed attempt nor a return.
   // A new delivery date someone asked for moves on, even filed as an exception.
   // A refusal in Chinese (拒收) is one, as in English, and so is a courier's "refuse to accept".
-  if (/damaged|broken in transit|lost in transit|(?:package|parcel|shipment) (?:is )?lost|refused(?: by)?|refuse to accept|拒收|rejected by (?:the )?recipient|(?:incorrect|incomplete|insufficient|unknown|invalid) address|address (?:incorrect|incomplete|insufficient|unknown|invalid)|addressee (?:unknown|cannot be located)|delivery exception|shipment exception|carrier exception|action required|awaiting instructions/i.test(description)
+  if (/(?<!\bdelivered with )damaged|broken in transit|lost in transit|(?:package|parcel|shipment) (?:is )?lost|refused(?: by)?|refuse to accept|拒收|rejected by (?:the )?recipient|(?:incorrect|incomplete|insufficient|unknown|invalid) address|address (?:incorrect|incomplete|insufficient|unknown|invalid)|addressee (?:unknown|cannot be located)|delivery exception|shipment exception|carrier exception|action required|awaiting instructions/i.test(description)
     && trackingLanguageStage(description) !== 'in_transit') return 'exception';
   // The shared rules tell a hold the recipient asked for, and a customs problem
   // already resolved, from a problem.
@@ -476,7 +478,7 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // An order ready for the courier to collect from its sender is a registration, and a parcel
   // ready for the customs agent is at customs, as the shared rules read them, whatever transit
   // code a provider files them under.
-  if (/ready for (?:pickup|collection)|available for (?:redelivery or )?(?:pickup|collection)/i.test(description)) {
+  if (/(?<!\bnot (?:yet )?)ready for (?:pickup|collection)|available for (?:redelivery or )?(?:pickup|collection)/i.test(description)) {
     const read = trackingLanguageStage(description);
     return read === 'registered' || read === 'customs' ? read : 'ready_for_pickup';
   }
@@ -489,7 +491,7 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // "The status will be updated once shipment is out for delivery" is not the round itself, nor are Evri's "we'll let
   // you know when it's out for delivery" and Apple Express's "Parcel Received, Out for Delivery Soon".
   if (/out for delivery/i.test(description)
-    && !/(?:once|when|as soon as) (?:(?:the |your )?(?:shipment|parcel|package|item) is|it(?:['’]s| is)) out for delivery|\bout for delivery soon\b/i.test(description)) return 'out_for_delivery';
+    && !/(?:once|when|as soon as) (?:(?:the |your )?(?:shipment|parcel|package|item) is|it(?:['’]s| is)) out for delivery|\bout for delivery (?:soon|to (?:the |a )?(?:courier|carrier)$)/i.test(description)) return 'out_for_delivery';
   // PostNL's customs stamps, as providers relay them, read as the carriers that carry PostNL's feed read them (Spring
   // GDS, SpeedPAK, Correos): the pre-declaration is the item's data filed with customs before PostNL has it, and the
   // duties confirmed come with its clearance.

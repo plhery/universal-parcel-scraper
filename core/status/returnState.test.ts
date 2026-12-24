@@ -33,6 +33,9 @@ describe('a wording that says the parcel goes back', () => {
     'Đang trả hàng', 'Paket telah terdaftar untuk dikembalikan', '返回商戶', '発送元へ返送開始',
     'Objeto saiu para entrega ao remetente', 'Подготовлено для возврата', 'Отправлен на возврат', 'Очікує відправника',
     'Siunta neįteikta. Grąžinama siuntėjui', 'Inviata a Mittente',
+    // La Poste's sentence with its apostrophes lost, as other carriers copy it.
+    'Votre envoi na pas été retiré par son destinataire dans les délais impartis. Il va être retourné à lexpéditeur.',
+    'Return received at the warehouse',
   ])('%s', (wording) => {
     expect(wordedReturnState(wording)).toBe('under_way');
     expect(returnState({ stage: 'exception', description: wording })).toBe('under_way');
@@ -55,6 +58,8 @@ describe('a wording that says the parcel goes back', () => {
     // Back in the carrier's own hands.
     'Returned to depot', 'Parcel returned to the sorting facility', 'Colis retourné en agence', '退回仓库', 'In route to origin facility',
     'Return', 'DEVOLUÇÃO RECEBIDA NO CD', '退回，备注:安检退回',
+    // AliExpress's parcel back at the last mile's own site, for another round.
+    'Returned due to reasons such as (misplaced to the wrong site, damaged, undeliverable, etc.)',
     // Said of a return that is over, or of the customer's.
     '発送元へ返送済み', 'Khách hàng trả',
   ])('not %s', (wording) => {

@@ -2403,7 +2403,7 @@ describe("universal providers' answers", () => {
       'Package shipped out from warehouse to the store',
       'Package signed by warehouse staff for return', 'Payment success, pending refund', 'Delivery scheduled',
       'Package received at processing center', 'Processing center has received it', 'The shipment leaves the return processing center [Example]', '未出库', '已出库待取件', '未排航班', 'Pendiente de recoger en Example', 'Dirección entrega incompleta y teléfono', 'Leave the return processing center', 'Cause of problem',
-      'Rescheduled delivery', 'Parcel handed to the recipient', 'Parcel handed over to the recipient', 'Handed over to your neighbour', 'Pickup completed',
+      'Rescheduled delivery', 'Parcel handed to the recipient', 'Handed over to your neighbour', 'Pickup completed',
       'Order registered by the recipient', 'We will come back with details about the delivery', 'The package is in the local warehouse for collection',
       'Courier collection complete', 'Collection complete from sender',
       'Export scan pending', 'Awaiting export scan', 'Received in warehouse Example', 'Item deposited',

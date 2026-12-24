@@ -21,7 +21,7 @@ export function isReturnState(value: unknown): value is ReturnState {
 
 /** Lower case, without accents, with words apart by one space: "Rückgabe – Absender" is "ruckgabe absender". */
 export function comparable(wording: string): string {
-  return wording.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/[’‘`]/g, "'")
+  return wording.slice(0, 2_000).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/[’‘`]/g, "'")
     .replace(/[łıđ]/g, (letter) => ({ ł: 'l', ı: 'i', đ: 'd' })[letter]!)
     .replace(/[_∗*–—‐‑-]/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -49,7 +49,7 @@ const ENGLISH: Wordings = {
   says: [
     String.raw`\b(?:return(?:ed|ing|s)?|back)(?: ${PARCEL}| it)? (?:back )?(?:do|to) ${SENDER}`,
     String.raw`\b(?:out for delivery|(?:on|in|en) ?(?:the |its |their )?(?:way|route)|${PARCEL}(?: is| was| has been| is being)? sent) (?:back )?(?:do|to) ${ITS}${SENT_BY}`,
-    String.raw`^(?:${PARCEL} return$|return \((?:on|in)\b)|^(?:${PARCEL})?(?: is| was| has been)? ?return(?:(?:ed|ing)(?:$|[:.]? ?\()|(?:ed|ing)?(?: due to\b| received by\b|[:.]? (?:arriv|depart|in transit|at sorting|refus)))`,
+    String.raw`^(?:${PARCEL} return$|return \((?:on|in)\b)|^(?:${PARCEL})?(?: is| was| has been)? ?return(?:(?:ed|ing)(?:$|[:.]? ?\()|(?:ed|ing)?(?: due to\b| received (?:by|at)\b|[:.]? (?:arriv|depart|in transit|at sorting|refus)))`,
     String.raw`\b(?:is being|was|has been|will(?: now)? be|must be|release to be) returned(?:$|[.!]| due to\b| because\b| upon\b)|^on return$|\breturn allowed\b|^forreturn$`,
     String.raw`\breturn(?:ing|s)?(?: (?:of|for) [\w' ]{1,30}| process| shipment| parcel)? (?:has |have |was |is |been |now )*(?:initiated|started|begun|in progress|under ?way|in transit|on (?:its|the) way|out for delivery|outbound|inbound)\b`,
     String.raw`\b(?:start(?:s|ed|ing)?|begin(?:s|ning)?|began|initiated) (?:of |the |a |its |your )*return(?:ing)?\b(?! (?:label|request))`,
@@ -68,7 +68,8 @@ const ENGLISH: Wordings = {
     String.raw`\b(?:await(?:ing|s)?|pending|wait(?:ing|s)? for|requests?|requested|requesting|asked|asks)(?: by [\w ]{1,20}| for| to| us| a| the| you)* return`,
     // Words, papers or money sent to the sender, not the parcel.
     String.raw`\b(?:e ?mail|sms|message|letter|notification|notice|info(?:rmation)?|enquiry|inquiry|documents?|proof(?: of delivery)?|pod|cod|amount|money|payment|funds|label|invoice)(?: has| have| was| were| is| are| been| being| will| be)* (?:sent|return)`,
-    // Back in the carrier's own hands.
+    // Back in the carrier's own hands, AliExpress's parcel missorted at the last mile among them.
+    String.raw`\breturned due to reasons such as \(misplaced\b`,
     String.raw`\b(?:return\w*(?: it)?|back) (?:back )?to (?!${SENDER})(?:(?:the|our|a|your|local) )*(?:[\w']+ ){0,4}?(?:warehouse|depot|facility|hub|office|branch|station|cent(?:er|re)|stock)\b(?<!\breturn cent(?:er|re))`,
   ],
 };
@@ -76,7 +77,8 @@ const ENGLISH: Wordings = {
 const OTHER_LANGUAGES: Wordings[] = [
   { // French.
     says: [
-      String.raw`\b(?:en |cours de |choix client : )?(?:retour|retourne|renvoye|renvoi|reexpedie|restitue)e?s? (?:au |a l'|vers (?:l'|son )|chez l')?(?:expediteur|vendeur)\b`,
+      // An apostrophe lost on the way leaves "à lexpéditeur".
+      String.raw`\b(?:en |cours de |choix client : )?(?:retour|retourne|renvoye|renvoi|reexpedie|restitue)e?s? (?:au |a l'? ?|vers (?:l'? ?|son )|chez l'? ?)?(?:expediteur|vendeur)\b`,
       String.raw`\ben (?:cours de )?retour$|\bretour en (?:cours|transit)\b|\ble retour du colis a commence\b|\brenvoyer (?:le |votre )?colis a l'expediteur\b`,
     ],
     unless: [String.raw`\b(?:si|s'il|s'ils|sinon|a defaut|passe ce delai|au dela|apres (?:ce delai|\d+ jours)|afin d'eviter|pour eviter|en attente|demande(?:r)? (?:de|le|un)|avant (?:le |son |d'etre )?(?:retour|renvo)\w*|(?:peut|pourra|pourrait|risque d'?) ?(?:etre )?(?:retourn|renvoy)\w*|pas (?:ete )?(?:retourn|renvoy)\w*|retour (?:a l'expediteur )?(?:demande|refuse|annule))\b`],

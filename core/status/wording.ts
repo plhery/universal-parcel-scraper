@@ -35,6 +35,18 @@ const RETURNED = new RegExp([
 // A return that says why or where it goes on, without who has the parcel: "Retour - Annahme verweigert", "Shipment returned - storage period exceeded".
 const RETURNING = /^retour ?[:/]? |^(?:(?:parcel|package|shipment|item) )?returned (?:storage|unclaimed|undeliver)|^die retoure wurde\b.*\b(?:sortiert|weitertransport|vorbereitet)\b/;
 
+// A collection by the recipient, at a pickup point, is no collection from the sender.
+const NO_RECIPIENT = String.raw`(?!.*\b(?:(?:collection|pick ?up|access|service|relay) point|parcel ?shop|post office|locker|recipient|consignee|addressee|customer|(?:did not|didn't) (?:collect|pick))\b)`;
+// What failed is not the round: a collection from the sender, a return, a check, a payment or a call to the recipient.
+const FAILED_OTHERWISE = new RegExp([
+  String.raw`(?<!\bself )\b(?:pick ?up|collection|drop ?off|return|rto|payment|tracking|check|inspection|qc)(?: (?!deliver)\w+){0,3} (?:has |was )?(?:failed|unsuccessful)\b${NO_RECIPIENT}`,
+  String.raw`\b(?:failed|unsuccessful) (?:(?:shipment|airline|security) )?(?:pick ?up|collection|inspection|contact)\b${NO_RECIPIENT}|^pickupfailed$`,
+  String.raw`\bfailed to (?:place|push|confirm|schedule delivery)\b|\bcreating the shipment failed\b|\bdelivery appointment confirmation\b`,
+].join('|'));
+
+/** How much of a scan's words is read: no carrier's scan is longer, and the rules' time grows faster than a page's text pasted into one. */
+const WORDS_READ = 2_000;
+
 export interface ClassifiedWording {
   stage: Stage;
   /**
@@ -48,7 +60,8 @@ export interface ClassifiedWording {
  * The wording classifier. Rule ids are stable: they are persisted per event as
  * `raw_data.stage_source` and grouped in `tracking_status_observations`.
  */
-export function classifyWording(text: string, fallback: Stage = 'in_transit'): ClassifiedWording {
+export function classifyWording(description: string, fallback: Stage = 'in_transit'): ClassifiedWording {
+  const text = description.slice(0, WORDS_READ);
   const matched = (stage: Stage, rule: string): ClassifiedWording => (
     { stage, source: `wording:${rule}` }
   );
@@ -66,10 +79,10 @@ export function classifyWording(text: string, fallback: Stage = 'in_transit'): C
   if (RETURNED.test(plain)) return matched('returned', 'returned');
   if (RETURNING.test(plain) || wordedReturnState(value) === 'under_way') return matched('exception', 'returning');
   // A notice the carrier failed to send says nothing about the parcel.
-  if (/\b(?:reminder|notification|notice|e ?mail|sms|text message|message)s?\b(?: \w+){0,4}? (?:failed|not sent|could not be sent|undeliverable|bounced)\b|\bfailed to (?:send|notify)\b/.test(value)) {
+  if (/\b(?:reminder|notification|notice|e ?mail|sms|text message|message)s?\b(?: \w+){0,4}? (?:failed|unsuccessful|not sent|could not be sent|undeliverable|bounced)\b|\bfailed to (?:send|notify)\b/.test(value)) {
     return { stage: fallback, source: 'none' };
   }
-  if (['not delivered', 'could not be delivered', 'unable to deliver', 'delivery attempt',
+  if (!FAILED_OTHERWISE.test(plain) && ['not delivered', 'could not be delivered', 'unable to deliver', 'delivery attempt',
     'failed', 'unsuccessful', 'missed delivery', 'nicht zugestellt',
     'zustellung nicht möglich', 'non livré', 'livraison impossible',
     'échec de livraison', 'mancata consegna'].some((term) => value.includes(term))) {
@@ -123,7 +136,7 @@ export function classifyWording(text: string, fallback: Stage = 'in_transit'): C
     .some((term) => value.includes(term))) return matched('in_transit', 'customs_released');
   if (['customs', 'custom clearance', 'zoll', 'pending release from a government agency']
     .some((term) => value.includes(term))) return matched('customs', 'customs');
-  if (['accepted', 'received at', 'handed over', 'handed to dpd', 'parcel handed', 'posted']
+  if (!/\bnot received at\b/.test(plain) && ['accepted', 'received at', 'handed over', 'handed to dpd', 'parcel handed', 'posted']
     .some((term) => value.includes(term))) return matched('accepted', 'accepted');
   if (['announced', 'registered', 'label created', 'created a label', 'information received', 'elektronisch angekündigt']
     .some((term) => value.includes(term))) return matched('registered', 'registered');
