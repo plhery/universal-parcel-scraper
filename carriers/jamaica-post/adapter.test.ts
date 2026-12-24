@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JAMAICA_POST_FORM, JAMAICA_POST_RESULT, JamaicaPostTracker } from './adapter.js';
 import { normalizeJamaicaPostNumber, parseJamaicaPostForm, parseJamaicaPostResult } from './parser.js';
 import { jamaicaPostStage } from './status.js';
@@ -59,6 +60,16 @@ describe('Jamaica Post tracking adapter', () => {
         { time: '2025-02-12T13:59:00-05:00', description: 'Next Location: distributor1', stage: 'in_transit', stage_source: 'carrier_map' },
       ] });
     expect(JSON.stringify(result)).not.toMatch(/bag_opener/);
+  });
+
+  it('reads the summary\'s sender, addressee and destination country where the post filled them in', () => {
+    const filled = page('registered').replace(/(Sender: <\/span>)/, '$1 SAMPLE SENDER').replace(/(Addressee: <\/span>)/, '$1 SAMPLE PERSON')
+      .replace(/(Destination: <\/span>)/, '$1 CANADA');
+    const result = parseJamaicaPostResult(filled, ITEM);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE PERSON', destination_country: 'CA' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE PERSON/);
+    // A destination that is a town names no country.
+    expect(parseJamaicaPostResult(filled.replace('CANADA', 'SAMPLE TOWN'), ITEM)).not.toHaveProperty('destination_country');
   });
 
   it('keeps a status it cannot map visible, sorts days newest first and drops the comments', () => {

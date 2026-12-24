@@ -39,18 +39,20 @@
       "sender_name",
       "recipient_name",
       "destination",
-      "remarks"
+      "remarks",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "weight",
-      "service_name"
-    ],
-    "discarded": [
+      "service_name",
       "sender_name",
       "recipient_name",
+      "destination_country"
+    ],
+    "discarded": [
       "destination",
       "remarks"
     ],

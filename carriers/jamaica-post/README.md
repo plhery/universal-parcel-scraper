@@ -18,8 +18,8 @@ for gets a notice that it was not found. The page must name the code asked.
 
 A row names who handled the item, a staff role such as a distributor, the time, the next location and any status.
 A row without a status records a hand-off to the next location, which the adapter writes under the page's heading
-"Next Location" and reads as in transit. The handler and the comments are dropped, as are the summary's sender,
-addressee and destination.
+"Next Location" and reads as in transit. The handler and the comments are dropped. The summary's sender and
+addressee are read where the post filled them in, and its destination where that names a country.
 
 ## Clocks
 

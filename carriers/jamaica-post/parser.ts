@@ -5,7 +5,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { jamaicaPostStage } from './status.js';
 
@@ -66,9 +66,12 @@ export function parseJamaicaPostForm(html: string): string {
 }
 
 /** The text of a summary field: what follows its bold label in the same block. */
-function field($: CheerioAPI, label: string): string {
+function field($: CheerioAPI, label: string, optional = false): string {
   const node = $('span.font-weight-bold').filter((_, span) => clean($(span).text(), 40) === `${label}:`).first();
-  if (!node.length) throw new SchemaError(PROVIDER, `Jamaica Post result page lacks ${label}`);
+  if (!node.length) {
+    if (optional) return '';
+    throw new SchemaError(PROVIDER, `Jamaica Post result page lacks ${label}`);
+  }
   const parts: string[] = [];
   for (let next = node[0]!.nextSibling; next && !(isTag(next) && ['br', 'span'].includes(next.name)); next = next.nextSibling) {
     parts.push($(next).text());
@@ -93,8 +96,8 @@ function instantOf(day: string, time: string): string {
  * under a heading for each day, newest first. A row names who handled the
  * item, when, the next location and any status. A code it holds nothing for
  * gets a notice instead, which is not found. Who handled a row is a staff
- * role, not a place, and the comments, the sender and the addressee are not
- * read.
+ * role, not a place, and it and the comments are not read. The summary's
+ * sender, addressee and, where it names a country, destination are.
  */
 export function parseJamaicaPostResult(html: string, rawNumber: string): CarrierResult {
   const number = normalizeJamaicaPostNumber(rawNumber);
@@ -143,6 +146,9 @@ export function parseJamaicaPostResult(html: string, rawNumber: string): Carrier
   const current = ordered.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const kilograms = weight ? Number(weight[1]) : 0;
+  const sender = field($, 'Sender', true);
+  const addressee = field($, 'Addressee', true);
+  const destination = countryCode(field($, 'Destination', true));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -151,6 +157,9 @@ export function parseJamaicaPostResult(html: string, rawNumber: string): Carrier
     expected_delivery: null,
     ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(addressee ? { receiver_name: addressee } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     events: ordered,
   };
 }
