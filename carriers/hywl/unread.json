@@ -1,0 +1,8 @@
+{
+  "*timezone": "The label UTC, which the page ignores: the rows' digits are Beijing's or the destination's.",
+  "current_status": "The summary of the line's plan, which can be ahead of the parcel's scans.",
+  "updated_at": "The clock of the plan's last row, which can be ahead of the parcel's scans.",
+  "origin_country": "The country the parcel leaves, which its first rows name.",
+  "events[].description[]": "A changed reply made up by a test.",
+  "tracking_number.number": "A changed reply made up by a test."
+}
