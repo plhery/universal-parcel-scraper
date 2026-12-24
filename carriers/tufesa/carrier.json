@@ -62,13 +62,13 @@
       "location",
       "provider_code",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "delivery_method",
-      "sender_name",
       "parcel_count",
       "item_category",
       "payment_details",

@@ -32,16 +32,17 @@ branches. Tracked through the lookup its tracking page makes.
   (delivery type `OCURRE`), and in transit otherwise.
 - The page counts a parcel delivered once its delivery block is recorded, whatever line comes
   last; the adapter does the same.
-- The recipient is `receiver_name`. Once the delivery is recorded, the person its block says
+- The recipient is `receiver_name`, the shipment's destination town `receiver_address` and the sender
+  `sender_name`. Once the delivery is recorded, the person its block says
   took the parcel is `signed_by`. A shown line that names the receiver keeps the name, and is
   staged without it.
-- The sender, the signature, the delivery's coordinates, the price, the parcel's kind and count
+- The signature, the delivery's coordinates, the price, the parcel's kind and count
   and the external reference are not kept.
 
 ## Limitations
 
 - No service, weight, delivery estimate or delivery time as an instant. The reply's estimate
-  field read `Por definir` on every shipment seen.
+  field read `Por definir` on every shipment seen; another value is named in `unread_estimates`.
 - Problem reports (`incidencias`) have not been seen in a reply and are not read.
 - No reply read for a four-letter code had a history, so the success path for those codes rests
   on the shipment-number replies.

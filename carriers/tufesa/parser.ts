@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -9,6 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { tufesaStage } from './status.js';
 
 export const PROVIDER = 'TufesaPack';
+const UNDEFINED_ESTIMATE = /^por definir$/i;
 // A long history is a few kilobytes; a delivery can carry a signature image.
 export const TUFESA_MAX_BYTES = 2 * 1024 * 1024;
 // The codes of four letters and six digits customers were given.
@@ -84,8 +86,8 @@ function place(row: Record<string, unknown>): string {
 
 /**
  * The reply of the tracking page's `commdatosenvio` lookup: an array holding
- * one shipment with its recipient (`destinatario`), who took it once it is
- * delivered (`entrega.recibe`) and its scans, oldest first, each in Tufesa's
+ * one shipment with its sender (`remitente`), its recipient (`destinatario`)
+ * and their town (`dstLegible`), who took it once it is delivered (`entrega.recibe`) and its scans, oldest first, each in Tufesa's
  * own words (`movimiento`), its code (`mov`) and the wording the page shows
  * (`MensageCliente`). A code it does not know comes back as message 165, "the
  * code is not valid", with dashes in every field; the page reports an empty
@@ -149,6 +151,10 @@ export function parseTufesa(payload: unknown, raw: string): CarrierResult {
   const stage = (delivered ? 'delivered' : scanned?.stage) as Stage | undefined;
   const source = delivered && scanned?.stage !== 'delivered' ? 'carrier_map' : scanned?.stage_source;
   const recipient = named(shipment.destinatario);
+  const sender = named(shipment.remitente);
+  const town = named(shipment.dstLegible) || named(shipment.destino);
+  // "Por definir" (to be defined) on every shipment seen, so a filled estimate is only named.
+  const estimate = named(shipment.fchEstimada).replace(UNDEFINED_ESTIMATE, '');
   const taker = delivered ? named((shipment.entrega as Record<string, unknown>).recibe) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -157,7 +163,10 @@ export function parseTufesa(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(stage === 'delivered' || stage === 'returned' ? {} : unreadEstimates({ fchEstimada: estimate })),
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(taker ? { signed_by: taker } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
