@@ -38,12 +38,15 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "eta",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
+      "eta",
       "recipient_name",
       "recipient_address"
     ],
@@ -54,7 +57,6 @@
       "unlabelled_weight"
     ],
     "unavailable": [
-      "eta",
       "pickup_point"
     ]
   },

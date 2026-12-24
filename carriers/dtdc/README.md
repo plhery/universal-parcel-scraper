@@ -21,14 +21,17 @@ sealed payload for `POST /trackshipment`, whose page must name the requested way
 reference. The page keeps a copy of the history for each of its states; the active one
 is read, with its current scan, since a delivery appears only there. Its clocks are India's.
 The active state's title, "Delivery by Tuesday, 15 Dec", is the expected delivery until the parcel
-arrives or a return starts.
+arrives or a return starts. The page writes a scan's town in its label or line only, "Dispatched from PUNE" or
+"Received at PUNE Processing Centre", which is the scan's place; the origin processing centre is in the town named
+as the origin above the scans. The town, postcode and country named there as the destination are read, the sender's
+postcode is not.
 The page's "Shipment Details Not Found" notice, which repeats the number, is a missing
 shipment; a web page in place of a JSON reply is not.
 
 The feed can refuse every number with its generic failure for weeks, the web app's own
 lookups included. Once it has refused three shipments in a row that the page then showed,
 lookups go straight to the page for six hours and then ask the feed again, so its scan
-locations return when it does. The rest is saved as an adapter hold, which a host that keeps
+locations and recipient's name return when it does. The rest is saved as an adapter hold, which a host that keeps
 holds takes up after a restart.
 
 Recognition asks DTDC only in the browser phase, about the shapes detection only suggests
@@ -77,7 +80,7 @@ hours only when read as UTC.
 The reader's link opens the tracking page with the waybill in `awb`: the page fills it in and leaves
 the picture to the reader. MyDTDC opens on its home page, without a number.
 
-The tracking page shows no scan location, and a return travels under its own waybill, which
+A line "On its way between" two towns has no place. A return travels under its own waybill, which
 the page links and the adapter does not follow: a centre's scan after `Return Initiated` stays an
 exception until DTDC tries again. Pictures and lookups in quick succession get
 HTTP 403, which stays a challenge.

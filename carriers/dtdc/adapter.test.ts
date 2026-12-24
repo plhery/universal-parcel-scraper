@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
@@ -12,6 +13,7 @@ import carrier from './carrier.json' with { type: 'json' };
 import { parseDtdcPage } from './page.js';
 import { normalizeDtdcNumber, parseDtdc } from './parser.js';
 import { statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'N00000001';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -193,11 +195,11 @@ const current = (label: string, time: string, line: string) => '<div class="time
   + `<span class="timeline-status">${label}</span><span class="timeline-date">${time}</span><span class="status current">Current</span></div><div class="timeline-description">${line} </div></div></div>`;
 const remark = (time: string, line: string) => '<div class="timeline-item-middle success duplicate-remark timeline-event-remark"><div class="timeline-icon"></div><div class="timeline-content-middle">'
   + `<div class="timeline-description-middle">${line}</div><div class="timeline-header-middle timeline-header-remark"><span class="timeline-date-middle">${time}</span></div></div></div>`;
-const page = (timeline: string, { awb = NUMBER, active = 'active', title = '' } = {}) => '<!doctype html><html><body><div class="mainshipment-tracking"><div class="mainframe-shipment container-custom">'
+const page = (timeline: string, { awb = NUMBER, active = 'active', title = '', bar = '' } = {}) => '<!doctype html><html><body><div class="mainshipment-tracking"><div class="mainframe-shipment container-custom">'
   + `<div class="tracking-header"><div class="awb-section"><span class="dtdc-text">DTDC</span><span class="awb-text"><i>AWB:</i> ${awb}</span></div>`
   + '<div class="booking-info"><div class="booking-item"><div class="ref-label">Ref. No.</div><div class="ref-number">#SYNREF0001</div></div></div></div><div class="shipment-main">'
   + `<div class="state-container" id="state-intransit"><h1 class="main-status-title">Delivery by Thursday, 6 Aug</h1><div class="timeline">${scan('Booked', 'Aug 01, 2026 9:00AM', 'Stale copy')}</div></div>`
-  + `<div class="state-container ${active}" id="state-delivered"><!-- <h1 class="main-status-title">Delivery by Friday, 7 Aug</h1> --><h1 class="main-status-title">${title}</h1><div class="timeline" id="showHistory">${timeline}</div></div></div></div></div></body></html>`;
+  + `<div class="state-container ${active}" id="state-delivered"><!-- <h1 class="main-status-title">Delivery by Friday, 7 Aug</h1> --><h1 class="main-status-title">${title}</h1>${bar}<div class="timeline" id="showHistory">${timeline}</div></div></div></div></div></body></html>`;
 const notFound = (echo: string) => '<!doctype html><html><body><div class="tracking-header"><div class="ref-number"></div></div><div class="shipment-not-found mt-4">'
   + `<div class="notfound"><div class="shipment-not-found"><h3>Shipment Details Not Found</h3><p>Shipment details not found</p></div> : ${echo} </div></div></body></html>`;
 const delivered = () => page(current('Delivered', 'Aug 27, 2026 3:33PM', 'Delivered')
@@ -228,6 +230,26 @@ describe('DTDC tracking page', () => {
       expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
     }
     expect(statusMap.stage(null, normalizeStatusWording('Received at Origin Processing Center'))).toBe('accepted');
+  });
+
+  it('takes a scan\'s town from its label or line, the booking\'s from the origin above the scans, and the town the parcel goes to', () => {
+    const bar = '<div class="location-bar"><div class="location-item"><span class="location-label">Origin:</span><span class="location-value"> CHENNAI, 600001, INDIA</span></div>'
+      + '<div class="location-item"><span class="location-label">Destination:</span><span class="location-value"> PUNE, 411001, INDIA</span></div></div>';
+    const result = parseDtdcPage(page(remark('Aug 27, 2026 12:03PM', 'Received at PUNE Delivery Centre') + scan('At Processing Centre', 'Aug 27, 2026 8:20AM', 'Undelivered due to')
+      + scan('Arrived at  PUNE', 'Aug 26, 2026 9:00PM', 'Received at  PUNE Processing Centre') + scan('In Transit', 'Aug 26, 2026 8:00PM', 'Shipment arrived at PUNE')
+      + remark('Aug 25, 2026 10:28PM', 'On its way between CHENNAI and PUNE') + scan('Dispatched from CHENNAI', 'Aug 25, 2026 10:28PM', 'On its way between CHENNAI and PUNE')
+      + scan('At Destination', 'Aug 25, 2026 9:00PM', 'Received at Processing Centre') + scan('Re-routed to PUNE', 'Aug 25, 2026 8:00PM', 'On its way between CHENNAI and PUNE')
+      + scan('Booked', 'Aug 25, 2026 9:19AM', 'Received at Origin Processing Center'), { bar }), NUMBER);
+    expect(result.events?.map(event => event.location)).toEqual(['PUNE', undefined, 'PUNE', 'PUNE', 'CHENNAI', undefined, undefined, 'CHENNAI']);
+    expect(result).toMatchObject({ receiver_address: 'PUNE, 411001', destination_country: 'IN' });
+    expect(viewerText(result)).not.toContain('411001');
+    const [, , arrived] = result.events!;
+    const read = { description: arrived!.description!, stage: arrived!.stage!, location: arrived!.location!, providerCode: '' };
+    expect(sameInstantIdentityPolicy('dtdc', { supportsScanMatching: true })!.matches!(read, { ...read, location: '' })).toBe(true);
+    const unnamed = parseDtdcPage(page(scan('Booked', 'Aug 25, 2026 9:19AM', 'Received at Origin Processing Center'), { bar: bar.replace(' CHENNAI, 600001, INDIA', '').replace(' PUNE, 411001, INDIA', ' , ,') }), NUMBER);
+    expect(unnamed).not.toHaveProperty('receiver_address');
+    expect(unnamed).not.toHaveProperty('destination_country');
+    expect(unnamed.events?.[0]).not.toHaveProperty('location');
   });
 
   it('expects the day the shown state\'s title names, in the year of its weekday, unless the parcel arrived or goes back', () => {

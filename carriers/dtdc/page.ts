@@ -4,7 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import { zonedTime } from '../../core/time/index.js';
+import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { normalizeDtdcNumber } from './parser.js';
 import { dtdcStatus } from './status.js';
@@ -22,6 +22,23 @@ function plannedDay(title: string, scanned: string): string | null {
   const year = Number(scanned.slice(0, 4));
   return [year, year + 1].map(each => DateTime.fromFormat(`${text} ${each}`, 'cccc, d LLL yyyy', { zone: 'UTC', locale: 'en-US' }))
     .find(day => day.isValid)?.toISODate() ?? null;
+}
+
+/** The town a scan happened in, which the page writes in its label or its line only: "Dispatched from PUNE", "Received at PUNE Processing Centre". */
+function scanTown(label: string, line: string, origin: string): string | undefined {
+  if (/^received at origin processing cent(?:er|re)$/i.test(line)) return origin || undefined;
+  return (/^(?:dispatched from|arrived at|received at) (?!origin\b|destination\b|processing\b|delivery\b)(.+)$/i.exec(label) ?? /^received at (?!origin |destination )(.+) (?:processing|delivery) cent(?:er|re)$/i.exec(line)
+    ?? /^(?:shipment )?arrived at (.+)$/i.exec(line))?.[1];
+}
+
+/** The two ends the page names above the scans, each a town, a postcode and a country: "PUNE, 411021, INDIA". */
+function ends(items: { label: string; value: string }[]): { origin: string; address?: string; country?: string } {
+  const parts = (name: string) => (items.find(item => item.label === name)?.value ?? '').split(',').map(part => part.trim()).filter(Boolean);
+  const [origin = ''] = parts('Origin:');
+  const destination = parts('Destination:');
+  const country = countryCode(destination.at(-1));
+  if (country) destination.pop();
+  return { origin: /\d/.test(origin) || countryCode(origin) ? '' : origin, ...(destination.length ? { address: destination.join(', ') } : {}), ...(country ? { country } : {}) };
 }
 
 /**
@@ -48,8 +65,10 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
   if (active.length !== 1) throw new SchemaError(PROVIDER, 'DTDC changed its shipment page');
   const items = active.find('.timeline .timeline-item, .timeline .timeline-item-middle');
   if (items.length > 1000) throw new SchemaError(PROVIDER, 'DTDC returned an oversized history');
+  const { origin, address, country } = ends(active.find('.location-bar .location-item').toArray()
+    .map(item => ({ label: clean($(item).find('.location-label').text(), 40), value: clean($(item).find('.location-value').text(), 200) })));
   const scans: { event: CarrierEvent; mapped: ClassifiedStatus | undefined; label: string }[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, CarrierEvent>();
   items.each((_, item) => {
     const label = clean($(item).find('.timeline-status, .timeline-status-middle').first().text(), 200);
     const description = clean($(item).find('.timeline-description, .timeline-description-middle').first().text(), 500) || label;
@@ -60,7 +79,10 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
     const mapped = dtdcStatus(label, description);
     const event: CarrierEvent = { description, time: time.iso, ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); scans.push({ event, mapped, label }); }
+    const known = seen.get(key);
+    const location = known?.location ?? scanTown(label, description, origin);
+    if (location) (known ?? event).location = location;
+    if (!known) { seen.set(key, event); scans.push({ event, mapped, label }); }
   });
   // The page lists the newest first; a stable sort keeps its order among scans of one minute.
   scans.sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!));
@@ -83,6 +105,7 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
     : plannedDay(clean(active.find('.main-status-title').first().text(), 100), last.time!);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: last.description!, last_update: last.time!, timezone: ZONE,
+    ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}),
     ...(planned ? { expected_delivery: planned } : {}), ...(mapped?.stage === 'delivered' ? { delivered_at: last.time! } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }
