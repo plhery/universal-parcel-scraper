@@ -45,11 +45,14 @@
       "destination_country",
       "parcel_count",
       "weight",
-      "service_name",
       "delivered_at",
       "staff_details",
       "contact_details",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -57,12 +60,15 @@
       "location",
       "destination_country",
       "weight",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point",
+      "service_name"
     ],
     "discarded": [
       "origin",
       "parcel_count",
-      "service_name",
       "delivered_at",
       "staff_details",
       "contact_details"

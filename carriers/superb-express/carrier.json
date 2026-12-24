@@ -35,13 +35,15 @@
     "shows": [
       "history",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [

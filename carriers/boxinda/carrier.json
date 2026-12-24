@@ -34,19 +34,18 @@
     "shows": [
       "status",
       "history",
-      "recipient_address",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
-      "recipient_address",
+      "history",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_address"
     ],
+    "discarded": [],
     "unavailable": [
       "location",
       "eta",

@@ -41,7 +41,10 @@
       "status",
       "history",
       "location",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -50,7 +53,10 @@
       "offset_timestamps",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

@@ -46,19 +46,21 @@
       "delivery_partner",
       "delivery_tracking_number",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "courier_name",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
-      "destination",
-      "courier_name",
-      "driver_phone"
+      "destination"
     ],
     "unavailable": [
       "eta",
@@ -68,8 +70,7 @@
       "proof_of_delivery",
       "signatory",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [],

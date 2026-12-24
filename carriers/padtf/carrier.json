@@ -41,25 +41,25 @@
       "destination",
       "pieces",
       "office_contact_details",
-      "driver_name",
-      "driver_phone",
+      "proof_of_delivery",
       "signatory",
-      "proof_of_delivery"
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin",
       "destination",
       "pieces",
       "office_contact_details",
-      "driver_name",
-      "driver_phone",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

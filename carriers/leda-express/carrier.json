@@ -43,7 +43,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -52,7 +53,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [
@@ -62,7 +64,6 @@
       "provider_code",
       "offset_timestamps",
       "proof_of_delivery",
-      "signatory",
       "sender_name",
       "recipient_name",
       "recipient_address"

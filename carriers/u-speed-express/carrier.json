@@ -41,26 +41,29 @@
       "related_tracking_numbers",
       "customer_reference",
       "parcel_count",
-      "recipient_address",
       "customer_messages",
-      "recipient_name",
+      "signatory",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_name",
+      "recipient_address",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "destination_country"
+      "destination_country",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "recipient_name",
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "related_tracking_numbers",
       "customer_reference",
-      "parcel_count",
-      "recipient_address",
-      "customer_messages",
-      "recipient_name",
-      "driver_name",
-      "driver_phone"
+      "parcel_count"
     ],
     "unavailable": [
       "eta",

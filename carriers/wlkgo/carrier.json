@@ -38,19 +38,21 @@
       "history",
       "location",
       "parcel_count",
+      "proof_of_delivery",
+      "signatory",
       "driver_name",
-      "driver_phone",
-      "proof_of_delivery"
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "parcel_count",
-      "driver_name",
-      "driver_phone",
       "proof_of_delivery"
     ],
     "unavailable": [

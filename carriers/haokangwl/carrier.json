@@ -37,11 +37,15 @@
       "destination",
       "order_contents",
       "parcel_count",
-      "office_contact_details"
+      "office_contact_details",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "origin",

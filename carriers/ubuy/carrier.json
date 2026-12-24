@@ -44,17 +44,21 @@
       "history",
       "delivery_partner",
       "delivery_tracking_number",
+      "contact_details",
+      "signatory",
       "driver_name",
-      "contact_details"
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
-      "driver_name",
       "contact_details"
     ],
     "unavailable": [

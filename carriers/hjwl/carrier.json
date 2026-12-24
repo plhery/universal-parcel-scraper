@@ -33,11 +33,17 @@
     "canaryUrl": "https://www.hjwl.ltd/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

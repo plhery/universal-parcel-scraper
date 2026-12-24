@@ -41,19 +41,21 @@
       "history",
       "delivery_partner",
       "delivery_tracking_number",
+      "office_addresses",
+      "signatory",
       "driver_name",
-      "driver_phone",
-      "office_addresses"
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
-      "driver_name",
-      "driver_phone",
       "office_addresses"
     ],
     "unavailable": [

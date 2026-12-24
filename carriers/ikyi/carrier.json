@@ -31,11 +31,13 @@
   "portal": {
     "shows": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
       "vehicle"
@@ -44,8 +46,7 @@
       "location",
       "offset_timestamps",
       "eta",
-      "weight",
-      "signatory"
+      "weight"
     ]
   },
   "links": [],

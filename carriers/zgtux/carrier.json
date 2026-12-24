@@ -33,17 +33,20 @@
     "canaryUrl": "https://vip.zgtux.com/routes",
     "shows": [
       "history",
+      "signatory",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "delivery_instructions"
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
+      "signatory",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "delivery_instructions"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

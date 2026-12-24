@@ -70,7 +70,9 @@
       "delivery_tracking_number",
       "customer_reference",
       "contact_details",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -80,7 +82,9 @@
       "destination_country",
       "delivery_tracking_number",
       "signatory",
-      "contact_details"
+      "contact_details",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin_country",

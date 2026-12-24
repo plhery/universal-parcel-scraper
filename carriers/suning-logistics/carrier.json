@@ -36,16 +36,21 @@
       "status",
       "history",
       "location",
-      "courier"
+      "driver_name",
+      "driver_phone",
+      "signatory",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "driver_phone",
+      "signatory",
+      "eta"
     ],
-    "discarded": [
-      "courier"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

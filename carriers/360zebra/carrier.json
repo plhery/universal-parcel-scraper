@@ -41,7 +41,11 @@
       "location",
       "delivery_tracking_number",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "signatory",
+      "delivery_instructions",
+      "pickup_point",
+      "pickup_code"
     ],
     "scraped": [
       "status",
@@ -51,7 +55,11 @@
       "delivery_partner",
       "delivery_tracking_number",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "signatory",
+      "delivery_instructions",
+      "pickup_point",
+      "pickup_code"
     ],
     "discarded": [],
     "unavailable": []

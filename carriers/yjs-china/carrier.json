@@ -34,16 +34,23 @@
     "searchUrl": "http://www.yjs-china.com/Home/QueryOrder",
     "helpUrl": "http://www.yjs-china.com/contact.html",
     "shows": [
-      "history"
+      "history",
+      "signatory",
+      "courier_name",
+      "pickup_point",
+      "pickup_code",
+      "driver_phone"
     ],
     "scraped": [
-      "history"
+      "history",
+      "signatory",
+      "courier_name",
+      "pickup_point",
+      "pickup_code",
+      "driver_phone"
     ],
     "discarded": [
-      "courier_name",
-      "driver_phone",
-      "office_contact_details",
-      "signatory"
+      "office_contact_details"
     ],
     "unavailable": [
       "status",

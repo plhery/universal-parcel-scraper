@@ -37,14 +37,20 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_phone",
+      "delivery_instructions",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "offset_timestamps",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "driver_phone",
+      "delivery_instructions",
+      "driver_name"
     ],
     "discarded": [],
     "unavailable": [

@@ -37,12 +37,14 @@
     "shows": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [

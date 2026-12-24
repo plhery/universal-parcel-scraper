@@ -33,16 +33,21 @@
       "status",
       "history",
       "location",
-      "signed_by"
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
-      "signed_by",
-      "sender_name",
       "staff_details"
     ],
     "unavailable": [

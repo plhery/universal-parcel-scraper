@@ -45,11 +45,12 @@
       "destination",
       "parcel_count",
       "delivered_at",
-      "signatory",
       "recipient_name",
       "recipient_address",
       "recipient_contact",
-      "courier_name"
+      "signatory",
+      "courier_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -57,17 +58,18 @@
       "location",
       "weight",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "courier_name",
+      "driver_phone"
     ],
     "discarded": [
       "destination",
       "parcel_count",
       "delivered_at",
-      "signatory",
       "recipient_name",
       "recipient_address",
-      "recipient_contact",
-      "courier_name"
+      "recipient_contact"
     ],
     "unavailable": [
       "eta",

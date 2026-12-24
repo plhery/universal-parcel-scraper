@@ -36,16 +36,20 @@
       "status",
       "history",
       "location",
-      "signatory",
-      "phone_numbers"
+      "phone_numbers",
+      "driver_name",
+      "driver_phone",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "driver_phone",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "phone_numbers"
     ],
     "unavailable": [

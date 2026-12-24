@@ -33,16 +33,17 @@
     "canaryUrl": "https://www.homexpress.com.au/",
     "shows": [
       "history",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "driver_name"
     ],
     "discarded": [
-      "proof_of_delivery",
-      "driver_name"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "location",

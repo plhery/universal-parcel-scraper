@@ -37,12 +37,18 @@
       "history",
       "location",
       "office_contact_details",
-      "staff_details"
+      "staff_details",
+      "signatory",
+      "driver_phone",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
       "office_contact_details",

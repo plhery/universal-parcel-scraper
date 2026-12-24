@@ -42,13 +42,19 @@
       "history",
       "location",
       "destination_country",
-      "parcel_count"
+      "parcel_count",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "history",
       "location",
       "destination_country",
-      "weight"
+      "weight",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "status",

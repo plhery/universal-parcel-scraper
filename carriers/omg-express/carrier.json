@@ -40,22 +40,29 @@
       "history",
       "location",
       "delivery_partner",
-      "phone_numbers"
+      "phone_numbers",
+      "driver_name",
+      "pickup_point",
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "delivery_partner"
+      "delivery_partner",
+      "driver_name",
+      "pickup_point",
+      "signatory",
+      "driver_phone"
     ],
     "discarded": [
       "phone_numbers"
     ],
     "unavailable": [
       "offset_timestamps",
-      "eta",
-      "signatory"
+      "eta"
     ]
   },
   "links": [

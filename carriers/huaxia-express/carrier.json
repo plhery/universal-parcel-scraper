@@ -49,7 +49,8 @@
       "parcel_count",
       "delivered_at",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "delivery_instructions"
     ],
     "scraped": [
       "status",
@@ -58,14 +59,15 @@
       "destination_country",
       "weight",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "courier_name",
+      "driver_phone",
+      "delivery_instructions"
     ],
     "discarded": [
       "origin",
       "parcel_count",
-      "delivered_at",
-      "courier_name",
-      "driver_phone"
+      "delivered_at"
     ],
     "unavailable": [
       "eta",

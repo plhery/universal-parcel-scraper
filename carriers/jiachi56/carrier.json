@@ -39,11 +39,15 @@
       "order_contents",
       "parcel_count",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "origin",

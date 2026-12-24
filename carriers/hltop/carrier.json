@@ -34,16 +34,20 @@
       "history",
       "parcel_count",
       "destination",
+      "driver_name",
+      "driver_phone",
       "recipient_address"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "driver_name",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",
-      "destination",
-      "recipient_address"
+      "destination"
     ],
     "unavailable": [
       "eta",

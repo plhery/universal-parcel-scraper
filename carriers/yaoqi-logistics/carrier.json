@@ -46,15 +46,15 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin",
       "destination",
       "pieces",
-      "office_contact_details",
-      "driver_name",
-      "driver_phone"
+      "office_contact_details"
     ],
     "unavailable": [
       "weight",

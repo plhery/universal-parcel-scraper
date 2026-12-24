@@ -41,12 +41,18 @@
       "order_contents",
       "parcel_count",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "origin",

@@ -50,20 +50,23 @@
       "location",
       "delivery_partner",
       "delivery_tracking_number",
-      "courier_name",
-      "driver_phone"
+      "signatory",
+      "driver_phone",
+      "delivery_instructions",
+      "courier_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "driver_phone",
+      "delivery_instructions",
+      "courier_name"
     ],
-    "discarded": [
-      "courier_name",
-      "driver_phone"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

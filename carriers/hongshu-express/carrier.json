@@ -40,22 +40,23 @@
       "status",
       "history",
       "location",
-      "recipient_name",
       "delivery_partner",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_name",
+      "delivery_instructions"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivery_partner"
-    ],
-    "discarded": [
-      "recipient_name",
+      "delivery_partner",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_name",
+      "delivery_instructions"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

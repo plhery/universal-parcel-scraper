@@ -42,24 +42,24 @@
       "destination",
       "pieces",
       "office_contact_details",
+      "signatory",
       "driver_name",
-      "driver_phone",
-      "signatory"
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin",
       "destination",
       "pieces",
-      "office_contact_details",
-      "driver_name",
-      "driver_phone",
-      "signatory"
+      "office_contact_details"
     ],
     "unavailable": [
       "weight",
