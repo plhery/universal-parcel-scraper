@@ -2183,6 +2183,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "ecms-express": {
     wordings: {
       "at parcel delivery centre.": ["arrived_delivery_depot","en"],
+      "delivered. position: front door": ["delivered_door","en"],
       "flight departure": ["flight_departed","en"],
       "shipment arrived at destination facility": ["arrived_facility","en"],
       "shipment arrived at origin facility.": ["received_by_carrier","en"],
@@ -2842,6 +2843,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "gls-fr": {
+    both: {
+      "PBA not delivered: the address needs more details": ["address_incomplete","en"],
+    },
     codes: {
       "CON": ["shipment_info_received","en"],
       "EXP": ["on_the_way","en"],
@@ -2858,6 +2862,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "delivered, collected at gls depot": ["collected_by_recipient","en"],
       "delivered, collected at gls parcelshop": ["collected_by_recipient","en"],
+      "not delivered: nobody was home": ["recipient_absent","en"],
+      "not delivered: the address needs more details": ["address_incomplete","en"],
       "shipment information received": ["shipment_info_received","en"],
     },
   },
@@ -9870,6 +9876,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "noa received": ["flight_landed","en"],
   "non conveyable": ["at_sorting_center","en"],
   "non conveyable scan": ["at_sorting_center","en"],
+  "not delivered: nobody was home": ["recipient_absent","en"],
+  "not delivered: the address needs more details": ["address_incomplete","en"],
   "notice of attempted delivery": ["delivery_failed","en"],
   "notify the customs clearance company to pick-up": ["awaiting_terminal_pickup","en"],
   "nous avons bien pris en compte votre demande de distribution à la date de votre choix": ["delivery_preference_set","fr"],
