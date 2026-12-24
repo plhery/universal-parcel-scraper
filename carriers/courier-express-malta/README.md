@@ -38,8 +38,10 @@ and an instant.
 - The order must carry the number asked, as its order code or its tracking code. A stop's code is
   not repeated in the reply, so a stop lookup is taken as it comes.
 - Texts are asked in English.
-- The driver's name, position and phone, the stops' names, phones and addresses, the time estimate and
-  the proofs of delivery are not read.
+- The driver's name and phone are read from the round on, as before it the driver is the one who
+  collects. The pickup's name is the sender, and a single stop's name and address are the recipient's.
+  Their phones, the pickup's address, the driver's position, the time estimate and the proofs of
+  delivery are not read.
 - No public number is known, so the found reply is synthetic, in the layout the tracker's script
   reads, and no rule offers Courier Express Malta.
 

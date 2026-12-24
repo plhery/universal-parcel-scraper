@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { parseCourierExpressMaltaReply } from './parser.js';
 
@@ -25,7 +26,23 @@ describe('Courier Express Malta', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-03T11:58:20.000Z', expected_delivery: null });
     expect(result.events!.every((event) => !event.local_time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/fullName|phone|address|driver/i);
+    expect(JSON.stringify(result)).not.toMatch(/fullName|phone|address|driver|courier/i);
+  });
+
+  it('reads the driver of the round, the sender’s name and the single stop’s recipient, without the senders’ and recipients’ phones', () => {
+    const { pickup, dropoffs, driver } = reply.data.order;
+    const people = { driver: { ...driver, name: 'Synthetic Driver', phone: '+356 0000 0001' },
+      pickup: { ...pickup, fullName: 'Synthetic Shop', phone: '+356 0000 0002', address: '2 Synthetic Dock' },
+      dropoffs: [{ ...dropoffs[0], fullName: 'Synthetic Recipient', phone: '+356 0000 0003', address: '1 Synthetic Street, Valletta' }] };
+    const read = (order: Record<string, unknown>) => parseCourierExpressMaltaReply(withReply({}, { ...people, ...order }), 'TEST0000000001');
+    const result = read({});
+    expect(result).toMatchObject({ sender_name: 'Synthetic Shop', receiver_name: 'Synthetic Recipient', receiver_address: '1 Synthetic Street, Valletta',
+      courier_name: 'Synthetic Driver', courier_phone: '+356 0000 0001' });
+    expect(JSON.stringify(result)).not.toMatch(/0000 000[23]|Synthetic Dock/);
+    expect(viewerText(result)).not.toMatch(/Synthetic Driver|0000 0001|Synthetic Recipient|Synthetic Street/);
+    // Several stops name no single recipient, and before the round the driver only collects.
+    expect(read({ dropoffs: [people.dropoffs[0], people.dropoffs[0]] })).not.toHaveProperty('receiver_name');
+    expect(read({ status: 'PickupRouted' })).not.toHaveProperty('courier_name');
   });
 
   it('reads Onro order statuses, the reply language, a delivery link code and a stop lookup', () => {

@@ -10,6 +10,7 @@
  * The page shows no events for an on-demand order.
  */
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -25,6 +26,8 @@ const MAX_EVENTS = 300;
 const NUMBER = /^[A-Za-z0-9_-]{4,64}$/;
 // An ISO time with its offset, as the page passes it to Date.
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+// The stages at which the order's driver is the one who brings the parcel.
+const ROUND: ReadonlySet<Stage> = new Set<Stage>(['out_for_delivery', 'failed_attempt', 'delivered']);
 // Milliseconds since 1970 from 2000 to 2100.
 const EPOCH_MS = { min: 946_684_800_000, max: 4_102_444_800_000 };
 
@@ -113,12 +116,23 @@ export function parseCourierExpressMaltaReply(body: string, raw: string, httpSta
   // The order's status is its state; the events lead only when the status is not one Onro's tracker names.
   const stage = coded ?? (scanned?.stage as Stage | undefined);
   const latest = events[0];
+  const pickup = isRecord(order.pickup) ? order.pickup : {};
+  // An order can have several stops; only a single one is the parcel's.
+  const stops: unknown[] = Array.isArray(order.dropoffs) ? order.dropoffs : [];
+  const stop = stops.length === 1 && isRecord(stops[0]) ? stops[0] : {};
+  const [sender, receiver, address] = [text(pickup.fullName, 120), text(stop.fullName, 120), text(stop.address, 300)];
+  // Before the round the driver is the one who collects the parcel.
+  const driver = isRecord(order.driver) && stage && ROUND.has(stage) ? order.driver : {};
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: coded ? 'carrier_map' : scanned!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: localized(order.statusDescription, language) || latest?.description || code,
     last_update: latest?.time ?? null,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...courierFields([{ name: text(driver.name, 120), phone: text(driver.phone, 40) }]),
     ...(latest ? {} : { provider_code: code, summary_only: true }),
     events,
   };
