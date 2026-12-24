@@ -81,6 +81,11 @@ describe('general delivery handoff candidates', () => {
     // TTK Europe's parcel in Royal Mail's layout, which China Post delivers under a number of its own.
     expect(deliveryHandoff('ttk-europe', 'TE900000005GB', { destination_country: 'CN' })).toBeNull();
     expect(deliveryHandoff('ttk-europe', 'TE900000005GB', {}, 'CN')).toBeNull();
+    // LP Express's own parcels, which Lietuvos paštas delivers or sends on without another post's record.
+    for (const number of ['HC123456785LT', 'CH123456785LT', 'CC123456785LT']) {
+      expect(deliveryHandoff('lietuvos-pastas', number, { status: 'in_transit' }, 'PL'), number).toBeNull();
+    }
+    expect(deliveryHandoff('lietuvos-pastas', 'CN123456785LT', { status: 'in_transit' }, 'PL')?.carrier).toBe('poczta-polska');
     expect(deliveryHandoff('aliexpress', 'RR123456785MG', { destination_country: 'CA' }))
       .toEqual({ carrier: 'canada-post', number: 'RR123456785MG', basis: 'destination' });
   });
@@ -146,6 +151,27 @@ describe('general delivery handoff candidates', () => {
     // Nor for a number that is no postal item, nor the post the parcel is already filed under.
     expect(deliveryHandoff('la-poste', '1234567890', {}, 'FI')).toBeNull();
     expect(deliveryHandoff('posti', 'LX123456785IE', {}, 'FI')).toBeNull();
+  });
+  it.each([
+    ['an-post', 'CD123456785IE', ['48', '35'], ['5', '48', '35']],
+    ['lietuvos-pastas', 'LI123456785LT', ['ACCEPTED'], ['DELIVERY_EXPORTED', 'ACCEPTED']],
+    ['slovenska-posta', 'EF123456785SK', ['ULOZZ', 'PODOD'], ['IPS_EMC_THERE', 'PODOD']],
+  ])('asks the post where an item of %s is looked up only once its record shows it leave the country', (post, number, home, abroad) => {
+    const answer = (codes: readonly string[]) => normalizeCarrierResult({ status: 'in_transit',
+      events: codes.map((provider_code) => ({ description: 'Synthetic scan', stage: 'in_transit', provider_code })) });
+    expect(deliveryHandoff(post, number, answer(home), 'FR')).toBeNull();
+    expect(deliveryHandoff(post, number, answer(abroad), 'FR')).toEqual({ carrier: 'la-poste', number, basis: 'destination' });
+    // A country its answer names needs no such scan, and an answer without the post's codes shows nothing either way.
+    expect(deliveryHandoff(post, number, { ...answer(home), destination_country: 'FI' }, 'FR')?.carrier).toBe('posti');
+    expect(deliveryHandoff(post, number, answer(['InTransit_Other']), 'FR')?.carrier).toBe('la-poste');
+    expect(deliveryHandoff(post, number, {}, 'FR')?.carrier).toBe('la-poste');
+  });
+  it('asks no post about an item a courier abroad delivers, nor about a label not posted yet', () => {
+    const relayed = normalizeCarrierResult({ status: 'in_transit', events: ['67', '49', '5', '48'].map((provider_code) => (
+      { description: 'Synthetic scan', stage: 'in_transit', provider_code })) });
+    expect(deliveryHandoff('an-post', 'CP123456785IE', relayed, 'FR')).toBeNull();
+    // Slovenská pošta's answer for one: no scan, its state alone.
+    expect(deliveryHandoff('slovenska-posta', 'EF123456785SK', { status: 'pending', provider_code: 'not_found_assigned', events: [] }, 'FR')).toBeNull();
   });
   it('leaves a post\'s domestic item with it, wherever it is looked up from', () => {
     for (const [post, number, hint] of [['ctt', 'DW123456785PT', 'GB'], ['correios-br', 'AP123456785BR', 'US'],

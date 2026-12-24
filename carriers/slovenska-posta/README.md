@@ -35,7 +35,8 @@ low-confidence rule makes preflight ask Slovenská pošta about them.
 
 Mail from abroad reaches Slovenská pošta when a caller names it, a provider names it, or a result
 gives Slovakia as the destination of an S10 item. Its tracker follows such items under the sending
-post's code to delivery.
+post's code to delivery. Its own parcel and EMS codes also stand on items within Slovakia, so the
+country a consumer looks one up from names its destination only after a cross-border event.
 
 ## Notes
 

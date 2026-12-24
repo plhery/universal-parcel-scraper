@@ -108,7 +108,10 @@ guest tracking client. It is included with the maintainer's approval.
 - Detection offers An Post for no other sender's reference; such a reference is asked when a
   caller or a provider names An Post.
 - Neither answer names an outbound item's destination, and the partner's relayed scans have
-  no location, so the result reports no destination country.
+  no location, so the result reports no destination country. The post of the country a consumer
+  looks the item up from is asked about it after its dispatch abroad (code 5) or its arrival there
+  (40, 66), and not once An Post relays a courier's scans (49, 67, 68, 70): the post there does not
+  know a parcel a courier delivers.
 - The website, `www.anpost.com/Post-Parcels/Track/History`, is behind Radware Bot Manager
   and turns automated sessions to a CAPTCHA. Its page calls the same service through a
   separate web gateway with a different key set in the page; it is not used.

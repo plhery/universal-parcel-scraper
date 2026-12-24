@@ -45,8 +45,9 @@ post's code.
 Mail sent abroad usually gets no further rows after the export. When the service relays the
 arrival at a sorting centre on the recipient's side, the adapter gives that country as the
 destination, so the handover asks its post for the rest. The service says such a centre can also
-be a transit country's, which comes earlier, so the newest one is taken. Before such a row a
-consumer's lookup country stands in.
+be a transit country's, which comes earlier, so the newest one is taken. Between the export
+and such a row a consumer's lookup country stands in. LP Express's own CC, CH and HC numbers are
+handed to no other post, as none abroad knows them.
 
 ## Notes
 

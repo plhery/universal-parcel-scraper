@@ -124,10 +124,39 @@ const INTERNATIONAL_S10 = /^[CEHLMQRUV]/;
 // Waybills that take the S10 layout without being postal items: Morning Global's carry
 // Madagascar's code, and one in ten passes the check digit. M-ONE's carry Serbia's
 // code, and M-ONE delivers them itself. TTK Europe's carry the United Kingdom's code, and
-// China Post delivers them under a domestic number of its own, which the record names.
+// China Post delivers them under a domestic number of its own, which the record names. LP Express, Lietuvos
+// paštas's parcel service, gives its own parcels CC, CH and HC numbers, which no post abroad knows.
 const OWN_S10_LAYOUTS: Readonly<Record<string, RegExp>> = {
   'morning-global': /^BR\d{9}MG$/, 'm-one': /^[A-Z]{2}\d{9}RS$/, 'ttk-europe': /^TE\d{9}GB$/,
+  'lietuvos-pastas': /^(?:CC|CH|HC)\d{9}LT$/,
 };
+
+/**
+ * Posts whose own record shows an item leave the country, by the codes of its scans. Their numbers for mail between
+ * countries also stand on items that stay at home or come from abroad, and a buyer elsewhere can be the one looking such
+ * an item up: until that scan, the country of the lookup does not say where the item goes.
+ */
+const LEAVES_COUNTRY: Readonly<Record<string, {
+  /** The shape of the post's own codes: an answer without one, such as a tracking service's, shows nothing either way. */
+  own: RegExp;
+  abroad: RegExp;
+  /** A courier abroad delivers the item, and the post relays its scans: that country's post does not know the number. */
+  courier?: RegExp;
+}>> = {
+  'an-post': { own: /^\d{1,4}$/, abroad: /^(?:5|40|66)$/, courier: /^(?:49|67|68|70)$/ },
+  'lietuvos-pastas': { own: /^[A-Z]+(?:_[A-Z]+)*$/, abroad: /^DELIVERY_EXPORTED$/ },
+  // Its cross-border scans carry the UPU's codes. An item without scans has only its state as a code, in small letters.
+  'slovenska-posta': { own: /^(?:[A-Z0-9_-]+|[a-z_]+)$/, abroad: /^(?:IPS_E[A-Z]{2}(?:_[A-Z0-9]+)?|transit_there)$/ },
+};
+
+/** Whether the post's own record leaves it open that the item goes to the country it is looked up from. */
+function mayGoWhereLookedUp(carrier: string, result: CarrierResult): boolean {
+  const post = Object.hasOwn(LEAVES_COUNTRY, carrier) ? LEAVES_COUNTRY[carrier]! : undefined;
+  if (!post) return true;
+  const codes = [result.provider_code, ...(result.events ?? []).map((event) => event.provider_code)]
+    .filter((code): code is string => typeof code === 'string' && post.own.test(code));
+  return codes.length === 0 || (codes.some((code) => post.abroad.test(code)) && !codes.some((code) => post.courier?.test(code)));
+}
 
 // The DHL networks whose JJD plates DHL Paket's tracker holds no record of (carriers/dhl/README.md).
 // DHL Express pieces are left out: DHL Paket shows the last-mile scans it adds to them.
@@ -231,10 +260,12 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     // Origins such as An Post name no destination. The recipient of an item
     // from abroad is likely the one looking it up; in the issuer's own
     // country it is more likely the sender. A post's own item under no
-    // letter for mail between countries stays at home, wherever it is looked up from.
+    // letter for mail between countries stays at home, wherever it is looked up from,
+    // and so does one its record has not shown to leave the country (`LEAVES_COUNTRY`).
     const hint = countryHint?.trim().toUpperCase();
     const domestic = !INTERNATIONAL_S10.test(reference) && nationalPostCandidate(reference.slice(-2)) === carrier;
-    const looked = destination === undefined && !domestic && hint && /^[A-Z]{2}$/.test(hint) && hint !== reference.slice(-2) ? hint : undefined;
+    const looked = destination === undefined && !domestic && hint && /^[A-Z]{2}$/.test(hint) && hint !== reference.slice(-2)
+      && mayGoWhereLookedUp(carrier, result) ? hint : undefined;
     const country = countryCode(destination ?? looked);
     const partner = /^C[A-Z]\d{9}DE$/.test(reference) && country && Object.hasOwn(DHL_PARCEL_PARTNERS, country)
       ? DHL_PARCEL_PARTNERS[country] : undefined;
