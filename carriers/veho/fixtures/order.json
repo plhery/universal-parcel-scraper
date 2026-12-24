@@ -7,14 +7,6 @@
         "date": "2026-03-06",
         "dateType": "Expected"
       },
-      "address": {
-        "name": null,
-        "street": null,
-        "apartment": null,
-        "city": "Synthton",
-        "state": "NY",
-        "zipCode": "00000"
-      },
       "packages": [
         {
           "trackingId": "VH0SYNTHETIC01",

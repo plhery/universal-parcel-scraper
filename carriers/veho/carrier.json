@@ -37,9 +37,7 @@
     "eta_window",
     "offset_timestamps",
     "sender_name",
-    "canonical_tracking_number",
-    "receiver_name",
-    "receiver_address"
+    "canonical_tracking_number"
   ],
   "portal": {
     "url": "https://track.shipveho.com/#/trackingid/{trackingNumber}",
@@ -54,9 +52,7 @@
       "eta_window",
       "delivered_at",
       "sender_name",
-      "destination",
-      "recipient_name",
-      "recipient_address"
+      "destination"
     ],
     "scraped": [
       "status",
@@ -65,11 +61,11 @@
       "eta",
       "eta_window",
       "delivered_at",
-      "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "sender_name"
     ],
-    "discarded": [],
+    "discarded": [
+      "destination"
+    ],
     "unavailable": [
       "weight",
       "service_name"
