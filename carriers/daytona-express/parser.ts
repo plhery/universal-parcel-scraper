@@ -45,7 +45,7 @@ function wallClock(day: string, time: string): string {
 
 /**
  * Reads the tracker's page for one protocol: its scans, the newest first, at their base's wall
- * clock. Whoever signed for the parcel stays behind.
+ * clock, and who signed for the parcel.
  */
 export function parseDaytona(html: string, protocol: string): CarrierResult {
   if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'Daytona Express refused the tracking page');
@@ -87,10 +87,13 @@ export function parseDaytona(html: string, protocol: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  // "Recebido por:", then the name in the row's last cell, which some drivers begin with "Recebeu".
+  const received = $('td').filter((_index, cell) => clean($(cell).text(), 40) === 'Recebido por:').first();
+  const signer = clean(received.nextAll('td').last().text(), 120).replace(/^RECEBEU\s+/i, '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, events,
+    expected_delivery: null, ...(stage === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}), events,
   };
 }

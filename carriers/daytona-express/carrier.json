@@ -39,11 +39,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta",

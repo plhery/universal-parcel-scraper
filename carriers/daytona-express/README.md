@@ -19,11 +19,11 @@ the delivery, through the tracker its site's tracking form opens.
 - The not-found page writes the number looked up back into its search field; it reads as not
   found only when that is the protocol asked.
 - Scans give a date and a minute at the base, without a zone, so events keep `local_time`.
+- `Recebido por` names who signed for a delivered parcel.
 - `AUSENTE` follows a delivery round and reads as a failed attempt.
 
 ## Limitations
 
-- The name of whoever signed for the parcel is not kept.
 - The page shows no weight, delivery estimate or addresses.
 - Lookups by invoice number, which the tracker also takes, are not supported.
 

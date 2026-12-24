@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DAYTONA_TRACKER, DaytonaTracker } from './adapter.js';
 import { normalizeDaytonaNumber, parseDaytona } from './parser.js';
 import { daytonaStage } from './status.js';
@@ -51,9 +52,16 @@ describe('Daytona Express HTTP adapter', () => {
       ['2024-10-15T17:07:00', 'SALVADOR, BA', 'COLETA SOLICITADA', 'registered'],
     ]);
     expect(result.events!.every(event => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // Whoever signed for the parcel stays behind.
-    expect(JSON.stringify(result)).not.toContain('MARCO');
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'daytona-express', step: 'direct', outcome: 'ok' }));
+  });
+
+  it('reads who signed for a delivered parcel', () => {
+    const signed = (value: string) => parseDaytona(fixture(PICKUP).replace(/(Recebido por:[\s\S]*?<strong[^>]*>)[^<]*/, `$1${value}`), PICKUP);
+    for (const value of ['SAMPLE SIGNER', 'RECEBEU SAMPLE SIGNER']) {
+      expect(signed(value).signed_by).toBe('SAMPLE SIGNER');
+      expect(viewerText(signed(value))).not.toContain('SAMPLE SIGNER');
+    }
+    for (const value of ['', '-']) expect(signed(value)).not.toHaveProperty('signed_by');
   });
 
   it('reads absent recipients and a parcel held at the base before the delivery', async () => {
