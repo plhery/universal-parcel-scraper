@@ -77,7 +77,7 @@ export function domexLine(text: string): { description: string; location?: strin
 
 interface Row { event: CarrierEvent; at: number; order: number }
 
-/** Read just the status and clock. Waybill details and free-text remarks can contain recipient data. */
+/** One scan, from its status and clock. */
 function historyRow(text: string, time: string, at: number, order: number): Row {
   const { description, location } = domexLine(text);
   if (!description) invalid('Domex returned a scan without its status');
@@ -126,7 +126,8 @@ function jsonHistory(text: string, number: string): CarrierResult {
     const { time, at } = jsonClock(row.statusDate);
     return historyRow(row.status, time, at, order);
   });
-  return resultFromRows(rows);
+  const sender = clean(data.details.senderName, 120);
+  return { ...resultFromRows(rows), ...(sender ? { sender_name: sender } : {}) };
 }
 
 export function parseDomex(body: string, raw: string): CarrierResult {
@@ -161,7 +162,21 @@ export function parseDomex(body: string, raw: string): CarrierResult {
     const { time, at } = scanTime(clean(cells.eq(0).text(), 40));
     return historyRow(cells.eq(1).text(), time, at, order);
   });
-  return resultFromRows(rows);
+  const result = resultFromRows(rows);
+  return { ...result, ...detailsOf((id) => clean($(`#${id}`).first().text(), 160), result.current_stage === 'delivered') };
+}
+
+/**
+ * The rendered page's cells: the sender's name, the recipient's name and town (the page's id is
+ * misspelt), the booked weight in grams and, once delivered, who brought the parcel and who took it.
+ */
+function detailsOf(cell: (id: string) => string, delivered: boolean): Partial<CarrierResult> {
+  const grams = /^(\d{1,6}(?:\.\d+)?) ?\(g\)$/.exec(cell('weight'));
+  const found = { sender_name: cell('senderName'), receiver_name: cell('ReceiverName'), receiver_address: cell('DistinationCity'),
+    ...(delivered ? { courier_name: cell('deliveredBy'), signed_by: cell('deliveredTo') } : {}) };
+  // A gram stands for a parcel nobody weighed.
+  return { ...Object.fromEntries(Object.entries(found).filter(([, value]) => value)),
+    ...(grams && Number(grams[1]) > 1 ? { weight_kg: Number(grams[1]) / 1000 } : {}) };
 }
 
 function resultFromRows(rows: Row[]): CarrierResult {

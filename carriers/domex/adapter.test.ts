@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DOMEX_TRACKING, domexTrackingUrl, DomexTracker } from './adapter.js';
 import { domexLine, normalizeDomexNumber, parseDomex } from './parser.js';
 import { domexStage, statusMap } from './status.js';
@@ -38,8 +39,8 @@ const row = (when: string, what: string) => `
 `;
 const events = (result: ReturnType<typeof parseDomex>) => result.events!.map((event) => [event.time, event.description,
   event.location ?? null, event.stage ?? null]);
-// What the page shows of the sender, the receiver and who delivered, none of which is kept.
-const PERSONAL = /SAMPLE STORE|EXAMPLE ROAD|SAMPLETOWN|SAMPLE RIDER|TEST RECEIVER|0700000|Riverside|COD/;
+// What the page shows of the sender's place, the phones and the payment, none of which is kept.
+const UNREAD = /EXAMPLE ROAD|SAMPLETOWN|0700000|COD/;
 
 describe('Domex HTTP adapter', () => {
   it('asks the tracking page for the whole waybill, through the supplied transport', async () => {
@@ -59,11 +60,12 @@ describe('Domex HTTP adapter', () => {
 
   it('reads the JSON the current portal requests and leaves personal details out of events', async () => {
     const scan = { trackingNo: IN_TRANSIT, statusDate: '2026-03-04T14:00:01.123456', status: 'Parcel Received By Hilltown', remark: 'private note' };
-    const body = { success: true, details: { trackingNo: IN_TRANSIT, senderName: 'private sender' }, history: [scan,
+    const body = { success: true, details: { trackingNo: IN_TRANSIT, senderName: 'Synthetic Shop' }, history: [scan,
       { ...scan, statusDate: '2026-03-04T11:12:13Z', status: 'Out For Delivery' }] };
     const result = await new DomexTracker({ fetcher: answering(() => Response.json(body)) }).fetch(IN_TRANSIT);
     expect(result.events).toMatchObject([{ time: '2026-03-04T11:12:13Z', stage: 'out_for_delivery' },
       { time: '2026-03-04T14:00:01.123456+05:30', location: 'Hilltown', stage: 'in_transit' }]);
+    expect(result.sender_name).toBe('Synthetic Shop');
     expect(JSON.stringify(result)).not.toContain('private');
   });
 
@@ -85,7 +87,7 @@ describe('Domex HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_status_text: 'Delivered',
       last_update: '2026-03-04T12:05:00+05:30', delivered_at: '2026-03-04T12:05:00+05:30', expected_delivery: null,
     });
-    for (const field of ['summary_only', 'last_update_local', 'receiver_name', 'sender_name', 'weight_kg', 'history_truncated']) {
+    for (const field of ['summary_only', 'last_update_local', 'history_truncated']) {
       expect(result).not.toHaveProperty(field);
     }
     expect(events(result)).toEqual([
@@ -101,7 +103,10 @@ describe('Domex HTTP adapter', () => {
       ['2026-03-02T10:15:00+05:30', 'Waiting To Pickup By Customer location', null, 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && !('provider_code' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(PERSONAL);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE STORE (TEST)', receiver_name: 'TEST RECEIVER', receiver_address: 'Riverside',
+      courier_name: 'SAMPLE RIDER', signed_by: 'TEST RECEIVER', weight_kg: 0.5 });
+    expect(JSON.stringify(result)).not.toMatch(UNREAD);
+    expect(viewerText(result)).not.toMatch(/TEST RECEIVER|Riverside|SAMPLE RIDER/);
   });
 
   it('reads an in-transit history by its newest staged scan', () => {
@@ -118,7 +123,9 @@ describe('Domex HTTP adapter', () => {
       ['2026-10-10T18:45:00+05:30', 'Parcel Send to Sort Facility', 'Northbay', 'in_transit'],
       ['2026-10-10T11:20:00+05:30', 'Waiting To Pickup By Customer location', null, 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(PERSONAL);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE STORE (TEST)', receiver_name: 'TEST RECEIVER', receiver_address: 'Riverside' });
+    for (const field of ['courier_name', 'signed_by', 'weight_kg']) expect(result).not.toHaveProperty(field);
+    expect(JSON.stringify(result)).not.toMatch(UNREAD);
     // A line the map does not know is kept without a stage; the newest staged scan decides.
     const unlabelled = parseDomex(withRows(fixture('in-transit'), (rows) => `${rows}${row('2026-10-11 @ (8:00 am)', 'Sample Status By Hilltown')}`), IN_TRANSIT);
     expect(unlabelled).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Sample Status', last_update: '2026-10-11T08:00:00+05:30' });
