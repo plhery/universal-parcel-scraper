@@ -63,7 +63,9 @@
       "weight_kg",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "recipient_name"
     ],
     "discarded": [
       "account_reference",

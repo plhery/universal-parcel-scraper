@@ -10,6 +10,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { settleRecognition } from '../../core/recognition/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { freightwaysGlobalUrl, OtherShipperJobError, parseFreightwaysGlobal } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 const NUMBER = 'NZC974682511', GSS = 'GSS97468251036814', ACCOUNT = '0004321-' + NUMBER;
 const fixture = () => readFileSync(new URL('./fixtures/tracking.html', import.meta.url), 'utf8');
 describe('Freightways Global inbound history', () => {
@@ -51,13 +52,18 @@ describe('Freightways Global inbound history', () => {
     expect(() => parseFreightwaysGlobal(html.replace('Processing 100', 'PRIVATE@invalid.example'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     const changed = fixture().replace('Delivered', 'Processing update. Recipient: PRIVATE');
     const result = parseFreightwaysGlobal(changed, NUMBER); expect(result.status).toBe('unknown');
-    expect(result.last_status_text).toBe('Processing update. Recipient: PRIVATE');
+    expect(result).toMatchObject({ last_status_text: 'Processing update. Recipient: PRIVATE', receiver_name: 'PRIVATE' });
+    expect(viewerText(result)).not.toContain('PRIVATE');
     const signed = parseFreightwaysGlobal(fixture().replace('Delivered', 'Delivered Signed by: SAMPLE PERSON'), NUMBER);
     expect(signed).toMatchObject({ status: 'delivered', last_status_text: 'Delivered Signed by: SAMPLE PERSON', signed_by: 'SAMPLE PERSON' });
+    expect(viewerText(signed)).not.toContain('SAMPLE PERSON');
     // The name of who took the parcel; a spot at the address is no one's name, and a depot no delivery.
     const received = (words: string) => parseFreightwaysGlobal(fixture().replace('Delivered', words), NUMBER);
     expect(received('Delivered to SAMPLE')).toMatchObject({ status: 'delivered', last_status_text: 'Delivered to SAMPLE', signed_by: 'SAMPLE' });
-    expect(received('Delivered to letterbox')).toMatchObject({ status: 'delivered' });
+    expect(received('Delivered to letterbox')).toMatchObject({ status: 'delivered', delivery_note: 'letterbox' });
+    expect(viewerText(received('Delivered to letterbox'))).not.toContain('letterbox');
+    expect(received('Delivered to recipient')).not.toHaveProperty('delivery_note');
+    expect(received('Delivered Recipient: SAMPLE PERSON Signed by: SAMPLE NEIGHBOUR')).toMatchObject({ receiver_name: 'SAMPLE PERSON', signed_by: 'SAMPLE NEIGHBOUR' });
     expect(received('Delivered to letterbox').signed_by).toBeUndefined();
     expect(received('Delivered to rural depot').current_stage).toBeUndefined();
     // The rural hand-over point, days before the contractor's delivery.

@@ -31,14 +31,16 @@ export function freightwaysGlobalUrl(number: string): string {
   const value = normalizeFreightwaysGlobalNumber(number).replace(/^(\d+)((?:NZC|PHC)\d{9})$/, '$1-$2');
   return `https://track.fgmailconnect.co.nz/?${new URLSearchParams({ id: value })}`;
 }
-/** A scan's wording up to a link, and the part before a phone number and who received or signed, which stages it. */
-function wording(value: string): { description: string; staged: string; signer: string } {
+/** A scan's wording up to a link, the part before a phone number and who received or signed, which stages it, and the people and the spot it names. */
+function wording(value: string): { description: string; staged: string; signer: string; recipient: string; spot: string } {
   const text = clean(value, 1000).split(/https?:\/\//i, 1)[0]!.trim();
   const words = text.split(/\bphone\b/i, 1)[0]!.trim();
   if (!words || /[<>@]|\d{7,}/.test(words) || /[<>@]/.test(text)) throw new SchemaError(PROVIDER, 'Freightways Global returned no logistics description');
   const bare = words.split(/\b(?:recipient|consignee|signed by)\s*[:：]?/i, 1)[0]!.trim();
-  const signer = /\bsigned by\s*[:：]?\s*(.*\p{L}.*)$/iu.exec(words)?.[1]!.replace(/[\s.,;]+$/, '') ?? freightwaysGlobalReceiver(words);
-  return { description: text, staged: bare || words, signer };
+  const left = freightwaysGlobalReceiver(words);
+  const signer = /\bsigned by\s*[:：]?\s*(.*\p{L}.*)$/iu.exec(words)?.[1]!.replace(/[\s.,;]+$/, '') ?? left.name;
+  const recipient = /\b(?:recipient|consignee)\s*[:：]\s*(.*?\p{L}.*?)[\s.,;]*(?:\bsigned by\b|$)/iu.exec(words)?.[1] ?? '';
+  return { description: text, staged: bare || words, signer, recipient, spot: left.spot };
 }
 function place(value: string): string {
   const text = clean(value, 250);
@@ -83,7 +85,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   if (tables.length !== 1) throw new SchemaError(PROVIDER, 'Freightways Global returned no unique history');
   const rows = tables.find('tbody').children('tr');
   if (rows.length > 1000) throw new SchemaError(PROVIDER, 'Freightways Global returned too many history rows');
-  const events: CarrierEvent[] = [], seen = new Set<string>(); let day = '', signedBy = '', scans = 0, clearance = false, handover = false, delivers = false;
+  const events: CarrierEvent[] = [], seen = new Set<string>(); let day = '', signedBy = '', recipient = '', spot = '', scans = 0, clearance = false, handover = false, delivers = false;
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     if (cells.length === 1 && cells.attr('colspan') === '5') {
@@ -101,8 +103,8 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     if (++scans > 500 || !day || !cells.eq(1).hasClass('time')) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid scan');
     const time = DateTime.fromFormat(`${day} ${clean(cells.eq(1).text(), 32)}`, 'yyyy-MM-dd h:mm a', { locale: 'en', zone: 'UTC' });
     if (!time.isValid) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid local clock');
-    const { description, staged, signer } = wording(cells.eq(2).text());
-    signedBy ||= signer;
+    const { description, staged, ...named } = wording(cells.eq(2).text());
+    signedBy ||= named.signer; recipient ||= named.recipient; spot ||= named.spot;
     const stage = freightwaysGlobalStage(null, staged), location = place(cells.eq(3).text());
     // The network that made the scan: Post Haste's own lookup knows its import labels from its pickup on.
     delivers ||= postHaste && clean(cells.eq(4).text(), 80) === 'Post Haste';
@@ -123,7 +125,8 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   // Detail-row barcodes require a sender account at NZ Couriers. They are not bare guest lookup references.
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: newest.time ?? null, expected_delivery: null,
-    ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
+    ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}), ...(stage === 'delivered' && spot ? { delivery_note: spot } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     service_name: service, weight_kg: Number(weight[1]), destination_country: 'NZ',
     ...(number !== labels[0] ? { canonical_tracking_number: labels[0] } : {}),
     ...(delivers ? { delivery_carrier: 'post-haste', ...(number !== labels[0] ? { delivery_tracking_number: labels[0] } : {}) } : {}),

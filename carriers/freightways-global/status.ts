@@ -17,10 +17,11 @@ const WORDS = new Map<string, Stage>([
 const DELIVERED_TO = /^delivered to (?!.*\b(?:agents?|carriers?|couriers?|parcels|depot|branch|warehouse|hub|facility|terminal|airport|airline|customs|partner|locker|store|shop|collection|delivery|point|post|sender|shipper|consignor|seller|merchant)\b)([\p{L}…][\p{L}\p{M}'’. -]{0,60})$/iu;
 // A spot at the address, which is no one's name.
 const SPOT = /^(?:(?:the|your) )?(?:letter ?box|mail ?box|(?:front |back |side )?door|door ?step|porch|garage|reception|front desk|mail ?room|safe place|address|recipient|neighbou?r)$/i;
-/** Who took the parcel, by a delivery's wording: "Delivered to <name>". */
-export function freightwaysGlobalReceiver(wording: string): string {
-  const name = DELIVERED_TO.exec(wording.trim())?.[1]!.replace(/[\s.]+$/, '') ?? '';
-  return SPOT.test(name) ? '' : name;
+/** Who took the parcel, by a delivery's wording, "Delivered to <name>", or the spot it was left at, "Delivered to letterbox". */
+export function freightwaysGlobalReceiver(wording: string): { name: string; spot: string } {
+  const taken = DELIVERED_TO.exec(wording.trim())?.[1]!.replace(/[\s.]+$/, '') ?? '';
+  if (!SPOT.test(taken)) return { name: taken, spot: '' };
+  return { name: '', spot: /\b(?:address|recipient)$/i.test(taken) ? '' : taken };
 }
 // The delivering courier's scan at the rural hand-over point, which opens with "Delivered.": the rural contractor brings the parcel days later.
 const RURAL_HANDOVER = /^delivered\. this parcel has reached the rural\/non-urban hand-over point\b/;
