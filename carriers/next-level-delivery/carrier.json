@@ -67,7 +67,10 @@
       "provider_code",
       "delivered_at",
       "delivery_tracking_number",
-      "delivery_partner"
+      "delivery_partner",
+      "recipient_address",
+      "signatory",
+      "driver_name"
     ],
     "discarded": [
       "postcodes",

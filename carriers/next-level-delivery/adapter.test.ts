@@ -11,6 +11,7 @@ import { normalizeNextLevelNumber, parseNextLevel } from './parser.js';
 import { nextLevelStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '0000000000011';
 const ABROAD = '0000000000022';
@@ -60,10 +61,12 @@ describe('Next Level HTTP adapter', () => {
   it('reads a delivered waybill newest first on Sofia time, with the offices and towns its movements name', () => {
     const result = parseNextLevel(movements('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Доставена', last_update: '2026-03-03T13:47:21+02:00', delivered_at: '2026-03-03T13:47:21+02:00' });
+      last_status_text: 'Доставена', last_update: '2026-03-03T13:47:21+02:00', delivered_at: '2026-03-03T13:47:21+02:00',
+      receiver_address: 'ул. Синтетична 1\n9999 Другоград', signed_by: 'Георги Измислен', courier_name: 'Мария Тестова' });
+    expect(viewerText(result)).not.toMatch(/Синтетична|Георги|Мария/);
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(rows(result)).toEqual([
-      // A delivery can be at the recipient's address: its place is not kept.
+      // A delivery can be at the recipient's address: its scan has no place.
       ['2026-03-03T13:47:21+02:00', 'Доставена', null, '11', 'delivered'],
       // A place holding a number other than the postcode may be a street.
       ['2026-03-03T09:02:33+02:00', 'Предадена на куриер', null, '5', 'out_for_delivery'],
@@ -79,11 +82,21 @@ describe('Next Level HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps no person, comment, phone number, address, postcode, shop or original waybill', () => {
+  it('names the courier of Next Level\'s own round and address alone', () => {
+    const office = parseNextLevel(changed('delivered', (rows) => { rows.at(-1)!.place = 'ОФИС ДРУГО'; rows.at(-1)!.worker = 'Синтетичен Служител'; }), DELIVERED);
+    expect(office).toMatchObject({ current_stage: 'delivered', courier_name: 'Мария Тестова' });
+    expect(office).not.toHaveProperty('receiver_address');
+    for (const name of ['abroad', 'returned']) {
+      const result = parseNextLevel(movements(name), name === 'abroad' ? ABROAD : RETURNED);
+      for (const field of ['courier_name', 'signed_by', 'receiver_address']) expect(result, field).not.toHaveProperty(field);
+    }
+  });
+
+  it('keeps no collector, clerk, comment, phone number, shop or original waybill', () => {
     const text = ['delivered', 'abroad', 'returned'].map((name) =>
       JSON.stringify(parseNextLevel(movements(name), { delivered: DELIVERED, abroad: ABROAD, returned: RETURNED }[name]!))).join('');
-    for (const kept of ['Иван', 'Петър', 'Мария', 'Георги', 'Ivan', 'Synthetic Worker', 'Partner Courier', 'Получил', 'Обадете', '0800',
-      'Синтетична', '999', 'МАГАЗИН', 'Другоград', 'Synthetic partner note', '0000000000044', 'worker', 'comment']) {
+    for (const kept of ['Иван', 'Петър', 'Ivan', 'Synthetic Worker', 'Partner Courier', 'Получил', 'Обадете', '0800',
+      '9998', 'МАГАЗИН', 'Synthetic partner note', '0000000000044', 'worker', 'comment']) {
       expect(text, kept).not.toContain(kept);
     }
   });

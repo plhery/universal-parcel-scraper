@@ -36,16 +36,18 @@ its tracker page makes.
   country's, so they stay `local_time`, and the reply's order stands.
 - Places are offices and towns. The postcode after a town is dropped, and so is a place holding
   another digit, which a street would carry. A movement still at the sender can name the sender's
-  site, and a delivery, an attempt or a return can happen at an address, so their places are not
-  kept.
-- The reply names the person who scanned each movement, which the page does not show, and the
-  page adds free-text comments. Neither is kept, nor a return shipment's original waybill.
+  site, and a delivery, an attempt or a return can happen at an address, so their scans have no
+  place. A delivery's address is the recipient's (`receiver_address`).
+- The reply names the person who scanned each movement, which the page does not show: on Next
+  Level's own round, and at a delivery's address, that is the courier (`courier_name`). A
+  delivery's comment names who took the parcel (`signed_by`). Other people, other comments and a
+  return shipment's original waybill are not kept.
 - The subcontractor's record of the parcel's data can come before Next Level has the parcel, so it
   reads as registered.
 
 ## Limitations
 
-- No delivery estimate, weight, sender or recipient. A subcontractor other than GLS stays unnamed.
+- No delivery estimate, weight, sender or recipient's name. A subcontractor other than GLS stays unnamed.
 - No instants for the subcontractor's movements.
 
 ## Numbers

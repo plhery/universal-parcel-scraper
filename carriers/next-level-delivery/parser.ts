@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, zonedTime } from '../../core/time/index.js';
@@ -30,6 +31,11 @@ const SUBCONTRACTOR = /подизпълнител|subcontractor/i;
 const COUNTRY = /^[A-Z]{2}$/;
 // The subcontractor, as its own scans name it ("The parcel was handed over to GLS.").
 const NAMED_SUBCONTRACTOR = /\bGLS\b/;
+// A delivery's place when it is an address: "<street and number>, <town> (<postcode>)".
+const ADDRESS = /^([^()]*\p{L}[^()]*\d[^()]*?),\s*(\p{L}[^,()\d]*?)\s*\((\d{4})\)$/u;
+// Who took the parcel, in a delivery's comment ("Получил: <name>").
+const SIGNER = /^Получил\s*:\s*(.+)$/iu;
+const PERSON = /^\p{L}[\p{L}\p{M}'’. -]{1,79}$/u;
 // Movements that can happen at the recipient's or the sender's address.
 const AT_ADDRESS: readonly Stage[] = ['delivered', 'failed_attempt', 'returned'];
 const MAX_ROWS = 500;
@@ -89,6 +95,14 @@ function place(value: unknown, code: string, stage: Stage | undefined): string {
   return PLACE.test(text) ? text : '';
 }
 
+/** The street, then the postcode and town, of a delivery made at an address. */
+function deliveredTo(value: unknown): string {
+  const match = ADDRESS.exec(clean(value, 200));
+  return match ? `${match[1]!.trim()}\n${match[3]} ${match[2]}` : '';
+}
+
+const person = (value: unknown): string => { const name = clean(value, 80); return PERSON.test(name) ? name : ''; };
+
 /**
  * The reply of the lookup Next Level's tracker page makes,
  * `POST api.nextlevel.delivery/v1/track` with `{ ids: [number] }`: one list of
@@ -97,9 +111,11 @@ function place(value: unknown, code: string, stage: Stage | undefined): string {
  * subcontractor's waybill in `courier_awb`, which repeats `parcel` while no
  * subcontractor is involved. The tracker also finds a shipment by the
  * subcontractor's waybill; such a reply is the subcontractor's shipment. The
- * person who scanned (`worker`), free-text comments and the return shipment's
- * original waybill are never read; a comment that is only a country's code places
- * the subcontractor's scan.
+ * person who scanned (`worker`) is the courier on Next Level's own rounds and at a
+ * delivery's address, and nobody the recipient meets elsewhere. A delivery's comment
+ * names who took the parcel. Other comments and the return shipment's original
+ * waybill are never read; a comment that is only a country's code places the
+ * subcontractor's scan.
  */
 export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
   const number = normalizeNextLevelNumber(raw);
@@ -126,6 +142,9 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
   let subcontractor: string | undefined;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const couriers: string[] = [];
+  let address = '';
+  let signer = '';
   for (const row of records) {
     const code = statusId(row);
     const status = clean(row.status, 120);
@@ -138,6 +157,12 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
     const country = typeof row.comment === 'string' && COUNTRY.test(row.comment.trim()) ? countryCode(row.comment.trim()) : null;
     const location = country ? [town, country].filter(Boolean).join(', ') : town;
     const name = country ? NAMED_SUBCONTRACTOR.exec(description)?.[0] : undefined;
+    const door = stage === 'delivered' ? deliveredTo(row.place) : '';
+    if (stage === 'delivered') {
+      address = door;
+      signer = person(SIGNER.exec(clean(row.comment, 200))?.[1]);
+    }
+    if (!abroad && !country && (stage === 'out_for_delivery' || stage === 'failed_attempt' || door)) couriers.unshift(person(row.worker));
     subcontractor ??= name && carrierIdFromName(`${name} (${country})`);
     const event: CarrierEvent = {
       ...scanClock(row.date, abroad || country !== null),
@@ -164,6 +189,9 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
+    ...(delivered && address ? { receiver_address: address } : {}),
+    ...(delivered && signer ? { signed_by: signer } : {}),
+    ...courierFields(couriers.map((name) => ({ name }))),
     ...(delivery ? { delivery_tracking_number: delivery, ...(subcontractor ? { delivery_carrier: subcontractor } : {}) } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
