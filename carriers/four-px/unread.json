@@ -1,0 +1,9 @@
+{
+  "data[].consigneePostcode": "The recipient's postcode, which the replies leave empty.",
+  "data[].ctEndName": "The destination by name; its code is read.",
+  "data[].ctStartName": "The country the parcel leaves by name; its code is read.",
+  "data[].duration": "How many days the parcel has been on its way, which the scans tell.",
+  "data[].hawbCodeSet[]": "The parcel's numbers once more, 4PX's own and the delivery partner's, which are read from their own fields.",
+  "message": "The service's word that the lookup worked, which `result` tells.",
+  "tag": "A number outside the parcel's record that changes from reply to reply; 4PX doesn't say what it counts."
+}

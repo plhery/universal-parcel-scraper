@@ -315,6 +315,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const country = clean(item.ctEndCode, 8).toUpperCase();
   // Result normalization keeps only the package number of a USPS routing barcode.
   const deliveryNumber = clean(item.serverCode, 64).toUpperCase();
+  // Asked by the partner's number, the feed still names its own.
+  const own = clean(item.shipperCode, 64).toUpperCase();
   const partner = partnerOf(item.channelContact) ?? numberOwner(number, deliveryNumber, clean(item.ctStartCode, 8).toUpperCase());
   // The scans listed before Singapore Post's despatch abroad, newest first, are the destination post's.
   const abroad = throughSingapore(partner, [number, deliveryNumber], country)
@@ -376,6 +378,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(classified?.stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(own !== number && /^4PX\d{13}CN$/.test(own) ? { canonical_tracking_number: own } : {}),
     ...(deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? { delivery_tracking_number: deliveryNumber } : {}),
     events: scans.slice(0, 100),
   };

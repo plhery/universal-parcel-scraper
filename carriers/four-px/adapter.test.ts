@@ -450,6 +450,10 @@ describe('4PX result projection', () => {
     Object.assign(item, { queryCode: dhl, serverCode: dhl, channelContact: null, ctStartCode: 'DE', ctEndCode: 'FR' });
     expect(parse(payload, dhl)).toMatchObject({ delivery_carrier: 'dhl', destination_country: 'FR' });
     expect(parse(payload, dhl).delivery_tracking_number).toBeUndefined();
+    expect(parse(payload, dhl).canonical_tracking_number).toBe(NUMBER);
+    for (const shipperCode of [dhl, null, 'OLS0000000000001']) {
+      expect(parse({ ...payload, data: [{ ...item, shipperCode }] }, dhl)).not.toHaveProperty('canonical_tracking_number');
+    }
     expect(deliveryHandoff('four-px', dhl, parse(payload, dhl))).toMatchObject({ carrier: 'dhl', number: dhl });
     // A postal item leaving from another country, and 4PX's own number, name no owner.
     item.ctStartCode = 'CN';

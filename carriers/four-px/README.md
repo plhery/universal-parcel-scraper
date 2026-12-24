@@ -118,7 +118,8 @@ the ZIP code before it.
 The contact card names the last-mile provider and its website; the adapter
 reports the catalog carrier both agree on, never the card's phone numbers, and
 provider discovery confirms the operator separately. The feed also answers
-partners' numbers, giving the asked number as the server reference. Without a
+partners' numbers, giving the asked number as the server reference and its own number as the
+shipper's, which is `canonical_tracking_number`. Without a
 card the adapter then names the number's owner, the one carrier detection
 claims it for, and for a postal item only while the parcel leaves from the
 issuing post's country: DHL for a `C…DE` number 4PX's German warehouse packs. A
