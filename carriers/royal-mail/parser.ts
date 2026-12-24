@@ -387,6 +387,11 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const goingBack = summaryStage === 'returned' && (royalMailReturning(statusText) || sentBack);
   // Nor while mail centres go on scanning it after that missed delivery: it goes back or out again, a problem either way.
   const stillMoving = summaryStage === 'returned' && newest?.stage === 'in_transit' && royalMailStage(statusText) !== 'returned';
+  if (stillMoving) {
+    // Those scans are where the problem goes on: the summary names only the round before them.
+    const problem = trimmed.findIndex(event => event.stage === 'failed_attempt' || event.stage === 'exception');
+    for (const event of trimmed.slice(0, problem < 0 ? 1 : problem)) if (event.stage === 'in_transit') event.stage = 'exception';
+  }
   const stage = goingBack || stillMoving ? 'exception' : repeated && (kept || missed || furtherAlong(summaryStage, newest.stage)) ? newest.stage as Stage : summaryStage;
   const delivered = stage === 'delivered';
   // A summary that calls the item collected or delivered on a Customer Service Point's collection

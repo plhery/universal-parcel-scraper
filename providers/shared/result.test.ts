@@ -1240,9 +1240,10 @@ describe('shared provider result', () => {
     expect(classifyEvent(notified).stage_source).toBe('none');
     expect(statusMap.gaps.some(({ wording }) => wording === normalizeStatusWording(notified))).toBe(true);
     // Nor is DHL's record of the recipient's order for the delivery.
-    const ordered = 'Der Empfänger hat Änderungen in der Zustellung beauftragt';
-    expect(classifyEvent(ordered).stage_source).toBe('none');
-    expect(statusMap.gaps.some(({ wording }) => wording === normalizeStatusWording(ordered))).toBe(true);
+    for (const ordered of ['Der Empfänger hat Änderungen in der Zustellung beauftragt', 'The recipient has requested changes to the delivery process']) {
+      expect(classifyEvent(ordered).stage_source, ordered).toBe('none');
+      expect(statusMap.gaps.some(({ wording }) => wording === normalizeStatusWording(ordered)), ordered).toBe(true);
+    }
     // A planned delivery that names its day is no step the rule reads.
     expect(classifyEvent('Delivery planned for Example day').stage_source).toBe('none');
   });

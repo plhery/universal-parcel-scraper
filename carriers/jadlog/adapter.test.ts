@@ -209,6 +209,14 @@ describe("Jadlog's tracker", () => {
     expect(result.events?.[2]).toMatchObject({ description: 'Produto entregue com sucesso.', stage_source: 'carrier_map' });
   });
 
+  it('reads a return as under way until the sender has the parcel', async () => {
+    const returned = page('site-delivered.html').replace('Seu produto está em transferência interna para Jadlog destino.', 'Em devolução.')
+      .replace('Seu produto está a caminho do seu endereço.', 'LISTA DEVOLUCAO');
+    const back = await jadlog(routed(() => html(returned.replace('Produto entregue com sucesso.', 'DEVOLVIDO')))).track({ number: NUMBER });
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'DEVOLVIDO' });
+    expect(back.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'accepted', 'accepted']);
+  });
+
   it('reads a wording no map knows through the shared rules, or leaves it unstaged', async () => {
     const rows = page('site-transit.html').replace('Seu produto está em transferência interna para Jadlog destino.', 'Aguardando instruções do remetente');
     const result = await jadlog(routed(() => html(rows))).track({ number: NUMBER });

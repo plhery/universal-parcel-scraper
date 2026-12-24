@@ -390,12 +390,15 @@ describe('Royal Mail structured response', () => {
       mailPieceId: IN_TRANSIT_NUMBER,
       summary: { statusCategory: 'Returned to sender', statusDescription, lastEventCode: 'EVKAI', lastEventDateTime: '2026-01-14T12:26:00Z' },
       events: [
+        { eventCode: 'EVIMC', eventName: 'Item Received', eventDateTime: '2026-01-16T09:30:00Z', locationName: 'Second Example MC' },
         { eventCode: 'EVIMC', eventName: 'Item Received', eventDateTime: '2026-01-15T20:10:00Z', locationName: 'Example MC' },
         { eventCode: 'EVKAI', eventName: 'Couldn\'t deliver your parcel due to incorrect address', eventDateTime: '2026-01-14T12:26:00Z', locationName: 'Example DO' },
+        { eventCode: 'EVIMC', eventName: 'Item Received', eventDateTime: '2026-01-13T21:40:00Z', locationName: 'Example MC' },
       ],
     } }, IN_TRANSIT_NUMBER);
     const result = moving('Sorry, we couldn\'t deliver your parcel');
-    expect(result.events![0]).toMatchObject({ stage: 'in_transit' });
+    // The scans after that round date the problem; the way there stays as it was.
+    expect(result.events!.map(event => event.stage)).toEqual(['exception', 'exception', 'failed_attempt', 'in_transit']);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // A summary that says the item is back with its sender is the return.
     expect(moving('Returned to sender')).toMatchObject({ current_stage: 'returned' });

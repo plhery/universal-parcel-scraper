@@ -141,6 +141,15 @@
       "template": "arrived_destination_airport"
     },
     {
+      "wording": "Under aircargo transportation",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way",
+      "note": "In the airline's hands between the export customs release and the departure from the origin country."
+    },
+    {
       "wording": "Arrived at Destinated Airport",
       "language": "en",
       "stage": "in_transit",
