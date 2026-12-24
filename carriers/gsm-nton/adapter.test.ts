@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GSM_NTON, gsmNtonTrackingUrl, normalizeGsmNtonNumber } from './adapter.js';
 import { EXPRESSWEB_BOUND, EXPRESSWEB_EVENTS, EXPRESSWEB_HEADER } from './expressweb.js';
 import { parseExpressweb } from './parser.js';
@@ -126,6 +127,7 @@ describe('GSM NtoN replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivery Complete',
       last_update: null, last_update_local: '2024-10-07T12:45:00', expected_delivery: null, destination_country: 'KR',
+      sender_name: 'MXN ITALY SRL', receiver_name: 'hongkildong', signed_by: '홍길동', courier_name: '김집배', courier_phone: '010-0000-0000',
       delivery_carrier: 'korea-post', delivery_tracking_number: SAMPLE,
       events: [
         row('2024-10-07T12:45:00', 'Delivery Complete', 'HTJ', 'delivered', '울산우체국'),
@@ -142,8 +144,19 @@ describe('GSM NtoN replies', () => {
         row('2024-09-27T19:03:00', 'Accept', 'HTA', 'accepted'),
       ],
     });
-    // The consignee, the postman, the phone, the staff, the shipper and the order stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/hongkildong|홍길동|김집배|김담당|010-|MXN|KE514/);
+    // The staff, the flight and the order stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/김담당|KE514|ORDER-REFERENCE/);
+    expect(viewerText(result)).not.toMatch(/hongkildong|홍길동|김집배|010-/);
+  });
+
+  it('reads who took the parcel only from a delivery to the recipient in person', () => {
+    const remark = (CONFIRMREMARK: string) => parse(OTHER, { rows: [{ ...ROWS.at(-1)!, CONFIRMREMARK }] });
+    expect(remark('울산우체국071배달완료홍길동본인김집배010-0000-0000Y')).toMatchObject({ signed_by: '홍길동', courier_name: '김집배', courier_phone: '010-0000-0000' });
+    for (const other of ['울산우체국071배달완료홍길동관리사무소김집배010-0000-0000Y', '울산우체국071배달완료Y', '']) {
+      const result = remark(other);
+      expect(result, other).not.toHaveProperty('signed_by');
+      expect(result, other).not.toHaveProperty('courier_name');
+    }
   });
 
   it('names a changed delivery’s own carrier and number, and no number for a split one', () => {
@@ -173,6 +186,7 @@ describe('GSM NtoN replies', () => {
     expect(parse(OTHER, { rows: [] })).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivery Complete',
       last_update: null, last_update_local: '2024-10-07T12:45:00', expected_delivery: null, destination_country: 'KR',
+      sender_name: 'MXN ITALY SRL', receiver_name: 'hongkildong',
       delivery_carrier: 'korea-post', delivery_tracking_number: OTHER, summary_only: true, events: [],
     });
     expect(() => parse(OTHER, { rows: [], header: { STATUSNAME: null } }))

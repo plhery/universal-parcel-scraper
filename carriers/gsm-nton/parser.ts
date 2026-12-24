@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -47,8 +48,11 @@ const CODE = /^[A-Z][A-Z0-9]{1,7}(?:_[A-Z0-9]{1,4})?$/;
 // A departure or an arrival ends with its airport or port: "Departure(MXP)".
 const PORT = /\(([A-Z]{3}|[A-Z]{5})\)$/;
 // Korea Post's own record of a scan, which the delivering carrier's rows carry as their remark:
-// the office, a code, then the scan, who took the parcel and the postman. Only the office is kept.
+// the office, a code, then the scan, who took the parcel and the postman.
 const POST_OFFICE = /^([가-힣]{1,20}(?:우체국|우편집중국|우편물류센터))\d{3}/;
+// The same record of a delivery to the recipient in person ("본인"): their name, that word, the postman and their phone.
+// Nothing parts the names, so a delivery to anyone else, whose word may be any, is not read.
+const IN_PERSON = /배달완료([가-힣*]{2,10}?)본인([가-힣]{2,5})?(0\d{1,2}-\d{3,4}-\d{4})?/;
 // The delivering carriers the tracing page opens a bill's delivery in, by its delivery code.
 const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['EMS', 'korea-post'], ['KOREX', 'cj-logistics'], ['HANJIN', 'hanjin'], ['LOGEN', 'logen'], ['CHUNIL', 'chunil'],
@@ -163,10 +167,24 @@ function handoffOf(header: Record<string, unknown>, number: string, provider: st
   return partner && /^\d{8,20}$/.test(number) ? { delivery_carrier: partner, delivery_tracking_number: number } : {};
 }
 
+/** The shipper and the consignee the header names. */
+function partiesOf(header: Record<string, unknown>, provider: string): Pick<CarrierResult, 'sender_name' | 'receiver_name'> {
+  const sender = textOf(header.SHIPPERNAME, provider).slice(0, 160);
+  const receiver = textOf(header.CONSIGNEENAME, provider).slice(0, 160);
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}) };
+}
+
+/** Who took a delivered bill and the postman who brought it, from Korea Post's record of a delivery to the recipient in person. */
+function handoverOf(rows: readonly Record<string, unknown>[], provider: string): Partial<CarrierResult> {
+  const record = rows.map((row) => IN_PERSON.exec(textOf(row.CONFIRMREMARK, provider))).filter(Boolean).at(-1);
+  if (!record) return {};
+  return { signed_by: record[1]!, ...courierFields([{ name: record[2], phone: record[3] }]) };
+}
+
 /**
  * Reads one bill: its rows, newest first, on their stations' wall clocks, with the airport of a
- * flight and the post office of a Korea Post scan as their places. The shipper, consignee, weight,
- * order number and remarks stay behind.
+ * flight and the post office of a Korea Post scan as their places. The weight, which has no unit,
+ * the order number and the other remarks stay behind.
  */
 export function parseExpressweb(replies: ExpresswebReplies, raw: string, tenant: ExpresswebTenant): CarrierResult {
   const { provider, name } = tenant;
@@ -175,7 +193,7 @@ export function parseExpressweb(replies: ExpresswebReplies, raw: string, tenant:
   const { fields: header } = expresswebHeader(replies.header, number, tenant);
   const { rows, records } = rowsOf(replies.events, provider);
   const handoff = handoffOf(header, number, provider);
-  const destination = IMPORTS.has(bound) ? { destination_country: 'KR' } : {};
+  const destination = { ...(IMPORTS.has(bound) ? { destination_country: 'KR' } : {}), ...partiesOf(header, provider) };
 
   const seen = new Set<string>();
   const events = rows.map((row, index) => ({ index, scan: scanOf(row, provider) })).filter(({ scan }) => {
@@ -211,6 +229,7 @@ export function parseExpressweb(replies: ExpresswebReplies, raw: string, tenant:
     expected_delivery: null,
     ...destination,
     ...handoff,
+    ...(stage === 'delivered' ? handoverOf(rows, provider) : {}),
     events,
     // The list holds the oldest rows first, so the newest are the ones missing.
     ...(records > rows.length ? { history_truncated: true } : {}),

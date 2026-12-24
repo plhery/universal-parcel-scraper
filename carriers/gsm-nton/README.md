@@ -32,8 +32,10 @@ expressWeb, the tracker a number of Korean forwarders share, which takes the hou
 - The delivering carrier comes from the header's delivery code: the bill number is that carrier's
   number, unless the delivery was changed to another number. A delivery split between several
   numbers names none of them.
-- The consignee, shipper, weight, order number and remarks stay behind; a Korea Post remark also
-  names the recipient and the postman.
+- The shipper and the consignee are read. The weight, which has no unit, and the order number are not.
+- Korea Post's remark on a delivery runs the office, who took the parcel, the postman and their
+  phone together. When the recipient took it in person ("본인") that word parts the names, and all
+  three are read; another remark gives its office only.
 
 ## Limitations
 
