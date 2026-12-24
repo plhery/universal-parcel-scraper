@@ -66,8 +66,9 @@ function orderOf(scan: Scan): number {
 /**
  * The reply of `Tracking/details` for one number. It names the parcel's
  * package reference, which must be the whole requested number, and lists its
- * scans. Proof-of-delivery photos, the driver, where the parcel was left, the
- * destination and the map position are never read.
+ * scans, the destination's town and state and, once delivered, the spot the
+ * parcel was left at (`podName`). Proof-of-delivery photos, the driver, who
+ * comes as three capitals, and the map position are never read.
  */
 export function parseCdl(payload: unknown, raw: string): CarrierResult {
   const number = cdlRequestNumber(raw);
@@ -97,6 +98,9 @@ export function parseCdl(payload: unknown, raw: string): CarrierResult {
   const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
+  const { destinationCity, destinationState, podName } = payload.trackingInformation;
+  const town = [clean(destinationCity, 100), clean(destinationState, 20)].filter(Boolean).join(', ');
+  const spot = stage === 'delivered' ? clean(podName, 160) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -104,6 +108,8 @@ export function parseCdl(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: newest.time! } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(spot ? { delivery_note: spot } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

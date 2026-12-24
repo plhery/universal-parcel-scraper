@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CDL_DETAILS, CdlTracker, cdlDetailsUrl } from './adapter.js';
 import { cdlRequestNumber } from './number.js';
 import { parseCdl } from './parser.js';
@@ -62,7 +63,7 @@ describe('CDL tracking adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery complete', last_update: '2026-02-11T10:14:00-05:00', expected_delivery: null,
-      delivered_at: '2026-02-11T10:14:00-05:00',
+      delivered_at: '2026-02-11T10:14:00-05:00', receiver_address: 'Sampleton, NY', delivery_note: 'SYNTHETIC SPOT',
       events: [
         { time: '2026-02-11T10:14:00-05:00', description: 'Delivery complete', location: 'Sampleton, NY', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-02-11T10:14:37-05:00', description: 'Package Scanned at Delivery', location: 'Sampleton, NY',
@@ -76,8 +77,9 @@ describe('CDL tracking adapter', () => {
         { time: '2026-02-10T13:08:44.517-05:00', description: 'Label has been created', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // Photos, the driver, the delivery spot and the destination are never read.
-    expect(JSON.stringify(result)).not.toMatch(/U1lOVEhF|SYNTHETIC|10001/);
+    // Photos and the driver are never read.
+    expect(JSON.stringify(result)).not.toMatch(/U1lOVEhF|SYNTHETIC DRIVER|10001/);
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC/);
     // A completion with its own seconds keeps its clock's place.
     const timed = fixture('delivered');
     timed.trackingEvents[1]!.trackingEventTimestamp = '2026-02-11T10:14:31';
@@ -89,6 +91,8 @@ describe('CDL tracking adapter', () => {
     const result = parseCdl(fixture('in-transit'), '1999999800');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-07-08T00:52:13-04:00' });
     expect(result.delivered_at).toBeUndefined();
+    expect(result).toMatchObject({ receiver_address: 'Sampleton, CT' });
+    expect(result.delivery_note).toBeUndefined();
     expect(result.events!.map(event => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-07-08T00:52:13-04:00', 'Package Scanned at Local Delivery Center', 'Sampleton, CT', 'in_transit'],
       ['2026-07-07T19:26:40-04:00', 'CDL Origin Scan', 'Hubford, NJ', 'accepted'],
