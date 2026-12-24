@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseBruneiPostItem } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const read = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
 const found = read('outbound.json');
@@ -26,13 +27,22 @@ function carrier(...replies: Array<{ body: unknown; status?: number }>) {
 }
 
 describe('Brunei Post item history', () => {
-  it('reads the events newest first with their wall clocks, and none of the people the reply names', () => {
+  it('reads the events newest first with their wall clocks, and the people the reply names', () => {
     const result = parseBruneiPostItem(found, SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-02-09T13:54:00' });
     expect(result.events).toHaveLength(7);
     expect(result.events?.[0]).toMatchObject({ location: 'MY4000', stage: 'delivered' });
     expect(result.events?.at(-1)).toMatchObject({ description: 'Accepted from sender', local_time: '2026-01-31T08:34:11', location: 'Sengkurong', stage: 'accepted' });
-    expect(JSON.stringify(result)).not.toMatch(/Placeholder/);
+    expect(result).toMatchObject({ sender_name: 'Sender Placeholder', receiver_name: 'Recipient Placeholder',
+      receiver_address: 'Recipient Address Placeholder', signed_by: 'Recipient Placeholder', destination_country: 'MY' });
+    expect(viewerText(result)).not.toMatch(/Recipient/);
+    expect(JSON.stringify(result)).not.toMatch(/Sender Address/);
+    // Nobody has taken an item that is still on its way.
+    const reply = structuredClone(found) as { result: { Events: unknown[]; Destination: unknown } };
+    reply.result.Events = reply.result.Events.slice(0, 2);
+    reply.result.Destination = 7;
+    const early = parseBruneiPostItem(reply, SAMPLE);
+    for (const field of ['signed_by', 'destination_country']) expect(early).not.toHaveProperty(field);
   });
 
   it('tells an unknown item, a refused token and another item apart', () => {

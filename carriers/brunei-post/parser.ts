@@ -3,6 +3,8 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { bruneiPostStage } from './status.js';
 
 export const PROVIDER = 'brunei-post';
@@ -30,9 +32,19 @@ export function readBruneiPostToken(body: unknown): string {
   return token;
 }
 
+/** The people and the country the item names, and who took it once delivered. */
+function itemDetails(item: Record<string, unknown>, delivered: boolean): Partial<CarrierResult> {
+  const [sender, recipient, address] = [clean(item.Sender, 160), clean(item.Recipient, 160), clean(item.RecipientAddress, 300)];
+  const taker = delivered ? clean(item.DeliveredTo, 160) : '';
+  const country = countryCode(clean(item.Destination, 80));
+  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(taker ? { signed_by: taker } : {}),
+    ...(country ? { destination_country: country } : {}) };
+}
+
 /**
- * The item's events, newest first. The reply also names the sender, the recipient, their
- * addresses, who signed and the signature image: none of them is read.
+ * The item's events, newest first, with its sender's name, its recipient and who took it. The
+ * sender's address and the signature image are not read.
  */
 export function parseBruneiPostItem(body: unknown, number: string): CarrierResult {
   const reply = record(body);
@@ -70,6 +82,7 @@ export function parseBruneiPostItem(body: unknown, number: string): CarrierResul
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
-    last_status_text: latest.description, last_update_local: latest.local_time, events: scans.map((scan) => scan.event),
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...itemDetails(item, stage === 'delivered'), events: scans.map((scan) => scan.event),
   };
 }

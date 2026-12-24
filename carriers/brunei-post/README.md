@@ -12,8 +12,9 @@ description, office and clock.
 
 ## Notes
 
-- The reply also names the sender, the recipient, their addresses, who signed and the signature
-  image. The parser reads none of them; the fixture holds placeholders.
+- The reply names the sender, the recipient with their address, the destination country and, once
+  the item is delivered, who took it. The sender's address and the signature image are not read.
+  The fixture holds placeholders.
 - Clocks have no offset. They are the office's own: Brunei's at its counters, the partner post's
   abroad.
 - Items Brunei issues end in BN. Rule `brunei-post-s10` suggests Brunei Post for them, and
