@@ -62,7 +62,8 @@
     "unavailable": [
       "location",
       "weight",
-      "service_name"
+      "service_name",
+      "pickup_point"
     ]
   },
   "links": [

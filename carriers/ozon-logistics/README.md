@@ -20,7 +20,8 @@ The API includes the timeline hidden behind the page's expansion control. Scan t
 their stated offsets and equal-time events retain their order. Phantom progress rows are display
 placeholders, not scans. Delivery estimates are calendar dates; the reply
 keeps them after the parcel has arrived, the adapter does not. Pickup and courier deliveries
-share the `Received` event; the adapter follows the page's delivery-type wording.
+share the `Received` event; the adapter follows the page's delivery-type wording. The reply gives the
+type alone (`PVZ`, a pickup point) and never says which point holds the parcel.
 
 The [Ozon Android app](https://play.google.com/store/apps/details?id=ru.ozon.app.android)
 uses authenticated customer-order widgets behind its native bot check; it supplies no guest
