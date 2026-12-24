@@ -97,16 +97,18 @@ function weight(cnote: Record<string, unknown>): number | null {
 }
 
 /**
- * The recipient's name and address: the summary's name, else the `detail`
- * entry's for the number, whose first address line and town are the address.
+ * The recipient's name and address, and the shipper's name: the summary's
+ * recipient, else the `detail` entry's for the number, whose first address
+ * line and town are the address.
  */
-function recipient(payload: Record<string, unknown>, cnote: Record<string, unknown>, number: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+function parties(payload: Record<string, unknown>, cnote: Record<string, unknown>, number: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'sender_name'> {
   const listed = Array.isArray(payload.detail) ? payload.detail : [];
   const detail = listed.find((entry): entry is Record<string, unknown> => isRecord(entry)
     && typeof entry.cnote_no === 'string' && clean(entry.cnote_no, 64).toUpperCase() === number);
   const name = optional(cnote, 'cnote_receiver_name', 160) || optional(detail, 'cnote_receiver_name', 160);
   const address = [optional(detail, 'cnote_receiver_addr1', 200), optional(detail, 'cnote_receiver_city', 80)].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const shipper = optional(detail, 'cnote_shipper_name', 160);
+  return { ...(shipper ? { sender_name: shipper } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
@@ -115,8 +117,8 @@ function recipient(payload: Record<string, unknown>, cnote: Record<string, unkno
  * answers "04". The shipment must echo the number asked. The recipient's name
  * and address are read, and a delivery's signatory is the summary's
  * `cnote_pod_receiver`, else the recipient its scan names, with their relation
- * to the recipient (`keterangan`) in brackets. The shipper, the
- * proof of delivery's images, the goods and the price are not.
+ * to the recipient (`keterangan`) in brackets. The shipper's name is read, but
+ * not their address, nor the proof of delivery's images, the goods and the price.
  */
 export function parseJne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeJneNumber(raw);
@@ -154,6 +156,8 @@ export function parseJne(payload: unknown, raw: string): CarrierResult {
   const stage = summary ?? (scanned?.stage as Stage | undefined);
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const kg = weight(cnote);
+  // JNE's own name for the service, such as REG or YES.
+  const service = optional(cnote, 'cnote_services_code', 40);
   const delivery = events.find((event) => event.stage === 'delivered');
   const signedBy = stage === 'delivered'
     ? receiverName(optional(cnote, 'cnote_pod_receiver', 200)) || (delivery ? receivers.get(delivery) ?? '' : '') : '';
@@ -168,7 +172,8 @@ export function parseJne(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(kg !== null ? { weight_kg: kg } : {}),
-    ...recipient(payload, cnote, number),
+    ...(service ? { service_name: service } : {}),
+    ...parties(payload, cnote, number),
     ...(taker ? { signed_by: taker } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

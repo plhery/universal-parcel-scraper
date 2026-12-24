@@ -34,10 +34,10 @@ asks for the recipient's phone number before it shows a parcel.
   becomes the scan's location. A delivery scan's bracket is `recipient | date | city`: the city
   is its location and the recipient follows the phrase, as "DELIVERED TO" and the name, while
   the scan is staged by the phrase alone.
-- The recipient's name, first address line and town are read. The summary's
+- The recipient's name, first address line and town, the shipper's name and the service are read. The summary's
   `cnote_pod_receiver` is who signed, else the recipient the delivery scan names, without the
   `:}` JNE leaves after it; its `keterangan`, who that is to the recipient, follows in brackets.
-  The shipper, the proof of delivery's images, the goods description
+  The shipper's address, the proof of delivery's images, the goods description
   and the price are not read.
 - The summary's `pod_status` of `DELIVERED` decides a delivery; otherwise the newest scan's
   stage stands.
