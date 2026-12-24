@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FANDAGUOJI_API, FandaguojiTracker, fandaguojiLookupUrl } from './adapter.js';
 import { fandaguojiText, normalizeFandaguojiNumber, parseFandaguoji } from './parser.js';
 import { fandaguojiStage, statusMap } from './status.js';
@@ -39,7 +40,8 @@ describe('Fardar International tracking lookup', () => {
     const result = parseFandaguoji(raw('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '[济南市]您的快件已派送至本人', last_update: null, last_update_local: '2026-11-16T08:22:51',
-      expected_delivery: null, delivery_carrier: 'sf-express', delivery_tracking_number: 'SF0206671203588' });
+      expected_delivery: null, delivery_carrier: 'sf-express', delivery_tracking_number: 'SF0206671203588',
+      signed_by: '本人', courier_name: '张三', courier_phone: '13800000000', destination_country: 'CN' });
     const events = result.events!;
     expect(events.every((event) => !event.time && event.local_time && event.stage_source === 'carrier_map')).toBe(true);
     const clocks = events.map((event) => event.local_time as string);
@@ -53,26 +55,28 @@ describe('Fardar International tracking lookup', () => {
     expect(events.find((event) => event.local_time === '2026-11-14T11:30:07')).toMatchObject({ description: '[深圳市]顺丰速运 已收取快件' });
     expect(events.at(-1)).toEqual({ local_time: '2026-11-07T14:35:07', location: '越南SGN', description: 'PICKED UP', stage: 'accepted',
       stage_source: 'carrier_map' });
-    // The couriers, their phones, the store's address and the closing notices stay out.
-    expect(JSON.stringify(result)).not.toMatch(PEOPLE);
+    // The rows' words leave out the couriers, their phones and the store's address; the closing notices stay out.
+    expect(viewerText(result)).not.toMatch(PEOPLE);
+    expect(JSON.stringify(result)).not.toMatch(/李四|13900000000/u);
     expect(JSON.stringify(result)).not.toMatch(/地址|您的体验|不负所托|请您放心/u);
   });
 
-  it('reads the partner\'s rows abroad without who received the parcel', () => {
+  it('reads the partner\'s rows abroad, with who received the parcel in its own field', () => {
     const result = parseFandaguoji(raw('indonesia'), INDONESIA);
-    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED', last_update_local: '2026-11-13T16:25:00' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED', last_update_local: '2026-11-13T16:25:00',
+      signed_by: 'NAMA', destination_country: 'ID' });
     expect(result).not.toHaveProperty('delivery_carrier');
     const descriptions = result.events!.map((event) => event.description);
     expect(descriptions).toContain('SPPB:FINISHED CUSTOM CLEARANCE');
     expect(descriptions).toContain('NOTICE OF ARRIVAL');
     // The tracker's pick-up in two cases at one clock reads once.
     expect(result.events!.filter((event) => event.local_time === '2026-11-04T19:27:18')).toHaveLength(1);
-    expect(JSON.stringify(result)).not.toMatch(PEOPLE);
+    expect(viewerText(result)).not.toMatch(PEOPLE);
   });
 
   it('reads a forwarding number no carrier\'s rules claim as a row, with no delivery carrier', () => {
     const result = parseFandaguoji(raw('taiwan'), TAIWAN);
-    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: '【收发章签收】已签收' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: '【收发章签收】已签收', destination_country: 'TW' });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result.events!.find((event) => event.description?.startsWith('转单'))).toMatchObject({ stage: 'in_transit' });

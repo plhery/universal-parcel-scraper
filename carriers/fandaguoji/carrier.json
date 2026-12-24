@@ -45,27 +45,29 @@
       "history",
       "location",
       "origin",
-      "destination",
       "parcel_count",
       "delivered_at",
       "signatory",
-      "courier_name",
-      "sender_name"
+      "sender_name",
+      "destination_country",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "delivered_at",
-      "signatory",
-      "courier_name",
       "sender_name"
     ],
     "unavailable": [

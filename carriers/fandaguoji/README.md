@@ -28,12 +28,14 @@ company with its own system.
 - The rows' clocks state no zone and belong to whichever station wrote them, in China or abroad, so each keeps its
   wall clock alone. A relayed row without a station is placed by the city it opens with.
 - The relayed rows name couriers with their mobiles, a store's street address and closing notices, and the last
-  row can name who signed or received the parcel. A row keeps its first words without them. The summary's origin,
-  which can name the sender, and its status are not read, nor the proof-of-delivery photos the page links.
+  row can name who signed or received the parcel. A row keeps its first words without them, and the courier of the
+  round, who signed and the point that holds the parcel have their own fields. The summary gives the destination
+  country, in two or three letters. Its origin, which can name the sender, is not read, nor the proof-of-delivery
+  photos the page links.
 
 ## Limitations
 
-- No weight, delivery estimate, service, recipient or destination.
+- No weight, delivery estimate, service or recipient.
 - A forwarding number no carrier's rules claim at high confidence names no delivery carrier.
 
 ## Numbers

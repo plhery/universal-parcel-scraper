@@ -2,9 +2,12 @@ import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
+import { alpha3Country } from '../../places/alpha3.js';
 import { fandaguojiStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Fardar International';
@@ -40,7 +43,7 @@ const HANDED = /交给\s*【[^【】]*】/gu;
 // A station's street address inside its bracket: "【<station>，地址：<address>】".
 const ADDRESS = /[，,]\s*地址[:：][^【】]*(?=】)/gu;
 // Who received the parcel, in a partner's English row: "DELIVERED:RECEIVED BY <name>".
-const RECEIVED_BY = /\s*[:：-]?\s*\bRECEIVED BY\b[\s\S]*$/iu;
+const RECEIVED_BY = /\s*[:：-]?\s*\bRECEIVED BY\b([\s\S]*)$/iu;
 
 /** A Fardar waybill, without spaces or hyphens. */
 export function normalizeFandaguojiNumber(raw: string): string {
@@ -106,9 +109,9 @@ function tables(body: string): Table[] {
  * with the waybill's summary and a "Track Result" table with its rows, each a
  * wall clock without a zone, a station and a status. "No Waybill Info" with
  * "No Track Result！" is the answer for a waybill the tracker does not know.
- * Both tables must be for the whole number asked. The summary's origin, which
- * can name the sender, and its last status, which can name who signed, are not
- * read.
+ * Both tables must be for the whole number asked. The rows name who signed, the
+ * courier of the round and the point that holds the parcel. The summary gives
+ * the destination country; its origin, which can name the sender, is not read.
  */
 export function parseFandaguoji(body: string, raw: string): CarrierResult {
   const number = normalizeFandaguojiNumber(raw);
@@ -132,6 +135,7 @@ export function parseFandaguoji(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const read: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   let onward = '';
   for (const cells of rows) {
     if (cells.length !== 3) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
@@ -148,8 +152,10 @@ export function parseFandaguoji(body: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = fandaguojiStage(description);
-    read.push({ local_time: local, ...(location ? { location } : {}), description,
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    const event: CarrierEvent = { local_time: local, ...(location ? { location } : {}), description,
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    sentences.set(event, status);
+    read.push(event);
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // Newest first: the tracker lists the oldest first; equal clocks keep that order reversed.
@@ -158,6 +164,10 @@ export function parseFandaguoji(body: string, raw: string): CarrierResult {
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const match = onward ? detectCarrierMatch(onward) : undefined;
+  const receiver = stage === 'delivered' ? clean(RECEIVED_BY.exec(sentences.get(staged!) ?? '')?.[1]?.replace(/^[\s:：]+/u, ''), 80) : '';
+  // "CHN", "ID".
+  const destination = summary[0]![2] ?? '';
+  const country = countryCode(destination) ?? alpha3Country(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -167,6 +177,9 @@ export function parseFandaguoji(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(match?.confidence === 'high' && match.carrier !== 'unknown' && match.carrier !== CARRIER
       ? { delivery_carrier: match.carrier, delivery_tracking_number: onward } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(receiver ? { signed_by: receiver } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
