@@ -57,6 +57,7 @@ describe('Mark Express HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED ON 26/06/26 BY THANE-HUB (MUMBAI)', last_update: null, last_update_local: '2026-06-26T14:57:00',
       expected_delivery: null, timezone: 'Asia/Kolkata', receiver_name: 'HARESH VIVIANA MALL MUMBAI',
+      signed_by: 'HARESH VIVIANA MALL MUMBAI',
       events: [
         { local_time: '2026-06-26T14:57:00', location: 'THANE-HUB (MUMBAI)', description: 'DELIVERED', stage: 'delivered',
           stage_source: 'carrier_map' },
@@ -69,7 +70,7 @@ describe('Mark Express HTTP adapter', () => {
           stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    // The offices' addresses and phone numbers, in the names' tooltips, and the delivery's receiver column stay out.
+    // The offices' addresses and phone numbers, in the names' tooltips, stay out; the delivery's receiver is who took it.
     expect(JSON.stringify(result.events)).not.toMatch(/MAHARASHTRA|Ph:|\d{9}|HARESH/);
   });
 

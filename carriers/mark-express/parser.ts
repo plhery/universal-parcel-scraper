@@ -157,7 +157,7 @@ function projectScan($: CheerioAPI, row: Element): CarrierEvent {
 
 /**
  * One row of the delivery details: its day and clock, the delivering branch
- * and the status. The receiver and the scanned proof of delivery are not read.
+ * and the status. The scanned proof of delivery is not read.
  */
 function projectDelivery($: CheerioAPI, row: Element): CarrierEvent {
   const cells = $(row).children('td');
@@ -174,8 +174,9 @@ function projectDelivery($: CheerioAPI, row: Element): CarrierEvent {
  * transit scans and the delivery rows, oldest first. A number the tracker
  * holds nothing for gets the same page with the number, every field empty, a
  * not-found status line and both tables with their headers alone. The page
- * must name the number asked. The consignee is kept; the destination center,
- * the delivery's receiver and the offices' addresses and phone numbers are not.
+ * must name the number asked. The consignee and the delivery's receiver are
+ * kept; the destination center and the offices' addresses and phone numbers are
+ * not.
  */
 export function parseMark(html: string, raw: string): CarrierResult {
   const number = normalizeMarkNumber(raw);
@@ -202,6 +203,9 @@ export function parseMark(html: string, raw: string): CarrierResult {
   }
   if (scans.length + deliveries.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Mark Express returned an oversized history');
 
+  // Who took the consignment, as its last delivery row names them.
+  const receiver = [...deliveries].reverse().filter((row) => projectDelivery($, row).stage === 'delivered')
+    .map((row) => clean($(row).children('td').eq(2).text().replace(PHONE, ''), 200)).find((name) => /\p{L}/u.test(name)) ?? '';
   const fromOffice = office(from);
   const listed: CarrierEvent[] = [
     ...(booked ? [staged({
@@ -247,6 +251,7 @@ export function parseMark(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     timezone: ZONE,
     ...(/\p{L}/u.test(consignee) ? { receiver_name: consignee } : {}),
+    ...(stage === 'delivered' && receiver ? { signed_by: receiver } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
