@@ -175,6 +175,26 @@ function scanSite(remark: string, code: string): string | undefined {
   return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter((part) => part && !DEPOT_CODE.test(part)).reverse().join(', ') : place;
 }
 
+// A site's own code, given with each of its scans: an area code of mainland China, Hong Kong or Macau and the site's
+// letters, "579WB01A". A bare area code is a truck's position near that town. Abroad the code is an airport's, which a
+// partner's delivery far from it still carries.
+const SITE_CODE = /^\d{3}[A-Z][A-Z\d]*$/;
+interface SiteScan { event: CarrierEvent; site: string; point?: string }
+/**
+ * The place of a scan whose remark names none, a pickup by a courier, a round or a delivery: the site that carries its
+ * code in another scan of the parcel. The oldest scan that names it does, so a scan keeps its place as others follow.
+ */
+function placeBySiteCode(newestFirst: readonly SiteScan[]): void {
+  const named = new Map<string, string>();
+  for (const { event, site, point } of [...newestFirst].reverse()) {
+    if (event.location && !point && !event.timed_position && SITE_CODE.test(site) && !named.has(site)) named.set(site, event.location);
+  }
+  for (const { event, site } of newestFirst) {
+    const place = event.location ? undefined : named.get(site);
+    if (place) event.location = place;
+  }
+}
+
 /** A promise's instant, on the clock the scans keep. */
 function promised(raw: unknown): { iso: string; timestamp: number } | null {
   const local = typeof raw === 'string' ? /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\+.*)?$/.exec(raw) : null;
@@ -230,7 +250,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   if (!Array.isArray(shipment.routes) || !shipment.routes.length || shipment.routes.length > 500) {
     throw new SchemaError(PROVIDER, 'SF Express returned incomplete tracking history');
   }
-  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; signer?: string; point?: string }[] = [];
+  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; site: string; signer?: string; point?: string }[] = [];
   const seen = new Set<string>();
   for (const raw of shipment.routes) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'SF Express returned an invalid scan');
@@ -257,12 +277,13 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     };
     const point = status?.stage === 'ready_for_pickup' ? pickupSite(remark, code) : undefined;
     const key = JSON.stringify([local, event.description, code, reason]);
-    if (!seen.has(key)) { scans.push({ local, time, status, event, ...(signer ? { signer } : {}), ...(point ? { point } : {}) }); seen.add(key); }
+    if (!seen.has(key)) { scans.push({ local, time, status, event, site: clean(raw.zoneCode, 64), ...(signer ? { signer } : {}), ...(point ? { point } : {}) }); seen.add(key); }
   }
   if (!scans.length) throw new SchemaError(PROVIDER, 'SF Express returned no historical scans');
   // The official frontend orders by these same wall clocks, which share one zone.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   scans.sort((a, b) => b.local.localeCompare(a.local));
+  placeBySiteCode(scans);
   // Customs clearance before the first flight, with a flight after it, is the export clearance at origin: the
   // shipment goes on abroad, so the scan is in transit. Without a later flight it may be an import by road.
   let firstFlight = -1;

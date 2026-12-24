@@ -77,7 +77,11 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   lets SF's scan take over the copy stored at the same instant when each is the only one there.
 - A scan's `zoneCode` names its site, a three-digit mainland area code (`755` is Shenzhen) with
   letters for the site, `852` or `853` for Hong Kong or Macau, or abroad an airport's code with a
-  number and a letter. Its clock does not follow the site, so the adapter does not read it.
+  number and a letter. A scan's clock does not follow its site.
+- A pickup, a delivery round and a delivery name no site. On SF's own network (`579WBD15A`) such a scan
+  takes the place that the oldest other scan with its `zoneCode` names. A truck's position near a town
+  (`310`) and a locker name no site, and abroad a partner's delivery keeps the code of its depot,
+  however far from it, so those codes place nothing.
 - "AWB Info & POD" rows are proof-access links, not scans, and are dropped. A remark keeps SF's
   wording, delivered scans included. A courier's remark names them and gives their number, and a
   service point's brackets can hold its street address after its name; both stay in the remark,
@@ -101,12 +105,12 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   "loaded at 【…】, prepare to send to 【…】"), or the place a remark waits at without them ("in
   transit at US,TX,TOWN, please wait"), read town first as `TOWN, TX, US` so its country ends it as
   elsewhere and without a depot's code ("NL,TOWN,NL0001"), or the operation centre an unbracketed departure (302) or
-  arrival (305) names: SF gives no other. A flight's take-off, "on 【a flight from A to B, with a stopover at C】",
-  is placed at A, and nowhere when SF leaves A empty. One with neither A nor B reads "on a flight", and the "Address："
+  arrival (305) names. A flight's take-off, "on 【a flight from A to B, with a stopover at C】",
+  is placed at A, or by its site's code when SF leaves A empty. One with neither A nor B reads "on a flight", and the "Address："
   SF leaves empty after a service point abroad goes from the remark. A Chinese name stays as SF
   writes it, apart from the airport cities and airports abroad its flight remarks name only in Chinese, such
   as 安克雷奇 for Anchorage, which read in English in the remark and the place. A remark about a courier or a signature
-  may name a person there, so it gets none, and neither does a delivered scan, a country code
+  may name a person there, so it gives none, and neither does a delivered scan, a country code
   given twice ("AU,AU"), a node abroad SF names only by country, "CB" (cross-border), a role and a
   node code ("CN CB Subcontractor01AB"), or the time SF says it will next update the shipment
   ("at 【22日凌晨】").

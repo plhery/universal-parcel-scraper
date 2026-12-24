@@ -275,6 +275,31 @@ describe('SF Express public route parsing', () => {
     expect(events[2]?.location).toBe('Sample Point');
   });
 
+  it("places a scan that names no site at the one another scan names under the same site code, on SF's own network alone", () => {
+    const value = copy(); const [first] = value.result[0]!.routes;
+    const scan = (scanDateTime: string, opCode: string, zoneCode: string, remark: string) => ({ ...first!, scanDateTime, opCode, zoneCode, remark });
+    const placed = (...routes: ReturnType<typeof scan>[]) => {
+      value.result[0]!.routes = routes;
+      return parse(value, NUMBER).events!.map((event) => [event.provider_code, event.location]);
+    };
+    const pickup = scan('2026-01-04 12:00:00', '950', '579WB01A', 'The shipment has been collected by SF Express');
+    const loaded = scan('2026-01-04 13:00:00', '30', '579WB01A', 'Shipment loaded at 【Sample Shop】, prepare to send to 【Sample Hub】');
+    const position = scan('2026-01-05 03:00:00', '310', '563', '车辆正在长途运输中，车辆临近【样本市】，请您放心');
+    const arrived = scan('2026-01-06 07:00:00', '31', '755CB', 'The shipment has arrived at 【Sample Station】');
+    const round = scan('2026-01-06 08:00:00', '204', '755CB', 'Your shipment is being delivered by Example Courier (contact number: 000. Please answer the call)');
+    const delivery = scan('2026-01-06 09:00:00', '80', '755CB', 'Your express has been delivered');
+    expect(placed(pickup, loaded, position, arrived, round, delivery)).toEqual([['80', 'Sample Station'], ['204', 'Sample Station'],
+      ['31', 'Sample Station'], ['310', '样本市'], ['30', 'Sample Shop'], ['950', 'Sample Shop']]);
+    // Nothing is made up: another site of the same town, a truck's position and a locker name no site.
+    const locker = scan('2026-01-06 08:30:00', '125', '755CC', 'The shipment has been placed to HIVE BOX. Please pick up your shipment at 【Sample Locker】 with the pickup code.');
+    expect(placed(pickup, { ...position, zoneCode: '579' }, { ...arrived, zoneCode: '755CA' }, { ...round, zoneCode: '755CC' }, locker))
+      .toEqual([['125', 'Sample Locker'], ['204', undefined], ['31', 'Sample Station'], ['310', '样本市'], ['950', undefined]]);
+    // Abroad a delivery keeps the code of the partner's depot, wherever it was made.
+    expect(placed({ ...arrived, zoneCode: 'LHR100A' }, { ...delivery, zoneCode: 'LHR100A' })).toEqual([['80', undefined], ['31', 'Sample Station']]);
+    // The first name a site had stays its name.
+    expect(placed(loaded, pickup, scan('2026-01-04 14:00:00', '36', '579WB01A', 'The shipment has departed from 【Sample Shop 2】'))[2]).toEqual(['950', 'Sample Shop']);
+  });
+
   it('places a line-haul departure at the first town its square brackets name', () => {
     const value = copy(); const routes = value.result[0]!.routes;
     routes[1]!.opCode = '105'; routes[1]!.remark = 'The shipment departs from [Shanghai] and is bound for [Los Angeles]';
@@ -372,6 +397,7 @@ describe('SF Express public route parsing', () => {
     routes[3]!.remark = 'About 【120】 km to the next station';
     routes[1]!.remark = 'Shipment loaded at 【Sample Hub】, prepare to send to next station';
     routes[0]!.remark = 'Due to long transportation distance, we will update your shipment status at 【22日凌晨】. Please rest assured.';
+    routes[0]!.zoneCode = '755XB';
     const events = parse(value, NUMBER).events!;
     expect(events[3]).not.toHaveProperty('location');
     expect(events[2]).not.toHaveProperty('location');
@@ -404,6 +430,7 @@ describe('SF Express public route parsing', () => {
     routes[2]!.remark = 'Shipment in transit at AU,SAMPLE TOWN, please wait in patience';
     routes[3]!.remark = 'Shipment in transit at AU,AU, please wait in patience';
     routes[1]!.remark = 'The shipment has arrived at the transit place【AU,AU】, flight arrival';
+    routes[0]!.zoneCode = '755XB';
     const events = parse(value, NUMBER).events!;
     expect(events[3]).toMatchObject({ description: 'Shipment in transit at AU,SAMPLE TOWN, please wait in patience', location: 'SAMPLE TOWN, AU' });
     expect(events[2]).toMatchObject({ description: 'Shipment in transit at AU,AU, please wait in patience' });
