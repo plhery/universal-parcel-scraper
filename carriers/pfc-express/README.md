@@ -40,7 +40,8 @@ through the lookup its tracking page at `pfctrack.com` makes.
   keeps its whole wording; the status map reads it without contacts, phone numbers, e-mail
   addresses or who signed, and a Chinese scan only up to its first contact.
 - Who signed for a delivery is read from the delivered scan's "signed by", "received by" or
-  `签收人`.
+  `签收人`. A courier a round names, with their phone, is read too, unless the parcel went back to
+  its sender.
 - The place after a scan's `----` is its location. The older inquiry page put a facility code
   and a comma before some wordings instead, which the adapter reads the same way.
 - The merchant's reference and the origin are not kept.

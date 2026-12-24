@@ -10,6 +10,7 @@ import { pfcExpressScan, pfcExpressStage, pfcExpressSummaryStage, statusMap } fr
 import carrierJson from './carrier.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // Synthetic PFC order numbers dated in 2029: an account, the date and a serial.
 const TRANSIT = 'R1000002912030001';
@@ -123,6 +124,14 @@ describe('PFC Express HTTP adapter', () => {
     expect(summary(result).map(([, , , stage]) => stage)).not.toContain(null);
     // A return is signed for by the sender, not the recipient.
     expect(result).not.toHaveProperty('signed_by');
+    // Nor is the round back the recipient's.
+    expect(result).not.toHaveProperty('courier_phone');
+  });
+
+  it('reads the courier of a relayed Chinese post round', () => {
+    const result = parsePfcExpress(withScans(scan('12/05/2029 08:00:00', '邮件正在派送中，请耐心等待，如有疑问请电联快递员【示例甲，电话：13800000000】')), TRANSIT);
+    expect(result).toMatchObject({ courier_name: '示例甲', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/示例甲|13800000000/);
   });
 
   it('keys the status map on a scan\'s text without contacts, signers, phones or e-mail addresses', () => {

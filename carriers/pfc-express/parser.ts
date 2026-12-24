@@ -3,6 +3,7 @@ import type { AnyNode } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -184,6 +185,7 @@ export function parsePfcExpress(payload: unknown, raw: string): CarrierResult {
     ...(channel ? { service_name: channel } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(partners.size === 1 ? { delivery_tracking_number: partner! } : {}),
+    ...relayedFields(events, stage),
     ...(signer ? { signed_by: signer } : {}),
     events,
   };
