@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { CambodiaPostTracker } from './adapter.js';
 import { CAMBODIA_POST_SEARCH, normalizeCambodiaPostNumber, parseCambodiaPost } from './parser.js';
 import { statusMap } from './status.js';
@@ -45,9 +46,9 @@ describe('Cambodia Post guest adapter', () => {
       ['2022-07-05T03:07:00', 'AMSTERDAM E INTERNATIONAL MAIL, Netherlands', 'Receive item from customer (Otb)', 'accepted'],
     ]);
     expect(result.events!.every(event => !event.time && event.stage_source === 'carrier_map')).toBe(true);
-    // The signatory the delivery's extra information names is not read.
-    expect(JSON.stringify(result)).not.toMatch(/SIGNATORY|Sign by/i);
-    expect(result.signed_by).toBeUndefined();
+    // The signatory the delivery's extra information names has its own field.
+    expect(result.signed_by).toBe('SIGNATORY NAME');
+    expect(viewerText(result)).not.toMatch(/SIGNATORY|Sign by/i);
   });
 
   it('reads the English page alike and keeps a scan the page lists twice once', () => {

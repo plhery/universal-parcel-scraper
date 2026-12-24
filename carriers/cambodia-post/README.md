@@ -31,7 +31,8 @@ international-mail carrier: no rule or recognition sends item codes here.
 - Event names are the UPU IPS system's with their leg, `(Otb)`, `(Inb)` or `(EDI-received)`, and
   La Poste Burkina Faso's IPS map reads them. An inward scan gives the destination country.
 - The extra information's reason, measure and retention reason follow the event name after a
-  colon. The signatory a delivery names, the mail category and the next office are dropped.
+  colon. The signatory a delivery names is the result's `signed_by`. The mail category and the next
+  office are dropped.
 
 ## Limitations
 

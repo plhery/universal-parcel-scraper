@@ -28,8 +28,10 @@ const NOT_FOUND = 'Not Found';
 // "2022-07-21T14:21:11.160Z": the office's wall clock, written with a Z it does not have.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d{1,3})?Z$/;
 // The details of the extra information that are kept: why an item was not delivered, what
-// happens next, and why it is held. Anything else, the signatory included, is dropped.
+// happens next, and why it is held.
 const DETAIL = /^-?\s*(?:Reason|Measure|Retention reason)\s*:\s*(.+)$/i;
+// Who signed, "- Sign by: <name>", which leaves the scan for the result's own field.
+const SIGNED = /^-?\s*Sign(?:ed)? by\s*:\s*(.+)$/i;
 // An inward scan, in the country the item was sent to.
 const INWARD = /\(inb\)$/i;
 // Zero-width spaces the Khmer headings carry between words.
@@ -71,16 +73,16 @@ function wallClock(text: string): string {
   return `${day}T${match[4]}:${match[5]}:${match[6]}`;
 }
 
-/** The extra information's kept details, one a line; anything else, such as who signed, is dropped. */
-function detailsOf($: CheerioAPI, cell: Cheerio<AnyNode>): string[] {
+/** The extra information's details that a pattern keeps, one a line. */
+function detailsOf($: CheerioAPI, cell: Cheerio<AnyNode>, pattern: RegExp): string[] {
   const copy = cell.clone();
   copy.find('br').replaceWith('\n');
   copy.find('span').each((_, span) => { $(span).append('\n'); });
-  return copy.text().split('\n').map((line) => DETAIL.exec(clean(line, 200))?.[1]).filter((detail): detail is string => Boolean(detail))
+  return copy.text().split('\n').map((line) => pattern.exec(clean(line, 200))?.[1]).filter((detail): detail is string => Boolean(detail))
     .map((detail) => clean(detail, 120));
 }
 
-interface Scan { event: CarrierEvent; country: string | null; wording: string }
+interface Scan { event: CarrierEvent; country: string | null; wording: string; signer: string }
 
 function scanOf($: CheerioAPI, cells: Cheerio<AnyNode>): Scan {
   const text = (index: number, length: number) => clean(cells.eq(index).text(), length);
@@ -91,7 +93,7 @@ function scanOf($: CheerioAPI, cells: Cheerio<AnyNode>): Scan {
   if (!wording) throw new SchemaError(PROVIDER, 'Cambodia Post returned a scan without wording');
   // The office, then its country, which a scan can name alone.
   const location = office.toLowerCase() === countryName.toLowerCase() ? countryName : [office, countryName].filter(Boolean).join(', ');
-  const details = detailsOf($, cells.eq(6));
+  const details = detailsOf($, cells.eq(6), DETAIL);
   const description = details.length ? `${wording}: ${details.join('; ')}` : wording;
   const staged = cambodiaPostStage(wording);
   const event: CarrierEvent = {
@@ -100,7 +102,7 @@ function scanOf($: CheerioAPI, cells: Cheerio<AnyNode>): Scan {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, country: countryName ? countryCode(countryName) : null, wording };
+  return { event, country: countryName ? countryCode(countryName) : null, wording, signer: detailsOf($, cells.eq(6), SIGNED)[0] ?? '' };
 }
 
 /**
@@ -146,6 +148,7 @@ export function parseCambodiaPost(html: string, rawNumber: string): CarrierResul
   const stage = current?.stage as Stage | undefined;
   // An inward scan is recorded in the country the item was sent to.
   const destination = scans.find((scan) => scan.country && INWARD.test(scan.wording))?.country;
+  const signer = stage === 'delivered' ? scans.find(({ event }) => event === current)?.signer ?? '' : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -154,6 +157,7 @@ export function parseCambodiaPost(html: string, rawNumber: string): CarrierResul
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }
