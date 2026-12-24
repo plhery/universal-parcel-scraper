@@ -34,8 +34,8 @@ island. The tracking page on islandwide.com frames its tracker, an OutSystems ap
   delivery at the recipient's, so those rows have no place.
 - Before delivery the page shows a delivery window, which becomes the expected delivery. After it,
   the delivery time is read.
-- The delivery and pickup addresses, the signer's name, the signature, the scans' coordinates and
-  the driver's and user's ids are not read.
+- The shipment's delivery address and the name of who signed are read. The pickup address, the
+  signature, the scans' coordinates and the driver's and user's ids are not.
 
 ## Limitations
 

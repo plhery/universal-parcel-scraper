@@ -72,7 +72,7 @@ function stageOf(code: string, wording: string): ClassifiedWording | null {
  * The shipment's history, oldest first in the reply. A row's wording is the other carrier's
  * description when it has one, else the tracker's label for the state. Its place is the terminal it
  * names, except where the page shows a customer's address instead. The coordinates, the addresses,
- * the driver's and the user's ids, the signer and the signature are not read.
+ * the driver's and the user's ids and the signature are not read.
  */
 function scansOf(shipment: JsonObject): Scan[] {
   const history = isRecord(shipment.TrackingHistory) ? shipment.TrackingHistory.List : undefined;
@@ -114,7 +114,7 @@ function windowOf(shipment: JsonObject): WindowEstimate {
 /**
  * The reply of the tracker's GetInformationbyTracking action: a list of shipments, empty for a
  * number the tracker does not hold, each with its current state, its delivery window or time and
- * its history. The delivery address, the signer's name and the signature are not read.
+ * its history, the delivery address and the signer's name. The signature is not read.
  */
 export function parseIslandwide(payload: unknown, raw: string): CarrierResult {
   const number = normalizeIslandwideNumber(raw);
@@ -150,6 +150,8 @@ export function parseIslandwide(payload: unknown, raw: string): CarrierResult {
       return local ? dated(local).time : events.find((event) => event.stage === 'delivered')?.time;
     })()
     : undefined;
+  const address = clean(shipment.DeliveryAddress, 300);
+  const signer = current?.stage === 'delivered' ? clean(shipment.SignatureName, 100) : '';
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -159,6 +161,8 @@ export function parseIslandwide(payload: unknown, raw: string): CarrierResult {
     ...(newest ? { last_update_local: newest.local_time } : {}),
     ...(finished ? { expected_delivery: null } : windowOf(shipment)),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

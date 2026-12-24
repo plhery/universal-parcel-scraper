@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NoHistoryError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ISLANDWIDE_ACTION_URL, IslandwideTracker } from './adapter.js';
 import { normalizeIslandwideNumber, parseIslandwide } from './parser.js';
 import { islandwideCodeStage, statusMap } from './status.js';
@@ -105,7 +106,7 @@ describe('Islandwide Express HTTP adapter', () => {
     });
   });
 
-  it('keeps the people, their addresses and the scans’ coordinates out of the result', () => {
+  it('reads the delivery address and who signed, and keeps the sender, the signature and the scans’ coordinates out', () => {
     const reply = delivered();
     const shipment = shipmentOf(reply);
     Object.assign(shipment, { DeliveryAddress: '1 Synthetic Street Exampleville, 00999 PR', SignatureName: 'Synthetic Signer', Signature: 'U2lnbmF0dXJl' });
@@ -113,7 +114,10 @@ describe('Islandwide Express HTTP adapter', () => {
       Object.assign(row, { Latitude: '18.0001', Longitude: '-66.0001', AssociateId: '990001', UpdatedBy: 990002, SignerName: 'Synthetic Signer',
         LocationFrom: '2 Synthetic Road Exampletown, 00998 PR', LocationTo: '1 Synthetic Street Exampleville, 00999 PR', SignBinaryData: 'U2lnbmF0dXJl' });
     }
-    expect(JSON.stringify(parseIslandwide(reply, SHIPMENT))).not.toMatch(/Synthetic|Example|18\.0001|66\.0001|99000|U2ln/);
+    const result = parseIslandwide(reply, SHIPMENT);
+    expect(result).toMatchObject({ receiver_address: '1 Synthetic Street Exampleville, 00999 PR', signed_by: 'Synthetic Signer' });
+    expect(JSON.stringify(result)).not.toMatch(/2 Synthetic|18\.0001|66\.0001|99000|U2ln/);
+    expect(viewerText(result)).not.toMatch(/Synthetic|Example/);
   });
 
   it('reads the window of a shipment on its way, a state the map does not know by its wording, and another carrier’s row', () => {
