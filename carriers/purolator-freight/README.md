@@ -32,13 +32,13 @@ Purolator parcels and their PINs belong to [Purolator](../purolator/README.md).
   row before them, as do the appointment notice and the billing row.
 - The lifecycle or the delivered flag settles a delivery. Otherwise the newest staged row leads.
 - The weight is given in pounds, as on Purolator Freight's bill of lading, and kept in kilograms.
-- The bill of lading and purchase order numbers, the shipper's and consignee's towns, the
-  terminal codes, the pallets and pieces, and the delivery's clock, status line and signer are
-  not read.
+- The consignee's town becomes the recipient's address, and who received a delivered shipment
+  signs for it. The bill of lading and purchase order numbers, the shipper's town, the terminal
+  codes, the pallets and pieces, and the delivery's clock and status line are not read.
 
 ## Limitations
 
-- No offsets, no estimate, no sender, recipient or signer.
+- No offsets, no estimate, no sender and no recipient's name.
 - A PRO reaches the adapter when it is filed under Purolator Freight: ten digits are a length many
   carriers share, so no rule claims them and preflight does not ask it.
 

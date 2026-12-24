@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PUROLATOR_FREIGHT_TRACE, PurolatorFreightTracker, purolatorFreightTraceUrl } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { normalizePurolatorFreightNumber, parsePurolatorFreight } from './parser.js';
@@ -54,11 +55,12 @@ describe('Purolator Freight tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'purolator-freight', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the delivered public sample with its wall clocks and terminals, without the references or the signer', () => {
+  it('reads the delivered public sample with its wall clocks and terminals, with the consignee’s town and who signed, without the references', () => {
     const result = parsePurolatorFreight(DELIVERED, PRO);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2023-07-17T15:23:00', weight_kg: 129.274,
+      signed_by: 'SIGNER NAME', receiver_address: 'Saskatoon, SK',
     });
     expect(rows(result)).toEqual([
       ['2023-07-17T15:23:00', 'Saskatoon, SK', 'Delivered', 'delivered'],
@@ -73,7 +75,8 @@ describe('Purolator Freight tracking adapter', () => {
       ['2023-07-14T00:31:00', null, 'Pickup Request Received', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SIGNER|SHIPPER|Brampton|TOR|SAS|CLEAR/);
+    expect(viewerText(result)).not.toMatch(/SIGNER/);
+    expect(JSON.stringify(result)).not.toMatch(/SHIPPER|Brampton|TOR|SAS|CLEAR/);
   });
 
   it('keeps a delivery under a trailer row the trace lists after it', () => {

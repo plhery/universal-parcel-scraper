@@ -121,9 +121,9 @@ function failure(root: XmlNode, pro: string): never {
 
 /**
  * The reply of Purolator Freight's XML trace on Carrier Logistics (`protracexml.htm`) for one PRO,
- * without a login: the shipment with its lifecycle, weight and history, newest first, or an error
- * naming the number. The references, the shipper's and consignee's towns, the terminal codes, the
- * pieces, the delivery's clock and status line and the signer are not read.
+ * without a login: the shipment with its lifecycle, weight, history, newest first, the consignee's
+ * town and who received it, or an error naming the number. The references, the shipper's town, the
+ * terminal codes, the pieces and the delivery's clock and status line are not read.
  */
 export function parsePurolatorFreight(xml: string, raw: string): CarrierResult {
   const pro = normalizePurolatorFreightNumber(raw);
@@ -157,6 +157,9 @@ export function parsePurolatorFreight(xml: string, raw: string): CarrierResult {
     ?? (lead?.stage ? { stage: lead.stage as Stage, source: lead.stage_source ?? 'carrier_map' } : null);
   const newest = events[0];
   const weight = weightKg(text(root, 'weight', 16));
+  const signer = delivered ? text(root, 'receivedby', 120) : '';
+  const region = [text(root, 'deststate', 16), text(root, 'destzip', 16)].filter(Boolean).join(' ');
+  const town = [text(root, 'destcity', 80), region].filter(Boolean).join(', ');
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
@@ -165,6 +168,8 @@ export function parsePurolatorFreight(xml: string, raw: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time! } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };
