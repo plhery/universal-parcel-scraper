@@ -129,6 +129,10 @@
     {"code": "77505", "wording": "Lastmile Notice: Change to self pick up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel will wait at a pickup point; it is not there yet."},
     {"code": "41", "wording": "In transit to Royal Mail, tracking number …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
     {"code": "41", "wording": "In transit to DPD EU Normal tracking#: …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
-    {"code": "41", "wording": "In transit to MAERSK tracking #: …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"}
+    {"code": "41", "wording": "In transit to MAERSK tracking #: …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
+    {"code": "EPG-1606", "wording": "Your item is transiting through our logistics platforms to be delivered to you as quickly as possible.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from La Poste.", "template": "on_the_way"},
+    {"code": "EPG-1611", "wording": "Your item is on its way.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from La Poste.", "template": "on_the_way"},
+    {"code": "DF", "wording": "Held at Delivery Depot/Delivery Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from USPS: the destination post's delivery office has the item, before its round the same morning.", "template": "held_at_depot"},
+    {"code": "DH", "wording": "Collect for Pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from USPS, which words it \"Collect for Pick Up\": the item waits for its recipient after a round that found nobody.", "template": "ready_for_pickup"}
   ]
 }

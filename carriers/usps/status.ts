@@ -43,10 +43,8 @@ const EXCEPTION_TERMS = ['alert', 'exception', 'damaged', 'lost', 'seized', 'dis
 const DELIVERED_TERMS = ['delivered', 'agent for final delivery'];
 const OUT_FOR_DELIVERY_TERMS = ['out for delivery'];
 // The delivering post office's arrival ("Arrived at Post Office") comes before the delivery round, so it is transit;
-// a parcel waits there for its recipient only once it is held. A destination post's office abroad
-// holding an international item ("Held at Delivery Depot/Delivery Office") is the same wait.
-const READY_FOR_PICKUP_TERMS = ['available for pickup', 'available for pick-up', 'pickup', 'pick up', 'held at post office',
-  'held at delivery depot', 'held at delivery office'];
+// a parcel waits there for its recipient only once it is held.
+const READY_FOR_PICKUP_TERMS = ['available for pickup', 'available for pick-up', 'pickup', 'pick up', 'held at post office'];
 // A shipping partner holds the item before USPS does. Its pickup ("Picked Up by Shipping Partner, USPS Awaiting Item")
 // accepts the item, and its facilities' arrivals and departures move it: "USPS Awaiting Item" says only that USPS has
 // not received it yet, which does not make these scans a label. USPS's sentence for them reads the same way
@@ -74,10 +72,13 @@ const CUSTOMS_TERMS = ['customs', 'clearance', 'payment of charges'];
 // A destination post abroad checking an address it could not sort to ("Incorrect Address - Addressee's Address Being
 // Verified"), at the minute of its own row that the item was misrouted and its delivery is late: no round was tried.
 // "Rescheduled to Next Delivery Day" closes a round the same way, at the end of the day, with no attempt.
+// A destination post's delivery office abroad has the item ("Held at Delivery Depot/Delivery Office") minutes or hours
+// before its first round; after a missed one, the item waits there for its recipient (`isUspsOfficeHold`).
 const IN_TRANSIT_TERMS = [
   'awaiting delivery', 'rescheduled to next delivery day', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure',
   'arrival', 'processed', 'processing', 'distribution center', 'sorting facility',
   'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch', 'address being verified',
+  'held at delivery depot', 'held at delivery office',
 ];
 
 /**
@@ -97,6 +98,9 @@ const OFFICIAL_LABELS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^(?:potentially hazardous or otherwise unmailable item held|item (?:overweight|oversize|damaged), pick ?up at facility)\b/, 'exception'],
   [/^oversize ?\/ ?overweight item picked up by customer\b/, 'exception'],
 ];
+
+/** Whether a destination post's delivery office abroad holds the item, which only the scans before it tell from a wait for its recipient. */
+export const isUspsOfficeHold = (wording: string): boolean => /^held at delivery (?:depot|office)(?:\/delivery office)?$/i.test(wording.trim());
 
 /** Whether USPS's wording starts the item's way back to its sender. */
 export function uspsStartsReturn(text: string): boolean {

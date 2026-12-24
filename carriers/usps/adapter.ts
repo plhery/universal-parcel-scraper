@@ -17,7 +17,7 @@ import { clean, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../cor
 import { readUspsPage, USPS_OUTAGE_URL } from './browser.js';
 import { STATE_PATTERN, uspsPartnerZone, uspsRowZone, uspsScanZone } from './clock.js';
 import { uspsPostOffice } from './postOffice.js';
-import { isUspsRedeliveryReminder, uspsStage, uspsStartsReturn, uspsStatus } from './status.js';
+import { isUspsOfficeHold, isUspsRedeliveryReminder, statusForStage, uspsStage, uspsStartsReturn, uspsStatus } from './status.js';
 
 /**
  * USPS, through the server-rendered tracking page.
@@ -374,6 +374,16 @@ function reminderStages(events: CarrierEvent[]): CarrierEvent[] {
   });
 }
 
+/**
+ * Newest first, a destination post's delivery office holding the item after a round that missed its recipient, or after it
+ * was ready there, is the item waiting for them. Before any round it is an arrival.
+ */
+function officeHolds(events: CarrierEvent[]): CarrierEvent[] {
+  return events.map((event, index) => isUspsOfficeHold(event.description ?? '')
+    && events.slice(index + 1).some(({ stage }) => stage === 'failed_attempt' || stage === 'ready_for_pickup')
+    ? { ...event, stage: 'ready_for_pickup' } : event);
+}
+
 /** Current USPS markup includes collapsed scans in the DOM, without a table.
  * Undated progress steps and the history-expansion control are not scans. */
 function parseTimelineRow(partnerZone: (description: string) => string | null, description: string, dateText: string, location: string, readAt: number): CarrierEvent | null {
@@ -524,18 +534,21 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   rows.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
   // The current timeline is newest-first. Keep its order even when some scans
   // have no resolvable timezone; sorting those behind dated scans loses meaning.
-  const events = reminderStages(returnLeg(handoffsInTransit(timeline.length ? timeline
-    : rows.map(({ event }) => event)))).slice(0, MAX_EVENTS_TO_RETURN);
+  const events = reminderStages(returnLeg(officeHolds(handoffsInTransit(timeline.length ? timeline
+    : rows.map(({ event }) => event))))).slice(0, MAX_EVENTS_TO_RETURN);
   const summary = statusArea || banner;
   const statusText = (ORIGIN_POST_NOTICE.test(summary) ? events[0]?.description : undefined) || summary
     || events[0]?.description || 'Tracking information received';
-  const reported = uspsStage(`${statusText} ${banner}`)
+  // The scans before a delivery office's hold tell what it is, not the banner.
+  const held = !isUspsOfficeHold(statusText) || !isUspsOfficeHold(events[0]?.description ?? '') ? undefined
+    : events[0]!.stage === 'ready_for_pickup' ? 'ready_for_pickup' : 'in_transit';
+  const reported = held ?? uspsStage(`${statusText} ${banner}`)
     ?? events.map((event) => event.stage).find((value): value is NonNullable<typeof value> => value !== undefined);
   const moving = reported === 'accepted' && events.some((event) => event.stage === 'in_transit') ? 'in_transit' : reported;
   // On the trip back, the page's current step is the return's.
   const returning = events[0]?.provider_leg === 'return' && backStage(moving) !== moving;
   const stage = returning ? backStage(moving) : moving;
-  const status = returning ? 'exception' : uspsStatus(`${statusText} ${banner}`, events.length > 0);
+  const status = returning ? 'exception' : held ? statusForStage(held) : uspsStatus(`${statusText} ${banner}`, events.length > 0);
   const delivered = stage === 'delivered';
   // The delivery's own sentence says where the item was left: "Delivered, In/At Mailbox".
   const delivery = delivered ? events.find((event) => event.stage === 'delivered')?.description : undefined;

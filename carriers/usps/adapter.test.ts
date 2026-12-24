@@ -123,7 +123,8 @@ describe('USPS status vocabulary', () => {
     expect(uspsStage('Held at Delivery Office pending customs clearance')).toBe('customs');
     expect(uspsStage('Customs Clearance')).toBe('customs');
     expect(uspsStage('Held at Post Office, At Customer Request')).toBe('ready_for_pickup');
-    expect(uspsStage('Held at Delivery Depot/Delivery Office')).toBe('ready_for_pickup');
+    // A destination post's delivery office has the item before its round; the scans before it tell a wait for the recipient.
+    expect(uspsStage('Held at Delivery Depot/Delivery Office')).toBe('in_transit');
     expect(uspsStage('Accepted at USPS Origin Facility')).toBe('accepted');
     expect(uspsStage('Acceptance')).toBe('accepted');
     expect(uspsStage('Acceptance Pending')).toBe('registered');
@@ -496,6 +497,24 @@ describe('USPS rendered page', () => {
       ['Out for Delivery', 'out_for_delivery', undefined],
     ]);
     expect(result).toMatchObject({ current_stage: 'failed_attempt' });
+  });
+
+  it('reads a delivery office abroad holding the item as its arrival before a round, and as a wait for its recipient after a missed one', () => {
+    const hold = 'Held at Delivery Depot/Delivery Office';
+    const step = (detail: string, date: string, current = '') => `<div class="tb-step${current}"><p class="tb-status">Alert</p><p class="tb-status-detail">${detail}</p>`
+      + `<p class="tb-location">NETHERLANDS</p><p class="tb-date">${date}</p></div>`;
+    const page = (steps: string) => '<html><head><title>USPS Tracking</title></head><body><div class="track-bar-container">'
+      + '<span id="trackingNum">CW000000005US</span><div class="latest-update-banner-wrapper"><div class="banner-header">Alert</div></div>'
+      + `<div class="current-tracking-status-wrapper">${steps}</div></div></body></html>`;
+    const before = parseUSPSTrackingHtml(page(step(hold, 'October 21, 2026, 8:09 am', ' current-step')
+      + step('Arrival at Post Office', 'October 20, 2026, 6:31 pm')), 'CW000000005US');
+    expect(before).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: hold });
+    expect(before.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit']);
+    const after = parseUSPSTrackingHtml(page(step(hold, 'October 22, 2026, 8:09 am', ' current-step')
+      + step('Attempted Delivery Abroad', 'October 21, 2026, 11:20 am') + step('Out for Delivery', 'October 21, 2026, 8:30 am')
+      + step(hold, 'October 21, 2026, 8:09 am')), 'CW000000005US');
+    expect(after).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: hold });
+    expect(after.events?.map(event => event.stage)).toEqual(['ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'in_transit']);
   });
 
   it('takes no scan’s date for the estimate when the current step has no detail', () => {

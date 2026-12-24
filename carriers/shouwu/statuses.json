@@ -1910,6 +1910,8 @@
     {"wording": "Arrived in transit country/region Arrive at transit country or district.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_transit_country"},
     {"wording": "Arrived at HK CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"wording": "Delivered by Mailbox. If you have any questions, please contact GOFO …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_mailbox"},
-    {"wording": "Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_mailbox"}
+    {"wording": "Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_mailbox"},
+    {"wording": "The shipment has been transferred to the final carrier for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "After the import release, before the last mile's own rows.", "template": "handed_to_local_carrier"},
+    {"wording": "Shipment in transit-To the destination city", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "After the hand-over to the last mile.", "template": "on_the_way"}
   ]
 }

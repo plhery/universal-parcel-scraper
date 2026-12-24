@@ -71,6 +71,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['delivered', /^(?:您的快件已送达至|пратката е доставена успешно)$/u],
   // A pickup point's wait over, as SkyPostal's own map reads it: the parcel starts back.
   ['exception', /^customer failed to pick up package$/],
+  // Brazil's customs refusing the import, as Correios's own map reads it.
+  ['exception', /^importacao nao autorizada$/],
   // Held at an Italian depot for the sender's instructions, Ciblex's wait for the rest of the address, and Veho's delivery
   // issue before its adapter worded it.
   ['exception', /^(?:in giacenza|complement adresse|packagehaddeliveryissue)$/],

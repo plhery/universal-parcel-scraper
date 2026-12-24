@@ -48,6 +48,7 @@ describe('whole sentences providers relay', () => {
     ['Colis reçu par le distributeur', 'in_transit'],
     ['Parcel was scanned by courier before going out of terminal for delivery to consignee.----At the courier', 'out_for_delivery'],
     ['CUSTOMER FAILED TO PICK UP PACKAGE', 'exception'],
+    ['Importação não autorizada', 'exception'],
     ['Carrier received the shipment ,last mile number 6100000000000', 'registered'],
   ])('reads %s as %s', (wording, stage) => {
     expect(classifyEvent(wording)).toEqual({ stage, stage_source: 'wording:provider' });

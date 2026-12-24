@@ -46,8 +46,13 @@ function statusOf(wording: string): ClassifiedStatus | undefined {
   return STATUS_BY_WORDING.get(normal) ?? (HUB_MOVEMENT.test(normal) ? { status: 'in_transit', stage: 'in_transit' } : undefined);
 }
 
+// A remark of a failed delivery without its reason. DTDC writes it before the round, even at the parcel's first centre: a
+// round that failed has the label "Undelivered" and a line with the reason.
+const NO_REASON = /^undelivered(?: due to)?$/;
+
 /** A scan's status: its label's, but for a booking whose line says the origin centre received the parcel, else its line's. */
 export function dtdcStatus(label: string, line = ''): ClassifiedStatus | undefined {
+  if (!label && NO_REASON.test(normalizeStatusWording(line))) return { status: 'in_transit', stage: 'in_transit' };
   const own = label ? statusOf(label) : undefined;
   return own && !(own.stage === 'registered' && AT_ORIGIN.test(normalizeStatusWording(line))) ? own : statusOf(line);
 }

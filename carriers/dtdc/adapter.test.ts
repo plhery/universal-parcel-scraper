@@ -217,7 +217,9 @@ describe('DTDC tracking page', () => {
       // A remark has no label: its line names the centre receiving the parcel on its way.
       ['Delivered', 'delivered'], ['Shipment is out for Delivery', 'out_for_delivery'], ['Received at Example Delivery Centre', 'in_transit'],
       // The label goes first: this scan's line names an earlier failed delivery, whose reason DTDC left empty.
-      ['Undelivered', 'in_transit'], ['On its way between EXAMPLE and SAMPLE', 'in_transit'], ['Undelivered', undefined], ['Pick up done', 'accepted']]);
+      ['Undelivered', 'in_transit'], ['On its way between EXAMPLE and SAMPLE', 'in_transit'],
+      // So does a remark without a reason, before any round.
+      ['Undelivered', 'in_transit'], ['Pick up done', 'accepted']]);
     expect(JSON.stringify(result)).not.toContain('Stale copy');
   });
 

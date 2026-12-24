@@ -39,6 +39,10 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['customs clearance', 'customs'],
   ['customs clearance processing complete', 'in_transit'],
   ['attempted delivery abroad', 'failed_attempt'],
+  // The destination post's delivery office holding the item before its round (DF), and the item waiting for its recipient
+  // at the pickup point (DH), as USPS's own map reads both.
+  ['held at delivery depot/delivery office', 'in_transit'],
+  ['collect for pickup', 'ready_for_pickup'],
   // DAI Post, for New Zealand: its manifest, then its origin hub and the airline.
   ['customer information manifested', 'registered'],
   ['checked in at origin hub', 'in_transit'],
@@ -76,6 +80,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // La Poste's wording for parcels PostNL brings to France, after they left the United States.
   ['your item has been dropped off by the sender with our postal partner in the country of origin.', 'in_transit'],
   ['your item is ready to be forwarded from its foreign territory. it will be given to the carrier for forwarding.', 'in_transit'],
+  ['your item is transiting through our logistics platforms to be delivered to you as quickly as possible.', 'in_transit'],
+  ['your item is on its way.', 'in_transit'],
   // GLS's European network, after the hand-over: a parcel center's arrival and departure, the delivery round and the
   // delivery, as GLS's own maps read them.
   ['the parcel has reached the parcel center.', 'in_transit'],

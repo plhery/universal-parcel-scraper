@@ -48,7 +48,9 @@ the parser reads without one, and gives a delivery no stage there, since it is n
 by the leg. The page's remarks, lines without a label, repeat a scan's line a minute
 later: a centre receiving the parcel on its way or the way between two hubs, read
 `in_transit`. The way between a hub and itself is shown as the way within it, and a line that
-ends with its own clock without it. A booking's "Received at Origin Processing Center" comes with its label.
+ends with its own clock without it. A remark "Undelivered due to" that gives no reason comes
+before any round, so it is `in_transit` too; a round that failed has the label and the reason.
+A booking's "Received at Origin Processing Center" comes with its label.
 
 ## Limitations
 

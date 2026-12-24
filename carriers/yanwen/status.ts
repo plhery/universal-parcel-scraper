@@ -413,6 +413,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Shipment Received at Customs Facility', { status: 'in_transit', stage: 'customs' }],
   ['Shipment Released by Customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Picked Up', { status: 'in_transit', stage: 'in_transit' }],
+  // After the hand-over to the carrier and its hub's departure: the parcel waits for its next leg.
+  ['Ready for Departure', { status: 'in_transit', stage: 'in_transit' }],
   // BUFFALO's line to South Africa. Its map starts and clears the parcel; here its warehouse takes it over from Yanwen,
   // on the way, and "Clearance finished" ends the clearance. The local courier's rows name its site, which `bare` drops.
   ['Outbound from Buffalo china warehouse', { status: 'in_transit', stage: 'in_transit' }],

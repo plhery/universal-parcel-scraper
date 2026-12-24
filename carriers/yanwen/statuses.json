@@ -3420,6 +3420,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_data_received"
+    },
+    {
+      "wording": "Ready for Departure",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "After the hand-over to the carrier and its hub's departure: the parcel waits for its next leg."
     }
   ]
 }

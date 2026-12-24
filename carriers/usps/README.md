@@ -225,7 +225,9 @@ Parsing, in order:
   name than its town keeps its street in the scan's place, as nothing parts the two. A delivery
   that says the item was left elsewhere, as in a mailbox, has no `pickup_point`.
   "Arrived at Post Office" is the delivering office's arrival before the delivery round, so it
-  stays `in_transit`.
+  stays `in_transit`. So does "Held at Delivery Depot/Delivery Office", a delivery office abroad
+  that has the item, minutes or hours before its first round; after a missed round the item waits
+  there for its recipient, `ready_for_pickup`.
 - A parcel a shipping partner collects and moves reaches USPS with an acceptance scan such as
   "USPS in possession of item". After the partner's transit scans that handoff is
   `in_transit`, as is the parcel's stage; only an acceptance before any transit stays one.
