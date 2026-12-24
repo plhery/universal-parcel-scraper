@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BJYTSYWL_TRACKER, BjytsywlTracker } from './adapter.js';
 import { bjytsywlText, normalizeBjytsywlNumber, parseBjytsywl } from './parser.js';
 import { bjytsywlStage, statusMap } from './status.js';
@@ -64,6 +65,12 @@ describe('Yuantongshengyuan Logistics tracking lookup', () => {
     expect(result.events).toHaveLength(1);
     expect(result.events![0]).toMatchObject({ description: '快件已收', stage: 'accepted' });
     expect(JSON.stringify(result)).not.toMatch(/张三|13900001111/);
+  });
+
+  it('gives the courier of the round and who signed in their fields', () => {
+    const result = parseBjytsywl(withRows(row('2024-03-01 09:00', '快件派送中，派件员王五，电话：13800000000') + row('2024-03-01 10:00', '已签收，签收人：赵六')), NUMBER, READ_AT);
+    expect(result).toMatchObject({ status: 'delivered', signed_by: '赵六', courier_name: '王五', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/赵六|王五|13800000000/);
   });
 
   it('keeps one row of a repeated row, and lists rows of one minute in the reverse of their order', () => {

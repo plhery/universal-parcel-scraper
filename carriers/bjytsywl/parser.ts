@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
@@ -52,6 +53,8 @@ export function bjytsywlText(value: string): string {
 
 interface Row {
   readonly local: string;
+  /** The row's whole wording, with the person it names. */
+  readonly sentence: string;
   readonly description: string;
 }
 
@@ -97,7 +100,8 @@ export function bjytsywlRows(html: string, raw: string): Row[] {
     const clock = clean(span.clone().children().remove().end().text(), 40);
     const wording = $(row).children('i');
     if (span.length !== 1 || wording.length !== 1) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
-    return { local: wallClock(clock), description: bjytsywlText(clean(wording.text(), 600)) };
+    const sentence = clean(wording.text(), 600);
+    return { local: wallClock(clock), sentence, description: bjytsywlText(sentence) };
   });
 }
 
@@ -107,11 +111,12 @@ export function bjytsywlRows(html: string, raw: string): Row[] {
  * sorting centres and couriers, so each row keeps its wall clock and is dated
  * on China's clock, the carrier's. A clock that would date a row after the
  * lookup leaves it its wall clock alone. A person the row names and any phone
- * number come out of its wording, and a row left with nothing is dropped.
+ * number come out of its wording into the result's fields, and a row left with nothing is dropped.
  */
 export function parseBjytsywl(html: string, raw: string, readAt = Date.now()): CarrierResult {
   const rows = bjytsywlRows(html, raw);
   const seen = new Set<string>();
+  const sentences = new Map<CarrierEvent, string>();
   const dated = rows.flatMap((row, index) => {
     const key = JSON.stringify([row.local, row.description]);
     if (!row.description || seen.has(key)) return [];
@@ -125,6 +130,7 @@ export function parseBjytsywl(html: string, raw: string, readAt = Date.now()): C
       description: row.description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
+    sentences.set(event, row.sentence);
     return [{ index, event }];
   });
   if (!dated.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without a readable scan`);
@@ -141,6 +147,7 @@ export function parseBjytsywl(html: string, raw: string, readAt = Date.now()): C
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
