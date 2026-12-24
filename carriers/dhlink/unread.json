@@ -17,7 +17,6 @@
   "data.trackList[].trackinfoList[].trackInfoId": "A record number of DHLink's system.",
   "data.trackList[].trackinfoList[].taskCreateDate": "When DHLink's system began to follow the parcel.",
   "data.trackList[].trackinfoList[].occurDate": "A mark some feeds put on a delivery, which its wording tells.",
-  "data.trackList[].trackinfoList[].originalInfo": "The feed's own words for a scan DHLink words itself: the history shows DHLink's.",
   "data.trackList[].trackinfoList[].shippingtype": "DHLink's own code for the line, which the page doesn't name.",
   "data.trackList[].trackinfoList[].trackno": "The parcel's number again.",
   "*anguage": "The feed's language, which is not always the row's: the words themselves are looked at."

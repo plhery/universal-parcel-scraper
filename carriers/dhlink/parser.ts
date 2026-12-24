@@ -13,8 +13,8 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { CLEARED_SHOWN, CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, dhlinkWordless, FLIGHT_BOOKED, IMPORT_CLEARED,
-  NEXT_HUB_WORDS, NO_DELIVERY_WORDS, PENDING_DELIVERY, PENDING_SHOWN, withoutPostcodes } from './status.js';
+import { CLEARED_SHOWN, CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkFeed, dhlinkLeftAt, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, dhlinkWordless,
+  type DhlinkFeed, FLIGHT_BOOKED, IMPORT_CLEARED, NEXT_HUB_WORDS, NO_DELIVERY_WORDS, PENDING_DELIVERY, PENDING_SHOWN, withoutPostcodes } from './status.js';
 
 export const PROVIDER = 'DHLink';
 // A long history is a few dozen kilobytes.
@@ -233,6 +233,8 @@ interface Scan {
   stamp: string;
   /** The scan with the words its stage is read from and a place without its postcode. */
   event: CarrierEvent;
+  /** What the feed's own words say of a node's scan, where they settle something. */
+  feed: DhlinkFeed | null;
   /** The row's text as it came, when it says more than the scan's words. */
   whole: string | null;
   /** The contact or signature details after the words, which only one of a scan's rows can give. */
@@ -347,7 +349,8 @@ function projectRow(row: unknown, readAt: number, destination: string): Scan | '
   const hub = code === LAST_MILE_PICKUP ? US_HUB.exec(place.toUpperCase())?.[1] : undefined;
   const office = hub ?? (US_OFFICE.exec(place.toUpperCase()) ?? US_OFFICE.exec(info))?.[1];
   const state = office && !SPLIT_STATES.has(office) ? usStateTimeZone(office) : null;
-  return { stamp: local, event, rank, china, state, whole: whole === description ? null : whole,
+  const feed = code ? dhlinkFeed(code, description, unclocked(wholeOf(text(row, 'originalInfo')))) : null;
+  return { stamp: local, event, feed, rank, china, state, whole: whole === description ? null : whole,
     contact: CONTACT.exec(whole)?.[0] ?? null, postcode: location && !china ? postcodeOf(place) : null, town: usTown(place),
     recorded: Math.min(recordedAt(row) ?? readAt, readAt) };
 }
@@ -461,7 +464,7 @@ function recipientOf(scans: readonly Scan[]): string | null {
 
 /** The delivery a relayed USPS round promises on its scan's day. */
 function roundDelivery(scan: Scan, event: CarrierEvent): string | null {
-  return typeof event.time === 'string' ? uspsRoundDelivery(scan.event.description ?? '', event.time.slice(0, 10)) : null;
+  return typeof event.time === 'string' ? uspsRoundDelivery(scan.feed?.words ?? scan.event.description ?? '', event.time.slice(0, 10)) : null;
 }
 
 type Leg = { leg: (typeof DHLINK_LAST_LEGS)[number]; number: string };
@@ -659,7 +662,10 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     .map(({ scan, time }): CarrierEvent => {
       const { location, description = '', ...event } = scan.event;
       const placed = location && !(destination && countryCode(location) === destination) ? { location: withPostcode(location, scan.postcode) } : {};
-      return { ...(time ? { time: time.iso } : { local_time: scan.stamp }), ...shownWords(scan, description, placed.location ?? location ?? ''), ...event, ...placed };
+      const { shown, stage, source } = scan.feed ?? {};
+      const words = shownWords(shown ? { ...scan, whole: null } : scan, shown?.description ?? description, placed.location ?? location ?? '');
+      return { ...(time ? { time: time.iso } : { local_time: scan.stamp }), ...shown, ...words, ...event, ...placed,
+        ...(stage ? { stage, stage_source: source! } : {}) };
     });
   // Rows dated after the read may be scans DHLink wrote early; otherwise only notices came, such as a booked flight.
   if (!events.length && !ahead) throw listedWithoutScans(entry, tracking);
@@ -680,11 +686,13 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     Object.assign(event, { stage: before, stage_source: 'none' });
   });
   // DHLink words some of a partner's scans as its node for the round or the delivery, and not always rightly. The
-  // partner's own row of the same scan, when it comes, says what it is.
-  const worded = new Set<CarrierEvent>();
+  // feed's words beside the node say what it is, and so does the partner's own row of the same scan, when it comes.
+  const worded = new Set<CarrierEvent>(events.filter((_, index) => kept[index]!.scan.feed));
   events.forEach((event, index) => {
     const own = partnerRows.get(kept[index]!.scan.stamp);
     if (!own || !(event.provider_code === PENDING_DELIVERY || (event.provider_code === DELIVERED_NODE && own.event.stage !== 'delivered'))) return;
+    // DHLink's words for the node again, from another feed, say no more than the feed's.
+    if (worded.has(event) && PENDING_WORDS.test(own.event.description ?? '')) return;
     delete event.original_description;
     Object.assign(event, shownWords(own, own.event.description ?? '', event.location ?? ''),
       { stage: own.event.stage === 'accepted' || own.event.stage === 'registered' ? 'in_transit' : own.event.stage, stage_source: own.event.stage_source });
@@ -702,7 +710,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   // DHLink words GOFO's truck between two hubs as its pending delivery without the node, too: the round starts at the
   // delivery station, not at a hub's departure.
   events.forEach((event, index) => {
-    if (!event.provider_code && PENDING_WORDS.test(event.description ?? '') && HUB_DEPARTURE.test(events[index + 1]?.description ?? '')) {
+    if ((!event.provider_code || worded.has(event)) && PENDING_WORDS.test(event.description ?? '') && HUB_DEPARTURE.test(events[index + 1]?.description ?? '')) {
       Object.assign(event, { description: NEXT_HUB_WORDS, original_description: event.description, stage: 'in_transit', stage_source: 'carrier_map' });
     }
   });
@@ -740,6 +748,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   const round = stage === 'out_for_delivery' && current?.stage === 'out_for_delivery'
     && ![null, RECORD_ZONE].includes(kept[events.indexOf(current)]!.zone) ? roundDelivery(kept[events.indexOf(current)]!.scan, current) : null;
   const signer = stage === 'delivered' && newest.stage === 'delivered' ? signerOf(kept[0]!.scan) : null;
+  const leftAt = stage === 'delivered' && newest.stage === 'delivered' ? dhlinkLeftAt(newest.description!) : '';
   const recipient = recipientOf(kept.map(({ scan }) => scan));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -751,6 +760,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     ...(stage === 'delivered' && newest.stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(partner ? { delivery_carrier: partner.leg.carrier, delivery_tracking_number: partner.number } : {}),
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),

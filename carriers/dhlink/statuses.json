@@ -143,7 +143,7 @@
     {"wording": "Package in transit to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "货物已清关完成， Import Customs Clearance Complete", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "货物已清关完成，Import customs clearance complete", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same import clearance without the space after the comma, between the last-mile partner's pickup (TQ001) and the hand-over to the local carrier."},
-    {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The feed's words beside the pickup node too, which DHLink writes for the release.", "template": "customs_cleared"},
     {"wording": "Flight arrived, pallet breakdown in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Item inbound in sorting center.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "DHLink's warehouse taking the parcel in, as its first row, with its departure from the warehouse the same day. An intake after the parcel moved on is transit."},
     {"wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
@@ -187,6 +187,10 @@
     {"wording": "Soliciting investment and distribution", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The load planned for its flight (配载), after the warehouse took the package in."},
     {"wording": "Receiving by airlines", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The airline taking the package (航司收货), after the hand-over to it."},
     {"wording": "【广州市国际互换局】退回，备注:安检退回", "language": "zh", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "China Post's exchange office sent the item back after a security check, any office and remark, as China Post's own map reads it: the office deals with it and sends it on."},
-    {"wording": "邮件已乘机由【广州市】飞往【北京市】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "China Post's flight within China, any two cities."}
+    {"wording": "邮件已乘机由【广州市】飞往【北京市】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "China Post's flight within China, any two cities."},
+    {"wording": "Out of delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "A partner's slip for its round, in the feed's words beside the pending delivery's node."},
+    {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "USPS taking the parcel over from the line, in the feed's words beside the pickup node.", "template": "handed_to_local_carrier"},
+    {"wording": "Customs clearance agent received the shipment", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The broker at the destination has the parcel, days before customs releases it: the feed's words, with an airport ahead of them, beside the node for the clearance done.", "template": "in_customs"},
+    {"wording": "The flight has arrived, customs clearance and unpacking are underway", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The English half of a feed's words beside the arrival's node.", "template": "in_customs"}
   ]
 }

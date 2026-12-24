@@ -205,6 +205,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['courier is out for delivery', 'out_for_delivery'],
   // DHL's round in Germany, as DHLink words it: at the second DHL's own tracker loads the parcel onto the delivery vehicle.
   ['loaded to movement / tour vehicle', 'out_for_delivery'],
+  // A feed's slip for its round, which DHLink words "Out for delivery".
+  ['out of delivery', 'out_for_delivery'],
+  // USPS taking the parcel from the line that carried it, beside DHLink's node for the last-mile partner's pickup.
+  ['accepted at usps facility', 'in_transit'],
   // After the pickup at the destination airport, the consolidation broken down for import clearance: a delay at
   // that step holds the parcel in customs, while the pallets' breakdown itself is handling before clearance.
   ['customs deconsolidation delay', 'customs'],
@@ -272,6 +276,10 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^航班已落地[;；]/, 'in_transit'],
   [/^拆板提货中[;；]/, 'in_transit'],
   [/^拆板清关中[;；]/, 'customs'],
+  // The same under way as the flight lands, in the English of its feed.
+  [/^the flight has arrived, customs clearance and unpacking are underway$/, 'customs'],
+  // The broker at the destination has the parcel, before customs releases it.
+  [/^customs clearance agent received the shipment\b/, 'customs'],
   // The destination's customs inspecting the parcel and holding it, in Chinese, and the hold in English between them.
   [/^目的国海关查验$/, 'customs'],
   // Import clearance in progress ("parcel in clearance"), after the arrival in the destination country.
@@ -379,6 +387,88 @@ export function dhlinkStage(code: string, name: string, wording: string): Classi
   return worded.source === 'none' ? null : worded;
 }
 
+/** Whether a code is one of DHLink's nodes: the rows of one node at one clock are one scan, whatever their words. */
+export const dhlinkNode = (code: string): boolean => NODE_CODES.has(code);
+
+/** A node's stage from its row's words, but for a receipt or a label, which come before what the node says. */
+function nodeStage(code: string, wording: string): Stage | undefined {
+  const [node, worded] = [NODE_CODES.get(code), dhlinkNotice(wording) ? undefined : wordingStage(wording)];
+  return node && (!worded || worded === 'accepted' || worded === 'registered') ? node : worded;
+}
+
+/**
+ * What a node's row can stand for instead of the node's own step, by its feed's words (`originalInfo`), with the words
+ * shown for it. DHLink words a clearance under way as one completed, a wait at the airport or a customs release as the
+ * step after it, and a flight it expects as the hand-over to the airline. A feed's words that are not here say the
+ * node's own step, or nothing the map knows, and DHLink's stay. They are read without the stop that ends them.
+ */
+const FEED_STEPS: readonly (readonly [RegExp, string])[] = [
+  [/^customs clearance in progress$/i, 'Customs clearance in progress'],
+  [/^(?:[A-Z]{3}, )?customs clearance agent received the shipment\b.*$/i, 'Customs clearance agent received the shipment'],
+  [/^customs (?:released|clearance to release)$/i, 'Customs released'],
+  // China's export customs, in Chinese, in English or in both; "domestic" is China.
+  [/^(?:出口海关\/放行|(?:出口|国内)清关完成)?\s*(?:(?:export|domestic) customs clearance completed)?$/i, 'Customs export clearance completed'],
+  [/^送交出口海关$/, 'Item Presented to Customs'],
+  [/^arriving at the departure airport in the process of arranging$/i, 'Arriving at the airport - arranging flights'],
+  [/^(?:航空公司接收|handed over to airline)$/i, 'Package handed over to airline'],
+  // The flight DHLink expects to put the parcel on, before it leaves.
+  [/^(?:预计[^A-Za-z]*)?(expected flight on [A-Za-z0-9 ]{3,30})$/i, '$1'],
+  [/^flight ETD [A-Za-z]{3,9} \d{1,2}$/i, '$&'],
+  [/^航班已到达[,，]清关拆板中.*$/, 'The flight has arrived, customs clearance and unpacking are underway'],
+  // Collected at the destination port, though its English says a delivery was made.
+  [/^目的港已提货.*$/, 'Picked up at destination airport'],
+  [/^shipping label created$/i, 'Shipping Label Created'],
+  [/^arrived at gofo regional hub$/i, 'Arrived at GOFO Regional Hub'],
+  [/^accepted at usps facility$/i, 'Accepted at USPS Facility'],
+  [/^(?:handed over to last-mile carrier|delivered to local carrier)$/i, 'Handed over to last-mile carrier'],
+];
+
+// What a feed adds to its words: them again after a label for Chinese, whom to ask about the delivery, and the fields of
+// the door code and number.
+const FEED_ENDS = /\s*(?:\(中文[:：].*\)$|\.?\s*\b(?:for delivery issues\b|if you have any questions, please contact\b).*$|,\s*PIN:.*$)/gis;
+/** Where the partner left a delivered parcel: "Delivered, Door/Yard", "Delivered. Position: Front door", "Parcel has been delivered.(Front door)". */
+const LEFT_AT = new RegExp(String.raw`^(?:[^,]{1,60}, ){0,2}(?:parcel has been )?delivered(?:,| by|\. ?position:|\. ?\()\s?(In/At Mailbox|Mailbox|Front Door(?:/Porch)?|Porch`
+  + String.raw`|Door/Yard|Parcel Locker|PO Box|Mail Room|Front Desk/Reception(?:/Mail Room)?|Garage(?:[ /or]+Other [A-Za-z/ ]+? at Address)?|Left with Individual|To Agent`
+  + String.raw`|Other secured locations?)(?=\s*(?:[.)]|->|$))`, 'i');
+
+/** Where the parcel was left, as a delivery's words say it, or nothing. */
+export const dhlinkLeftAt = (wording: string): string => LEFT_AT.exec(wording)?.[1] ?? '';
+
+/** What a node's feed says of its scan. */
+export interface DhlinkFeed {
+  readonly stage: Stage;
+  readonly source: string;
+  /** The feed's words, without what it adds to them. */
+  readonly words: string;
+  /** The words to show instead of DHLink's, when they say something else or more, and the feed's when those are other words. */
+  readonly shown?: { readonly description: string; readonly original_description?: string };
+}
+
+/**
+ * What the feed's own words say of a node's scan, null when they settle nothing beside DHLink's. The round's node and the
+ * delivery's take any words the partners' relayed rows are read by: a round and a delivery told in them are real, and
+ * DHLink's words stay unless the feed says where the parcel was left. DHLink's own words again, or "Delivered" alone, are
+ * no proof of either.
+ */
+export function dhlinkFeed(code: string, own: string, original: string): DhlinkFeed | null {
+  // Some feeds leave a joiner no one sees between a month and its day ("Dec 17").
+  const words = original.replace(FEED_ENDS, '').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').replace(/\.$/, '').trim();
+  const node = NODE_CODES.get(code);
+  if (!node || !words || words === own || words.toLowerCase() === 'delivered') return null;
+  const partner = code === PENDING_DELIVERY || code === DELIVERED_NODE;
+  const step = FEED_STEPS.find(([pattern]) => pattern.test(words));
+  const description = step ? words.replace(...step) : words;
+  const read = partner ? dhlinkStage('', '', description) : null;
+  if (!read && !step) return null;
+  // Beside the round's node or the delivery's, a receipt, a label or a step without a stage comes after the parcel moved on.
+  const said = partner ? read?.stage ?? 'in_transit' : nodeStage(code, description)!;
+  const stage = partner && (said === 'accepted' || said === 'registered') ? 'in_transit' : said;
+  const same = description === own || (stage === (code === PENDING_DELIVERY ? 'out_for_delivery' : 'delivered') && !dhlinkLeftAt(words));
+  if (same && !partner) return null;
+  const shown = same ? {} : { shown: { description, ...(description === words ? {} : { original_description: words }) } };
+  return { stage, source: read?.source ?? 'carrier_map', words, ...shown };
+}
+
 /**
  * The rail's "Pending delivery" (`DE002`), which DHLink words "Out for delivery". DHLink records it once the last-mile
  * partner has the parcel, not when that partner's round starts: straight after the partner's pickup it can come a day
@@ -423,8 +513,7 @@ export const dhlinkWordless = (wording: string): boolean => CLOCK_ONLY.test(word
 
 export const statusMap: CarrierStatusMap = {
   // The adapter stages a pending delivery and a delivery by the scans around it, which a row does not keep.
-  stage: (code, wording) => (code === PENDING_DELIVERY || code === DELIVERED_NODE ? undefined : (code ? NODE_CODES.get(code) : undefined)
-    ?? (dhlinkNotice(wording) ? undefined : wordingStage(wording))),
+  stage: (code, wording) => (code === PENDING_DELIVERY || code === DELIVERED_NODE ? undefined : nodeStage(code ?? '', wording)),
   gaps: [{ code: PENDING_DELIVERY, note: 'Pending delivery, worded "Out for delivery": recorded once the last-mile partner has the parcel, often a day or more before that partner\'s round, so in transit unless the round came before it.' },
     { code: DELIVERED_NODE, note: 'Delivered, worded "Shipment has delivered": DHLink also writes it for a partner\'s arrival at its station or at the shop where the parcel waits, so a delivery unless the scans around it say otherwise.' }],
   gapNote: (_code, wording) => (FLIGHT_BOOKED.test(wording)

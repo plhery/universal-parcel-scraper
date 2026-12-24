@@ -81,12 +81,24 @@ page makes.
   DHLink records it once the partner has the parcel, not when the partner's round starts. It
   can come a day or more before the partner's first hub scan, beside the partner's scans
   between its hubs a day or more before the round, and after DHLink's own trucking and
-  warehouse on a US line it has stood for days with nothing after it. Only the round itself
+  warehouse on a US line it has stood for days with nothing after it. Without its feed's words only the round itself
   is out for delivery; a `DE002` after it keeps that stage, and one after the scan at the partner's last
   depot (DHL's delivery base, GOFO's regional facility in Europe, the destination post's "Overseas Delivery
   Office", a Royal Mail delivery office, whose place ends in "DO") is the round, as those partners' own
   trackers date it. One that is transit shows DHLink's name of the node, "Pending delivery". The status map
   leaves it to the adapter, since a row does not keep the scans before it.
+- A row with a node keeps its feed's own words beside DHLink's (`originalInfo`), and they often say
+  something else: a clearance under way or its broker's receipt under the clearance done, a wait at the
+  departure airport under the export clearance, a clearance or an expected flight under the hand-over to
+  the airline, the customs release or a new label under the last-mile partner's pickup. The adapter's list
+  of such words gives the words shown and the stage, in DHLink's English for the step where it has one,
+  with the feed's as the original ones. Words that are not on it say the node's own step or nothing sure,
+  and DHLink's stay. A scan stored with DHLink's words keeps its row, since one node at one clock is one scan.
+- Beside `DE002` and `DE001` any words the partners' relayed rows are read by count: a round, a
+  hand-over or a post office's receipt under the pending delivery is told as what it is, and a delivery
+  told there is one, whatever scans surround it. "Out for delivery" in DHLink's own spelling and "Delivered" alone
+  prove nothing. Where the partner left the parcel ("Delivered, Door/Yard", "Position: Front door") is the
+  delivery note. What a partner writes after it, whom to ask about the delivery and the fields of a door code, is left out.
 - `QG002` says that import customs cleared the parcel, and comes at a place in China before the flight too. There
   it shows "Customs clearance completed", with DHLink's words as the original ones. A scan stored with those keeps its row.
 - `DE001` ("Shipment has delivered") is not always a delivery either: DHLink writes it by the partner's
