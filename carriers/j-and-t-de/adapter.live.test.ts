@@ -16,6 +16,16 @@ describe('J&T Express Germany live retrieval', () => {
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(event.time)))).toBe(true);
   }, 45_000);
 
+  // J&T locks a waybill after a few wrong postcodes: give the recipient's own.
+  it.skipIf(!process.env.J_AND_T_DE_TRACKING_NUMBER || !process.env.J_AND_T_DE_POSTCODE)('names the pickup point of a parcel waiting there for the recipient\'s postcode, in an unchanged history', async () => {
+    const number = process.env.J_AND_T_DE_TRACKING_NUMBER!;
+    const anonymous = await direct().track({ number }, { budgetMs: 15_000 });
+    const { pickup_point: point, ...history } = await direct().track({ number, postcode: process.env.J_AND_T_DE_POSTCODE }, { budgetMs: 15_000 });
+    expect(history).toEqual(anonymous);
+    if (anonymous.current_stage === 'ready_for_pickup') expect(point).toMatch(/\S\n\S/);
+    else expect(point).toBeUndefined();
+  }, 35_000);
+
   it.skipIf(!process.env.J_AND_T_DE_TRACKING_NUMBER)('recognizes the requested waybill', async () => {
     await expect(direct().recognize!(process.env.J_AND_T_DE_TRACKING_NUMBER!)).resolves.toMatchObject({ known: true });
   });

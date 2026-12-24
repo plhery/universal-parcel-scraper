@@ -13,6 +13,12 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
    waybill it knows, which names the waybill in `keyword` and lists its scans in `details`.
 2. `retry`: the same lookup once more after a request that does not reach the site or times out.
 
+With a postcode, and only while the parcel waits at a pickup point, two more signed requests to the
+same service name it once the history is read. `verifyStationPostCode` with
+`{"waybillNo":"{number}","postCode":"{postcode}"}` gives an `accessToken` for the recipient's postcode,
+and `stationDetail` gives the point's name and address for that token. Any failure of theirs leaves the
+history whole, without the point.
+
 - The app id, key and signature are J&T Express Australia's; see its README. A refused
   signature or parameters are schema failures, not unknown waybills.
 - An unknown waybill is HTTP 200 with code 1 and an empty `data`, which the page reports as
@@ -39,14 +45,18 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
   the region before them or the person who took the parcel.
 - The reply writes `scanTime` in the zone the request names in `timezone`. The adapter names
   `GMT+0000`, so each scan time is an instant in UTC.
-- The page's neighbour and postcode lookups, which show who took a parcel, are not called.
+- J&T counts wrong postcodes (`remainTimes`) and locks the waybill after a few
+  (`lockRemainSeconds`), for the reader on its page too. `PostcodePoints` keeps refused postcodes, locks and
+  the point in memory: a wrong postcode is asked once for a waybill, a locked waybill is left alone
+  until the lock ends, and polling does not ask for a point again.
+- The point's opening hours are not read. The page's neighbour lookup, which shows who took a
+  parcel, is not called.
 
 ## Limitations
 
 - No place, ETA or weight.
-- No pickup point. The scan that leaves a parcel at one carries `stationFlag`, and the page then names
-  the point, with its address and opening hours, only to a reader who enters the recipient's
-  postcode (`verifyStationPostCode`, which locks after wrong ones, then `stationDetail`).
+- No pickup point without the recipient's postcode. The two replies that name it are read as the
+  page's code reads them: no public waybill waiting at a point has its postcode posted.
 - A history longer than 100 scans keeps the newest 100.
 
 ## Numbers
@@ -72,4 +82,5 @@ another number in it is left to detection.
 ## Testing
 
 `npm run test:carriers:live -- carriers/j-and-t-de`, with `J_AND_T_DE_TRACKING_NUMBER` and
-optionally `J_AND_T_DE_UNKNOWN_NUMBER` set outside the repository.
+optionally `J_AND_T_DE_UNKNOWN_NUMBER` set outside the repository. `J_AND_T_DE_POSTCODE`, the
+recipient's own since wrong ones count towards a lock, checks the pickup point of a waiting parcel.

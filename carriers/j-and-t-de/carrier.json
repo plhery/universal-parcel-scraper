@@ -22,6 +22,22 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "j-and-t-de",
+    "requirements": [
+      {
+        "field": "postcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "placeholder": "10115",
+        "pattern": "^[0-9]{5}$",
+        "maxLength": 5,
+        "inputMode": "numeric",
+        "autoComplete": "postal-code",
+        "help": "Optional. With your address's postcode, J&T also names the pickup point where the parcel waits.",
+        "validator": "germanyPostcode"
+      }
+    ],
     "steps": [
       "direct",
       "retry"
@@ -29,6 +45,7 @@
   },
   "capabilities": [
     "history",
+    "pickup_point",
     "provider_code"
   ],
   "portal": {
@@ -39,11 +56,13 @@
     "shows": [
       "status",
       "history",
+      "pickup_point",
       "office_contact_details"
     ],
     "scraped": [
       "status",
       "history",
+      "pickup_point",
       "offset_timestamps",
       "delivered_at",
       "provider_code",

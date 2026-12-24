@@ -74674,7 +74674,23 @@
     "timezone": "Europe/Berlin",
     "tracking": {
       "mode": "automatic",
-      "adapter": "j-and-t-de"
+      "adapter": "j-and-t-de",
+      "requirements": [
+        {
+          "field": "postcode",
+          "optional": true,
+          "showsMore": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "placeholder": "10115",
+          "pattern": "^[0-9]{5}$",
+          "maxLength": 5,
+          "inputMode": "numeric",
+          "autoComplete": "postal-code",
+          "help": "Optional. With your address's postcode, J&T also names the pickup point where the parcel waits.",
+          "validator": "germanyPostcode"
+        }
+      ]
     },
     "canaryUrl": "https://www.jtexpress.de/tracking",
     "trackingUrlTemplate": "https://www.jtexpress.de/tracking?q={trackingNumber}",
