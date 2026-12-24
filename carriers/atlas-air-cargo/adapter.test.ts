@@ -41,7 +41,7 @@ describe('Atlas Air replies', () => {
     const result = parseAtlasReply(found, WAYBILL);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered Cargo to Consignee (4 of 10 pieces)', last_update: null, last_update_local: '2026-03-04T14:40:00', expected_delivery: null,
+      last_status_text: 'Delivered Cargo to Consignee (4 of 10 pieces)', last_update: null, last_update_local: '2026-03-04T14:40:00', expected_delivery: null, weight_kg: 1520,
       events: [
         { local_time: '2026-03-04T14:40:00', description: 'Delivered Cargo to Consignee (4 of 10 pieces)', location: 'MSP', ...at('DLV', 'delivered') },
         { local_time: '2026-03-04T10:15:00', description: 'Delivered Cargo to Consignee (6 of 10 pieces)', location: 'MSP', ...at('DLV', 'delivered') },
@@ -55,8 +55,10 @@ describe('Atlas Air replies', () => {
         { local_time: '2026-03-02T09:40:00', description: 'Freight On Hand', location: 'LEJ', ...at('FOH', 'accepted') },
       ],
     });
-    // The trucking company, its address and remarks, the unit load devices, weights and the hand-over at origin stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|Example|CALL BEFORE|PMC12345R7|1520|910|LH/);
+    // The trucking company, its address and remarks, the unit load devices, each part's weight and the hand-over at origin stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|Example|CALL BEFORE|PMC12345R7|910|LH/);
+    // An airport whose clock is one country's alone gives the country of destination.
+    expect(parseAtlasReply(changed((reply) => { reply.Destination = 'LEJ'; }), WAYBILL)).toMatchObject({ destination_country: 'DE' });
   });
 
   it('delivers a waybill handed over in parts once all its pieces are delivered, and leads with the furthest stage', () => {

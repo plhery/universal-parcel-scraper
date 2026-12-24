@@ -42,8 +42,9 @@ Cargo-IMP code, each with its flight or truck, leg, pieces and time.
 - A pickup notice or delivery at a station other than the waybill's destination is a step on the way. A
   waybill delivered in parts is delivered once its delivered pieces reach its total; each part's share of the
   pieces stays in its wording.
-- The trucking companies, their addresses and remarks, weights, unit load devices and house waybill counts
-  are not read.
+- The weight is the waybill's, in the kilograms the page's tables state. The country of destination is read
+  from its airport when that airport's clock belongs to one country.
+- The trucking companies, their addresses and remarks, unit load devices and house waybill counts are not read.
 - The public waybill has no status, so the found reply is synthetic, in the layout and field order of the
   service's replies.
 

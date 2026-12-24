@@ -13,9 +13,10 @@ import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, explicitOffsetTime, timeZoneCountry } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { airportTimeZone } from '../../places/index.js';
 import { atlasStage, atlasWording } from './status.js';
 
 export const PROVIDER = 'Atlas Air';
@@ -174,6 +175,9 @@ export function parseAtlasReply(body: string, raw: string): CarrierResult {
     return furthest && (PROGRESS[furthest] ?? 0) >= (PROGRESS[stage] ?? 0) ? furthest : stage;
   }, undefined);
   const newest = done[0]!.event;
+  // The page heads the same weight "Weight(kg)" in its flight and container tables.
+  const weight = typeof reply.Weight === 'number' && Number.isFinite(reply.Weight) && reply.Weight > 0 ? reply.Weight : null;
+  const country = destination ? timeZoneCountry(airportTimeZone(destination) ?? '') : null;
   return {
     status: current ? languageStageStatus(current) : 'unknown',
     ...(current ? { current_stage: current, current_stage_source: 'carrier_map' } : {}),
@@ -181,6 +185,8 @@ export function parseAtlasReply(body: string, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(country ? { destination_country: country } : {}),
     events: done.map((status) => status.event),
   };
 }
