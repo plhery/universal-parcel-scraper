@@ -1,6 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostDestinationStage, chinaPostRelayedStage } from '../china-post/status.js';
+import { upsRelayedStage } from '../ups/relay.js';
 
 /**
  * TSJY's own steps in its Kunshan warehouse, written in Chinese. The customer
@@ -34,6 +35,9 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   // A line's Shanghai warehouse taking the parcel in after TSJY's dispatch, and its operations centre sending it on.
   ['已入仓', 'in_transit'],
   ['已出库,货物离开操作中心', 'in_transit'],
+  // A line's Shanghai operations centre taking the parcel in and finishing with it, before UPS collects it there.
+  ['快件到达作业中心', 'in_transit'],
+  ['快件操作完成', 'in_transit'],
   // A line's warehouse taking the parcel in after TSJY's dispatch, and sending it on, in Chinese and English.
   ['货物已入库 origin scan', 'in_transit'],
   ['已收到包裹 package received', 'in_transit'],
@@ -110,12 +114,13 @@ export function tsjyMappedStage(wording: string): Stage | undefined {
 
 /**
  * A relayed row no table names: China Post's scans in Chinese as China Post's map reads them, its destination
- * post's labels among them ("【美国】安排投递", keyed "…安排投递"), else the shared rules. TSJY has dispatched the parcel by the time a later carrier announces or receives it, so those rows,
- * China Post's receipt (中国邮政已收取邮件) among them, are the journey going on.
+ * post's labels among them ("【美国】安排投递", keyed "…安排投递"), UPS's scans in Chinese as UPS's,
+ * else the shared rules. TSJY has dispatched the parcel by the time a later carrier announces or receives it, so those
+ * rows, China Post's receipt (中国邮政已收取邮件) and UPS's pickup scan (取件扫描) among them, are the journey going on.
  */
 function relayedStage(wording: string): ClassifiedWording | null {
-  const chinaPost = chinaPostRelayedStage(wording) ?? chinaPostDestinationStage(wording);
-  const worded = chinaPost ? { stage: chinaPost, source: 'carrier_map' as const } : classifyWording(wording, 'pending');
+  const partner = chinaPostRelayedStage(wording) ?? chinaPostDestinationStage(wording) ?? upsRelayedStage(wording);
+  const worded = partner ? { stage: partner, source: 'carrier_map' as const } : classifyWording(wording, 'pending');
   if (worded.source === 'none') return null;
   return ['pending', 'registered', 'accepted'].includes(worded.stage) ? { stage: 'in_transit', source: 'carrier_map' } : worded;
 }

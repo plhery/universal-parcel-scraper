@@ -8,6 +8,7 @@ import { SEVENTEENFEIA_API } from '../17feia/adapter.js';
 import { adapter, TSJY_API, TsjyTracker } from './adapter.js';
 import { normalizeTsjyNumber, parseTsjy, TSJY_LINES, tsjyHandoff } from './parser.js';
 import { statusMap, tsjyStage } from './status.js';
+import { upsRelayedStage } from '../ups/relay.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const AT_LINE = 'TSJY990000001CN';
@@ -141,6 +142,15 @@ describe('TSJY HTTP adapter', () => {
       expect(statusMapAnswer({ carrier: 'tsjy', description: wording }), wording).toEqual({ kind: 'mapped', stage });
       expect(tsjyStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
     }
+  });
+
+  it('reads UPS\'s scans relayed in Chinese as UPS\'s, its label and pickup after TSJY\'s dispatch as the journey going on', () => {
+    for (const [wording, stage] of [['发件人已创建标签，但是 UPS 尚未收到包裹。', 'in_transit'], ['取件扫描', 'in_transit'], ['出口扫描', 'in_transit'],
+      ['您的包裹正在途中', 'in_transit'], ['已装上递送车辆', 'out_for_delivery'], ['已递送', 'delivered']] as const) {
+      expect(tsjyStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+    expect(upsRelayedStage('取件扫描')).toBe('accepted');
+    expect(upsRelayedStage('仓库已称重')).toBeUndefined();
   });
 
   it('reads a line reaching the port it flies from, and drops its estimated take-off in Chinese', () => {

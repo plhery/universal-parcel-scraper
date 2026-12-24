@@ -41,7 +41,8 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
   order data, like another line's order in Chinese (已下单), comes while TSJY still holds the
   parcel, and its receipt after TSJY's dispatch is transit. A later carrier's announcement or
   receipt is transit too, China Post's receipt included; China Post's scans in Chinese read as
-  China Post's map reads them, and other relayed wording goes through the shared rules. The broker's
+  China Post's map reads them, UPS's as [UPS's](../ups/relay.ts), and other relayed wording goes
+  through the shared rules. The broker's
   "delivered to warehouse" is customs. A line handing the parcel back (包裹已退件) while TSJY's
   order still reads in transit is an exception: TSJY has the parcel back and may send it again.
 - The order's submission and the dispatch from TSJY's warehouse carry scan templates, so readers

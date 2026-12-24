@@ -259,6 +259,9 @@ export const statusMap: CarrierStatusMap = {
   // DPD's Predict notice, which names the recipient's e-mail address the adapter leaves out.
   { wording: 'predict information sent',
     note: "DPD's Predict notice sent to the recipient: it moves nothing, so the parcel keeps the stage of the scan before it." },
+  // CTT Express's customer service case, which its own adapter skips.
+  { wording: 'cambio nueva fecha de entrega',
+    note: "CTT Express's customer service case recording a new delivery date: a case is no scan, so the parcel keeps the stage of the scan before it." },
   // Another last mile's e-mail to the recipient.
   { wording: 'email notification has been sent successfully!',
     note: "A last mile's e-mail to the recipient: it moves nothing, so the parcel keeps the stage of the scan before it." }],

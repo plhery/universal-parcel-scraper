@@ -49,6 +49,13 @@
     {"wording": "已离开 FedEx 始发地服务站", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx's departure from its station in China, relayed in Chinese after TSJY's dispatch."},
     {"wording": "已收取", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx takes the parcel over from TSJY: a hand-over on the way."},
     {"wording": "已收取, FedEx 截止时间过后收到包裹", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same after FedEx's cut-off time: the parcel leaves with the next departure."},
-    {"wording": "国际货物放行 - 出口", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx's export release, relayed in Chinese: the parcel goes on."}
+    {"wording": "国际货物放行 - 出口", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx's export release, relayed in Chinese: the parcel goes on."},
+    {"wording": "快件到达作业中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "A line's operations centre in Shanghai taking the parcel in, three hours after TSJY's dispatch and before UPS collects it.", "template": "arrived_facility"},
+    {"wording": "快件操作完成", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same centre finishing with the parcel, an hour before UPS's pickup.", "template": "departed_facility"},
+    {"wording": "取件扫描", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Pickup Scan (PU) in Chinese, at its second: a hand-over on the way, after TSJY's dispatch.", "template": "handed_to_carrier"},
+    {"wording": "出口扫描", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Export Scan (EP) in Chinese, at its second."},
+    {"wording": "抵达设施", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Arrived at Facility (AR) in Chinese, at its second.", "template": "arrived_facility"},
+    {"wording": "离开设施", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Departed from Facility (DP) in Chinese, at its second.", "template": "departed_facility"},
+    {"wording": "您的包裹正在途中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's \"Your package is on the way\" (DA) in Chinese, at its second.", "template": "on_the_way"}
   ]
 }

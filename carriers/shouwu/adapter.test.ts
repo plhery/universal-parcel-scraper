@@ -174,6 +174,11 @@ it("reads DPD's Predict notice without the recipient's e-mail address, as a noti
     .events?.[0]?.description).toBe('Notified to the recipient');
 });
 
+it("reads CTT Express's customer service case as a notice, not a scan", () => {
+  expect(statusMap.stage(null, 'cambio nueva fecha de entrega')).toBeUndefined();
+  expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Cambio nueva fecha de entrega' })).toMatchObject({ kind: 'intentional_gap' });
+});
+
 it('shows a relayed sentence without the country before it and Shouwu’s label after it, and lets the row stored with them keep its identity', () => {
   for (const [relayed, sentence, stage] of [
     ['FR, Votre envoi est en transit sur nos plateformes logistiques.,运输途中', 'Votre envoi est en transit sur nos plateformes logistiques.', 'in_transit'],
