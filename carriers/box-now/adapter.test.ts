@@ -34,12 +34,14 @@ describe('BOX NOW HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a collected parcel newest first, with its postcodes and the locker’s address, without the sender', () => {
+  it('reads a collected parcel newest first, with its postcodes, the locker’s address and the shop that sent it', () => {
     const result = parseBoxNow(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel has been delivered', last_update: '2026-03-04T17:05:00Z', delivered_at: '2026-03-04T17:05:00Z',
       expected_delivery: null, pickup_point: 'BOX NOW Example Kiosk\n2 Example Avenue, 22222 Exampleville\nNext to the example kiosk',
-      destination_country: 'GR' });
+      sender_name: 'Example Shop Warehouse', destination_country: 'GR' });
+    // The scan made at the recipient's locker stands where the locker does.
+    expect(result.events!.map(event => event.point ?? null)).toEqual([null, { latitude: 37, longitude: 23 }, null, null, null, null]);
     expect(result.events!.map(event => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-03-04T17:05:00Z', 'delivered', 'delivered', null],
       ['2026-03-04T09:50:00Z', 'final-destination', 'ready_for_pickup', 'BOX NOW Example Kiosk, 22222'],
@@ -49,9 +51,22 @@ describe('BOX NOW HTTP adapter', () => {
       ['2026-03-02T08:10:00Z', 'new', 'registered', null],
     ]);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Shop Warehouse', '11111', '37.0', 'locker.jpg', 'prepaid']) {
+    for (const dropped of ['11111', 'locker.jpg', 'prepaid']) {
       expect(kept).not.toContain(dropped);
     }
+  });
+
+  it('names the sender as the trackers do, and none for a locker a person used or a parcel going back', () => {
+    const sender = (change: (parcel: Record<string, unknown> & { events: Record<string, unknown>[]; origin: Record<string, unknown> }) => void) => {
+      const payload = fixture('delivered') as { data: [Parameters<typeof change>[0]] };
+      change(payload.data[0]);
+      return parseBoxNow(payload, DELIVERED).sender_name;
+    };
+    const created = (events: Record<string, unknown>[]) => events.find(({ type }) => type === 'new')!;
+    expect(sender(({ events }) => { created(events).locationDisplayName = 'Example Shop (Athens store)'; })).toBe('Example Shop');
+    expect(sender(({ events }) => { delete created(events).locationDisplayName; })).toBe('Example Shop Warehouse');
+    expect(sender(parcel => { parcel.direction = 'backward'; })).toBeUndefined();
+    expect(parseBoxNow(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('sender_name');
   });
 
   it('reads a delivery into a transfer hub as a hand-over to the next network, not a delivery', () => {
@@ -86,7 +101,7 @@ describe('BOX NOW HTTP adapter', () => {
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,
       pickup_point: 'BOX NOW Example Pharmacy\n5 Example Lane, 99999 Examplemouth\nOutside the example pharmacy', last_status_text: 'Parcel has reached its final destination, waiting for pickup',
       pickup_deadline: '2026-03-20T11:00:00.000Z' });
-    expect(JSON.stringify(waiting)).not.toMatch(/Sample Logistics|"cod"|12\.00/);
+    expect(JSON.stringify(waiting)).not.toMatch(/"cod"|12\.00/);
   });
 
   it('shows the newest scan while the state only says the parcel is on its way, and keeps unknown types visible', () => {

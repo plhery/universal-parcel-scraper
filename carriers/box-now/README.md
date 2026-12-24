@@ -41,9 +41,11 @@ A merchant's warehouse, where a return ends, keeps the delivery.
 
 The estimate is kept as the day the trackers print, in Athens, while the parcel is on its way.
 The pickup point is the destination locker's name, address and note, which says where it stands,
-once the parcel waits there or was collected from it. A scan's place ends with its postcode. The
-locker's photo and coordinates, the compartment size, the payment and the sender are not read. The
-first scan's place names the sender, so it has none.
+once the parcel waits there or was collected from it. A scan's place ends with its postcode, and
+one at that locker has its coordinates. The first scan's place names the sender, as on the trackers,
+so it is the sender and no place; a parcel put into a locker by a person names none. The locker's
+photo, the compartment size and the payment, such as an amount to pay before the locker opens, are
+not read.
 
 ## Limitations
 

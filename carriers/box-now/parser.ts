@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
@@ -45,6 +45,18 @@ function lockerOf(destination: Record<string, unknown>): string {
   return name ? [name, address, clean(destination.note, 200)].filter(Boolean).join('\n') : '';
 }
 
+/**
+ * Who sent the parcel, as the trackers name them: the first scan's place without its brackets, else the warehouse it left.
+ * A parcel put into a locker by a person has neither, and one going back was sent by the merchant it returns to.
+ */
+function senderOf(parcel: Record<string, unknown>, rows: readonly unknown[]): string {
+  if (parcel.direction === 'backward') return '';
+  const first = rows.find(row => isRecord(row) && row.type === 'new');
+  const origin = isRecord(parcel.origin) && parcel.origin.type === 'warehouse' ? clean(parcel.origin.name, 160) : '';
+  const name = (isRecord(first) ? clean(first.locationDisplayName, 160).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim() : '') || origin;
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeBoxNowNumber(rawNumber);
   if (!isRecord(payload) || !Array.isArray(payload.data) || payload.data.length > 10) throw new SchemaError(PROVIDER);
@@ -63,6 +75,10 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
   const handover = transferHub(destination);
   const status = (type: string) => (handover && type === 'delivered' ? HANDOVER : boxNowStatus(type));
 
+  // Where the recipient's locker stands, for the scans made there.
+  const lockerName = destination?.type === 'apm' ? clean(destination.name, 160) : '';
+  const lockerPoint = lockerName ? eventPoint(destination!.lat, destination!.lng) : null;
+
   const scans: { event: CarrierEvent; at: number; type: string }[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
@@ -75,7 +91,7 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
     const place = type === 'new' ? '' : clean(row.locationDisplayName, 160);
     const location = [place, place && postcodeOf(row)].filter(Boolean).join(', ');
     const event: CarrierEvent = { time: at.iso, description: wording, provider_code: type,
-      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(location ? { location } : {}), ...(lockerPoint && place === lockerName ? { point: lockerPoint } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); scans.push({ event, at: at.timestamp, type }); }
   }
@@ -100,6 +116,7 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
   // A transfer hub's country is not where the parcel is going.
   const country = destination && !handover ? countryCode(destination.country) : null;
 
+  const sender = senderOf(parcel, rows);
   // A parcel handed over at a transfer hub has left BOX NOW's estimate behind.
   const eta = typeof parcel.etaDate === 'string' && stage && ON_THE_WAY.has(stage) && !handover ? explicitOffsetTime(parcel.etaDate) : null;
   // The trackers print the estimate as a day in Athens.
@@ -113,6 +130,7 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
     last_update: events[0]?.time ?? null,
     expected_delivery: expected,
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(locker ? { pickup_point: locker } : {}),
     ...collectBy(stage, parcel.lastPickUpTime),
     ...(country ? { destination_country: country } : {}),

@@ -41,6 +41,7 @@
     "delivered_at",
     "pickup_point",
     "pickup_deadline",
+    "sender_name",
     "destination_country"
   ],
   "portal": {
@@ -72,11 +73,11 @@
       "pickup_deadline",
       "destination_country",
       "pickup_point_address",
-      "postcodes"
+      "postcodes",
+      "coordinates",
+      "sender_name"
     ],
     "discarded": [
-      "coordinates",
-      "sender_name",
       "payment_details",
       "size_class",
       "delivery_partner_reference"
