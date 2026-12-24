@@ -39,11 +39,19 @@
       "pieces",
       "transit_time",
       "related_tracking_numbers",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
       "origin",

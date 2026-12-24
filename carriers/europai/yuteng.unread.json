@@ -1,0 +1,11 @@
+{
+  "[].childOrder[].kdzt": "The newest row's words again; the rows are read.",
+  "[].kdzt": "The newest row's words again; the rows are read.",
+  "[].deliveryday": "How many days the waybill has been under way, for which a result has no field.",
+  "[].jcnt": "How many pieces the waybill has, for which a result has no field.",
+  "[].pol": "Where the waybill leaves from; whether it is a port or a town isn't said.",
+  "[].pod": "Where the waybill goes to; whether it is a port or the address's town isn't said.",
+  "[].msg": "The words of a refusal, which is inconclusive whatever they say.",
+  "message": "The words of a refusal, which is inconclusive whatever they say.",
+  "request": "The route asked, in a refusal."
+}

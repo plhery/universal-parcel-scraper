@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EUROPAI } from './adapter.js';
 import { normalizeYutengNumber, parseYutengReply, yutengLookupUrl, YutengTracker } from './yuteng.js';
 
@@ -48,6 +49,13 @@ describe('Europai on 宇腾’s member system', () => {
     ]);
     for (const event of result.events!) expect(event).not.toHaveProperty('time');
     expect(JSON.stringify(result)).not.toMatch(/REF12345|1Z0000000000000001|广州|Neuss/u);
+  });
+
+  it('names the courier and the signer a row names', () => {
+    const result = parseYutengReply(JSON.stringify([waybill([row('2026-11-21 10:00:00', '快件已签收，签收人：张三'),
+      row('2026-11-21 08:00:00', '快件正在派送中，派送员：李四，电话：13800000000')])]), UNKNOWN, EUROPAI);
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
   });
 
   it('turns rows that come oldest first around, and drops repeated and empty rows', () => {

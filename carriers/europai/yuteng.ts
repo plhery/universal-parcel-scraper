@@ -10,6 +10,7 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -99,8 +100,8 @@ function rowsFor(payload: unknown[], number: string, provider: string): unknown 
  * The reply for one number. An error object is the system's own failure, and a lock is its check refusing the
  * lookup; an empty list is a number the tenant does not hold. The rows of the waybill whose own, customer or transfer
  * number is the number asked, or of the piece that carries it, are read as the page reads them: newest first, each
- * kept on its wall clock and staged by the shared wording rules. The latest status, route, piece count, transit days
- * and delivery proof are not read.
+ * kept on its wall clock and staged by the shared wording rules. The courier, the
+ * signer and the pickup point are the ones a row's sentence names.
  */
 export function parseYutengReply(body: string, raw: string, tenant: YutengTenant): CarrierResult {
   const { provider } = tenant;
@@ -146,6 +147,7 @@ export function parseYutengReply(body: string, raw: string, tenant: YutengTenant
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage),
     events,
   };
 }
