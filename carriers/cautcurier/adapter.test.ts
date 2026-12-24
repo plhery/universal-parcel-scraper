@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { CautCurierTracker } from './adapter.js';
 import { normalizeCautCurierNumber, parseCautCurier } from './parser.js';
 import { statusMap } from './status.js';
@@ -28,8 +29,9 @@ describe('CautCurier order lookup adapter', () => {
       ['2026-04-09T12:38:06Z', 'Created', 'Order Created', 'registered'],
     ]);
     expect(result.events!.every(event => !event.local_time && !event.location)).toBe(true);
-    const text = JSON.stringify(result);
-    for (const party of ['Xx***xx', 'Yy***YY']) expect(text).not.toContain(party);
+    expect(result.receiver_name).toBe('Yy***YY');
+    expect(viewerText(result)).not.toContain('Yy***YY');
+    expect(JSON.stringify(result)).not.toContain('Xx***xx');
   });
 
   it('reads only the exact HTTP 500 message as a missing order', async () => {

@@ -33,7 +33,7 @@ export function isCautCurierNotFound(payload: unknown): boolean {
 /**
  * The lookup's order for one AWB: its id, which must be the AWB asked, its current type, the
  * masked sender and recipient, its weight and its events, each a type and a Unix time in seconds.
- * The parties are left out.
+ * The recipient's name is read as the lookup masks it; the sender's masked name names nobody and is left out.
  */
 export function parseCautCurier(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCautCurierNumber(raw);
@@ -66,8 +66,9 @@ export function parseCautCurier(payload: unknown, raw: string): CarrierResult {
   const type = current || String(newest!.provider_code);
   const stage = cautCurierStage(type);
   const weight = Number(cleanScalar(order.packageWeight, 16));
+  const recipient = clean(order.receiverName, 120);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: cautCurierLabel(type) ?? type, last_update: newest?.time ?? null,
     ...(newest ? {} : { provider_code: type, summary_only: true }),
-    ...(Number.isFinite(weight) && weight > 0 ? { weight_kg: weight } : {}), events };
+    ...(recipient ? { receiver_name: recipient } : {}), ...(Number.isFinite(weight) && weight > 0 ? { weight_kg: weight } : {}), events };
 }

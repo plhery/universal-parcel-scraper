@@ -15,7 +15,7 @@ gets one `retry` in the rest of the budget.
 
 The events keep the type as their code and take the English label the tracking page shows for it.
 Their times are instants. The order's own type gives the current status, as the page shows it. The
-sender and recipient are left out.
+recipient's name is read as the lookup masks it; the sender's masked name is left out.
 
 ## Numbers
 
