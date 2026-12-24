@@ -18,8 +18,8 @@ gone; the platform's waybill portal still answers under the company id that page
 ## Notes
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
-- The record names the shipper, the consignee, their phones and address, and whoever collected the
-  freight; none of it is read. The tenant's truck templates add the plate (车牌号【…】), which the
+- The record names the shipper, the consignee with the delivery address, and whoever collected the freight:
+  the sender, the recipient and the signer. The phones are not read. The tenant's truck templates add the plate (车牌号【…】), which the
   reader drops.
 - The firm's wordings, and the row templates its portal settings word, are in
   [`statuses.json`](statuses.json). The return receipt's rows are paperwork and leave the stage of

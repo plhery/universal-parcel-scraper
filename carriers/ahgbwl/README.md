@@ -20,7 +20,8 @@ the platform's waybill portal under the firm's company id. The catalog id follow
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - The pickup row names the signer in square brackets; the platform reader cuts the wording before
-  it. The record names the shipper, the consignee and their phones; none of it is read.
+  it and reads the signer. The record names the shipper and the consignee, which are the sender and the
+  recipient; their phones are not read.
 - The firm enters its sorting row (分流出库) days after the freight was signed for or collected,
   while the portal heads the waybill with the record's state, 已签收. The row is left without a
   stage, so a signature before it stands. A waybill sorted but not yet on its way reads as accepted.

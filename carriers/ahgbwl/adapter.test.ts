@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { lqfastLookupUrl, parseLqfast } from '../anjiexin56/lqfast.js';
 import { adapter, SHUNSHANFA } from './adapter.js';
 import { shunshanfaStage, statusMap } from './status.js';
@@ -35,7 +36,7 @@ describe('Shunshanfa Logistics on Lanqiao\'s waybill portal', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, on China\'s clock, without the signer', () => {
+  it('reads the example newest first, on China\'s clock, with the parties and the signer as fields', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '办理提货', last_update: '2024-01-26T16:30:22+08:00', last_update_local: '2024-01-26T16:30:22', expected_delivery: null }));
@@ -45,7 +46,10 @@ describe('Shunshanfa Logistics on Lanqiao\'s waybill portal', () => {
       ['2024-01-17T15:29:48', undefined, '已签收', 'delivered'],
       ['2024-01-16T12:54:00', '无锡', '开单入库', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/张三|李四|签收人|13[89]00000000/u);
+    expect(result).toMatchObject({ sender_name: '李四', receiver_name: '张三', signed_by: '张三' });
+    // The arrival town alone is no address.
+    expect(result).not.toHaveProperty('receiver_address');
+    expect(viewerText(result)).not.toMatch(/张三|签收人|13[89]00000000/u);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier')).toBe(true);
   });
 
@@ -59,7 +63,8 @@ describe('Shunshanfa Logistics on Lanqiao\'s waybill portal', () => {
       ['2024-01-20T16:35:05', undefined, '预计21号到货', 'in_transit'],
       ['2024-01-19T15:43:00', '无锡', '开单入库', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toContain('张三');
+    expect(result.signed_by).toBe('张三');
+    expect(viewerText(result)).not.toContain('张三');
   });
 
   it('answers only for the number asked and the firm\'s own waybill', () => {

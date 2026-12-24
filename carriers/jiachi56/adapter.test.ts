@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { lqfastLookupUrl, parseLqfast } from '../anjiexin56/lqfast.js';
 import { adapter, JIACHI } from './adapter.js';
 import { jiachiStage, statusMap } from './status.js';
@@ -48,15 +49,18 @@ describe('Jiachi Logistics on Lanqiao\'s waybill portal', () => {
       ['2025-06-03T23:35:46', '已分流出库', 'in_transit'],
       ['2025-06-03T23:22:26', '深圳(深圳)已开单入库', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/张三|李四|0{8}/u);
+    expect(result).toMatchObject({ sender_name: '李四', receiver_name: '张三' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toMatch(/张三|0{8}/u);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map' && event.location === undefined)).toBe(true);
   });
 
-  it('drops a signer the row names', () => {
+  it('reads a signer the row names and drops them from its words', () => {
     const result = parse(withNewest('已经由张三签收'));
     expect(result.events![0]).toMatchObject({ description: '已经签收', stage: 'delivered' });
-    expect(JSON.stringify(result)).not.toContain('张三');
+    expect(result.signed_by).toBe('张三');
+    expect(viewerText(result)).not.toContain('张三');
   });
 
   it('answers only for the number asked and the firm\'s own waybill', () => {

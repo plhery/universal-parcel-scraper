@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { lqfastLookupUrl, parseLqfast } from '../anjiexin56/lqfast.js';
 import { adapter, ZHONGBANG } from './adapter.js';
 import { statusMap, zhongbangStage } from './status.js';
@@ -34,7 +35,7 @@ describe('Zhongbang Logistics on Lanqiao\'s waybill portal', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, on China\'s clock, without the record\'s people', () => {
+  it('reads the example newest first, on China\'s clock, with the record\'s people as fields', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '办理提货', last_update: '2024-04-15T11:49:49+08:00', last_update_local: '2024-04-15T11:49:49', expected_delivery: null }));
@@ -44,7 +45,8 @@ describe('Zhongbang Logistics on Lanqiao\'s waybill portal', () => {
       ['2024-04-15T11:48:16', '分流出库', 'in_transit'],
       ['2024-04-15T11:42:14', '开单入库', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/张三|李四|13[6-9]00000000|收货地址/u);
+    expect(result).toMatchObject({ sender_name: '李四', receiver_name: '张三', receiver_address: '收货地址\n太仓', signed_by: '张三' });
+    expect(viewerText(result)).not.toMatch(/张三|13[6-9]00000000|收货地址/u);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
   });

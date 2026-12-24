@@ -22,9 +22,10 @@ waybill portal under the firm's company id, which still answers.
 - The record's state (已分流) lags the rows: the portal heads the samples with it above a timeline
   whose newest row is the signature. The stage comes from the rows.
 - The signing row's template names the signer between 由 and 签收. That slot is empty on the
-  samples, and the row keeps the wording the portal shows; a named signer is dropped.
+  samples, and the row keeps the wording the portal shows; a named signer becomes a result field.
 - The rows name no place in brackets, so events carry no location.
-- The record names the shipper, the consignee and their phones; none of it is read.
+- The record names the shipper and the consignee, which are the sender and the recipient. Their phones are
+  not read.
 - The firm's wordings are in [`statuses.json`](statuses.json).
 
 ## Limitations

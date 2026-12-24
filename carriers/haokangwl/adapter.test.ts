@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { lqfastLookupUrl, parseLqfast } from '../anjiexin56/lqfast.js';
 import { adapter, HAOKANG } from './adapter.js';
 import { haokangStage, statusMap } from './status.js';
@@ -37,7 +38,7 @@ describe('Haokang Logistics on Lanqiao\'s waybill portal', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the sample newest first, on China\'s clock, without the site\'s phone or the parties', () => {
+  it('reads the sample newest first, on China\'s clock, with the parties as fields and without the site\'s phone', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: '预计2月27号到达站点', last_update: '2025-02-24T14:19:18+08:00', last_update_local: '2025-02-24T14:19:18', expected_delivery: null }));
@@ -46,7 +47,9 @@ describe('Haokang Logistics on Lanqiao\'s waybill portal', () => {
       ['2025-02-24T13:25:57', undefined, '已分流出库', 'in_transit'],
       ['2025-02-23T13:24:47', undefined, '四川成都(四川成都)已开单入库', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/电话|0551|张三|李四|13900000000|配件/u);
+    expect(result).toMatchObject({ sender_name: '李四', receiver_name: '张三' });
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(viewerText(result)).not.toMatch(/电话|0551|张三|13900000000|配件/u);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier')).toBe(true);
   });
 

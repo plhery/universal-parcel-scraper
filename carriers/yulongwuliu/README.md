@@ -21,7 +21,8 @@ platform's waybill query page under the firm's company id.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - 已到货 is the arrival at the destination branch. The row does not say whether the consignee
   collects the freight there or the branch delivers it, so it stays in transit.
-- The pickup row names the signer in square brackets; the platform reader cuts the wording before it.
+- The pickup row names the signer in square brackets; the platform reader cuts the wording before it
+  and gives the signer as a result field.
 - The firm's wordings are in [`statuses.json`](statuses.json).
 
 ## Limitations

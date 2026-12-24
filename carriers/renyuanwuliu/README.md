@@ -17,7 +17,7 @@ firm's company id.
 ## Notes
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
-- Rows drop the signer (签收人：…) and the truck's plate (车牌号【…】). A row that starts with a city
+- Rows drop the signer (签收人：…), who is a result field, and the truck's plate (车牌号【…】). A row that starts with a city
   in brackets gives it as the location.
 - A waybill can carry two delivered rows: 货物已签收 at the delivery and 已签收 when the signature is
   recorded, weeks later on the example. The later one leads.

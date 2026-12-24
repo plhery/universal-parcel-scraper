@@ -37,9 +37,11 @@ waybill portal at `wx.lqfast.com` its query page at `https://www.anjiexin56.com/
   row after the read keeps its wall clock alone.
 - A row that starts with a place in brackets, as the platform's templates put the depot, gives it as
   the location: `【深圳】开单入库`.
-- The record also holds the shipper's and consignee's names, phones and addresses, and `Data3` the
-  branches' contacts; none of it is read. Rows drop an enquiry phone block, whoever signed, a driver
-  and a truck's plate, and the wording stops before any other phone number.
+- The record can also hold the shipper's name, the consignee's name and the delivery address, and whoever
+  collected the freight: they are the sender, the recipient with their address, and the signer. The
+  shipper's address, the phones and `Data3`, the branches' contacts, are not read. Rows drop an enquiry
+  phone block, whoever signed, a driver and a truck's plate, and the wording stops before any other phone
+  number; who signed and the driver of the delivery are result fields.
 - The record's `state` lags the rows (it still read 已分流 for a waybill signed for), so the stage
   comes from the rows.
 - The firm's own wordings, and the platform templates its portal settings word, are in

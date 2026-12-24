@@ -26,7 +26,8 @@ follows Kuaidi100's code.
 - The row with the expected arrival ends with the destination site's phone; the platform reader
   drops the phone and its label.
 - The rows name no place in brackets, so events carry no location.
-- The record names the shipper, the consignee and their phones; none of it is read.
+- The record names the shipper and the consignee, which are the sender and the recipient. Their phones are
+  not read.
 - The firm's wordings are in [`statuses.json`](statuses.json).
 
 ## Limitations

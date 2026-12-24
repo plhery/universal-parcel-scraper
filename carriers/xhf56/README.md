@@ -23,7 +23,7 @@ posts to the platform's query page under the firm's company id.
   手动跟踪) go through the shared wording rules.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - A row that starts with a place in brackets gives it as the location. The reader drops the signer
-  and the plates the templates name.
+  and the plates the templates name from the wording; the signer is a result field.
 - The company id holds a plus sign, which links carry escaped or not.
 
 ## Limitations

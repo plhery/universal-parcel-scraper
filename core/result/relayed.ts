@@ -9,13 +9,15 @@ const WHO = String.raw`([^，,。；;：:、！!【】\[\]（）()]{1,40})`;
 const SIGNERS = [
   // "签收人：<name>", "签收人是：<name>", "签收人【<name>】", "签收人类型：本人", "代收人：<name>".
   new RegExp(String.raw`(?:签收人|代收人)(?:类型)?\s*(?:(?:是|为)\s*[:：]?|[:：]|(?=[【\[（(]))\s*[【\[（(]?\s*${WHO}`, 'u'),
+  // "货物已签收，签收人<name>".
+  /已签收\s*[，,；;]\s*签收人\s*(\p{Script=Han}{2,4})\s*$/u,
   // "已妥收【本人签收，<name>】".
   /【[^【】]{0,60}(?:签收|代收)\s*[，,、]\s*([^，,。；;【】]{1,40})】/u,
   // "已签收(丰巢签收)", "代签收（保安/门卫签收）", "已代收【<station>签收】", "已签收【<station>】".
   /签收\s*[（(]\s*([^（）()]{1,40}?)\s*签收\s*[)）]/u, /已(?:代)?(?:签收|代收)\s*【([^【】]{1,60})】/u,
   // "已被【本人】【签收】".
   /已被\s*【([^【】]{1,40})】\s*【?\s*(?:签收|代收)/u,
-  // "由<name>签收", "由门卫代收".
+  // "由<name>签收", "由门卫代收", "由<name>提货签收".
   new RegExp(String.raw`由\s*【?\s*${WHO}】?[。.]?\s*(?:[（(][^（）()]*[)）])?\s*代?(?:签收(?!中)|代收(?!点))`, 'u'),
   // "他人代收：<name>", "已签收：<name>", "已签收,本人签收".
   new RegExp(String.raw`(?:签收|代收)\s*[:：]\s*${WHO}`, 'u'), /已签收\s*[，,]\s*([^，,。；;：:【】（）()]{1,20}?)签收/u,
@@ -30,7 +32,7 @@ const NOBODY = /^(?:寄件人|发件人|退回|他人|客户|用户|收件人|�
 /** Who took a delivered parcel, as a sentence of a courier in China names them: a person, 本人 for the recipient, a desk or a shop. */
 export function namedSigner(sentence: string): string {
   for (const pattern of SIGNERS) {
-    const name = pattern.exec(sentence.slice(0, 2000))?.[1]?.replace(/\s*(?:代?签收|代收).*$/u, '').replace(/\s*(?:[/／]?\s*(?:电话|手机)|\d[\d*-]{6,}|\s感谢|\s如有).*$/u, '').trim();
+    const name = pattern.exec(sentence.slice(0, 2000))?.[1]?.replace(/\s*(?:提货|代?签收|代收).*$/u, '').replace(/\s*(?:[/／]?\s*(?:电话|手机)|\d[\d*-]{6,}|\s感谢|\s如有).*$/u, '').trim();
     if (name && /\p{L}/u.test(name) && !NOBODY.test(name)) return name;
   }
   return '';

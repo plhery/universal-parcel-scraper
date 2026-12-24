@@ -19,7 +19,7 @@ WeChat waybill portal under the firm's company id.
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - Rows drop the branch's enquiry phones (【查询电话：…】) and the signer the pickup row names
-  (办理提货；签收人【…】). A row that starts with a city in brackets gives it as the location.
+  (办理提货；签收人【…】), who is a result field. A row that starts with a city in brackets gives it as the location.
 - A row on the road can name the expected arrival day and month (在途 预计2月6日到达). It stays in
   the wording; with no year it is not read as the expected delivery.
 - The firm's wordings, and the platform templates its portal settings word, are in

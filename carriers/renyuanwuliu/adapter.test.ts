@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { lqfastLookupUrl, parseLqfast } from '../anjiexin56/lqfast.js';
 import { adapter, RENYUANWULIU } from './adapter.js';
 import { renyuanwuliuStage, statusMap } from './status.js';
@@ -32,7 +33,7 @@ describe('Renyuan Logistics on Lanqiao\'s waybill portal', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, without the signer or the truck\'s plate', () => {
+  it('reads the example newest first, without the signer or the truck\'s plate in their words', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '已签收', last_update: '2025-03-21T16:31:09+08:00', last_update_local: '2025-03-21T16:31:09', expected_delivery: null }));
@@ -45,7 +46,8 @@ describe('Renyuan Logistics on Lanqiao\'s waybill portal', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/签收人|本人|车牌|皖A/);
+    expect(result.signed_by).toBe('本人');
+    expect(viewerText(result)).not.toMatch(/签收人|本人|车牌|皖A/);
   });
 
   it('answers only for the number asked and the firm\'s own waybill', () => {

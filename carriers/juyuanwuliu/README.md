@@ -20,8 +20,8 @@ under the firm's company id.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - The rows name branches and hubs in their wording, without the brackets the platform reader takes a
   location from, so events carry no location.
-- The portal's record also carries the shipper's and consignee's names and phones and the truck; the
-  reader reads none of them.
+- The portal's record also carries the shipper's and consignee's names, which are the sender and the
+  recipient. Their phones and the truck are not read.
 - The firm's wordings are in [`statuses.json`](statuses.json).
 
 ## Limitations

@@ -5,6 +5,7 @@ import {
 } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -156,33 +157,53 @@ export function lqfastWording(content: string): { description: string; location?
  * The waybill's rows, newest first as the portal lists them. Each keeps its wall clock in
  * `local_time`, dated on China's clock with `carrier` as the basis; a clock that would date a row
  * after the read keeps its wall clock alone. Rows at one clock keep the reply's order, and a
- * repeated row is read once.
+ * repeated row is read once. `sentences` gives each row's whole wording.
  */
-function lqfastScans(rows: readonly unknown[], tenant: LqfastTenant, readAt: number): CarrierEvent[] {
+function lqfastScans(rows: readonly unknown[], tenant: LqfastTenant, readAt: number): { events: CarrierEvent[]; sentences: Map<CarrierEvent, string> } {
   const { provider } = tenant;
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, row] of rows.entries()) {
     if (!isRecord(row) || (row.content !== null && row.content !== undefined && typeof row.content !== 'string')) {
       throw new SchemaError(provider, `${provider} returned an invalid row`);
     }
     const local = wallClock(row.billdate, provider);
-    const { description, location } = lqfastWording(typeof row.content === 'string' ? row.content.slice(0, 2000) : '');
+    const sentence = typeof row.content === 'string' ? row.content.slice(0, 2000) : '';
+    const { description, location } = lqfastWording(sentence);
     if (!description) continue;
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const time = isoTime(local, LQFAST_ZONE);
     const staged = tenant.stage(description);
-    scans.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: LQFAST_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, sentence);
+    scans.push({ local, index, event });
   }
-  return scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
+  const events = scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
     .map((scan) => scan.event);
+  return { events, sentences };
+}
+
+/**
+ * The people the waybill's record names: its shipper (`shipper`, `shippercompany`), its consignee (`consignee`,
+ * `consigneecompany`) with the delivery's `address` and arrival town (`esite`), and `fetchman`, who collected the
+ * freight. Their phones and the branches' contacts are not read.
+ */
+function lqfastPeople(record: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const text = (...keys: string[]) => keys.map((key) => (typeof record[key] === 'string' ? clean(record[key] as string, 200) : ''))
+    .find((value) => /[\p{L}\d]/u.test(value)) ?? '';
+  const [sender, recipient, address, town] = [text('shipper', 'shippercompany'), text('consignee', 'consigneecompany'), text('address'), text('esite')];
+  const collector = delivered ? text('fetchman') : '';
+  // The arrival town alone is the branch the freight goes to, not an address.
+  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: town && !address.includes(town) ? `${address}\n${town}` : address } : {}), ...(collector ? { signed_by: collector } : {}) };
 }
 
 /**
@@ -190,8 +211,8 @@ function lqfastScans(rows: readonly unknown[], tenant: LqfastTenant, readAt: num
  * `Sus` false with `Msg` 未找到运单！ is the answer for a number the tenant holds no waybill under;
  * any other refusal is inconclusive. `Data2` is the waybill's record, whose waybill number (`unit`)
  * or cargo number (`billno`) must be the number asked, and its carrier (`cygsname`) the tenant's firm
- * when the tenant names it; `Data` its rows. Neither the record's
- * shipper, consignee and branch contacts nor the template the page is drawn with are read.
+ * when the tenant names it, and it names the shipper and the
+ * consignee; `Data` holds its rows. The template the page is drawn with is not read.
  */
 export function parseLqfast(payload: unknown, raw: string, tenant: LqfastTenant, readAt = Date.now()): CarrierResult {
   const { provider } = tenant;
@@ -213,7 +234,7 @@ export function parseLqfast(payload: unknown, raw: string, tenant: LqfastTenant,
   // A tenant that names itself checks that the record is its own waybill, not another firm's on the platform.
   const firm = typeof record.cygsname === 'string' ? clean(record.cygsname, 120) : '';
   if (tenant.company && firm && !tenant.company.test(firm)) throw new SchemaError(provider, `${provider} answered for another firm`);
-  const events = lqfastScans(embedded(payload.Data, provider), tenant, readAt);
+  const { events, sentences } = lqfastScans(embedded(payload.Data, provider), tenant, readAt);
   if (!events.length) throw new NoHistoryError(provider, `${provider} lists the waybill without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, tenant.statusMap);
@@ -225,6 +246,8 @@ export function parseLqfast(payload: unknown, raw: string, tenant: LqfastTenant,
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...lqfastPeople(record, stage === 'delivered'),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

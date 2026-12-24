@@ -19,7 +19,7 @@ under the firm's company id.
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - The signature rows name the signer between 由 and 签收 (已经由…签收, 货物已由…提货签收); the
-  reader leaves the name out.
+  reader takes the name out of the wording and gives it as the signer.
 - The rows name branches and cities in their wording, without the brackets the platform reader takes
   a location from, so events carry no location.
 - The firm's wordings are in [`statuses.json`](statuses.json).

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ANJIEXIN } from './adapter.js';
 import { LQFAST_DETAIL, LqfastTracker, lqfastLookupUrl, lqfastQuery, lqfastWording, normalizeLqfastNumber, parseLqfast } from './lqfast.js';
 import { anjiexinStage, statusMap } from './status.js';
@@ -97,7 +98,14 @@ describe('ANJIEXIN Logistics on Lanqiao\'s waybill portal', () => {
     expect(early).toMatchObject({ last_update: null, last_update_local: '2023-05-30T16:38:00' });
   });
 
-  it('keeps no enquiry phone, signer, driver or plate from a row', () => {
+  it('reads the driver of the delivery and who signed from the rows', () => {
+    const result = parse(withRows([{ billdate: '2023-05-30 16:38:00', content: '货物已签收，签收人张三' },
+      { billdate: '2023-05-30 09:00:00', content: '【重庆】第1次送货；件数:10；司机：王五' }]));
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '王五' });
+    expect(viewerText(result)).not.toMatch(/张三|王五/);
+  });
+
+  it('keeps no enquiry phone, signer, driver or plate in a row\'s words', () => {
     expect(lqfastWording('【北京市】货物正在派送途中【查询电话：0755-00000000/13800000000】')).toEqual({ location: '北京市', description: '货物正在派送途中' });
     expect(lqfastWording('办理提货；签收人【张三】')).toEqual({ description: '办理提货' });
     expect(lqfastWording('【深圳】第1次配载发车；件数:10；车牌号【粤B00000】')).toEqual({ location: '深圳', description: '第1次配载发车；件数:10' });
@@ -107,8 +115,6 @@ describe('ANJIEXIN Logistics on Lanqiao\'s waybill portal', () => {
     expect(lqfastWording('货物派送中，电话：0755-00000000')).toEqual({ description: '货物派送中' });
     expect(lqfastWording('预计2月27号到达站点，联系电话0551-00000000')).toEqual({ description: '预计2月27号到达站点' });
     expect(lqfastWording('收货人已提货')).toEqual({ description: '收货人已提货' });
-    const signed = parse(withRows([{ billdate: '2023-05-30 16:38:00', content: '办理提货；签收人【张三】' }]));
-    expect(JSON.stringify(signed)).not.toMatch(/张三/);
   });
 
   it('reads only the portal\'s own answer for an unknown number as not found', async () => {
