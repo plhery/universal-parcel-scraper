@@ -1,0 +1,4 @@
+{
+  "Code": "The answer's code; whether the lookup went through is read from `IsSuccess`.",
+  "Message": "The platform's words for its answer, whose code is read."
+}

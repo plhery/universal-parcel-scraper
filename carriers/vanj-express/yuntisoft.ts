@@ -9,6 +9,7 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -17,6 +18,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export interface YuntisoftTenant {
   /** The catalog id. */
@@ -76,8 +78,8 @@ function wallClock(value: unknown, provider: string): string {
 /**
  * The reply for one number. `IsSuccess` false, or no waybill in `Data`, is the system's own failure; a waybill
  * that does not carry the number asked is refused. The rows are read as the tenant's page reads them: newest first,
- * each kept on its wall clock and staged by the shared wording rules. `Status`, `Country`, `LastTime`, the weights
- * and the other numbers are not read.
+ * each kept on its wall clock and staged by the shared wording rules. The courier, the signer and the pickup point
+ * are the ones a row's sentence names.
  */
 export function parseYuntisoftReply(body: string, raw: string, tenant: YuntisoftTenant): CarrierResult {
   const { provider } = tenant;
@@ -126,6 +128,7 @@ export function parseYuntisoftReply(body: string, raw: string, tenant: Yuntisoft
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const destination = chineseCountryCode(text(waybill.Country, 80));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -133,6 +136,8 @@ export function parseYuntisoftReply(body: string, raw: string, tenant: Yuntisoft
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
+    ...relayedFields(events, stage),
     events,
   };
 }

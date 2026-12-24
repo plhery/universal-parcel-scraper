@@ -17,7 +17,7 @@ The request, the reply's checks and the reading of its rows are in [`yuntisoft.t
   reply whose `IsSuccess` is false or that holds no waybill is inconclusive, and a waybill that does not carry the
   number asked is refused.
 - Rows give no zone, and none of the firm's has been seen: each keeps its wall clock in `local_time`.
-- The reply's other numbers, destination country and status line are not read: the status line's wordings have not
+- The reply's other numbers and status line are not read: the status line's wordings have not
   been seen, and no field names the carrier of the other numbers.
 
 ## Limitations

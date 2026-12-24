@@ -36,15 +36,23 @@
       "history",
       "location",
       "destination_country",
-      "related_tracking_numbers"
+      "related_tracking_numbers",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
-      "destination_country",
       "related_tracking_numbers"
     ],
     "unavailable": [

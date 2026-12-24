@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, VANJ_EXPRESS } from './adapter.js';
 import { normalizeYuntisoftNumber, parseYuntisoftReply, yuntisoftLookupUrl, YuntisoftTracker } from './yuntisoft.js';
 
@@ -23,6 +24,13 @@ const reply = (body: string, init: ResponseInit = {}) => new Response(body, { st
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('VANJ Express on YUNTISOFT', () => {
+  it('names the courier and the signer a row names', () => {
+    const result = parseYuntisoftReply(answer({ Status: '已签收', TrackList: [{ DateTime: '2026-11-21 10:00:00', Activity: '快件已签收，签收人：张三', Location: '' },
+      { DateTime: '2026-11-21 08:00:00', Activity: '快件正在派送中，派送员：李四，电话：13800000000', Location: '' }] }), UNKNOWN, VANJ_EXPRESS);
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
+  });
+
   it('takes the firm’s names and claims no shape', () => {
     for (const name of ['VANJ Express', '义乌万加国际物流']) expect(carrierIdFromName(name), name).toBe('vanj-express');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('vanj-express');
@@ -47,6 +55,7 @@ describe('VANJ Express on YUNTISOFT', () => {
       ['2026-11-17T17:30:12', undefined, '已下单'],
     ]);
     for (const event of result.events!) expect(event).not.toHaveProperty('time');
+    expect(result.destination_country).toBe('US');
     expect(JSON.stringify(result)).not.toMatch(/1234567890|美国|运输中/u);
   });
 
