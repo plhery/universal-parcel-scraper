@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDeliverightReply } from './parser.js';
 
@@ -30,14 +31,17 @@ describe('Deliveright', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Order delivery window confirmed by customer', last_update: '2026-03-10T12:30:00.000Z', expected_delivery: '2026-03-12' });
-    // The customer's, driver's and shipper's details and the line items are never read.
-    expect(JSON.stringify(result)).not.toMatch(/Example|example\.com|0000000000|00000|NC|sofa|chair|Milkrun/);
+    expect(result).toMatchObject({ sender_name: 'Example Shipper', receiver_name: 'Example Recipient', service_name: 'White Glove',
+      receiver_address: '000 Example Street\nDoor code 0000\nExampleville, NC 00000' });
+    // The driver is the round's. E-mails, phones, the retailer's address, photos and the line items are never read.
+    expect(JSON.stringify(result)).not.toMatch(/Example Driver|Example Road|example\.com|0000000000|sofa|chair|Milkrun/);
   });
 
   it('reads the estimated arrival on the delivery round, and no estimate once the order is finished', () => {
     const out = parseDeliverightReply(withOrder({ status: 4, delivery: { ...order.delivery, estimated_eta: '2026-03-12T15:20:00.000Z' },
       tracking: [...order.tracking, { event_type_id: 43, date: '2026-03-12T11:02:00.000Z' }] }), 'TEST0000A1');
-    expect(out).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Order is out for delivery', expected_delivery: '2026-03-12T15:20:00.000Z' });
+    expect(out).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Order is out for delivery', expected_delivery: '2026-03-12T15:20:00.000Z', courier_name: 'Example Driver' });
+    expect(viewerText(out)).not.toMatch(/Example Driver|Example Recipient|Example Street|Door code/);
     const delivered = parseDeliverightReply(withOrder({ status: 5,
       tracking: [...order.tracking, { event_type_id: 44, date: '2026-03-12T15:41:00.000Z' }] }), 'TEST0000A1');
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null, last_status_text: 'Order Delivered' });

@@ -36,8 +36,9 @@ found reply, so the parser has been checked against synthetic replies only.
 - The order's status leads. When its code has no stage, the newest staged event does.
 - The scheduled delivery day is the estimate, and on the delivery round the estimated arrival, until
   the order reaches a status the page reads as finished.
-- The order also carries the customer's name, address, e-mail and phones, the driver's name and
-  photo, the shipper's details, references and the line items. The parser reads none of them.
+- The retailer is the sender, and the customer's name and address are the recipient's. The driver's
+  name is read from the delivery round on. E-mails, phones, photos, the retailer's address, references
+  and the line items are not read.
 
 ## Links
 

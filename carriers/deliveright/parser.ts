@@ -6,11 +6,12 @@
  * estimated arrival on the delivery round). An id it does not hold gets HTTP 404 with a JSON error.
  *
  * The page lists the tracking items whose event type it marks public, by the name its script gives
- * the type. Only those, the order's status and the delivery's day and estimated arrival are read:
- * the customer's name, address, e-mail and phones, the driver's name and photo, the shipper's
- * details and the line items are left in the reply.
+ * the type. Those, the order's status, the delivery's day and estimated arrival, the retailer's, the
+ * customer's and the driver's names, the delivery address and the service are read: e-mails, phones,
+ * photos, the retailer's address and the line items are left in the reply.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -32,6 +33,9 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|captcha-deli
 const OUT_FOR_DELIVERY = 4;
 /** The order statuses the page reads as finished: delivered, picked up, cancelled, rejected, damaged, returned, failed, disposed, moved to inventory. */
 const FINISHED = new Set([5, 12, 6, 7, 9, 11, 20, 18, 28]);
+
+/** The stages at which the order's manifest is the delivery round's. */
+const ROUND: ReadonlySet<Stage> = new Set<Stage>(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 const code = (value: unknown): number | null => {
@@ -71,6 +75,14 @@ function scheduledDay(value: unknown): string | null {
   const [year, month, day] = match.slice(1, 4).map(Number) as [number, number, number];
   const check = new Date(Date.UTC(year, month - 1, day));
   return check.getUTCMonth() === month - 1 && check.getUTCDate() === day ? `${match[1]}-${match[2]}-${match[3]}` : null;
+}
+
+/** The delivery address: its lines, then the town, state and ZIP code. */
+function addressOf(value: unknown): Pick<CarrierResult, 'receiver_address'> {
+  if (!isRecord(value)) return {};
+  const town = [text(value.city, 80), [value.state, value.zip].map((part) => text(part, 20)).filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const lines = [text(value.address1, 160), text(value.address2, 160), town].filter(Boolean);
+  return lines.length ? { receiver_address: lines.join('\n') } : {};
 }
 
 /** The order for one tracking id: the public tracking items, newest first, staged by their event types. */
@@ -128,6 +140,12 @@ export function parseDeliverightReply(body: string, raw: string): CarrierResult 
   const delivery = isRecord(order.delivery) ? order.delivery : {};
   const eta = status === OUT_FOR_DELIVERY ? readClock(delivery.estimated_eta)?.instant : undefined;
   const due = stage === 'delivered' || (status !== null && (FINISHED.has(status) || deliverightWayBack(`status:${status}`))) ? null : eta ?? scheduledDay(delivery.scheduled_date);
+  const retailer = isRecord(order.retailer) ? text(order.retailer.company, 120) : '';
+  const customer = isRecord(order.customer) ? order.customer : {};
+  const receiver = [customer.first_name, customer.last_name].map((part) => text(part, 80)).filter(Boolean).join(' ');
+  const service = text(order.service_level_name, 80);
+  // The manifest is the round's.
+  const driver = isRecord(order.manifest_details) && stage && ROUND.has(stage) ? text(order.manifest_details.driver_name, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: ordered ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -136,6 +154,11 @@ export function parseDeliverightReply(body: string, raw: string): CarrierResult 
     last_update: latest?.time ?? null,
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: due,
+    ...(retailer ? { sender_name: retailer } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...addressOf(customer.address),
+    ...courierFields([{ name: driver }]),
+    ...(service ? { service_name: service } : {}),
     events,
   };
 }
