@@ -5,6 +5,7 @@
   "StatusCode": 0,
   "StatusForDisplay": "",
   "MobileTrace": true,
+  "SugSherut": "שירות לדוגמה",
   "SenderName": "SYNTHETIC SENDER",
   "DeliveryAddress": "SYNTHETIC ADDRESS",
   "CustomsPaymentLink": "https://example.invalid/payment",

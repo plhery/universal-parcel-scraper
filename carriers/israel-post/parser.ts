@@ -33,16 +33,13 @@ function text(value: unknown): string {
 
 /**
  * The portal writes a row as "<office>, <town> - <words>" and keeps the comma and the dash when the office or the town
- * is missing (", - <words>", "TEL-AVIV, - <words>"): the missing parts are dropped.
+ * is missing (", - <words>", "TEL-AVIV, - <words>"): the row's place, without a missing part, and its words.
  */
-export function israelPostDescription(status: string): string {
+export function israelPostRow(status: string): { description: string; location?: string } {
   const parts = /^((?:(?! - )[^,])*),(.*?)\s+-\s+(\S[\s\S]*)$/.exec(status);
-  if (!parts) return status;
-  const office = parts[1]!.trim();
-  const town = parts[2]!.trim();
-  if (office && town) return status;
-  const place = office || town;
-  return place ? `${place} - ${parts[3]}` : parts[3]!;
+  if (!parts) return { description: status };
+  const location = [parts[1]!, parts[2]!].map((part) => part.trim()).filter(Boolean).join(', ');
+  return { description: parts[3]!, ...(location ? { location } : {}) };
 }
 
 /** The native guest read returns an identity and Maslul, newest first. */
@@ -70,8 +67,8 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
     const date = DateTime.fromFormat(written, 'dd/MM/yyyy', { zone: 'UTC' });
     if (!date.isValid) throw new SchemaError(PROVIDER, 'Israel Post returned an invalid event day');
     const code = String(row.CategoryCode);
-    const description = israelPostDescription(text(row.Status));
-    const event: CarrierEvent = { local_time: date.toISODate(), description, provider_code: code };
+    const { description, location } = israelPostRow(text(row.Status));
+    const event: CarrierEvent = { local_time: date.toISODate(), ...(location ? { location } : {}), description, provider_code: code };
     const stage = israelPostStage(code, description);
     if (stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
     const identity = JSON.stringify(event);
@@ -82,13 +79,16 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
   // Preserve the server's order within a day; there is no time of day to infer.
   events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
   const address = clean(payload.DeliveryAddress, 240);
+  const sender = clean(payload.SenderName, 120);
+  const service = clean(payload.SugSherut, 80);
   const newest = events[0]!;
   const stage = israelPostStage(newest.provider_code!, newest.description);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}), events: events.slice(0, MAX_EVENTS),
+    expected_delivery: null, ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}), ...(/\p{L}/u.test(service) ? { service_name: service } : {}), events: events.slice(0, MAX_EVENTS),
     // The carrier warns that registered-item tracking covers its domestic leg.
     // Let enabled providers supplement the history, including foreign scans.
     history_truncated: true,

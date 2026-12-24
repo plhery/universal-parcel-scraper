@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, IsraelPostTracker, ISRAEL_POST_ENDPOINT } from './adapter.js';
 import { parseIsraelPost } from './parser.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -40,7 +41,8 @@ describe('Israel Post guest tracking', () => {
     ]);
     expect(result.events!.every(e => e.time === undefined)).toBe(true);
     expect(result.receiver_address).toBe('SYNTHETIC ADDRESS');
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC (?!ADDRESS)|payment|SenderName|DeliveryAddress/);
+    expect(result).toMatchObject({ sender_name: 'SYNTHETIC SENDER', service_name: 'שירות לדוגמה' });
+    expect(JSON.stringify(result)).not.toMatch(/payment|SenderName|DeliveryAddress/);
     expect(result.delivered_at).toBeUndefined();
   });
 
@@ -97,7 +99,7 @@ describe('Israel Post guest tracking', () => {
     expect(parseIsraelPost(data, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
-  it('drops an empty office or town from the row and reads the delivering courier\'s categories', () => {
+  it('gives the office and town of a row as its place, without an empty one, and reads the delivering courier\'s categories', () => {
     const data = payload();
     data.Maslul = [
       { CategoryCode: 35, StatusDate: '16/03/2026', Status: ', - הפריט נמסר' },
@@ -111,19 +113,30 @@ describe('Israel Post guest tracking', () => {
     ];
     const result = parseIsraelPost(data, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'הפריט נמסר' });
+    expect(result.events!.map(e => [e.location, e.description])).toEqual(expect.arrayContaining([
+      ['SYNTHETIC-TOWN', 'הפריט נשלח .'], ['SYNTHETIC-TOWN', 'שלב שעוד לא ראינו'], ['סניף לדוגמה, עיר לדוגמה', 'בתהליך העברה לנמען'], [undefined, 'הפריט נמסר'],
+    ]));
     expect(result.events!.map(e => [e.provider_code, e.description, e.stage])).toEqual([
       ['35', 'הפריט נמסר', 'delivered'],
       ['33', 'הפריט יצא לחלוקה', 'out_for_delivery'],
       ['34', 'כתובת הפריט שגויה מנסים לאתר את כתובת הנמען', 'failed_attempt'],
       ['33', 'הפריט בתהליך בדיקת מכס והרשויות', 'customs'],
       ['33', 'שלב שעוד לא ראינו', 'in_transit'],
-      ['32', 'SYNTHETIC-TOWN - הפריט נשלח .', 'in_transit'],
-      ['31', 'SYNTHETIC-TOWN - שלב שעוד לא ראינו', undefined],
-      ['3', 'סניף לדוגמה, עיר לדוגמה - בתהליך העברה לנמען', 'in_transit'],
+      ['32', 'הפריט נשלח .', 'in_transit'],
+      ['31', 'שלב שעוד לא ראינו', undefined],
+      ['3', 'בתהליך העברה לנמען', 'in_transit'],
     ]);
     // Rows stored before the empty parts were dropped read the same.
     expect(statusMap.stage('33', ', - הפריט יצא לחלוקה')).toBe('out_for_delivery');
     expect(statusMap.stage('32', 'SYNTHETIC-TOWN, - הפריט נשלח .')).toBe('in_transit');
+  });
+
+  it('lets a row stored with its office and town in its words keep its row', () => {
+    const scan = (description: string, location = '') => ({ stage: 'in_transit', description, location, providerCode: '3' });
+    const { matches } = sameInstantIdentityPolicy;
+    expect(matches!(scan('בתהליך העברה לנמען', 'סניף לדוגמה, עיר לדוגמה'), scan('סניף לדוגמה, עיר לדוגמה - בתהליך העברה לנמען'))).toBe(true);
+    expect(matches!(scan('בתהליך העברה לנמען', 'עיר לדוגמה'), scan('סניף לדוגמה, עיר לדוגמה - בתהליך העברה לנמען'))).toBe(false);
+    expect(matches!(scan('בתהליך העברה לנמען'), scan('עיר לדוגמה - בתהליך העברה לנמען'))).toBe(false);
   });
 
   it('accepts imported S10 items, domestic courier identifiers and other thirteen-character items without widening detection', async () => {
