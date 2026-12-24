@@ -16,8 +16,9 @@ the same session, within the original deadline. Changed image layouts stop the l
 so that name is an alias; its "Yunda Express" entry is Yunda's freight network.
 
 Recognition asks Yunda about fifteen-digit waybills only: first when the lookup comes from
-China, and otherwise once the other carriers have missed the number, as other networks print
-such runs of digits too. Its only thirteen-digit sample is an open-source example. A waybill
+China. From elsewhere it asks once the other carriers have missed the number, and only about
+one from 3 or 4 unless a provider names Yunda: the waybills in use start there, and the other
+runs of fifteen digits are other networks'. Its only thirteen-digit sample is an open-source example. A waybill
 without scans settles nothing either way.
 Fifteen digits from 434, 435 or 465 list Yunda first among the suggestions (`yunda-2`): the
 parcels seen moving under those prefixes are Yunda's. BRT and Ozon print fifteen digits too, so

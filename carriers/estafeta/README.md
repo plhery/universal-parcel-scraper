@@ -61,8 +61,8 @@ for is the expected delivery until it is over: the page keeps it after the
 delivery, and when the parcel is late.
 
 Recognition makes the same lookup. It is asked first for a parcel in Mexico, and for any other
-only when a provider names Estafeta, since ten bare digits are printed elsewhere too
-(`servedCountryLookupsOnly`). A found parcel, or a label Estafeta has not yet received, confirms the number;
+only when a provider names Estafeta, since ten or 22 bare digits are printed elsewhere too
+(`servedCountryLookupsOnly`). A full guide with a letter is asked about from anywhere. A found parcel, or a label Estafeta has not yet received, confirms the number;
 the generic page leaves it unknown, as Estafeta's own empty answer (`portal_not_found`).
 
 Links to cs.estafeta.com's home page and its `Tracking/searchByGet` page, in any

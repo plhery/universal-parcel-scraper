@@ -357,6 +357,11 @@ describe('Estafeta direct retrieval', () => {
     expect(recognitionAskedCarriers(NUMBER, { countryHint: 'MX' })[0]).toBe('estafeta');
     expect(recognitionAskedCarriers(NUMBER, { countryHint: 'ES' })).not.toContain('estafeta');
     expect(askedOnlyWhenNamed(NUMBER, 'estafeta')).toBe(true);
+    // A guide of 22 digits is a run others print too; one with a letter near its end is asked about from anywhere.
+    const digits = '9999999999991799999999';
+    expect(recognitionAskedCarriers(digits, { countryHint: 'MX' })).toContain('estafeta');
+    expect(askedOnlyWhenNamed(digits, 'estafeta', { countryHint: 'US' })).toBe(true);
+    expect(recognitionAskedCarriers('999999999999999999999A', { countryHint: 'US' })).toContain('estafeta');
   });
   it('stops after one request for collision, piece and generic unknown responses', async () => {
     const pieces = `${lookupHtml()}<ul class="multiplesWaybillList"></ul>`;

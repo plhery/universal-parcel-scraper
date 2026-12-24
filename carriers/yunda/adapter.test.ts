@@ -6,7 +6,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../../core/cata
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { outsideCountryLast } from '../../core/testing/recognition.js';
+import { askedOnlyWhenNamed, outsideCountryLast } from '../../core/testing/recognition.js';
 import { adapter, YundaTracker } from './adapter.js';
 import { solveYundaSlider } from './challenge.js';
 import { normalizeYundaNumber, parseYunda } from './parser.js';
@@ -299,6 +299,13 @@ describe('Yunda anonymous retrieval', () => {
     for (const countryHint of [undefined, 'IT', 'FR', 'RU', 'US']) {
       expect(outsideCountryLast(waybill, 'yunda', { countryHint }), String(countryHint)).toBe(true);
     }
+    // Another network's fifteen digits: suggested, and asked only from China or once a provider names Yunda.
+    for (const other of ['179999999999990', '099999999999990', '892999999999990']) {
+      expect(detectCarrierMatch(other).candidates, other).toContain('yunda');
+      expect(recognitionCandidates(other, { countryHint: 'CN' }).map(({ carrier }) => carrier), other).toContain('yunda');
+      for (const countryHint of [undefined, 'IT']) expect(askedOnlyWhenNamed(other, 'yunda', { countryHint }), other).toBe(true);
+    }
+    expect(outsideCountryLast('319999999999990', 'yunda', { countryHint: 'IT' })).toBe(true);
     expect(detectCarrierMatch(NUMBER).candidates).toContain('yunda');
     expect(recognitionCandidates(NUMBER, { countryHint: 'CN' }).map(({ carrier }) => carrier)).not.toContain('yunda');
   });

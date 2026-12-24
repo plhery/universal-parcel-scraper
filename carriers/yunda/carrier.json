@@ -81,9 +81,15 @@
       "preferred": true
     },
     {
+      "id": "yunda-3",
+      "pattern": "^[34]\\d{14}$",
+      "confidence": "low"
+    },
+    {
       "id": "yunda-1",
       "pattern": "^\\d{13}(?:\\d{2})?$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

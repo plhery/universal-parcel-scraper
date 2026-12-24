@@ -80,8 +80,14 @@
     },
     {
       "id": "estafeta-full-guide",
-      "pattern": "^(?:\\d{22}|\\d{15}[A-Z0-9]{7})$",
+      "pattern": "^\\d{15}(?!\\d{7}$)[A-Z0-9]{7}$",
       "confidence": "low"
+    },
+    {
+      "id": "estafeta-digit-guide",
+      "pattern": "^\\d{22}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "estafeta-lettered-guide",
