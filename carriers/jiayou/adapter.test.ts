@@ -112,6 +112,17 @@ describe('JiaYou Express', () => {
     expect(times(row('2026-12-01 07:00:00', '', own))).toEqual([undefined]);
   });
 
+  it('gives Canada as the destination once a row or a partner names it', () => {
+    const received = row('2026-09-07 10:00:00', '', 'Parcel data received');
+    const destination = (...rows: ReturnType<typeof row>[]) => parseJiayouReply(reply([received, ...rows]), UNKNOWN, READ_AT).destination_country;
+    expect(destination()).toBeUndefined();
+    expect(destination(row('2026-09-08 09:30:00', 'Shenzhen', 'Your parcel arrives at the airport of the country of origin'))).toBeUndefined();
+    for (const place of ['Canada', 'Vancouver', 'Regina SK', 'Canada/BC/Burnaby']) {
+      expect(destination(row('2026-09-10 13:40:00', place, 'Your parcel has arrived at the destination airport')), place).toBe('CA');
+    }
+    expect(parseJiayouReply(DELIVERED, numberOf(DELIVERED), READ_AT).destination_country).toBe('CA');
+  });
+
   it("dates the border's approval of the data on the clock of the city the parcel lands in", () => {
     const approval = "Your parcel's electronic customs clearance data has been approved by CBSA";
     const approved = (...rows: ReturnType<typeof row>[]) => parseJiayouReply(reply([row('2026-09-08 09:30:00', 'China', 'Your parcel arrives at the airport of the country of origin'),
@@ -174,7 +185,7 @@ describe('JiaYou Express', () => {
     const assigned = [row('2026-11-20 15:58:00', 'Dongguan', 'The package has arrived at the warehouse and scanning is complete'),
       row('2026-11-20 15:58:00', 'China', 'New tracking number assigned 9999999999999991')];
     const sent = parseJiayouReply(reply(assigned), UNKNOWN, READ_AT);
-    expect(sent).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: '9999999999999991' });
+    expect(sent).toMatchObject({ destination_country: 'CA', delivery_carrier: 'canada-post', delivery_tracking_number: '9999999999999991' });
     expect(deliveryHandoff('jiayou', UNKNOWN, sent)).toEqual({ carrier: 'canada-post', number: '9999999999999991', basis: 'partner' });
     // Canada Post's own row names it too.
     const released = row('2026-11-27 17:18:00', 'MISSISSAUGA', 'Item was released by Customs and is now with Canada Post for processing');

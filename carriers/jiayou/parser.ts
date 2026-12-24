@@ -200,6 +200,12 @@ function deliveryCarrier(events: readonly CarrierEvent[]): Pick<CarrierResult, '
   return partner(alerted.size === 1 ? [...alerted][0] : undefined);
 }
 
+/** Canada, where all of JiaYou's parcels go, once a row of this one names a place there or a Canadian partner is known. */
+function destination(events: readonly CarrierEvent[], partner: CarrierResult['delivery_carrier']): Pick<CarrierResult, 'destination_country'> {
+  const named = events.some(({ location = '' }) => /\bCanada\b|^(?:Toronto|Vancouver)$/i.test(location) || PROVINCE.test(location));
+  return partner || named ? { destination_country: 'CA' } : {};
+}
+
 const sameNumber = (value: unknown) => (typeof value === 'string' ? value.toUpperCase().replace(/\s+/gu, '') : '');
 
 /**
@@ -228,6 +234,7 @@ export function parseJiayouReply(body: string, raw: string, readAt = Date.now())
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const partner = deliveryCarrier(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -235,7 +242,8 @@ export function parseJiayouReply(body: string, raw: string, readAt = Date.now())
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...deliveryCarrier(events),
+    ...destination(events, partner.delivery_carrier),
+    ...partner,
     events,
   };
 }

@@ -38,6 +38,8 @@ No account, cookie or browser is needed.
   notice says it expects the parcel. UniUni and Neighbour Express track the parcel under JiaYou's number; Canada Post
   tracks it under the sixteen digits, reported as its delivery number. The number JiaYou assigns a parcel UniUni
   delivers is another of its own references.
+- The tracker names no destination. Every JiaYou parcel goes to Canada, which is given once a row names a place there or
+  a Canadian partner is known.
 - `statuses.json` writes a booked flight's or sailing's date as `…`. Those bookings, and the partners' notices that
   they expect the parcel, move nothing.
 
