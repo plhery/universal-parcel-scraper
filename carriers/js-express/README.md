@@ -144,6 +144,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   second, whatever Madrid's offset, as CNE relays them: they are read so, whatever offset the row
   states, an incident with its reason behind the label included. The newest row's instant, when it
   has one, is the last update, and a dated delivery's is the delivery time.
+- Landmark Global's record of the parcel's data ("Shipment Data Uploaded" and "Processed", at
+  Grâce-Hollogne by Liège Airport) is on Belgium's clock: it then mostly comes a minute after the
+  Chinese sorting centre's inbound scan, when the line files it, and hours before the collection on
+  Beijing's.
 - JS Express adds rows of its own between real scans, marked `is_add`: "Domestic allocation has
   begun" 48 hours after the outbound sorting in China and the customs agent's queue 48 hours after a
   notice of arrival. Without a place, such a row is dated at the offset it states, China's: it then

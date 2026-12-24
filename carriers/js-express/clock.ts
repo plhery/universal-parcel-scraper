@@ -1,4 +1,5 @@
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, usStateTimeZone } from '../../core/time/index.js';
+import { mainZone } from '../../places/zones.js';
 import { emileStage } from '../emile/status.js';
 import { isJsExpressSeaNote } from './status.js';
 
@@ -114,6 +115,19 @@ const LA_POSTE_SITE = /(?:^PLATEFORME |\b(?:PITP|PIC|PFC|PPDC|PDC\d*)\b)/;
  */
 export function jsExpressLaPosteClock(local: string, description: string, location: string): string | undefined {
   return LA_POSTE_TRANSIT.test(description) && LA_POSTE_SITE.test(location) && !local.endsWith(':00') ? 'UTC' : undefined;
+}
+
+// Landmark Global's record of the parcel's data, which its hub at Liège Airport files.
+const LANDMARK_RECORD = /^(?:shipment data uploaded|processed)$/i;
+const LANDMARK_HUB = /^gr[aâ]ce-hollogne\b/i;
+
+/**
+ * The clock of Landmark Global's record of the parcel's data at its hub at Liège Airport: Belgium's. So read, the record
+ * mostly comes a minute after the sorting centre in China scans the parcel in, which is when the line files it; on Beijing's
+ * clock, as the scans around it, it came hours before the parcel was collected. Undefined for another row.
+ */
+export function jsExpressLandmarkRecordClock(description: string, location: string): string | undefined {
+  return LANDMARK_RECORD.test(description.trim()) && LANDMARK_HUB.test(location.trim()) ? mainZone('BE') ?? undefined : undefined;
 }
 
 // The destination courier's record of the parcel's data, which the tracker files without a place.

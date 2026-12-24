@@ -1048,6 +1048,28 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'Shipment not yet received or processed' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it("dates Landmark Global's record of the data at Liège Airport on Belgium's clock, a minute after the sorting centre's scan it follows", () => {
+    // The tracker orders by wall clock: 18:24 in Belgium comes a minute after 01:23 in China the next day, and sits under it.
+    const result = parseJsExpress(withList([
+      row('2026-11-03 03:55:12', 'Dongguan General Warehouse-Operation Center', 'Item outbound in sorting center.'),
+      row('2026-11-03 01:23:28', 'Dongguan General Warehouse-Operation Center', 'Item inbound in sorting center.'),
+      row('2026-11-03 01:13:28', 'Dongguan General Warehouse-Operation Center', 'Item has been collected'),
+      row('2026-11-02 18:24:38', 'Grace-Hollogne', 'Processed'), row('2026-11-02 18:24:37', 'Grace-Hollogne', 'Shipment Data Uploaded'),
+      { ...row('2026-11-01 02:30:18', 'Sample Center', 'Electronic notification of order creation received.'), code: 'OIR' } as Row,
+    ]), DELIVERED);
+    // The record moves nothing: it keeps the stage the parcel had by its instant.
+    expect(result.events?.slice(0, 5).map((event) => [event.time, event.stage, event.stage_source])).toEqual([
+      ['2026-11-03T03:55:12+08:00', 'in_transit', 'carrier_map'], ['2026-11-03T01:23:28+08:00', 'in_transit', 'carrier_map'],
+      ['2026-11-03T01:13:28+08:00', 'accepted', 'carrier_map'],
+      ['2026-11-02T18:24:38+01:00', 'in_transit', 'none'], ['2026-11-02T18:24:37+01:00', 'in_transit', 'none']]);
+    // Another partner's record at another hub, and Landmark's other scans, keep their wall clock.
+    for (const [place, wording] of [['Sample Hub', 'Shipment Data Uploaded'], ['Grace-Hollogne', 'Package scanned at carrier facility']] as const) {
+      const [event] = parseJsExpress(withList([row('2026-11-02 18:24:37', place, wording)]), DELIVERED).events!;
+      expect(event).toMatchObject({ local_time: '2026-11-02T18:24:37' });
+      expect(event).not.toHaveProperty('time');
+    }
+  });
+
   it("keeps the stage of the scan before it on the depot's receipt, a missed delivery's included, without a source of its own", () => {
     const coded = (date: string, status: string, code: string) => ({ ...row(date, 'Sample Depot', status), timeZone: '+01:00', code }) as Row;
     const rows = [
