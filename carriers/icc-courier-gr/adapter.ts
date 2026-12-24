@@ -65,9 +65,9 @@ function clockOf(value: unknown, dayOnly: boolean): string | undefined {
 
 /**
  * A voucher's rows, newest first. Each keeps its description, staged by its id where the page's script names it and
- * otherwise by the shared wording rules, and its checkpoint as the place. Whoever signed and the notes stay behind.
+ * otherwise by the shared wording rules, and its checkpoint as the place. The raw row comes beside its scan.
  */
-function eventsOf(rows: unknown, provider: string): (CarrierEvent & { local_time: string })[] {
+function scansOf(rows: unknown, provider: string): { row: Record<string, unknown>; event: CarrierEvent & { local_time: string } }[] {
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(CARRIER, `${PROVIDER} returned invalid checkpoints`);
   const seen = new Set<string>();
   return rows.map((row, index) => {
@@ -83,11 +83,11 @@ function eventsOf(rows: unknown, provider: string): (CarrierEvent & { local_time
       ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
       ...(mapped ? { stage: mapped, stage_source: 'carrier_map' }
         : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
-    return { index, event };
+    return { index, event, row };
   }).filter(({ event }) => {
     const key = JSON.stringify([event.local_time, event.provider_code ?? '', event.description, event.location ?? '']);
     return !seen.has(key) && Boolean(seen.add(key));
-  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || b.index - a.index).map(({ event }) => event);
+  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || b.index - a.index);
 }
 
 /**
@@ -121,12 +121,17 @@ export function parseIccCourierReply(body: string): CarrierResult {
   const voucher = voucherOf(payload);
   const provider = text(voucher.provider, 20).toLowerCase();
   if (provider && provider !== 'icc' && !DELIVERING[provider]) throw new SchemaError(CARRIER, `${PROVIDER} named an unknown courier`);
-  const events = eventsOf(voucher.rows === undefined ? [] : voucher.rows, provider || 'icc');
+  const scans = scansOf(voucher.rows === undefined ? [] : voucher.rows, provider || 'icc');
+  const events = scans.map(({ event }) => event);
   const delivering = DELIVERING[provider];
   if (!events.length) throw new NoHistoryError(CARRIER, undefined, delivering ? { deliveryCarrier: delivering } : undefined);
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // The delivery's row names who took the parcel, and its note says where or how.
+  const handover = stage === 'delivered' ? scans.find(({ event }) => event.stage === 'delivered')?.row : undefined;
+  const signer = text(handover?.receiverName, 120);
+  const note = text(handover?.comments, 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -136,6 +141,8 @@ export function parseIccCourierReply(body: string): CarrierResult {
     last_update_local: latest.local_time,
     expected_delivery: null,
     ...(delivering ? { delivery_carrier: delivering } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events,
   };
 }

@@ -22,7 +22,8 @@ in Attica, and delivery across Greece, to Cyprus and abroad. Its site is icccour
   (ACS Courier, ELTA Courier, Kronos Express). The partner's own number is not in the reply.
 - An order number comes back with its vouchers in `orderGroups`. An order of one voucher is read as that voucher; an
   order of several names no single parcel and is indeterminate.
-- The receiver's name, the notes, the piece count and the summary's pickup and delivery points are not read.
+- The delivery's row gives who took the parcel and a note, read as `signed_by` and `delivery_note`. Other rows'
+  notes, the piece count and the summary's pickup and delivery points are not read.
 - The reply does not repeat the number; the request names it.
 
 ## Limitations

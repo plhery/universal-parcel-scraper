@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, IccCourierTracker, normalizeIccCourierNumber, parseIccCourierReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -28,7 +29,7 @@ describe('ICC Courier', () => {
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET', redirect: 'manual' });
   });
 
-  it('reads the checkpoints newest first on Athens’ wall clock, a repeated row once and the signer left out', async () => {
+  it('reads the checkpoints newest first on Athens’ wall clock, a repeated row once, with who signed and the note', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(voucher()));
     const result = await adapter(environment(fetcher)).track({ number: UNKNOWN });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
@@ -38,7 +39,8 @@ describe('ICC Courier', () => {
       ['2026-11-18T09:40:00', '1', 'ΠΑΡΑΛΑΒΗ ΑΠΟΣΤΟΛΗΣ', 'ΡΕΝΤΗΣ', undefined],
       ['2026-11-17T18:05:00', '27', 'ΔΗΜΙΟΥΡΓΙΑ ΑΠΟΣΤΟΛΗΣ', 'ΑΘΗΝΑ', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΣΤΗΝ ΠΟΡΤΑ/);
+    expect(result).toMatchObject({ signed_by: 'Π. ΠΑΡΑΛΗΠΤΗΣ', delivery_note: 'ΣΤΗΝ ΠΟΡΤΑ' });
+    expect(viewerText(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΣΤΗΝ ΠΟΡΤΑ/);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '5', last_update: null,
       last_update_local: '2026-11-19T13:22:00' });
     expect(result).not.toHaveProperty('delivery_carrier');
