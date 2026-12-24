@@ -86,6 +86,14 @@ describe('Passport tracking page', () => {
     expect(parsePassport(edit(transit, ($) => $('.delivery-date-block .title').text('Delayed')), TRANSIT).expected_delivery).toBeNull();
   });
 
+  it('names the shop when the merchant’s page does, without its order number', () => {
+    const named = (shop: string) => parsePassport(edit(delivered, ($) => $('body').append(
+      `<div class="additional-info-block"><div class="company-name"> ${shop} </div><div class="order-id">Order ID: EXAMPLE#1</div></div>`)), DELIVERED, READ_AT);
+    expect(named('Example Shop')).toMatchObject({ sender_name: 'Example Shop' });
+    expect(JSON.stringify(named('Example Shop'))).not.toContain('EXAMPLE#1');
+    for (const page of [named(''), named('-'), parsePassport(delivered, DELIVERED, READ_AT)]) expect(page).not.toHaveProperty('sender_name');
+  });
+
   it('takes a delivery partner only when its name and link agree, and its number only when it differs', () => {
     const uniuni = parsePassport(edit(transit, ($) => {
       $('.last-mile-carrier .name a').text('UniUni');

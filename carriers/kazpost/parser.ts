@@ -108,6 +108,15 @@ function postcodeOf(value: unknown): string {
   return /[1-9]/.test(code) ? code : '';
 }
 
+/** A name or address of the summary; "" for the lone "1" some posts abroad declare in its place and for "Не указан", not stated. */
+function worded(value: unknown, max: number): string {
+  const text = clean(value, max);
+  return /\p{L}/u.test(text) && !/^не указан[ао]?$/iu.test(text) ? text : '';
+}
+
+// The phone a sender wrote at the end of the receiver's address.
+const PHONE_AT_END = /[\s,;]*\+\d[\d\s()-]{8,}$/;
+
 /**
  * The item's summary: its status and the code behind it, its weight in
  * kilograms, the receiver with their address and, in the United States, the
@@ -118,16 +127,16 @@ function summaryOf(reply: unknown, number: string): Summary {
   const weight = summary.weight;
   const receiver = isRecord(summary.receiver) ? summary.receiver : {};
   const country = countryCode(receiver.country);
-  const sender = isRecord(summary.sender) ? clean(summary.sender.name, 120) : '';
+  const sender = isRecord(summary.sender) ? worded(summary.sender.name, 120) : '';
   const zone = receiverZone(country, receiver.x_postindex);
   return {
     status: clean(summary.status, 200),
     code: clean(summary.status_code, 60),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 ? { weight } : {}),
     ...(country ? { country } : {}),
-    name: clean(receiver.name, 120),
-    address: [clean(receiver.address, 240), postcodeOf(receiver.x_postindex)].filter(Boolean).join(', '),
-    sender: /\p{L}/u.test(sender) && !sender.includes('*') ? sender : '',
+    name: worded(receiver.name, 120),
+    address: [worded(receiver.address, 240).replace(PHONE_AT_END, ''), postcodeOf(receiver.x_postindex)].filter(Boolean).join(', '),
+    sender: sender.includes('*') ? '' : sender,
     ...(zone ? { zone } : {}),
   };
 }

@@ -36,6 +36,7 @@
     "weight",
     "pickup_point",
     "destination_country",
+    "import_charges",
     "receiver_name",
     "signed_by"
   ],
@@ -61,7 +62,8 @@
       "pickup_point",
       "recipient_name",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "import_charges"
     ],
     "discarded": [
       "sender_name",

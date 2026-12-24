@@ -201,6 +201,14 @@ describe('Kazpost tracking adapter', () => {
       weight_kg: 0.325, destination_country: 'PL', sender_name: 'Example Sender', receiver_name: 'Тестовый Получатель',
       receiver_address: 'Город Образцово, улица Вымышленная, дом 9, квартира 9, 000009', summary_only: true, events: [] });
     const [summary, events] = replies('summary-only');
+    // What some posts and senders write in place of a name, and a phone after the address.
+    const party = (receiver: Json, sender: Json) => parseKazpost({ ...summary, receiver, sender }, events, SUMMARY_ONLY);
+    const unnamed = party({ name: '1', address: '1', country: 'KZ', x_postindex: '000009' }, { name: 'Не указан' });
+    expect(unnamed).toMatchObject({ receiver_address: '000009', destination_country: 'KZ' });
+    expect(unnamed).not.toHaveProperty('receiver_name');
+    expect(unnamed).not.toHaveProperty('sender_name');
+    expect(party({ name: 'Ana Ejemplo', address: 'Calle Inventada 3  +00000000000', x_postindex: '000000' }, {}))
+      .toMatchObject({ receiver_name: 'Ana Ejemplo', receiver_address: 'Calle Inventada 3' });
     const hidden = history(SUMMARY_ONLY, [{ date: '01.02.2026', activity: [scan('10:00:00', 'TRN'), scan('09:00:00', 'Act_G')] }]);
     expect(parseKazpost({ ...summary, status: 'Выдан', status_code: 'BOXISS', weight: 0, sender: {}, receiver: {} }, hidden, SUMMARY_ONLY))
       .toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Выдан',

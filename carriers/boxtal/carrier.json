@@ -31,7 +31,8 @@
     "location",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://shipping.boxtal.com/fr/fr/suivi/suivre-mon-envoi?reference={trackingNumber}",
@@ -42,6 +43,7 @@
       "status",
       "history",
       "location",
+      "pickup_point",
       "parcel_count"
     ],
     "scraped": [
@@ -50,7 +52,8 @@
       "location",
       "provider_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count"

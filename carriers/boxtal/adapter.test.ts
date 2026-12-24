@@ -125,6 +125,30 @@ describe('Boxtal HTTP adapter', () => {
     expect(preparation).not.toHaveProperty('location');
   });
 
+  it('names the relay point a parcel waits at when the carrier names the shop', () => {
+    const waiting = (localization: unknown, change: (parcel: Parcel, reply: Reply) => void = () => {}) => parseBoxtal(edited((parcel, reply) => {
+      parcel.lines.shift();
+      Object.assign(parcel.lines[0]!, { message: 'Colis mis à disposition au point de retrait', localization });
+      change(parcel, reply);
+    }), REFERENCE);
+    const place = 'EXAMPLEVILLE - FR - LA BOUTIQUE - EXAMPLEVILLE';
+    expect(waiting(place)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'LA BOUTIQUE\nEXAMPLEVILLE' });
+    // The scan keeps its place as the carrier wrote it.
+    expect(waiting(place).events![0]!.location).toBe(place);
+    expect(waiting('EXAMPLEVILLE - FR - EXEMPLE MARCHE').pickup_point).toBe('EXEMPLE MARCHE\nEXAMPLEVILLE');
+    // A town or a post office's name alone names no shop.
+    for (const other of ['EXAMPLEVILLE', 'EXAMPLEVILLE PDC1', 'EXAMPLEVILLE - FR - EXAMPLEVILLE', null]) expect(waiting(other)).not.toHaveProperty('pickup_point');
+    // Another state's scan there, such as the courier's collection from the shop, is no wait.
+    expect(waiting(place, (parcel) => { Object.assign(parcel.lines[0]!, { boxtalState: 'C', message: 'Colis remis par le relais Pickup au chauffeur' }); }))
+      .not.toHaveProperty('pickup_point');
+    // Once collected it waits no longer, and one on its way back waits for its sender.
+    expect(parseBoxtal(edited((parcel) => { parcel.lines[1]!.localization = place; }), REFERENCE)).not.toHaveProperty('pickup_point');
+    expect(waiting(place, (parcel) => { Object.assign(parcel.lines[1]!, { boxtalState: 'R', message: 'Colis en retour expéditeur', description: null }); }))
+      .not.toHaveProperty('pickup_point');
+    // Of several parcels in one booking, one waiting says nothing of the others.
+    expect(waiting(place, (parcel, reply) => { reply.packageTrackings.push({ ...parcel }); })).not.toHaveProperty('pickup_point');
+  });
+
   it('takes FedEx\'s kind of place for no place', () => {
     const located = (localization: string) => parseBoxtal(line((row) => { row.localization = localization; }), REFERENCE).events![0]!.location;
     expect(['VEHICLE', 'FEDEX_FACILITY', 'DESTINATION_FEDEX_FACILITY'].map(located)).toEqual([undefined, undefined, undefined]);

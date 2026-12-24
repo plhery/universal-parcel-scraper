@@ -9,7 +9,7 @@
   "direction": "The item's direction, `EXPORT` on mail to Kazakhstan too: the destination country is read.",
   "events[].activity[].dep_code": "Kazpost's code of the office, whose name is read.",
   "events[].activity[].x_dep_id": "Kazpost's code of the office, whose name is read.",
-  "last.date": "When the item was last scanned, which the history gives.",
+  "last.date": "The same date as `origin.date`, not the last scan's.",
   "origin.date": "When the item was accepted, which the history gives.",
   "package_type": "The kind of item, such as a parcel, not a service's name.",
   "receiver.name_fact": "The recipient's name again, also before the delivery: not who signed.",

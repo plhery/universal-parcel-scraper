@@ -38,8 +38,10 @@ different company and tracking system from Hermes Germany's parcel network
 - Timestamps are kept as sent (`YYYY-MM-DD HH:mm`, no offset); the declared zone is
   `Europe/Berlin`.
 - The estimate is `lieferdatum`, with the `lieferzeitfensterVon`–`lieferzeitfensterBis` window
-  when both are clock times, else `hesBasicLieferterminZeit`. Once delivered, `lieferdatum` is
-  the delivery day, so no estimate is returned and `delivered_at` is the delivery row's time.
+  when both are clock times, else `hesBasicLieferterminZeit`, else the appointment the recipient
+  asked for (`wunschLieferdatum` with its window) while the order is on its way to them and that
+  day has not passed. Once delivered, `lieferdatum` is the delivery day, so no estimate is
+  returned and `delivered_at` is the delivery row's time.
 - The sender is the name the page shows: the specialist dealer's (`fachhaendler.name`), else
   `shopname`, else `name`. Nothing else in `versenderdaten` is read.
 - The number alone unlocks the order, so treat it as a credential: never log it or put it in

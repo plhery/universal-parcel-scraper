@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { movesNothing } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -99,6 +99,24 @@ function weightKg(raw: unknown): number | undefined {
   return grams > 0 ? grams / 1000 : undefined;
 }
 
+/** An amount of the customs part ("877.66"), null for anything but a number. */
+function amount(raw: unknown): number | null {
+  const text = clean(raw, 16);
+  return /^\d{1,9}(?:\.\d{1,2})?$/.test(text) ? Number(text) : null;
+}
+
+/**
+ * What an item from abroad owes on delivery, in lira: the customs tax with its stamp duty, and PTT's fee for presenting
+ * the item to customs. Only parts that add up to the reply's total are read, and none beside an amount paid back.
+ */
+function importCharges(payload: Record<string, unknown>): ImportCharges | null {
+  const [tax, stamp, fee, total] = [payload.GUMRUKVERGIUCR, payload.GUMRUKDAMGAUCR, payload.GUMRUKSUNMAUCR, payload.GUMRUKTOPLAMUCR].map(amount);
+  if (tax == null || stamp == null || fee == null || !total || amount(payload.GUMRUKIADEUCR)) return null;
+  const customs = Math.round((tax + stamp) * 100) / 100;
+  if (Math.abs(customs + fee - total) > 0.005) return null;
+  return { currency: 'TRY', ...(customs ? { customs } : {}), ...(fee ? { carrier_fee: fee } : {}) };
+}
+
 /** A masked name the reply gives, as given. */
 function name(raw: unknown): string {
   return typeof raw === 'string' ? clean(raw, 120) : '';
@@ -148,9 +166,9 @@ function wayBack(issuer: string): (scan: Scan, stage: Stage | undefined) => bool
 /**
  * The tracking service's reply for one barcode: its movements, newest first,
  * each with PTT's wording, office and wall clock, the recipient's masked name
- * and, for a delivered item, the masked name of who took it. The sender's
- * masked name, the postage and the offices of acceptance and delivery are
- * not read.
+ * and, for a delivered item, the masked name of who took it, with the
+ * customs charges of an item from abroad. The sender's masked name, the
+ * postage and the offices of acceptance and delivery are not read.
  */
 export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizePttNumber(rawNumber);
@@ -238,6 +256,8 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   const destination = scans.find(({ abroad, inbound, country }) => abroad && inbound && country && country !== issuer)?.country;
   const weight = weightKg(payload.GR);
   const recipient = name(payload.ALICI);
+  // An item on its way back to its sender owes its recipient's charges no more.
+  const charges = returning ? null : importCharges(payload);
   const signer = stage === 'delivered' ? name(payload.TESALAN) || signerInWords(lead.description!) : '';
 
   return {
@@ -250,6 +270,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     ...(point ? { pickup_point: point } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(charges ? { import_charges: charges } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(signer ? { signed_by: signer } : {}),
     events,

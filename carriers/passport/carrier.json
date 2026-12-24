@@ -38,7 +38,8 @@
     "delivery_tracking_number",
     "destination_country",
     "offset_timestamps",
-    "receiver_address"
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://track.passportglobal.com/{trackingNumber}",
@@ -56,7 +57,8 @@
       "destination_country",
       "contact_details",
       "proof_of_delivery",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -68,7 +70,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "destination_country",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "milestones",
@@ -77,7 +80,6 @@
     ],
     "unavailable": [
       "weight",
-      "sender_name",
       "recipient_name",
       "provider_code",
       "service_name"

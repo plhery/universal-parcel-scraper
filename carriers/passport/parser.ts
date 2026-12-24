@@ -191,6 +191,8 @@ export function parsePassport(html: string, raw: string, readAt = Date.now()): C
   const rows = rowsOf($);
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   const partner = partnerOf($, number);
+  // The shop, which a merchant's page names above its order number.
+  const shop = clean($('.additional-info-block .company-name').first().text(), 120);
   const utcPartner = PASSPORT_UTC_PARTNERS.has(carrierIdFromName(partner.name) ?? '');
   // Scans come after the order; without its time, none is later than the lookup.
   const after = shipment.orderedAt === null ? readAt + 2 * 86_400_000 - 365 * 86_400_000 : shipment.orderedAt - ORDER_SLACK_MS;
@@ -225,6 +227,7 @@ export function parsePassport(html: string, raw: string, readAt = Date.now()): C
     ...(partner.number ? { delivery_tracking_number: partner.number } : {}),
     ...(shipment.country ? { destination_country: shipment.country } : {}),
     ...(shipment.address ? { receiver_address: shipment.address } : {}),
+    ...(/\p{L}/u.test(shop) ? { sender_name: shop } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -100,6 +100,18 @@ describe('DHL eCommerce UK parser', () => {
     expect(output).not.toContain(NUMBER);
   });
 
+  it('says where a delivered shipment was left, and takes a status in the name’s place for no signer', () => {
+    const under = (name: string, words: string) => parseDhlEcommerceUk(
+      fixture(name).replace(/(SecondaryDesc"[^>]*>)[^<]*/, `$1 ${words} `), NUMBER);
+    const left = under('delivered', 'Left in a safe place: By The Example Gate');
+    expect(left).toMatchObject({ status: 'delivered', delivery_note: 'Left in a safe place: By The Example Gate' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toContain('Example Gate');
+    expect(under('in-transit', 'Left in a safe place: By The Example Gate')).not.toHaveProperty('delivery_note');
+    expect(under('delivered', 'Left in a safe place:')).not.toHaveProperty('delivery_note');
+    expect(under('delivered', 'Signed for by Delivered on Friday 03rd April 2026 at 18:19')).not.toHaveProperty('signed_by');
+  });
+
   it('keeps an unlisted sentence without a stage', () => {
     const page = fixture('in-transit').replace(`Your shipment ${NUMBER} is at the delivery depot</td>`, `Your shipment ${NUMBER} is held for inspection</td>`);
     const result = parseDhlEcommerceUk(page, NUMBER);

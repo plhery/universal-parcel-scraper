@@ -48,16 +48,27 @@ function clock(value: unknown): string {
   return `${match[1]!.padStart(2, '0')}:${match[2]}`;
 }
 
-/** The planned day, with the page's time window when both ends are given. */
-function estimateOf(order: JsonObject): string | null {
-  if (typeof order.lieferdatum === 'string') {
-    const from = clock(order.lieferzeitfensterVon);
-    const to = clock(order.lieferzeitfensterBis);
-    return from && to && /^\d{4}-\d{2}-\d{2}$/.test(order.lieferdatum)
-      ? `${order.lieferdatum} ${from}–${to}`
-      : order.lieferdatum;
-  }
-  return typeof order.hesBasicLieferterminZeit === 'string' ? order.hesBasicLieferterminZeit : null;
+/** A day, with its time window when both ends are given. */
+function dayAndWindow(day: string, start: unknown, end: unknown): string {
+  const from = clock(start);
+  const to = clock(end);
+  return from && to && /^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day} ${from}–${to}` : day;
+}
+
+// The stages of an order that is still on its way out to the recipient.
+const UNDER_WAY: readonly string[] = ['registered', 'accepted', 'in_transit', 'out_for_delivery'];
+
+/**
+ * The planned day, else the appointment the recipient asked for while the order is on its way to
+ * them: one from before the newest scan, or on an attempt that failed, no longer holds.
+ */
+function estimateOf(order: JsonObject, newest?: { time: string; stage: string }): string | null {
+  if (typeof order.lieferdatum === 'string') return dayAndWindow(order.lieferdatum, order.lieferzeitfensterVon, order.lieferzeitfensterBis);
+  if (typeof order.hesBasicLieferterminZeit === 'string') return order.hesBasicLieferterminZeit;
+  const wished = clean(order.wunschLieferdatum, 16);
+  return newest && UNDER_WAY.includes(newest.stage) && /^\d{4}-\d{2}-\d{2}$/.test(wished) && wished >= newest.time.slice(0, 10)
+    ? dayAndWindow(wished, order.wunschLieferzeitfensterVon, order.wunschLieferzeitfensterBis)
+    : null;
 }
 
 export function parseHermesTrackingResponse(
@@ -129,7 +140,7 @@ export function parseHermesTrackingResponse(
     ...(events[0] ? { current_stage: events[0].stage } : {}),
     last_status_text: events[0]?.description ?? '',
     last_update: events[0]?.time || null,
-    expected_delivery: status === 'delivered' ? null : estimateOf(order),
+    expected_delivery: status === 'delivered' ? null : estimateOf(order, events[0]),
     ...(sender ? { sender_name: sender } : {}),
     ...(place ? { delivery_note: place } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),

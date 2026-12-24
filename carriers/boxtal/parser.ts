@@ -22,6 +22,10 @@ const STATE = /^[A-Z]$/;
 const PARTNER_NUMBER = /^[A-Z0-9]{6,40}$/;
 // FedEx's kind of place where a site belongs: "FEDEX_FACILITY", "DELIVERY_LOCATION", "VEHICLE".
 const PLACE_KIND = /^(?:VEHICLE|[A-Z]+(?:_[A-Z]+)+)$/;
+// Boxtal's letter for a parcel left at a relay point, which its page labels "Livré au point relais".
+const AT_RELAY = 'G';
+// Chronopost's name of a relay point: its town, its country, then the shop, with the town once more or without.
+const RELAY = /^(\S.*?) - [A-Z]{2} - (\S.*?)$/;
 const MAX_PACKAGES = 50;
 const MAX_LINES = 500;
 
@@ -96,6 +100,13 @@ function collectingCarrier(parcel: Record<string, unknown>, reference: string): 
   return partner && partner !== CARRIER && partner !== 'unknown' ? { delivery_carrier: partner, delivery_tracking_number: number } : {};
 }
 
+/** The shop a parcel waits at and its town, when the scan that left it there names one: Mondial Relay's names the town alone. */
+function relayPoint(scan: CarrierEvent | undefined): string {
+  const [, town = '', named = ''] = scan?.stage === 'ready_for_pickup' && scan.provider_code === AT_RELAY ? RELAY.exec(scan.location ?? '') ?? [] : [];
+  const shop = named.endsWith(` - ${town}`) ? named.slice(0, -town.length - 3) : named;
+  return shop && shop !== town ? `${shop}\n${town}` : '';
+}
+
 /**
  * Boxtal's tracking for one booking reference: a list of parcels, each with
  * the collecting carrier's code, its number and tracking link, and the scans
@@ -143,6 +154,7 @@ export function parseBoxtal(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const point = parcels.length === 1 ? relayPoint(current) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -152,6 +164,7 @@ export function parseBoxtal(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     // Only a booking of one parcel names one collecting carrier's number.
     ...(parcels.length === 1 ? collectingCarrier(parcels[0]!, reference) : {}),
+    ...(point ? { pickup_point: point } : {}),
     events,
   };
 }

@@ -86,6 +86,20 @@ describe('PTT tracking adapter', () => {
     for (const field of ['signed_by', 'receiver_name']) expect(unnamed).not.toHaveProperty(field);
   });
 
+  it('reads the customs charges of an item from abroad when they add up to the total', () => {
+    const customs = { GUMRUKSUNMAUCR: '50.0', GUMRUKDAMGAUCR: '5.2', GUMRUKVERGIUCR: '100.35', GUMRUKTOPLAMUCR: '155.55', GUMRUKIADEUCR: '0.0' };
+    const charges = (changed: object, name = 'delivered', number = DELIVERED) =>
+      parsePtt(edited(name, payload => { Object.assign(payload, customs, changed); }), number).import_charges;
+    expect(charges({})).toEqual({ currency: 'TRY', customs: 105.55, carrier_fee: 50 });
+    expect(charges({ GUMRUKDAMGAUCR: '0.0', GUMRUKVERGIUCR: '0.0', GUMRUKTOPLAMUCR: '50.0' })).toEqual({ currency: 'TRY', carrier_fee: 50 });
+    // Nothing owed, parts that miss the total, an amount paid back, a part without its number.
+    for (const changed of [{ GUMRUKSUNMAUCR: '0.0', GUMRUKDAMGAUCR: '0.0', GUMRUKVERGIUCR: '0.0', GUMRUKTOPLAMUCR: '0.0' },
+      { GUMRUKTOPLAMUCR: '160.0' }, { GUMRUKIADEUCR: '155.55' }, { GUMRUKVERGIUCR: 'null' }]) {
+      expect(charges(changed), JSON.stringify(changed)).toBeUndefined();
+    }
+    expect(charges({}, 'returned', RETURNED)).toBeUndefined();
+  });
+
   it("keeps a centre's unit once when its name ends with it, and leaves out a district PTT writes as null", () => {
     const places = (...offices: string[]) => parsePtt(edited('delivered', payload => {
       payload.dongu = offices.map((office, index) => ({ IMERK: office, ISAAT: `10:0${index}:00`, ISLEM: ' TRANSFER SÜRECİNDE  ', ITARIH: '05/03/2026', siraNo: index + 1 }));

@@ -34,8 +34,9 @@ and UK Mail, through its tracking page. German DHL Paket is
   shipment also returns to the depot, and only the headline says it is going
   back to the sender, so that headline makes it returned.
 - The network runs in one time zone, so the clocks are read as British time.
-- The page names who signed for a delivered shipment, which becomes `signed_by`.
-  The sender's reference is not kept.
+- Under the headline of a delivered shipment the page names who signed for it, which
+  becomes `signed_by`, or the safe place it was left in, which becomes `delivery_note`.
+  "Delivered" in the signer's place names nobody. The sender's reference is not kept.
 
 ## Limitations
 
