@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LEXSHIP_API, lexshipPageToken } from './adapter.js';
 import { normalizeLexshipNumber, parseLexship } from './parser.js';
 import { lexshipStage } from './status.js';
@@ -28,11 +29,11 @@ function tracker(api: (attempt: number) => Response, token = () => TOKEN) {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 describe('LEXSHIP tracking', () => {
-  it('reads a delivered export to Belarus on its wall clocks, without the consignee', () => {
+  it('reads a delivered export to Belarus on its wall clocks, with the consignee and their town', () => {
     const result = parseLexship(fixture('delivered'), SAMPLE);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2024-10-31T17:24:00', destination_country: 'BY',
+      last_update: null, last_update_local: '2024-10-31T17:24:00', destination_country: 'BY', receiver_name: 'EXAMPLE', receiver_address: 'Minsk',
     });
     expect(result.events).toHaveLength(13);
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2024-09-28T12:58:28', description: 'Shipment Created', stage: 'registered' });
@@ -40,7 +41,8 @@ describe('LEXSHIP tracking', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     const clocks = result.events!.map((event) => event.local_time as string);
     expect(clocks).toEqual([...clocks].sort().reverse());
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|Minsk|Ahmedabad/);
+    expect(JSON.stringify(result)).not.toContain('Ahmedabad');
+    expect(viewerText(result)).not.toMatch(/EXAMPLE|Minsk/);
   });
 
   it('keeps the reply\'s scan order for scans of the same second', () => {

@@ -24,8 +24,8 @@ a number.
   found. An empty list, a refused token, a block page or a changed reply keep their own kinds.
 - Scans have a date and a time and no place or zone. Later scans come from transit hubs and the
   destination country, so each keeps its wall clock.
-- The destination country is read. The consignee's name, the origin and destination cities and the
-  ship date are not.
+- The destination country and city and the consignee's name are read. The origin city and the ship
+  date are not.
 
 ## Links
 

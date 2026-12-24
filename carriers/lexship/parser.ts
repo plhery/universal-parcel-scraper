@@ -95,7 +95,7 @@ function country(shipment: Record<string, unknown>): Pick<CarrierResult, 'destin
  * shipment's status, its origin and destination countries and cities, and its scans in
  * `TrackPoints.AWBHistory`, numbered in `SNo` from the booking. An unknown number gets an entry
  * whose status is "aAWB Not Found" and whose history is empty. The entry must be the number asked.
- * The consignee's name, the cities and the ship date are not read.
+ * The consignee and the destination city are read; the origin city and the ship date are not.
  */
 export function parseLexship(reply: unknown, number: string): CarrierResult {
   if (!Array.isArray(reply)) throw new SchemaError(PROVIDER, 'LEXSHIP returned an invalid envelope');
@@ -131,6 +131,8 @@ export function parseLexship(reply: unknown, number: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const receiver = text(shipment, 'Consignee', 160);
+  const town = text(shipment, 'Destination_City', 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -138,6 +140,8 @@ export function parseLexship(reply: unknown, number: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     ...country(shipment),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }
