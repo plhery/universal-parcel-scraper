@@ -134,7 +134,9 @@ function projectRow(row: unknown, readAt: number, partner: string | undefined): 
     country === 'US' ? text(row, 'state', 8).toUpperCase() : '');
   // A row dated after the read is not a scan yet.
   if (at > readAt) return null;
-  const place = [text(row, 'location', 200), text(row, 'city', 200)].find((part) => part && !SYSTEM_PLACE.test(part))
+  // The row's town, where its place says no more than the country.
+  const places = [text(row, 'location', 200), text(row, 'city', 200)].filter((part) => part && !SYSTEM_PLACE.test(part));
+  const place = places.find((part) => part.toUpperCase() !== country) ?? places[0]
     ?? (Object.hasOwn(ROAD_COUNTRIES, label) ? ROAD_COUNTRIES[label]! : '');
   // A relayed place often ends with its country already, as `Town, MA, US` or `FR`.
   const parts = place.split(/,\s*/);

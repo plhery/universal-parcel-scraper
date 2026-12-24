@@ -1,0 +1,15 @@
+{
+  "obj.orderId": "17FEIA's internal key of the order.",
+  "obj.orderStatus": "The whole order's state in Chinese, which the scans tell with their dates.",
+  "obj.trackingStatus*": "The newest scan's stage again, as a code and in Chinese.",
+  "obj.lastTrackInfo": "The newest scan again, as one line.",
+  "obj.orderWeight": "A weight without a unit, which 17FEIA's page doesn't show.",
+  "obj.departure": "The town in China the order left, for which a result has no field.",
+  "obj.boxDeliveryNumberList[]": "The partner's numbers of the order's boxes, of which `deliveryNumber` is read.",
+  "obj.insideNumber[]": "A changed reply made up by a test.",
+  "obj.currentOrderTrackInfos[].id": "17FEIA's internal key of the row.",
+  "obj.currentOrderTrackInfos[].realStatus": "17FEIA's coarser sorting of the label that `status` gives.",
+  "obj.currentOrderTrackInfos[].status*": "17FEIA's coarser sorting of the label that `status` gives.",
+  "obj.currentOrderTrackInfos[].trackingEventStatus": "17FEIA's coarser sorting of the label that `status` gives.",
+  "obj.currentOrderTrackInfos[].description.en": "A changed reply made up by a test."
+}

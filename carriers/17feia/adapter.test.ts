@@ -8,6 +8,7 @@ import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, SEVENTEENFEIA_API, SeventeenFeiaTracker } from './adapter.js';
 import { seventeenFeiaCopyZone } from './clock.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizeSeventeenFeiaNumber, parseSeventeenFeia, SEVENTEENFEIA_PARTNERS } from './parser.js';
 import { seventeenFeiaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -210,6 +211,18 @@ describe('17FEIA HTTP adapter', () => {
       ['2026-03-06T19:30:40+08:00', null, 'registered', 'Bayside, CN'],
     ]);
     expect(result.events!.some((event) => /estimated/i.test(event.description ?? ''))).toBe(false);
+  });
+
+  it('places a scan that names only its country at its town, and keeps the row stored without it', () => {
+    const delivery = { status: '成功签收', createTime: '2026-03-20 14:39:00', timeZone: '+01:00', location: 'FR', city: 'Sampleville', country: 'FR', state: '', postalCode: '', description: 'Votre colis est livré.' };
+    const place = (row: Row) => parseSeventeenFeia(changed('dhl-relayed', (order) => { order.currentOrderTrackInfos.unshift({ ...delivery, ...row }); }), RELAYED, LATER).events![0]!.location;
+    expect(place({})).toBe('Sampleville, FR');
+    expect(place({ city: '' })).toBe('FR');
+    expect(place({ location: 'Exampletown (NL)' })).toBe('Exampletown (NL), FR');
+    const scan = (location: string) => ({ stage: 'delivered', description: 'Votre colis est livré.', location, providerCode: '成功签收' });
+    expect(sameInstantIdentityPolicy.matches(scan('Sampleville, FR'), scan('FR'))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches(scan('Sampleville, FR'), scan('DE'))).toBe(false);
+    expect(sameInstantIdentityPolicy.matches(scan('Sampleville, FR'), scan('Otherville, FR'))).toBe(false);
   });
 
   it('reads the hand-in at the partner’s depot as transit, on its wall clock', () => {

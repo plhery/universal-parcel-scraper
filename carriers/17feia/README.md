@@ -81,7 +81,8 @@ Tracked through the lookup its tracking page makes.
 - The order names its destination country in Chinese, read with the country names
   the [LinHan](../linhan) adapter keeps; a name that is no country is kept as written.
 - A US row's state is read only for its clock. A row's postcode is a part of its place, before the
-  country. The order id and the weight are never read.
+  country, and its town is the place where the row's own says only the country. The order id is never
+  read, nor the weight: it has no unit, and the tracking page doesn't show it.
 
 ## Limitations
 
