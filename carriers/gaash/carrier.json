@@ -50,7 +50,9 @@
       "contact_details",
       "payment_details",
       "payment_link",
-      "documents"
+      "documents",
+      "pickup_code",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -58,7 +60,9 @@
       "provider_code",
       "offset_timestamps",
       "pickup_point",
-      "delivered_at"
+      "delivered_at",
+      "pickup_code",
+      "sender_name"
     ],
     "discarded": [
       "customs_status",

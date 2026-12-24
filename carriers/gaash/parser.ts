@@ -151,6 +151,9 @@ export function parseGaash(tracking: unknown, status: unknown, raw: string): Car
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const pickup = pickupPoint(text(tracking, 'PudoDetails', 400));
+  const shop = clean(status.AgentName, 120);
+  // The code that opens the collection, which only the scans at the pickup point carry.
+  const collection = stage === 'ready_for_pickup' ? (rows as Record<string, unknown>[]).map((row) => cleanScalar(row.PudoOtp, 20)).filter(Boolean).at(-1) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -160,6 +163,8 @@ export function parseGaash(tracking: unknown, status: unknown, raw: string): Car
     expected_delivery: null,
     ...(typeof delivered === 'string' ? { delivered_at: delivered } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
+    ...(collection ? { pickup_code: collection } : {}),
+    ...(shop ? { sender_name: shop } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -38,8 +38,10 @@ page embeds the same tracker.
   address after the first comma.
 - For a parcel another company delivers, the page names HFD, Mailog or Chita and their contact
   details, but no number of theirs, and none of them is in the catalog, so there is no hand-off.
-- The replies also hold the merchant, the courier, payment links, required documents and
-  permits, and each scan's pickup point code and collection code. None of it is kept.
+- `AgentName` is the shop, and `PudoOtp` the collection code, kept while the parcel waits at its
+  pickup point.
+- The replies also hold the courier company, payment links, required documents and permits, and
+  each scan's pickup point code. None of it is kept.
 
 ## Limitations
 

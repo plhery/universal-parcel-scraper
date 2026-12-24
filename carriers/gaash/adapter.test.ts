@@ -8,6 +8,7 @@ import { normalizeGaashNumber, parseGaash } from './parser.js';
 import { gaashStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'GAIH12345679';
 const IN_TRANSIT = 'PH1234567890';
@@ -69,11 +70,11 @@ describe('GAASH HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'gaash', step: 'direct', outcome: 'ok' }));
   });
 
-  it('keeps a parcel’s collection at its pickup point with each scan’s offset, once, without the codes or the merchant', () => {
+  it('keeps a parcel’s collection at its pickup point with each scan’s offset, once, with the shop and without the codes', () => {
     const result = parse(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-05-18T10:12:13+03:00', expected_delivery: null,
-      delivered_at: '2026-05-18T10:12:13+03:00', pickup_point: 'Sample Pickup Shop\n1 Sample Street SAMPLE TOWN' });
+      delivered_at: '2026-05-18T10:12:13+03:00', pickup_point: 'Sample Pickup Shop\n1 Sample Street SAMPLE TOWN', sender_name: 'SAMPLESHOP' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null])).toEqual([
       ['2026-05-18T10:12:13+03:00', '16', 'delivered'],
       ['2026-05-17T12:26:53+03:00', '15', 'ready_for_pickup'],
@@ -86,7 +87,14 @@ describe('GAASH HTTP adapter', () => {
       ['2026-05-04T19:50:43+03:00', '1001', 'in_transit'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/0000#5|"0000"|000000|SAMPLESHOP|Sample Couriers|without a time|IL"/);
+    expect(JSON.stringify(result)).not.toMatch(/0000#5|"0000"|000000|Sample Couriers|without a time|IL"/);
+  });
+
+  it('gives the collection code while the parcel waits at its pickup point', () => {
+    const waiting = parse(changed('delivered', (tracking, status) => { tracking.Statuses!.pop(); status.DistributionStatus = null; }), DELIVERED);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_code: '000000' });
+    expect(viewerText(waiting)).not.toContain('000000');
+    expect(parse(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('pickup_code');
   });
 
   it('reads a winter history held for checks and fees, cleared and left to another company, without the payment link', () => {
@@ -104,7 +112,7 @@ describe('GAASH HTTP adapter', () => {
     ]);
     // The company that delivers is named, but not with a number of its own.
     for (const field of ['delivered_at', 'pickup_point', 'delivery_carrier', 'delivery_tracking_number']) expect(result).not.toHaveProperty(field);
-    expect(JSON.stringify(result)).not.toMatch(/pay\.example|Sample Couriers|SAMPLESHOP/);
+    expect(JSON.stringify(result)).not.toMatch(/pay\.example|Sample Couriers/);
     const held = parse(changed('in-transit', (tracking) => { tracking.Statuses!.pop(); }), IN_TRANSIT);
     expect(held).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Storage occured - payment is required' });
   });
