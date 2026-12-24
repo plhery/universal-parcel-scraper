@@ -19,6 +19,8 @@ const CODE = /^\d{1,4}$/;
 const SIGN_IN = 1000;
 // A platform or delivery depot's receipt names the depot in brackets.
 const DEPOT_RECEIPT = /^((?:segundo\s+)?recibido\s+plataforma)\s*[(（]\s*([^()（）]+?)\s*[)）]$/i;
+// Where the courier left a delivered parcel, in brackets after the wording: "Entregado (Entregado al buzon)".
+const LEFT_AT = /^Entregado\s*[(（]\s*([^()（）]*\p{L}[^()（）]*?)\s*[)）]$/iu;
 const MAX_SHIPMENTS = 50;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -143,6 +145,7 @@ export function parseUrvaam(payload: unknown, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const note = stage === 'delivered' ? LEFT_AT.exec(scanned!.description!)?.[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
@@ -151,6 +154,7 @@ export function parseUrvaam(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(pickup ? { pickup_point: pickup } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

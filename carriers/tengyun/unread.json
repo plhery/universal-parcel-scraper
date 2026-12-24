@@ -1,0 +1,13 @@
+{
+  "[].data[].businessId": "The platform's internal key of the order.",
+  "[].data[].businessStatus*": "The order's own state, which can be ahead of the scans it still holds back.",
+  "[].data[].product_id": "The platform's internal key of the product, whose name is read.",
+  "[].data[].track_cid": "The platform's internal key of the record.",
+  "[].data[].trackDetails[].business_id": "The platform's internal key of the order.",
+  "[].data[].trackDetails[].system_id": "The platform's internal key of the server.",
+  "[].data[].trackDetails[].track_id": "The platform's internal key of the row.",
+  "[].data[].customer_code": "The shipper's account, put into the reply by a test.",
+  "[].data[].shipper_name": "The shipper, put into the reply by a test. The recorded replies leave it empty.",
+  "[].data[].signature_image": "A picture of the signature, put into the reply by a test.",
+  "[].data[].delivery_receipt_picture": "A picture of the delivery receipt, put into the reply by a test."
+}

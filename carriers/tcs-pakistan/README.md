@@ -36,8 +36,9 @@ tracking page makes.
   greet, give TCS's contact numbers or name who signed.
 - The expected delivery date comes from the summary's `Expected Delivery Date` line, which TCS
   writes before the delivery round.
-- The consignee's name and, once delivered, the delivery record's signatory are read. The
-  shipper's name, the merchant's reference and the origin and destination stations are not kept.
+- The consignee's and the shipper's names and, once delivered, the delivery record's signatory are
+  read. The destination is the town the parcel goes to, read until a scan names it. The merchant's
+  reference and the origin are not kept.
 
 ## Limitations
 

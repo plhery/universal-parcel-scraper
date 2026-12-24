@@ -28,7 +28,9 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "weight",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://track.pigeonexpress.com/?tracking_number={trackingNumber}",
@@ -44,20 +46,22 @@
       "weight",
       "progress_rail",
       "related_tracking_numbers",
-      "office_addresses"
+      "pickup_point",
+      "pickup_point_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "eta"
+      "eta",
+      "weight",
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [
-      "weight",
       "progress_rail",
-      "related_tracking_numbers",
-      "office_addresses"
+      "related_tracking_numbers"
     ],
     "unavailable": []
   },

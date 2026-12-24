@@ -27,7 +27,9 @@
     "history",
     "location",
     "destination_country",
-    "service_name"
+    "service_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.shipagent.in/track/{trackingNumber}",
@@ -41,22 +43,22 @@
       "service_name",
       "order_reference",
       "origin_town",
-      "destination_town",
       "weight",
-      "payment_mode"
+      "payment_mode",
+      "destination"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "service_name"
+      "service_name",
+      "destination",
+      "weight"
     ],
     "discarded": [
       "order_reference",
       "origin_town",
-      "destination_town",
-      "weight",
       "payment_mode"
     ],
     "unavailable": [

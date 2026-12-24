@@ -4,7 +4,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { xindusMappedStage, xindusStage } from './status.js';
@@ -18,6 +18,8 @@ const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 const UNKNOWN_AWB = /^Invalid Data - Cannot Perform Operation - Please provide valid AWB$/i;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|g-recaptcha|hcaptcha|_Incapsula_Resource|AwsWafIntegration|awswaf\.com|<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden)/i;
+// Stages at which a planned day no longer stands.
+const SETTLED: ReadonlySet<Stage> = new Set<Stage>(['delivered', 'returned', 'exception']);
 const MAX_BOXES = 200;
 const MAX_ROWS = 2_000;
 
@@ -93,6 +95,15 @@ function handoff(boxes: Record<string, unknown>[]): Pick<CarrierResult, 'deliver
   return { delivery_carrier: carrier, delivery_tracking_number: number };
 }
 
+/** The day Xindus plans the delivery on: its latest estimate, else its first, on the UTC day its page writes. */
+function plannedDay(shipment: Record<string, unknown>): string | null {
+  for (const value of [shipment.updated_eta, shipment.estimated_delivery_date]) {
+    const day = typeof value === 'number' && value > 0 ? DateTime.fromMillis(value, { zone: 'UTC' }) : null;
+    if (day?.isValid) return day.toISODate();
+  }
+  return null;
+}
+
 /**
  * The reply of `shipment-tracking/shipment?scancode={number}`, the lookup Xindus's tracking page
  * makes. A known shipment is HTTP 200 with one entry in `data`: the shipment's status, and its
@@ -142,6 +153,14 @@ export function parseXindus(body: string, number: string, httpStatus: number): C
   const text = clean(shipment.status_description, 300) || clean(shipment.status_name, 120) || newest?.description;
   if (!newest && !stage) throw new IndeterminateError(PROVIDER, 'Xindus returned neither a status nor scans');
   const delivered = stage === 'delivered' ? ordered.find((event) => event.stage === 'delivered') : undefined;
+  const planned = stage && SETTLED.has(stage) ? null : plannedDay(shipment);
+  const address = isRecord(shipment.shipment_address_info) ? shipment.shipment_address_info : {};
+  const country = countryCode(address.destination_country);
+  // The scans name the town; the reply adds the postcode.
+  const postcode = clean(address.destination_zip, 16);
+  // A box's number is the shipment's with "B" and the box's rank.
+  const pieces = (boxes as Record<string, unknown>[]).map((box) => clean(box.scan_code, 64).toUpperCase());
+  const numbered = pieces.length > 1 && pieces.every((piece) => piece.startsWith(`${number}B`));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source! } : {}),
@@ -149,6 +168,10 @@ export function parseXindus(body: string, number: string, httpStatus: number): C
     ...(code ? { provider_code: code } : {}),
     ...(newest?.time ? { last_update: newest.time } : {}),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
+    ...(planned ? { expected_delivery: planned } : {}),
+    ...(postcode ? { receiver_address: postcode } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(numbered ? { shipment_number: number, piece_numbers: pieces } : {}),
     ...handoff(boxes),
     ...(newest ? {} : { summary_only: true }),
     events: ordered,

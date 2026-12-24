@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeXportelNumber, parseXportelReply, XPORTEL_PAGE, xportelLookup, XportelTracker } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -24,6 +25,22 @@ describe('Xportel replies', () => {
       delivery_tracking_number: '9400111899223197428497' });
     // A last-mile number that is not the named carrier's own is left out.
     expect(parseXportelReply(found.replace('"last_mile": "USPS"', '"last_mile": "Royal Mail"'), NUMBER)).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('reads the country the order goes to, and its town until a checkpoint names it', () => {
+    const delivered = parseXportelReply(found, NUMBER);
+    expect(delivered).toMatchObject({ destination_country: 'US' });
+    expect(delivered).not.toHaveProperty('receiver_address');
+    const booked = [{ code: 'BOOKED', displayName: 'Order Booked', timestamp: '2026-03-01T06:30:00', checkpoints: [] }];
+    const read = (dropDetails: unknown) => parseXportelReply(order(booked, { dropDetails }), NUMBER);
+    const moving = read({ city: 'Inventedville', state: 'ZZ', country: 'United States' });
+    expect(moving).toMatchObject({ receiver_address: 'Inventedville, ZZ', destination_country: 'US' });
+    expect(viewerText(moving)).not.toContain('Inventedville');
+    for (const dropDetails of [undefined, null, {}, { city: '', state: 'ZZ', country: '' }]) {
+      const result = read(dropDetails);
+      expect(result).not.toHaveProperty('receiver_address');
+      expect(result).not.toHaveProperty('destination_country');
+    }
   });
 
   it('reads an order that reached no milestone as listed without history, and other replies as unreadable', () => {

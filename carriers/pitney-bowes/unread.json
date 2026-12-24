@@ -1,0 +1,18 @@
+{
+  "headerText": "The page's heading for the parcel's state, which its status code and scans tell.",
+  "merchantId": "Whose branding the page wears: Pitney Bowes' own code here, not the shop's name.",
+  "newestEventDescription": "The newest scan's wording again.",
+  "primaryTextKey": "The key of a text on the page, for the state the status code tells.",
+  "serviceName": "The service again, which is read from the shipping type.",
+  "shippingInfoModule.carrierCode": "Pitney Bowes' own code. The carrier a parcel goes on with is read from its scans.",
+  "shippingInfoModule.carrierTrackingNumber": "The parcel's own Pitney Bowes number again.",
+  "trackingEventsModule.headerText": "The page's sentence that an estimate is still to come.",
+  "trackingEventsModule.newestEventDescription": "The newest scan's wording again.",
+  "trackingEventsModule.secondaryTextKey": "The key of a text on the page, for the state the status code tells.",
+  "trackingEventsModule.trackingEvents[].dayOfWeek": "The scan's day again, whose date is read.",
+  "trackingEventsModule.trackingEvents[].longDate": "The scan's date again, written out.",
+  "trackingEventsModule.trackingEvents[].shortDate": "The scan's date again, without its year.",
+  "trackingEventsModule.trackingEvents[].trackingUrl": "A link to the next carrier's page. It carries an access key.",
+  "trackingEventsModule.trackingEvents[].description[]": "A changed reply made up by a test.",
+  "trackingPackageStatus.status": "A changed reply made up by a test."
+}

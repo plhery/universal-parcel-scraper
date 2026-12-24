@@ -5,6 +5,7 @@ import { adapter, ANON_KEY, LOOKUP } from './adapter.js';
 import { parseTuffnellsReply } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -25,9 +26,10 @@ describe('Tuffnells', () => {
       ['2026-10-08T14:02:11.482Z', undefined, 'Booked on account. Collection Fri 9 Oct, 9am to 5pm.', 'booked', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
-      last_status_text: 'Out for delivery, Tue 13 Oct, 8am to 6pm', last_update: '2026-10-13T07:41:00.512Z', expected_delivery: '2026-10-13' });
-    // The driver, the photos, the coordinates and the journey stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Example|photo|51\.45|"lat"|"lng"|journey/);
+      last_status_text: 'Out for delivery, Tue 13 Oct, 8am to 6pm', last_update: '2026-10-13T07:41:00.512Z', expected_delivery: '2026-10-13 08:00–18:00',
+      service_name: 'Next day', receiver_address: 'Bristol BS1', courier_name: 'Example' });
+    // The photos, the coordinates and the journey stay out.
+    expect(JSON.stringify(result)).not.toMatch(/photo|51\.45|"lat"|"lng"|journey/);
     expect(result).not.toHaveProperty('delivery_carrier');
   });
 
@@ -41,6 +43,22 @@ describe('Tuffnells', () => {
     const ranged = parseTuffnellsReply(withReply({ window: null, deliveryWindow: { from: '2026-10-12', to: '2026-10-14', label: 'x' } }), 'TN0000000017');
     expect(ranged).toMatchObject({ expected_delivery: '2026-10-14', expected_delivery_from: '2026-10-12' });
     expect(parseTuffnellsReply(withReply({ window: { date: '2026-02-30' } }), 'TN0000000017')).toMatchObject({ expected_delivery: null });
+  });
+
+  it('reads the driver of a round, who signed, and why a parcel was left without a signature', () => {
+    const read = (fields: Record<string, unknown>) => parseTuffnellsReply(withReply(fields), 'TN0000000017');
+    const out = read({ driver: { firstName: 'Inventeddriver' }, to: 'Inventedtown', deliveryPostcodeDistrict: null });
+    expect(out).toMatchObject({ courier_name: 'Inventeddriver', receiver_address: 'Inventedtown' });
+    expect(viewerText(out)).not.toContain('Inventeddriver');
+    const signed = read({ status: 'delivered', epod: { at: '2026-10-13T09:02:00Z', signedBy: 'Invented Signer', leftSafe: false } });
+    expect(signed).toMatchObject({ signed_by: 'Invented Signer' });
+    expect(signed).not.toHaveProperty('courier_name');
+    expect(viewerText(signed)).not.toContain('Invented Signer');
+    const left = read({ status: 'delivered', epod: { leftSafe: true, signedBy: null, reason: 'no_answer' } });
+    expect(left).toMatchObject({ delivery_note: 'Left safe: No answer at the door' });
+    expect(viewerText(left)).not.toContain('Left safe');
+    const bare = read({ driver: null, to: 'Bristol', deliveryPostcodeDistrict: null, service: null, epod: { signedBy: 'Invented Signer' } });
+    for (const field of ['courier_name', 'receiver_address', 'service_name', 'signed_by', 'delivery_note']) expect(bare, field).not.toHaveProperty(field);
   });
 
   it('names the delivery partner its tracking link names, by the catalog’s link rules', () => {

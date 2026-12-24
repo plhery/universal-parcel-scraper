@@ -26,7 +26,8 @@ tracking page makes.
 - `website_update` stages each status and is its provider code; the page's script names every
   value the map reads. The wording is the Arabic line the page shows, also on its English page.
 - The status's place is the branch or hub the reply names, in English. The destination country
-  is kept; the route's cities, amounts to collect, branch codes and the feedback field are not.
+  is kept, and the destination town until a status names it. The origin, amounts to collect, branch
+  codes and the feedback field are not.
 - One read, with no retry: a number the lookup cannot answer holds the request open until it
   fails, and a second request would add another.
 - No recognition: no detection rule claims Zajil numbers.

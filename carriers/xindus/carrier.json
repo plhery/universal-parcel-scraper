@@ -29,7 +29,10 @@
     "offset_timestamps",
     "delivered_at",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "eta",
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.xindus.net/tracking?awb={trackingNumber}",
@@ -44,16 +47,20 @@
       "parcel_count",
       "progress_rail",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country",
+      "postcodes"
     ],
     "scraped": [
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "eta",
+      "destination_country",
+      "postcodes"
     ],
     "discarded": [
-      "eta",
       "origin",
       "destination",
       "parcel_count",

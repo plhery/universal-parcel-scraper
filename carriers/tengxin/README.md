@@ -25,14 +25,15 @@ the page's client adds to every call, and answers HTTP 404 without it. Recogniti
   status map holds the row labels and order status seen on the tracker.
 - The newest row's label stages the parcel: the order's `status` repeats on every row and can lag behind it, so it
   is used only when no row is staged.
+- The page labels `recipientCountry` the recipient's country and `billTrackNo` the transfer number, the one the last
+  courier delivers under; both are read off the first row, as the page does. The reply doesn't name that courier.
 - Rows show their English wording when they have one, as the page does. They keep their wall clock: the lookup
   writes no zone.
 - `code` other than 200, such as the empty-request answer, is a failed lookup, never not found.
 
 ## Limitations
 
-- No delivery estimate, weight or service name. The destination country and transfer number are in the reply but
-  not returned.
+- No delivery estimate, weight or service name.
 
 ## Numbers
 

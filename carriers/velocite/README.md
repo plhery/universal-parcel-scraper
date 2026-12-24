@@ -26,7 +26,7 @@ that fails to reach the tracker or hangs gets one more try.
 
 - The reply is a current status, not a history, so the answer is marked as a summary and other sources may add
   the job's scans.
-- The signature is the signer's name or image. The adapter never reads it.
+- The page lists the signature as it comes. A name alone is read as who signed for a delivery; a picture never is.
 - The date has no offset and is kept as a wall clock. The page shows it as it comes, so the adapter reads the
   dispatch's database form and the Swiss day-month-year form, with or without a time.
 - PHP notices come before the object in some replies, the not-found one included; the adapter skips them.

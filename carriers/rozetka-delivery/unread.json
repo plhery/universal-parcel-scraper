@@ -1,0 +1,10 @@
+{
+  "data.final_department.id": "Rozetka's own key for the branch, whose name is read.",
+  "data.recipient_name": "Made up by a test. The service's reply has no such key.",
+  "data.phone": "Made up by a test. The service's reply has no such key.",
+  "data[].planning_route[].date": "When the parcel should pass a stop of its planned route. It is a plan, not a scan.",
+  "data[].planning_route[].name": "A stop of the planned route. It is a plan, not a scan.",
+  "data[].status_groups[].id": "The key of a heading on the page's progress rail. The statuses under it are read.",
+  "data[].status_groups[].name": "A heading on the page's progress rail. The statuses under it are read.",
+  "data[].status_groups[].statuses[].location.department_id": "Rozetka's own key for the branch of a status, whose place is read."
+}

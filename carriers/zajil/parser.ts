@@ -136,6 +136,9 @@ export function parseZajil(payload: unknown, raw: string): CarrierResult {
   if (!newest && !stage) throw new NoHistoryError(PROVIDER);
   const destination = text(payload, 'destenation_country', 80);
   const country = destination ? countryCode(destination) : null;
+  // A hub's code can stand in a town's place; a town that a status names already is not said twice.
+  const town = text(payload, 'destenation_city', 80);
+  const named = events.some(({ location }) => location?.toUpperCase().includes(town.toUpperCase()));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -144,6 +147,7 @@ export function parseZajil(payload: unknown, raw: string): CarrierResult {
     last_update_local: typeof newest?.local_time === 'string' ? newest.local_time : null,
     expected_delivery: null,
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
+    ...(/\p{L}/u.test(town) && !/\d/.test(town) && !named ? { receiver_address: town } : {}),
     // A single status is the current one alone, not a history.
     ...(events.length <= 1 ? { summary_only: true } : {}),
     ...(newest ? {} : CODE.test(update) ? { provider_code: update } : {}),

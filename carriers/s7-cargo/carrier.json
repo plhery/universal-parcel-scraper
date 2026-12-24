@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://cargo.s7.ru/cargo-tracking",
@@ -42,13 +43,13 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
-      "parcel_count",
-      "weight"
+      "parcel_count"
     ],
     "unavailable": []
   },

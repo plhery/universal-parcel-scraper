@@ -73,6 +73,15 @@ describe('TENGXIN tracking lookup', () => {
     expect(result.events!.every((event) => event.local_time && !event.time)).toBe(true);
   });
 
+  it('reads the destination country and the transfer number the last courier delivers under', () => {
+    expect(parseTengxin(fixture('found'), NUMBER)).toMatchObject({ destination_country: 'US', delivery_tracking_number: TRANSFER });
+    for (const fields of [{ billTrackNo: null, recipientCountry: null }, { billTrackNo: NUMBER, recipientCountry: '-' }]) {
+      const result = parseTengxin(changed((order) => { Object.assign(order.trackList[0]!, fields); }), NUMBER);
+      expect(result).not.toHaveProperty('destination_country');
+      expect(result).not.toHaveProperty('delivery_tracking_number');
+    }
+  });
+
   it('falls back to the Chinese wording, the shared wording rules and the order’s status', () => {
     const chinese = parseTengxin(changed((order) => { order.trackList.forEach((row) => { row.trackInfoEn = ''; }); }), NUMBER);
     expect(chinese.last_status_text).toBe('货物已送仓，POD已上传系统，可自行下载查看');

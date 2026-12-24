@@ -26,7 +26,12 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "service_name",
+    "receiver_address",
+    "courier_name",
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.tuffnells.co.uk/track/{trackingNumber}",
@@ -51,7 +56,9 @@
       "delivery_photo",
       "coordinates",
       "driver_name",
-      "delivery_options"
+      "delivery_options",
+      "postcodes",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
@@ -61,18 +68,20 @@
       "offset_timestamps",
       "eta",
       "delivery_partner",
-      "failed_delivery_reason"
-    ],
-    "discarded": [
+      "failed_delivery_reason",
       "eta_window",
       "service_name",
-      "origin",
       "destination",
-      "proof_of_delivery",
+      "postcodes",
+      "driver_name",
       "signatory",
+      "delivery_comments"
+    ],
+    "discarded": [
+      "origin",
+      "proof_of_delivery",
       "delivery_photo",
       "coordinates",
-      "driver_name",
       "delivery_options"
     ],
     "unavailable": []

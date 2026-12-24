@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
@@ -16,6 +17,8 @@ const NUMBER = /^SD\d{9}$/;
 // The service's error code for an order it does not have, sent with "Order not found".
 export const ORDER_NOT_FOUND = 50007;
 const DELIVERED = '19';
+// Out For Delivery, on the way, arrived, attempted, failed and delivered: the statuses a courier logs on the round.
+const ROUND: ReadonlySet<string> = new Set(['16', '17', '18', '82', '20', DELIVERED]);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // Clocks before 2015 or after 2100 are not Shipa Delivery's.
@@ -38,13 +41,16 @@ interface Row {
   readonly event: CarrierEvent & { time: string; description: string; provider_code: string };
   readonly timestamp: number;
   readonly index: number;
+  /** The courier on the round. */
+  readonly courier: string;
 }
 
 /**
  * One status of the order's story: its code, name, reason, town and clock.
  * `date` is an instant in epoch milliseconds, which the page shows to the
- * second in the visitor's own zone. The courier or hub name, the proof photo,
- * the schedule and the pickup manifest in `details` are never read.
+ * second in the visitor's own zone. `details.carrier` names who has the parcel:
+ * on the round that is the courier, elsewhere a hub or who collected it, which
+ * is not read, as the proof photo, the schedule and the pickup manifest.
  */
 function rowOf(value: unknown, index: number): Row {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Shipa returned an invalid story row');
@@ -59,6 +65,7 @@ function rowOf(value: unknown, index: number): Row {
   // The reason comes from Shipa Delivery's own list, as "Can't reach the Customer - No Answer".
   const reason = clean(details?.failReason, 160).replace(/[\s.]+$/, '');
   const town = isRecord(carrier) ? clean(carrier.city, 80) : '';
+  const courier = ROUND.has(code) && isRecord(carrier) && !carrier.hub ? clean(carrier.name, 120) : '';
   const description = reason ? `${name}: ${reason}` : name;
   const staged = shipaStage(code, name);
   return {
@@ -70,6 +77,7 @@ function rowOf(value: unknown, index: number): Row {
     },
     timestamp: at,
     index,
+    courier,
   };
 }
 
@@ -90,7 +98,7 @@ function estimatedDay(payload: Record<string, unknown>, current: CarrierEvent | 
  * The reply of Shipa Delivery's `GET .../services/whl/v2/my-packages/{number}`:
  * the order with its story, oldest first. The order must be the number asked.
  * The pickup and drop-off coordinates, the countries, the driver's location,
- * the vehicle and the support phone number in it are never read.
+ * the vehicle and the support phone number in it are not read.
  */
 export function parseShipa(payload: unknown, raw: string): CarrierResult {
   const number = normalizeShipaNumber(raw);
@@ -117,6 +125,7 @@ export function parseShipa(payload: unknown, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? rows.find((row) => row.event.provider_code === DELIVERED) : undefined;
   const events = rows.map((row) => row.event);
+  const returning = stage === 'returned' || current?.return_state !== undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
@@ -124,6 +133,7 @@ export function parseShipa(payload: unknown, raw: string): CarrierResult {
     last_update: newest.event.time,
     expected_delivery: estimatedDay(payload, current, newest),
     ...(delivered ? { delivered_at: delivered.event.time } : {}),
+    ...(returning ? {} : courierFields(rows.map((row) => ({ name: row.courier })))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

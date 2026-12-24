@@ -11,6 +11,7 @@ import { parseTiui, tiuiFolio } from './parser.js';
 import { tiuiStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample, whose reply the delivered fixture keeps.
 const DELIVERED = numbers.records[0]!.number;
@@ -39,8 +40,25 @@ describe('Tiui tracking adapter', () => {
       ['2023-06-22T04:38:10.074Z', '16', 'Envío documentado recolección', 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined)).toBe(true);
-    // The sender, recipient, merchant, product and delivery photos stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Prueba|example|Calle|5500000000|Evidencia|Producto/i);
+    expect(result).toMatchObject({ receiver_name: 'Destinatario de Prueba', sender_name: 'Remitente de Prueba', courier_name: 'Mensajero de Prueba',
+      receiver_address: 'Calle Ejemplo 1, Colonia Ejemplo\n00000 Ciudad de México' });
+    // The merchant, product, contacts and delivery photos stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Tienda|example|5500000000|Evidencia|Producto/i);
+  });
+
+  it('reads the names and the address only where the shop filled them in, and the courier of a delivery photo', () => {
+    const body = delivered();
+    Object.assign(body.Destinatario as object, { Nombre: 'Persona Inventada', Calle: 'Avenida Inventada', Numero: '.', Colonia: '.' });
+    Object.assign(body.Remitente as object, { Empresa: 'Tienda Inventada' });
+    const photos = body.Movimientos[0]!.Evidencias as Record<string, unknown>[];
+    photos.forEach((photo) => { photo.act_user = 'MENSAJERO INVENTADO'; });
+    const result = parseTiui(body, DELIVERED);
+    expect(result).toMatchObject({ receiver_name: 'Persona Inventada', receiver_address: 'Avenida Inventada\n00000 Ciudad de México',
+      sender_name: 'Tienda Inventada', courier_name: 'MENSAJERO INVENTADO' });
+    for (const value of ['Persona Inventada', 'Avenida Inventada', 'MENSAJERO INVENTADO']) expect(viewerText(result)).not.toContain(value);
+    photos.forEach((photo) => { photo.for = 'RECOLECCION'; });
+    const bare = parseTiui({ ...body, Destinatario: null, Remitente: { Nombre: '.' } }, DELIVERED);
+    for (const field of ['receiver_name', 'receiver_address', 'sender_name', 'courier_name']) expect(bare, field).not.toHaveProperty(field);
   });
 
   it('asks the guide service for the folio with its hyphens, as typed with spaces or not', async () => {

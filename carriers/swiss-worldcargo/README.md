@@ -46,11 +46,12 @@ A lookup that fails to reach the portal or hangs starts over once with a new gue
   left. A manifest keeps the stage before it; an arrival notice or a delivery away from the waybill's destination is
   a step on the way.
 - The wording is the reply's own and names the flight, its date and its leg.
+- The booking's product is the service, and its weight is read in kilograms (`K`), the whole waybill's.
 
 ## Limitations
 
 - Only the latest milestone is read for a booking behind the reCAPTCHA.
-- Pieces, weights, the flight schedule and delay notes are not kept.
+- Pieces, the flight schedule and delay notes are not kept.
 - When several bookings hold the waybill, the first one in force is read.
 
 ## Links

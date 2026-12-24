@@ -34,7 +34,8 @@ lookup that fails to reach the tracker or hangs gets one more try.
 - The script skips a step dated 1970-01-01 01:00:00, the system's empty date; the adapter does too.
 - A step's time has no zone and is kept as a wall clock, as the page shows it.
 - The first result names the site that produced the mailing and carries the coordinates the page maps
-  for a delivery; neither is read. Nor are the steps' notes, which can name who took the item.
+  for a delivery; neither is read. The page writes each step's note under it; the delivery's is kept,
+  as it can say who took the item, and the others are not.
 - For a judicial act, the reply also names its notice of deposit or notification (CAD or CAN) and
   their barcodes, which are other items; the adapter does not follow them.
 - The reply does not repeat the barcode, so it cannot be checked against it.

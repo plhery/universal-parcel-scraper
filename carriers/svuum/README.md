@@ -32,7 +32,8 @@ to reach the tracker or hangs gets one more try.
 - The tracker writes a status's time to the minute in twelve-hour time, as "Oct-21-2026 10:22 AM", on
   the company's clock without a zone, and the page shows it unchanged, so it is kept as a wall clock.
   The layout FarEye writes for [E24](../e24metro-ca/README.md), "2026-08-04 14:28:57", reads too.
-- The order's details and the statuses' remarks are not kept.
+- The order's details, which the public sample's reply leaves empty, are not kept, nor the statuses' remarks,
+  which repeat their clocks.
 
 ## Links
 

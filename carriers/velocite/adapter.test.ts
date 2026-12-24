@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { normalizeVelociteNumber, parseVelociteReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -19,10 +20,16 @@ describe('Vélocité', () => {
     });
   });
 
-  it('never keeps the signature', () => {
-    const signed = parseVelociteReply(reply({ signature: 'SIGNATURE-PLACEHOLDER <img src="data:image/png;base64,AAAA">' }), '123-1234567');
-    expect(JSON.stringify(signed)).not.toMatch(/SIGNATURE-PLACEHOLDER|base64/);
-    expect(signed).not.toHaveProperty('signed_by');
+  it('reads who signed for a delivery where the signature is a name, and never a picture', () => {
+    const signed = parseVelociteReply(reply({ signature: 'Inventée Signataire' }), '123-1234567');
+    expect(signed).toMatchObject({ signed_by: 'Inventée Signataire' });
+    expect(viewerText(signed)).not.toContain('Inventée Signataire');
+    for (const signature of ['', null, 'Nom <img src="data:image/png;base64,AAAA">', 'data:image/png;base64,AAAA', 'https://example.invalid/signature.png', '12']) {
+      const result = parseVelociteReply(reply({ signature }), '123-1234567');
+      expect(result, String(signature)).not.toHaveProperty('signed_by');
+      expect(JSON.stringify(result)).not.toMatch(/base64|example\.invalid/);
+    }
+    expect(parseVelociteReply(reply({ status: 'En cours', signature: 'Inventée Signataire' }), '123-1234567')).not.toHaveProperty('signed_by');
   });
 
   it('reads the dates the dispatch may write, a day alone as a day, and a status without a date as a summary', () => {

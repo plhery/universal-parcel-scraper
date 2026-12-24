@@ -1,0 +1,11 @@
+{
+  "data.awbInfo.awbBookingDate": "When the parcel was booked, for which a result has no field.",
+  "data.awbInfo.awbSenderName": "The sender's name, which the service leaves empty. Only a test fills it.",
+  "data.awbInfo.dispatchBagCode": "The bag the parcel flew in, shared with other parcels.",
+  "data.awbInfo.partnerLastMileDisplay": "The partner's label. It names a brand several carriers share, as DHL's.",
+  "data.awbInfo.partnerLastMileTrackingUrl": "A link to the partner's page, which can carry an access key.",
+  "data.awbInfo.vendorId": "The seller's account at ShipGlobal.",
+  "data.trackingInfo[].awbHistoryId": "ShipGlobal's own key for the scan.",
+  "data.trackingInfo[].awbId": "ShipGlobal's own key for the parcel.",
+  "errors[]": "The error of a refused lookup, which its state tells."
+}

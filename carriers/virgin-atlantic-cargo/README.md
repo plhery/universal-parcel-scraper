@@ -27,7 +27,7 @@ myVS (`https://myvs.virginatlanticcargo.com/app/offerandorder/`) is Accelya's Of
 
 ## Limitations
 
-- Pieces, weights, the flight schedule and delay notes are not kept.
+- Pieces, the flight schedule and delay notes are not kept.
 - A booking's reply names the agent with its address, e-mail and phone. They are the agent's, not the recipient's, and
   are not kept.
 

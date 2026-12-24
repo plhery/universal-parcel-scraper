@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SHIPAGENT_API, shipAgentLookupUrl } from './adapter.js';
 import { normalizeShipAgentNumber, parseShipAgent } from './parser.js';
 import { statusMap } from './status.js';
@@ -86,14 +87,18 @@ describe('ShipAgent replies', () => {
     // A row the service codes unknown keeps no code, and its "-" is no place.
     expect(events.at(-1)).toEqual({ local_time: '2026-08-03T19:03:16', description: 'Shipment Created, Awaiting Package',
       stage: 'registered', stage_source: 'carrier_map' });
-    // The order's reference and the towns it goes from and to stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/ORDER-REFERENCE|kurukshetra|Haryana/i);
+    expect(result.weight_kg).toBe(0.5);
+    // The order's reference and the town it comes from stay behind, and a scan names the town it goes to.
+    expect(JSON.stringify(result)).not.toMatch(/ORDER-REFERENCE|kurukshetra|Haryana|receiver_address/i);
   });
 
   it('answers ShipGlobal’s AWB itself, naming ShipGlobal without a second number', () => {
     const result = parseShipAgent(fixture(ABROAD), ABROAD_AWB);
     expect(result).toMatchObject({ current_stage: 'delivered', delivery_carrier: 'shipglobal-in' });
     expect(result.delivery_tracking_number).toBeUndefined();
+    // The service also names that courier by its own brand.
+    expect(parseShipAgent(edit(ABROAD, { courierCode: 'ShipAgent Direct DDP', courierName: 'ShipAgent Direct DDP' }), ABROAD))
+      .toMatchObject({ delivery_carrier: 'shipglobal-in', delivery_tracking_number: ABROAD_AWB });
     // An AWB that is not ShipGlobal's shape names no partner.
     expect(parseShipAgent(edit(ABROAD, { awbNumber: 'SG1234' }), ABROAD).delivery_carrier).toBeUndefined();
   });
@@ -103,8 +108,13 @@ describe('ShipAgent replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Delivered', last_update: null, expected_delivery: null, destination_country: 'IN',
-      delivery_carrier: 'delhivery', summary_only: true, events: [],
+      receiver_address: 'Kurukshetra, Haryana', weight_kg: 0.25, delivery_carrier: 'delhivery', summary_only: true, events: [],
     });
+    const other = parseShipAgent(edit(DOMESTIC, { destination: 'Sampletown, Sample State', billedWeightKg: null }), DOMESTIC);
+    expect(other.receiver_address).toBe('Sampletown, Sample State');
+    expect(other).not.toHaveProperty('weight_kg');
+    expect(viewerText(other)).not.toContain('Sampletown');
+    expect(parseShipAgent(edit(DOMESTIC, { destination: null }), DOMESTIC)).not.toHaveProperty('receiver_address');
     // A courier the catalog does not know names no partner.
     expect(parseShipAgent(edit(DOMESTIC, { courierName: 'Some Local Courier' }), DOMESTIC).delivery_carrier).toBeUndefined();
   });

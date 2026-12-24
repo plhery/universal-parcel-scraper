@@ -31,6 +31,12 @@ function readStage(row: unknown): CarrierEvent | undefined {
   return { description, ...(location && { location }), ...readDate(row.date) };
 }
 
+/** The waybill's weight, which the page writes in kilograms on each stage: only when every stage that has one gives the same. */
+function weightOf(stages: readonly unknown[]): number | undefined {
+  const weights = new Set(stages.map((stage) => (isRecord(stage) ? Number(stage.weight ?? 0) : 0)).filter((weight) => weight > 0));
+  return weights.size === 1 ? [...weights][0] : undefined;
+}
+
 const digits = (value: string) => value.replace(/\D/g, '');
 
 /** Reads `GET /api/cargo-tracking/421-<serial>`; an empty reply is S7 Cargo's answer for a waybill it does not know. */
@@ -52,11 +58,13 @@ export function parseTracking(body: string, awb: string): CarrierResult {
   const events = data.stages.map(readStage).filter((event): event is CarrierEvent => event !== undefined);
   const current = events[0];
   if (!current) throw new IndeterminateError(provider, 'S7 Cargo listed the air waybill without stages', { reason: 'listed' });
+  const weight = weightOf(data.stages);
   return {
     status: 'unknown',
     last_status_text: current.description ?? null,
     ...(current.time && { last_update: current.time }),
     ...(current.local_time && { last_update_local: current.local_time }),
+    ...(weight && { weight_kg: weight }),
     events,
   };
 }

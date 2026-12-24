@@ -28,7 +28,11 @@
   "capabilities": [
     "history",
     "location",
-    "expected_delivery"
+    "expected_delivery",
+    "receiver_name",
+    "sender_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.tejcouriers.com/shipment-tracking.php",
@@ -38,17 +42,25 @@
       "status",
       "history",
       "location",
-      "expected_delivery"
+      "expected_delivery",
+      "recipient_name",
+      "sender_name",
+      "destination",
+      "postcodes",
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "expected_delivery"
+      "expected_delivery",
+      "recipient_name",
+      "sender_name",
+      "destination",
+      "postcodes",
+      "weight"
     ],
     "discarded": [
-      "recipient",
-      "sender",
       "phone",
       "proof_of_delivery"
     ],

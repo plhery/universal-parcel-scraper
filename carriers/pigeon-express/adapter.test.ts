@@ -30,8 +30,21 @@ describe('Pigeon Express', () => {
     expect(parsed).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Рекламация', last_update: null, last_update_local: '2026-03-14T10:02:00', expected_delivery: null });
     expect(parsed.events!.every((event) => !event.time && event.stage_source === 'carrier_map')).toBe(true);
+    // The office that accepted the parcel is no pickup point.
     expect(JSON.stringify(parsed)).not.toContain('Примерна');
     expect(parsePigeonReply(found.replace(/"400000000101"/u, '"400000000101-1"'), '400000000101-1').events).toHaveLength(8);
+  });
+
+  it('reads the weight and the office the parcel waits at or was collected from', () => {
+    const at = (last: number, fields: Record<string, unknown> = {}) => parsePigeonReply(withData({ history: result.data.history.slice(0, last)
+      .map((event: Record<string, unknown>) => (event.status_code === 'shipment_delivered_to_office' ? { ...event, ...fields } : event)) }), '400000000101');
+    expect(at(8)).toMatchObject({ current_stage: 'delivered', weight_kg: 1 });
+    const waiting = at(6, { office_address: 'ул. Измислена 2, Пловдив' });
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Офис Пловдив\nул. Измислена 2, Пловдив' });
+    expect(at(7)).toMatchObject({ current_stage: 'delivered', pickup_point: 'Офис Пловдив' });
+    expect(at(6, { office: null, location: 'Пловдив' })).not.toHaveProperty('pickup_point');
+    expect(at(4)).not.toHaveProperty('pickup_point');
+    expect(parsePigeonReply(withData({ total_weight: '0.000' }), '400000000101')).not.toHaveProperty('weight_kg');
   });
 
   it('names a linked event as the page does, leaves an unknown code unstaged, keeps the reply\'s order in a shared minute and reads the expected date', () => {

@@ -1,0 +1,20 @@
+{
+  "meta.msg": "The service's own word for a completed request.",
+  "meta.request_uri": "The name of the lookup that answered.",
+  "response.cnt[].*": "The counters the page draws above the history, one for each state with its name in four languages.",
+  "response.data[].data[].caption": "The scan's wording in Chinese; the Spanish one is read.",
+  "response.data[].data[].caption_pt": "The scan's wording in Portuguese; the Spanish one is read.",
+  "response.data[].data[].caption_es[]": "A changed reply made up by a test.",
+  "response.data[].data[].color": "The colour the page draws the scan in.",
+  "response.data[].data[].driver_id": "The staff number of the courier, whose name the reply doesn't give.",
+  "response.data[].data[].id": "The tracker's own key for the scan.",
+  "response.data[].data[].network_info.work_time[].*": "The opening hours of the pickup point, which the result has no field for.",
+  "response.data[].data[].sign": "The address of the picture of a signature.",
+  "response.data[].data[].status.code": "A changed reply made up by a test.",
+  "response.data[].data[].status_label": "The tracker's name for the scan's category in Chinese; the scan's own code is read.",
+  "response.data[].data[].status_label_en": "The tracker's name for the scan's category in English; the scan's own code is read.",
+  "response.data[].data[].status_label_es": "The tracker's name for the scan's category in Spanish; the scan's own code is read.",
+  "response.data[].data[].status_label_pt": "The tracker's name for the scan's category in Portuguese; the scan's own code is read.",
+  "response.data[].ref": "The sender's own reference, which belongs to the sender's carrier.",
+  "response.data[].status": "The category of the parcel again, which its newest scan gives."
+}

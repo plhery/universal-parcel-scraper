@@ -17,14 +17,15 @@ ysf56.com, whose tracking page is `www.ysf56.com/track/`.
 - Rows are read as the page reads them: sorted latest first, each with its wall clock, text and place. The record's
   own status stages the parcel as delivered (3) or returned (8) only when no row is staged.
 - The record's track number is read as the last-mile number when it differs from the one asked. Who signed is read on a
-  delivered record. The destination and delivery date are left out, as no found record has been seen.
+  delivered record, and the destination country as a code or a name. The page's template hides the weight and writes
+  it in kilograms, which is read. The delivery date is left out: its row gives the same clock.
 - A record with no row yet is listed without a history.
 
 ## Limitations
 
 - No YSF parcel has been seen found under a public number: the found reply is read as the tracking page reads it, and
   rows are staged by the shared wording rules. The live check covers the route and its not-found answer.
-- No delivery estimate. The reply carries a weight that the page hides, which is not read.
+- No delivery estimate.
 
 ## Numbers
 

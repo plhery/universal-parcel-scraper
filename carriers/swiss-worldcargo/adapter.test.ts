@@ -86,6 +86,19 @@ describe('SWISS WorldCargo air waybills', () => {
     expect(parseSwissWorldCargo(withMilestones(1, undefined, 'MIA'), WAYBILL)).toMatchObject({ provider_code: 'NFD', current_stage: 'in_transit' });
   });
 
+  it('reads the product booked and the whole waybill’s weight, only when it is in kilograms', () => {
+    expect(parseSwissWorldCargo(found, WAYBILL)).toMatchObject({ service_name: 'General Cargo', weight_kg: 145 });
+    const weighed = (quantityInfo: unknown) => {
+      const data = structuredClone(found) as { data: { orderItems: { orderItem: { productInfo: { airCapacity: Record<string, unknown> } }[] } } };
+      Object.assign(data.data.orderItems.orderItem[0]!.productInfo.airCapacity, { cargoInfo: { quantityInfo }, product: null });
+      return parseSwissWorldCargo(data, WAYBILL);
+    };
+    for (const quantity of [[{ weight: { value: 145, unit: { code: 'L' } } }], [{ weight: { value: 0, unit: { code: 'K' } } }], [], null]) {
+      expect(weighed(quantity)).not.toHaveProperty('weight_kg');
+    }
+    expect(weighed(null)).not.toHaveProperty('service_name');
+  });
+
   it('requires the requested waybill in the search and the booking', () => {
     expect(bookingReference(search, WAYBILL, swissPortal)).toBe('10000001');
     expect(() => bookingReference(search, '72400000011', swissPortal)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -143,7 +156,7 @@ describe('SWISS WorldCargo air waybills', () => {
     await expect(tracker(guarded(listed)).track({ number: '724-79128976' })).resolves.toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'DLV',
       last_status_text: 'Delivered to the Consignee', last_update: null, last_update_local: '2026-02-02T18:52', expected_delivery: null,
-      history_truncated: true,
+      service_name: 'General Cargo', weight_kg: 31, history_truncated: true,
       events: [{ local_time: '2026-02-02T18:52', description: 'Delivered to the Consignee', provider_code: 'DLV', location: 'BOS',
         stage: 'delivered', stage_source: 'carrier_map' }],
     });

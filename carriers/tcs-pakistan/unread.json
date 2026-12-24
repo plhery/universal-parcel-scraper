@@ -1,0 +1,8 @@
+{
+  "responseData.deliveryinfo[].allowshow": "A flag for TCS's page that says whether to draw the delivery record.",
+  "responseData.deliveryinfo[].station": "The TCS station of a delivery record; the records repeat checkpoints in other words, so they are no scans of their own.",
+  "responseData.shipmentinfo[].bookingdate": "The day the parcel was booked, without a time, which the result has no field for.",
+  "responseData.shipmentinfo[].origin": "The town the parcel was sent from, which the result has no field for; the first scan names it.",
+  "responseData.shipmentinfo[].referenceno": "The shop's own reference for the order, which the result has no field for.",
+  "responseData.traceid": "The service's identifier of the request."
+}

@@ -1,0 +1,5 @@
+{
+  "Results[].City": "The town of the site that printed the mailing, not of a step.",
+  "Results[].Latitude": "Where the page puts the delivery on its map, given with the site that printed the mailing. A result has no field for it.",
+  "Results[].Longitude": "Where the page puts the delivery on its map, given with the site that printed the mailing. A result has no field for it."
+}

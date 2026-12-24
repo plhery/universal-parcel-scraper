@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseXtracReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -30,6 +31,19 @@ describe('X-TRAC', () => {
     ]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
       last_status_text: 'Out for Delivery', last_update: '2025-11-23T13:05:00.000Z', expected_delivery: null });
+  });
+
+  it('reads the country and the town with its postcode that the tracking page shows as the destination', () => {
+    const read = (row: Record<string, unknown>) => parseXtracReply(withRow(row), 'EXTRA00000000017');
+    const result = read({ deliveryCity: 'Inventedville', deliveryState: 'IL', postCode: '00000' });
+    expect(result).toMatchObject({ destination_country: 'US', receiver_address: 'Inventedville, IL 00000' });
+    expect(viewerText(result)).not.toContain('Inventedville');
+    expect(read({ deliveryCity: 'Inventedville', deliveryState: 'IL' })).toMatchObject({ receiver_address: 'Inventedville, IL' });
+    // A scan already names the town.
+    expect(read({ deliveryCity: 'Example City', deliveryState: 'IL' })).not.toHaveProperty('receiver_address');
+    const bare = read({ deliveryCountry: null });
+    expect(bare).not.toHaveProperty('receiver_address');
+    expect(bare).not.toHaveProperty('destination_country');
   });
 
   it('reads the parcel’s stage from its status code', () => {

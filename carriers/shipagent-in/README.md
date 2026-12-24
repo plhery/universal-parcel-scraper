@@ -26,7 +26,9 @@ or the AWB of the courier it booked.
   destination's at delivery, so they are kept without an offset.
 - Rows the service codes `unknown` take their stage from their wording; the shipment's status then
   comes from the newest row.
-- The order's reference, the towns it goes from and to, its weight and its payment mode stay behind.
+- The town it goes to is kept when no scan names it, and the billed weight, whose key gives the unit.
+  The order's reference, the town it comes from and its payment mode stay behind.
+- The service names the ShipGlobal courier by ShipGlobal's code or by its own brand, "ShipAgent Direct DDP".
 - Detection offers no rule: ShipAgent's references follow no published format, and the AWBs belong
   to their couriers.
 

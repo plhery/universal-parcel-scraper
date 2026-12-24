@@ -1,0 +1,14 @@
+{
+  "data[].ChannelId": "The number of the line the parcel goes by, without its name.",
+  "data[].CreateOrderChannelId": "The number of the line the order was made for, without its name.",
+  "data[].LastGetTime": "When XingYunYi last asked the line for scans.",
+  "data[].LogisticsStatus": "The shipment's status as a number that no page explains; its word is read from LatestLogisticsStatus.",
+  "data[].OrderStatusDec": "The order's own status, which reads cancelled for every order, delivered ones too.",
+  "data[].ReceiveTime": "When XingYunYi took the parcel in; the page doesn't show it, and a scan tells the step.",
+  "data[].SenderCountryCode": "The country the parcel was sent from, which the result has no field for.",
+  "data[].SignDay": "How many days a delivered parcel took, which the result has no field for.",
+  "data[].TargetTime": "A time that comes with delivered orders; the page doesn't show it and nothing says what it marks.",
+  "data[].TransferNumber": "XingYunYi's own number again; the line's is read from TrackingNumber.",
+  "data[].TriggerTime": "The clock of the newest row, which the scans give.",
+  "message": "The service's own word for a completed request."
+}

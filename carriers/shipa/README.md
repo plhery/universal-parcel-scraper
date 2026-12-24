@@ -30,7 +30,9 @@ Delivery's tracking page makes.
 - `Pending Delivery Confirmation` and `Rescheduled` follow the status before them within a
   second and move nothing, so they have no stage and the status before them sets the current
   one.
-- The location is the town the page shows. The courier or hub name beside it is not kept.
+- The location is the town the page shows. The name beside it is the courier's on the round, which is
+  kept, and a hub's or a collecting courier's elsewhere, which is not. A parcel on its way back to the
+  shop names no courier.
 - The estimated arrival is the day the page shows, read in the country of the Shipa office
   that handles the order. Like the page, the adapter drops it once the parcel is delivered,
   and also once it goes back to the shop or the day is past.

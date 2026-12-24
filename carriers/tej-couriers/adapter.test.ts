@@ -9,6 +9,7 @@ import { adapter, TEJ_TRACKING_URL, TejTracker } from './adapter.js';
 import { normalizeTejNumber, parseTej, tejClock, tejWording } from './parser.js';
 import { statusMap, tejStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '10000017';
 const IN_TRANSIT = '20000024';
@@ -122,10 +123,22 @@ describe('Tej Couriers HTTP adapter', () => {
     expect(unreadable.expected_delivery).toBeNull();
   });
 
-  it('keeps no sender, receiver, courier, phone number, postcode, weight or proof-of-delivery link', () => {
+  it('reads both names, the town with its postcode and the weight in kilograms', () => {
+    const shipped = (fields: Row) => parseTej(edited('in-transit', (shipment) => { Object.assign(shipment, fields); }), IN_TRANSIT);
+    const result = shipped({ Cnee: 'INVENTED RECIPIENT', Cnor: 'INVENTED SHOP', Dest: 'INVENTED TOWN', Pincode: '999999', Wt: '1.250' });
+    expect(result).toMatchObject({ receiver_name: 'INVENTED RECIPIENT', sender_name: 'INVENTED SHOP',
+      receiver_address: 'INVENTED TOWN 999999', weight_kg: 1.25 });
+    expect(viewerText(result)).not.toContain('INVENTED RECIPIENT');
+    expect(viewerText(result)).not.toContain('INVENTED TOWN');
+    expect(shipped({ Dest: 'INVENTED TOWN', Pincode: null })).toMatchObject({ receiver_address: 'INVENTED TOWN' });
+    const bare = shipped({ Cnee: '', Cnor: null, Pincode: '0', Wt: '0' });
+    for (const field of ['receiver_name', 'sender_name', 'receiver_address', 'weight_kg']) expect(bare, field).not.toHaveProperty(field);
+  });
+
+  it('keeps no courier, phone number or proof-of-delivery link', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       const text = JSON.stringify(parseTej(fixture(name), number));
-      expect(text, name).not.toMatch(/SENDER|RECEIVER|COURIER|Self|Mob|9000|000000|0\.500|example\.invalid|pod\//);
+      expect(text, name).not.toMatch(/COURIER|Self|Mob|9000|000000|example\.invalid|pod\//);
     }
     expect(tejWording('Delivery Done - Received By SAMPLE NAME (Self) Mob: 9000000000', 'delivered')).toBe('Delivery Done');
     expect(tejWording('RunSheet Prepared By SAMPLE NAME', 'out_for_delivery')).toBe('RunSheet Prepared');

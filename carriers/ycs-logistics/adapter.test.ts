@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, YCS_API, YcsTracker } from './adapter.js';
 import { normalizeYcsNumber, parseYcs } from './parser.js';
 import { statusMap, ycsMappedStage, ycsRelayedPlace, ycsStage } from './status.js';
@@ -68,7 +69,7 @@ describe('YCS Logistics HTTP adapter', () => {
       ['2026-05-11T04:20:15+08:00', null, '0', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    // Who entered each scan, the merchant's order number, the weight and the size are not kept.
+    // Who entered a station's or HCT's scan, the merchant's order number, the weight and the size are not kept.
     expect(JSON.stringify(result)).not.toMatch(/樣本人員|HCT樣本|C00000000000000|\(30,20,5\)|weight|來回件/);
   });
 
@@ -117,6 +118,29 @@ describe('YCS Logistics HTTP adapter', () => {
     expect(piece).toMatchObject({ current_stage: 'delivered', last_status_text: '已配達', delivered_at: '2026-07-02T11:15:00+08:00' });
     expect(piece.events).toHaveLength(4);
     expect(() => parseYcs(keyed('pieces', `${BILL}03`), `${BILL}03`)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('names the driver of the delivery round, and no one who collected or sorted the parcel', () => {
+    const titled = (title: unknown, extra: Row = {}) => parseYcs(changed('in-transit', (shipment) => {
+      shipment.status.push({ ...shipment.status[3], status_type: '人員配送中', code: 601, Date1: '2026-06-04 08:10:00', user: { id: 0, title }, ...extra });
+    }), IN_TRANSIT);
+    const round = titled('樣本二站-司機-樣本司機');
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '樣本司機' });
+    expect(viewerText(round)).not.toContain('樣本司機');
+    for (const other of ['', null, '樣本二站-倉管-樣本人員', '樣本二站-司機-', '樣本二站-司機-D12', 'HCT樣本(小物)']) {
+      expect(titled(other), String(other)).not.toHaveProperty('courier_name');
+    }
+    expect(titled('樣本二站-司機-樣本司機', { agents: 1 })).not.toHaveProperty('courier_name');
+    // The driver of the pickup is not the round's.
+    expect(parseYcs(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_name');
+  });
+
+  it('gives a bill’s number with its pieces’ when the reply lists them all', () => {
+    const pieces = [`${BILL}01`, `${BILL}02`];
+    expect(parseYcs(fixture('pieces'), BILL)).toMatchObject({ shipment_number: BILL, piece_numbers: pieces });
+    expect(parseYcs(keyed('pieces', pieces[0]!), pieces[0]!)).toMatchObject({ shipment_number: BILL, piece_numbers: pieces });
+    expect(parseYcs(changed('pieces', (shipment) => { shipment.info.numOfPackage = 3; }), BILL)).not.toHaveProperty('piece_numbers');
+    expect(parseYcs(fixture('delivered'), DELIVERED)).not.toHaveProperty('shipment_number');
   });
 
   it('reads a one-piece bill by its number with the piece’s two digits', () => {

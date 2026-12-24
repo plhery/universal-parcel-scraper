@@ -16,6 +16,10 @@ const NUMBER = /^\d{11}(?:\d{2})?$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ZONE = 'Asia/Taipei';
+// The account that entered a scan: "<station>-司機-<name>" for a driver, in Chinese or Latin letters.
+const DRIVER = /^[^-]+-司機-(\p{Script=Han}{2,5}|\p{Script=Latin}[\p{Script=Latin} .'’]{1,40})$/u;
+// Scans a driver enters on the parcel's round to its recipient.
+const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 const MAX_PIECES = 99;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -52,12 +56,13 @@ function scanTime(row: Record<string, unknown>): { time: string; at: number } {
   return { time: zoned.toISO({ suppressMilliseconds: true }), at: zoned.toMillis() };
 }
 
-interface Row { event: CarrierEvent; at: number; order: number; estimate: string }
+interface Row { event: CarrierEvent; at: number; order: number; estimate: string; driver: string }
 
 /**
  * One scan: the label or sentence, the station in charge and the code. A row
  * HCT relays (`agents`) is placed at the branch its sentence names, not at the
- * YCS station that handed the parcel over. Who entered the scan is not kept.
+ * YCS station that handed the parcel over. Of who entered the scan, only the
+ * driver of a delivery round is read.
  */
 function projectRow(row: unknown, order: number): Row {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'YCS returned an invalid scan');
@@ -65,7 +70,8 @@ function projectRow(row: unknown, order: number): Row {
   if (!description) throw new SchemaError(PROVIDER, 'YCS returned a scan without its status');
   const code = cleanScalar(row.code, 16);
   const agent = cleanScalar(row.agents, 8);
-  const location = ycsRelayedPlace(description) ?? (agent && agent !== '0' ? '' : text(row, 'company', 60));
+  const relayed = Boolean(agent) && agent !== '0';
+  const location = ycsRelayedPlace(description) ?? (relayed ? '' : text(row, 'company', 60));
   const { time, at } = scanTime(row);
   const estimate = text(row, 'estimated_date', 16);
   const staged = ycsStage(description);
@@ -78,7 +84,15 @@ function projectRow(row: unknown, order: number): Row {
   };
   // Parsing in UTC checks the calendar digits only; the day stays a local date.
   const day = DATE.test(estimate) && DateTime.fromISO(estimate, { zone: 'UTC' }).isValid ? estimate : '';
-  return { event, at, order, estimate: day };
+  const driver = !relayed && staged && ON_ROUND.has(staged.stage) && isRecord(row.user) ? DRIVER.exec(cleanScalar(row.user.title, 120))?.[1] : '';
+  return { event, at, order, estimate: day, driver: driver ?? '' };
+}
+
+/** The bill's number and its pieces', when the reply lists as many as the bill has. */
+function shipmentNumbers(entry: Record<string, unknown>, info: Record<string, unknown>): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const bill = cleanScalar(info.systemNumber, 64);
+  const pieces = isRecord(entry.batchs) ? Object.keys(entry.batchs) : [];
+  return pieces.length > 1 && String(pieces.length) === cleanScalar(info.numOfPackage, 8) ? { shipment_number: bill, piece_numbers: pieces } : {};
 }
 
 function scans(value: unknown): unknown[] {
@@ -155,6 +169,7 @@ export function parseYcs(payload: unknown, raw: string): CarrierResult {
   // The day a station expects to deliver, which YCS sets when it sends the parcel on.
   const estimate = done ? '' : sorted.find((row) => row.estimate)?.estimate ?? '';
   const sender = text(info, 'full_name', 120);
+  const driver = stage && ON_ROUND.has(stage) ? sorted.find((row) => row.driver)?.driver : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -163,6 +178,8 @@ export function parseYcs(payload: unknown, raw: string): CarrierResult {
     expected_delivery: estimate || null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(driver ? { courier_name: driver } : {}),
+    ...shipmentNumbers(entry, info),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

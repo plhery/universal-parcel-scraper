@@ -13,6 +13,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 
@@ -117,6 +118,9 @@ export function parseYsfReply(body: string, raw: string): CarrierResult {
   const stage = (lead?.stage as Stage | undefined) ?? RECORD_STAGES[status];
   const partner = compact(record.cNum);
   const signedBy = status === 3 ? text(record.signature, 120) : '';
+  const country = countryCode(record.cDes);
+  // The page's template writes the weight in kilograms.
+  const weight = Number(record.fWeight);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -126,6 +130,8 @@ export function parseYsfReply(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(partner && partner !== number && /^[A-Z0-9]{4,40}$/.test(partner) ? { delivery_tracking_number: partner } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(Number.isFinite(weight) && weight > 0 ? { weight_kg: weight } : {}),
     events,
   };
 }

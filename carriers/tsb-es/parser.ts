@@ -1,7 +1,7 @@
 import { ChallengeError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { epochMillisTime } from '../../core/time/index.js';
+import { countryCode, epochMillisTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { tsbSituation, tsbState, tsbStep } from './status.js';
@@ -53,13 +53,20 @@ function moment(value: unknown): { iso: string; timestamp: number } | null {
   return at;
 }
 
-/** The recipient as the page shows them: the name, then the street and the postcode with the town. */
-function recipientOf(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/**
+ * The people and the weight as the page shows them: the recipient's name, then the street and the postcode with the town;
+ * the sender's name; and `kilos`, which the page writes with "kg".
+ */
+function detailsOf(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country' | 'sender_name' | 'weight_kg'> {
   const name = clean(shipment.nombreDestinatario, 120);
+  const sender = clean(shipment.nombreRemitente, 120);
   const address = isRecord(shipment.direccionDestinatario) ? shipment.direccionDestinatario : {};
   const town = [cleanScalar(address.codigoPostal, 16), clean(address.poblacion, 80)].filter(Boolean).join(' ');
   const lines = [clean(address.direccion, 200), town].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines } : {}) };
+  const country = countryCode(address.pais);
+  const { kilos } = shipment;
+  return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines } : {}), ...(country ? { destination_country: country } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...(typeof kilos === 'number' && kilos > 0 ? { weight_kg: kilos } : {}) };
 }
 
 export function parseTsb(payload: unknown, rawNumber: string, language: TsbLanguage = 'es'): CarrierResult {
@@ -109,7 +116,7 @@ export function parseTsb(payload: unknown, rawNumber: string, language: TsbLangu
   const delivered = stage === 'delivered' ? events.find(event => event.provider_code === 'entrega')?.time : undefined;
   const summary = { status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
     last_status_text: state?.status[language] ?? events[0]!.description!,
-    ...(state && events[0]?.provider_code !== state.code ? { provider_code: state.code } : {}), ...recipientOf(shipment) };
+    ...(state && events[0]?.provider_code !== state.code ? { provider_code: state.code } : {}), ...detailsOf(shipment) };
   if (!events.length) return { ...summary, last_update: null, expected_delivery: null, summary_only: true, events: [] };
   return { ...summary, last_update: events[0]!.time ?? null, expected_delivery: null, ...(delivered ? { delivered_at: delivered } : {}), events };
 }

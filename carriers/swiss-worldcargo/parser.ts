@@ -164,11 +164,21 @@ export function parseSearchedMilestone(data: unknown, number: string, portal: Of
   return { ...historyOf(searchedItem(data, number, portal), portal), history_truncated: true };
 }
 
+/** The whole waybill's weight, which the portal lists once in kilograms, Cargo-IMP's unit `K`. */
+function bookedWeight(quantities: unknown): number {
+  const weight = Array.isArray(quantities) && quantities.length === 1 ? field(quantities[0], 'weight') : undefined;
+  const value = field(weight, 'value');
+  return field(field(weight, 'unit'), 'code') === 'K' && typeof value === 'number' && value > 0 ? value : 0;
+}
+
 function historyOf(item: Record<string, unknown>, portal: OfferAndOrderPortal): CarrierResult {
   const milestones = field(field(item.fulfillmentInfo, 'serviceInfo'), 'milestone') ?? [];
   if (!Array.isArray(milestones) || milestones.length > MAX_MILESTONES) return invalid(portal, 'returned invalid milestones');
 
-  const destination = clean(field(field(field(item.productInfo, 'airCapacity'), 'destination'), 'code'), 10).toUpperCase();
+  const booked = field(item.productInfo, 'airCapacity');
+  const destination = clean(field(field(booked, 'destination'), 'code'), 10).toUpperCase();
+  const service = clean(field(field(field(booked, 'product'), 'product'), 'description'), 80);
+  const weight = bookedWeight(field(field(booked, 'cargoInfo'), 'quantityInfo'));
   const seen = new Set<string>();
   // Stations write on their own clocks, so the reply's order is the history's order.
   const events = milestones.map(milestone => eventOf(milestone, portal)).filter(event => {
@@ -193,6 +203,8 @@ function historyOf(item: Record<string, unknown>, portal: OfferAndOrderPortal): 
     last_update: null,
     last_update_local: current.local_time!,
     expected_delivery: null,
+    ...(service && { service_name: service }),
+    ...(weight && { weight_kg: weight }),
     events,
   };
 }

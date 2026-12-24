@@ -30,7 +30,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://txfba.com/",
@@ -46,12 +48,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "destination_country",
       "delivery_tracking_number"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

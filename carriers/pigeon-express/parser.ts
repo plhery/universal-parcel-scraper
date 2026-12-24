@@ -5,11 +5,13 @@
  * The shipment carries its reference (`tracking_number`), its expected delivery date ("25.07.2026") and its
  * `history`, oldest first: each event's `status_code`, its name (`status_name`, else `operation`), `date`
  * ("2026-07-20 14:32"), `location` and office, and the shipment it continues under after a redirect or a return.
+ * The page writes `total_weight` in kilograms, and the office's address under its name.
  *
  * An event's date has no zone and the page shows it unchanged, so it is a wall clock.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -110,6 +112,7 @@ export function parsePigeonReply(body: string, raw: string): CarrierResult {
   // The page reverses the history, oldest first, to show it newest first; the sort keeps that order for a shared minute.
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const offices = new Map<CarrierEvent, string>();
   for (const event of [...(history as unknown[])].reverse()) {
     if (!isRecord(event)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid event`);
     const code = text(event.status_code, 80);
@@ -123,7 +126,10 @@ export function parsePigeonReply(body: string, raw: string): CarrierResult {
     const coded = code ? pigeonCodeStage(code) : undefined;
     const worded = coded ? undefined : classifyWording(description, 'in_transit');
     const staged = coded ? { stage: coded, stage_source: 'carrier_map' } : worded!.source !== 'none' ? { stage: worded!.stage, stage_source: worded!.source } : {};
-    events.push({ local_time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}), ...staged });
+    const kept: CarrierEvent = { local_time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}), ...staged };
+    events.push(kept);
+    const office = text(event.office, 160);
+    if (office) offices.set(kept, [office, text(event.office_address, 300)].filter(Boolean).join('\n'));
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -135,6 +141,11 @@ export function parsePigeonReply(body: string, raw: string): CarrierResult {
   const lead = ownStage ? undefined : leadingScan(events, statusMap);
   const stage = ownStage ?? (lead?.stage as Stage | undefined);
   const current = own || latest.provider_code || '';
+  // The office it waits at, or was collected from.
+  const waiting = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')
+    ? events.find((event) => event.stage === 'ready_for_pickup') : undefined;
+  const office = waiting && offices.get(waiting);
+  const weight = Number(text(data.total_weight, 20));
   const expected = NO_EXPECTED_DATE.has(current) || events.some((event) => event.provider_code === 'shipment_delivered_to_recipient')
     ? null : expectedDate(data.expected_delivery_date);
   return {
@@ -144,6 +155,8 @@ export function parsePigeonReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: expected,
+    ...(office ? { pickup_point: office } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
     events,
   };
 }

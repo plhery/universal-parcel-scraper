@@ -1,0 +1,16 @@
+{
+  "corresponsalDestino.*": "TSB's own platform at the destination with its address, phone and e-mail; the public page gives it as a contact, not as a place where the parcel waits.",
+  "corresponsalOrigen.*": "TSB's own platform where the parcel was handed in, with its address, phone and e-mail.",
+  "expedicion.bultos": "The number of parcels, which the result has no field for.",
+  "expedicion.delegacionDestinoRuta": "The number of TSB's platform at the destination.",
+  "expedicion.direccionRemitente.*": "The sender's address, which is never read.",
+  "expedicion.eventos[].objeto1": "The latitude of a delivery's position, which the result has no field for.",
+  "expedicion.eventos[].objeto4": "The longitude of a delivery's position, which the result has no field for.",
+  "expedicion.eventos[].objeto5": "TSB's note on an international departure, whose wording no reply shows.",
+  "expedicion.fechaEntregaConcertada": "The arranged delivery, which the page prints as it comes; no reply shows how the date is written.",
+  "expedicion.imagenesPOD[].url": "A picture of the proof of delivery, which can hold a signature.",
+  "expedicion.observaciones2": "The shipment's remarks; neither the reply nor the page says who wrote them or about what.",
+  "expedicion.tipoPortes": "Who pays the freight, as a letter.",
+  "expedicion.volumen": "The volume, which the result has no field for.",
+  "num[]": "A changed reply made up by a test."
+}

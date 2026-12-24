@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { tejStage, tejSummaryStage } from './status.js';
 
@@ -88,6 +88,21 @@ function cnote(value: unknown): string {
   if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return String(value);
   if (typeof value === 'string' && value.length <= 64) return normalizeTrackingNumber(value.trim());
   throw new SchemaError(PROVIDER, 'Tej Couriers returned a consignment without its number');
+}
+
+/** The shipment details the page's script lists: consignor, consignee, destination, its postcode and a weight in kilograms. */
+function details(shipment: Record<string, unknown>, events: CarrierEvent[]): Partial<CarrierResult> {
+  const named = (value: unknown) => [cleanScalar(value, 200)].find((name) => /\p{L}/u.test(name)) ?? '';
+  const [receiver, sender, town] = [named(shipment.Cnee), named(shipment.Cnor), named(shipment.Dest)];
+  const postcode = /^[1-9]\d{5}$/.exec(cleanScalar(shipment.Pincode, 12))?.[0];
+  const weight = Number(cleanScalar(shipment.Wt, 16));
+  return {
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(postcode ? { receiver_address: `${town} ${postcode}`.trim() }
+      : town && !events.some((event) => event.location === town) ? { receiver_address: town } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
+  };
 }
 
 interface Scan { event: CarrierEvent; at: string; index: number }
@@ -197,6 +212,7 @@ export function parseTej(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: expected,
+    ...details(shipment, events),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

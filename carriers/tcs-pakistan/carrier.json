@@ -32,7 +32,11 @@
     "location",
     "delivered_at",
     "eta",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_name",
+    "signed_by",
+    "sender_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.tcsexpress.com/track/{trackingNumber}",
@@ -49,7 +53,9 @@
       "customer_reference",
       "eta",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -58,11 +64,13 @@
       "delivered_at",
       "eta",
       "offset_timestamps",
-      "signatory"
+      "signatory",
+      "recipient_name",
+      "sender_name",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "booking_details",
       "customer_reference"
     ],

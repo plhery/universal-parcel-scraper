@@ -1,0 +1,22 @@
+{
+  "data.shipment.createdAt": "When the order was made, for which a result has no field.",
+  "data.shipment.deliveredAt": "When it was delivered. Written as UTC, as the scans are, whose clocks turn out to be local.",
+  "data.shipment.pickedUpAt": "When it was collected, which a scan tells.",
+  "data.shipment.deliveryType": "Whether the parcel goes out or comes back, in words. Only forward deliveries were seen.",
+  "data.shipment.shipmentType": "Whether the parcel goes out or comes back, as a code. Only forward deliveries were seen.",
+  "data.shipment.destinationHub": "The town it goes to again.",
+  "data.shipment.logisticsPartner": "The courier's name again, which is read.",
+  "data.shipment.orderReference": "The shop's own number for the order, for which a result has no field.",
+  "data.shipment.origin": "The town it comes from, for which a result has no field.",
+  "data.shipment.originCountry": "The country it comes from, for which a result has no field.",
+  "data.shipment.paymentLabel": "Whether the order is prepaid or paid on delivery, for which a result has no field.",
+  "data.shipment.paymentMode": "Whether the order is prepaid or paid on delivery, as a code.",
+  "data.shipment.pieces": "The number of parcels, for which a result has no field.",
+  "data.shipment.statusCategory": "The group of the status, which its code tells more finely.",
+  "data.shipment.trackingSource": "The part of ShipAgent's own system that gave the reply.",
+  "data.timeline[].statusLabel": "The name of a row's code. The row's own wording is read.",
+  "error.status": "The HTTP status of an error reply, repeated.",
+  "error.timestamp": "When the service wrote the error reply.",
+  "error.title": "The heading of an error reply, which its type tells.",
+  "meta.requestId": "The service's own key for the request."
+}

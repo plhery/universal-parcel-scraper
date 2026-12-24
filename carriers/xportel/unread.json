@@ -1,0 +1,11 @@
+{
+  "courierRedirectLink": "The delivering carrier's tracking page; its name and number are read.",
+  "currentStatus.code": "The order's current milestone, which the timeline gives.",
+  "currentStatus.timestamp": "When the current milestone was reached, which the timeline gives.",
+  "error.code": "A word for the kind of error, whose message is read.",
+  "error.correlationId": "The API's own key of the request.",
+  "error.timestamp": "When the API answered.",
+  "pickupDetails.country": "The country the order was sent from, which the result has no field for.",
+  "pickupDetails.state": "The state the order was sent from, which the result has no field for.",
+  "timeline[].checkpoints[].status": "The milestone's name again beside a checkpoint's message, which is read."
+}

@@ -19,7 +19,8 @@ found; any other 404 is a schema failure. `GET /api/Messages/GetFSUData` then li
 Cargo-IMP code, an HTML wording, its station and a time. A waybill without updates is indeterminate.
 
 The times carry no offset, so they stay the station's wall clock. Updates are listed newest first and staged from
-their Cargo-IMP code. The routing, flights, weights and CO2 estimate are not kept.
+their Cargo-IMP code. The routing, flights and CO2 estimate are not kept, nor the weight, which has no unit in the
+reply or on the page.
 
 ## Limitations
 

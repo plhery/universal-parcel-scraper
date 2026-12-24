@@ -2,14 +2,15 @@
  * X-TRAC's tracker. The tracking page asks `www.xtrac-express.com/api/public/tracking/query` for its
  * numbers, which answers code 200 with a row per number it holds: the number (`trackNumber`), a status
  * code (`status`) and the scans (`details`), each with a time X-TRAC's API documentation gives in UTC
- * (`createTime`), a place (`trackLocation`) and words (`trackContent`). A number it does not hold gets
- * no row.
+ * (`createTime`), a place (`trackLocation`) and words (`trackContent`). The page's script also reads the
+ * town, state and postcode the parcel goes to. A number it does not hold gets no row.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/text.js';
+import { countryCode } from '../../core/time/index.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { isXtracWording, NOT_FOUND_CODE, statusMap, xtracCodeStage, xtracStage } from './status.js';
 
@@ -53,6 +54,13 @@ function statusCode(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   if (typeof value !== 'number' || !Number.isInteger(value)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status`);
   return String(value);
+}
+
+/** The town, state and postcode the tracking page shows as the destination; the town alone only until a scan names it. */
+function addressOf(row: Record<string, unknown>, events: CarrierEvent[]): string {
+  const [city, state, postcode] = [text(row.deliveryCity, 80), text(row.deliveryState, 40), cleanScalar(row.postCode, 16)];
+  const scanned = events.some(({ location }) => location === [city, state].filter(Boolean).join(' '));
+  return city && (postcode || !scanned) ? [[city, state].filter(Boolean).join(', '), postcode].filter(Boolean).join(' ') : postcode;
 }
 
 /**
@@ -111,12 +119,16 @@ export function parseXtracReply(body: string, raw: string): CarrierResult {
   const scanned = lead?.stage as Stage | undefined;
   const stage = coded && !(coded === 'in_transit' && scanned && LATER_SCAN_STAGES.has(scanned)) ? coded : scanned;
   const source = stage === coded && coded ? 'carrier_map' : lead?.stage_source ?? 'carrier_map';
+  const country = countryCode(row.deliveryCountry);
+  const address = addressOf(row, events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(country ? { destination_country: country } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

@@ -24,6 +24,7 @@ const SIGNER = /\b(?:received|collected|signed)(?:\s+for)?\s+by\s*[:\-–]?\s*([
 const CONTACT = /\s*\bfor delivery issues\b[\s\S]*$/i;
 const CAPABILITY = /https?:\/\/|mailto:|tel:|\S+@\S+|(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/i;
 const CODE = /\b(?:OTP|PIN)\s*[:=]?\s*\d/i;
+const POSTCODE = /^(?=.*[1-9])[A-Z\d][A-Z\d -]{1,10}$/i;
 
 export function normalizeShipGlobalNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -89,8 +90,8 @@ function eventOf(row: unknown): CarrierEvent {
 
 /**
  * One identity-bound guest reply. All domestic, flight and partner rows are read,
- * with the consignee the page shows; the sender, the postcode, account data and
- * handoff URLs are never projected.
+ * with the consignee the page shows and the consignee's postcode; the sender, account
+ * data and handoff URLs are never projected.
  * The site's foreign scans have no stated zone, so their clocks remain local.
  */
 export function parseShipGlobal(payload: unknown, raw: string): CarrierResult {
@@ -113,6 +114,8 @@ export function parseShipGlobal(payload: unknown, raw: string): CarrierResult {
   const summary = shipGlobalWording(text(info, 'awbStatus'));
   // The page shows this name as the consignee.
   const receiver = text(info, 'awbReceiverName', 200);
+  // The consignee's postcode: the partner's last scans are made at the same one.
+  const postcode = text(info, 'awbPostCode', 40);
   const seen = new Set<string>();
   const events = data.trackingInfo.map(eventOf).filter((event) => {
     const key = JSON.stringify(event);
@@ -147,6 +150,7 @@ export function parseShipGlobal(payload: unknown, raw: string): CarrierResult {
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...(POSTCODE.test(postcode) ? { receiver_address: postcode } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(partner !== number && /^[A-Z0-9]{4,40}$/.test(partner) ? { delivery_tracking_number: partner } : {}),
     ...(events.length > MAX_EVENTS || events.some((event) => !event.time && !event.local_time) ? { history_truncated: true } : {}),

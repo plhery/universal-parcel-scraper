@@ -1,0 +1,5 @@
+{
+  "RecList[].cRNo": "The customer's own reference number.",
+  "RecList[].deliveryDate": "When the parcel was delivered, without a zone; its row gives the same clock.",
+  "cMess": "The service's words for a request it could not complete."
+}

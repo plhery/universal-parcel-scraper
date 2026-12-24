@@ -8,6 +8,7 @@ import { withReturnStates } from '../../core/status/returnState.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SHIPGLOBAL_API, ShipGlobalTracker, shipGlobalLookupUrl } from './adapter.js';
 import { normalizeShipGlobalNumber, parseShipGlobal, SHIPGLOBAL_MAX_BYTES, shipGlobalSigner, shipGlobalWording } from './parser.js';
@@ -75,6 +76,13 @@ describe('ShipGlobal India guest tracking', () => {
     expect(result).not.toHaveProperty('history_truncated');
     expect(evidence(result)).not.toMatch(LEFT_OUT);
     expect(result.events!.at(-1)).not.toHaveProperty('location');
+  });
+
+  it('reads the consignee’s postcode', () => {
+    const at = (awbPostCode: unknown) => parseShipGlobal(changed((payload) => { payload.data.awbInfo.awbPostCode = awbPostCode; }), NUMBER);
+    expect(at('98765-01').receiver_address).toBe('98765-01');
+    expect(viewerText(at('98765-01'))).not.toContain('98765');
+    for (const empty of ['', null, '0', '00000', '-']) expect(at(empty)).not.toHaveProperty('receiver_address');
   });
 
   it('keeps undated rows and leaves a richer enabled provider eligible', () => {

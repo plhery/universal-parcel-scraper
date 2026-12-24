@@ -30,7 +30,8 @@
     "provider_code",
     "delivered_at",
     "eta",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name"
   ],
   "portal": {
     "url": "https://shipa.com/track/?trackingno={trackingNumber}",
@@ -54,12 +55,12 @@
       "delivered_at",
       "offset_timestamps",
       "failed_delivery_reason",
-      "eta"
+      "eta",
+      "driver_name"
     ],
     "discarded": [
       "origin_country",
       "destination_country",
-      "driver_name",
       "coordinates",
       "proof_of_delivery",
       "scheduled_delivery",

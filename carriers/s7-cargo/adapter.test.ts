@@ -22,6 +22,13 @@ it('reads the stages of the requested air waybill newest first, on station clock
   expect(events?.[3]).toEqual({ description: 'Принят к перевозке', location: 'Новосибирск (OVB)', local_time: '2025-01-09T11:00' });
 });
 
+it('reads the weight when the stages agree on it', () => {
+  expect(parseTracking(found, awb).weight_kg).toBe(15);
+  expect(parseTracking(found.replace('"weight": 15', '"weight": 7'), awb)).not.toHaveProperty('weight_kg');
+  expect(parseTracking(found.replace('"weight": 15', '"weight": null'), awb).weight_kg).toBe(15);
+  expect(parseTracking(found.replaceAll('"weight": 15', '"weight": 0'), awb)).not.toHaveProperty('weight_kg');
+});
+
 it('keeps an offset the reply states', () => {
   const stated = found.replace('"2025-01-11T09:40:00"', '"2025-01-11T09:40:00+03:00"');
   expect(parseTracking(stated, awb)).toMatchObject({ last_update: '2025-01-11T09:40:00+03:00' });

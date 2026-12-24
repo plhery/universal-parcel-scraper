@@ -34,13 +34,16 @@ more try.
   scan is described by its own words, else by the page's name for its status, followed by the
   reason the page names, such as no answer at the door.
 - Scan times carry their offset; one without is an unreadable reply.
-- The expected delivery is the day of the planned delivery window, else the last day of the
-  delivery window, while the parcel is still on its way.
+- The expected delivery is the planned delivery window's day with its hours, else the last day of
+  the delivery window, while the parcel is still on its way.
+- The page's header gives the service and the town with its postcode district, its driver card the
+  first name of the driver of a parcel out for delivery, and its proof of delivery who signed or
+  that the parcel was left safe, with the reason.
 - A booking reference opens the consignment under its own `TN` number, which the result gives as
   its canonical number. A `TN` number answered with another number is inconclusive.
 - When another network delivers the parcel, the page links its tracking. A link the catalog's link
   rules read names that carrier and its number for the hand-off.
-- The proof of delivery, the driver, photos, coordinates and the journey's hubs are not read.
+- Photos, the signature's picture, coordinates and the journey's hubs are not read.
 - The anon key in the adapter is the one in the site's script. When the project rotates it, the
   gateway answers 401 and lookups fail as an unavailable tracker until the adapter carries the new
   key from `www.tuffnells.co.uk/assets/index-*.js`.

@@ -1,0 +1,3 @@
+{
+  "rows[].scheduledDelivery": "The day that was planned for a delivery already made. It is read while the shipment is on its way."
+}

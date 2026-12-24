@@ -5,8 +5,8 @@
  * "Signature". A code it does not hold gets its own wording in `status` and an empty date. PHP notices can
  * come before the object, as they do for that reply.
  *
- * The answer is the job's current status, not its history. The signature is the signer's name or image:
- * it is never read.
+ * The answer is the job's current status, not its history. The signature is read where it is the signer's
+ * name, and never where it is a picture.
  */
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -74,7 +74,10 @@ function payloadOf(body: string): Record<string, unknown> {
   return payload;
 }
 
-/** The job's status and its date, as one summary; the signature is left out. */
+// A name alone: no tag, address or data of a picture, which the page's list would draw as well.
+const SIGNER = /^\p{L}[\p{L}\p{M} .,'’()-]{1,79}$/u;
+
+/** The job's status and its date, as one summary, with who signed for a delivery. */
 export function parseVelociteReply(body: string, raw: string): CarrierResult {
   normalizeVelociteNumber(raw);
   const payload = payloadOf(body);
@@ -89,6 +92,7 @@ export function parseVelociteReply(body: string, raw: string): CarrierResult {
   const stage = worded.source !== 'none' ? worded.stage : undefined;
   const events: CarrierEvent[] = local ? [{ local_time: local, description: status,
     ...(stage ? { stage, stage_source: worded.source } : {}) }] : [];
+  const signer = stage === 'delivered' && typeof payload.signature === 'string' ? payload.signature.trim() : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: worded.source } : {}),
@@ -96,6 +100,7 @@ export function parseVelociteReply(body: string, raw: string): CarrierResult {
     last_update: null,
     ...(local ? { last_update_local: local } : {}),
     expected_delivery: null,
+    ...(SIGNER.test(signer) ? { signed_by: signer } : {}),
     summary_only: true,
     events,
   };

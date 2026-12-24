@@ -28,7 +28,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "destination_country",
+    "weight",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.ysf56.com/track/?tracking={trackingNumber}",
@@ -42,22 +46,24 @@
       "destination",
       "delivery_tracking_number",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "destination",
+      "destination_country",
+      "weight"
     ],
     "discarded": [
-      "destination",
       "delivered_at"
     ],
     "unavailable": [
       "eta",
-      "weight",
       "offset_timestamps"
     ]
   },

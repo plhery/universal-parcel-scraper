@@ -10,6 +10,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { statusMap } from './status.js';
@@ -132,6 +133,9 @@ export function parseTengxin(payload: unknown, raw: string): CarrierResult {
   const summary = lead ? undefined : stageOf(status, status);
   const stage = (lead?.stage ?? summary?.stage) as Stage | undefined;
   const latest = events[0]!;
+  // Every row repeats both; the page reads them off the first.
+  const [waybill, transfer] = [text(rows[0]!, 'billNo', 80), text(rows[0]!, 'billTrackNo', 80)];
+  const country = countryCode(rows[0]!.recipientCountry);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: (lead ?? summary)!.stage_source ?? 'carrier_map' } : {}),
@@ -139,6 +143,8 @@ export function parseTengxin(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(country ? { destination_country: country } : {}),
+    ...(/^[A-Z\d-]{6,40}$/i.test(transfer) && transfer !== waybill ? { delivery_tracking_number: transfer } : {}),
     events,
   };
 }

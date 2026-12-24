@@ -8,6 +8,7 @@ import { adapter, URVAAM_API, UrvaamTracker } from './adapter.js';
 import { normalizeUrvaamNumber, parseUrvaam } from './parser.js';
 import { statusMap, urvaamStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '2700000000000011';
 const IN_TRANSIT = '2800000000000021';
@@ -61,7 +62,17 @@ describe('Urvaam HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('pickup_point');
+    expect(result).toMatchObject({ delivery_note: 'Entregado al buzon' });
     expect(JSON.stringify(result)).not.toMatch(/SAMPLEREF|sample\.invalid|1234|已签收|Assinado|Successful Delivery/);
+  });
+
+  it('reads where a delivered parcel was left, only from the delivery’s own brackets', () => {
+    const left = (caption: string) => parseUrvaam(changed('delivered', (shipment) => { shipment.data[0]!.caption_es = caption; }), DELIVERED);
+    const result = left('Entregado (Entregado al conserje inventado)');
+    expect(result).toMatchObject({ delivery_note: 'Entregado al conserje inventado' });
+    expect(viewerText(result)).not.toContain('conserje inventado');
+    for (const caption of ['Entregado', 'Entregado ()', 'Entregado (27)']) expect(left(caption), caption).not.toHaveProperty('delivery_note');
+    expect(parseUrvaam(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('delivery_note');
   });
 
   it('reads a failed round, a claim and a second receipt on the same second in the page’s order', () => {

@@ -1,0 +1,10 @@
+{
+  "[].merchantLogoURL": "A picture: the logo of the shop that sent the order.",
+  "[].proceMasterCode": "The name of the FarEye process the lookup asks for.",
+  "[].processMasterId": "The key of the FarEye process the lookup asks for.",
+  "[].processDataList.address": "Made up by a test. The public sample's reply has no such list of details.",
+  "[].processDataList.customer_name": "Made up by a test. The public sample's reply has no such list of details.",
+  "[].processTrackAttributeDtoList[].*": "The labels of the order's details, made up by a test. The public sample's reply lists none.",
+  "[].processTimeLineLogsList[].remarks": "The clock of the status again, with its seconds.",
+  "[].processTimeLineLogsList[].statusIcon": "The icon the page draws beside a status."
+}

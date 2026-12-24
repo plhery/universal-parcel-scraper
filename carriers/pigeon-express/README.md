@@ -35,6 +35,8 @@ with its status code, name, date and place. A lookup that fails to reach the tra
   number is left out, and the adapter does not follow it.
 - The expected delivery date is dropped once the shipment is collected or stopped, as the page drops it.
 - An event's date has no zone and the page shows it unchanged, so it is kept as a wall clock.
+- The pickup point is the office the parcel waits at or was collected from; the office that accepted it is not.
+- The page writes the total weight in kilograms. The amount to pay on delivery has no field in a result.
 - No public number is known to be live, so the found reply is synthetic, in the layout the tracking page's
   script reads.
 

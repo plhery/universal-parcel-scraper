@@ -11,7 +11,9 @@ whose consignment identity must match before any history is accepted.
 
 Scan clocks have no offset and remain local wall clocks. Empty activities do not advance
 tracking freshness. Run sheets indicate out for delivery; a bare pending notice keeps the
-preceding stage. Recipient details and proof-of-delivery fields are omitted.
+preceding stage. The consignee, the consignor, the destination with its postcode and the weight,
+which the page's script writes in kilograms, are read. Phone numbers, whatever follows a delivery's
+wording and the picture of the proof of delivery are omitted.
 
 ## Limitations
 

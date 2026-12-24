@@ -17,7 +17,8 @@ another waybill is indeterminate. An unknown waybill gets HTTP 204 with an empty
 answer, which the adapter reads as not found. An HTML page in place of JSON is a challenge.
 
 The page states that its dates are local times, so a date without an offset is the station's wall clock. The stages
-carry no code: the shared wording classifier stages them. The route, pieces and weight are not kept.
+carry no code: the shared wording classifier stages them. The weight, which the page writes in kilograms on each stage,
+is kept when the stages agree on it: a stage can stand for a part of the waybill. The route and pieces are not kept.
 
 ## Limitations
 

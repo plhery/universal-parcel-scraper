@@ -25,7 +25,9 @@
     ],
     "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "signed_by"
+  ],
   "portal": {
     "searchUrl": "https://www.velocite.ch/",
     "canaryUrl": "https://www.velocite.ch/",
@@ -36,11 +38,10 @@
     ],
     "scraped": [
       "status",
-      "scan_times"
-    ],
-    "discarded": [
+      "scan_times",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "history",
       "location",

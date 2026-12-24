@@ -1,0 +1,13 @@
+{
+  "title": "The heading of the not-found reply, which its type tells.",
+  "detail": "The sentence of the not-found reply, which its type tells.",
+  "detail.created_at": "When the parcel was created, the clock of its first status again.",
+  "detail.*.address.coordinate.latitude": "Where a point stands on the map, for which a result has no field.",
+  "detail.*.address.coordinate.longitude": "Where a point stands on the map, for which a result has no field.",
+  "detail.*.address.postal_code": "The postcode of a point, whose name, street and town are read.",
+  "detail.*.external_id": "PuntoPost's own key for a point, whose name is read.",
+  "detail.*.schedule": "A point's opening hours, for which a result has no field.",
+  "detail.*.schedule_items[].day": "A point's opening hours, for which a result has no field.",
+  "detail.*.schedule_items[].end": "A point's opening hours, for which a result has no field.",
+  "detail.*.schedule_items[].start": "A point's opening hours, for which a result has no field."
+}

@@ -22,10 +22,10 @@ legs cannot inherit India's zone. An offset the service states is preserved.
 
 A generic delivery after return-to-sender activity completes the return. Placeholder zero codes
 are ignored because unrelated sources share them. The adapter reads `awbReceiverName`, which the
-page shows as the consignee, and the name a delivery's wording gives after "signed by",
-"received by" or "collected by". The sender, the postcode the page never shows, account data,
-contacts and handoff URLs are discarded. Ambiguous partner labels do not assign a delivery
-carrier.
+page shows as the consignee, the consignee's postcode, which only the reply holds, and the name a
+delivery's wording gives after "signed by", "received by" or "collected by". The sender's name,
+which the service leaves empty, account data, contacts and handoff URLs are discarded. Ambiguous
+partner labels do not assign a delivery carrier.
 
 ## Limitations
 

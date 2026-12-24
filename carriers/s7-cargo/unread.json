@@ -1,0 +1,5 @@
+{
+  "from": "The town the waybill starts from, for which a result has no field.",
+  "to": "The town of the airport the waybill flies to, not the recipient's address.",
+  "stages[].pieces": "The number of pieces, for which a result has no field."
+}

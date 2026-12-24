@@ -31,7 +31,8 @@
     "history",
     "location",
     "provider_code",
-    "pickup_point"
+    "pickup_point",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.urvaam.es/track/result?no={trackingNumber}",
@@ -45,7 +46,8 @@
       "proof_of_delivery",
       "pickup_point",
       "pickup_point_address",
-      "office_opening_hours"
+      "office_opening_hours",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
@@ -53,7 +55,8 @@
       "location",
       "provider_code",
       "pickup_point",
-      "pickup_point_address"
+      "pickup_point_address",
+      "delivery_comments"
     ],
     "discarded": [
       "customer_reference",

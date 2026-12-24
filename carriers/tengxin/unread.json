@@ -1,0 +1,18 @@
+{
+  "*trackList[].channelNo": "The forwarder's code for the line the order travels on; no name comes with it.",
+  "*trackList[].clientDisplay": "A flag that says whether the row is shown to customers.",
+  "*trackList[].customerBillNo": "The customer's own reference for the order, which the result has no field for.",
+  "*trackList[].orderTime": "When the order was placed, which its first row says as a step.",
+  "*trackList[].trackNo": "The forwarder's own key for the row, which its page doesn't show.",
+  "*trackList[].trackType": "Says that the row belongs to the waybill, the same on every row.",
+  "message": "The service's own word for a completed request.",
+  "total": "How many orders the reply holds.",
+  "trackList[].billNo": "The waybill number of an order, tested apart from its reply.",
+  "trackList[].recipientCountry": "The recipient's country of an order, tested apart from its reply.",
+  "trackList[].status": "The status of an order, tested apart from its reply.",
+  "trackList[].trackInfo": "The Chinese wording of a row, tested apart from its reply.",
+  "trackList[].trackInfoEn": "The English wording of a row, tested apart from its reply.",
+  "trackList[].trackName": "The label of a row, tested apart from its reply.",
+  "trackList[].trackPosition": "The place of a row, tested apart from its reply.",
+  "trackList[].trackTime": "The clock of a row, tested apart from its reply."
+}

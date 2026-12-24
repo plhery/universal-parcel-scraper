@@ -1,0 +1,7 @@
+{
+  "data[].currentLocation": "Where the parcel is now, which its newest scan names.",
+  "data[].packageWeight": "A weight in two units: X-TRAC's documentation says grams, and its page writes the same number as pounds.",
+  "data[].sendCountry": "The country the parcel was sent from, which the result has no field for.",
+  "message": "The service's own word for a completed request.",
+  "timestamp": "When the service answered."
+}

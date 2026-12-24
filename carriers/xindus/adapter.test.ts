@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseXindus } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
 
@@ -34,6 +35,37 @@ describe('Xindus tracking', () => {
     });
     // Staff accounts that wrote a scan are not read.
     expect(JSON.stringify(result)).not.toContain('removed');
+  });
+
+  it('reads the planned day until the delivery, the destination country and its postcode', () => {
+    const read = (shipment: Record<string, unknown>, address: Record<string, unknown> = {}) => {
+      const reply = JSON.parse(fixture('delivered-usps')) as { data: Record<string, unknown>[] };
+      Object.assign(reply.data[0]!, shipment);
+      Object.assign(reply.data[0]!.shipment_address_info as object, address);
+      return parseXindus(JSON.stringify(reply), 'X000570999', 200);
+    };
+    const delivered = read({});
+    expect(delivered).toMatchObject({ destination_country: 'US' });
+    expect(delivered).not.toHaveProperty('expected_delivery');
+    expect(delivered).not.toHaveProperty('receiver_address');
+    const moving = { status: 'SHIPMENT_OUT_FOR_DELIVERY' };
+    expect(read(moving)).toMatchObject({ expected_delivery: '2025-08-09' });
+    expect(read({ ...moving, updated_eta: null })).toMatchObject({ expected_delivery: '2025-08-12' });
+    expect(read({ ...moving, updated_eta: null, estimated_delivery_date: null })).not.toHaveProperty('expected_delivery');
+    const zipped = read({}, { destination_zip: '00000' });
+    expect(zipped).toMatchObject({ receiver_address: '00000' });
+    expect(viewerText(zipped)).not.toContain('"00000"');
+    expect(read({}, { destination_country: null })).not.toHaveProperty('destination_country');
+  });
+
+  it('gives the shipment’s number with its boxes’ when it has several', () => {
+    const reply = JSON.parse(fixture('delivered-usps')) as { data: { boxes_tracking: Record<string, unknown>[] }[] };
+    const [box] = reply.data[0]!.boxes_tracking;
+    reply.data[0]!.boxes_tracking.push({ ...box, scan_code: 'X000570999B2', lm_tracking_number: null });
+    expect(parseXindus(JSON.stringify(reply), 'X000570999', 200)).toMatchObject({
+      shipment_number: 'X000570999', piece_numbers: ['X000570999B1', 'X000570999B2'],
+    });
+    expect(parseXindus(fixture('delivered-usps'), 'X000570999', 200)).not.toHaveProperty('piece_numbers');
   });
 
   it('orders scans by their instants across the zones they were written in', () => {

@@ -13,7 +13,8 @@ Rejected HTTP pages stay out of error diagnostics because they can contain parce
 The timezone parameter converts every scan, including those from depots in different
 Australian zones. UTC is requested explicitly; an offset printed on a scan is preserved.
 The detailed wording distinguishes pickup from depot processing under their shared heading.
-The progress rail is not used as history.
+The progress rail is not used as history. A delivery that says where the parcel was left gives the
+delivery note.
 
 Only the reference family in `carrier.json` is accepted. Its forwarding prefix does not
 establish ownership: the result must name the whole reference and contain dated PFL scans.

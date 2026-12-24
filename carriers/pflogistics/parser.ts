@@ -15,6 +15,8 @@ const MAX_EVENTS = 100;
 const CLOCK = /^(\d{4}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|captcha-delivery|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|verify (?:that )?you are human/i;
 const NOT_FOUND = "We couldn't find your tracking number";
+// "Your parcel has been left at a safe place (ATL)".
+const LEFT = /^Your parcel has been left at (?:a )?(safe ?place\b.*)$/i;
 
 /** A clock rendered for timezone=UTC; a clock with its own offset keeps it. */
 function scanTime(raw: string): { iso: string; timestamp: number } {
@@ -88,11 +90,13 @@ export function parsePflogistics(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
+  const left = LEFT.exec(delivered?.description ?? '')?.[1];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
     last_status_text: newest.description!, last_update: newest.time!, expected_delivery: null, timezone: 'UTC',
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    ...(left ? { delivery_note: left } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
     events: events.slice(0, MAX_EVENTS),
   };

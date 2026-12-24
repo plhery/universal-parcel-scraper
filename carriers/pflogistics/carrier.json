@@ -31,7 +31,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://pflogistics.com.au/tracking-result?tracking={trackingNumber}",
@@ -42,12 +43,14 @@
       "status",
       "history",
       "location",
-      "progress_rail"
+      "progress_rail",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "delivery_comments"
     ],
     "discarded": [
       "progress_rail"

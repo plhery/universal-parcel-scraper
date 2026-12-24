@@ -12,10 +12,11 @@ movements, newest first: a status code, Tiui's wording and the instant written, 
 since 1970, which each scan keeps. An unknown folio gets a 404 whose body says the guide was not
 found; another 404 is a moved route.
 
-The reply also holds the sender, the recipient, the merchant, the comments and the delivery photos
-with the courier and the place they were taken; the adapter reads none of them. Its estimated
-delivery is the registration plus two days, which the tracking page does not show, so it is not
-read.
+The reply also names the sender and the recipient with the address, where a lone `.` stands for an
+empty field, and each delivery photo names the courier who took it; the adapter reads those. It
+leaves out the merchant's account, the comments, the photos and the place they were taken. Its
+estimated delivery is the registration plus two days, which the tracking page does not show, so it
+is not read.
 
 ## Numbers
 

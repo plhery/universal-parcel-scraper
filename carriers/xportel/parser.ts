@@ -15,7 +15,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { statusMap, xportelMappedStage } from './status.js';
@@ -70,6 +70,15 @@ function handoff(reply: Record<string, unknown>, own: string): Pick<CarrierResul
   const number = normalizeTrackingNumber(text(reply.trackingNumber, 64));
   if (!partner || partner === 'xportel' || !number || number === own || !/^[A-Z0-9]{6,40}$/.test(number)) return {};
   return (detectCarrierMatch(number).candidates as string[]).includes(partner) ? { delivery_carrier: partner, delivery_tracking_number: number } : {};
+}
+
+/** The country the order goes to, and its town until a checkpoint names it. */
+function destinationOf(reply: Record<string, unknown>, events: readonly CarrierEvent[]): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
+  const drop = isRecord(reply.dropDetails) ? reply.dropDetails : {};
+  const [city, state, country] = [text(drop.city, 80), text(drop.state, 40), countryCode(drop.country)];
+  const named = events.some(({ location }) => location?.toUpperCase().includes(city.toUpperCase()));
+  return { ...(city && !named ? { receiver_address: [city, state].filter(Boolean).join(', ') } : {}),
+    ...(country ? { destination_country: country } : {}) };
 }
 
 /** The order's checkpoints and reached milestones, newest first, staged by their milestones. */
@@ -132,6 +141,7 @@ export function parseXportelReply(body: string, raw: string): CarrierResult {
     last_update: latest.time!,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     expected_delivery: null,
+    ...destinationOf(reply, events),
     ...handoff(reply, number),
     events,
   };

@@ -29,7 +29,8 @@ order, without a session, and the adapter does the same.
 - An exception or loss milestone without checkpoints is a step the order may still reach, as on the page, so it
   is left out.
 - The last-mile carrier and its number are kept when the catalog knows the carrier by Xportel's name for it and the
-  number is one of that carrier's own. The pickup and drop cities are not read.
+  number is one of that carrier's own. The drop country is read, and the drop city until a
+  checkpoint names it. The pickup city is not.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads.
 
 ## Links

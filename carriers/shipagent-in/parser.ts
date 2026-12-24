@@ -17,6 +17,8 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d{1,3})?Z$/;
 // ShipGlobal India's AWB, which carries ShipAgent's international parcels.
 const SHIPGLOBAL_AWB = /^SG3\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{7}$/;
+// The service's names for that courier: "shipglobal_direct_ddp" and, under its own brand, "ShipAgent Direct DDP".
+const SHIPGLOBAL_COURIER = /^(?:shipglobal|shipagent[ _]direct)/i;
 // The service stamps a courier's bare status with the time of the read.
 const READ_CLOCK_MS = 60_000;
 const MAX_ROWS = 300;
@@ -52,9 +54,9 @@ function stageOf(code: string | undefined, wording: string): { stage: Stage; sta
 }
 
 /**
- * Reads the reply for one number. The order's reference, the towns it goes from and to and
- * the weight stay behind. The rows keep their wall clock: the service labels it UTC, but
- * it is the clock of the place each row names.
+ * Reads the reply for one number. The order's reference and the town it comes from stay
+ * behind. The rows keep their wall clock: the service labels it UTC, but it is the clock
+ * of the place each row names.
  */
 export function parseShipAgent(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload) || payload.success !== true || !isRecord(payload.data)) return invalid('ShipAgent returned an unreadable reply');
@@ -91,10 +93,13 @@ export function parseShipAgent(payload: unknown, number: string): CarrierResult 
   const destination = countryCode(shipment.destCountry);
   // ShipGlobal India carries the international parcels under its own AWB; a courier within
   // India, which the service names, has its full history under the same AWB.
-  const courier = awb && (/^shipglobal/i.test(text(shipment.courierCode, 60) ?? '')
+  const courier = awb && (SHIPGLOBAL_COURIER.test(text(shipment.courierCode, 60) ?? '')
     ? (SHIPGLOBAL_AWB.test(awb) ? 'shipglobal-in' : undefined) : carrierIdFromName(text(shipment.courierName, 60) ?? ''));
   const partner = awb && courier && courier !== PROVIDER
     ? { delivery_carrier: courier, ...(awb !== number ? { delivery_tracking_number: awb } : {}) } : {};
+  // The town it goes to, when no scan names it already.
+  const town = text(shipment.destination, 120);
+  const weight = typeof shipment.billedWeightKg === 'number' ? shipment.billedWeightKg : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current ? current.stage_source : events.find((event) => event.stage)!.stage_source! } : {}),
@@ -107,6 +112,8 @@ export function parseShipAgent(payload: unknown, number: string): CarrierResult 
     ...(shipment.estimatedDelivery !== null && shipment.estimatedDelivery !== undefined ? { unread_estimates: ['data.shipment.estimatedDelivery'] } : {}),
     ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(town && !events.some((event) => event.location === town) ? { receiver_address: town } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
     ...partner,
     ...(events.length ? {} : { summary_only: true }),
     events,

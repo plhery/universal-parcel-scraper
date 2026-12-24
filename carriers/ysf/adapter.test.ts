@@ -48,6 +48,18 @@ describe('YSF', () => {
     for (const event of result.events!) expect(event).not.toHaveProperty('time');
   });
 
+  it('reads the destination country, by its code or name, and the weight the page’s template writes in kilograms', () => {
+    const rows = [row('2026-11-20', 'Package information')];
+    expect(parseYsfReply(FOUND, UNKNOWN)).toMatchObject({ destination_country: 'US', weight_kg: 1.2 });
+    expect(parseYsfReply(answer({ status: 2, cDes: 'Germany', fWeight: '0.5', trackingEventList: rows }), UNKNOWN))
+      .toMatchObject({ destination_country: 'DE', weight_kg: 0.5 });
+    for (const record of [{}, { cDes: '', fWeight: 0 }, { cDes: null, fWeight: null }, { cDes: 'N/A', fWeight: 'x' }]) {
+      const result = parseYsfReply(answer({ status: 2, trackingEventList: rows, ...record }), UNKNOWN);
+      expect(result).not.toHaveProperty('destination_country');
+      expect(result).not.toHaveProperty('weight_kg');
+    }
+  });
+
   it('stages the parcel by the record’s delivered or returned status only when no row does, and drops repeats', () => {
     const rows = [row('2026-11-20', 'Package information'), row('2026-11-20', 'Package information'), row('2026-11-21 10:00', ' ')];
     const delivered = parseYsfReply(answer({ status: 3, cNum: UNKNOWN, trackingEventList: rows }), UNKNOWN);

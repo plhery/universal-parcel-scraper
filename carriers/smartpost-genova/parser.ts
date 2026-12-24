@@ -73,8 +73,8 @@ function phase(value: unknown): string | null {
 
 /**
  * The reply for one barcode: its steps newest first, by the site that handled them, staged by their phase and
- * wording. The site that produced the mailing, its coordinates and the steps' notes, which can name the person
- * who took the item, are not read.
+ * wording, with the note of the delivery. The site that produced the mailing, its coordinates and the other steps'
+ * notes are not read.
  */
 export function parseSmartpostReply(body: string, raw: string): CarrierResult {
   normalizeSmartpostNumber(raw);
@@ -94,6 +94,7 @@ export function parseSmartpostReply(body: string, raw: string): CarrierResult {
   if (results.length > MAX_STEPS + 1 || !results.every(isRecord)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid list of steps`);
 
   const events: CarrierEvent[] = [];
+  const notes = new Map<CarrierEvent, string>();
   const seen = new Set<string>();
   for (const step of results.slice(1) as Record<string, unknown>[]) {
     const local_time = wallClock(step.Date);
@@ -107,7 +108,9 @@ export function parseSmartpostReply(body: string, raw: string): CarrierResult {
     const coded = faseStage(code, description);
     const worded = coded ? undefined : classifyWording(description, 'in_transit');
     const staged = coded ? { stage: coded, stage_source: 'carrier_map' } : worded!.source !== 'none' ? { stage: worded!.stage, stage_source: worded!.source } : {};
-    events.push({ local_time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}), ...staged });
+    const event: CarrierEvent = { local_time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}), ...staged };
+    events.push(event);
+    notes.set(event, textFromHtml(step.Note, 300));
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -116,6 +119,7 @@ export function parseSmartpostReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const note = stage === 'delivered' ? notes.get(events.find((event) => event.stage === 'delivered')!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -123,6 +127,7 @@ export function parseSmartpostReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(note ? { delivery_note: note } : {}),
     events,
   };
 }

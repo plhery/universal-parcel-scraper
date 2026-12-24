@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SHIPA_API, ShipaTracker } from './adapter.js';
 import { normalizeShipaNumber, parseShipa } from './parser.js';
@@ -43,7 +44,7 @@ describe('Shipa HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a delivered story on its UTC instants and towns, with the courier’s reason, and none of the order’s people or places', () => {
+  it('keeps a delivered story on its UTC instants and towns, with the courier’s reason, and none of the order’s coordinates, hubs or phones', () => {
     const result = parseShipa(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-05-12T06:41:15Z', delivered_at: '2026-05-12T06:41:15Z', expected_delivery: null });
@@ -65,7 +66,23 @@ describe('Shipa HTTP adapter', () => {
       ['2026-05-10T08:00:00Z', '1', 'registered', null, 'Order Created'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample|hub|600|example\.invalid|ARE|CHN|United Arab|00000000-|25\.1|55\.2/);
+    expect(JSON.stringify(result)).not.toMatch(/warehouse|AUH|hub|600|example\.invalid|ARE|CHN|United Arab|00000000-|25\.1|55\.2/);
+  });
+
+  it('names the courier of the newest round, never a hub, who collected the parcel or who takes it back', () => {
+    const result = parseShipa(fixture('delivered'), DELIVERED);
+    expect(result.courier_name).toBe('Sample Driver Three ND');
+    expect(viewerText(result)).not.toContain('Sample Driver');
+    expect(parseShipa(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_name');
+    const at = (code: string, carrier: Record<string, unknown>) => parseShipa(changed('in-transit', (order) => {
+      order.orderStory.push(status(code, 'Synthetic status', '2026-06-06T08:00:00Z', { carrier }));
+    }), IN_TRANSIT).courier_name;
+    expect(at('16', { city: 'Dubai', name: 'Sample Driver' })).toBe('Sample Driver');
+    expect(at('16', { city: 'Dubai', name: '' })).toBeUndefined();
+    expect(at('16', { city: 'Dubai', name: 'Sample warehouse', hub: 'Dubai hub' })).toBeUndefined();
+    expect(at('5', { city: 'Dubai', name: 'Sample Driver' })).toBeUndefined();
+    expect(parseShipa(changed('delivered', (order) => { order.orderStory.push(status('24', 'Out For Return', '2026-05-13T05:00:00Z')); }), DELIVERED))
+      .not.toHaveProperty('courier_name');
   });
 
   it('reads an import on its way, with the estimated day in the office’s country', () => {

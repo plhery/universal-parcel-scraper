@@ -8,6 +8,7 @@ import { normalizeTcsNumber, parseTcs } from './parser.js';
 import { statusMap, tcsStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '90000000011';
 const IN_TRANSIT = '900000000022';
@@ -49,7 +50,7 @@ describe('TCS HTTP adapter', () => {
     const result = parseTcs(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment Delivered', last_update: '2026-03-05T14:42:00+05:00', expected_delivery: null,
-      delivered_at: '2026-03-05T14:42:00+05:00', receiver_name: 'SAMPLE RECEIVER', signed_by: 'FICTIVE SIGNER' });
+      delivered_at: '2026-03-05T14:42:00+05:00', receiver_name: 'SAMPLE RECEIVER', signed_by: 'FICTIVE SIGNER', sender_name: 'SAMPLE SENDER' });
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       // The delivery checkpoint's `recievedby` is the signatory, not a place.
       ['2026-03-05T14:42:00+05:00', 'Shipment Delivered', null, 'delivered'],
@@ -59,8 +60,8 @@ describe('TCS HTTP adapter', () => {
       ['2026-03-02T21:30:00+05:00', 'Departed From TCS Facility', 'NORTHVILLE', 'in_transit'],
       ['2026-03-02T18:05:00+05:00', 'Shipment Picked Up', 'NORTHVILLE', 'accepted'],
     ]);
-    // The shipper's name and the merchant's reference stay out.
-    const rest = { ...result, receiver_name: undefined, signed_by: undefined };
+    // The merchant's reference stays out.
+    const rest = { ...result, receiver_name: undefined, signed_by: undefined, sender_name: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/SAMPLE|FICTIVE|Fictive|ORDER-0001/);
   });
 
@@ -85,16 +86,30 @@ describe('TCS HTTP adapter', () => {
     ]);
   });
 
+  it('reads the shipper’s name, and the town the parcel goes to until a scan names it', () => {
+    const booking = (fields: Record<string, unknown>) => parseTcs(changed('booked', (data) => {
+      Object.assign((data.shipmentinfo as Record<string, unknown>[])[0]!, fields);
+    }), BOOKED);
+    const result = booking({ shipper: 'INVENTED SHOP', destination: 'INVENTED TOWN' });
+    expect(result).toMatchObject({ sender_name: 'INVENTED SHOP', receiver_address: 'INVENTED TOWN' });
+    expect(viewerText(result)).not.toContain('INVENTED TOWN');
+    const bare = booking({ shipper: null, destination: '-' });
+    expect(bare).not.toHaveProperty('sender_name');
+    expect(bare).not.toHaveProperty('receiver_address');
+    expect(parseTcs(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('receiver_address');
+  });
+
   it('reads a consignment listed without checkpoints as a summary of its status line or newest delivery record', () => {
     const booked = parseTcs(fixture('booked'), BOOKED);
     expect(booked).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Your shipment is in Transit', last_update: null, expected_delivery: null, receiver_name: 'SAMPLE RECEIVER',
-      summary_only: true, events: [] });
+      sender_name: 'SAMPLE SENDER', receiver_address: 'SOUTHPORT', summary_only: true, events: [] });
     expect(JSON.stringify(booked)).not.toMatch(/000-000|WhatsApp/);
     expect(parseTcs(changed('delivered', (data) => { data.checkpoints = null; }), DELIVERED)).toEqual({ status: 'delivered',
       current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered', provider_code: 'OK',
       last_update: '2026-03-05T14:42:00+05:00', expected_delivery: null, delivered_at: '2026-03-05T14:42:00+05:00',
-      receiver_name: 'SAMPLE RECEIVER', signed_by: 'FICTIVE SIGNER', summary_only: true, events: [] });
+      receiver_name: 'SAMPLE RECEIVER', signed_by: 'FICTIVE SIGNER', sender_name: 'SAMPLE SENDER', receiver_address: 'SOUTHPORT',
+      summary_only: true, events: [] });
     expect(() => parseTcs(changed('booked', (data) => { data.shipmentsummary = 'Dear Customer'; }), BOOKED))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
   });

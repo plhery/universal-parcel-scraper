@@ -184,9 +184,14 @@ export function parseTcs(payload: unknown, raw: string): CarrierResult {
   const expected = delivered ? null : expectedDate(summary);
   const consignee = text(booking, 'consignee', 200);
   const signatory = delivered ? text(record!, 'recievedby', 200) : '';
+  const shipper = text(booking, 'shipper', 200);
+  const town = text(booking, 'destination', 200);
   const people = {
     ...(/\p{L}/u.test(consignee) ? { receiver_name: consignee } : {}),
     ...(/\p{L}/u.test(signatory) ? { signed_by: signatory } : {}),
+    ...(/\p{L}/u.test(shipper) ? { sender_name: shipper } : {}),
+    // The town the parcel goes to, until a scan there names it.
+    ...(/\p{L}/u.test(town) && !events.some((event) => event.location === town) ? { receiver_address: town } : {}),
   };
   if (!events.length) {
     const status = recordWording || summaryStatus(summary);

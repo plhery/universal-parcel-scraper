@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierErrorKind, UpstreamHttpError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PFLOGISTICS_RESULT, PflogisticsTracker, pflogisticsUrl } from './adapter.js';
 import { pflogisticsNumber } from './number.js';
 import { parsePflogistics, PFLOGISTICS_MAX_BYTES } from './parser.js';
@@ -39,7 +40,8 @@ describe('Parcel Freight Logistics adapter', () => {
     const result = parsePflogistics(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your parcel has been left at a safe place (ATL)', last_update: '2026-03-11T05:31:48Z',
-      delivered_at: '2026-03-11T05:31:48Z', expected_delivery: null, timezone: 'UTC' });
+      delivered_at: '2026-03-11T05:31:48Z', delivery_note: 'safe place (ATL)', expected_delivery: null, timezone: 'UTC' });
+    expect(viewerText(result)).not.toContain('safe place');
     expect(result.events!.map(event => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-03-11T05:31:48Z', 'Your parcel has been left at a safe place (ATL)', 'Sampleton', 'delivered'],
       ['2026-03-11T01:02:27Z', 'Our driver has your parcel onboard for delivery', undefined, 'out_for_delivery'],
@@ -59,6 +61,7 @@ describe('Parcel Freight Logistics adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-07-09T06:15:03Z' });
     expect(result.events!.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.delivered_at).toBeUndefined();
+    expect(result).not.toHaveProperty('delivery_note');
     const $ = load(fixture('in-transit'));
     $('.grey-border.extra-padding').first().remove();
     expect(parsePflogistics($.html(), TRANSIT)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Your Parcel has been processed at facilty' });

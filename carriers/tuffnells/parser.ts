@@ -5,13 +5,14 @@
  * window and, when another network delivers it, that partner's tracking link (`deliveryPartner`). A
  * number it does not hold gets HTTP 404 and an `error` naming the number.
  *
- * Scans carry the database's instants, with their offset. The proof of delivery, the driver, the
- * photos and the scans' coordinates are not read.
+ * Scans carry the database's instants, with their offset. The photos, the signature's picture and
+ * every coordinate are not read.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -68,10 +69,14 @@ function day(value: unknown): string | null {
   return check.getUTCMonth() === month - 1 && check.getUTCDate() === date ? match[0] : null;
 }
 
-/** The delivery day the page shows: the planned window's day, else the delivery window's last day and its first. */
+/** The delivery the page shows: the planned window's day with its hours, else the delivery window's last day and its first. */
 function estimate(reply: Record<string, unknown>): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   const window = isRecord(reply.window) ? day(reply.window.date) : null;
-  if (window) return { expected_delivery: window };
+  if (window) {
+    const { start, end } = reply.window as Record<string, unknown>;
+    const slot = windowEstimate(`${window} ${text(start, 8)}`, `${window} ${text(end, 8)}`);
+    return slot.expected_delivery ? slot : { expected_delivery: window };
+  }
   const range = isRecord(reply.deliveryWindow) ? reply.deliveryWindow : null;
   const last = range ? day(range.to) : null;
   const first = range ? day(range.from) : null;
@@ -87,6 +92,27 @@ function deliveryPartner(value: unknown): Pick<CarrierResult, 'delivery_carrier'
   if (match.source !== 'link' || match.confidence !== 'high' || match.carrier === 'unknown' || match.carrier === CARRIER) return {};
   const number = normalizeTrackingNumber(match.trackingNumber);
   return /^[A-Z0-9]{4,40}$/.test(number) ? { delivery_carrier: match.carrier, delivery_tracking_number: number } : {};
+}
+
+/**
+ * What the page's header, driver card and proof of delivery say: the service, the town with its postcode district, the
+ * driver of a parcel out for delivery by first name, and who signed or why it was left without a signature.
+ */
+function details(reply: Record<string, unknown>, events: CarrierEvent[]): Partial<CarrierResult> {
+  const service = text(reply.service, 80);
+  const [town, district] = [text(reply.to, 160), text(reply.deliveryPostcodeDistrict, 8)];
+  const address = district ? `${town} ${district}`.trim() : events.some((event) => event.location === town) ? '' : town;
+  const courier = reply.status === 'out_for_delivery' && isRecord(reply.driver) ? text(reply.driver.firstName, 80) : '';
+  const proof = reply.status === 'delivered' && isRecord(reply.epod) ? reply.epod : {};
+  const reason = text(proof.reason, 60);
+  const signer = proof.leftSafe ? '' : text(proof.signedBy, 120);
+  return {
+    ...(service ? { service_name: service } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(courier ? { courier_name: courier } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(proof.leftSafe ? { delivery_note: `Left safe: ${reason ? tuffnellsReason(reason) : 'In a safe place'}` } : {}),
+  };
 }
 
 /** Whether a 404's message names the number asked for, whole. */
@@ -186,6 +212,7 @@ export function parseTuffnellsReply(body: string, raw: string, httpStatus = 200)
     ...(SETTLED.has(reply.status) ? { expected_delivery: null } : estimate(reply)),
     ...(byReference ? { canonical_tracking_number: answered } : {}),
     ...partner,
+    ...details(reply, events),
     events,
   };
 }

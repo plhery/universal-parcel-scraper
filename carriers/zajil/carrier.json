@@ -28,7 +28,8 @@
   "capabilities": [
     "location",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://zajil-express.com/track?tracking_id={trackingNumber}",
@@ -41,20 +42,21 @@
       "scan_times",
       "awb_date",
       "origin",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "scan_times",
       "location",
       "provider_code",
-      "destination_country"
+      "destination_country",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "awb_date",
-      "origin",
-      "destination"
+      "origin"
     ],
     "unavailable": [
       "history",

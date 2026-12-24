@@ -27,7 +27,11 @@ tracking page makes. Select the carrier explicitly.
   the description. The current stage comes from the shipment's status.
 - The delivery carrier and its number are kept when a shipment has one box, the catalog knows
   the carrier by its name and link, and that carrier's rules offer the number.
-- Scans from several boxes are merged, and a scan repeated across boxes is kept once.
+- The planned day is the latest estimate, else the first one, on the UTC day the page writes. It
+  is left out once a parcel is delivered, returned or has a problem. The destination's postcode is
+  read; the scans name its town.
+- Scans from several boxes are merged, and a scan repeated across boxes is kept once. The boxes'
+  numbers are given beside the shipment's.
 - The reply names the staff account that wrote each of Xindus's own scans; the adapter does
   not read it.
 
@@ -35,7 +39,6 @@ tracking page makes. Select the carrier explicitly.
 
 - Order references, which the tracking page also takes, are outside scope: the shipment found
   must carry the number asked.
-- No estimated delivery is read; the page shows only its day.
 - No exception, return or failed delivery has been seen live, so their codes fall to the
   shared wording rules.
 

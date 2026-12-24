@@ -1,0 +1,18 @@
+{
+  "actualWeight": "A weight without a unit, neither in the reply nor on the tracker's page.",
+  "routes[].actualWeight": "A weight without a unit, neither in the reply nor on the tracker's page.",
+  "volume": "The volume, for which a result has no field.",
+  "routes[].volume": "The volume, for which a result has no field.",
+  "pieces": "The number of pieces, for which a result has no field.",
+  "routes[].pieces": "The number of pieces, for which a result has no field.",
+  "airports[].*": "The airports of the routing. The status updates name their own stations.",
+  "carriers[].*": "The airlines of the routing, behind their keys.",
+  "routes[].carrier": "The key of a flight's airline.",
+  "routes[].origin": "The key of a flight's airport of departure. The status updates name their own stations.",
+  "routes[].destination": "The key of a flight's airport of arrival. The status updates name their own stations.",
+  "routes[].flightDate": "The day of a flight, not of a delivery.",
+  "routes[].flightNr": "The number of a flight, for which a result has no field.",
+  "routes[].flightStatus": "The state of a flight. The status updates tell the waybill's.",
+  "traceId": "The service's own key for a refused request.",
+  "type": "A link to the HTTP standard in the not-found reply."
+}

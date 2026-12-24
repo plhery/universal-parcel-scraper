@@ -1,0 +1,16 @@
+{
+  "data.{}.batchs.{}[].Date2": "When a scan was entered, read only where the reply does not say when it happened.",
+  "data.{}.batchs.{}[].company_belong": "The station in charge of the one that scanned; the scanning station is read.",
+  "data.{}.forth_or_back.msg": "A sentence saying whether the bill has a return shipment, which the result has no field for.",
+  "data.{}.forth_or_back.{}.msg": "A sentence saying whether the piece has a return shipment, which the result has no field for.",
+  "data.{}.info.size": "A size without a unit, sometimes three sides and sometimes one number.",
+  "data.{}.info.trackingNumber": "The sender's order number.",
+  "data.{}.info.weight": "A weight without a unit.",
+  "data.{}.msg": "The words for an unknown number, which its search status says.",
+  "data.{}.status[].company_belong": "The station in charge of the one that scanned; the scanning station is read.",
+  "data.{}.status[].external_status_type": "The delivering carrier's sentence, which the scan's own wording repeats.",
+  "data.{}.status[].hctrt_status": "The delivering carrier's sentence, which the scan's own wording repeats.",
+  "data.{}.status[].status_type[]": "A changed reply made up by a test.",
+  "data.{}.status_type": "The newest scan's label, which the scans give.",
+  "msg": "The service's own word for a completed request."
+}

@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ZAJIL_API, ZajilTracker } from './adapter.js';
 import { normalizeZajilNumber, parseZajil } from './parser.js';
 import { statusMap, zajilStage } from './status.js';
@@ -71,6 +72,16 @@ describe('Zajil HTTP adapter', () => {
       status: 'in_transit', current_stage: 'in_transit', last_status_text: 'جارى عمليه النقل', last_update_local: '2026-03-10T08:47:31',
       summary_only: true, events: [{ local_time: '2026-03-10T08:47:31', location: 'HUB07-DMM', provider_code: 'In_Transit', stage: 'in_transit' }],
     });
+  });
+
+  it('reads the town a shipment goes to until a status names it', () => {
+    const read = (destenation_city: unknown) => parseZajil(changed('in-transit', (shipment) => { shipment.destenation_city = destenation_city; }), IN_TRANSIT);
+    const result = read('Inventedville');
+    expect(result).toMatchObject({ receiver_address: 'Inventedville', destination_country: 'SA' });
+    expect(viewerText(result)).not.toContain('Inventedville');
+    // The reply's placeholders and a hub's code are no town.
+    for (const other of ['', null, false, 'not found', '-----', 'HUB09-AAA']) expect(read(other), String(other)).not.toHaveProperty('receiver_address');
+    expect(parseZajil(fixture('delivered'), DELIVERED)).not.toHaveProperty('receiver_address');
   });
 
   it('keeps a longer history newest first, without the flag of a lone status', () => {

@@ -30,6 +30,8 @@ seen live.
 - A scan's time is read as UTC, as the API documentation states.
 - The parcel's stage is its status code. A newest scan out for delivery, at customs, after a failed
   attempt or waiting for pickup says more than the code for in transit, and leads instead.
+- The tracking page's script shows the town, state and postcode of the destination, which the API
+  documentation does not list; they are read when the reply holds them.
 - The documentation's example scan gives the label's creation as its place; a place that is one of
   X-TRAC's status wordings is dropped.
 

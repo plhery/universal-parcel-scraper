@@ -25,7 +25,9 @@
     "history",
     "location",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.xportel.com/?trackingNumber={trackingNumber}",
@@ -40,7 +42,8 @@
       "destination",
       "delivery_partner",
       "delivery_tracking_number",
-      "progress_rail"
+      "progress_rail",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -48,11 +51,12 @@
       "location",
       "scan_times",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "origin",
-      "destination",
       "progress_rail"
     ],
     "unavailable": []

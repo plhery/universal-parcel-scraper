@@ -28,7 +28,12 @@
     "history",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.tsbconnect.net/app/tracking/public?search=true",
@@ -59,14 +64,14 @@
       "delivered_at",
       "offset_timestamps",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
-      "sender_name",
       "sender_address",
       "customer_reference",
       "parcel_count",
-      "weight",
       "volume",
       "eta",
       "office_contact_details",

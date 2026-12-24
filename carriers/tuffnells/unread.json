@@ -1,0 +1,18 @@
+{
+  "collectionDate": "The day the parcel is fetched from the sender, not of its delivery.",
+  "collectionWindow.label": "When the parcel is fetched from the sender, not of its delivery.",
+  "deliveryWindow.label": "The delivery window in words without a year; the window's own dates are read when the reply gives them.",
+  "driver.etaMinutes": "The minutes the driver still needs, a guess that changes by the minute, for which the result has no field.",
+  "driver.heading": "The direction the van drives in on the page's live map.",
+  "driver.lat": "Where the van is on the page's live map, which the result has no field for.",
+  "driver.lng": "Where the van is on the page's live map, which the result has no field for.",
+  "driver.updatedAt": "When the van's position was last taken.",
+  "epod.at": "When the proof of delivery was signed, which the delivery scan's clock says.",
+  "events[].id": "The tracker's own key for the scan.",
+  "events[].lat": "Where the scan was made, as coordinates; its place is read by name.",
+  "events[].lng": "Where the scan was made, as coordinates; its place is read by name.",
+  "events[].photos[]": "A photo taken at the scan, a picture the result has no field for.",
+  "failedAttempts": "How many deliveries failed; each one is a scan of its own.",
+  "from": "The town the parcel was sent from, which the result has no field for.",
+  "journey.legs[].*": "The planned hops between the hubs for the page's map; the scans say which of them the parcel has made."
+}

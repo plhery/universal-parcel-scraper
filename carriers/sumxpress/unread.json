@@ -1,0 +1,8 @@
+{
+  "data[].customerCode": "The shipper's account at Sumxpress.",
+  "data[].tbxTrackingRecord[].remark": "Why the firm withdrew a row, which is left out with it.",
+  "data[].tbxTrackingRecord[].source": "Whether the system or a person wrote the row.",
+  "msg": "The service's word on the whole reply, which its code tells.",
+  "requestId": "The service's own key for the request.",
+  "status": "A changed reply made up by a test."
+}

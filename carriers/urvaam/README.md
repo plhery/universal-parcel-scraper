@@ -34,6 +34,8 @@ or partner that delivers them. Tracked through the lookup its tracking page make
   wording rules come first there.
 - The page can show a pickup point under a scan, with its opening hours. Its name, street and
   town are kept as the pickup point and the town as the scan's location; the hours are not.
+- What a delivery puts in brackets, as in `Entregado (Entregado al buzon)`, says where the parcel
+  was left and is the delivery note.
 - The customer number beside the shipment is the sender's reference, which belongs to the
   sender's carrier, and is not kept. The signature link, the driver and the captions in other
   languages are not kept either.

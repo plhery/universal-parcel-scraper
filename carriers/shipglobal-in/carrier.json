@@ -33,7 +33,10 @@
     "history",
     "location",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://shipglobal.in/tracking/?awb={trackingNumber}",
@@ -55,11 +58,12 @@
       "destination_country",
       "delivery_tracking_number",
       "provider_code",
-      "recipient_name"
+      "recipient_name",
+      "postcodes",
+      "signatory"
     ],
     "discarded": [
       "sender_name",
-      "postcode",
       "delivery_partner",
       "tracking_url"
     ],

@@ -1,0 +1,5 @@
+{
+  "message": "The service's own word on the whole reply. Each result has its own message, which is read.",
+  "results[].data.history[].linked_type": "Whether the parcel goes on under another number after a redirect or a return, which the event's own status says.",
+  "results[].data.lifecycle_stage": "The step of the page's progress rail. The status codes tell the stage more finely."
+}

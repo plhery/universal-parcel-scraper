@@ -1,0 +1,10 @@
+{
+  "[].status": "The service's own answer to the request, success, and not the parcel's state.",
+  "[].statusCode": "The service's own answer code to the request, and not the parcel's state.",
+  "message": "The wording for a number the service doesn't know; the flag beside it decides.",
+  "payload.individualTrackingList[].Art": "The number of articles, which the result has no field for.",
+  "payload.individualTrackingList[].Origin": "The town the parcel was sent from, which the result has no field for; the first scan names it.",
+  "payload.individualTrackingList[].PODlink": "The address of a scanned proof of delivery, a picture with a signature.",
+  "payload.individualTrackingList[].cnote.value": "A changed reply made up by a test.",
+  "payload.individualTrackingList[].transitHistory[].Activety.text": "A changed reply made up by a test."
+}

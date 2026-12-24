@@ -36,13 +36,17 @@ Logistics for delivery. Tracked through the lookup its tracking page makes.
   estimate until the parcel is delivered.
 - A bill of several pieces lists each piece's scans under its own number, the bill's eleven
   digits and two more. The bill's number gets every piece's scans in one history, a scan they
-  share once; a piece's number gets that piece's.
-- The sending company is kept. The staff who entered each scan, the sender's order number, the
-  piece count, the weight and size, and the link to a return shipment are not.
+  share once; a piece's number gets that piece's. When the reply lists as many pieces as the bill
+  has, their numbers and the bill's are kept.
+- Each scan carries the account that entered it, which the page does not show: a station, a role
+  and a person's name. The driver (`司機`) who enters YCS's own scans of the delivery round is the
+  courier; other staff are not read.
+- The sending company is kept. The sender's order number, the piece count and the link to a return
+  shipment are not, nor are the weight and size, which come without a unit.
 
 ## Limitations
 
-- No service, recipient or proof of delivery.
+- No service, recipient or proof of delivery. HCT's scans name no driver.
 - Only YCS's own bill and piece numbers are tracked, not a sender's order number.
 
 ## Numbers

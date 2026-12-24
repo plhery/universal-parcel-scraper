@@ -25,7 +25,11 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://tiuiamigo.tiui.mx/rastreo/{trackingNumber}",
@@ -41,19 +45,23 @@
       "origin",
       "destination",
       "remarks",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "sender_name",
+      "driver_name",
+      "destination"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
-      "postcodes",
       "origin",
-      "destination",
       "remarks",
       "proof_of_delivery"
     ],

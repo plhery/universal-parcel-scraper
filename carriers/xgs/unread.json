@@ -1,0 +1,12 @@
+{
+  "data[].BOL": "The sender's bill of lading number.",
+  "data[].ORIGIN": "The town the goods left from, which the result has no field for.",
+  "data[].PCS": "How many pieces the probill has, which the result has no field for.",
+  "data[].PO_NUMBER": "The buyer's purchase order number.",
+  "data[].SERVICECENTER": "The name of the hub near the destination, which is not where the goods are delivered.",
+  "data[].WGT": "A weight without a unit.",
+  "data[].humanReadableETA": "The planned day written for people, which is read from DELIVERBYDATE.",
+  "data[].shipmentOrigin.city": "The town the goods left from, which the result has no field for.",
+  "data[].shipmentOrigin.state": "The state the goods left from, which the result has no field for.",
+  "reason": "The words of HTTP 404 in the answer for a number XGS does not hold."
+}
