@@ -1,4 +1,4 @@
-import { calendarDay } from '../time/index.js';
+import { calendarDay } from '../time/day.js';
 
 /**
  * DPD parcel number check character and shipment id.

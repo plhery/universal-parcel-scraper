@@ -1,6 +1,6 @@
 import { CARRIER_DEFINITIONS, carrierTimezone } from './definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain } from './linkRules.js';
-import { countryTimeZone } from '../time/index.js';
+import { countryTimeZone } from '../time/zones.js';
 import { GROUP_LOOKUP_BRANDS, NETWORK_BRANDS, carrierBrand } from './networks.js';
 import type { CarrierId } from '../../generated/catalog.js';
 

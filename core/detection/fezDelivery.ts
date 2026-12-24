@@ -1,4 +1,4 @@
-import { calendarDay } from '../time/index.js';
+import { calendarDay } from '../time/day.js';
 import { normalizeTrackingNumber } from './normalize.js';
 
 /** A supported guest reference, not evidence that Fez owns the shipment. */

@@ -331,7 +331,11 @@ const order = JSON.parse(await readFile(path.join(root, 'data/carrier-order.json
 const byId = new Map(documents.map(document => [document.id, document]));
 const ids = [...order.filter(id => byId.has(id)), ...documents.map(document => document.id).filter(id => !order.includes(id))];
 const catalog = Object.fromEntries(ids.map(id => [id, contractEntry(byId.get(id))]));
-const ruleIds = ids.map(id => `  ${JSON.stringify(id)}: ${JSON.stringify(detectionRules(byId.get(id)).map(rule => rule.id))},`);
+// Most rule ids are the carrier's and the rule's place among its rules, from 1: the table lists the others, by place from 0.
+const namedRuleIds = ids.map(id => [id, Object.fromEntries(detectionRules(byId.get(id)).map((rule, index) => [index, rule.id])
+  .filter(([index, rule]) => rule !== `${id}-${index + 1}`))]).filter(([, named]) => Object.keys(named).length);
+// The ids are read back from the table's own keys, which come in the order written unless one reads as an array index.
+if (ids.some(id => /^\d+$/.test(id))) throw new Error('A carrier id of digits alone would leave the order of the table');
 const stages = JSON.parse(await readFile(path.join(root, 'data/stages.json'), 'utf8'));
 // The catalog is emitted as JSON text that JSON.parse reads when the module loads: engines read JSON faster than an
 // object literal of the same size. Each carrier's entry is one single-quoted string on its own line, so a change to
@@ -363,10 +367,16 @@ const browserCatalog = [
   '/** The carriers without `canaryUrl`, `trackingSearchUrl` and `helpUrl`: what a browser bundle reads through `#catalog`. */',
   // A literal type of the whole catalog grows past what TypeScript writes into declarations.
   ...jsonTable('export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>>', browserEntries), '',
-  `export const CARRIER_IDS = ${JSON.stringify(ids, null, 2)} as const;`,
-  'export type CarrierId = (typeof CARRIER_IDS)[number];', '',
+  // The ids are a type alone: at run time the table's own keys say them again.
+  `type CarrierIds = readonly ${JSON.stringify(ids, null, 2)};`,
+  'export const CARRIER_IDS: CarrierIds = /* @__PURE__ */ Object.keys(CARRIER_CATALOG) as unknown as CarrierIds;',
+  'export type CarrierId = CarrierIds[number];', '',
+  '/** The detection rule ids other than the carrier\'s and the rule\'s place, `<carrier>-1` for its first, by place from 0. */',
+  ...jsonTable('const NAMED_RULE_IDS: Readonly<Partial<Record<CarrierId, Readonly<Record<number, string>>>>>', namedRuleIds), '',
   '/** Each carrier\'s detection rule ids, in the order of its `detectionRules`. */',
-  'export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> = {', ...ruleIds, '};', '',
+  'export const DETECTION_RULE_IDS = /* @__PURE__ */ (() => Object.fromEntries(CARRIER_IDS.map((id) => [',
+  '  id, CARRIER_CATALOG[id].detectionRules.map((_, index) => NAMED_RULE_IDS[id]?.[index] ?? `${id}-${index + 1}`),',
+  '])))() as unknown as Readonly<Record<CarrierId, readonly string[]>>;', '',
   `export const STAGES = ${JSON.stringify(stages, null, 2)} as const;`,
   'export type Stage = (typeof STAGES)[number];', '',
 ].join('\n');

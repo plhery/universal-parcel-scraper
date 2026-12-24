@@ -1,7 +1,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { detectCarrierMatch, isValidS10TrackingNumber, parseTrackingInput } from '../detection/index.js';
 import type { CarrierResult } from '../result/index.js';
-import { countryCode } from '../time/index.js';
+import { countryCode } from '../time/zones.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import { carrierIdFromPartner, carrierIdsFromPartnerLinks } from './hints.js';
 

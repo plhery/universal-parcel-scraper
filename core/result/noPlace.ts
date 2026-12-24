@@ -1,6 +1,6 @@
 import { alpha3Country } from '../../places/alpha3.js';
 import { CHINESE_CITY_CODES } from '../../places/chineseCityCodes.js';
-import { countryCode } from '../time/index.js';
+import { countryCode } from '../time/zones.js';
 
 // What a carrier's system writes where a scan has no place, in the wording four-px, Shouwu and Takesend relay, and
 // the data centers of UniUni and Neighbour Express, where a shipper's notice is booked, and an empty field's zero.

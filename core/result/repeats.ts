@@ -3,7 +3,7 @@
  * Every adapter's and provider's result goes through it before it leaves the package.
  */
 import type { Stage } from '../../generated/catalog.js';
-import { countryCode } from '../time/index.js';
+import { countryCode } from '../time/zones.js';
 import { isRecord } from '../types.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { clocks, reading } from './registration.js';

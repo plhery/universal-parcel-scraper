@@ -32,7 +32,8 @@ decision based on an earlier check belong to whoever calls it.
   screen or the canary needs. A browser reads those two pages from `/pages`, a module of their
   own that a bundler puts in its own chunk. `core/catalog/browserCatalog.test.ts` walks the
   static imports under each condition, and `npm run test:package` bundles the packed package
-  for a browser.
+  for a browser. Detection and the carriers' names read days and countries from `core/time/day.ts`
+  and `core/time/zones.ts`, so a browser that recognizes a number loads no date library.
 - `universal-parcel-scraper/places` loads its gazetteer on first use.
   [Its README](places/README.md) explains how a place is chosen.
 - `universal-parcel-scraper/data/*` exposes the generated JSON contracts.

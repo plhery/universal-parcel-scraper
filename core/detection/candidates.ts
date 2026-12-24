@@ -7,7 +7,7 @@
  * engine) and no provider I/O.
  */
 import type { CarrierId } from '../../generated/catalog.js';
-import { calendarDay } from '../time/index.js';
+import { calendarDay } from '../time/day.js';
 import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catalog/hints.js';
 import { isAmazonTrackingNumber } from './amazon.js';
 import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';

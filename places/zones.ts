@@ -4,7 +4,7 @@
  * each zone with its principal place, from the tz database's zone.tab. Spain
  * and Portugal are here too, for the Canaries and the Azores.
  */
-import { canadaProvinceTimeZone, countryTimeZone, usStateTimeZone } from '../core/time/index.js';
+import { canadaProvinceTimeZone, countryTimeZone, usStateTimeZone } from '../core/time/zones.js';
 
 const SINGLE_CLOCKS: Readonly<Record<string, string>> = {
   AL: 'Europe/Tirane', AS: 'Pacific/Pago_Pago', AZ: 'Asia/Baku', GA: 'Africa/Libreville', GE: 'Asia/Tbilisi',

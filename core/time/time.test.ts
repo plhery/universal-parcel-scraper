@@ -277,5 +277,14 @@ describe('time policies', () => {
     expect(calendarDay(2026, 2, 29)).toBeNull();
     expect(calendarDay(2026, 1, 1)).toBe('2026-01-01');
     expect(calendarDay(2026, 1.5, 1)).toBeNull();
+    // Read without the date library, and as it reads them.
+    for (const year of [0, 24, 1900, 2000, 2026, 2028]) {
+      for (let month = 0; month <= 13; month += 1) {
+        for (const day of [0, 1, 28, 29, 30, 31, 32]) {
+          const read = DateTime.fromObject({ year, month, day }, { zone: 'utc' });
+          expect(calendarDay(year, month, day)).toBe(read.isValid ? read.toISODate() : null);
+        }
+      }
+    }
   });
 });

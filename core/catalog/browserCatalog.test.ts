@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { CARRIER_CATALOG } from '../../generated/catalog.js';
+import { CARRIER_CATALOG, CARRIER_IDS, DETECTION_RULE_IDS } from '../../generated/catalog.js';
 import { CARRIER_CATALOG as BROWSER_CATALOG } from '../../generated/catalog.browser.js';
 import { carrierPages } from '../../pages.js';
 
@@ -70,6 +70,21 @@ describe('the browser catalog', () => {
     const text = read('generated/catalog.browser.ts');
     expect(NODE_ONLY_KEYS.filter((key) => text.includes(`"${key}":`))).toEqual([]);
     expect(Object.values(BROWSER_CATALOG).some((entry) => NODE_ONLY_KEYS.some((key) => key in entry))).toBe(false);
+  });
+
+  it('reads a number, a text and a carrier without the date library', () => {
+    for (const entry of ['core/detection/index.ts', 'core/catalog/index.ts', 'core/catalog/parcel.ts', 'core/catalog/recognition.ts']) {
+      const loaded = [...reachable(entry, 'browser')].filter((file) => file.endsWith('.ts'));
+      expect(loaded.filter((file) => /from 'luxon'/.test(read(file))), entry).toEqual([]);
+    }
+  });
+
+  it("names each carrier's rules after it, whatever their place", () => {
+    expect(CARRIER_IDS).toEqual(Object.keys(CARRIER_CATALOG));
+    for (const id of CARRIER_IDS) {
+      const { detection } = JSON.parse(read(`carriers/${id}/carrier.json`)) as { detection: { id: string; namedOnly?: boolean }[] };
+      expect(DETECTION_RULE_IDS[id], id).toEqual(detection.filter((rule) => !rule.namedOnly).map((rule) => rule.id));
+    }
   });
 
   it('gives Node the whole table, in the order of data/catalog.json', () => {

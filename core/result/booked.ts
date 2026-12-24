@@ -2,7 +2,7 @@
  * The delivery day a courier books in a scan's own words, as a line that relays its scans passes it on beside no
  * estimate, or beside an older one.
  */
-import { calendarDay } from '../time/index.js';
+import { calendarDay } from '../time/day.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { clocks } from './registration.js';
 

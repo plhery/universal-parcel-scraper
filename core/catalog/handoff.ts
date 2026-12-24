@@ -49,7 +49,7 @@ import { isJAndTBrReference } from '../detection/jAndTBr.js';
 import { isOnlogExpressReference } from '../detection/onlogExpress.js';
 import { isWhatsShipReference } from '../detection/whatsShip.js';
 import { isZheldorReference } from '../detection/zheldor.js';
-import { countryCode } from '../time/index.js';
+import { countryCode } from '../time/zones.js';
 
 export interface DeliveryHandoff {
   carrier: string;
