@@ -102,9 +102,10 @@ export async function runGintracomBrowser({ url, capture, handle, tier, maxTimeo
     page.on('response', onResponse);
     // The invisible check posts nothing while it shows its pictures, which this helper does not answer.
     const watch = async () => {
+      const seen = rows.length;
       while (accepting && !expired) {
         await page.waitForTimeout(Math.min(1000, Math.max(1, deadline - Date.now()))).catch(() => {});
-        if (!accepting || expired || rows.length) return;
+        if (!accepting || expired || rows.length > seen) return;
         if (await page.locator(PICTURES).first().isVisible().catch(() => false)) { pictures = true; finish(); return; }
       }
     };
@@ -120,6 +121,7 @@ export async function runGintracomBrowser({ url, capture, handle, tier, maxTimeo
     if (rows.at(-1)?.error === 'recaptcha-refused' && lookups < 2 && deadline - Date.now() > 10000) {
       terminal = new Promise(resolve => { finish = resolve; });
       await page.reload({ waitUntil: 'domcontentloaded', timeout: left(25000) }); left();
+      void watch();
       await terminal;
       if (pending.size) await Promise.all([...pending]);
     }

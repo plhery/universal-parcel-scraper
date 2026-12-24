@@ -114,6 +114,10 @@ test('reloads the page once for a new token when reCAPTCHA refuses the first', a
   const twice = fixture({ timeout: 20000, answers: [refused, refused, refused] });
   const t = await runGintracomBrowser(twice.options);
   assert.equal(twice.state.loads, 2); assert.deepEqual(t.capturedResponses.map(x => x.error), ['recaptcha-refused', 'recaptcha-refused']);
+  // The new token may be the one reCAPTCHA wants pictures for.
+  const asked = fixture({ timeout: 20000, answers: [refused], pictures: true }), started = Date.now();
+  assert.deepEqual((await runGintracomBrowser(asked.options)).capturedResponses.map(x => x.error), ['recaptcha-refused']);
+  assert.equal(asked.state.loads, 2); assert.ok(Date.now() - started < 5000);
   const late = fixture({ answers: [refused, refused] });
   assert.equal((await runGintracomBrowser(late.options)).capturedResponses.length, 1); assert.equal(late.state.loads, 1);
 });
