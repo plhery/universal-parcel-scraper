@@ -36,9 +36,10 @@ function unknown(): never {
   throw new IndeterminateError('Evri UK', 'Evri UK holds no parcel under the barcode', { reason: EVRI_UK_UNKNOWN });
 }
 
-type MobileOptions = { fetcher?: typeof fetch; userAgent?: string; signal: AbortSignal; timeoutMs: number };
+export type MobileOptions = { fetcher?: typeof fetch; userAgent?: string; signal: AbortSignal; timeoutMs: number };
 
-async function request(url: URL, options: MobileOptions, deadline: number): Promise<{ status: number; payload: unknown }> {
+/** One request with the app's key, by `deadline` on the `performance.now()` clock. */
+export async function requestEvriUk(url: URL, options: MobileOptions, deadline: number): Promise<{ status: number; payload: unknown }> {
   const { response, bytes } = await fetchBounded(url, { signal: options.signal,
     headers: { Accept: 'application/json', apiKey: APPLICATION_KEY, 'User-Agent': userAgentOf(options.userAgent) } }, {
     provider: 'Evri UK', maxBytes: MAX_BYTES, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())),
@@ -85,12 +86,13 @@ function identifiersOf(payload: unknown): unknown[] {
   return identifiers;
 }
 
-export function readEvriUkMobile(raw: string, options: MobileOptions): Promise<CarrierResult> {
+/** The barcode's history. `bound` hears the URN that names the parcel once its history is read. */
+export function readEvriUkMobile(raw: string, options: MobileOptions & { bound?: (urn: string) => void }): Promise<CarrierResult> {
   const number = normalizeEvriUkNumber(raw);
   const deadline = performance.now() + options.timeoutMs;
   return guarded(options, async () => {
     refuseDigits(number);
-    const reference = await request(new URL(`${EVRI_UK_MOBILE_API}/parcels/reference/${number}`), options, deadline);
+    const reference = await requestEvriUk(new URL(`${EVRI_UK_MOBILE_API}/parcels/reference/${number}`), options, deadline);
     if (reference.status !== 200) unconfirmed();
     const identifiers = identifiersOf(reference.payload);
     if (!identifiers.length) unknown();
@@ -108,10 +110,13 @@ export function readEvriUkMobile(raw: string, options: MobileOptions): Promise<C
     const urn = boundUrn(identifier, number);
     const endpoint = new URL(`${EVRI_UK_MOBILE_API}/parcels/`);
     endpoint.searchParams.set('uniqueIds', urn);
-    const history = await request(endpoint, options, deadline);
+    const history = await requestEvriUk(endpoint, options, deadline);
     if (history.status !== 200) unconfirmed();
-    try { return parseEvriUk(history.payload, number, urn); }
-    catch (error) { if (error instanceof IndeterminateError) unconfirmed(); throw error; }
+    try {
+      const result = parseEvriUk(history.payload, number, urn);
+      options.bound?.(urn);
+      return result;
+    } catch (error) { if (error instanceof IndeterminateError) unconfirmed(); throw error; }
   });
 }
 
@@ -125,7 +130,7 @@ export function recognizeEvriUkMobile(raw: string, options: MobileOptions): Prom
   const deadline = performance.now() + options.timeoutMs;
   return guarded(options, async () => {
     refuseDigits(number);
-    const reference = await request(new URL(`${EVRI_UK_MOBILE_API}/parcels/reference/${number}`), options, deadline);
+    const reference = await requestEvriUk(new URL(`${EVRI_UK_MOBILE_API}/parcels/reference/${number}`), options, deadline);
     if (reference.status !== 200) {
       const errors = isRecord(reference.payload) && Array.isArray(reference.payload.errors) ? reference.payload.errors : [];
       if (reference.status === 400 && errors.length === 1 && isRecord(errors[0]) && errors[0].errorType === 'InvalidReferenceException') return { known: false };

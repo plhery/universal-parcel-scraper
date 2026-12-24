@@ -19,6 +19,22 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "evri-uk",
+    "requirements": [
+      {
+        "field": "postcode",
+        "validator": "internationalPostcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "placeholder": "SW1A 1AA",
+        "help": "Optional. With your address's postcode, Evri also names the ParcelShop or locker where the parcel waits.",
+        "pattern": "^(?:[Gg][Ii][Rr]|[A-PR-UWYZa-pr-uwyz](?:[0-9][0-9A-HJKPSTUWa-hjkpstuw]?|[A-HK-Ya-hk-y][0-9][0-9ABEHMNPRVWXYabehmnprvwxy]?)) ?[0-9][ABD-HJLNP-UW-Zabd-hjlnp-uw-z]{2}$",
+        "maxLength": 8,
+        "inputMode": "text",
+        "autoComplete": "postal-code"
+      }
+    ],
     "steps": [
       "direct",
       "trawl",
@@ -37,7 +53,8 @@
     "delivered_at",
     "provider_code",
     "service_name",
-    "pickup_deadline"
+    "pickup_deadline",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.evri.com/track/parcel/{trackingNumber}/details",
@@ -51,6 +68,7 @@
       "eta_window",
       "sender_name",
       "proof_of_delivery",
+      "pickup_point",
       "pickup_deadline",
       "driver_name"
     ],
@@ -63,6 +81,7 @@
       "delivered_at",
       "provider_code",
       "service_name",
+      "pickup_point",
       "pickup_deadline",
       "recipient_details",
       "driver_name",
@@ -74,8 +93,7 @@
       "issued_credentials"
     ],
     "unavailable": [
-      "location",
-      "pickup_point"
+      "location"
     ]
   },
   "links": [

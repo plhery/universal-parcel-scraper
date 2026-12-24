@@ -109,6 +109,19 @@ caller's deadline and cancellation signal.
   is its delivery. Points on these rails do not refine them: a ParcelShop
   arrival there is the parcel reaching its recipient's shop, not a drop-off.
   The collection's expiry day is the pickup deadline while the parcel waits.
+- Anyone's reply says only `ParcelShop` of the shop where a parcel waits. With a
+  postcode, the adapter asks for it as the page does, once the history is read
+  and only while the parcel waits: `GET /v1/parcels/?uniqueIds={urn}&postcode={postcode}`.
+  A wrong postcode gets the reply anyone gets, `REDACTED`. The delivery postcode,
+  the recipient's and not the shop's, gets the parcel's own, `FULL`, with the
+  shop's id, or the whole shop for a parcel moved there on its way.
+- The finder, `GET api.hermesworld.co.uk/enterprise-parcelshop-api/v1/parcelshop/{id}`,
+  takes the same guest key and gives the shop's name and address. It answers 204
+  for a shop it no longer lists, and the parcel's name for it (`parcelShopName`)
+  stands in.
+- `PostcodePoints` keeps the point and the refused postcodes in memory, so that
+  polling asks neither again. When these reads fail, the history stays whole,
+  without the point.
 - On the delivery day a courier scan carries the window it announces. The
   window of the scan that sets the stage becomes the estimate on the British
   clock, a slot within one day or its days across several; a later scan
@@ -128,12 +141,11 @@ caller's deadline and cancellation signal.
 
 ## Limitations
 
-Calling-card numbers, postcode-gated ownership details, locations and the
-ParcelShop holding a parcel are not projected. To name the shop, evri.com asks
-`parcels?uniqueIds={URN}&postcode={postcode}` with the delivery postcode and reads the
-reply's `parcelShopId`, whose name and address
-`enterprise-parcelshop-api/v1/parcelshop/{id}` gives. Without that postcode the parcel is
-`REDACTED` and says only `ParcelShop`.
+Calling-card numbers, postcode-gated ownership details and locations are not
+projected.
+
+The ParcelShop or locker needs the delivery postcode, and the guest API's own
+history: a parcel read through the page, as every all-digit barcode is, gets none.
 
 Evri announces no estimate before the delivery day. A refused key, WAF rejection or
 empty history does not establish parcel absence. The adapter does not fetch a
@@ -148,6 +160,8 @@ text markers.
 ## Testing
 
 Set `EVRI_UK_TRACKING_NUMBER` outside the repository, then run
-`npm run test:carriers:live -- carriers/evri-uk`. With `TRACKING_CHROMIUM_PATH`
-set, the page step is compared with the guest API on the same parcel. Set
+`npm run test:carriers:live -- carriers/evri-uk`. `EVRI_UK_POSTCODE`, its
+delivery postcode, checks the shop of a parcel waiting at one. With
+`TRACKING_CHROMIUM_PATH` set, the page step is compared with the guest API on
+the same parcel. Set
 `FLARESOLVERR_URL` outside the repository to exercise configured TRAWL recovery.

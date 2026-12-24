@@ -49512,6 +49512,22 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "evri-uk",
+      "requirements": [
+        {
+          "field": "postcode",
+          "validator": "internationalPostcode",
+          "optional": true,
+          "showsMore": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "placeholder": "SW1A 1AA",
+          "help": "Optional. With your address's postcode, Evri also names the ParcelShop or locker where the parcel waits.",
+          "pattern": "^(?:[Gg][Ii][Rr]|[A-PR-UWYZa-pr-uwyz](?:[0-9][0-9A-HJKPSTUWa-hjkpstuw]?|[A-HK-Ya-hk-y][0-9][0-9ABEHMNPRVWXYabehmnprvwxy]?)) ?[0-9][ABD-HJLNP-UW-Zabd-hjlnp-uw-z]{2}$",
+          "maxLength": 8,
+          "inputMode": "text",
+          "autoComplete": "postal-code"
+        }
+      ],
       "recognitionRank": 615,
       "recognitionPattern": "^(?:[HT][0-9A-Z]{5}|C00HHA)\\d{10}$",
       "browser": true

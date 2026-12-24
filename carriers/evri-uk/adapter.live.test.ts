@@ -5,6 +5,7 @@ import { EvriUkTracker } from './adapter.js';
 
 const executablePath = process.env.TRACKING_CHROMIUM_PATH;
 const number = process.env.EVRI_UK_TRACKING_NUMBER;
+const postcode = process.env.EVRI_UK_POSTCODE;
 
 describe('Evri UK live tracking', () => {
   it('keeps a reference the guest API rejects inconclusive', async (context) => {
@@ -21,6 +22,14 @@ describe('Evri UK live tracking', () => {
     expect(result.events?.some(event => event.time)).toBe(true);
     expect(Object.keys(result).some(key => /recipient|receiver|address|photo|signature|token/i.test(key))).toBe(false);
   }, 20_000);
+
+  it.runIf(Boolean(number && postcode))('names the ParcelShop of a parcel waiting there for its delivery postcode, in an unchanged history', async () => {
+    const anonymous = await new EvriUkTracker().fetch(number!, { budgetMs: 15_000 });
+    const { pickup_point: point, ...history } = await new EvriUkTracker().fetch(number!, { budgetMs: 15_000 }, postcode);
+    expect(history).toEqual(anonymous);
+    if (anonymous.current_stage === 'ready_for_pickup') expect(point).toMatch(/\S\n\S/);
+    else expect(point).toBeUndefined();
+  }, 35_000);
 
   it.runIf(Boolean(process.env.FLARESOLVERR_URL && number))('recovers the guest API through configured bound TRAWL capture', async () => {
     const result = await new EvriUkTracker({ trawl: TrawlClient.fromEnvironment(),

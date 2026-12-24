@@ -691,6 +691,52 @@
         ]
       },
       "note": "A customer review gives this number. Evri UK's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "H03RLA0002631620",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261214124816/https://www.evri.com/track/parcel/H03RLA0002631620/details/diversions/parcelshop?postcode=CV79NH",
+        "date": "2026-12-14",
+        "access": "indexed_excerpt",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "An Evri UK tracking page archived by the Wayback Machine with the parcel's delivery postcode. Evri UK's tracker gives the parcel's own reply, not the redacted one, for that postcode."
+    },
+    {
+      "number": "H00IAA0962078872",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240328232005/https://api.hermesworld.co.uk/enterprise-tracking-api/v1/parcels/?uniqueIds=urn:parcel_id:barcode:date:1569067285:H00IAA0962078872:2024-03-20&postcode=BH11%209DQ",
+        "date": "2024-03-28",
+        "access": "indexed_excerpt",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A reply of Evri UK's tracking service for the parcel and its delivery postcode, archived by the Wayback Machine. It names the ParcelShop where the parcel waited."
     }
   ]
 }

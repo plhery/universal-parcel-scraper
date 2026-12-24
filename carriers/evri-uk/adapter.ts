@@ -1,6 +1,7 @@
 import { accepted, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { CarrierError, carrierErrorKind, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
+import { PostcodePoints } from '../../core/runner/postcodePoint.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/trawl.js';
 import { readEvriUkTrawl } from './trawl.js';
@@ -8,6 +9,7 @@ import { withLocalBrowser } from '../../core/transport/localBrowser.js';
 import { requestEvriUkInPage } from './browser.js';
 import { EVRI_UK_UNCONFIRMED, EVRI_UK_UNKNOWN, readEvriUkMobile, recognizeEvriUkMobile } from './mobile.js';
 import { normalizeEvriUkNumber, parseEvriUk } from './parser.js';
+import { evriUkPostcode, readEvriUkShop } from './shop.js';
 
 /** The history service answered about the parcel: the page asks the same service, so its answer would not differ. */
 const answered = (error: unknown) => error instanceof CarrierError && (error.reason === EVRI_UK_UNCONFIRMED || error.reason === EVRI_UK_UNKNOWN);
@@ -15,21 +17,28 @@ const answered = (error: unknown) => error instanceof CarrierError && (error.rea
 /** How long the guest API may take while the page can still answer. */
 const DIRECT_TIMEOUT_MS = 10_000;
 
+const shops = new PostcodePoints();
+
 export class EvriUkTracker {
   constructor(private readonly options: {
     executablePath?: string | null; recorder?: StepRecorder; fetcher?: typeof fetch; userAgent?: string; trawl?: TrawlClient | null;
   } = {}) {}
 
-  fetch(raw: string, context: TrackingContext = {}) {
+  /** The parcel's history, with the shop or locker where it waits when `postcode` is its delivery postcode. */
+  fetch(raw: string, context: TrackingContext = {}, postcode?: string | null) {
     const number = normalizeEvriUkNumber(raw);
     const budgetMs = context.budgetMs ?? 45_000;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0 || budgetMs > 60_000) throw new TypeError('Evri UK budget must be between 1 and 60000 ms');
     const browser = Boolean(this.options.executablePath);
+    const started = performance.now();
+    // Known once the guest API gave the history: the shop is asked there too, never after it refused.
+    const parcel: { urn?: string } = {};
     const recovery = browser || (Boolean(this.options.trawl) && budgetMs > DIRECT_TIMEOUT_MS + TRAWL_TRANSPORT_ALLOWANCE_MS);
     return runSteps({ carrier: 'evri-uk', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [{
       id: 'direct', run: ({ signal, remainingMs }) => readEvriUkMobile(number, {
         fetcher: this.options.fetcher, userAgent: this.options.userAgent, signal,
         timeoutMs: recovery ? Math.min(remainingMs, DIRECT_TIMEOUT_MS) : remainingMs,
+        bound: urn => { parcel.urn = urn; },
       }),
     }, {
       id: 'trawl', enabled: Boolean(this.options.trawl),
@@ -84,7 +93,10 @@ export class EvriUkTracker {
           throw new TransportError('Evri UK', 'Evri UK browser tracking failed');
         }
       }),
-    }]);
+    }]).then(result => (parcel.urn ? shops.add(result, {
+      number, postcode: evriUkPostcode(postcode), remainingMs: budgetMs - (performance.now() - started), signal: context.signal,
+    }, (delivery, timeoutMs) => readEvriUkShop(parcel.urn!, delivery, { fetcher: this.options.fetcher, userAgent: this.options.userAgent,
+      signal: context.signal ?? new AbortController().signal, timeoutMs })) : result));
   }
 }
 
@@ -94,7 +106,7 @@ export const adapter: AdapterFactory = environment => {
     userAgent: environment.userAgent, trawl: environment.trawl,
   });
   return {
-    id: 'evri-uk', recordsSteps: true, steps: ['direct', 'trawl', 'browser'], track: (input, context) => tracker.fetch(input.number, context),
+    id: 'evri-uk', recordsSteps: true, steps: ['direct', 'trawl', 'browser'], track: (input, context) => tracker.fetch(input.number, context, input.postcode),
     // The guest API's reference lookup alone; the page is never opened to recognize a number.
     recognize: async (number, context = {}) => {
       if (!accepted(() => normalizeEvriUkNumber(number))) return { known: false };
