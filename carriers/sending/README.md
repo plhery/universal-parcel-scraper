@@ -36,7 +36,8 @@ Tracks Sending shipments through the lookup the search page on sending.es makes.
 - Each scan keeps its wording and the town of the branch. The receipt row beside a delivery,
   `Recibido` and the name of whoever took the parcel, is a scan of the delivery and gives
   `signed_by`; one away from a delivery keeps the stage of the scan before it. The recipient's
-  postcode and town are `receiver_address`.
+  postcode and town are `receiver_address`, and what the recipient asked on the web, such as
+  delivery to a neighbour, is the `delivery_note`.
 - The sender's reference, postcode and town, the delivery shift, the delivering branch, branch
   numbers and the delivery options are left out.
 

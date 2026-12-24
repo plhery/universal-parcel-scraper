@@ -20,6 +20,8 @@ const MONTHS = new Map(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', '
 const DAY = /^(\d{1,2}) (\p{L}{4,10}) (\d{4})$/u;
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const PHASE = /\bvar estado = "([A-Z]{2,8})";/g;
+/** What the recipient asked on Sending's site, in its fixed wording: "Indicacion web - entrega en vecino". */
+const INSTRUCTION = /^indicaci[oó]n web - (entrega .{2,60})$/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 /** Stages a parcel has before it moves; a collection after any other stage is a branch receiving it. */
@@ -159,6 +161,7 @@ export function parseSending(html: string, raw: string): CarrierResult {
   const receipt = stage === 'delivered' ? events.find(isDeliveryReceipt) : undefined;
   const signedBy = receipt ? sendingReceiver(receipt.description!) : '';
   const address = recipientTown($);
+  const instruction = events.map(event => INSTRUCTION.exec(event.description!)?.[1]).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -170,6 +173,7 @@ export function parseSending(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(instruction ? { delivery_note: instruction } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

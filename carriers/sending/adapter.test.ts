@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SENDING_LOOKUP, SendingTracker } from './adapter.js';
 import { normalizeSendingNumber, parseSending } from './parser.js';
 import { isSendingNotice, sendingMappedStage, sendingScan, sendingStage, statusMap } from './status.js';
@@ -98,6 +99,15 @@ describe('Sending tracking adapter', () => {
     // The sender's reference and the delivery options are not kept.
     expect(JSON.stringify(result)).not.toMatch(/REF0000001|Vecino|Corregir|00001/);
     expect(result.receiver_address).toBe('99998 Caserio Privado');
+  });
+
+  it('names what the recipient asked for the delivery on the web, to them alone', () => {
+    const asked = edit($ => $('#tracking td.info h1').eq(1).text('Indicacion web - entrega en vecino'), page('in-transit'));
+    const result = parseSending(asked, IN_TRANSIT);
+    expect(result.delivery_note).toBe('entrega en vecino');
+    expect(result.events?.[1]).toMatchObject({ description: 'Indicacion web - entrega en vecino', stage_source: 'none' });
+    expect(viewerText(result)).not.toContain('vecino');
+    expect(parseSending(page('in-transit'), IN_TRANSIT)).not.toHaveProperty('delivery_note');
   });
 
   it('reads a collection after the parcel moved on, from abroad for instance, as a step in transit', () => {
