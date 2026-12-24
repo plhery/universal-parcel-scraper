@@ -161,6 +161,10 @@ describe('plainWords', () => {
     ['Dismantling and picking up goods in progress.', 'The cargo is being unloaded and picked up.'],
     ['Destination port airline dismantling board', 'The airline is unloading the cargo at the destination airport'],
     ['The flight is expected to 12.24 land', 'The flight is expected to land on 12.24'],
+    ['The flight has departed, expected to land at 11', 'The flight has departed, expected to land on the 11th'],
+    ['The goods have been arranged on a flight, expected to be Flight 22', 'The goods are booked on a flight expected on the 22nd'],
+    ['The plane has landed and the boarding process is underway.', 'The flight has landed and its cargo is being unloaded.'],
+    ['The package is urrently undergoing customs clearance', 'The package is currently undergoing customs clearance'],
     ['Pre-alerted shipment enriched by PostNL management.', "PostNL has the shipment's data."],
     // Letters wrong or cut off.
     ['Cleanrance agency picked', 'Collected by the customs agent'],

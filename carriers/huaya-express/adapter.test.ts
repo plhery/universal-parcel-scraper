@@ -586,9 +586,30 @@ describe('Huaya Express tracking adapter', () => {
       // After the receipt it is no step back.
       expect(readLateRegistrations(result), country).toMatchObject({ current_stage: 'in_transit' });
     }
+    // The platform's own copy names no place and comes at the second of its order data, on its own clock.
+    expect(read('ES', [['2026-12-08 01:02:03', '2026-12-24 10:00:00', 'Pendiente de recepción en CTT Express', ''],
+      ['2026-12-08 01:02:03', '2026-12-24 10:00:00', '货物电子信息已经收到', ''], receipt]).events!.map(({ time, stage, stage_source }) => [time, stage, stage_source])).toEqual([
+      ['2026-12-08T01:02:03+08:00', 'registered', 'carrier_map'], ['2026-12-08T01:02:03+08:00', 'registered', 'carrier_map'], ['2026-12-08T00:33:56+08:00', 'accepted', 'carrier_map'],
+    ]);
     expect(read('AR', [['2026-12-22 20:07:00', '2026-12-23 04:15:04', 'THE NETHERLANDS, Consignment received at the PostNL Acceptance Centre', 'THE NETHERLANDS'],
       ['2026-12-14 09:40:00', '2026-12-14 20:22:03', 'The item is pre-advised to PostNL', 'AR'], receipt]).events!.map((event) => event.time))
       .toEqual(['2026-12-22T20:07:00+01:00', '2026-12-14T09:40:00+01:00', '2026-12-08T00:33:56+08:00']);
+  });
+
+  it("reads a line's flights in either English, whatever day they name, and a delay in the air as a notice", () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    record.trackDetails = ([
+      ['2026-12-12 11:45:00', 'AMS', '已拆板完成，正在提货清关中The dismantled panels have been completed and are currently being picked up for customs clearance.'],
+      ['2026-12-11 20:33:00', 'AMS', '航班落地，拆板中The plane has landed and the boarding process is underway.'],
+      ['2026-12-10 14:08:00', 'CN', '二程延误，预计11号落地The flight will be delayed and is expected to land on the 11st.'],
+      ['2026-12-09 10:06:00', 'CN', '航班起飞，预计10号落地The flight has departed, expected to land at 10'],
+      ['2026-12-08 19:00:00', 'CN', '货物已安排航班，预计9号航班The goods have been arranged on a flight, expected to be Flight 9'],
+    ] as const).map(([date, place, content]) => ({ ...template, track_date: date, track_createdate: date, track_content: content, track_location: place, track_kind: '' }));
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-24T00:00:00Z'))!.events!.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+      ['customs', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'none'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'],
+    ]);
   });
 
   it('holds back a row dated after the lookup', () => {

@@ -9,6 +9,7 @@ const SPELT: Readonly<Record<string, string>> = {
   infomation: 'information', infommation: 'information', internationaliy: 'international', internationality: 'international',
   linehual: 'linehaul', logitics: 'logistics', recceived: 'received', receipient: 'recipient', recieved: 'received', recipent: 'recipient',
   registed: 'registered', relased: 'released', shipiment: 'shipment', submited: 'submitted', succeded: 'succeeded', succesfully: 'successfully', trnsit: 'transit',
+  urrently: 'currently',
   'airpost security': 'airport security', 'has expected to': 'is expected to', 'temporary stopped': 'temporarily stopped', 'will departure to': 'will depart to',
 };
 const MISSPELT = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${Object.keys(SPELT).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
@@ -50,6 +51,8 @@ const SENTENCES: Readonly<Record<string, string>> = {
   'MAWB Received': "The flight's air waybill has been received",
   'Arriving at the departure airport in the process of arranging': 'Arriving at the departure airport, flight being arranged',
   'Flight arrived, pallet breakdown in progress': 'The flight has arrived and its cargo is being unloaded',
+  'The plane has landed and the boarding process is underway': 'The flight has landed and its cargo is being unloaded',
+  'The dismantled panels have been completed and are currently being picked up for customs clearance': 'The cargo is unloaded and being collected for customs clearance',
   'Shipment in transit for trunk transfer to destination hub': 'In transit to the destination hub',
   'Your parcel had been recovery from Airline': 'Your parcel has been collected from the airline',
   'Clearance agency picked': 'Collected by the customs agent',
@@ -92,6 +95,12 @@ const SENTENCES: Readonly<Record<string, string>> = {
 const PLAIN = new Map(Object.entries(SENTENCES).map(([sentence, plain]) => [sentence.toLowerCase(), plain]));
 // The day a flight should land on, ahead of its verb: "is expected to 12.24 land".
 const LANDS_ON = /\bis expected to (\d{1,2}\.\d{1,2}) land\b/i;
+// The day of the month as a bare number that ends the scan (an ellipsis in a map): "expected to land at 11", and "expected
+// to be Flight 17" for the flight of the 17th.
+const LANDS_AT = /\bexpected to land at (\d{1,2}|…)(?=\.?$)/i;
+const FLIGHT_OF = /\bhave been arranged on a flight, expected to be flight (\d{1,2}|…)(?=\.?$)/i;
+const dayOf = (day: string): string => (day === '…' ? day
+  : day + (/^1[123]$/.test(day) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Readonly<Record<string, string>>)[day.at(-1)!] ?? 'th'));
 
 // Two sentences without a space between: "Delivery details updated.Recipient information updated". Not within a name in 【】, nor in a shop's address.
 const JOINED_SENTENCES = /(?<=\p{Ll}{3})\.(?!(?:Com|Cedis)\b)(?=\p{Lu}[\p{Ll}'’]+ \p{L})(?![^【】]*】)/gu;
@@ -113,7 +122,10 @@ export function respelled(text: string): string {
     const right = SPELT[word.toLowerCase()]!;
     if (word === word.toUpperCase()) return right.toUpperCase();
     return word[0] === word[0]!.toUpperCase() ? right[0]!.toUpperCase() + right.slice(1) : right;
-  }).replace(LANDS_ON, 'is expected to land on $1').replace(STOPPED_TITLE, '$1. ').replace(JOINED_SENTENCES, '. ')
+  }).replace(LANDS_ON, 'is expected to land on $1')
+    .replace(LANDS_AT, (_, day: string) => `expected to land on the ${dayOf(day)}`)
+    .replace(FLIGHT_OF, (_, day: string) => `are booked on a flight expected on the ${dayOf(day)}`)
+    .replace(STOPPED_TITLE, '$1. ').replace(JOINED_SENTENCES, '. ')
     .replace(ITS_WAY, '$1$2').replace(IN_PATIENCE, '$1 patiently');
   const [, sentence, stop] = /^\s*(.*?)(\.?)\s*$/s.exec(spelt)!;
   const plain = PLAIN.get(sentence!.toLowerCase());

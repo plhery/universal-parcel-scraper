@@ -13,6 +13,7 @@
  * alongside it so a fix upstream does not silently lose the classification.
  */
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { respelled } from '../../core/status/spelling.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const CATEGORY_STATUS = new Map<string, ClassifiedStatus>([
@@ -102,17 +103,15 @@ export function postNLStatus(category: unknown, description?: unknown, status?: 
 }
 
 /**
- * Labels of PostNL's domestic tracker seen on parcels, lowercase without final
- * punctuation: those the shared wording rules read wrong, and its pre-advice and
- * sorting scans.
- * Its observations carry no category.
+ * Labels of PostNL's domestic tracker seen on parcels, as `labelKey` writes them: those the shared wording rules read
+ * wrong, and its pre-advice and sorting scans. Its observations carry no category.
  */
 const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment expected, but not yet arrived or processed at postnl', 'registered'],
   ['not yet processed by postnl', 'registered'],
   ['shipment not physically presented to postnl', 'registered'],
-  // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement; then as `respelled` words it.
-  ['pre-alerted shipment enriched by postnl management', 'registered'],
+  // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement ("Pre-alerted shipment
+  // enriched by PostNL management").
   ["postnl has the shipment's data", 'registered'],
   ['shipment received by postnl', 'accepted'],
   // Observation code V50: PostNL's receipt in shorter words, after the pre-advice.
@@ -121,7 +120,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment checked. additional payment completed', 'accepted'],
   // Observation code X17: weighed at PostNL's exchange office for mail abroad, before the transport there.
   ['shipment weighed and weight determined at imec', 'in_transit'],
-  // Observation code J40: sorted into a driver's round, minutes after the sorting centre's scan.
+  // Observation code J40 ("Pre-alerted and sorted on journey"): sorted into a driver's round, minutes after the sorting
+  // centre's scan.
   ['sorted on the way', 'in_transit'],
   // Observation code J04: scanned into a driver's round the same way, minutes after the sort (J01).
   ['pre-alerted and scanned on journey', 'in_transit'],
@@ -175,8 +175,9 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation code J42, before the day's round: the parcel locker the recipient chose has no free compartment, so the
   // parcel goes to a PostNL point instead. Nothing is asked of the recipient.
   ['no space in the parcel locker', 'in_transit'],
-  // Observation code J30, hours after such a missed delivery: the depot's planning desk keeps the parcel for its next
-  // round or a PostNL point. A depot's step that names no problem, in transit, as PostNL's receipt after it.
+  // Observation code J30 ("Shipment held by Planning Desk"), hours after such a missed delivery or after a second receipt
+  // of the parcel: the depot's planning desk keeps it for its next round or a PostNL point. A depot's step that names no
+  // problem, in transit, as PostNL's receipt after it.
   ["held by postnl's planning desk", 'in_transit'],
   // A new delivery day, the morning after PostNL received the parcel and before any round: a delay, not an attempt.
   ["sorry, delivery time has been updated. we're unable to deliver your parcel today", 'in_transit'],
@@ -258,8 +259,12 @@ const RELAYED_STAGE = new Map<string, Stage>([
   ['departed site', 'in_transit'],
 ]);
 
+/**
+ * A label as the domestic maps key it: in the words results show (`respelled`), so PostNL's own words and a stored row's
+ * find the same line, lowercase without final punctuation and with a straight apostrophe.
+ */
 function labelKey(description: string): string {
-  return description.trim().toLocaleLowerCase('en-US').replace(/[.!]+$/, '').replace(/\u2019/g, "'");
+  return respelled(description).trim().toLocaleLowerCase('en-US').replace(/[.!]+$/, '').replace(/\u2019/g, "'");
 }
 
 /**

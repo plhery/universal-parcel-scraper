@@ -379,6 +379,15 @@
       "template": "in_customs"
     },
     {
+      "wording": "The package is urrently undergoing customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The same clearance in English alone, its \"currently\" misspelt, at the airport of arrival.",
+      "template": "in_customs"
+    },
+    {
       "wording": "目的国清关完成 (Customs clearance in the destination country has been completed ）",
       "language": "zh",
       "stage": "in_transit",

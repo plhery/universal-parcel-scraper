@@ -1891,6 +1891,7 @@
     {"wording": "Delivery Successful, Your shipment has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "已经在派送途中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's round (\"already on its way for delivery\").", "template": "out_for_delivery"},
     {"wording": "快件已经派送并签收", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same last mile's delivery, signed for, hours after that round.", "template": "delivered"},
+    {"wording": "Processing at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "Relayed from Australia Post: one of its facilities at work on the parcel."},
     {"wording": "Delivered - Left in a safe place", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from Australia Post: its delivery left at the address, as its own map reads it.", "template": "delivered_safe_place"}
   ]
 }

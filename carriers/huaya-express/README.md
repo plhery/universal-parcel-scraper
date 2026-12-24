@@ -66,6 +66,7 @@ browser is needed.
   clock they keep. Its receipt and approval of the line's data are notices, which move nothing.
 - CTT Express's notices of a parcel it awaits come on Madrid's clock, on a parcel to Portugal too: there
   they follow the receipt in China by an hour or two, where Beijing's clock would put them before it.
+  One without a place is the platform's copy, at the second of its order data, and stays on its clock.
   PostNL's rows at "THE NETHERLANDS", and its two notices copied at the destination's code, come on the
   Netherlands' clock by the same poll.
 - On the line into Norway the delivering carrier's pickup and delivery name no place. They are dated

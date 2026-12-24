@@ -17,7 +17,7 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Parcel Infomation Received': 'registered', 'Picked Up by Courier': 'accepted',
   'Shipment Loaded': 'in_transit', 'Departed CNE Facility': 'in_transit',
   'Arrived at CNE Facility': 'in_transit', 'Inbound scan': 'in_transit',
-  'Shipment Processed': 'in_transit', 'Sorting failed []': 'exception',
+  'Shipment Processed': 'in_transit', 'Sorting failed []': 'exception', 'Sorting failed': 'exception',
   "It was returned to customer's address by CNE": 'returned',
   'Departure Scan': 'in_transit', 'Depart From Local Facility': 'in_transit',
   'Arrived Export Airport': 'in_transit', 'Released From Export Customs': 'in_transit',
@@ -70,6 +70,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Arrived at Origin Hub': 'in_transit', 'Departed Origin Hub': 'in_transit',
   // That partner's hub near the recipient, before the delivering depot.
   'Arrived at Destination Hub': 'in_transit', 'Departed Destination Hub': 'in_transit',
+  // Its warehouse there, half a day later.
+  'Arrived At Warehouse': 'in_transit',
   // An airline's stopover that a part of the consignment has left.
   'Part Of Shipments Departed,The Rest Will be Arranged Soon': 'in_transit',
   // CNE's sorting centre in China weighing the parcel again, by hand or by machine.

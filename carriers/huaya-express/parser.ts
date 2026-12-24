@@ -14,7 +14,7 @@ export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
 /** A row's clock: the platform's, or that of the delivering carrier the tracker copies the row from. USPS's rows keep the facility's, as its sentences state. */
 function huayaClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   const { content, location } = row;
-  if (isHuayaCttExpressNotice(content)) return { zone: 'Europe/Madrid', basis: 'carrier' };
+  if (isHuayaCttExpressNotice(content, location)) return { zone: 'Europe/Madrid', basis: 'carrier' };
   if (isHuayaPostnlRow(content, location)) return { zone: 'Europe/Amsterdam', basis: 'carrier' };
   return hualeiUspsWallClock(row, rows, () => true) ?? (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
     || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)

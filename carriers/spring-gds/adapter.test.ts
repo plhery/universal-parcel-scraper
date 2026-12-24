@@ -1161,6 +1161,15 @@ describe('PostNL domestic tracker', () => {
     expect(delivered.events?.map((event) => [event.provider_code, event.stage])).toEqual([
       ['I11', 'delivered'], ['J05', 'out_for_delivery'], ['J40', 'in_transit'], ['J01', 'in_transit'], ['B01', 'accepted'], ['A01', 'registered'],
     ]);
+    // The depot's planning desk and the sort into a round in PostNL's own words, which results say plainly: the map stages both.
+    const held = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 2, message: 'Shipment held by Planning Desk' }, observations: [
+      { observationDate: '2026-05-12T19:05:00+02:00', observationCode: 'J30', description: 'Shipment held by Planning Desk' },
+      { observationDate: '2026-05-12T07:49:00+02:00', observationCode: 'J40', description: 'Pre-alerted and sorted on journey' },
+      ...observations,
+    ] })), barcode);
+    expect(held).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(held.events?.filter((event) => /^J[34]0$/.test(event.provider_code ?? '')).map((event) => [event.provider_code, event.stage, event.stage_source]))
+      .toEqual([['J30', 'in_transit', 'carrier_map'], ['J40', 'in_transit', 'carrier_map']]);
     // An analytics list of another shape leaves the reply's own list alone.
     for (const analyticsInfo of [{ allObservations: [null] }, { allObservations: {} }, 'Synthetic']) {
       expect(parsePostNLDomesticResponse(reply(collo({ analyticsInfo })), barcode).events?.map((event) => event.provider_code)).toEqual(['J05', 'J01', 'B01', 'A01']);
