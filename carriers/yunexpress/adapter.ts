@@ -373,7 +373,7 @@ function plannedDelivery(info: Record<string, unknown>, newestFirst: readonly Ca
   const [from, to] = [end(info.etdFormDate), end(info.etdToDate)];
   const estimate = windowEstimate(from, to);
   if (!estimate.expected_delivery) return unreadEstimates({ 'TrackInfo.etdFormDate': from, 'TrackInfo.etdToDate': to });
-  return isDayAhead(estimate.expected_delivery, newestFirst, (event) => event.time ?? event.local_time) ? estimate : {};
+  return isDayAhead(estimate.expected_delivery, newestFirst, (event) => event.time ?? event.local_time) ? { ...estimate } : {};
 }
 
 export function parse(payload: unknown, trackingNumber: string): CarrierResult {
