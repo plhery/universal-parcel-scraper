@@ -163,6 +163,7 @@ export function parseOcsChina(body: string, raw: string): CarrierResult {
     || (numbered ? b.id - a.id : a.index - b.index)).map(({ event }) => event);
 
   const newest = events[0]!;
+  const town = text(scans[0]!, 'dest', 100);
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
   return {
@@ -172,6 +173,7 @@ export function parseOcsChina(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(town ? { receiver_address: town } : {}),
     ...destination(text(scans[0]!, 'consignee', 60)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

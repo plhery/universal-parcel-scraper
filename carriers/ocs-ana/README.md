@@ -70,12 +70,12 @@ transit and summary only, and OCS China is not asked. Any other destination name
   Company`, and carry their status in the memo, which stages them. Its pickup is in transit.
 - The delivery memo runs the delivery company's slip number into its wording. Long digit runs
   and a clause naming who took the shipment are dropped.
-- Shipper and receiver are written `CITY/COUNTRY`. Only the receiver's country is kept. The
+- Shipper and receiver are written `CITY/COUNTRY`. The receiver's town and country are kept. The
   progress rail, piece count, item type and volumetric weight are not kept.
 - OCS China's scans keep their Chinese wording. Each carries a checkpoint code, kept as the
   scan's code, which stages it, since one wording serves several codes. Its station is written
   country then city, `中国,深圳`, and read city first. Of its shipper's and receiver's places,
-  only the receiver's country is kept.
+  only the receiver's town and country are kept.
 
 ## Limitations
 

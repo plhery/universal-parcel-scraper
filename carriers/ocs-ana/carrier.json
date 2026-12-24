@@ -66,12 +66,12 @@
       "weight",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "parcel_count",
       "item_category",
       "volume"

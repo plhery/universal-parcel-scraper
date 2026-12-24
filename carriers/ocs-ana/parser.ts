@@ -149,12 +149,13 @@ function weight(text: string): number | null {
   return kilograms > 0 ? kilograms : null;
 }
 
-/** The country of the receiver's place, written "CITY/COUNTRY"; the city is not kept. */
-function destination(place: string): Pick<CarrierResult, 'destination_country' | 'destination_country_name'> {
-  const name = clean(place.includes('/') ? place.slice(place.lastIndexOf('/') + 1) : '', 60);
-  if (!name) return {};
-  const code = countryCode(name);
-  return code ? { destination_country: code } : { destination_country_name: name };
+/** The receiver's place, written "CITY/COUNTRY": the town and the country. */
+function destination(place: string): Pick<CarrierResult, 'receiver_address' | 'destination_country' | 'destination_country_name'> {
+  const slash = place.lastIndexOf('/');
+  const town = clean(slash < 0 ? '' : place.slice(0, slash), 100);
+  const name = clean(slash < 0 ? '' : place.slice(slash + 1), 60);
+  const code = name ? countryCode(name) : null;
+  return { ...(town ? { receiver_address: town } : {}), ...(code ? { destination_country: code } : name ? { destination_country_name: name } : {}) };
 }
 
 /** A waybill the lookup hands to a delivery company and OCS's page does not hold. */

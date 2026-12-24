@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ocsHistoryUrl, ocsLookupUrl, OcsTracker } from './adapter.js';
 import { OCS_CHINA_LOOKUP, parseOcsChina } from './china.js';
 import { normalizeOcsNumber, OCS_LOOKUP, ocsRoute, ocsWording, parseOcs } from './parser.js';
@@ -86,8 +87,10 @@ describe('OCS HTTP adapter', () => {
       ['2026-01-03T15:55:00', 'accepted', undefined, 'Pickup'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The receiver's town and the shipper's place are not kept, nor is the slip number in the delivery memo.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE KU|SAMPLE CITY|100000000004/);
+    expect(result.receiver_address).toBe('EXAMPLE KU');
+    expect(viewerText(result)).not.toContain('EXAMPLE KU');
+    // The shipper's place is not kept, nor is the slip number in the delivery memo.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE CITY|100000000004/);
     expect(result).not.toHaveProperty('delivery_carrier');
   });
 
@@ -104,7 +107,8 @@ describe('OCS HTTP adapter', () => {
     expect(rows(parseOcs(fixture('export').replaceAll('09Feb2026', '9Feb2026'), EXPORT))[6]![0]).toBe('2026-02-09T21:00:00');
     expect(result.events!.at(-1)).toMatchObject({ stage: 'registered',
       description: 'Shipment Information entered at customer site: EDI: International : IEC' });
-    expect(JSON.stringify(result)).not.toMatch(/Exampleville|SAMPLE-SHI/);
+    expect(result.receiver_address).toBe('Exampleville');
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-SHI/);
   });
 
   it('names the delivery company the lookup hands the waybill to, beside OCS’s own history', async () => {
@@ -297,7 +301,7 @@ describe('OCS China', () => {
     const result = parseOcsChina(reply('china'), CHINA);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '货物已完成派送并签收', last_update: null, last_update_local: '2026-04-15T11:43:00', expected_delivery: null,
-      destination_country: 'JP', events: expect.any(Array) });
+      receiver_address: '东京', destination_country: 'JP', events: expect.any(Array) });
     expect(chinaRows(result)).toEqual([
       ['2026-04-15T11:43:00', 'POD', 'delivered', undefined, '货物已完成派送并签收'],
       ['2026-04-15T07:52:00', 'DRV', 'out_for_delivery', undefined, '货物正在派送中'],
