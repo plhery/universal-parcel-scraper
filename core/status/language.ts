@@ -1339,9 +1339,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // ("承運商已承攬，運輸途中"), the bag closed for dispatch ("封發") and the export ("出口").
   if (/^承[运運]商已承[揽攬][，,] ?[运運][输輸]途中$|^封[发發]$|^出口$/.test(text)) return 'in_transit';
   // YTO's round by its courier's name and phone, with the numbers it calls from after them ("【…市】的…（…）正在为您派件（95161和…"),
-  // and the parcel checked in at a consolidation warehouse, which sends it on abroad under another number.
+  // and the parcel checked in at a consolidation warehouse, which sends it on abroad under another number. A courier's
+  // hand-over to a transit warehouse that does the same ("您的包裹已送达【…中转仓】，将由中转仓换单发往目的地") ends the courier's
+  // part only. The clause of the new number says so: a parcel can also be addressed to a warehouse and end there.
   if (/^【[^【】]{1,80}】 ?的[^，,。；;（()）【】\s]{1,12} ?[（(][+\d*# -]{4,20}[)）] ?正在[为為][您你](?:派件|派送)(?:$|[，,。；;（(])/.test(text)) return 'out_for_delivery';
   if (/^(?:[您你]的)?包裹【[^【】]{1,80}】已[验驗]收成功[，,] ?将由集运仓换单发往目的地/.test(text)) return 'in_transit';
+  if (/^(?:[您你]的)?包裹已送[达達](?: ?【[^【】]{1,100}】|[^，,。；;（(【】]{1,40})[，,] ?将由中转仓换单发往目的地/.test(text)) return 'in_transit';
   // The domestic leg in China as forwarders relay it, its couriers' own words and no stage with them. SF Express and
   // China Post between two sites: the departure with the site it goes to, the sorting done before one, the towns passed
   // and the long haul with the distance left; then SF choosing its courier, not yet on the round.

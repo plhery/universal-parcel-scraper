@@ -121,7 +121,8 @@ carrier.
   "收件人详细地址待确认，待…与收件人再次联系", or Israel Post's in Hebrew ("התבצע נסיון מסירה"), a failed
   attempt. `Delivered_Other` also yields to such a leg and to the delivering office's
   arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post
-  Office" before the round, and to a drop at a pickup point, as GLS's "delivered at the
+  Office" before the round, to a transit warehouse sending the parcel on under a new number
+  ("将由中转仓换单发往目的地"), and to a drop at a pickup point, as GLS's "delivered at the
   ParcelShop", which waits for pickup. USPS's "delivered to a parcel locker" stays the delivery:
   that locker belongs to the recipient's address.
   Shipment-level `Expired` is never a scan and never means lost.

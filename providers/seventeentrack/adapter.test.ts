@@ -226,6 +226,7 @@ describe('17TRACK result parsing', () => {
       ['AvailableForPickup_Other', 'Processing at delivery Post Office'], ['AvailableForPickup_Other', 'Receive item at delivery office (Inb)'],
       ['AvailableForPickup_Other', '您的包裹即将到达商家仓库，正在验收中'], ['Delivered_Other', '您的包裹已到达【示例仓】，仓库正在验收中，请耐心等待'],
       ['Delivered_Other', '您的包裹【示例路99号国际集运仓】已验收成功，将由集运仓换单发往目的地。如遇物流问题，请联系快递员'], ['Delivered_Other', 'Arrived at Post Office'],
+      ['Delivered_Other', '您的包裹已送达【示例中转仓】，将由中转仓换单发往目的地，如有疑问请电联网点【示例网点】，咨询电话：【000-00000000】'],
       ['AvailableForPickup_Other', 'Arrival at processing center'], ['Delivered_Other', 'Arriving at Sample Town, and wait for delivery']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
         .toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
@@ -233,7 +234,10 @@ describe('17TRACK result parsing', () => {
     }
     // The code still stages what its wording leaves open, and a real failure, round or delivery.
     for (const [code, description, stage] of [['DeliveryFailure_Other', 'Delivery exception', 'failed_attempt'], ['OutForDelivery_Other', 'Shipment Data Processed', 'out_for_delivery'],
-      ['AvailableForPickup_Other', 'Item arrival at collection point for pick-up', 'ready_for_pickup'], ['Delivered_Other', 'Delivered to Agent, Left with Individual', 'delivered']] as const) {
+      ['AvailableForPickup_Other', 'Item arrival at collection point for pick-up', 'ready_for_pickup'], ['Delivered_Other', 'Delivered to Agent, Left with Individual', 'delivered'],
+      // A warehouse that signs for a parcel and does not say it sends it on is the parcel's address.
+      ['Delivered_Other', '您的快件已送达至【转运仓】', 'delivered'], ['Delivered_Other', '您的包裹已送达【示例中转仓】，如有疑问请电联网点【示例网点】', 'delivered'],
+      ['Delivered_Other', '您的快件已签收，签收人：【海外中转仓】', 'delivered'], ['Delivered_Other', '包裹已按址投递！收件人是【中转仓同事签收】', 'delivered']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description).toMatchObject({ stage });
     }
   });

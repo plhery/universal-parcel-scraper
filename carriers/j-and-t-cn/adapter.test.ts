@@ -154,6 +154,24 @@ describe('J&T Express China HTTP adapter', () => {
     expect(result).not.toHaveProperty('signed_by');
   });
 
+  it('keeps a parcel a transit warehouse sends on under a new number in transit, and one a warehouse only signs for delivered', () => {
+    const at = (customerTracking: string, status: string | null = '已签收') => parsed(changed('delivered', (body) => {
+      body.data[0]!.details[0] = { scanTime: '2026-05-14 16:42:10', status, customerTracking };
+    }));
+    const sentOn = '您的包裹已送达【示例中转仓】，将由中转仓换单发往目的地，如有疑问请电联网点【样本南网点】，咨询电话：【0000-0000000】';
+    for (const status of ['已签收', '已代收', null]) {
+      const result = at(sentOn, status);
+      expect(result, String(status)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: sentOn });
+      expect(result).not.toHaveProperty('delivered_at');
+    }
+    expect(statusMapAnswer({ carrier: 'j-and-t-cn', providerCode: '已签收', description: sentOn })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const signed of ['您的快件已送达，签收人：【海外中转仓】', '您的快件已送达至【转运仓代收】', '包裹已按址投递！收件人是【中转仓同事签收】',
+      '您的包裹已送达【示例中转仓】，如有疑问请电联网点【样本南网点】']) {
+      expect(at(signed), signed).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-05-14T16:42:10+08:00' });
+      expect(statusMapAnswer({ carrier: 'j-and-t-cn', providerCode: '已签收', description: signed })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    }
+  });
+
   it('gives way to the status for a scan without a sentence', () => {
     for (const customerTracking of ['', null, '（物流问题请致电官方客服热线00000，我们将尽快为您处理）']) {
       const result = parsed(changed('delivered', (body) => {

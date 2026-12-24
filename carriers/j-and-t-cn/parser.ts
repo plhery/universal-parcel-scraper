@@ -107,9 +107,9 @@ function scanInstant(row: Record<string, unknown>): { iso: string; timestamp: nu
 /**
  * One scan: its instant, its sentence without the customer-service line (`jAndTCnShown`), the hub
  * or site a sentence in a known form names as its place, and the status the page heads it with,
- * such as 运送中, which stages it and is its code. A scan without a sentence has its status as its
- * words. One without a status is staged by its sentence without the people, phones and bracketed
- * text it can name.
+ * such as 运送中, which stages it and is its code, unless its sentence sends the parcel on from a
+ * transit warehouse. A scan without a sentence has its status as its words. One without a status
+ * is staged by its sentence without the people, phones and bracketed text it can name.
  */
 function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent; sentence: string } | null {
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
@@ -123,7 +123,7 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
   if (!description) return null;
   // Text cut out of a Chinese sentence leaves no space between the characters around it.
   const words = label || told?.words || jAndTWording(sentence).replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, '').slice(0, 300);
-  const staged = words ? jAndTCnStage(words) : null;
+  const staged = words ? jAndTCnStage(words, sentence) : null;
   const event: CarrierEvent = {
     time: iso,
     description,

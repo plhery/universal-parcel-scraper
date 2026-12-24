@@ -39,6 +39,14 @@ export function jAndTCnPickupPoint(sentence: string): string {
   return name && (address || !UNNAMED.test(name)) ? [name, address].filter(Boolean).join('\n') : '';
 }
 
+/** A delivery at a transit warehouse that puts a new waybill on the parcel and sends it on to its destination. */
+const SENT_ON = /^您的包裹已送达(?:【[^【】]{1,100}】|中转仓)[，,]\s*将由中转仓换单发往目的地/u;
+
+/** Whether a scan's sentence says the parcel goes on from a transit warehouse, whatever status the page heads it with. */
+export function jAndTCnSentOn(sentence: string): boolean {
+  return SENT_ON.test(sentence.trim());
+}
+
 /** A hub or site's name: no brackets and no run of three digits, as a phone or an address has. */
 const SITE = String.raw`【([^【】]{1,60})】`;
 const SITE_NAME = /^(?!.*\d{3})[^【】]{1,60}$/u;
@@ -76,7 +84,7 @@ const FORMS: readonly Form[] = [
   { pattern: /^您的快件已从【([^【】]{1,100})】取出[（(]凭取件码[)）]/u, words: (m) => `您的快件已从${pickupKind(m[1]!)}取出（凭取件码）` },
   { pattern: /^您的包裹已从【([^【】]{1,100})】重新取出/u, words: (m) => `您的包裹已从${pickupKind(m[1]!)}重新取出，兔兔快递员将继续为您派件` },
   { pattern: /^您的快件驿站即将为您送货上门/u, words: () => '您的快件驿站即将为您送货上门' },
-  { pattern: /^您的包裹已送达【[^【】]{1,100}】[，,]将由中转仓换单发往目的地/u, words: () => '您的包裹已送达中转仓，将由中转仓换单发往目的地' },
+  { pattern: SENT_ON, words: () => '您的包裹已送达中转仓，将由中转仓换单发往目的地' },
   // Delivered.
   { pattern: /^(您的快件已送达|您的快件已签收|快件已签收)(?=[，,。！!]|$)/u, words: (m) => m[1]! },
   { pattern: /^包裹已签收[！!]?[（(]凭取件码[)）]/u, words: () => '包裹已签收！（凭取件码）' },

@@ -48,6 +48,10 @@ failure, and a network failure gets one retry.
 - The status the page heads a scan with, such as `运送中`, is its code and stages it through
   `statuses.json`. A scan without one is staged by the words of its sentence's form, or else by
   the sentence without the people, phones and bracketed text it names.
+- A parcel brought to a transit warehouse that puts a new waybill on it and sends it on
+  (`将由中转仓换单发往目的地`) is in transit under any status: J&T's part is over, the parcel's trip
+  is not. A warehouse that signs for a parcel without that sentence is its address, and the
+  parcel is delivered there.
 - A delivery's `签收人：…` gives `signed_by`, `收件人是…` gives `receiver_name`, and the answer's
   `receiverCityName` gives `receiver_address`. The station that keeps the parcel, with its
   `取件地址`, is `pickup_point`.
