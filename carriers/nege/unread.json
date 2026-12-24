@@ -1,0 +1,5 @@
+{
+  "created_at": "When the parcel's record was made.",
+  "delivered_to_country": "Whether the parcel reached its country; the page shows this milestone only for a recipient abroad.",
+  "delivery_terminal": "The town of the terminal the parcel is delivered from; nothing says that the recipient collects it there."
+}

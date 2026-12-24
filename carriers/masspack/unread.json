@@ -1,0 +1,12 @@
+{
+  "[].actTime": "A clock of the order's state that nothing tells from a planned one.",
+  "[].depCountry": "The country of departure, for which a result has no field.",
+  "[].guideId": "The key of the order's plan of steps.",
+  "[].headNodes[].*": "The page's progress bar, which the rows tell.",
+  "[].pkgNum": "How many cartons the order has, for which a result has no field.",
+  "[].poNum": "The customer's reference.",
+  "[].shipmentType": "The kind of shipment as a code, whose words the platform's script does not give.",
+  "[].trackings[].id": "The row's record key.",
+  "[].trackings[].recordingTime": "When the row was stored; its own instant is read.",
+  "[].trackings[].time": "The row's clock without its offset; the instant is read beside it."
+}

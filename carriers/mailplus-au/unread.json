@@ -1,0 +1,4 @@
+{
+  "events[].city.name": "A changed reply made up by a test.",
+  "events[].name[]": "A changed reply made up by a test."
+}

@@ -1,0 +1,5 @@
+{
+  "data[].latestTrackingDescription": "The newest scan's wording again.",
+  "data[].latestTrackingTime": "The newest scan's clock again.",
+  "data[].status": "The number of a state the page does not explain; the scans' words tell it."
+}

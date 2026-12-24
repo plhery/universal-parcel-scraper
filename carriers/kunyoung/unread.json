@@ -1,0 +1,13 @@
+{
+  "rows[].fileUrl": "The picture that proves the delivery.",
+  "rows[].goodsType": "A short label of the step whose code is read.",
+  "rows[].jl*Id": "A key of the row's records.",
+  "rows[].lastTraceType": "Whether the row is the newest one.",
+  "rows[].licensePlateNumber": "The number plate of the lorry.",
+  "rows[].modDate": "When the row was stored last; its own clock is read.",
+  "rows[].modId": "The key of the member of staff who stored the row last.",
+  "rows[].regDate": "When the row was stored; its own clock is read.",
+  "rows[].regId": "The key of the member of staff who stored the row.",
+  "rows[].rowNumber": "The row's place in the list.",
+  "rows[].useYn": "Whether the row is in use."
+}

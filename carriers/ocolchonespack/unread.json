@@ -1,0 +1,5 @@
+{
+  "data[]": "A changed reply made up by a test.",
+  "data[][].idPaqueteria": "The key of the courier that delivers, without its name.",
+  "message": "The service's words for its answer, whose code is read."
+}

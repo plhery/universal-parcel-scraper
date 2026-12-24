@@ -1,0 +1,7 @@
+{
+  "[].current*": "The newest scan again.",
+  "[].history[].city.name": "A changed reply made up by a test.",
+  "[].history[].eventId": "The scan's key, which the page sends back with delivery instructions.",
+  "[].history[].location": "The scan's town, state and country again, read one by one.",
+  "[].packageId": "The shop's reference for the package."
+}

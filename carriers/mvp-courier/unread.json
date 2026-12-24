@@ -1,0 +1,4 @@
+{
+  "count": "How many events the reply holds.",
+  "events[].OldValue": "The state before the change; the one after it is read."
+}

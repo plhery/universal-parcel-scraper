@@ -1,0 +1,6 @@
+{
+  "action.name": "The name of the page's form.",
+  "data.source[]": "A changed reply made up by a test.",
+  "message": "The word for an error, which the reply's status tells.",
+  "message.*": "The page's popup around the result, whose own values are read."
+}

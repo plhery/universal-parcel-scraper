@@ -1,0 +1,5 @@
+{
+  "data[].*TrackingInfo[].ftime": "The row's clock again, as an instant.",
+  "data[].*TrackingInfo[].id": "The row's record key.",
+  "msg": "The service's words for its answer, whose code is read."
+}

@@ -1,0 +1,4 @@
+{
+  "BasicInfo.BlTypeDsc": "The kind of bill, such as a waybill, for which a result has no field.",
+  "Itinerary[].MovementTypeCd": "Whether the row is at the loading or the discharge port, which its words say."
+}

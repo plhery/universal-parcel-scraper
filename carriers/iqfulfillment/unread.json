@@ -1,0 +1,5 @@
+{
+  "history[].color": "The colour the page gives the row.",
+  "history[].description": "The row's title again in a full sentence.",
+  "image": "The picture the page shows for the state."
+}

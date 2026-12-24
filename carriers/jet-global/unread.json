@@ -1,0 +1,5 @@
+{
+  "data[].deliveryStatus.not a day[].*": "A changed reply made up by a test.",
+  "data[].order_info_id": "The order's record key.",
+  "data[].progressStatus.*": "Which steps of the page's progress bar are reached, which the rows tell."
+}

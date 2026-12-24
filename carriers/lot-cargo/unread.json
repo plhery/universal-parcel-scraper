@@ -1,0 +1,13 @@
+{
+  "Cargo.Awb.AwbPieces._text": "How many pieces the shipment has, for which a result has no field.",
+  "Cargo.Awb.AwbVolume._text": "The shipment's volume, for which a result has no field.",
+  "Cargo.Awb.AwbWeight._text": "A weight without a unit.",
+  "Cargo.Awb.Routing.*": "The flights the shipment is booked on, whose own moves are read.",
+  "Cargo.Awb.Segments.Segment[].ArrivalTime._text": "The hour the flight is due in; the arrival itself is a move of its own.",
+  "Cargo.Awb.Segments.Segment[].FlightCat._text": "The kind of flight, in a letter.",
+  "Cargo.Awb.Segments.Segment[].FlightNum._text": "The flight the move is on, for which a scan has no field.",
+  "Cargo.Awb.Segments.Segment[].NumPieces._text": "How many of the pieces the move covers.",
+  "Cargo.Awb.Segments.Segment[].Volume._text": "The volume of the pieces the move covers.",
+  "Cargo.Awb.Segments.Segment[].Weight._text": "The weight of the pieces the move covers, without a unit.",
+  "_declaration._attributes.*": "The heading of the XML document."
+}
