@@ -57,7 +57,7 @@ import { epostGlobalCopyZone, epostGlobalFacilityScan } from '../../carriers/epo
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from '../../carriers/first-line/clock.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { PASSPORT_UTC_PARTNERS, passportOwnWording } from '../../carriers/passport/status.js';
-import { FORWARDER_PLACE } from '../../carriers/rincos/clock.js';
+import { COLIS_PRIVE_SENTENCE, COLIS_PRIVE_ZONE, FORWARDER_PLACE } from '../../carriers/rincos/clock.js';
 import { sfcAbroadZone } from '../../carriers/sfc/clock.js';
 import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
 import { HAYPOST_ZONE, haypostEdiReceived } from '../../carriers/haypost/clock.js';
@@ -2201,7 +2201,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // UBI Smart Parcel's rows abroad are on their place's clock (`ubiAbroadZone`), its others on Beijing's, the catalog's.
   const ubi = carrier === 'ubi-smart-parcel' ? ubiAbroadZone(scanLocation(name, state.location), destination) : undefined;
   if (ubi !== undefined) return ubi;
-  // The courier's rows Rincos relays from abroad are on their place's clock (`rincosAbroadZone`), its others on Seoul's, the catalog's.
+  // The courier's rows Rincos relays from abroad are on their place's clock (`rincosAbroadZone`), Colis Privé's, which name
+  // none, on Paris's, its others on Seoul's, the catalog's.
+  if (carrier === 'rincos' && COLIS_PRIVE_SENTENCE.test(status)) return COLIS_PRIVE_ZONE;
   if (carrier === 'rincos' && rincosAbroadZone(scanLocation(name, state.location), destination) !== undefined) return undefined;
   // Cyprus Post's relays of a sending post's rows abroad are on their place's clock (`cyprusPostAbroadZone`), its own
   // on Nicosia's, the catalog's: read on Nicosia's, an office of exchange's rows in Los Angeles came ten hours early.

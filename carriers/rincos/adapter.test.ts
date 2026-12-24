@@ -157,6 +157,25 @@ describe('Rincos rendered history', () => {
     expect(events[0]).toMatchObject({ location: 'Rio de Janeiro' });
   });
 
+  it("dates Colis Privé's sentences on Paris's clock, winter and summer, and its email note is no place", () => {
+    const read = (day: string) => parseRincos(edit(page => {
+      setDetail(page, 'Local Courier', 'Colis Prive(Nation Code : FR)');
+      ['Votre colis est arrivé sur notre agence régionale de distribution.', 'Notification Colis MET : email', 'Colis reçu par le distributeur'].forEach((words, index) => {
+        const cells = page('.type_list1 tbody tr').eq(index + 2).children('td');
+        cells.eq(0).text(`${day} 0${index + 2}:59:00`); cells.eq(1).text('In Transit'); cells.eq(2).text(words);
+      });
+    }), NUMBER).events!;
+    const events = read('2026-01-04');
+    expect(events[0]).toMatchObject({ time: '2026-01-04T04:59:00+01:00', local_time: '2026-01-04T04:59:00', time_zone: 'Europe/Paris', time_zone_basis: 'carrier',
+      description: 'In Transit (Colis reçu par le distributeur)', stage: 'in_transit' });
+    expect(events[1]).toMatchObject({ time: '2026-01-04T03:59:00+01:00', description: 'In Transit (Notification Colis MET : email)' });
+    expect(events[1]).not.toHaveProperty('location');
+    expect(events[2]).toMatchObject({ time: '2026-01-04T02:59:00+01:00' });
+    expect(read('2026-07-04')[0]).toMatchObject({ time: '2026-07-04T04:59:00+02:00' });
+    // A row before them that names no place stays on its own wall clock.
+    expect(events[3]).not.toHaveProperty('time');
+  });
+
   it('rejects a changed layout, malformed row, extra panel or excessive response', () => {
     for (const html of ['', '<html><body>Unavailable</body></html>', fixture().replace('<th>Remark</th>', '<th>Details</th>'),
       edit(page => { page('.type_list1 tr').last().children('td').last().remove(); }),

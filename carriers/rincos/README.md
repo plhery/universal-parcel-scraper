@@ -20,7 +20,8 @@ Origin and destination rows keep their local wall clocks and the portal's order 
 leg, and an offset if the carrier supplies one. The rows of the forwarder that flies the parcel,
 known by a place in three parts (`CHICAGO, ILLINOIS, US`), are in Korean time wherever they are:
 another tracker gives the same landing, clearance and hand-over exactly fifteen hours earlier, in
-Chicago's time. The courier's rows after them (`Melrose Park, IL`) are in local time.
+Chicago's time. The courier's rows after them (`Melrose Park, IL`) are in local time. In France
+that courier is Colis Privé, whose rows give a sentence and no place: they are on Paris's clock.
 
 ## Limitations
 

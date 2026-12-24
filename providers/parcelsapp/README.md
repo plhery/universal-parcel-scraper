@@ -652,6 +652,7 @@ Node alone is enough. The browser step exists for future protocol changes.
   the catalog's, and so do its rows in Korea or with no place. The courier's rows after them are at
   their place's wall clock: that of the state or province named by code on a parcel bound there, else
   of the town, or the country's single clock. In a country of several they keep their wall clock.
+  Colis Privé's sentences, which name no place, are on Paris's clock.
 - Muser's copies of the delivering network's scans in the US follow the wording with the town
   and ZIP Code past a run of spaces, at the town's wall clock. As in Muser's own adapter, the
   town becomes the place, with the state the ZIP Code is in and the ZIP Code, and the scan takes that state's clock:

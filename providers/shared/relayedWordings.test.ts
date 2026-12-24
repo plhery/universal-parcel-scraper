@@ -45,6 +45,7 @@ describe('whole sentences providers relay', () => {
     ['Order received from the sender----GB', 'in_transit'],
     ["Pick up at shipper's warehouse----CL", 'accepted'],
     ['Scheduled for delivery', 'in_transit'],
+    ['Colis reçu par le distributeur', 'in_transit'],
     ['Parcel was scanned by courier before going out of terminal for delivery to consignee.----At the courier', 'out_for_delivery'],
     ['CUSTOMER FAILED TO PICK UP PACKAGE', 'exception'],
     ['Carrier received the shipment ,last mile number 6100000000000', 'registered'],

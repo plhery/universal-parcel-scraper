@@ -6320,6 +6320,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the warehouse is currently processing the goods.": ["processing_at_facility","en"],
       "this parcel has been delivered": ["delivered","en"],
       "transit hub": ["at_sorting_center","en"],
+      "votre colis est livré.": ["delivered","fr"],
       "votre envoi a été distribué dans la boîte à lettres.": ["delivered_mailbox","fr"],
       "votre envoi est en cours de traitement sur le site de tri local.": ["processing_at_facility","fr"],
       "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],

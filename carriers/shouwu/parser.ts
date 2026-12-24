@@ -47,6 +47,9 @@ const REASON = /^<[^<>]+>$/;
 const SPANISH_LAST_MILE = /^[A-Z][A-Z ]*$/;
 // Colis Privé's notices, which Shouwu relays on its line into France, name the carrier that delivers the parcel, though not its number.
 const COLIS_PRIVE = /\bColis Priv[ée]/i;
+// Its rows without a place, that notice of the sender's data in French among them.
+const COLIS_PRIVE_ROW = /\bColis Priv[ée]|^Votre colis est en cours de préparation par l.expéditeur\b/i;
+const COLIS_PRIVE_ZONE = 'Europe/Paris';
 // An agent's own milestones abroad in its template's words, written without a place.
 const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:started|completed) the customs clearance process at destination|is out for delivery)$/;
 // The last of them stands for the hand-over to the last mile, an hour or two after the clearance and a day or more
@@ -311,6 +314,18 @@ function onDhlPaket(row: Record<string, unknown>, clock: { seconds: number; wall
     time_zone: DHL_PAKET_ZONE, time_zone_basis: 'carrier' };
 }
 
+/**
+ * Colis Privé's rows without a place, its notices before the parcel leaves China: their digits are Paris's. Its batches at
+ * 06:30, 11:30 and 18:30 there tell of orders Shouwu took in minutes to hours before; on China's clock nearly every notice
+ * would come before the order itself. Null for another row, or one the back office wrote before that clock.
+ */
+function onColisPrive(row: Record<string, unknown>, clock: { seconds: number; wall: string }, description: string, location: string,
+  destination: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> | null {
+  if (location || !COLIS_PRIVE_ROW.test(description) || writtenBeforeWallClock(row, clock, 'FR', destination)) return null;
+  return { time: firstOccurrence(DateTime.fromISO(clock.wall, { zone: COLIS_PRIVE_ZONE })).toISO({ suppressMilliseconds: true })!,
+    time_zone: COLIS_PRIVE_ZONE, time_zone_basis: 'carrier' };
+}
+
 /** A row read at its epoch, on the back office's clock. */
 function onBackOffice(seconds: number): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> {
   return { time: DateTime.fromSeconds(seconds, { zone: BACK_OFFICE }).toISO({ suppressMilliseconds: true })!,
@@ -399,7 +414,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       timed.push({ timestamp: clock.seconds, event: { ...onBackOffice(clock.seconds), ...(location ? { location } : {}), description, ...(stage ? { stage } : {}) } });
       continue;
     }
-    const notice = destination === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(clock.wall) : null;
+    const notice = destination === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(clock.wall)
+      : onColisPrive(row, clock, description, location, destination);
     const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
     scans.push({ timestamp: notice ? Date.parse(notice.time!) / 1000 : clock.seconds, clockPlace, event: {
       local_time: clock.wall,

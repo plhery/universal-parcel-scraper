@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { FORWARDER_PLACE, FORWARDER_ZONE } from './clock.js';
+import { COLIS_PRIVE_SENTENCE, COLIS_PRIVE_ZONE, FORWARDER_PLACE, FORWARDER_ZONE } from './clock.js';
 import { rincosStage } from './status.js';
 
 export const PROVIDER = 'Rincos';
@@ -40,8 +40,8 @@ function clock(raw: string): Pick<CarrierEvent, 'local_time' | 'time'> {
   return { local_time: local, time: stated.iso };
 }
 
-/** Whether a Location cell holds a courier's sentence: two or more words in small letters, which no place there has. */
-const isSentence = (text: string) => (text.match(/(?:^|\s)\p{Ll}[\p{L}']{2,}/gu)?.length ?? 0) >= 2;
+/** Whether a Location cell holds a courier's sentence: two or more words in small letters, which no place there has, or Colis Privé's. */
+const isSentence = (text: string) => COLIS_PRIVE_SENTENCE.test(text) || (text.match(/(?:^|\s)\p{Ll}[\p{L}']{2,}/gu)?.length ?? 0) >= 2;
 
 function locationText(raw: string, description: string): string {
   const location = clean(raw, 160);
@@ -118,8 +118,9 @@ export function parseRincos(html: string, raw: string): CarrierResult {
       const read = clock(clean(cells.eq(0).text(), 80));
       const said = clean(cells.eq(2).text(), 500), sentence = isSentence(said) ? said : '';
       const location = sentence ? '' : locationText(said, description);
-      const at = !read.time && read.local_time && FORWARDER_PLACE.test(location)
-        ? { ...read, time: firstOccurrence(DateTime.fromISO(read.local_time, { zone: FORWARDER_ZONE })).toISO({ suppressMilliseconds: true })!, time_zone: FORWARDER_ZONE, time_zone_basis: 'carrier' as const }
+      const zone = FORWARDER_PLACE.test(location) ? FORWARDER_ZONE : COLIS_PRIVE_SENTENCE.test(sentence) ? COLIS_PRIVE_ZONE : undefined;
+      const at = !read.time && read.local_time && zone
+        ? { ...read, time: firstOccurrence(DateTime.fromISO(read.local_time, { zone })).toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: 'carrier' as const }
         : read;
       const remark = clean(cells.eq(3).text(), 500) || sentence;
       const staged = rincosStage(description);

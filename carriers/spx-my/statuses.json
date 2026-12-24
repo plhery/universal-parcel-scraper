@@ -6,6 +6,7 @@
     {"code": "F000", "wording": "CN Sender is preparing to ship your parcel", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Cross-border parcel from China."},
     {"code": "F000", "wording": "[China]Sender is preparing to ship your parcel", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Cross-border parcel from China."},
     {"code": "F096", "wording": "[China]Sender has shipped your parcel", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A cross-border seller has dropped the parcel off abroad."},
+    {"code": "F099", "wording": "[China]Sender has shipped your parcel", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "F096's step under another code: hours before the overseas sorting centre has the parcel."},
     {"code": "F098", "wording": "Parcel has been received at dropoff point", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Followed by the drop-off point after a colon."},
     {"code": "F098", "wording": "Your parcel has been received by drop off point", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "After the hub in brackets."},
     {"code": "F100", "wording": "Parcel has been picked up by our logistics partner", "stage": "accepted", "language": "en", "confirmedBy": "live"},

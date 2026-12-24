@@ -20,6 +20,7 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['F050', 'registered'], // A pickup that failed and is to be arranged again.
   ['F096', 'accepted'], // Dropped off by a seller abroad.
   ['F098', 'accepted'], // Dropped off at a drop-off point.
+  ['F099', 'accepted'], // Shipped by a seller abroad, in F096's words.
   ['F100', 'accepted'], // Collected from the seller.
   ['F101', 'in_transit'], // An order for a parcel SPX already moved ahead of it.
   ['F106', 'accepted'], // Packed by the driver at the seller's.

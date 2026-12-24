@@ -60,6 +60,12 @@ describe('SPX Express Malaysia HTTP adapter', () => {
     expect(parseSpxMy(fixture('delivered'), DELIVERED_SLS)).toEqual(result);
   });
 
+  it("reads the shipment by a seller abroad as the acceptance under both of its codes", () => {
+    const raw = JSON.stringify(fixture('delivered'));
+    const result = parseSpxMy(JSON.parse(raw.replaceAll('"F096"', '"F099"')), DELIVERED);
+    expect(result.events!.at(-2)).toMatchObject({ provider_code: 'F099', stage: 'accepted', stage_source: 'carrier_map', description: '[China]Sender has shipped your parcel' });
+  });
+
   it('reads a failed delivery attempt with its reason, and a drop-off point with its place', () => {
     const result = parseSpxMy(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',

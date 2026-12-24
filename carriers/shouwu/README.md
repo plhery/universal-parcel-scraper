@@ -117,7 +117,8 @@ numbers `shouwu-1` offers.
   last five hours, and La Poste's and DHL's rounds would start at night. DHL's notice of the
   sender's data and its other rows before the flight name the recipient's town on most parcels and
   no place on some; they are on Germany's clock either way. Poste Italiane's notice of the same data
-  is on Italy's: read so, it falls on the minute of Shouwu's receipt of the order data.
+  is on Italy's: read so, it falls on the minute of Shouwu's receipt of the order data. Colis Privé's
+  notices, which name no place, are on Paris's: read on China's, they would come before that receipt.
 - Another agent's flight, clearance and hand-over rows, under an airport's code or without a place,
   are wall clocks that go into the back office like the airline's, and it writes them a day later.
   Its flight gives it away: read at the epochs, it leaves Guangzhou at 03:23 and lands at Amsterdam

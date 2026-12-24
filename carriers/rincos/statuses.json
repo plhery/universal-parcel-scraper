@@ -42,6 +42,8 @@
     {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel sent on hours after that readiness.", "template": "shipped"},
     {"wording": "In transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "USPS's row between facilities."},
     {"wording": "In Transit (Votre colis est arrivé sur notre agence régionale de distribution.)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
-    {"wording": "In Transit (Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
+    {"wording": "In Transit (Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"wording": "In Transit (Colis reçu par le distributeur)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colis Privé's driver receiving the parcel before the round, which follows as a scan of its own."},
+    {"wording": "In Transit (Notification Colis MET : email)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colis Privé's email to the recipient, under Rincos's general transit label."}
   ]
 }

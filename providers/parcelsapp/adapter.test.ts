@@ -2254,6 +2254,19 @@ describe('ParcelsApp result parsing', () => {
     });
   });
 
+  it("reads Colis Privé's rows Rincos relays from France on Paris's clock, and Rincos's own on Seoul's", () => {
+    const result = parseParcelsAppResponse({ carriers: ['Rincos'], originCode: 'KR', destinationCode: 'FR', states: [
+      { date: '2026-12-10T10:06:00Z', status: 'Colis reçu par le distributeur', carrier: 0 },
+      { date: '2026-12-10T02:59:00Z', status: 'Votre colis est arrivé sur notre agence régionale de distribution.', carrier: 0 },
+      { date: '2026-12-06T17:01:33Z', status: 'Airline Departed', carrier: 0 },
+    ] }, number, identity(), 'Asia/Seoul');
+    expect(result.events!.map((scan) => [scan.time, scan.time_zone, scan.stage])).toEqual([
+      ['2026-12-10T09:06:00.000Z', 'Europe/Paris', 'in_transit'],
+      ['2026-12-10T01:59:00.000Z', 'Europe/Paris', 'in_transit'],
+      ['2026-12-06T08:01:33.000Z', 'Asia/Seoul', 'in_transit'],
+    ]);
+  });
+
   it("keeps a US scan that names its state and no country off the origin's routing clock", () => {
     // A network ParcelsApp names outside the catalog, and GOFO's row with nothing to borrow, on a parcel from Korea.
     const result = parseParcelsAppResponse({ carriers: ['Example Forwarder', 'GOFO Express'], originCode: 'KR', destinationCode: 'US', states: [

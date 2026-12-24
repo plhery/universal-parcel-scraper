@@ -467,6 +467,27 @@ describe('Shouwu International HTTP adapter', () => {
     expect(parseShouwu(fixture('delivered'), DELIVERED)).not.toHaveProperty('delivery_carrier');
   });
 
+  it("dates Colis Privé's notices, which name no place, on Paris's clock, after the order they tell of", () => {
+    const rows = (written?: string) => parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = 'FR';
+      const notice = (at: string, words: string) => ({ ...trace(Date.parse(at) / 1000, words), ...(written ? { createTs: Date.parse(written) } : {}) });
+      traces.splice(0, traces.length,
+        notice('2026-12-11T11:30:00+08:00', 'Your parcel has been prepared by your web merchant. It will soon be delivered to Colis Privé.'),
+        trace(Date.parse('2026-12-11T18:17:41+08:00') / 1000, 'Shipment information received', 'CN'),
+        notice('2026-12-12T23:30:00+08:00', 'Your package is in transit to Colis Privé'));
+    }), DELIVERED).events!.map((event) => [event.description!.slice(0, 20), event.time ?? event.local_time, event.time_zone, event.stage]);
+    const inOrder = [
+      ['Your package is in t', '2026-12-12T23:30:00+01:00', 'Europe/Paris', 'accepted'],
+      ['Your parcel has been', '2026-12-11T11:30:00+01:00', 'Europe/Paris', 'registered'],
+      ['Shipment information', '2026-12-11T18:17:41', undefined, 'registered'],
+    ];
+    expect(rows()).toEqual(inOrder);
+    expect(rows('2026-12-14T10:00:00Z')).toEqual(inOrder);
+    // Written before that hour in Paris: the row's own instant stands.
+    expect(rows('2026-12-11T05:00:00Z').find(([words]) => words === 'Your parcel has been')).toEqual(
+      ['Your parcel has been', '2026-12-11T11:30:00+08:00', 'Asia/Shanghai', 'registered']);
+  });
+
   it('reads only the tracker’s empty answer as not found, and only the entries naming the whole number asked', () => {
     expect(() => parseShouwu(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // The reply names another number only.

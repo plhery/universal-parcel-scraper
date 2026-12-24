@@ -723,7 +723,7 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Colis Privé's notice of the parcel's data, relayed before Shouwu's own scans; nothing has moved.",
+      "note": "Colis Privé's notice of the parcel's data, relayed within hours of Shouwu's own receipt of the order; nothing has moved.",
       "template": "sender_preparing"
     },
     {
@@ -1549,6 +1549,7 @@
     {"wording": "Votre envoi a été distribué.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "note": "Delivered, naming no place; relayed like the sort above, two hours after the parcel went out for delivery."},
     {"wording": "Votre Colissimo est en cours de traitement sur le site de tri local.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel wording of La Poste's sort at the local sorting site, relayed like the letter wording above."},
     {"wording": "Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "La Poste's sort into the delivery round in its parcel wording (MD1), as Colissimo's map reads it."},
+    {"wording": "Votre colis est livré.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Delivered in La Poste's parcel wording, naming no place.", "template": "delivered"},
     {"wording": "Votre colis est livré dans votre boite aux lettres.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Delivered to the letterbox in La Poste's parcel wording, relayed after the country's code with Shouwu's Chinese delivery label before it."},
     {"wording": "Votre envoi est disponible en point de retrait. Il y sera conservé pendant 15 jours calendaires et sera remis au destinataire sur présentation dune pièce didentité originale.", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "At La Poste's pickup point after a missed round, kept fifteen days; relayed like the sort above, without the apostrophes."},
     {"wording": "Votre envoi na pas pu être distribué ce jour en raison dune situation indépendante de notre volonté. Il sera remis en distribution au plus tôt.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "note": "La Poste's round put off for its own reasons (PB1 in La Poste's map), which Shouwu relays without the apostrophes: a delay, not an attempt at the door."},
