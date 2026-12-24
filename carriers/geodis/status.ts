@@ -97,6 +97,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['scheduled delivery', 'in_transit'],
   ['delivery postponed', 'in_transit'],
   ['delivery impossible', 'failed_attempt'],
+  ['on delivery', 'out_for_delivery'],
+  ['delivery in progress', 'out_for_delivery'],
 ]);
 
 export const DELIVERED_PHRASES = [
@@ -154,6 +156,6 @@ export function classifyStatus(description: string): ClassifiedStatus {
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => classifyStatus(wording.replace(/ \(.*\)$/, '')).stage
-    ?? RELAYED.get(comparableText(wording.replace(/\. Estimated delivery date\b.*$/i, ''))),
+    ?? RELAYED.get(comparableText(wording.replace(/\. (?:Estimated|Scheduled) delivery date\b.*$/i, ''))),
   gaps: [],
 };

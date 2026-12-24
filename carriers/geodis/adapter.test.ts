@@ -230,6 +230,9 @@ describe('GEODIS response normalization', () => {
   it("reads GEODIS's English labels as ParcelsApp relays them", () => {
     expect(['Handled', 'On going', 'On-going', 'Delivery postponed', 'Scheduled delivery. Estimated delivery date: 12/22/2026', 'Delivery impossible']
       .map((wording) => statusMap.stage(null, wording))).toEqual([...Array<string>(5).fill('in_transit'), 'failed_attempt']);
+    // The round, with the day it was scheduled for or alone.
+    expect(['On delivery. Scheduled delivery date: 12/22/2026', 'On delivery', 'Delivery in progress'].map((wording) => statusMap.stage(null, wording)))
+      .toEqual(Array<string>(3).fill('out_for_delivery'));
     expect(statusMap.stage(null, 'New GEODIS label')).toBeUndefined();
   });
 

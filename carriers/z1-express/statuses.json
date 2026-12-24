@@ -6,6 +6,7 @@
     {"code": "中转仓库处理", "wording": "Parcel processed at Shenzhen Sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "中转仓库出库", "wording": "Parcel departure in Shenzhen Sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "空运代理交货", "wording": "Linehaul Agent, Parcel departure in Transit Facility, Parcel Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to the air freight agent."},
+    {"code": "货物正在运输网络中运输", "wording": "Shipment is in transit in the carrier network", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Between the hand-over to the air freight agent and the flight, written two and four days after it at the same second."},
     {"code": "空运离港", "wording": "Parcel is leaving Airport, Parcel Leaving Port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The flight leaves; the place is its airport's code."},
     {"code": "开始清关", "wording": "Start Customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance in the destination country, which can start before the flight leaves.", "template": "in_customs"},
     {"code": "空运到港", "wording": "Parcel arrives at Airport, Parcel Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

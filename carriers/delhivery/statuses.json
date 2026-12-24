@@ -238,6 +238,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "A product collected from the customer in exchange, back in its seller's city."
+    },
+    {
+      "wording": "Out delivery seller (Dispatched for RTO)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The round that takes a product collected in exchange, or a parcel sent back, to its seller."
     }
   ]
 }

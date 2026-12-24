@@ -349,6 +349,7 @@ describe('WanbExpress', () => {
     // InPost's lines on a parcel to the UK before the sorting centre has it: announced, then in hand, and a
     // note on the recipient's account that moves nothing.
     expect(wanbStage(null, 'Your parcel is on its way to InPost. Please check back for updates')).toBe('registered');
+    expect(wanbStage(null, "We're expecting your parcel from your sender. We will provide updates here once we receive it")).toBe('registered');
     expect(wanbStage(null, 'We have your parcel. Please check back for updates')).toBe('accepted');
     expect(wanbStage(null, "We'll apply your My Account preferences to this parcel delivery")).toBeNull();
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: "We'll apply your My Account preferences to this parcel delivery" }))

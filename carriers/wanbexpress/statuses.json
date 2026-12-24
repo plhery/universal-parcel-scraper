@@ -564,6 +564,14 @@
       "note": "InPost's line on a parcel to the UK, without a code, two days before WanbExpress's sorting centre takes the parcel in."
     },
     {
+      "wording": "We're expecting your parcel from your sender. We will provide updates here once we receive it",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "InPost's line on a parcel to the UK, without a code, minutes after the parcel on its way to InPost and the day before WanbExpress's sorting centre takes it in."
+    },
+    {
       "wording": "We have your parcel. Please check back for updates",
       "stage": "accepted",
       "language": "en",

@@ -54,10 +54,12 @@
     { "wording": "transport", "language": "fr", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Broad last-resort rule." },
     { "wording": "livraison impossible", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "" },
     { "wording": "livraison différée", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Timeline step in place of the delivery round's: the delivery is put off and the parcel stays with GEODIS." },
-    { "wording": "Handled", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "ParcelsApp's English for a GEODIS scan, as the four below." },
+    { "wording": "Handled", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "ParcelsApp's English for a GEODIS scan, as the six below." },
     { "wording": "On going", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "" },
     { "wording": "Scheduled delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "ParcelsApp writes the estimated date after it." },
     { "wording": "Delivery postponed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "" },
-    { "wording": "Delivery impossible", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "" }
+    { "wording": "Delivery impossible", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "" },
+    { "wording": "On delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "ParcelsApp writes the scheduled date after it." },
+    { "wording": "Delivery in progress", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "" }
   ]
 }

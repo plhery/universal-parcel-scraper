@@ -21,6 +21,7 @@ const BY_STEP: ReadonlyMap<string, Stage> = new Map([
   ['中转仓库处理', 'in_transit'],
   ['中转仓库出库', 'in_transit'],
   ['空运代理交货', 'in_transit'],
+  ['货物正在运输网络中运输', 'in_transit'],
   ['空运离港', 'in_transit'],
   ['开始清关', 'customs'],
   ['空运到港', 'in_transit'],
