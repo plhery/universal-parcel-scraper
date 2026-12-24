@@ -44,7 +44,7 @@ export class VascoTracker {
         ? await request({ ProType: 'GETBLDTLS', BlNo: query.number }, 'bill')
         : await request({ ProType: 'GETCONTAINERDTLS', ContainerNo: query.number }, 'container'), query);
       const moves = await request({ ProType: 'GETBLCONTAINERDTLS', BlNo: bill.bill, VoyageId: bill.voyage }, 'container moves');
-      return vascoResult(parseVascoMoves(moves, bill, query));
+      return vascoResult(parseVascoMoves(moves, bill, query), bill.country);
     };
     // An attempt that fails to reach the tracker, or hangs, gets one more: the first gets half
     // of the budget, so the retry fits in the rest. The tracker takes about twenty seconds to find

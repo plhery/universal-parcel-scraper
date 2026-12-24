@@ -1,7 +1,7 @@
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { MOVES, vascoStage } from './status.js';
 
@@ -25,6 +25,8 @@ export interface VascoBill {
   readonly loading: string;
   readonly discharge: string;
   readonly final: string;
+  /** The final port's country, as an ISO code. */
+  readonly country: string | null;
 }
 
 // A bill: the line's prefix, the codes of the ports of loading and of discharge, then a serial.
@@ -99,7 +101,9 @@ export function parseVascoBill(body: string, query: VascoQuery): VascoBill {
   }
   const discharge = text(row.POD, 80);
   return { bill, voyage, containers, origin: text(row.POO, 80) || text(row.POL, 80), loading: text(row.POL, 80), discharge,
-    final: text(row.FPOD, 80) || discharge };
+    final: text(row.FPOD, 80) || discharge,
+    // The tracker names the final port's country here, whatever the port of discharge: "UNITED-ARAB-EMIRATES".
+    country: countryCode(text(row.POD_COUNTRY, 80).replace(/-/g, ' ')) };
 }
 
 /** The port a move happens at, when the bill names it: transshipment moves only when the final port differs. */
@@ -159,7 +163,7 @@ function currentMove(containers: readonly (readonly CarrierEvent[])[]): CarrierE
 }
 
 /** The shipment from its containers' moves, each container's newest first. */
-export function vascoResult(containers: readonly (readonly CarrierEvent[])[]): CarrierResult {
+export function vascoResult(containers: readonly (readonly CarrierEvent[])[], country: string | null = null): CarrierResult {
   const seen = new Set<string>();
   const events = containers.flatMap((moves, index) => moves.map((event, row) => ({ event, order: index * MOVES.length + row })))
     .sort(newestFirst)
@@ -177,6 +181,7 @@ export function vascoResult(containers: readonly (readonly CarrierEvent[])[]): C
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    ...(country ? { destination_country: country } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
   };
 }

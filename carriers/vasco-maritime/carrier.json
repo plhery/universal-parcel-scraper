@@ -40,13 +40,15 @@
       "destination",
       "eta",
       "vessel",
-      "provider_code"
+      "provider_code",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "destination_country"
     ],
     "discarded": [
       "origin",

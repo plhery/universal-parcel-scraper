@@ -26,7 +26,8 @@ through the tracking page's booking system.
 
 ## Limitations
 
-- The vessels, the ports and the arrival estimate the page shows are not kept.
+- The destination is the final port's country. The vessels and the arrival estimate the page shows, the
+  ship's at the port, are not kept.
 - A container lookup follows the bill the tracker gives first.
 - The tracker takes about twenty seconds to find a container, so a container's first attempt gets the
   whole budget and no retry fits after it.

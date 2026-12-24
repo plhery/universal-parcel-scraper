@@ -40,7 +40,7 @@ describe('Vasco Maritime HTTP adapter', () => {
       expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     }
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'MT Returned By Consignee', last_update: null, last_update_local: '2026-09-23T14:49', expected_delivery: null });
+      last_status_text: 'MT Returned By Consignee', last_update: null, last_update_local: '2026-09-23T14:49', expected_delivery: null, destination_country: 'IN' });
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.location, event.stage])).toEqual([
       ['2026-09-23T14:49', 'MT_RETURN_BACK_ON', 'COCHIN', 'delivered'],
       ['2026-09-23T14:48', 'SHIPMENT_CLEARED_ON', 'COCHIN', 'delivered'],
@@ -60,7 +60,9 @@ describe('Vasco Maritime HTTP adapter', () => {
 
   it('lets a bill’s open containers lead until every container is handed over', async () => {
     const result = await carrier(tracker(replies)).track({ number: OPEN_BILL });
-    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'MT Returned By Consignee', last_update_local: '2026-11-19T16:11' });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'MT Returned By Consignee', last_update_local: '2026-11-19T16:11',
+      // Discharged at Port Klang for Jebel Ali: the country is the final port's.
+      destination_country: 'AE' });
     expect(result.events!.filter(event => event.provider_code === 'CONTAINER_DISCHARGED').map(event => [event.local_time, event.location]))
       .toEqual([['2026-11-12T21:16', 'JEBEL ALI'], ['2026-11-12T20:30', 'JEBEL ALI'], ['2026-11-12T06:41', 'JEBEL ALI']]);
     // The five containers' loading, a minute apart, is kept once a minute.
@@ -83,7 +85,7 @@ describe('Vasco Maritime HTTP adapter', () => {
   it('checks the bill and containers it is answered with', () => {
     const bill = parseVascoBill(fixture(`bill-${BILL}`), vascoQuery(BILL));
     expect(bill).toEqual({ bill: BILL, voyage: '235850', containers: ['VMLU3812061', 'VMLU4210855'], origin: 'KHORFAKKAN',
-      loading: 'KHORFAKKAN', discharge: 'MUNDRA', final: 'COCHIN' });
+      loading: 'KHORFAKKAN', discharge: 'MUNDRA', final: 'COCHIN', country: 'IN' });
     expect(() => parseVascoBill(fixture(`bill-${BILL}`), vascoQuery(OPEN_BILL))).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseVascoBill(fixture(`container-${CONTAINER}`), vascoQuery('VMLU3812061'))).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseVascoMoves(fixture(`moves-${OPEN_BILL}`), bill, vascoQuery(BILL))).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
