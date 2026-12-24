@@ -18,7 +18,7 @@ Orange Connex tracking links (`orangeconnex.com`, `orangeconnex.cn`) name SpeedP
 
 ## Limitations
 
-Only SpeedPAK's 28-character `EE`, `ES` and `EX` numbers are accepted, with 13 digits after the prefix: every sample has them, and a 28-letter token from a shop's click-tracking link has none. [eBay Japan](https://wwwcojp.ebay.com/speedpak/detail) also names `EM` as a SpeedPAK prefix, but its shape is unknown, so `EM` numbers are refused. Older numbers expire within months. The recipient's postcode is `receiver_address`. An arrival moved to the consignee's country keeps the instant read on the Dutch clock, so it is off by the difference where the two clocks differ, as in Portugal. An unknown status remains unmapped, and a missing scan timestamp stays unresolved.
+Only SpeedPAK's 28-character `EE`, `ES` and `EX` numbers are accepted, with 13 digits after the prefix: every sample has them, and a 28-letter token from a shop's click-tracking link has none. [eBay Japan](https://wwwcojp.ebay.com/speedpak/detail) also names `EM` as a SpeedPAK prefix, but its shape is unknown, so `EM` numbers are refused. Older numbers expire within months. The postcode and town the parcel is sent to are `receiver_address`; the town is the buyer's own text, and one that holds a digit or a comma is left out. An arrival moved to the consignee's country keeps the instant read on the Dutch clock, so it is off by the difference where the two clocks differ, as in Portugal. An unknown status remains unmapped, and a missing scan timestamp stays unresolved.
 
 ## Testing
 

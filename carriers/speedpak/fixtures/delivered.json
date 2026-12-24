@@ -9,6 +9,8 @@
         "isEventCode": "DELIVERED",
         "lastStatus": "Delivered. (Recipient's front door)",
         "consigneeCountryCode": "US",
+        "consigneeCityCode": "Example City",
+        "consigneeCityName": "Example City",
         "consigneeZipCode": "00000",
         "traces": [
           {

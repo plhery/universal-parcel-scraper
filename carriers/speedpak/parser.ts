@@ -35,6 +35,13 @@ function scanTime(row: Record<string, unknown>, location: string, utc: boolean):
   return stated ? { time: stated.iso } : null;
 }
 
+/** The postcode and town the parcel is sent to, or the one the reply gives. The town is as the buyer wrote it: a text with a digit holds more of the address. */
+function destinationTown(shipment: Record<string, unknown>): string {
+  const postcode = clean(shipment.consigneeZipCode, 16);
+  const town = typeof shipment.consigneeCityName === 'string' ? clean(shipment.consigneeCityName, 200) : '';
+  return [/\d/.test(postcode) ? postcode : '', /^(?=.*\p{L}{2})[^\d@,;]{2,60}$/u.test(town) ? town : ''].filter(Boolean).join(' ');
+}
+
 export function normalizeSpeedpakNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^E[ESX]\d{13}[A-Z0-9]{13}$/.test(number)) {
@@ -115,8 +122,8 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
     ...(mapped?.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     events: events.slice(0, 100) };
   if (country) output.destination_country = country;
-  const postcode = clean(shipment.consigneeZipCode, 16);
-  if (/\d/.test(postcode)) output.receiver_address = postcode;
+  const destination = destinationTown(shipment);
+  if (destination) output.receiver_address = destination;
   if (handoffs.size === 1) {
     const [reference, name] = [...handoffs][0]!;
     // Named only when the catalog knows the carrier and its detection offers the reference. A bare
