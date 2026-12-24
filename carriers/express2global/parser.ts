@@ -3,6 +3,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -114,6 +115,7 @@ export function parseE2g(body: string, raw: string, readAt = Date.now()): Carrie
   }
   const seen = new Set<string>();
   const read: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   let handoff: { carrier: string; number: string } | null = null;
   for (const row of rows as Row[]) {
     const local = wallClock(row.Createtime);
@@ -126,12 +128,14 @@ export function parseE2g(body: string, raw: string, readAt = Date.now()): Carrie
     handoff = handoffOf(description, number) ?? handoff;
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: ZONE }));
     const staged = e2gStage(description);
-    read.push({
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, clean(row.Remark, 500));
+    read.push(event);
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // The reply lists the rows oldest first.
@@ -146,6 +150,7 @@ export function parseE2g(body: string, raw: string, readAt = Date.now()): Carrie
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     // The firm ships from the US to China only.
     origin_country: 'US',

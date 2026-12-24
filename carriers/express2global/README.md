@@ -27,7 +27,8 @@ to a port of clearance in China and hands them to SF Express or ZTO. Tracked thr
 - The last row names the courier in China and its number between slashes, `…/顺丰速运/SF…` or `…/中通国际/…`.
   That becomes the delivery partner and tracking number when the courier's rules offer the number.
 - The site offers shipping from the US to China only, so a found waybill has those countries.
-- A part of a row between slashes that names a person or a phone is left out. The samples' rows have none.
+- A part of a row between slashes that names a person or a phone is left out of the text; the signer is a result
+  field. The samples' rows have none.
 
 ## Limitations
 

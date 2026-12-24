@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, E2G_TRACKING, E2gTracker, e2gText, normalizeE2gNumber, parseE2g } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -76,6 +77,13 @@ describe('E2G Express tracking lookup', () => {
     }
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeE2gNumber(' e2g 580184904 us ')).toBe(OLDER);
+  });
+
+  it('names who signed in a row that says so', () => {
+    const result = parseE2g(edited('sf-express', (rows) => { rows.at(-1)!.Remark = '已签收/签收人：示例某/电话13800000000'; }), OLDER, READ_AT);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '示例某' });
+    expect(result.events![0]).toMatchObject({ description: '已签收' });
+    expect(viewerText(result)).not.toMatch(/示例某|13800000000/);
   });
 
   it('leaves out a part of a row that names a person or a phone', () => {
