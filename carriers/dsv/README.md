@@ -121,7 +121,8 @@ share their layout with other carriers and are not offered, except `DSV` and sev
 search knows shipments by numbers of that layout, which name DSV, so it is offered for them with
 low confidence. A link names DSV whatever the number: myDSV's search with `query`, and the former DB
 Schenker tracker with `refNumber`, as DSV's header form and Self-services open it on
-`www.dsv.com/mydsv/tracking-public` and `mydsv.dsv.com/app/tracking-public`.
+`www.dsv.com/mydsv/tracking-public` and `mydsv.dsv.com/app/tracking-public`. A parcel's link opens
+that tracker, which shows myDSV's shipments too, while myDSV's search finds no STT and no SSCC.
 
 A former DB Schenker lookup runs out of time when the tracker holds its replies longer than the
 lookup has left, and on its slower servers. A package SSCC that the tracker lists under several

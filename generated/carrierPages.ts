@@ -1159,7 +1159,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"dragonfly-nl":{"trackingSearchUrl":"https://dragonflyshipping.nl/en/track-your-package/","helpUrl":"https://dragonflyshipping.nl/en/support/"}',
   '"drop2shop":{"trackingSearchUrl":"https://www.drop2shop.ie/tracking","helpUrl":"https://www.coll-8.com/contact/"}',
   '"dropp":{"trackingSearchUrl":"https://dropp.is/","helpUrl":"https://hjalp.dropp.is/"}',
-  '"dsv":{"trackingSearchUrl":"https://mydsv.com/track-shipment","helpUrl":"https://www.dsv.com/en/support/help-and-contact"}',
+  '"dsv":{"trackingSearchUrl":"https://www.dsv.com/mydsv/tracking-public","helpUrl":"https://www.dsv.com/en/support/help-and-contact"}',
   '"dt-solutions":{"trackingSearchUrl":"https://dtsolutions.pperfect.com/","helpUrl":"https://timesensitive.co.za/"}',
   '"dtd-pk":{"trackingSearchUrl":"https://portal.dtd.com.pk/index.php/public/tracking"}',
   '"duartrans":{"trackingSearchUrl":"https://duartrans.pt/pt/tracking"}',

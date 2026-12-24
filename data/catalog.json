@@ -43524,8 +43524,8 @@
       "localClocks": true
     },
     "canaryUrl": "https://mydsv.com/track-shipment",
-    "trackingUrlTemplate": "https://mydsv.com/track-shipment?query={trackingNumber}",
-    "trackingSearchUrl": "https://mydsv.com/track-shipment",
+    "trackingUrlTemplate": "https://www.dsv.com/mydsv/tracking-public?refNumber={trackingNumber}",
+    "trackingSearchUrl": "https://www.dsv.com/mydsv/tracking-public",
     "helpUrl": "https://www.dsv.com/en/support/help-and-contact",
     "linkRules": [
       {

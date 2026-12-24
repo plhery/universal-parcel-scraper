@@ -1980,8 +1980,8 @@ const firstCases: TrackingLinkCase[] = [
     marker: /Delivered&Signed|Last Mile Tracking/ },
   // The page moves to its new route in the browser, searches the number and repeats it in the notice it shows when nothing matches.
   { carrier: 'dsv', number: 'ZZ99999999',
-    route: /^https:\/\/mydsv\.com\/(?:new\/tracking\/)?track-shipment\?query=ZZ99999999$/,
-    marker: /Public track and trace|did not match any results/ },
+    route: /^https:\/\/www\.dsv\.com\/mydsv\/tracking-public\/?\?refNumber=ZZ99999999(?:&|$)/,
+    marker: /Welcome to DSV Tracking|Shipment not found/, renderTimeoutMs: 20_000 },
   // The server renders the shipment into the page; an unknown waybill gets a notice that leaves the number out.
   { carrier: 'go-express', number: '999999999999',
     route: /^https:\/\/www\.general-overnight\.com\/deu_de\/versenden\/sendungsverfolgung\.html\?reference=999999999999$/,
