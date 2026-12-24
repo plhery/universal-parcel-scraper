@@ -238,7 +238,9 @@ function exchangeZone(office: string): string | null {
  * airport the last flight landed at, under a UTC label to the minute. Read on that clock, it comes after the landing
  * of another flight than its own, and its office would put it on India's clock or none: on India's, a hand-over after
  * a Singapore–Auckland flight came before Auckland's office of exchange received the bag on its own clock, but on
- * Auckland's it follows the landing. The latest such landing gives the clock. Null for every other row.
+ * Auckland's it follows the landing. The landing of its own flight counts once India's clock would put the hand-over
+ * after that flight left: a direct Delhi–New York flight's came in mid-flight. The latest such landing gives the
+ * clock. Null for every other row.
  */
 function destinationHandOverZones(rows: readonly JsonObject[]): (string | null)[] {
   const landings = rows.flatMap((row) => {
@@ -250,6 +252,14 @@ function destinationHandOverZones(rows: readonly JsonObject[]): (string | null)[
     const at = zone && zone !== INDIA_ZONE ? mislabeledLocalTime(trackedAt, zone, 100)?.timestamp : null;
     return flight && zone && at ? [{ flight, zone, at }] : [];
   });
+  const takeOffs = rows.flatMap((row) => {
+    const office = clean(row.office, 120);
+    const trackedAt = clean(row.tracked_at, 100);
+    const flight = clean(row.event_type, 100) === TAKE_OFF_CODE ? flightRoute(row.remarks, office)?.[1] : undefined;
+    const zone = flight ? airportClockZone(TAKE_OFF_CODE, office, trackedAt) : null;
+    const at = zone ? mislabeledLocalTime(trackedAt, zone, 100)?.timestamp : null;
+    return flight && at ? [{ flight, at }] : [];
+  });
   return rows.map((row) => {
     const office = clean(row.office, 120);
     const trackedAt = clean(row.tracked_at, 100);
@@ -257,7 +267,10 @@ function destinationHandOverZones(rows: readonly JsonObject[]): (string | null)[
     const own = airportClockZone(HAND_OVER_CODE, office, trackedAt);
     if (own && own !== INDIA_ZONE) return null;
     const flight = /^Flight No:\s*([A-Z0-9]{2}\d{1,4}[A-Z]?)\b/.exec(clean(row.remarks, 500))?.[1];
-    const after = landings.filter((landing) => landing.flight !== flight && landing.at % 60_000 === 0
+    const left = takeOffs.filter((takeOff) => takeOff.flight === flight);
+    const inIndia = mislabeledLocalTime(trackedAt, INDIA_ZONE, 100)?.timestamp ?? Number.NaN;
+    const flown = left.length > 0 && left.every((takeOff) => inIndia > takeOff.at);
+    const after = landings.filter((landing) => (landing.flight !== flight || flown) && landing.at % 60_000 === 0
       && (mislabeledLocalTime(trackedAt, landing.zone, 100)?.timestamp ?? Number.NaN) > landing.at);
     return after.sort((left, right) => right.at - left.at)[0]?.zone ?? null;
   });
@@ -273,13 +286,14 @@ const HAND_OVER_REPORT_CODES = new Set([UNLOADING_CODE, 'ItemReceived']);
  * unloading or receipt labelled UTC to the minute, at most a minute from the hand-over, at its
  * office or at an airport on its clock. They come on the hand-over's clock: beside Delhi's
  * hand-over hours before the flight, an unloading "at destination Airport" read as UTC came
- * after the flight left Delhi and before it could land. Null for every other row.
+ * after the flight left Delhi and before it could land. A hand-over at the destination has the clock
+ * `destinationHandOverZones` gives it. Null for every other row.
  */
-function handOverReportZones(rows: readonly JsonObject[]): (string | null)[] {
+function handOverReportZones(rows: readonly JsonObject[], destinations: readonly (string | null)[]): (string | null)[] {
   const fields = rows.map((row) => ({ code: clean(row.event_type, 100), office: clean(row.office, 120),
     trackedAt: clean(row.tracked_at, 100), at: isoTime(row.tracked_at, INDIA_ZONE, 100)?.timestamp ?? Number.NaN }));
-  const handOvers = fields.flatMap(({ code, office, trackedAt, at }) => {
-    const zone = code === HAND_OVER_CODE ? airportClockZone(code, office, trackedAt) : null;
+  const handOvers = fields.flatMap(({ code, office, trackedAt, at }, index) => {
+    const zone = code === HAND_OVER_CODE ? destinations[index] ?? airportClockZone(code, office, trackedAt) : null;
     return zone && Number.isFinite(at) ? [{ zone, office, at }] : [];
   });
   return fields.map(({ code, office, trackedAt, at }) => {
@@ -723,13 +737,23 @@ function unloadingZones(rows: readonly JsonObject[]): (string | null)[] {
   });
 }
 
+// The scans abroad that come under one code in a prose reply, another in bare codes, and their wording or raw code from
+// track91. A scan abroad takes over the row stored under India's label by its code (`app.ts`), so each has one.
+const SCAN_CODES: ReadonlyMap<string, string> = new Map([
+  ['SendItemToDomestic', 'ItemDispatched'], ['Send item to domestic location (Inb)', 'ItemDispatched'], ['ITEM_DISPATCH', 'ItemDispatched'],
+  ['Item received at office of exchange (Inb)', 'ItemReceived'], ['ITEM_RECEIVE', 'ItemReceived'],
+  ['Item held at office of exchange (Inb)', 'ItemOnHold'], ['ITEM_HOLD', 'ItemOnHold'],
+]);
+// The words for an event India Post does not name.
+const UNNAMED_EVENT = 'Unknown Event';
+
 /** The result from MySpeedPost's raw rows, as its page or track91 relays them. */
 function indiaPostResult(rows: readonly JsonObject[], { destination, service, syncedAt: synced, inputTruncated, abroad }: RowContext): CarrierResult {
   const parsed: ParsedEvent[] = [];
   const seen = new Set<string>();
-  const reported = handOverReportZones(rows);
-  const unloaded = unloadingZones(rows);
   const handedOver = destinationHandOverZones(rows);
+  const reported = handOverReportZones(rows, handedOver);
+  const unloaded = unloadingZones(rows);
   const syncedAt = isoTime(synced, 'UTC', 100);
   rows.forEach((rawEvent, index) => {
     const office = clean(rawEvent.office, 120);
@@ -762,6 +786,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
     if (!(time || local) || !wording) return;
     const note = flight || takeOff ? '' : remarkNote(rawEvent);
     const description = note ? `${wording} (${note})` : wording;
+    if (description === UNNAMED_EVENT) return;
     const pincode = /^\d{6}$/.test(clean(rawEvent.pincode, 6))
       ? clean(rawEvent.pincode, 6)
       : '';
@@ -785,7 +810,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
         stage: classified.stage,
         ...(classified.stage === 'exception' && indiaPostGoesBack(rawEvent.event_type, rawEvent.event, rawEvent.remarks)
           ? { return_state: 'under_way' as const } : {}),
-        ...(providerCode ? { provider_code: providerCode } : {}),
+        ...(providerCode ? { provider_code: SCAN_CODES.get(providerCode) ?? providerCode } : {}),
         ...(point ? { point } : {}),
       },
       signer: classified.stage === 'delivered' ? remarkSigner(note) : '',

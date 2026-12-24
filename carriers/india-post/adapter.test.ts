@@ -560,6 +560,40 @@ describe('India Post response normalization', () => {
       .filter(([, code]) => code === 'HandedOverToAirportFacility')).toEqual([['2026-12-18T08:45:00+01:00', 'HandedOverToAirportFacility']]);
   });
 
+  it("reads the destination's hand-over after a direct flight on the clock of the airport that flight landed at", () => {
+    const row = (trackedAt: string, eventType: string, office: string, remarks: string) => ({ tracked_at: trackedAt,
+      event: eventType, event_type: eventType, office, pincode: '', remarks });
+    const times = (events: Array<Record<string, unknown>>) =>
+      (parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, events), SAMPLE_NUMBER).events ?? []).map((event) => [event.time, event.provider_code]);
+    const route = 'Flight No: ZZ0101 (From DEL To JFK)';
+    const takenOff = row('2026-11-11T22:40:00.000000Z', 'AircraftTakeOff', 'Office - DEL', route);
+    const landed = row('2026-11-12T08:35:00.000000Z', 'AircraftArrived', 'Office - DEL', route);
+    const handOver = (trackedAt: string) =>
+      row(trackedAt, 'HandedOverToAirportFacility', 'EXAMPLE FOREIGN POST OFFICE', 'Flight No: ZZ0101 (From INDEL To USJFK)');
+    // On India's clock, 13:20 would come in mid-flight. The bag's receipt reported with it is on the same clock.
+    expect(times([takenOff, landed, handOver('2026-11-12T13:20:00.000000Z'),
+      row('2026-11-12T13:20:00.000000Z', 'ItemReceived', 'EXAMPLE FOREIGN POST OFFICE', '')])).toEqual([
+      ['2026-11-12T13:20:00-05:00', 'ItemReceived'], ['2026-11-12T13:20:00-05:00', 'HandedOverToAirportFacility'],
+      ['2026-11-12T08:35:00-05:00', 'AircraftArrived'], ['2026-11-11T22:40:00+05:30', 'AircraftTakeOff'],
+    ]);
+    // Before the take-off it is India's hand-over, also for the same flight another day; and without the take-off nothing says it flew.
+    const clockOf = (events: Array<Record<string, unknown>>) => times(events).find(([, code]) => code === 'HandedOverToAirportFacility')?.[0];
+    expect(clockOf([takenOff, landed, handOver('2026-11-11T16:05:00.000000Z')])).toBe('2026-11-11T16:05:00+05:30');
+    expect(clockOf([takenOff, landed, handOver('2026-11-12T13:20:00.000000Z'), { ...takenOff, tracked_at: '2026-11-12T22:45:00.000000Z' }]))
+      .toBe('2026-11-12T13:20:00+05:30');
+    expect(clockOf([landed, handOver('2026-11-12T13:20:00.000000Z')])).toBe('2026-11-12T13:20:00+05:30');
+  });
+
+  it('leaves out an event India Post does not name, unless its remark says more', () => {
+    const row = (event: string, remarks: string, minute: string) => ({ tracked_at: `2026-11-03T06:${minute}:00.000000Z`, event, event_type: 'Unknown',
+      office: 'EXAMPLE EXCHANGE OFFICE', pincode: '', remarks });
+    const result = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      { tracked_at: '2026-11-02T05:40:00.000000Z', event: 'Item Booked', event_type: 'ItemBooked', office: 'Example GPO', pincode: '110001', remarks: '' },
+      row('Unknown Event', '', '10'), row('UNKNOWN_EVENT', 'UNKNOWN_EVENT', '20'), row('Unknown Event', 'Item in customs', '30'), row('Example wording', '', '05'),
+    ]), SAMPLE_NUMBER);
+    expect(result.events?.map((event) => event.description)).toEqual(['Unknown Event (Item in customs)', 'Example wording', 'Item Booked']);
+  });
+
   it('keeps flight numbers and routes while ignoring unrelated or mismatched remarks', () => {
     const event = takeOff('2026-07-11T20:05:00Z', 'Office - FRA 00000003');
     const parse = (remarks: string, wording = 'UPLIFT') => parseIndiaPostTrackingHtml(
@@ -850,6 +884,27 @@ describe('India Post scans abroad', () => {
       row.event_type === 'MailArrived' ? { ...row, remarks: 'Flight No: ZZ0102 (From FRA To LHR)' } : row));
     expect(clocks('France', elsewhere)?.slice(0, 3))
       .toEqual(['2026-07-14T09:10:00Z', '2026-07-14T02:20:00Z', '2026-07-13T12:05:00Z']);
+  });
+
+  it("gives a scan abroad one code in prose, in bare codes and from track91, so that it takes over the row stored under India's label", () => {
+    // Prose with the destination, then bare codes with no arrival to place them, on India's clock.
+    const unplaced = INBOUND_CODES.tracking_events.filter((row) => row.event_type !== 'MailArrived');
+    const rows = (events: Array<Record<string, unknown>>, destination?: string) => parse(destination, events).events!.filter((event) => event.time! > '2026-07-13');
+    const digits = (time: string) => new Date(time).toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).replace(' ', 'T');
+    const [placed, labelled] = [rows(INBOUND.tracking_events, 'France'), rows(unplaced)];
+    expect(placed.map((event) => event.time)).not.toEqual(labelled.map((event) => event.time));
+    // The app's policy compares these three, and here no two scans of a reply share them.
+    const scans = placed.map((event) => [event.time!.slice(0, 19), event.provider_code, event.location]);
+    expect(labelled.map((event) => [digits(event.time!), event.provider_code, event.location])).toEqual(scans);
+    expect(scans.map(([, code]) => code)).toEqual(['ItemDispatched', 'ItemReceived', 'ItemDispatched']);
+    expect(new Set(scans.map((scan) => scan.join())).size).toBe(3);
+    const track91Codes = (...wordings: string[]) => parseIndiaPostTrack91Result({
+      provider_code: 'india-post', tracking_number: SAMPLE_NUMBER, tracked_at: '2026-07-15T06:00:00Z',
+      events: wordings.map((event, index) => ({ event_code: 'in_transit', event, tracked_at: `2026-07-14T0${9 - index}:10:00Z`, location: { address: 'EXAMPLE EXCHANGE OFFICE' }, remarks: null })),
+    }, SAMPLE_NUMBER).events!.map((event) => event.provider_code);
+    const codes = ['ItemDispatched', 'ItemOnHold', 'ItemReceived'];
+    expect(track91Codes('ITEM_DISPATCH', 'ITEM_HOLD', 'ITEM_RECEIVE')).toEqual(codes);
+    expect(track91Codes('Send item to domestic location (Inb)', 'Item held at office of exchange (Inb)', 'Item received at office of exchange (Inb)')).toEqual(codes);
   });
 
   it('keeps India\'s clock on a way back', () => {
@@ -1167,7 +1222,7 @@ describe('India Post Livewire session', () => {
     expect(parseIndiaPostTrack91Result(prose, SAMPLE_NUMBER).events?.slice(0, 2)
       .map((event) => [event.time ?? `local ${String(event.local_time)}`, event.provider_code])).toEqual([
       // India's 14:04 is the exchange office's own clock, not 08:34Z.
-      ['local 2026-07-19T14:04:00', 'Item received at office of exchange (Inb)'],
+      ['local 2026-07-19T14:04:00', 'ItemReceived'],
       ['2026-07-18T04:56:00Z', 'Bag unloaded at destination Airport'],
     ]);
   });

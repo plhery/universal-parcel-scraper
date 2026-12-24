@@ -57,6 +57,7 @@ Outcomes:
 - Most rows have no stable status code. `event_type`, `event` and `remarks` are joined into one normalized
   key and matched by substring, most specific first; "lost" must be a whole word. Unrecognized rows keep
   an `in_transit` stage with an `unknown` status, so no scan is dropped and no terminal stage is invented.
+  Only "Unknown Event" without a remark, which names no step, is left out.
   The parcel app's review (`statusMap`) reads a stored scan's code and wording the same way. It
   leaves an unrecognized row open, so the review shows wording no rule knows.
 - A remark that says more than the event, such as who took the item or why it was not delivered,
@@ -121,7 +122,9 @@ Outcomes:
   its wall time in `local_time`. The destination's hand-over, after the last flight's arrival, is
   filed under the first flight's office of exchange and route: on the clock of the airport the last
   flight landed at, where it follows that landing (on India's clock, an Auckland hand-over came
-  after Auckland's office of exchange received the bag). One that names no office and follows no
+  after Auckland's office of exchange received the bag). After a direct flight, that landing is its own
+  flight's, which counts once India's clock would put the hand-over after the take-off: a New York hand-over
+  came in mid-flight. One that names no office and follows no
   landing keeps its label. Replies that give India Post's own codes write the hand-over
   as a receipt (`ItemReceived`, "RECEIVED") whose flight remark leaves from the office, and the
   landing as `TransportLegCompleted`: they are read the same way. The mail's loading for a flight
@@ -152,8 +155,11 @@ Outcomes:
   gives for it. A bag's arrival, coded `MailArrived` in one reply and worded "Bag unloaded at
   destination Airport" in another, is one scan even when only one of them is placed: the prose
   can lack the flight remark that places it. Its `relabelledFrom: 'Asia/Kolkata'` lets a scan abroad take over the row stored
-  under India's label, by wall clock, provider code and location. The consumer owns the
-  stored rows and notification receipts.
+  under India's label, which a reply in bare codes without the flights gives it, by wall clock,
+  provider code and location. The replies code one scan abroad differently: "Send item to domestic
+  location (Inb)" is `SendItemToDomestic` in prose, `ItemDispatched` in bare codes, and its wording or
+  `ITEM_DISPATCH` on track91. The adapter gives it the bare reply's code in all of them. The consumer
+  owns the stored rows and notification receipts.
 - IDs and pincodes arrive as numbers or strings, hence `cleanScalar`. A pincode is kept in the
   location only when it is exactly six digits and does not start with 9: those belong to the Army
   Postal Service, which India Post also gives foreign mail, and place no office.
