@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HERCULES_PAGE, herculesForm } from './adapter.js';
 import { herculesNumber, parseHercules } from './parser.js';
 import { statusMap } from './status.js';
@@ -54,11 +55,12 @@ describe('Hercules Freight tracker', () => {
     }
   });
 
-  it('reads the milestones it knows in Central time, without customers, drivers, routes or the receiver', async () => {
+  it('reads the milestones it knows in Central time, with who received the shipment and without customers, drivers or routes', async () => {
     const result = await carrier(replying(fixture('delivered.html'))).track({ number: PRO });
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: '2025-07-10T11:57:47-05:00', delivered_at: '2025-07-10T11:57:00-05:00', expected_delivery: null,
+      signed_by: 'SYNTHETIC RECEIVER',
     });
     expect(result.events).toEqual([
       { time: '2025-07-10T11:57:47-05:00', description: 'Pro Delivered', stage: 'delivered', stage_source: 'carrier_map' },
@@ -71,7 +73,7 @@ describe('Hercules Freight tracker', () => {
       { time: '2025-07-08T16:05:01-05:00', description: 'PICKUP COMPLETED', stage: 'accepted', stage_source: 'carrier_map' },
       { time: '2025-07-08T15:12:35-05:00', description: 'PICKUP ASSIGNED', stage: 'registered', stage_source: 'carrier_map' },
     ]);
-    const text = JSON.stringify(result);
+    const text = viewerText(result);
     for (const dropped of ['SYNTHETIC', 'SAMPLE', 'ROUTEA', '4242', '1234', '5678', 'EDI', 'Entered for']) expect(text).not.toContain(dropped);
   });
 

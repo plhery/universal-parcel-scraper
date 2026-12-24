@@ -54,10 +54,10 @@
       "progress_rail",
       "delivered_at",
       "eta",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "customs",
       "proof_of_delivery",
       "sender_name",

@@ -32,9 +32,9 @@ the terminal system's own: pickups, line-haul loading and arrival, holds, appoin
 delivery routes and delivery, among customer, driver, EDI and bookkeeping entries.
 
 The adapter keeps the milestones it knows, in shortened words that leave out the route,
-driver, manifest, trailer and status-change fields ([`parser.ts`](parser.ts)). It does not
-read the other notes, which name customers and drivers, the receiver, the customs history or
-the images. The history labels its clocks Central time, read as `America/Chicago`; the
+driver, manifest, trailer and status-change fields ([`parser.ts`](parser.ts)), and who
+received the shipment. It does not read the other notes, which name customers and drivers, the
+customs history or the images. The history labels its clocks Central time, read as `America/Chicago`; the
 delivery date and time use the same clock.
 
 The strip's newest done step, or the status, settles a delivery; otherwise the newest staged

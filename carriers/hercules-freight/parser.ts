@@ -103,9 +103,9 @@ function appointmentDay(events: readonly CarrierEvent[]): string | null {
  * status, the delivery date and time and who received the shipment, a customs history, the
  * terminal system's shipping history with clocks in Central time, and delivery images. Guests
  * see the shipping history's tab hidden and its print copy removed, though the page carries it.
- * The adapter reads the strip, the status, the delivery clock and the history's milestones it
- * knows, in its own shortened words; the receiver and the other notes, which name customers,
- * drivers and routes, are not read. A PRO it does not hold comes back with "Invalid PRO# number"
+ * The adapter reads the strip, the status, the delivery clock, who received the shipment and the
+ * history's milestones it knows, in its own shortened words; the other notes, which name
+ * customers, drivers and routes, are not read. A PRO it does not hold comes back with "Invalid PRO# number"
  * and the PRO.
  */
 export function parseHercules(html: string, raw: string): CarrierResult {
@@ -148,6 +148,7 @@ export function parseHercules(html: string, raw: string): CarrierResult {
   const delivered = decided?.stage === 'delivered';
   const deliveryClock = summaryValue($, shown, 'Delivery Date')?.find('span').toArray().map(node => clean($(node).text(), 20)).join(' ') ?? '';
   const deliveredAt = delivered && deliveryClock ? zonedTime(deliveryClock, 'MM/dd/yyyy HH:mm', HERCULES_ZONE) : null;
+  const signer = delivered ? clean(summaryValue($, shown, 'Shipment received by')?.text() ?? '', 120) : '';
   const newest = events[0];
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
@@ -156,6 +157,7 @@ export function parseHercules(html: string, raw: string): CarrierResult {
     last_update: newest?.time ?? deliveredAt?.iso ?? null,
     expected_delivery: delivered ? null : appointmentDay(events),
     delivered_at: deliveredAt?.iso ?? null,
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
