@@ -163,7 +163,7 @@ describe('DSV tracking adapter', () => {
     expect(parseDsvStatuses(day, ROAD).expected_delivery_from).toBeUndefined();
   });
 
-  it('reads the consignee as the recipient and who signed, and never the sender, references, contacts or the shipment key', async () => {
+  it('reads the parties’ names, who signed, the weight and the shipment’s own number, and never the sender’s address, references, contacts or the shipment key', async () => {
     const result = await carrier(routes('search-road', null, 'statuses-road')).track({ number: BOOKING });
     const air = await carrier(routes('search-air', 'details-air', 'statuses-air')).track({ number: HOUSE_BILL });
     expect(result).toMatchObject({ receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN' });
@@ -173,9 +173,19 @@ describe('DSV tracking adapter', () => {
     // Only the details, asked for a house bill, name who signed.
     expect(air.signed_by).toBe('Example Signer');
     expect(result.signed_by).toBeUndefined();
+    expect(result).toMatchObject({ sender_name: 'Example Sender Ltd', shipment_number: 'ZZR0000000042' });
+    expect(air).toMatchObject({ shipment_number: 'SZZX0000017', weight_kg: 123.4 });
+    expect(air.sender_name).toBeUndefined();
     for (const answer of [result, air]) {
-      // The recipient and who signed aside, nothing else of the parties shows.
-      expect(JSON.stringify({ ...answer, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer)|Sample (?:Street|Road)|RECEIVERTOWN|(?<!, )00000(?!-)|11111|99999-000|PO-EXAMPLE|example@|\+00|00000000-0000|123\.4/);
+      // The names, the recipient's address and who signed aside, nothing else of the parties shows.
+      expect(JSON.stringify({ ...answer, shipment_number: undefined, sender_name: undefined, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer)|Sample (?:Street|Road)|RECEIVERTOWN|(?<!, )00000(?!-)|11111|99999-000|PO-EXAMPLE|example@|\+00|00000000-0000/);
+    }
+  });
+
+  it('reads a weight only in kilograms', () => {
+    const details = json('details-air');
+    for (const change of [{ grossWeightUom: 'LB' }, { grossWeightUom: null }, { grossWeightValue: 0 }, { grossWeightValue: null }]) {
+      expect(confirmDsvShipment({ ...details, ...change }, HOUSE_BILL)).toEqual({ signatory: 'Example Signer' });
     }
   });
 
@@ -245,7 +255,8 @@ describe('DSV tracking adapter', () => {
     expect(() => pickDsvShipment({ data: [...road, { ...road[0], randomIdentifier: AIR_KEY }] }, BOOKING))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'several_parcels' }));
     expect(pickDsvShipment({ data: [...air, ...road] }, BOOKING))
-      .toEqual({ ...ROAD, recipient: { receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN', destination_country: 'XB' } });
+      .toEqual({ ...ROAD, number: 'ZZR0000000042', sender: 'Example Sender Ltd',
+        recipient: { receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN', destination_country: 'XB' } });
   });
 
   it('takes letters and digits myDSV searches, without a request for anything else', async () => {
@@ -533,9 +544,9 @@ describe('DSV former DB Schenker tracker', () => {
     expect(result.events![0]).toEqual({ local_time: '2026-05-14T10:05:00', description: 'Delivered', provider_code: 'DLV',
       location: 'Receivertown, 99999, XC', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result).toMatchObject({ receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n99999 RECEIVERTOWN',
-      signed_by: 'Example Signer' });
+      signed_by: 'Example Signer', service_name: 'DSV System', weight_kg: 123.4, shipment_number: STT, piece_numbers: ['00999999990000000426'] });
     // The recipient and who signed aside, nothing else of the parties shows.
-    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer|service|terms)|Sample (?:Street|Road)|SENDERTOWN|RECEIVERTOWN|ORIGIN\b|EXAMPLE|123\.4|ZZXAA|99900000011|CTTS/);
+    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer|service|terms)|Sample (?:Street|Road)|SENDERTOWN|RECEIVERTOWN|ORIGIN\b|EXAMPLE|ZZXAA|99900000011|CTTS/);
     // Without a delivery address, the consignee's postcode and town; a name on a failed delivery
     // is not who signed, and neither is a name that is not text.
     const consignee = land(payload => {
@@ -588,6 +599,21 @@ describe('DSV former DB Schenker tracker', () => {
     const undated = land(payload => { for (const row of payload.events) row.date = null; });
     await expect(carrier(former('schenker-search', undated)).track({ number: STT }))
       .rejects.toMatchObject({ kind: 'indeterminate', reason: 'no_history' });
+  });
+
+  it('lists a road shipment’s packages the way the number was asked, once the reply has them all', () => {
+    const read = (number: string, goods: object = {}) => {
+      const payload = json('schenker-land') as Record<string, unknown> & { goods: object; packages: object[] };
+      Object.assign(payload.goods, goods);
+      payload.packages.push({ id: '999999990000000433', events: [] });
+      return parseDsvSchenkerShipment(payload, number, LAND_ID);
+    };
+    expect(read('999999990000000426', { pieces: 2 }).piece_numbers).toEqual(['999999990000000426', '999999990000000433']);
+    expect(read('00999999990000000426', { pieces: 2 }).piece_numbers).toEqual(['00999999990000000426', '00999999990000000433']);
+    const some = read(STT, { pieces: 3, weight: { value: 0, unit: 'KGS' } });
+    expect(some.shipment_number).toBe(STT);
+    expect(some).not.toHaveProperty('piece_numbers');
+    expect(some).not.toHaveProperty('weight_kg');
   });
 
   it('leaves a number neither tracker knows open', async () => {

@@ -43,7 +43,10 @@
     "receiver_name",
     "receiver_address",
     "signed_by",
-    "destination_country"
+    "destination_country",
+    "sender_name",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://www.dsv.com/mydsv/tracking-public?refNumber={trackingNumber}",
@@ -60,7 +63,9 @@
       "sender_town",
       "recipient_address",
       "postcodes",
-      "destination_country"
+      "destination_country",
+      "weight",
+      "parcel_count"
     ],
     "scraped": [
       "status",
@@ -72,11 +77,14 @@
       "recipient_name",
       "signatory",
       "postcodes",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "sender_name",
+      "weight",
+      "parcel_count"
     ],
     "discarded": [
       "progress_rail",
-      "service_name",
       "sender_town"
     ],
     "unavailable": [

@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { dsvPlace, normalizeDsvNumber, PROVIDER } from './parser.js';
+import { dsvPlace, dsvWeight, normalizeDsvNumber, PROVIDER } from './parser.js';
 import { dsvStage } from './status.js';
 
 const MAX_SHIPMENTS = 100;
@@ -95,6 +95,21 @@ function ownIds(payload: Record<string, unknown>): Set<string> {
   return ids;
 }
 
+/**
+ * The shipment by its STT, with its packages' SSCCs when the reply lists as many as it counts pieces.
+ * An SSCC gets the 00 of its barcode, which the reply drops, unless the number was asked without it.
+ */
+function shipmentOf(payload: Record<string, unknown>, goods: Record<string, unknown>, number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const packages = Array.isArray(payload.packages) ? payload.packages : [];
+  const short = /^\d{18}$/.test(number);
+  const pieces = packages.map(entry => {
+    const id = isRecord(entry) ? returnedTrackingNumber(entry.id, true) : '';
+    return id && !short && /^\d{18}$/.test(id) ? `00${id}` : id;
+  });
+  const complete = pieces.length > 0 && pieces.length <= MAX_PACKAGES && pieces.length === goods.pieces;
+  return { shipment_number: returnedTrackingNumber(payload.sttNumber) || undefined, ...(complete ? { piece_numbers: pieces } : {}) };
+}
+
 /** The row's clock as the page prints it: the wall clock as written, whatever offset follows it. */
 function clockOf(value: unknown): string | null {
   if (value === null || value === undefined) return null;
@@ -154,9 +169,9 @@ interface Scan {
  * A road shipment's details from the former DB Schenker tracker. The number
  * must be one of the shipment's own ids. The history is the shipment's status
  * rows: a code, English wording, a wall clock, a place and the reasons the
- * page shows. The recipient's name and address are read, and the name a
- * delivery row gives as who signed. The sender, the references, the goods and
- * the packages' own rows are not read.
+ * page shows. The recipient's name and address are read, the name a delivery
+ * row gives as who signed, the product, the weight and the packages' SSCCs.
+ * The sender, the references and the packages' own rows are not read.
  */
 export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id: string): CarrierResult {
   const number = normalizeDsvNumber(rawNumber);
@@ -171,6 +186,7 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
     throw new IndeterminateError(PROVIDER, 'The number matched only a reference of a former DB Schenker shipment', { reason: 'reference_only' });
   }
   if (payload.events.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DSV\'s former DB Schenker tracker returned an unexpectedly long history');
+  const product = clean(payload.product, 80);
   const scans: Scan[] = [];
   const seen = new Set<string>();
   payload.events.forEach((row: unknown, index) => {
@@ -184,7 +200,7 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
     const description = reasons.length ? `${wording}: ${reasons.join(', ')}` : wording;
     const location = isRecord(row.location) ? dsvPlace(row.location.name, row.location.countryCode) : '';
     const event: CarrierEvent = { local_time: time, description, provider_code: code, ...(location ? { location } : {}) };
-    const classified = dsvStage(code, wording, reasons, clean(payload.product, 80));
+    const classified = dsvStage(code, wording, reasons, product);
     if (classified) Object.assign(event, { stage: classified.stage, stage_source: classified.source });
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
@@ -205,6 +221,8 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
   // The tracker keeps the day once it has passed.
   const expected = day && isDayAhead(day, events, event => event.local_time) ? day : null;
   const signatory = scans.find(scan => scan.signatory)?.signatory;
+  const goods = isRecord(payload.goods) ? payload.goods : {};
+  const weight = isRecord(goods.weight) ? dsvWeight(goods.weight.value, goods.weight.unit) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest.stage_source } : {}),
@@ -212,8 +230,11 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: expected,
+    ...shipmentOf(payload, goods, number),
     ...recipientOf(payload.location),
     ...(signatory ? { signed_by: signatory } : {}),
+    ...(product ? { service_name: product } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

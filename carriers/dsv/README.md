@@ -14,7 +14,7 @@ without an account, key or cookie:
    with its ids, mode of transport and a key that opens its details.
 2. `GET /app/search/shipment/{key}?detailedMilestones=true` holds the shipment's details. The
    adapter asks for them only when the search matched none of the shipment's own ids, to read the
-   house bill number, and then keeps the name in `signedBy` as who signed.
+   house bill number, and then keeps the name in `signedBy` as who signed and the gross weight.
 3. `GET /app/search/shipment/new-statuses/{key}` holds the history the page's Track & Trace tab
    shows.
 
@@ -66,7 +66,10 @@ delivery day, else the estimated one, is the delivery estimate until the shipmen
 the day has passed: the newest scan is on a later day, or a round failed that day.
 The recipient's name and address come from the delivery address, or from the consignee's postcode
 and town when there is none, the country of either is the destination, and the name a delivery row
-gives is kept as who signed. The sender, references, goods and the packages' own rows are not read.
+gives is kept as who signed. The product is the service, and the STT the `shipment_number`; the
+packages' SSCCs are its `piece_numbers` when the reply lists as many as it counts pieces, with the 00
+of their barcode, which the reply drops, unless the number was asked without it. The sender,
+references and the packages' own rows are not read.
 
 ## Recognition
 
@@ -103,8 +106,9 @@ ParcelsApp relays myDSV's rows by their labels alone, without the date types. Th
 a label as DSV's date type for it, leave the estimated and requested dates out and keep each row
 on its place's clock and the booking on its day, as the adapter does.
 
-The search's consignee gives the recipient's name and address, and the destination country. The
-sender, the references, contacts, proofs of delivery and the shipment key are not read.
+The search's consignee gives the recipient's name and address, and the destination country, its
+shipper the sender's name, and its main transport id the `shipment_number`. The sender's address, the
+references, contacts, proofs of delivery and the shipment key are not read.
 
 ## Limitations
 

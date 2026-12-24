@@ -49,10 +49,20 @@ export interface DsvShipment {
   readonly mode: string;
   /** Whether the search result names the number as one of the shipment's own ids. */
   readonly own: boolean;
+  /** The shipment's own number, whichever of its numbers was asked. */
+  readonly number?: string;
+  readonly sender?: string;
   /** The consignee's name, address and country, as the search gives them. */
   readonly recipient?: Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'>;
   /** Who signed for the shipment, when its details were asked and name them. */
   readonly signatory?: string;
+  /** The gross weight, when the shipment's details were asked and give it. */
+  readonly weightKg?: number;
+}
+
+/** A weight DSV gives in kilograms, "KG" in myDSV and "KGS" in the former DB Schenker tracker. */
+export function dsvWeight(value: unknown, unit: unknown): number | null {
+  return typeof value === 'number' && value > 0 && value <= 100_000 && (unit === 'KG' || unit === 'KGS') ? value : null;
 }
 
 /** The consignee's name, its address, the street lines, then the postcode and town, and its country, the destination. */
@@ -70,13 +80,16 @@ function shipmentOf(entry: Record<string, unknown>, own: boolean): DsvShipment {
   const key = typeof entry.randomIdentifier === 'string' ? entry.randomIdentifier : '';
   if (!KEY.test(key)) throw new SchemaError(PROVIDER, 'myDSV returned a shipment without its key');
   const recipient = recipientOf(entry.consignee);
-  return { key, mode: clean(entry.modeOfTransport, 40).toUpperCase(), own, ...(Object.keys(recipient).length ? { recipient } : {}) };
+  const number = returnedTrackingNumber(entry.mainTmsShipmentId, true);
+  const sender = isRecord(entry.shipper) ? clean(entry.shipper.name, 120) : '';
+  return { key, mode: clean(entry.modeOfTransport, 40).toUpperCase(), own, ...(number ? { number } : {}), ...(sender ? { sender } : {}),
+    ...(Object.keys(recipient).length ? { recipient } : {}) };
 }
 
 /**
  * The public search's reply: every shipment whose ids or references match the
- * number. The shipment's ids, key and mode of transport are read, and the
- * consignee's name, address and country; the sender and the references are not.
+ * number. The shipment's ids, key and mode of transport are read, the
+ * sender's name, and the consignee's name, address and country; the references are not.
  */
 export function pickDsvShipment(payload: unknown, rawNumber: string): DsvShipment {
   const number = normalizeDsvNumber(rawNumber);
@@ -102,14 +115,15 @@ export function pickDsvShipment(payload: unknown, rawNumber: string): DsvShipmen
  * The shipment's details, asked only when the search matched it by something
  * other than its ids. A house bill number is DSV's own; a customer, order or
  * partner reference, or the airline's master bill, does not bind the shipment
- * to the number. Of the rest of the details, only who signed is read.
+ * to the number. Of the rest of the details, who signed and the gross weight are read.
  */
-export function confirmDsvShipment(payload: unknown, rawNumber: string): Pick<DsvShipment, 'signatory'> {
+export function confirmDsvShipment(payload: unknown, rawNumber: string): Pick<DsvShipment, 'signatory' | 'weightKg'> {
   const number = normalizeDsvNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'myDSV did not return the shipment');
   if (ownIds(payload).has(number) || returnedTrackingNumber(payload.houseBillNumber, true) === number) {
     const signatory = clean(payload.signedBy, 120);
-    return signatory ? { signatory } : {};
+    const weightKg = dsvWeight(payload.grossWeightValue, payload.grossWeightUom);
+    return { ...(signatory ? { signatory } : {}), ...(weightKg ? { weightKg } : {}) };
   }
   throw new IndeterminateError(PROVIDER, 'The number matched only a reference of a DSV shipment', { reason: 'reference_only' });
 }
@@ -211,8 +225,8 @@ interface Scan {
  * The shipment's history from myDSV's status service: milestone groups whose
  * rows carry a date type, English wording, a wall clock and a place. Planned
  * and requested dates are estimates, not scans; the estimated delivery is the
- * delivery estimate until the shipment is delivered. The recipient comes from
- * the search.
+ * delivery estimate until the shipment is delivered. The parties, the
+ * shipment's number and its weight come from the search and the details.
  */
 export function parseDsvStatuses(payload: unknown, shipment: DsvShipment): CarrierResult {
   if (!isRecord(payload) || !(Array.isArray(payload.events) || payload.events === null)
@@ -265,8 +279,11 @@ export function parseDsvStatuses(payload: unknown, shipment: DsvShipment): Carri
     last_update_local: latest.local_time,
     expected_delivery: pending ? expected.to : null,
     ...(pending && expected.from !== expected.to ? { expected_delivery_from: expected.from } : {}),
+    ...(shipment.number ? { shipment_number: shipment.number } : {}),
+    ...(shipment.sender ? { sender_name: shipment.sender } : {}),
     ...shipment.recipient,
     ...(shipment.signatory ? { signed_by: shipment.signatory } : {}),
+    ...(shipment.weightKg ? { weight_kg: shipment.weightKg } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
