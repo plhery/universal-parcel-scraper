@@ -8,6 +8,7 @@ import { InputRequiredError, InvalidInputError, NoHistoryError } from '../../cor
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TRUNKRS_API, TrunkrsTracker } from './adapter.js';
 import { normalizeTrunkrsNumber, normalizeTrunkrsPostcode, parseTrunkrs } from './parser.js';
 import { statusMap, trunkrsStage } from './status.js';
@@ -129,7 +130,8 @@ describe('Trunkrs shipments', () => {
     const result = normalizeCarrierResult(parseTrunkrs(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', expected_delivery: null,
       last_status_text: 'Shipment delivered at neighbour (Voorbeeldstraat 3)', delivered_at: result.events![0]!.time, signed_by: 'Robin Voorbeeld',
-      sender_name: 'Example Shop', receiver_name: 'Sam Sample', receiver_address: 'Voorbeeldstraat 1\n1000ZZ Voorbeeldstad', destination_country: 'NL' });
+      sender_name: 'Example Shop', receiver_name: 'Sam Sample', receiver_address: 'Voorbeeldstraat 1\n1000ZZ Voorbeeldstad', destination_country: 'NL', delivery_note: 'Door code 0000' });
+    expect(viewerText(result)).not.toMatch(/Door code|Voorbeeldstraat 1|Sam Sample/);
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.events!.map((event) => [new Date(event.time!).toISOString().slice(0, 16), event.provider_code, event.stage, event.description])).toEqual([
       ['2026-03-04T18:22', 'SHIPMENT_DELIVERED_TO_NEIGHBOR', 'delivered', 'Shipment delivered at neighbour (Voorbeeldstraat 3)'],
@@ -143,9 +145,9 @@ describe('Trunkrs shipments', () => {
     ]);
   });
 
-  it('leaves out the staff’s notes, the note for the driver, the route and the positions', () => {
+  it('leaves out the staff’s notes, the route and the positions', () => {
     const kept = JSON.stringify([parseTrunkrs(fixture('delivered'), DELIVERED), parseTrunkrs(fixture('out-for-delivery'), OUT)]);
-    for (const value of ['sample-staff', 'Handsorted', 'Door code', 'synthetic-route', 'ON_ROUTE', '52.', 'B.V.', 'driverId']) expect(kept, value).not.toContain(value);
+    for (const value of ['sample-staff', 'Handsorted', 'synthetic-route', 'ON_ROUTE', '52.', 'B.V.', 'driverId']) expect(kept, value).not.toContain(value);
   });
 
   it('gives the driver’s window, and the planned slot of a parcel that is only announced', () => {

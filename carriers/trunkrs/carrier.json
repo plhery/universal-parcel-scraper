@@ -80,10 +80,10 @@
       "signatory",
       "failed_delivery_reason",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "delivery_instructions"
     ],
     "discarded": [
-      "delivery_instructions",
       "coordinates"
     ],
     "unavailable": [

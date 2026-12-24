@@ -35,9 +35,9 @@ Flanders. Tracked through the lookup its tracking page makes, with the delivery 
   the scan before.
 - `timeSlot` gives the expected delivery: `from` and `to` are the planned slot, then the driver's own
   window. The day of a missed round is dropped until Trunkrs plans another.
-- The sender's name, the recipient's name and address and the neighbour who took the parcel are kept.
-- The staff's sorting notes (`auditLogs`), the driver's route and position, the coordinates and the note
-  the recipient left for the driver, which can hold a door code, are not.
+- The sender's name, the recipient's name and address, the note they left for the driver (`remark`) and
+  the neighbour who took the parcel are kept.
+- The staff's sorting notes (`auditLogs`), the driver's route and position and the coordinates are not.
 
 ## Limitations
 

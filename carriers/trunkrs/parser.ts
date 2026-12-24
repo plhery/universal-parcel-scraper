@@ -123,9 +123,9 @@ function destinationOf(payload: Record<string, unknown>): Pick<CarrierResult, 'r
 
 /**
  * The service's reply for one number and postcode. It answers a wrong pair with a 401 the adapter reads, so a
- * reply here is a shipment, which must bear the number asked. Its states, delivery window, sender, recipient and
- * the neighbour who took the parcel are read; the driver's position, stops and route, the staff's sorting
- * notes, the recipient's note for the driver and the coordinates are not.
+ * reply here is a shipment, which must bear the number asked. Its states, delivery window, sender, recipient,
+ * the recipient's note for the driver and the neighbour who took the parcel are read; the driver's position,
+ * stops and route, the staff's sorting notes and the coordinates are not.
  */
 export function parseTrunkrs(payload: unknown, raw: string): CarrierResult {
   const number = normalizeTrunkrsNumber(raw);
@@ -151,6 +151,7 @@ export function parseTrunkrs(payload: unknown, raw: string): CarrierResult {
   const stage = staged?.stage as Stage | undefined;
   const sender = text(payload, 'merchantName', 120) || text(payload, 'senderName', 120);
   const recipient = text(payload, 'recipientName', 120);
+  const note = text(payload, 'remark');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -162,6 +163,7 @@ export function parseTrunkrs(payload: unknown, raw: string): CarrierResult {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...destinationOf(payload),
+    ...(note ? { delivery_note: note } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
