@@ -281,28 +281,48 @@ function withoutUtcCopies(events: CarrierEvent[]): CarrierEvent[] {
   return events.flatMap((event, index) => copies.has(index) ? [] : [places.has(index) ? { ...event, location: places.get(index) } : event]);
 }
 
+// Canada Post's sorting scan, which it labels -05:00 at some depots in British Columbia, on that town's digits.
+const CANADA_POST_SORTING = /^item processed$/i;
+const SORTING_LABEL = 'UTC-5';
+const PACIFIC_CANADA = 'America/Vancouver';
+
 /**
- * Canada Post's scans of a parcel bound for Canada can come twice: under the
- * town's offset, and one hour later under Beijing's. The later row with the same
- * wording and town is the copy and goes; Canada Post's notice beside it, which
- * has no row of its own on the town's clock, takes the kept scan's time.
+ * Canada Post's scans of a parcel bound for Canada under Beijing's offset, which is Yanwen's reading of Canada Post's
+ * own label. Most come twice, under the town's offset and an hour later under Beijing's: the later row with the same
+ * wording and town is the copy and goes. A sorting scan in British Columbia that comes under Beijing's alone has the
+ * -05:00 Canada Post labels some of them with, whose digits are the town's clock (carriers/canada-post/parser.ts), and is
+ * read on it. Canada Post's notices, which have no row on the town's clock, stand an hour after the scan or the notice
+ * they go with, take its time, and go where it says the same.
  */
-function withoutBeijingCopies(events: CarrierEvent[], country: string): CarrierEvent[] {
+function canadaPostOnTownClock(events: CarrierEvent[], country: string): CarrierEvent[] {
   if (country !== 'CA') return events;
   const clocks = events.map((event) => DateTime.fromISO(event.time!, { setZone: true }));
-  const kept = new Map<number, string>();
-  const copies = new Set(events.flatMap((copy, j) => {
-    const local = clocks[j]!.offset === 480 ? events.find((event, i) => clocks[i]!.offset !== 480
-      && clocks[i]!.toMillis() === clocks[j]!.toMillis() - 3_600_000
-      && event.description === copy.description && townOf(event.location ?? '') === townOf(copy.location ?? '')) : undefined;
-    if (!local) return [];
-    kept.set(clocks[j]!.toMillis(), local.time!);
-    return [j];
-  }));
-  return events.flatMap((event, index) => {
-    if (copies.has(index)) return [];
-    const beside = clocks[index]!.offset === 480 && POST_NOTICE.test(event.description ?? '') ? kept.get(clocks[index]!.toMillis()) : undefined;
-    return [beside ? { ...event, time: beside } : event];
+  const beijing = (index: number) => clocks[index]!.offset === 480;
+  // The time of each scan and notice, by the instant an hour after the one Yanwen gives it.
+  const hourAfter = new Map<number, string>();
+  const read = events.map((event, index): CarrierEvent | null => {
+    const at = clocks[index]!.toMillis();
+    if (!beijing(index)) return event;
+    const local = events.find((other, i) => !beijing(i) && clocks[i]!.toMillis() === at - 3_600_000
+      && other.description === event.description && townOf(other.location ?? '') === townOf(event.location ?? ''));
+    if (local) {
+      hourAfter.set(at, local.time!);
+      return null;
+    }
+    const sorted = CANADA_POST_SORTING.test(event.description ?? '') && event.location ? locatePlace(event.location, { countries: ['CA'] }) : null;
+    if (sorted?.precision === 'city' && sorted.country === 'CA' && placeTimeZone(sorted) === PACIFIC_CANADA) {
+      const time = isoTime(clocks[index]!.setZone(SORTING_LABEL).toISO({ includeOffset: false }), PACIFIC_CANADA)?.iso ?? event.time!;
+      hourAfter.set(at + 3_600_000, time);
+      return { ...event, time, time_zone: PACIFIC_CANADA, time_zone_basis: 'place' };
+    }
+    if (POST_NOTICE.test(event.description ?? '') && !hourAfter.has(at + 3_600_000)) hourAfter.set(at + 3_600_000, event.time!);
+    return event;
+  });
+  return read.flatMap((event, index) => {
+    if (!event) return [];
+    const beside = beijing(index) && POST_NOTICE.test(event.description ?? '') ? hourAfter.get(clocks[index]!.toMillis()) : undefined;
+    if (!beside) return [event];
+    return events.some((other) => other.time === beside && other.description === event.description) ? [] : [{ ...event, time: beside }];
   });
 }
 
@@ -423,7 +443,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (columns.length !== 5) throw new SchemaError('Yanwen', 'Yanwen returned an invalid parcel summary');
     columns.find('a').remove();
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
-    const local = withoutBeijingCopies(withoutUtcCopies(scanned), country);
+    const local = canadaPostOnTownClock(withoutUtcCopies(scanned), country);
     const lastMile = clean(columns.eq(1).text(), 64).toUpperCase();
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
     const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(local, country), country, lastMile), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;

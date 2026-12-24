@@ -124,9 +124,12 @@ page shows, on the town's clock, or Ontario's where they name none.
 A scan stored at Yanwen's offset keeps its row when it is read an hour later.
 
 Canada Post's scans can come twice: under the town's offset, and one hour later
-under Beijing's. The later row is dropped, and Canada Post's notice beside it
-takes the kept scan's time. The page lists its rows by their digits, so the
-adapter orders them by instant.
+under Beijing's. The later row is dropped. A sorting scan in British Columbia can
+come under Beijing's offset alone: it has the -05:00 with which
+[Canada Post](../canada-post/README.md) labels some of them, and its digits at that
+offset are the town's clock. Canada Post's notices ("Expected delivery date
+updated") stand an hour after the scan or notice they go with and take its time.
+The page lists its rows by their digits, so the adapter orders them by instant.
 
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog

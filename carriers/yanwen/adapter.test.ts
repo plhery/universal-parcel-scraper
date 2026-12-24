@@ -411,13 +411,39 @@ describe('Yanwen result projection', () => {
       ['2026-12-08', '09:32:18 [GMT+08]', '', 'Arrived at domestic terminal station'],
     ], undefined, 'CA');
     expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-12-18T12:35:57-07:00' });
-    // A row on Beijing's clock alone keeps it, and the notice beside a copy goes with the scan kept.
+    // A sorting scan on Beijing's clock alone keeps it at a depot the places don't know, and the notice beside a copy goes with the scan kept.
     expect(result.events?.map((event) => [event.time, event.description])).toEqual([
       ['2026-12-18T12:35:57-07:00', 'Delivered'], ['2026-12-18T06:05:42-07:00', 'Item out for delivery'],
       ['2026-12-18T03:51:09+08:00', 'Item processed'], ['2026-12-17T10:19:00-07:00', 'Expected delivery date updated'],
       ['2026-12-17T10:19:00-07:00', 'Item was released by Customs and is now with Canada Post for processing'],
       ['2026-12-17T08:42:00-08:00', 'Batch delivery to carrier'], ['2026-12-08T09:32:18+08:00', 'Arrived at domestic terminal station'],
     ]);
+  });
+
+  it("reads Canada Post's sorting in British Columbia under Beijing's offset alone on the town's clock, and its notices with the scan they follow", () => {
+    const rows = (parcel: Parameters<typeof history>[0], country = 'CA') => history(parcel, undefined, country).events?.map((event) => [event.time, event.location ?? '', event.description]);
+    expect(rows([
+      ['2026-12-18', '06:20:30 [GMT+08]', '', 'Expected delivery date updated'],
+      ['2026-12-18', '05:20:30 [GMT+08]', 'BURNABY', 'Item processed'],
+      ['2026-12-17', '12:15:00 [GMT-07]', 'VANCOUVER', 'Item was released by Customs and is now with Canada Post for processing'],
+      ['2026-12-10', '18:40:10 [GMT+08]', '', 'Expected delivery date updated'],
+      ['2026-12-10', '18:40:10 [GMT+08]', '', 'Electronic information submitted by shipper'],
+      ['2026-12-10', '17:40:10 [GMT+08]', '', 'Electronic information submitted by shipper'],
+    ])).toEqual([
+      ['2026-12-17T16:20:30-07:00', '', 'Expected delivery date updated'],
+      ['2026-12-17T16:20:30-07:00', 'BURNABY', 'Item processed'],
+      ['2026-12-17T12:15:00-07:00', 'VANCOUVER', 'Item was released by Customs and is now with Canada Post for processing'],
+      ['2026-12-10T17:40:10+08:00', '', 'Expected delivery date updated'],
+      ['2026-12-10T17:40:10+08:00', '', 'Electronic information submitted by shipper'],
+    ]);
+    // Elsewhere in Canada the label is the depot's own offset, and Yanwen's instant stands.
+    expect(rows([['2026-12-18', '05:20:30 [GMT+08]', 'WINNIPEG', 'Item processed']])).toEqual([['2026-12-18T05:20:30+08:00', 'WINNIPEG', 'Item processed']]);
+    // Yanwen's own rows an hour apart, and a notice with nothing an hour before it, keep their times.
+    expect(rows([
+      ['2026-12-10', '18:40:10 [GMT+08]', '', 'Yanwen facility - Outbound'],
+      ['2026-12-10', '17:40:10 [GMT+08]', '', 'Yanwen Pickup Scan'],
+      ['2026-12-10', '16:10:10 [GMT+08]', '', 'Electronic information submitted by shipper'],
+    ])?.map(([time]) => time)).toEqual(['2026-12-10T18:40:10+08:00', '2026-12-10T17:40:10+08:00', '2026-12-10T16:10:10+08:00']);
   });
 
   it("keeps Emile's scans on Toronto's offset wherever the depot is", () => {
