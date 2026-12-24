@@ -1285,6 +1285,21 @@ describe('PostNL domestic tracker', () => {
     }
   });
 
+  it('asks under the country that alone writes a postcode that way when another was given with it', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (domesticUrl(url) ? jsonResponse(reply(collo()))
+      : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(notFound)));
+    const tracker = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    for (const [postcode, postcodeCountry, key] of [
+      ['1000-001', 'GB', 'PT-1000001'], ['1000-001', 'BE', 'PT-1000001'], ['1000-001', undefined, 'PT-1000001'], ['1234 AB', 'DE', 'NL-1234AB'],
+      // A layout several countries write goes with the country given.
+      ['1000001', 'PT', 'PT-1000001'], ['1000', 'BE', 'BE-1000'], ['SW1A 1AA', 'GB', 'GB-SW1A1AA'], ['100-0001', 'JP', 'JP-1000001'],
+    ]) {
+      fetcher.mockClear();
+      await expect(tracker.track({ number: barcode, postcode, postcodeCountry }, {})).resolves.toMatchObject({ status: 'out_for_delivery' });
+      expect(String(fetcher.mock.calls[0]![0])).toBe(`https://jouw.postnl.nl/track-and-trace/api/trackAndTrace/${barcode}-${key}?language=en`);
+    }
+  });
+
   it("adds the international tracker's scans to the domestic answer for a 3S parcel bound abroad", async () => {
     const received = { observationDate: '2026-12-01T18:00:00+01:00', observationCode: 'B01', description: 'Shipment received by PostNL' };
     const home = reply(collo({ statusPhase: { index: 2, message: 'Synthetic phase' }, observations: [received] }));
@@ -1375,6 +1390,9 @@ describe('PostNL domestic tracker', () => {
     await expect(tracker.fetch(barcode, {}, '10115')).rejects.toMatchObject({ kind: 'input_required', reason: 'postcode_mismatch' });
     await expect(tracker.fetch(barcode, {}, '10115', 'NL')).rejects.toMatchObject({ kind: 'input_required', reason: 'postcode_mismatch' });
     await expect(tracker.fetch(barcode, {}, '10/115', 'DE')).rejects.toMatchObject({ kind: 'input_required', reason: 'postcode_mismatch' });
+    // Too few digits for the country given, and no country's own layout: PostNL would answer it like an unknown parcel.
+    await expect(tracker.fetch(barcode, {}, '1011', 'DE')).rejects.toMatchObject({ kind: 'input_required', reason: 'postcode_mismatch' });
+    await expect(tracker.fetch(barcode, {}, '1000', 'PT')).rejects.toMatchObject({ kind: 'input_required', reason: 'postcode_mismatch' });
     expect(fetcher.mock.calls.some(([url]) => domesticUrl(url))).toBe(false);
   });
 });

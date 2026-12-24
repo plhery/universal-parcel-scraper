@@ -612,18 +612,28 @@ function counting(fetcher: typeof fetch | undefined): { fetcher: typeof fetch; t
   };
 }
 
+/** Postcodes whose layout a single country writes, so it names its country whatever came with it. */
+const OWN_LAYOUTS: readonly (readonly [country: string, layout: RegExp])[] = [['NL', DUTCH_POSTCODE], ['PT', /^\d{4}-\d{3}$/]];
+/** How many digits the postcode has in the countries near PostNL that write digits alone. */
+const POSTCODE_DIGITS: Readonly<Record<string, number>> = {
+  AT: 4, BE: 4, BG: 4, CH: 4, CY: 4, CZ: 5, DE: 5, DK: 4, EE: 5, ES: 5, FI: 5, FR: 5, GR: 5, HR: 5, HU: 4, IT: 5, NO: 4, PL: 5, PT: 7, RO: 6,
+  SE: 5, SI: 4, SK: 5,
+};
+
 /**
  * The country and postcode the domestic tracker's key ends with: a Dutch postcode without its
- * space, or another country's without spaces or hyphens. Null for a postcode without a country
- * that is not Dutch.
+ * space, or another country's without spaces or hyphens. A postcode that cannot be of the country
+ * given with it goes with the one country that writes it that way, since PostNL answers a wrong
+ * pair as it answers an unknown parcel. Null for one no country is known for.
  */
 function domesticAddress(postcode: string, country: string): string | null {
-  if (!country || country === 'NL') {
-    const dutch = DUTCH_POSTCODE.exec(postcode);
-    return dutch ? `NL-${dutch[1]}${dutch[2]}` : null;
-  }
+  const own = OWN_LAYOUTS.find(([, layout]) => layout.test(postcode))?.[0];
+  const from = own ?? (country || 'NL');
   const compact = postcode.replace(/[\s-]+/g, '');
-  return /^[A-Z]{2}$/.test(country) && FOREIGN_POSTCODE.test(compact) ? `${country}-${compact}` : null;
+  if (from === 'NL') return own ? `NL-${compact}` : null;
+  const digits = POSTCODE_DIGITS[from];
+  if (digits !== undefined && !(/^\d+$/.test(compact) && compact.length === digits)) return null;
+  return /^[A-Z]{2}$/.test(from) && FOREIGN_POSTCODE.test(compact) ? `${from}-${compact}` : null;
 }
 
 /** The same failure without the request details fetchBounded attaches: the address holds the postcode. */

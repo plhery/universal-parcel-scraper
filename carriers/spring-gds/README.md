@@ -15,6 +15,10 @@ it; everything user-facing says PostNL.
    `jouw.postnl.nl/track-and-trace/api/trackAndTrace/{barcode}-{country}-{postcode}`, the request
    PostNL's own tracking page makes, with the postcode sent without spaces or hyphens: the page
    splits that key on hyphens.
+   - PostNL answers a postcode under the wrong country as it answers an unknown barcode. So a
+     postcode only one country writes that way (`1234 AB`, `1234-567`) goes with that country,
+     whatever country came with it, and one with too many or too few digits for its country is not
+     sent: the lookup asks for the postcode again.
    - The reply keys parcels by barcode under `colli`; only the entry whose `barcode` equals
      the requested number is read. An empty `colli` answers an unknown barcode and a wrong
      postcode alike, so it stays inconclusive and the next step runs. So does any other
@@ -93,8 +97,8 @@ it; everything user-facing says PostNL.
      S10 number (ending `NL`, its check digit valid), asks for the delivery postcode: PostNL's
      international tracker holds neither parcels sent within the Netherlands nor items posted at
      PostNL's counters for abroad. With a postcode it takes, the domestic tracker has already been asked, so
-     the lookup stays inconclusive; a postcode that is not Dutch and comes without its country
-     is reported as not matching.
+     the lookup stays inconclusive; a postcode that is not Dutch and comes without its country,
+     or cannot be of that country, is reported as not matching.
 
 ## Notes
 
@@ -228,7 +232,7 @@ it; everything user-facing says PostNL.
   crossing of the border while the international tracker does not know the number. Without a
   postcode, the lookup asks for it and other sources are asked. The domestic tracker also shows parcels PostNL delivers abroad, under the
   destination country and postcode. A postcode is read as Dutch unless its country comes with
-  it, so a parcel bound abroad is looked up there only when the consumer knows the
+  it or its layout is Portugal's, so a parcel bound abroad is looked up there only when the consumer knows the
   postcode's country.
 - A postal item from abroad that PostNL delivers, such as Royal Mail's, is on the domestic
   tracker under its S10 number, with customs and the delivery in the Netherlands. The
