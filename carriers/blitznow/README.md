@@ -30,8 +30,9 @@ it.
 
 - An unknown number is an HTTP 500 whose message names the failed shipment lookup; any other
   failure is reported as such, never as a missing parcel.
-- The reply also holds the seller's order, the parcel's size and the recipient's masked phone
-  number and postcode; the adapter keeps none of them.
+- The shop the parcel comes from is read. The reply also holds the seller's order, the parcel's
+  weight and size without a unit, and the recipient's masked phone number and postcode; the adapter
+  keeps none of them.
 
 ## Links
 

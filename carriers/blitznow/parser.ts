@@ -126,6 +126,7 @@ export function parseBlitz(result: Record<string, unknown>, rawNumber: string): 
   const final = FINAL.has(status.toLowerCase().replace(/\s+/g, ' '));
   // The page shows the buyer's estimate until then, which says nothing of the way back; an estimate without its offset is left out.
   const estimate = final || isBlitzWayBack(status) ? null : readableEstimate(details.buyerEDD);
+  const shop = isRecord(result.companyInfo) ? text(result.companyInfo.company_name, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(classified ? { current_stage: stage, current_stage_source: classified.source } : {}),
@@ -134,6 +135,7 @@ export function parseBlitz(result: Record<string, unknown>, rawNumber: string): 
     last_update: lastUpdate,
     expected_delivery: estimate ? estimate.slice(0, 10) : null,
     ...(stage === 'delivered' ? { delivered_at: deliveredScan ?? changed } : {}),
+    ...(shop ? { sender_name: shop } : {}),
     ...(list.length ? {} : { summary_only: true }),
     events: list.map(scan => scan.event),
   };

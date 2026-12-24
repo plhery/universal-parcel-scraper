@@ -89,6 +89,12 @@ describe('Blitz tracker', () => {
     expect(parseBlitz(naive, NUMBER)).toMatchObject({ expected_delivery: null, summary_only: true });
   });
 
+  it('names the shop the parcel comes from', () => {
+    const sent = { ...reply().result, companyInfo: { orgID: 1, company_name: ' Synthetic  Shop ' } };
+    expect(parseBlitz(sent, NUMBER).sender_name).toBe('Synthetic Shop');
+    for (const companyInfo of [null, { company_name: 7 }]) expect(parseBlitz({ ...reply().result, companyInfo }, NUMBER)).not.toHaveProperty('sender_name');
+  });
+
   it('binds the reply to the number asked', () => {
     expect(() => parseBlitz(reply().result, `${NUMBER.slice(0, -1)}${NUMBER.endsWith('1') ? '2' : '1'}`))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
