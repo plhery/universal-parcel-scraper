@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLASH_EXPRESS_PH_API, FlashExpressPhTracker } from './adapter.js';
 import { normalizeFlashExpressPhNumber, parseFlashExpressPh } from './parser.js';
 import { flashExpressPhStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'P0101000000DA';
 const RETURNED = 'P0202000000RB';
@@ -48,12 +48,14 @@ describe('Flash Express Philippines HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the delivery on Manila’s clock, town before province, with the recipient, who signed and the courier, without the sender and staff ids', () => {
+  it('reads the delivery on Manila’s clock, town before province, with the names, who signed and the courier, without staff ids', () => {
     const result = parseFlashExpressPh(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your parcel has been delivered and signed by 【Sample Person(In Person)】. Thank you for using Flash Express service.',
       last_update: '2026-03-04T14:28:38+08:00', delivered_at: '2026-03-04T14:28:38+08:00', expected_delivery: null,
-      receiver_name: 'Sample Recipient', receiver_address: 'Sample City, Sample Province', signed_by: 'Sample Person' });
+      receiver_name: 'Sample Recipient', receiver_address: 'Sample City, Sample Province', signed_by: 'Sample Person',
+      courier_name: 'Sample Courier', courier_phone: '09000000001', sender_name: 'Sample Sender', service_name: 'Standard' });
+    for (const detail of ['Sample Recipient', 'Sample Person', 'Sample Courier', '09000000001']) expect(viewerText(result)).not.toContain(detail);
     // The repeated courier scan counts once and the van scan worded with a dash is left out.
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null])).toEqual([
       ['2026-03-04T14:28:38+08:00', 'DELIVERY_CONFIRM', 'delivered'],
@@ -71,8 +73,7 @@ describe('Flash Express Philippines HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ description: 'Your parcel has been picked up by the [ORG_SP] courier.',
       location: 'Origin City, Origin Province' });
     expect(result.events!.some((event) => 'provider_leg' in event)).toBe(false);
-    expect(result.sender_name).toBe('Sample Sender');
-    expect(JSON.stringify({ ...result, sender_name: undefined, receiver_name: undefined, signed_by: undefined, last_status_text: undefined,
+    expect(JSON.stringify({ ...result, courier_phone: undefined, sender_name: undefined, receiver_name: undefined, signed_by: undefined, last_status_text: undefined,
       events: result.events?.slice(1) })).not.toMatch(/Sample (?:Person|Sender|Recipient)|In Person|0900|signer|【/);
     expect(result.events!.map((event) => event.description).filter((words) => words!.includes('Sample Courier')))
       .toEqual(['Your parcel is being delivered by Flash Express. (Sample Courier)']);
@@ -83,8 +84,6 @@ describe('Flash Express Philippines HTTP adapter', () => {
     }), DELIVERED);
     expect(named.events!.find((event) => event.description!.includes('****'))).toMatchObject({ stage: 'out_for_delivery',
       description: 'Your parcel is being delivered by Flash Express. (Sample Courier, 090****0000)', location: 'Sample City, Sample Province' });
-    expect(named).toMatchObject({ courier_name: 'Sample Courier', courier_phone: '090****0000' });
-    expect(viewerText(named)).not.toMatch(/Sample Courier|090/);
     expect(JSON.stringify(named)).not.toMatch(/Courier information|000000\)|Download/);
   });
 

@@ -36,8 +36,9 @@ points. Tracked through the lookup its tracker at `rastreo.coordinadora.com` mak
 - The tracker also lists complaints filed under the guide (`reportes`) and the date
   Coordinadora answered them. They repeat the incidents, and an unknown number can carry
   hundreds filed by people who mistyped it, so the adapter does not read them.
-- The destination's town is `receiver_address`. The origin's, the product code, the Droop pickup
-  point with its address, hours and phone, and any new guide made after an incident are not kept.
+- A guide sent to a Droop point names it once the parcel waits there or was collected from it.
+  The reply's product code, the point's hours and phone, and any new guide made after an incident
+  are not kept.
 
 ## Limitations
 

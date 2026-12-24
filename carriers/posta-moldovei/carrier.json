@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "sender_name"
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://posta.md/en/track-trace/mailing/{trackingNumber}",

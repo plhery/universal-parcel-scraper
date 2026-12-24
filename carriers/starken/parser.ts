@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -151,8 +152,8 @@ function detail(payload: Record<string, unknown>, key: string): string {
 
 /**
  * The home delivery address, `DOMICILIO: street, flat - commune`, as the
- * street then the commune. A branch delivery's address is the branch's and
- * is not the recipient's.
+ * street then the commune. A branch delivery's address is the branch's, the
+ * pickup point.
  */
 function homeAddress(payload: Record<string, unknown>): string {
   const match = /^DOMICILIO\s*:\s*(.+)$/i.exec(detail(payload, 'destinatarioDireccion'));
@@ -162,11 +163,21 @@ function homeAddress(payload: Record<string, unknown>): string {
 }
 
 /**
+ * The branch an order addressed to one, `AGENCIA: name`, waits at, or was
+ * collected from.
+ */
+function branch(payload: Record<string, unknown>, stage: Stage | undefined, events: readonly CarrierEvent[]): string {
+  if (stage !== 'ready_for_pickup' && !(stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')) return '';
+  const name = /^AGENCIA\s*:\s*(.+)$/i.exec(detail(payload, 'destinatarioDireccion'))?.[1]?.trim() ?? '';
+  return /\p{L}/u.test(name) ? name : '';
+}
+
+/**
  * The opened reply of the tracking page's `historialClOfs` for one order: its
  * summary and, per package, its days of scans. It must name the order asked,
- * both as the order consulted and as the order found. Of the recipient's
- * masked details, the name, the home address and who took the parcel are read,
- * and of the sender's the name.
+ * both as the order consulted and as the order found. Of the
+ * masked details, both names, the recipient's address and who took the parcel
+ * are read.
  */
 export function parseStarken(payload: unknown, raw: string): CarrierResult {
   const number = normalizeStarkenNumber(raw);
@@ -187,9 +198,10 @@ export function parseStarken(payload: unknown, raw: string): CarrierResult {
   const source = closed === null ? scanned?.stage_source : 'carrier_map';
   const expected = ended || closed !== null ? null : estimate(payload);
   const receiver = [detail(payload, 'destinatarioNombres'), detail(payload, 'destinatarioApellidos')].filter(Boolean).join(' ');
-  const sender = detail(payload, 'remitenteNombres');
   const address = homeAddress(payload);
   const taker = stage === 'delivered' ? detail(payload, 'nombreEntregado') : '';
+  const sender = detail(payload, 'remitenteNombres');
+  const point = branch(payload, stage, events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -202,6 +214,7 @@ export function parseStarken(payload: unknown, raw: string): CarrierResult {
     ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -141,7 +141,8 @@ export function parseDeliverightReply(body: string, raw: string): CarrierResult 
   const eta = status === OUT_FOR_DELIVERY ? readClock(delivery.estimated_eta)?.instant : undefined;
   const due = stage === 'delivered' || (status !== null && (FINISHED.has(status) || deliverightWayBack(`status:${status}`))) ? null : eta ?? scheduledDay(delivery.scheduled_date);
   const retailer = isRecord(order.retailer) ? text(order.retailer.company, 120) : '';
-  const customer = isRecord(order.customer) ? order.customer : {};
+  // An order can tell the page to mask its customer, whom the page then hides.
+  const customer = isRecord(order.customer) && order.customer.mask !== true ? order.customer : {};
   const receiver = [customer.first_name, customer.last_name].map((part) => text(part, 80)).filter(Boolean).join(' ');
   const service = text(order.service_level_name, 80);
   // The manifest is the round's.

@@ -33,7 +33,8 @@
     "receiver_address",
     "signed_by",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://exline.kz/ru/tracking?id={trackingNumber}",

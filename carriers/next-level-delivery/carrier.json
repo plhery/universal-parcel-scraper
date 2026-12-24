@@ -45,7 +45,9 @@
     "delivered_at",
     "delivery_tracking_number",
     "delivery_partner",
-    "signed_by"
+    "signed_by",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://nextlevel.delivery/track?awb={trackingNumber}",

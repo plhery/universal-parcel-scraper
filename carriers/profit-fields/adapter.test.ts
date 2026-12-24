@@ -24,6 +24,10 @@ describe('Profit Fields guest history', () => {
     expect(result.events![2]!.time).toBe('2026-07-02T01:28:00+08:00');
     expect(result).not.toHaveProperty('delivery_carrier'); expect(result).not.toHaveProperty('service_name');
     expect(result.receiver_name).toBe('PRIVATE_RECIPIENT');
+    expect(result.delivery_note).toBe('Lobby');
+    for (const theirs of ['PRIVATE_RECIPIENT', 'Lobby']) expect(viewerText(result)).not.toContain(theirs);
+    const met = fixture(); met.data.items[0].timeline[0].eventEn = 'Delivered. Position: Meet customer';
+    expect(parseProfitFields(met, NUMBER)).not.toHaveProperty('delivery_note');
     for (const kept of ['PRIVATE_ORDER', 'PRIVATE_CUSTOMER_ORDER', 'PRIVATE_DIAGRAM', 'PRIVATE_COMMODITY', 'PRIVATE_PHONE']) {
       expect(JSON.stringify(result)).not.toContain(kept);
     }

@@ -66,6 +66,9 @@ export function parseApdPage(html: string, number: string): CarrierResult {
   return parseApdTracking(data, number);
 }
 
+// The driver may write that the parcel was received in the place of a name.
+const signer = (value: unknown) => clean(value, 120).replace(/^received$/i, '');
+
 interface Scan { event: CarrierEvent; at: number; index: number; driver: NamedCourier | null }
 
 // The actions of the driver on the round: taking the parcel out, an attempt and the delivery. Another driver collects it.
@@ -109,7 +112,7 @@ export function parseApdTracking(data: unknown, raw: string): CarrierResult {
     if (!action || !description) invalid('APD returned a scan without its action');
     const times = clock(scan.stamp);
     const stage = apdStage(action);
-    if (action === 'deliver') signedBy = clean(scan.signatureName, 120) || signedBy;
+    if (action === 'deliver') signedBy = signer(scan.signatureName) || signedBy;
     scans.push({ at: Date.parse(times.time!), index, driver: ROUND.has(action) ? driverOf(row) : null, event: {
       ...times, description, provider_code: action,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),

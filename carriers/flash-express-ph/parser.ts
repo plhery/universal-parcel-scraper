@@ -58,6 +58,12 @@ function scanTime(row: Record<string, unknown>): { time: string; at: number } {
   return { time: instant.toISO({ suppressMilliseconds: true })!, at: instant.toMillis() };
 }
 
+/** The courier's own telephone, which a scan lists apart from its outlet's; it never fails a lookup. */
+function staffPhone(row: Record<string, unknown>): string {
+  const phone: unknown = Array.isArray(row.staff_phones) ? row.staff_phones[0] : undefined;
+  return cleanScalar(phone, 40);
+}
+
 function projectRow(row: Record<string, unknown>): (FlashExpressScan & { code: string }) | null {
   const code = text(row, 'route_action', 64);
   const full = text(row, 'message', 1000);
@@ -81,7 +87,7 @@ function projectRow(row: Record<string, unknown>): (FlashExpressScan & { code: s
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at, code, ...(courier ? { courier } : {}) };
+  return { event, at, code, ...(courier ? { courier: { name: courier.name, phone: staffPhone(row) || courier.phone } } : {}) };
 }
 
 /**
@@ -136,12 +142,13 @@ export function parseFlashExpressPh(payload: unknown, raw: string): CarrierResul
   const returning = markReturnLeg(scans);
   // A returned state over a trip back that goes on leaves the stage to the newest scan.
   const state = typeof entry.state === 'number' && !(returning && RETURNED_STATES.has(entry.state)) ? entry.state : undefined;
-  // The recipient's name, town and province, and the name of who signed.
+  // The recipient's name, town and province, who signed, the sender's name and the service's.
   const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_content', 160) : '';
-  return flashExpressResult(PROVIDER, scans, state, {
+  const service = text(entry, 'express_category_text', 80);
+  return { ...flashExpressResult(PROVIDER, scans, state, {
     name: text(entry, 'dst_name', 160),
     address: [text(entry, 'dst_city_name', 120), text(entry, 'dst_province_name', 120)].filter(Boolean).join(', '),
     signer: signed,
     sender: text(entry, 'src_name', 160),
-  });
+  }), ...(service ? { service_name: service } : {}) };
 }

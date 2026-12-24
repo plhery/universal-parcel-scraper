@@ -60,7 +60,6 @@
       "failed_delivery_reason",
       "canonical_tracking_number",
       "recipient_name",
-      "sender_name",
       "merchant"
     ],
     "discarded": [

@@ -107,6 +107,14 @@ describe('Pathao Courier HTTP adapter', () => {
       last_status_text: 'Order has been assigned to (Sample Rider-01000000001) for delivery', last_update: '2026-05-13T11:51:00+06:00' });
   });
 
+  it('names the rider in the service’s second wording, and nobody for a pickup', () => {
+    const round = (desc: string) => parsePathaoCourier(changed('in-transit', (data) => { data.log.push(scan(desc, 'May 13, 2026 11:51 AM', 'Ready For Delivery')); }), IN_TRANSIT);
+    const named = round('Order has been assigned to (Ana-Maria Exemplu-01000000003) for delivery');
+    expect(named).toMatchObject({ courier_name: 'Ana-Maria Exemplu', courier_phone: '01000000003' });
+    for (const theirs of ['Ana-Maria Exemplu', '01000000003']) expect(viewerText(named)).not.toContain(theirs);
+    expect(round('Order has been assigned to Ana Exemplu for pickup')).not.toHaveProperty('courier_name');
+  });
+
   it('reads a return, with the hold before it, from the older wording', () => {
     const result = parsePathaoCourier(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',

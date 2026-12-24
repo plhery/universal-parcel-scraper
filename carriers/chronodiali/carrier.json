@@ -35,7 +35,9 @@
     "receiver_name",
     "receiver_address",
     "signed_by",
-    "sender_name"
+    "sender_name",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://chronodiali.ma/suivi_colis.html?id={trackingNumber}",

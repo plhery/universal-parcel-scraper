@@ -12,5 +12,6 @@
   "data.snCustAddr": "The sender's address.",
   "data.snCustTel": "The sender's phone.",
   "org.springframework.*": "The search form, which the server repeats around the parcel.",
-  "searchVO.*": "The search form, which the server repeats around the parcel."
+  "searchVO.*": "The search form, which the server repeats around the parcel.",
+  "data.rvCustNm": "The recipient's name, which the reply masks."
 }

@@ -39,7 +39,8 @@
     "offset_timestamps",
     "signed_by",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "service_name"
   ],
   "portal": {
     "url": "https://app.gogoxpress.com/track/{trackingNumber}",
@@ -79,7 +80,8 @@
       "offset_timestamps",
       "signatory",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "service_name"
     ],
     "discarded": [
       "recipient_name",

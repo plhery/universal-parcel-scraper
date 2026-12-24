@@ -27,12 +27,13 @@ whizdelivery.ca.
 - Events are UTC instants. The tracking page reads one without an offset as UTC, and so does
   the adapter.
 - The destination town and province become `receiver_address`, and the shop is the sender. The
-  origin town, the expected delivery and the delivery photo, which the page shows only after the
-  recipient's postal code, are not read.
+  origin town and the delivery photo, which the page shows only after the recipient's postal code,
+  are not read.
 
 ## Limitations
 
-- No places or expected delivery.
+- No places. The reply has a field for the expected delivery, which has only been seen empty; a day
+  or an instant in it is read.
 - A shipment Whiz hands to another carrier can name it and a tracking link; no such reply has
   been seen, so neither is read.
 

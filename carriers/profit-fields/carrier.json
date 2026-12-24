@@ -36,7 +36,10 @@
     "history",
     "provider_code",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "receiver_name",
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.8dt.com/tracking?track={trackingNumber}",

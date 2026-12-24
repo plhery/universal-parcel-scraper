@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SENDY_LOOKUP } from './adapter.js';
 import { normalizeSendyNumber, parseSendy } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample's reply, with the recipient, the captain, his phone, the plate and the images replaced.
 const SAMPLE = 'SDS1703325';
@@ -71,13 +71,13 @@ describe('Sendy Express tracking adapter', () => {
 });
 
 describe('Sendy Express replies', () => {
-  it('reads the public sample: its scans on their instants, its hub, and no person', () => {
+  it('reads the public sample: its scans on their instants, its hub, who it is for and who brought it', () => {
     const result = parseSendy(fixture(SAMPLE), SAMPLE);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Parcel Delivered', last_update: '2023-03-21T07:39:18Z', expected_delivery: null, weight_kg: 2.4,
-      receiver_name: 'Example Recipient', receiver_address: '1, Jalan Contoh, 47301, Petaling Jaya, Selangor, MY',
-      courier_name: 'EXAMPLE CAPTAIN', courier_phone: '60100000000',
+      dimensions_text: '62 × 30 × 14 cm', receiver_name: 'Example Recipient', destination_country: 'MY',
+      receiver_address: '1, Jalan Contoh\n47301 Petaling Jaya, Selangor', courier_name: 'EXAMPLE CAPTAIN', courier_phone: '60100000000',
       events: [
         { time: '2023-03-21T07:39:18Z', description: 'Parcel Delivered', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2023-03-21T01:21:28Z', description: 'Parcel Out for Delivery', provider_code: 'out_for_delivery', location: 'Selangor Hub', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -87,8 +87,31 @@ describe('Sendy Express replies', () => {
         { time: '2023-03-14T07:52:32Z', description: 'Parcel Order Placed', provider_code: 'order_placed', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(viewerText(result)).not.toMatch(/Example|CAPTAIN|60100000000|Jalan/);
     expect(JSON.stringify(result)).not.toMatch(/ZZZ0000|attachments|3\.1,101\.6/);
+    for (const own of ['Example Recipient', 'Jalan Contoh', '47301', 'EXAMPLE CAPTAIN', '60100000000']) expect(viewerText(result)).not.toContain(own);
+  });
+
+  it('gives the hours of the round on the day it left, while the parcel is out', () => {
+    const [, out, ...before] = fixture(SAMPLE).trackings;
+    const info = (out!.full_info as { info: Record<string, unknown> }).info;
+    const round = (eta: unknown, createdAt = out!.created_at) => parseSendy(reply({ status: 'out_for_delivery', trackings: [
+      { ...out, created_at: createdAt, full_info: { ...(out!.full_info as object), info: { ...info, eta } } }, ...before] }), OTHER).expected_delivery;
+    expect(round('3-4PM')).toBe('2023-03-21 15:00–16:00');
+    // Half past midnight in Malaysia is still the day before in the scan's own clock.
+    expect(round('11AM-1PM', '2023-03-21T16:30:00.000000Z')).toBe('2023-03-22 11:00–13:00');
+    expect(round('11-12PM')).toBe('2023-03-21 11:00–12:00');
+    for (const eta of ['soon', '', null, 4, '13-14PM', '4PM', '5PM-4PM']) expect(round(eta), String(eta)).toBeNull();
+  });
+
+  it('leaves out a size whose volume does not agree or that is one of several pieces’, and a recipient the reply does not give', () => {
+    const piece = (fixture(SAMPLE).parcel_json as Record<string, unknown>[])[0]!;
+    expect(parseSendy({ ...reply(), parcel_json: [{ ...piece, volume: 26 }] }, OTHER)).not.toHaveProperty('dimensions_text');
+    expect(parseSendy({ ...reply(), parcel_json: [piece, piece] }, OTHER)).not.toHaveProperty('dimensions_text');
+    for (const to of [null, 'x', {}, { name: 4, address: [] }]) {
+      const result = parseSendy({ ...reply(), to_address: to }, OTHER);
+      for (const field of ['receiver_name', 'receiver_address', 'destination_country']) expect(result).not.toHaveProperty(field);
+    }
+    expect(parseSendy({ ...reply(), to_address: { address: 'Petaling Jaya, Selangor' } }, OTHER).receiver_address).toBe('Petaling Jaya, Selangor');
   });
 
   it('answers a piece of the shipment or its reference, and no other number', () => {
@@ -114,7 +137,7 @@ describe('Sendy Express replies', () => {
       { description: 'Parcel Transferred to 3rd Party (Example Courier)', provider_code: 'transfer_to_3rd_party' },
     ]);
     expect(result.events![0]).not.toHaveProperty('stage');
-    expect(JSON.stringify(result)).not.toMatch(/Tan Ah Kow|ALI|345/);
+    expect(JSON.stringify(result.events)).not.toMatch(/Tan Ah Kow|ALI|345/);
     const delivered = parseSendy(reply({ trackings: [scan('delivered', 'Parcel Delivered to Tan Ah Kow', '2024-05-02T06:00:00.000000Z')] }), OTHER);
     expect(delivered.events).toMatchObject([{ description: 'Parcel Delivered', stage: 'delivered' }]);
   });

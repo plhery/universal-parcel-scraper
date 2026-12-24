@@ -47,7 +47,9 @@ lookup its tracking page makes.
   ends or closes.
 - The reply carries the sender's and recipient's masked names, RUT, phone, email and address,
   the payment, the declared value, the proof of delivery and coordinates. Both names, the
-  recipient's home address and, once delivered, who took the parcel are read; the rest is not kept.
+  recipient's home address and, once delivered, who took the parcel are read; the rest is not
+  kept. An order addressed to a branch names it in the address, which is the pickup point once
+  the parcel waits there.
 - There is no recognition. Starken numbers its orders in sequence, so nearly any nine digits in
   its current range are some order of its, and a known answer would not tell a Starken parcel
   from another carrier's number.

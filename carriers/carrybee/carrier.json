@@ -34,7 +34,9 @@
     "receiver_name",
     "receiver_address",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "delivery_note",
+    "weight"
   ],
   "portal": {
     "url": "https://carrybee.com/track/{trackingNumber}",
@@ -70,12 +72,13 @@
       "recipient_name",
       "recipient_address",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivery_instructions",
+      "weight"
     ],
     "discarded": [
       "order_contents",
-      "payment_details",
-      "weight"
+      "payment_details"
     ],
     "unavailable": [
       "location",

@@ -51,8 +51,7 @@ describe('Coordinadora HTTP adapter', () => {
     const result = parseCoordinadora(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADA', last_update: '2026-05-08T16:42:05-05:00', expected_delivery: null,
-      delivered_at: '2026-05-08T16:42:05-05:00', receiver_address: 'PUEBLO EJEMPLO (DEP)' });
-    expect(viewerText(result)).not.toMatch(/PUEBLO/);
+      delivered_at: '2026-05-08T16:42:05-05:00' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.description, event.stage ?? null]))
       .toEqual([
         ['2026-05-08T16:42:05-05:00', '6', 'ENTREGADA', 'delivered'],
@@ -66,8 +65,28 @@ describe('Coordinadora HTTP adapter', () => {
         ['2026-05-05', '1', 'A RECIBIR POR COORDINADORA', 'registered'],
       ]);
     expect(result.events!.at(-1)).not.toHaveProperty('time');
-    // The origin, the pickup point and the complaints stay out.
-    expect(JSON.stringify(result)).not.toMatch(/MUESTRA|droop|reporte|solucion/i);
+    // Of the towns only the recipient's is read; the complaints stay out.
+    expect(result.receiver_address).toBe('PUEBLO EJEMPLO (DEP)');
+    expect(JSON.stringify({ ...result, receiver_address: null })).not.toMatch(/MUESTRA|EJEMPLO|droop|reporte|solucion/i);
+    expect(viewerText(result)).not.toContain('PUEBLO');
+  });
+
+  it('names the Droop point a guide waits at or was collected from, and none before', () => {
+    const point = { nombre_droop: 'Droop Tienda Ejemplo', direccion_droop: 'Calle Ejemplo 1 # 2 - 3' };
+    const bound = changed('in-transit', (guide) => { Object.assign(guide, point); });
+    expect(parseCoordinadora(bound, IN_TRANSIT)).not.toHaveProperty('pickup_point');
+    const waiting = (guide: Guide) => {
+      Object.assign(guide, point);
+      guide.estado.unshift({ hora: '09:00:00', fecha: '2026-06-04', codigo: '9', descripcion: 'EN PUNTO DROOP', internacional: false });
+    };
+    expect(parseCoordinadora(changed('in-transit', waiting), IN_TRANSIT))
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Droop Tienda Ejemplo\nCalle Ejemplo 1 # 2 - 3' });
+    expect(parseCoordinadora(changed('in-transit', (guide) => {
+      waiting(guide);
+      guide.estado.unshift({ hora: '18:00:00', fecha: '2026-06-04', codigo: '6', descripcion: 'ENTREGADA', internacional: false });
+    }), IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', pickup_point: 'Droop Tienda Ejemplo\nCalle Ejemplo 1 # 2 - 3' });
+    // Brought to the door, the point says nothing.
+    expect(parseCoordinadora(changed('delivered', (guide) => { Object.assign(guide, point); }), DELIVERED)).not.toHaveProperty('pickup_point');
   });
 
   it('keeps the last state’s stage under a delay notice and drops a state without a date', () => {

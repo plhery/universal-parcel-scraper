@@ -32,7 +32,9 @@
     "delivery_partner",
     "delivery_tracking_number",
     "receiver_address",
-    "courier_name"
+    "courier_name",
+    "signed_by",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.ewe.com.au/pages/tracking-order?cno={trackingNumber}#track-results",

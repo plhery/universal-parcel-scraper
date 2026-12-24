@@ -43,7 +43,7 @@ describe('APD guest adapter', () => {
     const result = parseApdTracking(fixture(), NUMBER);
     expect(result).toEqual({ status: languageStageStatus('delivered'), current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2025-04-23T16:09:28+09:30', last_update_local: '2025-04-23T16:09:28', expected_delivery: null,
-      delivered_at: '2025-04-23T16:09:28+09:30', signed_by: 'Received', courier_name: 'SAMPLE DRIVER',
+      delivered_at: '2025-04-23T16:09:28+09:30', courier_name: 'SAMPLE DRIVER',
       events: [
         { local_time: '2025-04-23T16:09:28', time: '2025-04-23T16:09:28+09:30', time_zone: 'Australia/Adelaide', time_zone_basis: 'carrier', description: 'Delivered', provider_code: 'deliver', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2025-04-23T12:20:34', time: '2025-04-23T12:20:34+09:30', time_zone: 'Australia/Adelaide', time_zone_basis: 'carrier', description: 'Loaded for Delivery', provider_code: 'accept', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -58,6 +58,15 @@ describe('APD guest adapter', () => {
     // Summer scans read on Adelaide's daylight saving clock.
     const summer = parseApdTracking(changed(query => { for (const row of query.track) row['@attributes'].stamp = row['@attributes'].stamp!.replace(/^202504/, '202501'); }), NUMBER);
     expect(summer.events!.at(-1)!.time).toBe('2025-01-23T11:18:20+10:30');
+  });
+
+  it('names who signed the delivery, unless the driver wrote that it was received', () => {
+    const signed = (signatureName: unknown) => parseApdTracking(changed(query => {
+      Object.assign(query.track.find(row => row['@attributes'].action === 'deliver')!['@attributes'], { signatureName });
+    }), NUMBER);
+    expect(signed('ION EXEMPLU').signed_by).toBe('ION EXEMPLU');
+    expect(viewerText(signed('ION EXEMPLU'))).not.toContain('ION EXEMPLU');
+    for (const word of ['Received', 'RECEIVED ', '', null]) expect(signed(word), String(word)).not.toHaveProperty('signed_by');
   });
 
   it('binds the reply to the label without its check letter, and a label given without it', () => {

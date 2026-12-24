@@ -20,5 +20,8 @@
   "Value.PackageTrackingShipmentDetails.PiecesCount": "The number of pieces, which the result has no field for.",
   "Value.PackageTrackingShipmentDetails.*Preferred*": "The day and time of day wished for the delivery: nothing says that Mylerz comes then.",
   "Value.PackageTrackingShipmentDetails.ServiceCategoryId": "Mylerz's internal number for the kind of service.",
-  "Value.PackageTrackingShipmentDetails.ZoneId": "Mylerz's internal key of the city, whose name is read."
+  "Value.PackageTrackingShipmentDetails.ZoneId": "Mylerz's internal key of the city, whose name is read.",
+  "Value.PackageTrackingShipmentDetails.MerchantName": "The shop's registered name, read when it has no display name.",
+  "Value.PackageTrackingShipmentDetails.SubZoneARName": "The district in Arabic: its English name is read.",
+  "Value.PackageTrackingShipmentDetails.ZoneARName": "The city in Arabic: its English name is read."
 }

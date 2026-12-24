@@ -31,7 +31,9 @@
     "offset_timestamps",
     "delivered_at",
     "destination_country",
-    "receiver_address"
+    "receiver_address",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://gecko.logistiq.io/#/order/tracking?awb={trackingNumber}",
@@ -63,7 +65,9 @@
       "delivered_at",
       "destination_country",
       "recipient_address",
-      "destination"
+      "destination",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",

@@ -32,7 +32,9 @@
     "eta",
     "service_name",
     "pickup_point",
-    "sender_name"
+    "sender_name",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code={trackingNumber}",

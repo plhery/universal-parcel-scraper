@@ -99,10 +99,11 @@ describe('Starken HTTP adapter', () => {
       ['2026-03-09T18:02:11', 'EMITIDO', 'registered', 'EMITIDO'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
-    // The sender's and recipient's masked names, the home address and who took the parcel are read; the rest stays out.
-    expect(viewerText(result)).not.toMatch(/PERSONA|FICTICIA|VILLA PRUEBA/);
+    // The masked names, the recipient's home address and who took the parcel are read; the rest stays out.
     expect(result).toMatchObject({ sender_name: 'TIENDA******', receiver_name: 'PERSONA *********', receiver_address: 'CALLE FICTICIA 123, 0000000\nVILLA PRUEBA',
       signed_by: 'PERSONA*******' });
+    expect(result).not.toHaveProperty('pickup_point');
+    for (const name of ['PERSONA', 'FICTICIA']) expect(viewerText(result)).not.toContain(name);
     const rest = { ...result, sender_name: undefined, receiver_name: undefined, receiver_address: undefined, signed_by: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/PERSONA|FICTICIA|TIENDA|VILLA PRUEBA|569|example\.invalid|9000000000000|CENTRO DE PRUEBA|PAGADO/);
   });
@@ -115,14 +116,26 @@ describe('Starken HTTP adapter', () => {
     // Nobody has taken a parcel still on its way, and a masked or branch address is not the recipient's.
     expect(moving).not.toHaveProperty('signed_by');
     for (const address of ['****', 'AGENCIA: SUCURSAL AGENCIA EJEMPLO']) {
-      expect(parseStarken(changed('in-transit', (order) => { order.destinatarioDireccion = address; }), IN_TRANSIT)).not.toHaveProperty('receiver_address');
+      const bound = parseStarken(changed('in-transit', (order) => { order.destinatarioDireccion = address; }), IN_TRANSIT);
+      expect(bound).not.toHaveProperty('receiver_address');
+      expect(bound).not.toHaveProperty('pickup_point');
     }
-    const ready = parseStarken(changed('in-transit', (order) => {
+    // A masked sender without a letter left is none.
+    expect(parseStarken(changed('in-transit', (order) => { order.remitenteNombres = '********'; }), IN_TRANSIT)).not.toHaveProperty('sender_name');
+    const waiting = (order: Order) => {
+      order.destinatarioDireccion = 'AGENCIA: SUCURSAL AGENCIA EJEMPLO';
       order.encargos[0]!.encargo[1]!.pinchazos.push({ ...scansOf(order).at(-1)!, senfecha: '03-04-2026 10:52:11', macro_estado: 'DESTINO',
         estado: 'PENDIENTE ENTREGA', estado_interno: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO' });
-    }), IN_TRANSIT);
+    };
+    const ready = parseStarken(changed('in-transit', waiting), IN_TRANSIT);
     expect(ready).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO', expected_delivery: '2026-04-06' });
+      last_status_text: 'LISTO PARA RETIRO EN AGENCIA EJEMPLO', expected_delivery: '2026-04-06', pickup_point: 'SUCURSAL AGENCIA EJEMPLO' });
+    // Collected there, the branch stands.
+    expect(parseStarken(changed('in-transit', (order) => {
+      waiting(order);
+      order.encargos[0]!.encargo[1]!.pinchazos.push({ ...scansOf(order).at(-1)!, senfecha: '03-04-2026 17:20:00', macro_estado: 'ENTREGADO',
+        estado: 'ENTREGADO', estado_interno: 'ENTREGADO A DESTINATARIO' });
+    }), IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', pickup_point: 'SUCURSAL AGENCIA EJEMPLO', signed_by: 'PERSONA*******' });
     // A missing or placeholder estimate gives none.
     expect(parseStarken(changed('in-transit', (order) => { order.fechaEntEstimada = null; }), IN_TRANSIT).expected_delivery).toBeNull();
     expect(parseStarken(changed('in-transit', (order) => { order.fechaEntEstimada = 'sin fecha'; }), IN_TRANSIT).expected_delivery).toBeNull();

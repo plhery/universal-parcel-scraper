@@ -34,7 +34,7 @@ const NAMED_SUBCONTRACTOR = /\bGLS\b/;
 // A delivery's place when it is an address: "<street and number>, <town> (<postcode>)".
 const ADDRESS = /^([^()]*\p{L}[^()]*\d[^()]*?),\s*(\p{L}[^,()\d]*?)\s*\((\d{4})\)$/u;
 // Who took the parcel, in a delivery's comment ("Получил: <name>").
-const SIGNER = /^Получил\s*:\s*(.+)$/iu;
+const SIGNER = /^Получил(?:а)?\s*:\s*(.+)$/iu;
 const PERSON = /^\p{L}[\p{L}\p{M}'’. -]{1,79}$/u;
 // Movements that can happen at the recipient's or the sender's address.
 const AT_ADDRESS: readonly Stage[] = ['delivered', 'failed_attempt', 'returned'];

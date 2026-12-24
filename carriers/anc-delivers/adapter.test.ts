@@ -52,7 +52,7 @@ describe('ANC tracking', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-01-06T12:33:00', expected_delivery: null,
-      sender_name: 'Sample Retailer', receiver_address: '1 Sample Street\nSAMPLE SUBURB NSW 0000', courier_name: 'SAMPLE DRIVER',
+      sender_name: 'Sample Retailer', service_name: 'Delivery Only', receiver_address: '1 Sample Street\nSAMPLE SUBURB NSW 0000', courier_name: 'SAMPLE DRIVER',
       events: [
         { local_time: '2026-01-06T12:33:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-01-06T07:25:59', description: 'Onboard for delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -80,6 +80,13 @@ describe('ANC tracking', () => {
     expect(parseAnc(delayed, NUMBER).events?.[0]).toMatchObject({ description: 'Delayed', stage: 'in_transit', stage_source: 'wording:language' });
     expect(() => parseAnc(upTo(0), NUMBER)).toThrow(NoHistoryError);
     expect(() => parseAnc(upTo(0), NUMBER)).toThrow(expect.objectContaining({ reason: 'listed' }));
+  });
+
+  it('leaves out a retailer, a service or a driver the reply does not name', () => {
+    const body = { ...fixture(), deliveryFrom: '', serviceCode: 'XX', options: 'none' } as unknown as Reply;
+    body.statuses[3]!.desktopDescription = 'Your item/s have been delivered.';
+    const result = parseAnc(body, NUMBER);
+    for (const name of ['sender_name', 'service_name', 'courier_name']) expect(result).not.toHaveProperty(name);
   });
 
   it('reads the service\'s own 404s as not found, the booking it no longer keeps included', async () => {

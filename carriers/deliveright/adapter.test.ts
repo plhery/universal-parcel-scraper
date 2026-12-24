@@ -35,6 +35,9 @@ describe('Deliveright', () => {
       receiver_address: '000 Example Street\nDoor code 0000\nExampleville, NC 00000' });
     // The driver is the round's. E-mails, phones, the retailer's address, photos and the line items are never read.
     expect(JSON.stringify(result)).not.toMatch(/Example Driver|Example Road|example\.com|0000000000|sofa|chair|Milkrun/);
+    // An order that tells the page to mask its customer gives neither the name nor the address.
+    const masked = parseDeliverightReply(withOrder({ customer: { ...order.customer, mask: true } }), 'TEST0000A1');
+    for (const theirs of ['receiver_name', 'receiver_address']) expect(masked).not.toHaveProperty(theirs);
   });
 
   it('reads the estimated arrival on the delivery round, and no estimate once the order is finished', () => {

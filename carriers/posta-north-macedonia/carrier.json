@@ -34,7 +34,10 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "receiver_name",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.posta.com.mk/Tracking/index.html?tn={trackingNumber}",

@@ -34,7 +34,8 @@ delivers their online orders. The adapter reads the API behind its
   HTTP 500 is a transport failure. A search reply without an id is what the tracker words as
   "No pudimos encontrar tu número de seguimiento", and is not found. A failed order read after a found
   search says nothing about the code.
-- A return pickup (`delivery_mode` `Inversa`) is a shipment of its own and is read the same way.
+- The seller is the sender. A return pickup (`delivery_mode` `Inversa`) is a shipment of its own and
+  is read the same way, without a sender.
 
 ## Numbers
 
@@ -48,8 +49,8 @@ number from that address. The tracker's `/tracking/<id>` pages use the internal 
 
 ## Limitations
 
-- No place, weight, service, proof of delivery or delivery partner. The seller is `sender_name`; its
-  order number, the label link and the satisfaction survey are not read.
+- No place, weight, service, proof of delivery or delivery partner. The seller's order
+  number, the label link and the satisfaction survey are not read.
 - No public number answers on the tracker now, so the found path rests on a synthetic fixture.
 
 ## Testing

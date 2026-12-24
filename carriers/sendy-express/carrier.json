@@ -53,13 +53,13 @@
       "eta",
       "recipient_name",
       "recipient_address",
-      "driver_name",
-      "driver_phone",
       "vehicle",
       "coordinates",
       "proof_of_delivery",
       "eta_window",
       "destination_country",
+      "driver_name",
+      "driver_phone",
       "dimensions"
     ],
     "scraped": [

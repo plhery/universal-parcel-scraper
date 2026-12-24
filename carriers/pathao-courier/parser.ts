@@ -42,11 +42,11 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
 
 /**
  * The rider a delivery's hand-over names, with their phone number: "Assigned to <name> (<phone>) for delivery.",
- * "Our Deliver man (<name>(S 0000)-<phone>) has picked-up you order for Delivery". The brackets after a name hold a staff number.
+ * "… assigned to (<name>-<phone>) for delivery", "Our Deliver man (<name>(S 0000)-<phone>) has picked-up you order for Delivery". The brackets after a name hold a staff number.
  */
 function riderOf(description: string): NamedCourier {
   const match = /\bassigned to (.+?)\s*\((\+?\d[\d -]{7,18})\) for delivery\b/i.exec(description)
-    ?? /\bdeliver(?:y)? ?man \((.+?)\s*(?:\([^()]*\))?\s*-\s*(\+?\d[\d ]{7,18})\)/i.exec(description);
+    ?? /\b(?:assigned to|deliver(?:y)? ?man) \((.+?)\s*(?:\([^()]*\))?\s*-\s*(\+?\d[\d ]{7,18})\)/i.exec(description);
   const name = clean(match?.[1], 80);
   return { ...(name && !name.includes('*') ? { name } : {}), ...(match ? { phone: clean(match[2], 40) } : {}) };
 }

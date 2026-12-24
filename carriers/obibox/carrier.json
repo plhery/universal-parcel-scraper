@@ -32,7 +32,8 @@
     "eta_window",
     "sender_name",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://tracking.obibox.io/{trackingNumber}",

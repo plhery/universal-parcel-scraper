@@ -24,15 +24,20 @@ calls captains. Its tracker at `www.sendy.com.my/en/track` takes the number on a
   theirs. The wordings of the parcel statuses come from the page's script.
 - Scan wordings name the recipient and the captain with his phone: each is cut before the first
   person it names or reaches, so "Parcel Out for Delivery by Captain …" reads "Parcel Out for
-  Delivery". The recipient's name and address and the captain's name and phone have fields of their
-  own. The recipient's phone, the van's plate and position, and proof-of-delivery images stay behind.
+  Delivery". The recipient's name and address, and the name and phone of the captain of the newest
+  round, go in fields of their own. The recipient's phone, the van's plate and position, and
+  proof-of-delivery images stay behind.
+- While a parcel is out for delivery, the hours its round names ("estimated time of arrival
+  3-4PM") are its estimate, on the Malaysian day the round left.
+- The size is in centimetres: each piece's volume beside it, in cubic metres, agrees. A shipment
+  of several pieces gives none.
 - A scan that hands the parcel to another courier names that courier after its wording, as the page
   does. No sample shows its tracking number, so there is no hand-off.
 
 ## Limitations
 
-- No delivery estimate: the page's estimate is an hour range in a scan's wording or a clock
-  without a date.
+- No delivery estimate before the parcel is out for delivery. On a delivered parcel, the tracker's
+  own estimate (`info.eta`, `info.eta_date`) is the moment of the delivery.
 
 ## Numbers
 

@@ -34,7 +34,13 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "http://www.jdxexpress.com/select.html",

@@ -152,7 +152,7 @@ describe('iFLOW replies', () => {
       provider_code: 'Despachado a Nodo Interno', last_status_text: 'Tu pedido se encuentra en camino a la sucursal más cercana a tu domicilio',
       last_update: '2026-11-12T12:13:00.000-03:00', expected_delivery: '2026-11-20', expected_delivery_from: '2026-11-18',
       sender_name: 'Tienda Sintética', receiver_name: 'Persona Inventada Prueba' });
-    expect(viewerText(result)).not.toMatch(/Persona Inventada/);
+    expect(viewerText(result)).not.toContain('Persona Inventada');
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-11-12T12:13:00.000-03:00', 'Despachado a Nodo Interno', 'in_transit'],
@@ -164,6 +164,8 @@ describe('iFLOW replies', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
     expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-12T15:13:00.000Z'));
     expect(JSON.stringify(result)).not.toMatch(/654321|synthetic-label|Paso sint/);
+    // A return pickup comes from the customer, not from the shop.
+    expect(parseIflowOrder(changed((order) => { Object.assign(order, { delivery_mode: 'Inversa' }); }), NUMBER, ID)).not.toHaveProperty('sender_name');
   });
 
   it('reads only the shipment asked of an order that holds several', () => {

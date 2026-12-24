@@ -92,6 +92,12 @@ describe('Next Level HTTP adapter', () => {
     }
   });
 
+  it('names who took the parcel, from the delivery\'s comment alone', () => {
+    const taken = (comment: unknown) => parseNextLevel([[{ ...movements('delivered')[0]!.at(-1)!, comment }]], DELIVERED);
+    expect(taken('Получила: Мария Измислена').signed_by).toBe('Мария Измислена');
+    for (const comment of ['Обадете се', 'Получил: 12', 5, null]) expect(taken(comment), String(comment)).not.toHaveProperty('signed_by');
+  });
+
   it('keeps no collector, clerk, comment, phone number, shop or original waybill', () => {
     const text = ['delivered', 'abroad', 'returned'].map((name) =>
       JSON.stringify(parseNextLevel(movements(name), { delivered: DELIVERED, abroad: ABROAD, returned: RETURNED }[name]!))).join('');

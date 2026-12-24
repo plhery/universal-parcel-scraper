@@ -65,9 +65,13 @@ function statusWording(wording: string): string {
 
 // Who took the parcel or where the courier left it, as iMile's delivery says it: "Delivered, Receiver Type:【Back door】.".
 const RECEIVER_TYPE = /\bReceiver Type\s*[:：]\s*【\s*([^【】]{1,80}?)\s*】/iu;
+// SpeedX's delivery names the place in its own words: "Delivered. Position: Lobby".
+const LEFT_AT = /^delivered\. position: (?!meet customer)([^.:]{2,60}?)\.?$/i;
 const SPOT = /\b(?:door|mail ?box|letter ?box|post ?box|parcel box|locker|porch|garage|garden)\b/iu;
 
 function receiverOf(wording: string): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  const spot = LEFT_AT.exec(wording)?.[1];
+  if (spot) return { delivery_note: spot };
   const receiver = RECEIVER_TYPE.exec(wording)?.[1] ?? '';
   if (!/\p{L}/u.test(receiver)) return {};
   return SPOT.test(receiver) ? { delivery_note: receiver } : { signed_by: receiver };

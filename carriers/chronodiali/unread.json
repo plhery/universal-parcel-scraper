@@ -32,5 +32,6 @@
   "service_type_id": "Shipsy's internal key of the service, which names nothing the page shows.",
   "shipment_type": "Whether the shipment goes out or back, which its scans say.",
   "status_timestamp": "The newest scan's time again.",
-  "weight": "A weight without a unit."
+  "weight": "A weight without a unit.",
+  "origin_details.name": "The sender again, read when `customer_name` is empty."
 }

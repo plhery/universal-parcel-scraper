@@ -57,7 +57,6 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "recipient_address",
       "destination",
       "pickup_point"
     ],

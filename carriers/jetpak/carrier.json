@@ -40,7 +40,11 @@
     "history",
     "location",
     "eta",
-    "sender_name"
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "url": "https://my.jetpak.com/app/en/track/awb/{trackingNumber}",
@@ -70,7 +74,8 @@
       "recipient_name",
       "recipient_address",
       "sender_name",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "sender_address",

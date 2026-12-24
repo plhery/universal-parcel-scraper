@@ -33,7 +33,8 @@
     "sender_name",
     "receiver_address",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "service_name"
   ],
   "portal": {
     "url": "https://track.whizdelivery.ca/track/{trackingNumber}",
