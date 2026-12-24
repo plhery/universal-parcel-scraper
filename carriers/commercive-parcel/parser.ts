@@ -43,9 +43,16 @@ function stageOf(code: string | undefined, wording: string): { stage: Stage; sta
   return worded.source === 'none' ? undefined : { stage: worded.stage, stage_source: worded.source };
 }
 
+/** Where the parcel goes, from the fields the reply fills: a street, then the town with its state and postcode. */
+function recipientAddress(shipping: unknown): string {
+  const address = isRecord(shipping) && isRecord(shipping.recipient_address) ? shipping.recipient_address : {};
+  const area = [text(address.state, 60), text(address.postal_code, 20)].filter(Boolean).join(' ');
+  return [text(address.street, 200), [text(address.city, 120), area].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+}
+
 /**
- * Reads the tracker's answer for one number. Its times are instants in UTC. The recipient's town,
- * the delivery photos and the origin stay behind.
+ * Reads the tracker's answer for one number. Its times are instants in UTC. The delivery photos
+ * and the origin stay behind.
  */
 export function parseCommercive(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload) || !Array.isArray(payload.results)) return invalid('Commercive Parcel returned an unreadable reply');
@@ -83,6 +90,7 @@ export function parseCommercive(payload: unknown, number: string): CarrierResult
     ? instant(answer.deliveredAt, 'delivery time').iso : undefined;
   const service = isRecord(answer.service) ? text(answer.service.name, 120) : undefined;
   const destination = countryCode(answer.destinationCountry);
+  const address = recipientAddress(answer.shipping_info);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current ? current.stage_source : events.find((event) => event.stage)!.stage_source! } : {}),
@@ -93,6 +101,7 @@ export function parseCommercive(payload: unknown, number: string): CarrierResult
     ...unreadEstimates({ 'results.estimatedDelivery': answer.estimatedDelivery }),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,

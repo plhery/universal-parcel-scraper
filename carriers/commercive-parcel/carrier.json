@@ -55,12 +55,12 @@
       "destination_country",
       "offset_timestamps",
       "provider_code",
-      "service_name"
+      "service_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin_country",
       "eta_window",
-      "recipient_address",
       "proof_of_delivery"
     ],
     "unavailable": [

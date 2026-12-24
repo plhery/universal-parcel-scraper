@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, COMMERCIVE_API, commerciveLookupUrl } from './adapter.js';
 import { normalizeCommerciveNumber, parseCommercive } from './parser.js';
 import { statusMap } from './status.js';
@@ -80,7 +81,7 @@ describe('Commercive Parcel replies', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Delivered', last_update: '2026-11-08T01:24:57Z', delivered_at: '2026-11-08T01:24:57Z',
-      expected_delivery: null, service_name: 'Parcel Priority', destination_country: 'US',
+      expected_delivery: null, service_name: 'Parcel Priority', destination_country: 'US', receiver_address: 'Cheektowaga, NY',
     });
     expect(result.summary_only).toBeUndefined();
     expect(result.unread_estimates).toBeUndefined();
@@ -90,8 +91,17 @@ describe('Commercive Parcel replies', () => {
     expect(events.at(-1)).toEqual({ time: '2026-10-30T12:04:29Z', description: 'Order information received',
       stage: 'registered', stage_source: 'carrier_map' });
     expect(events.every((event, index) => index === 0 || event.time! <= events[index - 1]!.time!)).toBe(true);
-    // The recipient's address and the delivery photos stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/recipient|photo|proof|NY"/i);
+    // The delivery photos stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/recipient|photo|proof/i);
+  });
+
+  it('reads the recipient’s address from what the reply fills of it', () => {
+    const to = (address: unknown) => parseCommercive(edit({ shipping_info: { recipient_address: address } }), NUMBER);
+    const result = to({ country: 'US', state: 'NY', city: 'Sampleton', street: '1 Example Way', postal_code: '00000' });
+    expect(result.receiver_address).toBe('1 Example Way\nSampleton, NY 00000');
+    expect(viewerText(result)).not.toMatch(/Example Way|00000/);
+    expect(to({ country: 'US', state: null, city: null, street: null, postal_code: null })).not.toHaveProperty('receiver_address');
+    expect(to(null)).not.toHaveProperty('receiver_address');
   });
 
   it('takes the stage from the newest scan when the code is unknown, and leaves its estimate unread', () => {
@@ -108,7 +118,7 @@ describe('Commercive Parcel replies', () => {
     const result = parseCommercive(edit({ status: 'in_transit', statusLabel: 'In transit', deliveredAt: null }, () => []), NUMBER);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       provider_code: 'in_transit', last_status_text: 'In transit', last_update: null, expected_delivery: null,
-      service_name: 'Parcel Priority', destination_country: 'US', summary_only: true, events: [] });
+      service_name: 'Parcel Priority', destination_country: 'US', receiver_address: 'Cheektowaga, NY', summary_only: true, events: [] });
   });
 
   it('refuses another parcel’s reply', () => {

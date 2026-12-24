@@ -20,7 +20,8 @@ under one `CMV` tracking number from its warehouse to the door. Its tracker on
   each scan's stage comes from its wording.
 - Detection suggests Commercive Parcel for `CMV` and twenty digits whose last is a Luhn check over
   them, as in the tracker's example.
-- The recipient's town, the delivery photos and the origin stay behind.
+- The recipient's address is what the reply fills of it, often only the town and state. The
+  delivery photos and the origin stay behind.
 
 ## Limitations
 
