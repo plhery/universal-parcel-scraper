@@ -5,5 +5,9 @@
   "[].states.state[].idIcon": "The number of the row's icon.",
   "[].states.state[].latitude": "Where a delivery was tried, which places the recipient's door.",
   "[].states.state[].longitude": "Where a delivery was tried, which places the recipient's door.",
-  "[].states.state[].publicAccess": "Whether the office is open to the public."
+  "[].states.state[].publicAccess": "Whether the office is open to the public.",
+  "[].addressDetail.storingPost[].address": "The town of the office that keeps a postcode's parcels; the office's own address is read.",
+  "[].attributes.email": "The office's own e-mail address.",
+  "[].attributes.phone": "The office's own telephone, for which a result has no field.",
+  "[].openingHours[]": "The office's opening hours, for which a result has no field."
 }
