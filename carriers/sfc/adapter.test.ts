@@ -8,6 +8,7 @@ import { adapter, SFC_API, SfcTracker } from './adapter.js';
 import { normalizeSfcNumber, parseSfc, sfcWording } from './parser.js';
 import { sfcMappedStage, sfcStage, sfcSummaryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'SFCAA0000000001YQ';
 const IN_TRANSIT = 'SFC3WX0000000000002';
@@ -48,7 +49,9 @@ describe('SFC HTTP adapter', () => {
     const result = parseSfc(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: delivery, last_update: null, last_update_local: '2026-03-18T19:05:41', expected_delivery: null, signed_by: 'Sample Recipient',
-      destination_country: 'MX', delivery_tracking_number: 'JMX000000000001' });
+      courier_name: 'Sample Driver', destination_country: 'MX', delivery_tracking_number: 'JMX000000000001' });
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(viewerText(result)).not.toMatch(/Sample Recipient|Sample Driver/);
     // J&T's name is the Chinese network's and its website J&T Mexico's home page: the
     // tracker leaves the partner to the number's own detection.
     expect(result).not.toHaveProperty('delivery_carrier');

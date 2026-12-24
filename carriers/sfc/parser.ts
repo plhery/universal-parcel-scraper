@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { carrierIdFromPartner, carrierIdFromPartnerLinks } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -204,6 +205,7 @@ export function parseSfc(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(signer ? { signed_by: signer } : {}),
+    ...roundCourierFields(newestFirst),
     ...handoff(handover, info, number),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),

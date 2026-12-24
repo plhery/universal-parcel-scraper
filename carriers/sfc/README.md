@@ -30,7 +30,8 @@ the destination country. Tracked through the lookup its tracking page makes.
 - A scan's `statu` is SFC's English wording, then the partner's own text in brackets, which can
   name who took the parcel or the courier and gives the partner's phone number. The line is kept
   whole, and its stage is read from SFC's own wording. A bracket that repeats the wording is left
-  out. The person J&T Express Mexico's delivery names is `signed_by`.
+  out. The person J&T Express Mexico's delivery names is `signed_by`, and the courier its round names
+  is `courier_name`.
 - The scan written as the parcel leaves SFC's warehouse names the courier that delivers it,
   that courier's number and its website. The number is the hand-off's number when the order's
   own partner number agrees. The courier is named only when the website or the name points to
