@@ -54,7 +54,8 @@ export async function runNeighbourBrowser({ url, capture, handle, tier, maxTimeo
   const left = (cap = 60000) => { signal?.throwIfAborted(); const ms = Math.min(cap, deadline - Date.now());
     if (expired || ms <= 0) throw new Error('Neighbour Express browser deadline'); return ms; };
   const result = () => ({ tier, status: 'success', durationMs: Date.now() - start, effectiveUrl: page?.url?.() ?? url,
-    statusCode: pageStatus, html: '', body: new Uint8Array(), cookies: [], capturedResponses: rows,
+    // A lookup read after Cloudflare's check counts, not the check's own refused page before it.
+    statusCode: rows.some(row => row.body) ? 200 : pageStatus, html: '', body: new Uint8Array(), cookies: [], capturedResponses: rows,
     reason: rows.length ? 'neighbour-reply' : runtimeFailed ? 'neighbour-runtime'
       : networkFailed ? 'neighbour-network' : 'neighbour-capture_missing' });
   const work = async run => {

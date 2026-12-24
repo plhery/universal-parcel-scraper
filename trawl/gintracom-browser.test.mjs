@@ -17,7 +17,7 @@ const lookup = (extra = {}) => ({ method: () => 'POST', url: () => lookupUrl,
   postData: () => JSON.stringify({ guia: number, recaptcha_token: 'PRIVATE' }), frame: () => frame, ...extra });
 
 function fixture({ body = JSON.stringify(payload), status = 200, timeout = 1000, respond: answer = true, answers = [{ status, body }],
-  pictures = false } = {}) {
+  pictures = false, pageStatus = 200 } = {}) {
   const handlers = {}, state = { closed: 0, policy: 0, aborted: 0, fallback: 0, loads: 0 };
   let route;
   const respond = (request, s, headers, text = '') => handlers.response?.({ request: () => request, status: () => s, headers: () => headers,
@@ -33,7 +33,7 @@ function fixture({ body = JSON.stringify(payload), status = 200, timeout = 1000,
       if (!n) respond(other, 200, { 'content-type': 'application/json' }, JSON.stringify({ ...payload, guia: '0000000002' }));
       respond(post, next.status, { 'content-type': 'application/json', 'set-cookie': 'PRIVATE' }, next.body);
     }, 2);
-    return { status: () => 200 };
+    return { status: () => pageStatus };
   };
   const page = { mainFrame: () => frame, on: (e, f) => { handlers[e] = f; }, off: e => { delete handlers[e]; },
     route: async (re, f) => { assert.ok(re.test(lookupUrl)); assert.ok(re.test(`${GINTRACOM_ORIGIN}/api/v1/tracking/elegir-dia`));
@@ -116,6 +116,13 @@ test('reloads the page once for a new token when reCAPTCHA refuses the first', a
   assert.equal(twice.state.loads, 2); assert.deepEqual(t.capturedResponses.map(x => x.error), ['recaptcha-refused', 'recaptcha-refused']);
   const late = fixture({ answers: [refused, refused] });
   assert.equal((await runGintracomBrowser(late.options)).capturedResponses.length, 1); assert.equal(late.state.loads, 1);
+});
+
+test('a lookup read after Cloudflare’s check makes the answer a good one, a refused lookup does not', async () => {
+  const read = await runGintracomBrowser(fixture({ pageStatus: 403 }).options);
+  assert.equal(read.statusCode, 200); assert.ok(read.capturedResponses[0].body);
+  const refused = await runGintracomBrowser(fixture({ pageStatus: 403, status: 403, body: '' }).options);
+  assert.equal(refused.statusCode, 403); assert.equal(refused.capturedResponses[0].status, 403);
 });
 
 test('reports a lookup that never came, and pictures reCAPTCHA asks for', async () => {

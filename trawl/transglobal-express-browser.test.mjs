@@ -34,7 +34,7 @@ const post = (body = `Reference=${encodeURIComponent(reference)}&SubmitTracking=
   headers: () => ({ 'content-type': 'application/x-www-form-urlencoded' }), ...extra });
 
 function fixture({ status = 200, redirect = location, body = resultPage, postStatus = 302, postBody = '', timeout = 1000,
-  verification = 'ok', submit = true, respond: answer = true } = {}) {
+  verification = 'ok', submit = true, respond: answer = true, pageStatus = 200 } = {}) {
   const handlers = {}, state = { closed: 0, policy: 0, aborted: 0, fallback: 0, filled: null, waited: 0 };
   let route;
   const respond = (request, s, headers, text = '', address = TRANSGLOBAL_PAGE) => handlers.response?.({ request: () => request,
@@ -46,7 +46,7 @@ function fixture({ status = 200, redirect = location, body = resultPage, postSta
       assert.equal(match(new URL(TRANSGLOBAL_RESULT)), false);
       route = f;
     },
-    goto: async () => ({ status: () => 200 }),
+    goto: async () => ({ status: () => pageStatus }),
     locator: () => ({ waitFor: async () => {}, fill: async value => { state.filled = value; } }),
     evaluate: async () => {
       if (!submit) return false;
@@ -105,6 +105,13 @@ test('follows only a redirect to this order’s result page', () => {
     'https://example.test/Tracking/TrackShipmentNEW/?orderID=100000009', 'https://a:b@www.transglobalexpress.co.uk/Tracking/TrackShipmentNEW/?orderID=100000009']) {
     assert.equal(transglobalRedirectMatches(l, reference), false, l);
   }
+});
+
+test('a lookup read after Cloudflare’s check makes the answer a good one, a refused lookup does not', async () => {
+  const read = await runTransglobalBrowser(fixture({ pageStatus: 403 }).options);
+  assert.equal(read.statusCode, 200); assert.ok(read.capturedResponses[0].body);
+  const refused = await runTransglobalBrowser(fixture({ pageStatus: 403, status: 403, body: '' }).options);
+  assert.equal(refused.statusCode, 403); assert.equal(refused.capturedResponses[0].status, 403);
 });
 
 test('reads the form’s own not-found notice and nothing else', () => {

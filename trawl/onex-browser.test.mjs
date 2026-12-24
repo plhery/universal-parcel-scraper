@@ -88,7 +88,9 @@ test('captures the page’s own lookup and stops other numbers', async () => {
 
 test('waits through a challenge page for the lookup that follows it', async () => {
   const r = await runOnexBrowser(fixture({ pageStatus: 403 }).options);
-  assert.equal(r.reason, 'onex-reply'); assert.equal(r.statusCode, 403); assert.equal(r.capturedResponses.length, 1);
+  assert.equal(r.reason, 'onex-reply'); assert.equal(r.statusCode, 200); assert.equal(r.capturedResponses.length, 1);
+  const refused = await runOnexBrowser(fixture({ pageStatus: 403, status: 403, body: '' }).options);
+  assert.equal(refused.statusCode, 403); assert.equal(refused.capturedResponses[0].status, 403);
 });
 
 test('keeps a refused lookup and a challenge in its place', async () => {

@@ -11,7 +11,7 @@ const payload = { code: '0', msg: 'PRIVATE', data: { recipient: 'PRIVATE', resul
 const request = (n = number, extra = {}) => ({ url: () => neighbourLookupUrl(n), method: () => 'POST',
   postData: () => null, headers: () => ({ 'x-recaptcha-token': 'PRIVATE' }), frame: () => frame, ...extra });
 
-function fixture({ text = JSON.stringify(payload), status = 200, headers = {}, timeout = 1000, respond = true, network = false, body, deferredResponse = false, pageAddress = url } = {}) {
+function fixture({ text = JSON.stringify(payload), status = 200, headers = {}, timeout = 1000, respond = true, network = false, body, deferredResponse = false, pageAddress = url, pageStatus = 200 } = {}) {
   const listeners = new Map(), state = { closed: 0, allowed: 0, blocked: 0, policy: 0, bodyReads: 0 };
   let route;
   const emit = async (event, value) => { for (const f of listeners.get(event) ?? []) await f(value); };
@@ -35,7 +35,7 @@ function fixture({ text = JSON.stringify(payload), status = 200, headers = {}, t
         for (const r of forwarded) await emit('response', { request: () => r, status: () => status,
           headers: () => ({ 'content-type': 'application/json' }), body: async () => Buffer.from(text) });
       }, 2);
-      return { status: () => 200 };
+      return { status: () => pageStatus };
     }, bringToFront: async () => {},
   };
   const context = { newPage: async () => page, close: async () => { state.closed++; } };
@@ -123,6 +123,13 @@ test('keeps malformed JSON, challenge HTML and oversized bodies distinct', async
   for (const options of [{ headers: { 'content-length': String(NEIGHBOUR_CAPTURE_BYTES + 1) } }, { text: 'x'.repeat(NEIGHBOUR_CAPTURE_BYTES + 1) }]) {
     const f = fixture(options); const result = await runNeighbourBrowser(f.options); assert.equal(result.capturedResponses[0].truncated, true);
   }
+});
+
+test('a lookup read after Cloudflare’s check makes the answer a good one, a refused lookup does not', async () => {
+  const read = await runNeighbourBrowser(fixture({ pageStatus: 403 }).options);
+  assert.equal(read.statusCode, 200); assert.ok(read.capturedResponses[0].body);
+  const refused = await runNeighbourBrowser(fixture({ pageStatus: 403, status: 403 }).options);
+  assert.equal(refused.statusCode, 403); assert.equal(refused.capturedResponses[0].status, 403);
 });
 
 test('preserves transport failure and unfinished verification as separate outcomes', async () => {
