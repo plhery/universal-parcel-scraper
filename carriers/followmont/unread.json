@@ -1,0 +1,23 @@
+{
+  "Consignments[].CountOfItems": "The number of items, for which a result has no field.",
+  "Consignments[].CreatedDate": "When the consignment was entered, which its first event tells.",
+  "Consignments[].Customer": "The sender's account code.",
+  "Consignments[].DateDelivered": "Words before a delivery and nothing after one: the delivery's event tells.",
+  "Consignments[].Destination": "The town the consignment goes to, which the delivery address names.",
+  "Consignments[].Origin": "The town the consignment comes from, for which a result has no field.",
+  "Consignments[].PickupAddress": "The sender's address.",
+  "Consignments[].PickupDate": "The day of the pickup, which has an event of its own.",
+  "Consignments[].Events[].EventStatus[]": "A changed reply made up by a test.",
+  "Consignments[].Events[].ItemId": "The item's place in the consignment.",
+  "Consignments[].Events[].handlingNotes": "The depots' notes on an item, which can name a person or an address.",
+  "Consignments[].Events[].iltBarcode": "The item's barcode: one scanned without its label gets a number past the items counted, so the list is not surely the consignment's own.",
+  "count": "The number of bookings found.",
+  "items[].DateSubmitted_c": "The day the consignment was booked.",
+  "items[].EndZone_c": "The zone the consignment goes to: its town is read.",
+  "items[].Id": "The key of the booking.",
+  "items[].PickupDate_c": "The day the pickup is planned for, for which a result has no field.",
+  "items[].PickupSuburb_c": "The town the consignment comes from, for which a result has no field.",
+  "items[].Pieces_c": "The number of pieces, for which a result has no field.",
+  "items[].StartZone_c": "The zone the consignment comes from.",
+  "items[].Status_c": "Whether the booking is approved."
+}

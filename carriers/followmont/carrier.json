@@ -48,11 +48,11 @@
       "history",
       "location",
       "provider_code",
-      "eta"
+      "eta",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "departure_date",
       "parcel_count"
     ],

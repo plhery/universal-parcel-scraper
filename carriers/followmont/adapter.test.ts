@@ -115,13 +115,26 @@ describe('Followmont HTTP adapter', () => {
     const fetcher = routed(() => reply(fixture('not-found')), () => reply(fixture('booking')));
     await expect(tracker(fetcher).fetch(BOOKED)).resolves.toEqual({ status: 'pending', current_stage: 'registered',
       current_stage_source: 'carrier_map', last_status_text: 'Shipment Info Received', last_update: null, expected_delivery: null,
-      summary_only: true, events: [] });
+      receiver_address: 'EXAMPLE DOWNS', unread_estimates: ['DeliverByDate_c'],
+      unread_estimate_values: { DeliverByDate_c: '2026-07-09T23:59:59+00:00' }, summary_only: true, events: [] });
     expect(fetcher).toHaveBeenCalledTimes(2);
     const [url, init] = fetcher.mock.calls[1] as [string, RequestInit];
     expect(url).toBe(FOLLOWMONT_BOOKING_API);
     expect(JSON.parse(String(init.body))).toEqual({ ConID: BOOKED, FromDate: '2026-06-09', ToDate: '2026-07-10' });
     expect(init).toMatchObject({ method: 'POST', signal: expect.any(AbortSignal) });
     expect(followmontBookingWindow(Date.UTC(2026, 2, 31, 23, 0))).toEqual({ FromDate: '2026-02-28', ToDate: '2026-04-01' });
+  });
+
+  it('reads a booking’s town only for the parcel’s owner, and neither town nor day from two bookings or empty ones', () => {
+    const booking = fixture<{ items: Row[] }>('booking');
+    expect(viewerText(parseFollowmontBooking(booking, BOOKED))).not.toMatch(/EXAMPLE DOWNS|SAMPLE CREEK/);
+    const [item] = booking.items as [Row];
+    for (const items of [[item, { ...item, City_c: 'SAMPLETON' }], [{ ...item, City_c: '', DeliverByDate_c: '1899-12-30T00:00:00+00:00' }]]) {
+      const result = parseFollowmontBooking({ ...booking, items }, BOOKED);
+      expect(result).toMatchObject({ current_stage: 'registered' });
+      expect(result).not.toHaveProperty('receiver_address');
+      expect(result).not.toHaveProperty('unread_estimates');
+    }
   });
 
   it('reads a number neither the freight system nor the bookings hold as not found', async () => {
