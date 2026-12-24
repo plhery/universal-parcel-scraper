@@ -82,11 +82,21 @@ Tracked through the lookup its tracking page makes.
   POSTCODE"). A row whose place is a bare country code keeps that country's
   clock: JCEX files its Hong Kong hub's rows under the destination with the destination's
   offset. An offset the place does not keep at that time, and a place without one clock, keep
-  the wall clock: Colissimo's rows come on France's clock with China's offset. A row filed
-  under the United States without a place keeps its wall clock too, ordered on the clock the
-  reply's US places keep when they all keep one: an import clearance after a landing in
-  California comes after the landing, not before it on China's clock. Full-width commas in a
+  the wall clock: Colissimo's rows come on France's clock with China's offset. Full-width commas in a
   place ("TOWN，ST，POSTCODE") read as commas.
+- JCEX writes China's offset over most rows it files under the United States, but their digits are
+  the clock of the place: USPS's sentences state the same time at the facility, and JCEX lists
+  its flight, customs and warehouse steps just after that clock passes them. These rows keep their wall clock. A row
+  at the country alone, or at a town whose state has several clocks, is ordered on the clock of
+  the reply's last US place before it, else of the first one after it, else on Eastern time: an
+  import clearance after a landing in California comes after the landing.
+- Two kinds of US rows under China's offset are on Beijing's clock, since JCEX lists them hours
+  before the clock of their place comes to them:
+  - every row at a state or a town, when the reply holds a partner that writes its places state
+    first ("ST,TOWN,POSTCODE");
+  - the landing and the release as two lines word them ("Flight arrival", "Shipment arrived at
+    airport", "Customs clearance has been completed", "Custom clearance completed"), with the
+    customs steps at the same place.
 - A partner's row can carry JCEX's own Shanghai office (`SH, CN`) while its words begin with another
   town ("深圳市 , 邮件离开…"): it is shown at that town. "Departure station" and "Port of destination"
   name no place and are left out.
@@ -94,18 +104,12 @@ Tracked through the lookup its tracking page makes.
   them, from Nevada to New Jersey. When some of those places keep that offset, the reply lists
   the rows newest first on it, and their places' own clocks would put a row after one listed
   above it (a departure from Nevada after the arrival in New Jersey), every row of the partner's
-  under that offset is read on it, a town without its state too. JCEX also lists such a
-  partner's rows, and its own steps in the country from the landing on, on Beijing's clock
-  under China's offset, which no US place keeps: a row it files under the United States with
-  that offset, at a state, a town or the country alone, is read on it whenever the reply is
-  read. The partner's label, under the order data's code, comes on its state's clock with
-  that offset and keeps its wall clock. The partner writes its places state first
-  ("ST,TOWN,POSTCODE"), read on that state's clock.
+  under that offset is read on it, a town without its state too. The partner's label, under the
+  order data's code, comes on its state's clock with China's offset and keeps its wall clock.
 - On a parcel to the United States, JCEX can file a US partner's scan under its state's code
   read as a country ("TOWN,IN", Indiana, under India with India's offset, or "CA,TOWN,POSTCODE",
   California, under Canada), or under China at a place its other rows file under the US. Such a
-  row is read in the US: on Beijing's clock under China's offset, as JCEX's other US rows are,
-  else on its state's clock.
+  row is read in the US, as the rows filed there are.
 - The newest scan's instant, when it has one, is the last update, and a delivered scan's is the
   delivery time. Rows dated after the read are dropped.
 - Seconds after it takes a parcel in, JCEX writes a timeline up to the delivering partner: rows

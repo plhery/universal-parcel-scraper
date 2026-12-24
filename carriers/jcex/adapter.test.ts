@@ -485,9 +485,9 @@ describe('JCEX HTTP adapter', () => {
     expect(parsed.events!.map((event) => event.description)).toEqual(['In clearance process', 'Arrive at destination airport', 'Depart from origin airport']);
     // The clearance then takes California's clock from the landing before it, two hours after it, not Beijing's from the departure.
     expect(dateLocalClocks('jcex', parsed, READ).events![0]).toMatchObject({ time: '2026-04-14T11:30:26-07:00', time_zone: 'America/Los_Angeles' });
-    // With places on two clocks, the reply does not say which is the row's: it stays on Beijing's.
+    // With places on two clocks, the row is on the clock of the one before it, as it is dated.
     expect(reply([['2026-04-15 08:00:00', '-05:00', 'InTransit_Other', 'Arrive at sorting center', 'US', 'EXAMPLE TOWN,NY,US']]).events!.map((event) => event.description))
-      .toEqual(['Arrive at sorting center', 'Arrive at destination airport', 'In clearance process', 'Depart from origin airport']);
+      .toEqual(['Arrive at sorting center', 'In clearance process', 'Arrive at destination airport', 'Depart from origin airport']);
   });
 
   it("reads a US partner's scan JCEX files under its state's code as a country, or under China, in the US", () => {
@@ -577,7 +577,7 @@ describe('JCEX HTTP adapter', () => {
     expect(own.events!.find((event) => event.location === 'NJ, US')).toMatchObject({ time: '2026-12-15T06:20:05-05:00' });
   });
 
-  it("reads the rows JCEX files in the US under China's offset on Beijing's clock, whenever the reply is read", () => {
+  it("reads the rows of a US partner that writes its places state first on Beijing's clock under China's offset, whenever the reply is read", () => {
     const reply = changed('delivered', (content) => {
       const template = content.trackDetails[0]!;
       const row = (eventTime: string, timeZone: string, platformEventCode: string, eventDetailEn: string, location: string) => ({
@@ -591,10 +591,10 @@ describe('JCEX HTTP adapter', () => {
         // A row under a US offset its place keeps stays on that offset.
         row('2026-12-14 08:55:26', '-05:00', 'InTransit_Other', 'Departed from Facility', 'NY,OTHER TOWN,00000'),
         row('2026-12-14 19:03:52', '+08:00', 'InTransit_Other', 'Processing at Facility', 'NY,OTHER TOWN,00000'),
-        // JCEX's own steps, filed under the country alone.
-        row('2026-12-14 11:20:05', '+08:00', 'InTransit_CustomsReleased', 'Import released', 'US'),
-        row('2026-12-14 09:41:37', '+08:00', 'InTransit_CustomsProcessing', 'Under Clearance', 'US'),
-        row('2026-12-14 07:15:22', '+08:00', 'InTransit_Arrival', 'Flight arrived', 'US'),
+        // JCEX's own steps, filed under the country alone, are on that country's clock.
+        row('2026-12-13 11:20:05', '+08:00', 'InTransit_CustomsReleased', 'Import released', 'US'),
+        row('2026-12-13 09:41:37', '+08:00', 'InTransit_CustomsProcessing', 'Under Clearance', 'US'),
+        row('2026-12-13 07:15:22', '+08:00', 'InTransit_Arrival', 'Flight arrived', 'US'),
         // The partner's label comes on its state's clock with China's offset.
         row('2026-12-11 10:02:48', '+08:00', 'InfoReceived', 'Shipping Label Created', 'NJ,EXAMPLE CITY,00000'),
       ];
@@ -611,22 +611,86 @@ describe('JCEX HTTP adapter', () => {
       ['Leaving transportation p', '2026-12-15T07:26:44+08:00'],
       ['Departed from Facility', '2026-12-14T08:55:26-05:00'],
       ['Processing at Facility', '2026-12-14T19:03:52+08:00'],
-      ['Import released', '2026-12-14T11:20:05+08:00'],
-      ['Under Clearance', '2026-12-14T09:41:37+08:00'],
-      ['Flight arrived', '2026-12-14T07:15:22+08:00'],
+      ['Import released', '2026-12-13T11:20:05'],
+      ['Under Clearance', '2026-12-13T09:41:37'],
+      ['Flight arrived', '2026-12-13T07:15:22'],
       ['Shipping Label Created', '2026-12-11T10:02:48'],
     ];
     // Read minutes after the delivery, when Eastern time would date it thirteen hours ahead, and days later alike.
     expect(shown(Date.parse('2026-12-15T20:30:00Z'))).toEqual(expected);
     expect(shown(Date.parse('2026-12-20T00:00:00Z'))).toEqual(expected);
-    // Their instants carry the offset JCEX states, with no zone deduced for them; the label is dated on its state's clock.
+    // Their instants carry the offset JCEX states, with no zone deduced for them; JCEX's steps are dated in the US, the label in its state.
     const later = Date.parse('2026-12-20T00:00:00Z');
     const dated = dateLocalClocks('jcex', parseJcex(reply, NUMBER, later), later).events!;
-    expect(dated.find((event) => event.description === 'Flight arrived')).toEqual({
-      time: '2026-12-14T07:15:22+08:00', description: 'Flight arrived', location: 'US', provider_code: 'InTransit_Arrival',
+    expect(dated.find((event) => event.description === 'Leaving transportation partner department')).toEqual({
+      time: '2026-12-15T07:26:44+08:00', description: 'Leaving transportation partner department', location: 'NC, US', provider_code: 'InTransit_Other',
       stage: 'in_transit', stage_source: 'carrier_map',
     });
+    expect(dated.find((event) => event.description === 'Flight arrived')).toMatchObject({ time: '2026-12-13T07:15:22-05:00', local_time: '2026-12-13T07:15:22' });
     expect(dated.at(-1)).toMatchObject({ time: '2026-12-11T10:02:48-05:00', time_zone: 'America/New_York', time_zone_basis: 'place' });
+  });
+
+  it("keeps the wall clock of the other rows JCEX files in the US under China's offset, which is their place's own", () => {
+    const facility = 'Arrived at Facility -> Your item arrived at our facility in CHICAGO IL LOGISTICS CENTER on December 9, 2026 at 2:14 am. The item is currently in transit to the destination.';
+    const rows = [
+      // A partner's scan at the state and the country alone.
+      ['2026-12-11 08:15:00', 'InTransit_Other', 'Parcel received by Transit Facility.', 'ID,US'],
+      ['2026-12-10 21:30:00', 'InTransit_Other', 'In Transit to Next Facility', 'US'],
+      ['2026-12-10 06:20:00', 'InTransit_Other', 'Departed Facility', 'SALT LAKE CITY UT DISTRIBUTION CENTER, US'],
+      ['2026-12-09 15:45:00', 'InTransit_Other', 'In Transit to Next Facility', 'US'],
+      // USPS's sentence states the row's own digits, at its facility.
+      ['2026-12-09 02:14:00', 'InTransit_Other', facility, 'CHICAGO IL LOGISTICS CENTER, US'],
+      ['2026-12-08 13:05:00', 'InTransit_CustomsReleased', 'Import released', 'New York, US'],
+      ['2026-12-08 04:40:00', 'InTransit_Arrival', 'Flight arrived', 'New York, US'],
+    ] as const;
+    const reply = changed('delivered', (content) => {
+      const template = content.trackDetails[0]!;
+      const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, countryCode: string, location: string) => ({
+        ...template, eventTime, timeZone: '+08:00', platformEventCode, eventDetailEn, eventDetailCn: eventDetailEn, countryCode, location });
+      content.recipientCountryCode = 'US';
+      content.trackDetails = [
+        ...rows.map(([time, code, words, location]) => row(time, code, words, 'US', location)),
+        // China's own departure is on that offset.
+        row('2026-12-07 23:10:00', 'InTransit_Departure', 'Flight Departed', 'CN', 'SZ,CN'),
+      ];
+    });
+    const read = (readAt: number) => dateLocalClocks('jcex', parseJcex(reply, NUMBER, readAt), readAt);
+    const dated = read(Date.parse('2026-12-20T00:00:00Z'));
+    expect(dated.events!.map((event) => [event.description!.split(' ->')[0], event.time])).toEqual([
+      ['Parcel received by Transit Facility.', '2026-12-11T08:15:00-07:00'],
+      ['In Transit to Next Facility', '2026-12-10T21:30:00-07:00'],
+      ['Departed Facility', '2026-12-10T06:20:00-07:00'],
+      // Between two towns, on the clock of the one before.
+      ['In Transit to Next Facility', '2026-12-09T15:45:00-06:00'],
+      ['Arrived at Facility', '2026-12-09T02:14:00-06:00'],
+      ['Import released', '2026-12-08T13:05:00-05:00'],
+      ['Flight arrived', '2026-12-08T04:40:00-05:00'],
+      ['Flight Departed', '2026-12-07T23:10:00+08:00'],
+    ]);
+    expect(dated.last_update).toBe('2026-12-11T08:15:00-07:00');
+    // Read minutes after the last scan, the rows are the same.
+    expect(read(Date.parse('2026-12-11T15:30:00Z'))).toEqual(dated);
+  });
+
+  it("reads two lines' landing and release in the US on Beijing's clock, with the customs steps beside them at the same place", () => {
+    const times = (location: string, first: string, last: string) => parseJcex(changed('delivered', (content) => {
+      const template = content.trackDetails[0]!;
+      const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, place: string) => ({
+        ...template, eventTime, timeZone: '+08:00', platformEventCode, eventDetailEn, eventDetailCn: eventDetailEn, countryCode: 'US', location: place });
+      content.recipientCountryCode = 'US';
+      content.trackDetails = [
+        row('2026-12-12 09:30:00', 'InTransit_Other', 'Shipment in transit', location),
+        row('2026-12-10 23:25:00', 'InTransit_CustomsReleased', last, location),
+        row('2026-12-10 13:50:00', 'InTransit_CustomsProcessing', 'Under Clearance', location),
+        row('2026-12-10 11:20:00', 'InTransit_Arrival', first, location),
+      ];
+    }), NUMBER, Date.parse('2026-12-20T00:00:00Z')).events!.map((event) => event.time ?? event.local_time);
+    const beijing = ['2026-12-12T09:30:00', '2026-12-10T23:25:00+08:00', '2026-12-10T13:50:00+08:00', '2026-12-10T11:20:00+08:00'];
+    expect(times('Los Angeles, US', 'Flight arrival', 'Customs clearance has been completed')).toEqual(beijing);
+    expect(times('EXAMPLE SPRINGS,CA,US', 'Shipment arrived at airport', 'Custom clearance completed')).toEqual(beijing);
+    expect(times('US', 'Flight arrival', 'Customs clearance has been completed')).toEqual(beijing);
+    // Other lines' wordings of the same steps are on the town's clock.
+    expect(times('Los Angeles, US', 'Flight arrived', 'Import released')).toEqual(beijing.map((time) => time.replace('+08:00', '')));
   });
 
   it('keeps one order notice JCEX lists twice at one second in two wordings', () => {
