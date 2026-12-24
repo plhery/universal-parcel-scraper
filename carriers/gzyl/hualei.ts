@@ -1029,9 +1029,9 @@ function echoesOnly(records: readonly JsonObject[], number: string): boolean {
  * The reply of `selectTrack.htm` for one number: the record whose own numbers
  * include the one asked, or null when the service says it holds no row for
  * it, or answers with a record that only echoes the number. The recipient's name,
- * address and postcode and who signed are read; sender, signature image, fee and
- * weight fields never are. `page`, the tracking page for
- * the number, gives the rows whose wording or place GBK lost, when it shows the
+ * address and postcode and who signed are read; fees and the signature image never
+ * are, nor the sender and weights, which every record leaves empty. `page`, the
+ * tracking page for the number, gives the rows whose wording or place GBK lost, when it shows the
  * number as one shipment.
  */
 export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTenant, readAt = Date.now(), page?: string): CarrierResult | null {

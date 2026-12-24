@@ -161,9 +161,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
 - A record's `consignee_name`, or the page's recipient column, is the recipient's name, and its
   `consignee_address` and `consignee_postcode` their address. Who signed a delivered parcel is the
   delivery row's `track_signperson`, the name after "signed by" or 签收人 in its wording, or the
-  record's `trackSignperson`; a number or a word such as "OK" names nobody. Sender, weight, fee,
-  signature image and delivery photo fields are never read, and a row's `track_zippost`, empty on
-  every record seen, is not either.
+  record's `trackSignperson`; a number or a word such as "OK" names nobody. The fields for the sender, the
+  weights and the number of pieces, and a row's `track_zippost`, are empty on every record seen and
+  not read. Fees, signature images and delivery photos are left out.
 - A row's wording is shown whole, with the postcode and the signatory it names. A postcode in its
   place, with a country's letters before it (`CH-`) or not, is a part of the place of its own:
   `Example Town, 00000`. The status maps read the row without them (`hualeiScanText`), and so do
