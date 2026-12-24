@@ -220,12 +220,15 @@ export function goldStarLineResult(reply: unknown, query: GoldStarLineQuery): Ca
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Gold Star Line lists the shipment without activities', { reason: 'listed' });
   const newest = events[0]!;
   const stage = currentStage(histories);
+  // The last leg ends at the place of delivery, "DEL", whose UN/LOCODE opens with its country.
+  const last = rows(response, 'blRouteLegs', MAX_LEGS).at(-1);
+  const destination = last && text(last, 'portToType', 40) === 'DEL' ? countryCode(text(last, 'portCodeTo', 10).slice(0, 2)) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
-    expected_delivery: null, ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
+    expected_delivery: null, ...(destination ? { destination_country: destination } : {}), ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
   };
 }
 

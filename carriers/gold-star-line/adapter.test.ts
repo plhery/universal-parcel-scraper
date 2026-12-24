@@ -57,7 +57,7 @@ describe('Gold Star Line tracking replies', () => {
   it('reads a container\'s activities newest first, at the offset stated for each place, named by the reply\'s ports', () => {
     const result = read(OWN);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty container gate in', last_update: '2026-10-21T19:19:00+07:00', expected_delivery: null });
+      last_status_text: 'Empty container gate in', last_update: '2026-10-21T19:19:00+07:00', expected_delivery: null, destination_country: 'KH' });
     expect(rows(result)).toEqual([
       ['2026-10-21T19:19:00+07:00', 'Empty container gate in', SIHANOUKVILLE, 'delivered'],
       ['2026-10-21T10:11:00+07:00', 'Import Gate-Out from Port of Discharge to Customer', SIHANOUKVILLE, 'out_for_delivery'],

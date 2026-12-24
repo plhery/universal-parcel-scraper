@@ -36,7 +36,7 @@ user agent and the browser step recovers a refusal. No account, cookie or CAPTCH
   releases are notices without a stage.
 - A bill's containers move apart. The bill is delivered once every container is back; until then
   the latest open stage leads. Activities the containers share are kept once.
-- The route, vessels, container sizes and final estimate are not read: the estimate is the
+- Of the route only the country of the place of delivery is read. The ports, vessels, container sizes and final estimate are not: the estimate is the
   vessel's arrival at the destination, not a delivery.
 
 ## Limitations
