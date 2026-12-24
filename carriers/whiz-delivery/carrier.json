@@ -52,7 +52,9 @@
       "provider_code",
       "delivered_at",
       "destination_country",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [
       "origin",
