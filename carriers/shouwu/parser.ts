@@ -353,6 +353,9 @@ function placesBetter(place: string, than: string, destination: string): boolean
   return !than || COUNTRY.test(than) && place !== than && (!COUNTRY.test(place) || than === destination);
 }
 
+/** Whether a clock on a minute's first second is another's to the minute. */
+const toMinuteOf = (minute: number, seconds: number): boolean => minute % 60 === 0 && Math.floor(seconds / 60) === minute / 60;
+
 interface Parcel {
   status: string;
   country: string;
@@ -361,6 +364,20 @@ interface Parcel {
   newest: number;
   /** The rows an agent's timer wrote, newest first, held back from the scans. */
   timed: CarrierEvent[];
+}
+
+/** The stages that put the parcel in the recipient's town. */
+const AT_RECIPIENT: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+
+/**
+ * The recipient's town, which one agent files most of its rows under, the flight's take-off in China and its later landing
+ * among them: a town both happen at is where the parcel goes, not where it is. Empty without one.
+ */
+function recipientTown(rows: readonly { clock: { seconds: number } | null; description: string; location: string }[]): string {
+  const flights = rows.filter(({ clock, location }) => clock && location && !COUNTRY_CODE.test(location) && !AIRPORT_CODE.test(location));
+  const landings = flights.filter(({ description }) => FLIGHT_IN.test(description));
+  return flights.find((left) => FLIGHT_OUT.test(left.description)
+    && landings.some(({ clock, location }) => location === left.location && clock!.seconds > left.clock!.seconds))?.location ?? '';
 }
 
 /** One entry of the reply: its status, its destination and its scans, newest first, without rows that have no wording or time or repeat one. */
@@ -395,7 +412,10 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   for (const scan of read) {
     if (scan.clock && atCentre(scan.row) && (writtenAt(scan.row) ?? -Infinity) >= late) scan.clock = clockAt(scan.clock.seconds - IMILE_LATE_S);
   }
-  // The reply can list one scan twice, a second apart at most: the copy that says less of where it was is left out.
+  const town = recipientTown(read);
+  if (town) for (const scan of read) if (scan.location === town && !AT_RECIPIENT.has(shouwuStage(scan.description)?.stage ?? '')) scan.location = '';
+  // The reply can list one scan twice, a second apart at most, or one copy to the minute: the copy that says less of where
+  // it was is left out.
   const told = new Map<string, { seconds: number; location: string }[]>();
   for (const { clock, description, location } of read) if (clock) told.set(description, [...told.get(description) ?? [], { seconds: clock.seconds, location }]);
   const landed = landingOnWall(read, destination);
@@ -405,7 +425,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
     if (description.toLowerCase() === ADDED_ROUND && delivered.has(clock.seconds + ADDED_ROUND_S)) continue;
-    if (told.get(description)!.some((copy) => Math.abs(copy.seconds - clock.seconds) <= 1 && placesBetter(copy.location, location, destination))) continue;
+    if (told.get(description)!.some((copy) => (Math.abs(copy.seconds - clock.seconds) <= 1 || toMinuteOf(clock.seconds, copy.seconds)) && placesBetter(copy.location, location, destination))) continue;
     const key = JSON.stringify([clock.seconds, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);

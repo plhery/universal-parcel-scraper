@@ -5130,6 +5130,10 @@ describe('ParcelsApp result parsing', () => {
       expect(read(['Yanwen Logistics', 'Bring'], 'NO', [...order.map((carrier) => scan('2026-10-04T10:21:43Z', notice, carrier)), outbound])).toEqual([
         [notice, '2026-10-04T08:21:43.000Z'], ['Yanwen facility - Outbound', '2026-10-03T01:12:31.000Z']]);
     }
+    // Posten's notices under Yanwen alone, with no copy of Posten's own beside them, are on Oslo's clock too.
+    const instructions = 'Delivery instructions are provided by the recipient';
+    expect(read(['Yanwen Logistics'], 'NO', [scan('2026-10-04T10:21:46Z', instructions, 0), scan('2026-10-04T10:21:43Z', notice, 0), outbound])).toEqual([
+      [instructions, '2026-10-04T08:21:46.000Z'], [notice, '2026-10-04T08:21:43.000Z'], ['Yanwen facility - Outbound', '2026-10-03T01:12:31.000Z']]);
     // An arrival abroad: Yanwen's copy claims no instant, the other line's takes China's clock.
     expect(read(['WMYC', 'Yanwen Logistics'], 'CA', [
       ...[0, 1].map((carrier) => scan('2026-10-05T20:35:00Z', 'Port of destination - Arrival', carrier)), { ...outbound, carrier: 1 },

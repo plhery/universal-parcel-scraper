@@ -1682,6 +1682,7 @@
     {"wording": "Loaded on Truck:Normal Status", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23"},
     {"wording": "Arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The landing in the destination country, on its clock, after \"Departed from airport\"."},
     {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"},
-    {"wording": "集荷", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
+    {"wording": "集荷", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"wording": "CLEARED CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Canada's import release in the feed of a parcel Canada Post delivers, in capitals, after the line handed it over.", "template": "import_customs_cleared"}
   ]
 }

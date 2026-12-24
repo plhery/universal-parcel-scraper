@@ -1,6 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
+import { withoutPartnerLink } from '../dhl/identity.js';
 import { imileLabelledStage, imileRelayedStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -27,10 +28,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 
 /**
  * The flight booked for the parcel, before it flies: "Estimated time of take-off", "Scheduled flights", or
- * Shouwu's own "预计23号的航班", and "二程预计27号的航班" for the second leg, naming the flight's day. A
+ * Shouwu's own "预计23号的航班", and "二程预计27号的航班" for the second leg, naming the flight's day, or its month and day
+ * with a note that the actual take-off counts ("预计12-19号的航班，具体以实际起飞为准"). A
  * forecast, not a movement, so it keeps the stage of the scan before it.
  */
-const FLIGHT_BOOKED = /^estimated time of take-off$|^scheduled flights$|^(?:二程)?预计\d{1,2}号的航班$/;
+const FLIGHT_BOOKED = /^estimated time of take-off$|^scheduled flights$|^(?:二程)?预计(?:\d{1,2}[-月])?\d{1,2}号的航班(?:[，,]具体以实际起飞为准)?$/;
 
 /**
  * The rows one agent of Shouwu's sets to a timer for the destination, from the clearance to the delivery, in words no
@@ -177,7 +179,7 @@ const USPS_ON_THE_WAY = /^[a-z][a-z .,'-]{0,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?,
  * which iMile's labels read as other lines relaying iMile do.
  */
 function mappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? wording)) ?? pipedDetail(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
+  return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? withoutPartnerLink(wording))) ?? pipedDetail(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
     ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording)
     ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? (USPS_ON_THE_WAY.test(wording) ? 'in_transit' : undefined);
 }

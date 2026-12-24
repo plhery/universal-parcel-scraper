@@ -72,8 +72,8 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
     arrived, in transit).
   - `FullTrack API`: Asendia's harmonized codes from a published list (linked in
     [status.ts](status.ts)). Consumer-return `RET*` and inquiry `CLAIM*` codes are unmapped.
-  - Partners (`USPS TrackV2 API`, `BROADREACH API`, `DAI API`, …): exact wording, else the
-    shared rules.
+  - Partners (`USPS TrackV2 API`, `BROADREACH API`, `DAI API`, …): exact wording, USPS's own
+    map for a scan that names USPS, else the shared rules.
 - The parcel app's review (`statusMap`) has the code and wording but not the source: a code
   Asendia lists is Asendia's, another is read by the partner's wording, and a scan without a
   code by a partner's wording or the global portal's phrases. DAI Post's round, which the

@@ -357,6 +357,11 @@ describe('Asendia A1 status vocabulary', () => {
     ['A1 Manual Entry', 'ME3', 'Flight Departed', 'in_transit', 'in_transit'],
     ['A1 Manual Entry', 'ME4', 'Flight Arrived', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', 'MA', 'Pre-Shipment, USPS Awaiting Item', 'pending', 'registered'],
+    // USPS's first scans of an item handed in at a Post Office in the United States.
+    ['USPS TrackV2 API', '03', 'USPS in possession of item', 'in_transit', 'accepted'],
+    ['USPS TrackV2 API', 'SF', 'Departed Post Office', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', '10', 'Arrived at USPS Regional Origin Facility', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', 'T1', 'Departed USPS Regional Facility', 'in_transit', 'in_transit'],
     ['DAI API', 'FD21', 'Your parcel is ready for pick up.', 'out_for_delivery', 'ready_for_pickup'],
     ['DAI API', 'FP05', 'It\u2019s happening, your parcel will be delivered today. Get ready!', 'out_for_delivery', 'out_for_delivery'],
     ['FullTrack API', 'PICKUPREAD', 'Available at pick-up point', 'out_for_delivery', 'ready_for_pickup'],

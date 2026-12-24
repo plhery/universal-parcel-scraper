@@ -971,6 +971,41 @@ describe('Shouwu International stored scans', () => {
     }
   });
 
+  it("leaves out the recipient's town an agent files its rows under, the flight's take-off and landing included", () => {
+    const read = (...rows: Row[]) => parseShouwu(changed((traces) => {
+      traces.splice(0, traces.length, ...rows);
+    }), DELIVERED).events!.map(({ local_time, time_zone, location, description }) => [local_time, time_zone, location, description]);
+    const sort = 'The international shipment has been processed in the parcel center of origin';
+    const notice = 'The instruction data for this shipment have been provided by the sender to DHL electronically';
+    expect(read(
+      trace(1_776_200_000, 'Out for delivery', 'Sampleville'),
+      // DHL's own copy of the sort, to the second, beside the agent's to the minute.
+      trace(1_776_100_822, sort, 'Germany'), trace(1_776_100_800, sort, 'Sampleville'),
+      trace(1_776_000_000, 'International flight has arrived', 'Sampleville'),
+      trace(1_775_900_000, 'International flight has departed', 'Sampleville'),
+      trace(1_775_890_000, 'Export customs clearance completed', 'CN'),
+      trace(1_775_880_000, notice, 'Sampleville'),
+    )).toEqual([
+      ['2026-04-15T04:53:20', undefined, 'Sampleville', 'Out for delivery'],
+      ['2026-04-14T01:20:22', undefined, 'Germany', sort],
+      ['2026-04-12T21:20:00', undefined, undefined, 'International flight has arrived'],
+      ['2026-04-11T17:33:20', undefined, undefined, 'International flight has departed'],
+      ['2026-04-11T14:46:40', undefined, 'CN', 'Export customs clearance completed'],
+      ['2026-04-11T12:00:00', 'Europe/Berlin', undefined, notice],
+    ]);
+    // A hub the parcel lands at and leaves again keeps its name, and so does a town with the landing alone.
+    expect(read(trace(1_776_000_000, 'International flight has departed', 'Sample Hub'), trace(1_775_900_000, 'International flight has arrived', 'Sample Hub'),
+      trace(1_775_890_000, 'International flight has departed', 'Shenzhen')).map(([, , location]) => location)).toEqual(['Sample Hub', 'Sample Hub', 'Shenzhen']);
+    // Two rows of one wording in a minute stay two where neither is to the minute or says less of its place.
+    expect(read(trace(1_776_100_822, sort, 'Germany'), trace(1_776_100_810, sort, null))).toHaveLength(2);
+    expect(read(trace(1_776_100_822, sort, 'Germany'), trace(1_776_100_800, sort, 'Bonn'))).toHaveLength(2);
+    // The scan takes over the row stored under that town.
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage: 'in_transit', description: 'International flight has arrived', location: '', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, location: 'Sampleville' })).toBe(true);
+    expect(policy?.matches?.(scan, { ...scan, location: 'Sampleville', description: 'International flight has departed' })).toBe(false);
+  });
+
   it('reads a place without the country\'s code it opens with, and lets the row stored with that code keep its identity', () => {
     const coded = changed((traces) => {
       traces.splice(0, traces.length, trace(1775900000, 'Package processing completed', 'CN,SWE Sample Sort Facility'));
@@ -1361,7 +1396,7 @@ describe('Shouwu International status vocabulary', () => {
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
     // Shouwu's rows on a batch read alike whatever the batch, and its booked flight whatever the day.
-    for (const wording of ['预计3号的航班', '二程预计27号的航班']) {
+    for (const wording of ['预计3号的航班', '二程预计27号的航班', '预计1-3号的航班，具体以实际起飞为准']) {
       expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toMatchObject({ kind: 'intentional_gap' });
     }
     for (const wording of ['0927A，申报过港中', '1101B,申报过港中',

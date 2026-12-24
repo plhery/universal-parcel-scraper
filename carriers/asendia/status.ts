@@ -28,6 +28,7 @@ import type { CarrierStatus } from '../../core/result/index.js';
 import { trackingLanguageStage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import type { Stage } from '../../generated/catalog.js';
+import { statusForStage, uspsStage } from '../usps/status.js';
 
 export interface ClassifiedAsendiaStatus {
   status: CarrierStatus;
@@ -198,6 +199,7 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   // USPS's regional facility, then the destination's province and the carrier that delivers there, before its round.
   'arrived at usps regional facility': IN_TRANSIT,
   'processed through usps regional facility': IN_TRANSIT,
+  'departed post office': IN_TRANSIT,
   'received in destination province': IN_TRANSIT,
   'item received by carrier': IN_TRANSIT,
 };
@@ -232,6 +234,9 @@ const NEW_NUMBER = /^a new tracking number [a-z0-9]{6,40} has been assigned as t
 function partnerWording(description: string): ClassifiedAsendiaStatus | undefined {
   const wording = comparableText(description);
   if (Object.hasOwn(PARTNER_WORDING, wording)) return PARTNER_WORDING[wording];
+  // USPS's other scans in the United States, which name it, as its own map reads them ("USPS in possession of item").
+  const usps = /\busps\b/.test(wording) ? uspsStage(description) : null;
+  if (usps) return { status: statusForStage(usps), stage: usps };
   return PROVINCE_RECEPTACLE.test(wording) || TO_PROVINCE_TOWN.test(wording) || NEW_NUMBER.test(wording) ? IN_TRANSIT : undefined;
 }
 

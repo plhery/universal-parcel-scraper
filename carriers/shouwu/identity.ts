@@ -9,7 +9,8 @@ const TOWN_AND_STATE = /^[A-Z][A-Z .'-]{0,40}, [A-Z]{2}$/;
 
 /**
  * One scan, by its wording and place, or a place with a digit, as a postcode, or a town and state where the row was
- * stored without a place. Shouwu's scans have no code.
+ * stored without a place, or by its wording alone where the scan leaves out the recipient's town (`recipientTown` in
+ * parser.ts). Shouwu's scans have no code.
  */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const read = wording(incoming.description);
@@ -17,7 +18,7 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   return read !== '' && (read === wording(stored.description) || read === wording(withoutRelayedPlace(stored.description.trim()))
     || read === wording(withoutRepeat(stored.description)) || read === wording(withoutRelayedLabel(stored.description))
     || read === wording(withoutOwnPlace(stored.description.trim(), storedPlace)))
-    && (place === storedPlace || withoutPostcode(place) === storedPlace || (storedPlace === '' && (/\d/.test(place) || TOWN_AND_STATE.test(place))));
+    && (place === '' || place === storedPlace || withoutPostcode(place) === storedPlace || (storedPlace === '' && (/\d/.test(place) || TOWN_AND_STATE.test(place))));
 }
 
 /**

@@ -801,6 +801,11 @@ const YANWEN_LAST_MILE = /^your shipment (?:has been accepted by delivery carrie
  */
 const YANWEN_DELIVERING_STEP = /^(?:received noa|vehicle arrives at the cargo terminal|customs cleared|custom clearance in process - import|inbound|data received|arrival scan|local courier pickup|received|scanned arrived at fb canada|arriving at the delivery station|out for delivery|delivered)$/i;
 /**
+ * Posten Norge's notices, which Yanwen relays in Posten's words at Posten's digits: when ParcelsApp names Yanwen alone, no
+ * copy of Posten's own stands beside them (`clockCopies`), and read on Yanwen's Chinese clock each came seven hours early.
+ */
+const YANWEN_POSTEN_NOTICE = /^(?:the sender has notified us that a parcel is on its way to our terminal\b.*|delivery instructions are provided by the recipient\.?)$/i;
+/**
  * The clock of such a step: the destination's, or in a destination of several clocks that of the capital, state or
  * town it names there ("SYDNEY FACILITY"), and its wall clock (null) where it names none. A place in another country
  * is read as any other scan's (undefined).
@@ -2109,7 +2114,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     if (zone) return zone;
   }
   if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
-  if (carrier === 'yanwen' && (YANWEN_DESTINATION_LEG.test(status.trim()) || YANWEN_LAST_MILE.test(status.trim()))) return countryTimeZone(destination);
+  if (carrier === 'yanwen' && (YANWEN_DESTINATION_LEG.test(status.trim()) || YANWEN_LAST_MILE.test(status.trim())
+    || YANWEN_POSTEN_NOTICE.test(status.trim()))) return countryTimeZone(destination);
   if (key === 'yanwenlogistics' && YANWEN_DELIVERING_STEP.test(status.trim())) return yanwenDeliveringZone(scanLocation(name, state.location), destination);
   if (carrier === 'wanbexpress') {
     if (WANB_LAST_MILE.test(status.trim()) || WANB_CAINIAO_LAST_MILE.test(status.trim())) return countryTimeZone(destination) ?? undefined;

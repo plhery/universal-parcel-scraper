@@ -402,6 +402,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // The shipper's receipt of a parcel sent back from the origin facility, the day after its return, in the feed's
   // own spelling.
   ['Returned parcel has been recieved by shipper', { status: 'exception', stage: 'returned' }],
+  // Canada's import release in Canada Post's feed, after the line's hand-over to it.
+  ['CLEARED CUSTOMS', { status: 'in_transit', stage: 'in_transit' }],
   // A Japanese last mile's collection of the parcel from the line, before its round.
   ['集荷', { status: 'in_transit', stage: 'in_transit' }],
   // Its move between centers after that collection.

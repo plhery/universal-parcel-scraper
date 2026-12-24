@@ -746,7 +746,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   relay in Yanwen's sentences ("Your shipment has arrived at sorting center") take that clock too: read on
   China's, a French arrival and sort came seven hours before Cainiao's own. So do the short labels of the
   last mile's feed under Yanwen's name ("Inbound", "Out for delivery"), in a destination of several clocks
-  on the clock of the state or town they name. So was "Japan Post" (2026-10-11): Japan Post's portal gives local
+  on the clock of the state or town they name. Posten Norge's notices are on Norway's when Yanwen's
+  copy of them is the only one. So was "Japan Post" (2026-10-11): Japan Post's portal gives local
   times, 10:27 for a delivery in Japan that Cainiao dates 10:27 GMT+9 and Ship24 01:27Z.
   So were "Yodel" and "InPost UK", InPost's UK network, and "Collect+", PayPoint's
   shop network, on London time: InPost's own offsets give the same instants. So was "XZG", a

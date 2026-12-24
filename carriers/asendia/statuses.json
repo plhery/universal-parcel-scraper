@@ -1104,6 +1104,43 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "code": "03",
+      "wording": "USPS in possession of item",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "USPS has the item after its label, as its own map reads it.",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "SF",
+      "wording": "Departed Post Office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "10",
+      "wording": "Arrived at USPS Regional Origin Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "T1",
+      "wording": "Departed USPS Regional Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
     }
   ]
 }

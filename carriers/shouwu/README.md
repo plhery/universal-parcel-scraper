@@ -149,9 +149,12 @@ numbers `shouwu-1` offers.
   code after its town and state (`SAMPLE TOWN, MI 00000`) becomes a part of its own
   (`SAMPLE TOWN, MI, 00000`), and an address stays as it is. A scan's clock is judged by a place
   without a digit alone.
-- One scan can come twice within a second in the same words: the copy without a place, or with
-  its country's code alone beside a named place, is left out, and so is the copy filed under the
-  destination beside one under another country.
+- One agent files its rows under the recipient's town, the flight's take-off in China and its later
+  landing included. A town both happen at is left out of the scans before the round: the map would
+  show the parcel there before it flew.
+- One scan can come twice in the same words, within a second or with one copy to the minute: the
+  copy without a place, or with its country's code alone beside a named place, is left out, and so
+  is the copy filed under the destination beside one under another country.
 - FedEx's rows in the United States open their wording with the town, state, country and
   postcode (`SAMPLE TOWN, CA, US, 00000, Arrived at FedEx location`), a delivery's the
   recipient's. The wording is read without them: the place is `traceLocation` with that
