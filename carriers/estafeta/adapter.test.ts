@@ -182,6 +182,21 @@ describe('Estafeta bound history', () => {
     notice.last().text('En proceso de entrega a domicilio');
     expect(() => parseEstafetaHistory($.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it('reads a parcel past a customer\'s report, which the summary never dates', () => {
+    const $ = load(historyHtml());
+    const row = $('.historyEventRow').first().find('.eventInfo').first();
+    const report = row.clone(); report.children().first().text('13:00 hrs.'); report.children().last().text('REPORTE GENERADO POR EL CLIENTE');
+    row.before(report);
+    const delivered = parseEstafetaHistory($.html(), lookup());
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Entregado',
+      last_update_local: '2026-01-04T12:00:00', signed_by: 'JANE EXAMPLE' });
+    expect(delivered.events).toHaveLength(5);
+    expect(delivered.events?.[0]).toMatchObject({ description: 'REPORTE GENERADO POR EL CLIENTE', local_time: '2026-01-04T13:00:00' });
+    expect(delivered.events?.[0]?.stage).toBeUndefined();
+    // Any other scan after the delivery still leaves the answer open.
+    report.children().last().text('En tránsito'); row.prev().children().last().text('En tránsito');
+    expect(() => parseEstafetaHistory($.html(), lookup())).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
   it('accepts a step whose whole day the history leaves out when only notices follow it, and gives the day the delivery is scheduled for', () => {
     // The transit scan of the 3rd is on the summary alone: the history goes from the 2nd to the notices of the 4th.
     const $ = load(historyHtml());

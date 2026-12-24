@@ -20,6 +20,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
 const DELAY_NOTICE = /^posible demora en la entrega\b/;
 // The hub marks the parcel fragile or for special handling: how it is handled, not where it is.
 const HANDLING_NOTICE = 'item fragil o de manejo especial';
+// The customer opened a report with Estafeta, as on a parcel shown as delivered: a note of their call, not a scan.
+const CUSTOMER_REPORT = 'reporte generado por el cliente';
 
 /** The notice that holds a parcel until it is scheduled for a round. */
 export function estafetaRoundNotice(description: string): boolean {
@@ -30,6 +32,11 @@ export function estafetaRoundNotice(description: string): boolean {
 export function estafetaNotice(description: string): boolean {
   const wording = estafetaWording(description);
   return estafetaRoundNotice(description) || wording.startsWith('carga demorada por ') || DELAY_NOTICE.test(wording) || wording === HANDLING_NOTICE;
+}
+
+/** A customer's own report to Estafeta, which can stand after any scan, the delivery too. The summary never dates it. */
+export function estafetaCustomerReport(description: string): boolean {
+  return estafetaWording(description) === CUSTOMER_REPORT;
 }
 
 export function estafetaStatus(wording: string): ClassifiedStatus | undefined {
@@ -47,5 +54,7 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (_code, wording) => DELAY_NOTICE.test(estafetaWording(wording))
     ? 'A notice that the delivery may run late, with its cause: not a step, so the parcel keeps the stage it had.'
     : estafetaWording(wording) === HANDLING_NOTICE
-      ? 'The hub marks the parcel fragile or for special handling: not a step, so the parcel keeps the stage it had.' : undefined,
+      ? 'The hub marks the parcel fragile or for special handling: not a step, so the parcel keeps the stage it had.'
+      : estafetaCustomerReport(wording)
+        ? 'The customer opened a report with Estafeta, after the delivery too: not a step, so the parcel keeps the stage it had.' : undefined,
 };

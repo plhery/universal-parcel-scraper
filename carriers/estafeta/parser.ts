@@ -7,7 +7,7 @@ import { lastMovement } from '../../core/result/pickup.js';
 import type { Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
-import { estafetaNotice, estafetaStatus, estafetaWording, estafetaRoundNotice } from './status.js';
+import { estafetaCustomerReport, estafetaNotice, estafetaStatus, estafetaWording, estafetaRoundNotice } from './status.js';
 
 export interface EstafetaLookup {
   number: string;
@@ -147,7 +147,7 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   let scanCount = 0;
-  const scans: Array<{ day: string; clock: string; description: string }> = [];
+  const listed: Array<{ day: string; clock: string; description: string }> = [];
   for (const group of groups.toArray()) {
     const root = $(group);
     const bindings = root.find('.remainingHistoryEvents[data-shipmentindex]');
@@ -169,7 +169,7 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
       const description = clean(cells.eq(2).text(), 500);
       if (!description) throw new SchemaError('Estafeta', 'Estafeta returned an empty scan');
       scanCount++;
-      scans.push({ day, clock: clockText(time), description });
+      listed.push({ day, clock: clockText(time), description });
       const mapped = estafetaStatus(description);
       const event: CarrierEvent = { ...clock(day, time), description, location: clean(cells.eq(1).text(), 200), ...(mapped ? { stage: mapped.stage } : {}) };
       const key = JSON.stringify(event);
@@ -177,6 +177,8 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
     }
   }
   if (scanCount !== $('.eventInfo').length) throw new SchemaError('Estafeta', 'Estafeta returned scans outside its parcel groups');
+  // A customer's report is no scan: it can follow the delivery, and the summary keeps dating the scan before it.
+  const scans = listed.filter(({ description }) => !estafetaCustomerReport(description));
   // The summary dates the newest scan, or, for a parcel held back, the newest scan of the step it shows: the notice that
   // holds the parcel, such as the wait to be scheduled for a round or a delay on the road, comes after it. The step shows
   // in red while the parcel is held, and later as under way while that notice is still the newest scan. A held summary
@@ -216,7 +218,7 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   // step, not the acceptance. The first receipt can share its minute with such a scan, so only an earlier one counts.
   const underWay = events.flatMap(({ stage, local_time: at }) => stage && !['registered', 'accepted'].includes(stage) && at ? [at] : []);
   for (const event of events) if (event.stage === 'accepted' && underWay.some((at) => at < (event.local_time ?? ''))) event.stage = 'in_transit';
-  const latest = events[0]!;
+  const latest = events.find(({ description }) => !estafetaCustomerReport(String(description))) ?? events[0]!;
   const worded = estafetaStatus(String(latest.description));
   const current = worded && { ...worded, stage: (latest.stage as Stage | undefined) ?? worded.stage };
   const summary = estafetaStatus(lookup.state);

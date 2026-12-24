@@ -47,6 +47,10 @@ stands as the newest scan, on the summary's clock. A summary in transit that dat
 scan's own step, in transit too, leaves the history as listed: the history has
 not caught up with that scan yet.
 
+A customer's report to Estafeta ("Reporte generado por el cliente") is listed among the scans, after the
+delivery too. The summary keeps dating the scan before it, so the report gives neither the stage nor the
+last update.
+
 Estafeta writes "Recibido por estafeta" when it first takes the parcel in and again at later sites.
 After an earlier scan under way, the receipt is `in_transit`.
 
