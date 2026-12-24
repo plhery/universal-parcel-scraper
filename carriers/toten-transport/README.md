@@ -35,7 +35,8 @@ reach the tracker or hangs gets one more try.
   of delivery, as the page does.
 - The reply does not repeat the number, so it cannot be checked against the one asked.
 - Scan dates and times come without a zone and are kept as wall clocks.
-- The pickup and delivery towns and postcodes stay out of the result.
+- The page's "Til" (to) town and postcode are the recipient's address. Its "Fra" (from) town and postcode,
+  the sender's, stay out of the result.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script
   reads, and no rule offers Toten Transport.
 

@@ -78,7 +78,8 @@ function refusal(reply: Record<string, unknown>): never {
 
 /**
  * The shipment's reply: its scans newest first, staged by the page's phrases and the shared rules, without
- * the pickup scans the page drops after a proven delivery. The pickup and delivery places stay out.
+ * the pickup scans the page drops after a proven delivery. The page's "Til" (to) place is the recipient's town;
+ * its "Fra" (from) place, the sender's, stays out.
  */
 export function parseTotenReply(body: string): CarrierResult {
   let reply: unknown;
@@ -125,6 +126,9 @@ export function parseTotenReply(body: string): CarrierResult {
   // Newest first, as the page lists them; the reply's own order breaks ties.
   events.sort((a, b) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
   const latest = events[0]!;
+  const delivery = isRecord(shipment.delivery) ? shipment.delivery : {};
+  const town = clean(delivery.city, 80);
+  const postcode = cleanScalar(delivery.zipcode, 12);
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {
@@ -134,6 +138,7 @@ export function parseTotenReply(body: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(/\p{L}{2}/u.test(town) ? { receiver_address: /[1-9]/.test(postcode) ? `${postcode} ${town}` : town } : {}),
     events,
   };
 }

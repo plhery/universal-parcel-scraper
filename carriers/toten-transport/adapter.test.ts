@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseTotenReply, totenQuery } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -29,7 +30,17 @@ describe('Toten Transport', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery completed', last_update: null, last_update_local: '2026-03-14T11:02:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|login|1234|#A|#L|0000/);
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE (?:CITY|SENDER)|login|1234|#A|#L|0000/);
+  });
+
+  it('gives the town and postcode the page heads "Til", for the owner alone', () => {
+    const result = parseTotenReply(found);
+    expect(result.receiver_address).toBe('0001 EXAMPLE TOWN');
+    expect(viewerText(result)).not.toMatch(/EXAMPLE TOWN|0001/);
+    const to = (delivery: unknown) => parseTotenReply(JSON.stringify({ ...reply, data: { ...reply.data, delivery } }));
+    expect(to({ city: 'EXAMPLE TOWN', zipcode: '0000' }).receiver_address).toBe('EXAMPLE TOWN');
+    expect(to({ city: 'EXAMPLE TOWN', zipcode: 1234 }).receiver_address).toBe('1234 EXAMPLE TOWN');
+    for (const none of [{ city: ' ', zipcode: '0001' }, { city: 7 }, { city: '-' }, {}, null, undefined]) expect(to(none)).not.toHaveProperty('receiver_address');
   });
 
   it('stages by the first phrase the status contains, then by the shared rules, and keeps a date without a time as a date', () => {

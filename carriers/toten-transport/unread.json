@@ -1,0 +1,5 @@
+{
+  "data.events[].timestamp": "The scan's date and time again in one value.",
+  "data.pickup.city": "The town the shipment comes from, for which a result has no field.",
+  "data.pickup.zipcode": "The postcode the shipment comes from, for which a result has no field."
+}

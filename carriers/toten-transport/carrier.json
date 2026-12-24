@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://sporing.toten-transport.no/?gsin={trackingNumber}",
@@ -43,12 +44,12 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
-    ],
-    "discarded": [
-      "origin",
+      "scan_times",
       "destination",
       "postcodes"
+    ],
+    "discarded": [
+      "origin"
     ],
     "unavailable": []
   },
