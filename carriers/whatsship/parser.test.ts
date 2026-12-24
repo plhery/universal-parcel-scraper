@@ -183,6 +183,28 @@ describe('WhatsShip public order-reference parser', () => {
     )).toEqual(['MAIN_LINE_DEPART', 'MAIN_LINE_ARRIVE', 'MAIN_LINE_DEPART']);
   });
 
+  it("dates GOFO Canada's scans in British Columbia on the Pacific calendar WhatsShip writes them with", () => {
+    const row = (ProcessDate: string, ProcessContent: string, ProcessCity = 'Burnaby', ProcessProvince = 'British Columbia') =>
+      scan({ ProcessDate, ProcessTimezone: null, TrackNodeCode: null, ProcessContent, ProcessCity, ProcessProvince });
+    const data = reply([
+      row('2026-12-10T16:00:00', 'Arrived at local carrier', 'VANCOUVER', 'BRITISH COLUMBIA'),
+      row('2026-12-10T18:10:20', 'Arrived at GOFO Regional Hub'),
+      row('2026-12-11T09:05:10', 'Out for Delivery', '', ''),
+    ]);
+    data.Item.CountryCode = 'CA';
+    const read = parseWhatsShip(data, NUMBER);
+    expect(read.events!.map(({ time, local_time, time_zone, time_zone_basis }) => [time, local_time, time_zone, time_zone_basis])).toEqual([
+      ['2026-12-11T10:05:10-07:00', '2026-12-11T10:05:10', 'America/Vancouver', 'carrier'],
+      ['2026-12-10T19:10:20-07:00', '2026-12-10T19:10:20', 'America/Vancouver', 'carrier'],
+      // The line's own arrival before them keeps its digits.
+      [undefined, '2026-12-10T16:00:00', undefined, undefined],
+    ]);
+    expect(read).toMatchObject({ last_update: '2026-12-11T10:05:10-07:00', last_update_local: '2026-12-11T10:05:10' });
+    // Elsewhere GOFO's scans are at their place's own digits.
+    const calgary = reply([row('2026-12-10T18:10:20', 'Arrived at GOFO Regional Hub', 'Calgary', 'Alberta')]);
+    expect(parseWhatsShip(calgary, NUMBER).events![0]).not.toHaveProperty('time');
+  });
+
   it('dates a take-off on the clock of the airport it left when customs began in the landing\'s country ahead of it', () => {
     const local = (ProcessDate: string, TrackNodeCode: string, ProcessContent: string, ProcessCity = '', ProcessCountry = '') =>
       scan({ ProcessTimezone: null, ProcessDate, TrackNodeCode, ProcessContent, ProcessCity, ProcessCountry });

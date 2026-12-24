@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
@@ -12,6 +13,7 @@ import { calendarDay, countryCode, explicitOffsetTime, isoTime } from '../../cor
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { GOFO_CLOCK_ZONE } from '../gofo/parser.js';
 import { statusMap, whatsShipStatus } from './status.js';
 
 export const PROVIDER = 'WhatsShip';
@@ -167,6 +169,29 @@ function newestFirst(scans: Scan[]): Scan[] {
   return ordered;
 }
 
+const BRITISH_COLUMBIA = /,\s*British Columbia$/i;
+const BRITISH_COLUMBIA_ZONE = 'America/Vancouver';
+
+/**
+ * GOFO Canada's scans in British Columbia, from the first that names GOFO on: WhatsShip writes them on a calendar that
+ * still keeps the province on Pacific time, an hour before GOFO's own on Vancouver's clock, which stays on UTC-7. A scan
+ * that names no place, such as a round, is where the one before it was. Scans newest first.
+ */
+function gofoInBritishColumbia(scans: Scan[]): Scan[] {
+  let gofo = false;
+  let there = false;
+  for (const { event, local } of [...scans].reverse()) {
+    gofo ||= /\bGOFO\b/.test(event.description ?? '');
+    if (event.location) there = BRITISH_COLUMBIA.test(event.location);
+    const instant = gofo && there && local ? isoTime(event.local_time, GOFO_CLOCK_ZONE) : null;
+    if (!instant) continue;
+    const shown = DateTime.fromMillis(instant.timestamp, { zone: BRITISH_COLUMBIA_ZONE });
+    Object.assign(event, { local_time: shown.toFormat("yyyy-LL-dd'T'HH:mm:ss"), time: shown.toISO({ suppressMilliseconds: true }),
+      time_zone: BRITISH_COLUMBIA_ZONE, time_zone_basis: 'carrier' });
+  }
+  return scans;
+}
+
 /** Stages that show the parcel has moved. A customs filing or a problem can come before it has. */
 const MOVED: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 /** How long after the first movement an arrival is still that moment's record. */
@@ -228,7 +253,7 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   }
   if (!item.OrderTrackingDetails.length) throw new NoHistoryError(PROVIDER, 'WhatsShip lists the order without scans', { reason: 'listed' });
   const seen = new Set<string>();
-  const events = readLateArrivals(newestFirst(item.OrderTrackingDetails.map(scan))).map(({ event }) => event).filter(event => {
+  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(item.OrderTrackingDetails.map(scan)))).map(({ event }) => event).filter(event => {
     const key = JSON.stringify(event);
     if (seen.has(key)) return false;
     seen.add(key);
