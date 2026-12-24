@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { pduBareCode, pduStage, pduState } from './status.js';
@@ -137,6 +138,7 @@ export function parsePdu(payload: unknown, rawNumber: string): CarrierResult {
   const byState = stated !== undefined && STATE_DECIDES.has(stated.stage) && !carried;
   const stage = (byState ? stated.stage : scanned?.stage ?? stated?.stage) as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
+  const country = countryCode(text(record, 'destinationCountry', 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -145,6 +147,7 @@ export function parsePdu(payload: unknown, rawNumber: string): CarrierResult {
     last_update: latest.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(country ? { destination_country: country } : {}),
     events,
   };
 }

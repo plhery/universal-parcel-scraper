@@ -33,7 +33,8 @@ describe('PDU guest adapter', () => {
   it('reads the scans newest first, on the offset PDU states for each wall clock', () => {
     const result = parsePdu(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Entregado', last_update: '2026-03-12T15:20:00-05:00', delivered_at: '2026-03-12T15:20:00-05:00', expected_delivery: null });
+      last_status_text: 'Entregado', last_update: '2026-03-12T15:20:00-05:00', delivered_at: '2026-03-12T15:20:00-05:00', expected_delivery: null,
+      destination_country: 'CO' });
     expect(result.events!.map(event => [event.time, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-03-12T15:20:00-05:00', 'Entregado', 'SIGNED', 'delivered'],
       ['2026-03-12T07:05:00-05:00', 'Salida a Ruta', 'DELIVERY', 'out_for_delivery'],

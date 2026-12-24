@@ -48,11 +48,11 @@
       "status",
       "history",
       "provider_code",
-      "delivered_at"
+      "delivered_at",
+      "destination_country"
     ],
     "discarded": [
-      "origin_country",
-      "destination_country"
+      "origin_country"
     ],
     "unavailable": [
       "eta",
