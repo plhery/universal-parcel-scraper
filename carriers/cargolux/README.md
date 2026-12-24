@@ -25,7 +25,8 @@ Cargolux Italia, through the JSON service behind the track-and-trace page at car
 - A flight number ending in Z, or one the tracker marks as a truck, is a road feeder service.
 - A waybill the service does not hold comes back with an empty summary and no airports, read as
   not found. One it refuses is listed as invalid.
-- The agent, the goods' description, handling codes, weights and volumes are not read.
+- The product, such as `STANDARD`, is the service, and the stated weight is read in the kilograms
+  the reply names. The agent, the goods' description, handling codes and the volume are not read.
 
 ## Limitations
 

@@ -78,6 +78,7 @@ describe('Cargolux replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-06-30T13:34:00+02:00', expected_delivery: null, destination_country: 'ZA',
+      service_name: 'STANDARD', weight_kg: 3777.8,
       events: [
         { time: '2026-06-30T13:34:00+02:00', description: 'Delivered', location: jnb, ...at('DLV', 'delivered') },
         { time: '2026-06-29T17:37:00+02:00', description: 'Received from flight on CV2601 (12 of 37 pieces)', location: jnb, ...at('RCF', 'in_transit') },
@@ -92,8 +93,10 @@ describe('Cargolux replies', () => {
         { time: '2026-06-28T07:32:00+02:00', description: 'Received from flight on CV2601 (25 of 37 pieces)', location: jnb, ...at('RCF', 'in_transit') },
       ],
     });
-    // The agent, the goods, handling codes, weights and volumes stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/DSV|CONSOLIDATION|DGR|3777|31\.951/);
+    // The agent, the goods, handling codes and the volume stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/DSV|CONSOLIDATION|DGR|31\.951/);
+    // A weight in another unit is not read.
+    expect(parseCargolux(sample((tracking) => { tracking.unitOfMeasures = { weight: 'lb' }; }), SAMPLE)).not.toHaveProperty('weight_kg');
   });
 
   it('keeps the steps the tracker has not processed as planned, not as scans', () => {

@@ -89,7 +89,8 @@ function trackingOf(payload: unknown, waybill: string): Record<string, unknown> 
  * Reads the reply of `GET /api/track/awbs/?numbers=<waybill>` for one waybill. A waybill the
  * tracker does not hold comes back with an empty summary and no airports. Events carry the
  * station's own offset; steps the tracker has not processed yet are planned, not scans. The
- * agent, the goods' description, the handling codes, weights and volumes stay behind.
+ * summary's product is the service, and its stated weight is read while the tracker names kilograms.
+ * The agent, the goods' description, the handling codes and the volume stay behind.
  */
 export function parseCargolux(payload: unknown, waybill: string): CarrierResult {
   const tracking = trackingOf(payload, waybill);
@@ -133,7 +134,12 @@ export function parseCargolux(payload: unknown, waybill: string): CarrierResult 
     const key = JSON.stringify([scan.at, scan.code, scan.event.location, scan.event.description]);
     return !seen.has(key) && Boolean(seen.add(key));
   });
+  const product = optionalText(summary.product, 80);
+  const kilograms = isRecord(tracking.unitOfMeasures) && tracking.unitOfMeasures.weight === 'kg';
+  const weight = kilograms && typeof summary.statedWeight === 'number' ? summary.statedWeight : 0;
   const extra = {
+    ...(product ? { service_name: product } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
     ...(destinationCountry ? { destination_country: destinationCountry } : {}),
     ...(planned.length ? { planned_events: planned } : {}),
   };
