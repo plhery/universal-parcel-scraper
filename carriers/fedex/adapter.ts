@@ -89,12 +89,14 @@ const WORKER_BUSY_WAIT_MAX_MS = 2_000;
 const BROWSER_TIMEOUT_MS = 45_000;
 
 /**
- * A failure another address can answer: a refusal, a rate limit, a service or connection that failed.
- * A reply FedEx gave reads the same from anywhere.
+ * A failure another address can answer: a refusal, a rate limit, a service or connection that failed, or a page the
+ * service could not load. A reply FedEx gave reads the same from anywhere. Read by kind: a browser service that fails
+ * or can't be reached has error classes of its own.
  */
 function answerableElsewhere(error: unknown): boolean {
-  return error instanceof UpstreamHttpError || carrierErrorKind(error) === null
-    || error instanceof ChallengeError || error instanceof TransportError || error instanceof RateLimitedError;
+  const kind = carrierErrorKind(error);
+  return error instanceof UpstreamHttpError || kind === null
+    || kind === 'challenge' || kind === 'transport' || kind === 'rate_limited';
 }
 
 /** Waits `ms`, or rejects with the signal's reason once it ends. */

@@ -53,10 +53,11 @@ fallback')`.
    Google Chrome that has a window, on a residential address. The edge scores the address and
    the browser together: it accepts that Chrome there with a new context for every read,
    refuses the same Chrome on a datacenter address, and refuses the browser service's Firefox
-   in spells on either. The step runs after `trawl` fails with a refusal, a rate limit, or a
-   service or connection that failed, and only with 15 s of the lookup left; a reply FedEx
-   gave, such as a shipment the recipient must verify, is not asked for again. Without a
-   browser service it is the only browser step, with 45 s.
+   in spells on either. The step runs after `trawl` fails with a refusal, a rate limit, a page
+   that did not load, or a service or connection that failed, and only with 15 s of the lookup
+   left; a reply FedEx gave, such as a number it does not know or a shipment the recipient must
+   verify, is not asked for again. Without a browser service it is the only browser step, with
+   45 s.
    - It opens the tracking page for the number in a fresh context, under the Chrome's own
      user agent and client hints: an override sets the two at odds.
    - It reads the answer to the tracking call the page makes itself from Chrome's network

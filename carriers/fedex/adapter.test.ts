@@ -1085,6 +1085,24 @@ describe('FedEx lookup steps', () => {
       await expect(tracker().fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
       expect(read).toHaveBeenCalledOnce();
     }
+    // A page the service could not load, and a service that can't be reached: the Chrome is asked once and the service
+    // not again, also when the page fails on the read after a refusal.
+    const unloaded = () => Response.json({ tier: 3, status: 'error', reason: 'FedEx browser session could not complete tracking' });
+    for (const [replies, steps] of [
+      [[unloaded], ['trawl:transport']],
+      [[() => Response.json({ error: 'The page did not load' })], ['trawl:transport']],
+      [[() => { throw new TypeError('fetch failed'); }], ['trawl:transport']],
+      [[() => page([{ url: TRACK_API, status: 403, body: null }]), unloaded], ['trawl:challenge', 'trawl:transport']],
+    ] as const) {
+      fetcher.mockReset();
+      for (const reply of replies) fetcher.mockImplementationOnce(async () => reply());
+      read.mockClear();
+      const { recorder, records } = stepRecorder();
+      await expect(tracker(recorder).fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+      expect(records).toEqual([...steps, 'browser:ok', 'lookup:browser:ok']);
+      expect(fetcher).toHaveBeenCalledTimes(replies.length);
+      expect(read).toHaveBeenCalledOnce();
+    }
     // A reply FedEx gave reads the same from anywhere, and a read needs its time: neither reaches the Chrome.
     read.mockClear();
     fetcher.mockReset().mockImplementation(async () => page([{ url: TRACK_API, status: 200, body: 'not json' }]));
@@ -1092,6 +1110,10 @@ describe('FedEx lookup steps', () => {
     fetcher.mockReset().mockImplementation(async () => page([{ url: TRACK_API, status: 200,
       body: JSON.stringify({ output: { packages: [], errorList: [{ code: 'TRACKING.AUTHORIZATION.ERROR' }] } }) }]));
     await expect(tracker().fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ name: 'InputRequiredError' });
+    fetcher.mockReset().mockImplementation(async () => page([{ url: TRACK_API, status: 200, body: JSON.stringify({ output: {
+      packages: [{ trackingNbr: DELIVERED_NUMBER, errorList: [{ code: 'TRACKING.TRACKINGNUMBER.NOTFOUND' }] }] } }) }]));
+    await expect(tracker().fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'unknown', events: [] });
+    expect(fetcher).toHaveBeenCalledOnce();
     fetcher.mockReset().mockImplementation(async () => page([], '<html><body><h1>Access Denied</h1></body>'));
     await expect(tracker().fetch(DELIVERED_NUMBER, { budgetMs: 14_000 })).rejects.toMatchObject({ name: 'ChallengeError' });
     expect(read).not.toHaveBeenCalled();
