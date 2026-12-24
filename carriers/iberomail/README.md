@@ -25,7 +25,7 @@ under an S10 number of its own.
   wall clock and the Node lookup dates them from their place, else on Lisbon's clock.
 - A record whose rows carry no clock is Iberomail's summary: its last step is the status, with no
   history.
-- A delivery row is followed by the signatory's id and name, which the adapter leaves out.
+- A delivery row is followed by the signatory's id and name. The name is who signed; the id is left out.
 - The tracker page hides carrier names in the messages, from a list it loads; the adapter keeps the
   messages as the reply gives them.
 

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, IBEROMAIL_CLIENT_KEY, IBEROMAIL_LOOKUP } from './adapter.js';
 import { normalizeIberomailNumber, parseIberomail } from './parser.js';
 import { iberomailStage, statusMap } from './status.js';
@@ -89,8 +90,13 @@ describe('Iberomail replies', () => {
       ['2026-10-23T12:37:31', 'GRABADO', 'OFICINA CENTRAL', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('time' in event))).toBe(true);
-    // The signatory's id and name stay behind; the number is Iberomail's own, so there is no partner.
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|NOMBRE|DNI/);
+    // The signatory's id stays behind; the number is Iberomail's own, so there is no partner.
+    expect(result).toMatchObject({ signed_by: 'Synthetic Recipient' });
+    expect(viewerText(result)).not.toMatch(/Synthetic/);
+    expect(JSON.stringify(result)).not.toMatch(/NOMBRE|DNI/);
+    const payload = fixture(DOMESTIC) as { checkpoints: { message: string }[] }[];
+    for (const row of payload[0]!.checkpoints) row.message = row.message.replace(/DNI:.*$/, 'DNI: 00000000T NOMBRE: 00000000T');
+    expect(parseIberomail(payload, DOMESTIC)).not.toHaveProperty('signed_by');
     expect(result).not.toHaveProperty('delivery_tracking_number');
   });
 

@@ -19,6 +19,7 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{5,40}$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 // A delivery row names its signatory after the wording: "ENTREGADO con Firma:  DNI: … NOMBRE: …".
 const SIGNATORY = /[\s:]*\b(?:DNI|NIF|NIE|NOMBRE|NOME)\s*:.*$/is;
+const SIGNER = /\b(?:NOMBRE|NOME)\s*:\s*(.*?)\s*(?:\b(?:DNI|NIF|NIE)\s*:.*)?$/is;
 const PARTNER_NUMBER = /^[A-Z0-9]{4,40}$/;
 const MAX_TRACKINGS = 20;
 const MAX_ROWS = 300;
@@ -46,19 +47,21 @@ function wallClock(value: string): string {
   return `${day}T${parts[4]}:${parts[5]}:${parts[6] ?? '00'}`;
 }
 
-interface Row { index: number; event: CarrierEvent }
+interface Row { index: number; event: CarrierEvent; signer: string }
 interface Shipment { dated: Row[]; undated: string[]; partner: string; estimates: Record<string, unknown> }
 
 function rowOf(value: unknown, index: number): { row?: Row; undated?: string } {
   if (!isRecord(value)) return invalid('Iberomail returned an invalid row');
-  // The signatory's id and name stay behind.
-  const description = clean(text(value, 'message', 500).replace(SIGNATORY, ''), 300);
+  // The signatory's id stays behind; the name is who signed.
+  const message = text(value, 'message', 500);
+  const description = clean(message.replace(SIGNATORY, ''), 300);
+  const signer = clean(SIGNER.exec(message)?.[1] ?? '', 120);
   const clock = text(value, 'checkpoint_time', 40);
   if (!description) return {};
   if (!clock) return { undated: description };
   const location = text(value, 'location', 120);
   const staged = iberomailStage(description);
-  return { row: { index, event: {
+  return { row: { index, signer: /\p{L}{2}/u.test(signer) ? signer : '', event: {
     local_time: wallClock(clock), description, ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } } };
@@ -131,11 +134,12 @@ export function parseIberomail(payload: unknown, raw: string): CarrierResult {
   }
 
   // Newest first; of two rows at one clock, the reply's later one is the newer.
-  const events = dated.sort((a, b) => b.event.local_time!.localeCompare(a.event.local_time!) || b.index - a.index)
-    .map((row) => row.event);
+  const rows = dated.sort((a, b) => b.event.local_time!.localeCompare(a.event.local_time!) || b.index - a.index);
+  const events = rows.map((row) => row.event);
   // The proof of delivery noted after the delivery moves nothing, so the delivery stands under it.
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? rows.find((row) => row.event.stage === 'delivered' && row.signer)?.signer : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source } : {}),
@@ -144,6 +148,7 @@ export function parseIberomail(payload: unknown, raw: string): CarrierResult {
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...facts,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

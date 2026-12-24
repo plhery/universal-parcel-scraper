@@ -42,11 +42,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "provider_code",
       "offset_timestamps",
