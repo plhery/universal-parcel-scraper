@@ -46,7 +46,8 @@
       "event_details",
       "next_office",
       "item_category",
-      "postcodes"
+      "postcodes",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "location",
       "event_details",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [
       "next_office",

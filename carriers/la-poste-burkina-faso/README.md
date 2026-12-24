@@ -28,8 +28,8 @@ through the IPS Web Tracking page its tracking help page links to.
   `(Inb)` in the destination and `(EDI-received)` for a scan another post reported as data. The
   adapter maps the names without their leg. An inward scan gives the destination country.
 - The extra information's reason, measure and retention reason follow the event name after a
-  colon. The signatory, its image, the next office, the mail category and office postcodes are
-  dropped. An office the page names by number only gives just its country.
+  colon. The signatory of a delivered item is who signed. Its image, the next office, the mail
+  category and office postcodes are dropped. An office the page names by number only gives just its country.
 
 ## Limitations
 

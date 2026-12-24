@@ -29,6 +29,8 @@ const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/;
 // The details of the extra information that are kept: why an item was not
 // delivered, what happens next, and why it is held.
 const DETAIL = /^(?:Reason|Measure|Retention reason)\s*:\s*(.+)$/i;
+// Who signed for a delivered item, in the same cell.
+const SIGNATORY = /^Signatory\s*:\s*(.+)$/i;
 // An inward scan, in the country the item was sent to.
 const INWARD = /\(inb\)$/i;
 // A run of four or more digits, as an office's postcode is written.
@@ -87,17 +89,20 @@ function officeOf(text: string): string {
   return /\p{L}/u.test(office) ? office : '';
 }
 
-/** The extra information's kept details, one a line; anything else, such as who signed, is dropped. */
-function detailsOf(cell: Cheerio<AnyNode>): string[] {
+/** The extra information's kept details, one a line, and who signed; anything else is dropped. */
+function detailsOf(cell: Cheerio<AnyNode>): { details: string[]; signatory: string } {
   const copy = cell.clone();
   copy.find('br').replaceWith('\n');
-  return copy.text().split('\n').map((line) => DETAIL.exec(clean(line, 200))?.[1]).filter((detail): detail is string => Boolean(detail))
+  const lines = copy.text().split('\n').map((line) => clean(line, 200));
+  const details = lines.map((line) => DETAIL.exec(line)?.[1]).filter((detail): detail is string => Boolean(detail))
     .map((detail) => clean(detail, 120));
+  return { details, signatory: clean(lines.map((line) => SIGNATORY.exec(line)?.[1]).find(Boolean), 120) };
 }
 
-interface Scan { event: CarrierEvent; country: string | null; wording: string }
+interface Scan { event: CarrierEvent; country: string | null; wording: string; signatory: string }
 
-function scanOf(clock: string, countryName: string, office: string, wording: string, details: readonly string[]): Scan {
+function scanOf(clock: string, countryName: string, office: string, wording: string,
+  { details, signatory }: { details: readonly string[]; signatory: string }): Scan {
   if (!wording) throw new SchemaError(PROVIDER, 'La Poste Burkina Faso returned a scan without wording');
   const country = countryName ? countryCode(countryName) : null;
   const place = officeOf(office);
@@ -111,14 +116,15 @@ function scanOf(clock: string, countryName: string, office: string, wording: str
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, country, wording };
+  return { event, country, wording, signatory };
 }
 
 /**
  * The IPS Web Tracking page for one item: a heading naming it, then its scans,
  * oldest first. A code the tracker holds nothing for gets the page's notice
- * instead, which is not found. The next office is a plan, not a scan, and the
- * mail category and the second extra-information cell are not read.
+ * instead, which is not found. The extra information's signatory is who signed
+ * for a delivered item. The next office is a plan, not a scan, and the mail
+ * category and the second extra-information cell are not read.
  */
 export function parseLaPosteBurkinaFasoItem(html: string, rawNumber: string): CarrierResult {
   const number = normalizeLaPosteBurkinaFasoNumber(rawNumber);
@@ -156,6 +162,7 @@ export function parseLaPosteBurkinaFasoItem(html: string, rawNumber: string): Ca
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? current!.time ?? null : null;
+  const signedBy = stage === 'delivered' ? unique.find((scan) => scan.event === current)?.signatory : '';
   // An inward scan is recorded in the country the item was sent to.
   const destination = unique.find((scan) => scan.country && INWARD.test(scan.wording))?.country;
   return {
@@ -167,6 +174,7 @@ export function parseLaPosteBurkinaFasoItem(html: string, rawNumber: string): Ca
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
     events,
   };
 }

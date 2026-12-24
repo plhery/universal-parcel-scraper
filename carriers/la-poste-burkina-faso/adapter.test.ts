@@ -5,6 +5,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LA_POSTE_BURKINA_FASO_ITEM, LaPosteBurkinaFasoTracker } from './adapter.js';
 import { laPosteBurkinaFasoItemUrl, normalizeLaPosteBurkinaFasoNumber, parseLaPosteBurkinaFasoItem } from './parser.js';
 import { laPosteBurkinaFasoStage, statusMap } from './status.js';
@@ -48,9 +49,10 @@ describe('La Poste Burkina Faso tracking adapter', () => {
     // The delivery abroad has no offset, so it gives no delivery instant.
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Deliver item (Inb)', last_update: null, last_update_local: '2026-03-11T12:14:00', expected_delivery: null,
-      destination_country: 'FR', events: expect.any(Array) });
+      destination_country: 'FR', signed_by: 'SAMPLE PERSON', events: expect.any(Array) });
+    expect(viewerText(result)).not.toMatch(/SAMPLE PERSON/);
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location, event.description, event.stage])).toEqual([
-      // Who signed, the image and the office's postcode are dropped.
+      // The image and the office's postcode are dropped.
       ['2026-03-11T12:14:00', 'SAMPLE DELIVERY OFFICE, France', 'Deliver item (Inb)', 'delivered'],
       // An office named by its number alone gives only its country.
       ['2026-03-11T06:00:00', 'France', 'Receive item at delivery office (Inb)', 'in_transit'],
@@ -65,7 +67,7 @@ describe('La Poste Burkina Faso tracking adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events!.filter((event) => event.local_time).every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON|showImagePopup|sample\.jpg|99000|TOWN 0001/);
+    expect(JSON.stringify(result)).not.toMatch(/Signatory|showImagePopup|sample\.jpg|99000|TOWN 0001/);
   });
 
   it('reads mail from abroad held after a failed attempt in Burkina Faso, with the reason and the measure', async () => {
@@ -96,7 +98,7 @@ describe('La Poste Burkina Faso tracking adapter', () => {
       row('05/05/2026 10:31:07', 'Burkina Faso', 'SAMPLE TOWN', 'Deliver item (Inb)', 'Signatory : SAMPLE PERSON'),
     ].join('')), OUTBOUND);
     expect(delivered).toMatchObject({ status: 'delivered', delivered_at: '2026-05-05T10:31:07+00:00', last_update: '2026-05-05T10:31:07+00:00',
-      destination_country: 'BF' });
+      destination_country: 'BF', signed_by: 'SAMPLE PERSON' });
     expect(delivered).not.toHaveProperty('last_update_local');
     const unknown = parseLaPosteBurkinaFasoItem(withRows([
       row('05/05/2026 08:00:00', 'Burkina Faso', 'SAMPLE TOWN', 'Receive item from customer (Otb)'),
