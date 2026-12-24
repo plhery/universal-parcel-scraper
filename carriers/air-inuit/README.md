@@ -30,8 +30,8 @@ the shipment tracking page of its website.
 
 ## Limitations
 
-- The origin, destination, weight and pieces of the waybill and its goods are not kept. There is
-  no sender, recipient or proof of delivery.
+- The waybill's weight in kilograms is read. Its origin and destination stations, its pieces and
+  its goods are not kept. There is no sender, recipient or proof of delivery.
 - Waybills of other airlines that Air Inuit carries on, which its form takes with their own
   prefix, are refused: no public one is known to check the reply against.
 

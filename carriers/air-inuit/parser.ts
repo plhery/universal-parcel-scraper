@@ -102,6 +102,7 @@ export function parseAirInuit(body: unknown, waybill: AirInuitWaybill): CarrierR
   if (!newest) throw new NoHistoryError(PROVIDER, 'Air Inuit lists the waybill without history', { reason: 'listed' });
 
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
+  const weight = data.OriginalWeightKgs;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -109,6 +110,7 @@ export function parseAirInuit(body: unknown, waybill: AirInuitWaybill): CarrierR
     last_update: newest.time!,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     events,
   };
 }

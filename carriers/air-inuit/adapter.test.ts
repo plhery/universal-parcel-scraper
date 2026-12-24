@@ -84,7 +84,8 @@ describe('Air Inuit reply', () => {
     const result = parseAirInuit(sample, SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Picked up.', last_update: '2017-05-29T08:12:00-04:00', last_update_local: '2017-05-29T08:12:00',
-      expected_delivery: null });
+      expected_delivery: null, weight_kg: 40 });
+    expect(parseAirInuit({ ...sample, data: { ...sample.data, OriginalWeightKgs: 0 } }, SAMPLE)).not.toHaveProperty('weight_kg');
     expect(result.events).toEqual([
       { time: '2017-05-29T08:12:00-04:00', local_time: '2017-05-29T08:12:00', time_zone: 'America/Toronto', time_zone_basis: 'carrier',
         description: 'Picked up.', provider_code: '4', stage: 'delivered', stage_source: 'carrier_map' },
