@@ -3,7 +3,6 @@ import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import { roundCourierFields } from '../../core/result/courier.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -88,7 +87,7 @@ function tableNamed($: CheerioAPI, scope: Element, number: string, title: string
   });
 }
 
-interface Row { readonly local: string; readonly place: string; readonly description: string; readonly written: string }
+interface Row { readonly local: string; readonly place: string; readonly description: string }
 
 function rowsOf($: CheerioAPI, table: Element): Row[] {
   const rows = $(table).find('tr').toArray().slice(1)
@@ -103,8 +102,7 @@ function rowsOf($: CheerioAPI, table: Element): Row[] {
     if (!clock || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) {
       throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
     }
-    const written = clean($(cells[3]).text(), 500);
-    return { local, place: clean($(cells[2]).text(), 60), description: dyexpressText(written), written };
+    return { local, place: clean($(cells[2]).text(), 60), description: dyexpressText($(cells[3]).text()) };
   });
 }
 
@@ -149,8 +147,8 @@ export function parseDyexpress(body: string, raw: string, readAt = Date.now()): 
   const number = normalizeDyexpressNumber(raw);
   const $ = load(body);
   const { info, tracking, signed } = recordOf($, body, number);
-  const rows = rowsOf($, tracking).filter((row) => row.description);
-  const events: CarrierEvent[] = rows.map((row) => {
+  const rows = rowsOf($, tracking);
+  const events: CarrierEvent[] = rows.filter((row) => row.description).map((row) => {
     const staged = dyexpressStage(row.description);
     return {
       ...dated(row.local, row.place, readAt),
@@ -179,8 +177,7 @@ export function parseDyexpress(body: string, raw: string, readAt = Date.now()): 
     ...(origin ? { origin_country: origin } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(service ? { service_name: service } : {}),
-    ...(signer && signer !== NO_SIGNER ? { signed_by: signer } : {}),
-    ...roundCourierFields(events, (event) => rows[events.indexOf(event)]?.written),
+    ...(/\p{L}/u.test(signer) && signer !== NO_SIGNER ? { signed_by: signer } : {}),
     events,
   };
 }

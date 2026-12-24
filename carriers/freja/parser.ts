@@ -8,9 +8,9 @@
  * estimated arrival day (`lastETADate`, `YYYYMMDD`) when `eTAInactive` is `NO`. A number neither lookup holds answers
  * `success: false` with the error `Err001: TrackingId not found` or `Err001: SSCC not found`.
  *
- * The response also names the sender and recipient, the delivery postcode and town, who signed the delivery row and
- * the gross weight, which the page writes in kilograms. The sender's address and reference, the coordinates and the
- * number of units are not read.
+ * The response also gives the delivery postcode, town and country, and the gross weight, which the page writes in
+ * kilograms. The names it has keys for, the sender's address and reference, the coordinates and the number of units
+ * are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -94,23 +94,15 @@ function weightOf(value: unknown): number | null {
   return typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 1_000_000 ? weight : null;
 }
 
-/** Who sent it, who receives it and where, and who signed the delivery row once it is delivered. */
-function detailsOf(response: Record<string, unknown>, rows: readonly unknown[], delivered: boolean): Partial<CarrierResult> {
-  const sender = text(response.pickupName, 120);
-  const receiver = text(response.deliveryName, 120);
+/** The town, postcode and country under the page's "Delivery", and the weight. */
+function detailsOf(response: Record<string, unknown>): Partial<CarrierResult> {
   const address = [text(response.deliveryZipcode, 20), text(response.deliveryCity, 80)].filter(Boolean).join(' ');
   const country = countryCode(text(response.deliveryCountryCode, 2));
   const weight = weightOf(response.grossWeight);
-  const signer = delivered
-    ? rows.filter(isRecord).filter((row) => String(row.statusCode) === '21').map((row) => text(row.personToSign, 120)).find(Boolean)
-    : undefined;
   return {
-    ...(sender ? { sender_name: sender } : {}),
-    ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(weight === null ? {} : { weight_kg: weight }),
-    ...(signer ? { signed_by: signer } : {}),
   };
 }
 
@@ -168,7 +160,7 @@ export function parseFrejaReply(body: string, raw: string): CarrierResult | Frej
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: eta,
-    ...detailsOf(response, rows, stage === 'delivered'),
+    ...detailsOf(response),
     events,
   };
 }

@@ -35,17 +35,14 @@ describe('FREJA replies', () => {
       ]);
     expect(events!.every((event) => event.time === undefined)).toBe(true);
     expect(summary).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'POD archived',
-      last_update: null, last_update_local: '2026-03-06T08:12:40', expected_delivery: null, sender_name: 'Example Sender AB',
-      receiver_name: 'Example Receiver A/S', receiver_address: '7800 SKIVE', destination_country: 'DK', weight_kg: 120, signed_by: 'Example Signer' });
-    expect(viewerText(result as Exclude<typeof result, string>)).not.toMatch(/Example (?:Receiver|Signer)|7800/);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-REF|21000/);
+      last_update: null, last_update_local: '2026-03-06T08:12:40', expected_delivery: null,
+      receiver_address: '7800 SKIVE', destination_country: 'DK', weight_kg: 120 });
+    expect(viewerText(result as Exclude<typeof result, string>)).not.toContain('7800');
+    expect(JSON.stringify(result)).not.toMatch(/Example (?:Sender|Receiver|Signer)|EXAMPLE-REF|21000/);
   });
 
-  it('names a signer only once delivered, and reads no weight from a zero', () => {
-    const signed = { ...row('21', '2026-03-05', '13:45'), personToSign: 'Example Signer' };
-    expect(parseFrejaReply(shipment([signed], { grossWeight: 0 }), NUMBER)).toMatchObject({ signed_by: 'Example Signer' });
-    expect(parseFrejaReply(shipment([signed], { grossWeight: 0 }), NUMBER)).not.toHaveProperty('weight_kg');
-    expect(parseFrejaReply(shipment([row('54', '2026-03-06', '08:00', 'SKIVE'), signed]), NUMBER)).not.toHaveProperty('signed_by');
+  it('reads no weight from a zero', () => {
+    expect(parseFrejaReply(shipment([row('21', '2026-03-05', '13:45')], { grossWeight: 0 }), NUMBER)).not.toHaveProperty('weight_kg');
   });
 
   it('gives the estimated day the page shows until delivery', () => {

@@ -25,8 +25,7 @@ Kong, Macau, Singapore and India. Tracked through the query page on dy-express.c
   the basis. A row whose place names no city the firm serves keeps its wall clock alone.
 - The origin and destination come from the basic information's 始发站 and 目的地址, as 深圳出口 and 台北.
 - The signed-for block's 签收人 is who took a delivered parcel, unless the page writes 未知, unknown. The service is
-  the basic information's 物流方式. Phones and signers are taken out of a row's text; a courier a delivery round's row
-  names, or their phone, has its own field. The piece count is not kept.
+  the basic information's 物流方式. Phones and signers are taken out of a row's text. The piece count is not kept.
 
 ## Limitations
 

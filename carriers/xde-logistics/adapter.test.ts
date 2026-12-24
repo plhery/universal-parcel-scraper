@@ -65,7 +65,7 @@ describe('XDE Logistics HTTP adapter', () => {
     expect(parseXdeLogistics(changed('delivered', (body) => { body.history[0]!.reference = 'Sample Receiver, 0000 000 0001'; }), DELIVERED).signed_by).toBe('Sample Receiver');
   });
 
-  it('keeps a parcel waiting at a hub in transit, and reads the seller its pickup names', () => {
+  it('keeps a parcel waiting at a hub in transit, without the name its pickup refers to', () => {
     const result = parseXdeLogistics(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Received at hub', last_update: '2026-05-04T07:41:09+08:00', expected_delivery: null });
@@ -74,8 +74,9 @@ describe('XDE Logistics HTTP adapter', () => {
       ['Received at hub', 'Sample South Hub'],
       ['Picked at warehouse', null],
     ]);
-    expect(result).toMatchObject({ sender_name: 'Sample Seller', receiver_address: 'Sample Town, Sample Province' });
+    expect(result).toMatchObject({ receiver_address: 'Sample Town, Sample Province' });
     expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toContain('Sample Seller');
     expect(viewerText(result)).not.toMatch(/Sample (?:Town|Province)/);
   });
 

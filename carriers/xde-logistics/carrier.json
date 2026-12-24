@@ -39,7 +39,6 @@
       "event_details",
       "recipient_name",
       "signatory",
-      "sender_name",
       "destination"
     ],
     "scraped": [
@@ -47,7 +46,6 @@
       "history",
       "location",
       "delivered_at",
-      "sender_name",
       "recipient_name",
       "destination",
       "signatory"
@@ -61,6 +59,7 @@
       "service_name",
       "provider_code",
       "offset_timestamps",
+      "sender_name",
       "pickup_point",
       "proof_of_delivery",
       "delivery_tracking_number"

@@ -32,7 +32,10 @@
     "history",
     "location",
     "eta",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "destination_country",
+    "weight"
   ],
   "portal": {
     "url": "https://en.freja.com/online-services/track-and-trace-road/?{trackingNumber}",
@@ -55,15 +58,15 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "weight",
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "customer_reference",
       "parcel_count",
-      "weight",
-      "origin",
-      "destination",
-      "postcodes"
+      "origin"
     ],
     "unavailable": [
       "offset_timestamps"

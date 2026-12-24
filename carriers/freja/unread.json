@@ -14,5 +14,9 @@
   "response.senderref": "The sender's own reference.",
   "response.statuslogs[].statusText": "The row in the system's words: the ones the page shows are read.",
   "response.statuslogs[].systemEvent*": "The system's code of the row and its words: the ones the page shows are read.",
-  "response.volume": "The volume, for which a result has no field."
+  "response.volume": "The volume, for which a result has no field.",
+  "response.addresses[].*AddName": "By its key a name at the sender's or the recipient's address: no recorded reply shows one, and the page leaves it out.",
+  "response.pickupName": "By its key the sender's name: no recorded reply shows one, and the page leaves it out.",
+  "response.deliveryName": "By its key the recipient's name: no recorded reply shows one, and the page leaves it out.",
+  "response.statuslogs[].personToSign": "By its key who signed: no recorded reply shows one, and the page leaves it out."
 }

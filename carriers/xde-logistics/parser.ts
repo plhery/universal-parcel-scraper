@@ -66,14 +66,11 @@ export function xdeLogisticsLocation(status: string, reference: string): string 
   return /[A-Z]/i.test(place) ? place : '';
 }
 
-/** A person or shop a scan's reference names, without phone numbers. */
+/** Who a delivery's reference names, without phone numbers. */
 function named(reference: string): string {
   const name = clean(reference.replace(PHONE, ''), 120).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
   return /\p{L}/u.test(name) ? name : '';
 }
-
-// The pickup's scan, whose reference names the seller.
-const PICKUP = /^picked at\b/i;
 
 interface Scan { millis: number; event: CarrierEvent; reference: string }
 
@@ -155,7 +152,6 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
   const source = ended && ended !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const taker = stage === 'delivered' ? named(scans.find(({ event }) => event.stage === 'delivered')?.reference ?? '') : '';
-  const seller = named(scans.find(({ event }) => PICKUP.test(event.description!))?.reference ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -165,7 +161,6 @@ export function parseXdeLogistics(payload: unknown, requested: string): CarrierR
     ...(delivered ? { delivered_at: delivered } : {}),
     ...recipient,
     ...(taker ? { signed_by: taker } : {}),
-    ...(seller ? { sender_name: seller } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
