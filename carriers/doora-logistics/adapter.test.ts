@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DOORA_PAGE, dooraLookup, DooraTracker, lmsStage, normalizeDooraNumber, parseDooraReply, parseLmsTrackingPage } from './adapter.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -43,8 +44,19 @@ describe('Doora Logistics pages', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
       last_update_local: '2017-05-23T12:21:00', expected_delivery: null });
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    // The names, remarks and delivery partner stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Al\*\*ea|Mic\*|wgt|Manila|RAF/);
+    expect(result).toMatchObject({ sender_name: 'Al**ea', receiver_name: 'Mic**************iza', weight_kg: 2.11, delivery_carrier: 'raf-ph' });
+    // The partner tracks the parcel by Doora's own number.
+    expect(result).not.toHaveProperty('delivery_tracking_number');
+    expect(viewerText(result)).not.toContain('Mic*');
+    expect(JSON.stringify(result)).not.toMatch(/wgt|Manila|820/);
+  });
+
+  it('reads the delivery partner’s own number, and leaves out a partner it does not know', () => {
+    const handed = (name: string, number: string) => parseDooraReply(found.replace(/showHandedOverInfo\([^)]*\)/, `showHandedOverInfo('example.com', '${name}', '', '${number}')`), PUBLIC);
+    expect(handed('Yamato', '4000 0000 0001')).toMatchObject({ delivery_carrier: 'yamato', delivery_tracking_number: '400000000001' });
+    const unknown = handed('Sample Partner', '400000000001');
+    expect(unknown).toMatchObject({ delivery_tracking_number: '400000000001' });
+    expect(unknown).not.toHaveProperty('delivery_carrier');
   });
 
   it('skips flagged and repeated rows, keeps a day without a time and reads the archived layout', () => {

@@ -6,9 +6,11 @@
  * page's script draws a row in red when its `change_tr_color` flag is 1, as its staff tools mark a deleted scan. For a
  * number the LMS does not hold the table has the single row "Unregistered or Incorrect Tracking Number".
  *
- * EFS Asia's tracker runs the same LMS script, so the reading takes the provider's name. The shipper and consignee
- * names, the remarks (weights and towns) and the delivery partner the page names are not read.
+ * EFS Asia's tracker runs the same LMS script, so the reading takes the provider's name. The masked shipper and
+ * consignee names above the table are read, with the weight and the signatory a remark gives and the delivery partner
+ * the page's `showHandedOverInfo` call names; the remarks' towns and the partner's phone are not.
  */
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -43,6 +45,14 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 ]);
 const STATUS_MAP: CarrierStatusMap = { stage: (_code, wording) => STAGES.get(wording.toUpperCase()), gaps: [] };
 
+// The last statement of the page: the partner's site, name and phone, then the parcel's number there.
+const HANDED_OVER = /<script\b[^>]*>\s*showHandedOverInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'[^']*'\s*,\s*'([^']*)'/i;
+// Partners the page names by a short name that is not in the catalog's own names.
+const PARTNERS: ReadonlyMap<string, string> = new Map([['RAF', 'raf-ph']]);
+// "Act. wgt 2.11 kg", the weight measured at the pickup.
+const WEIGHT = /^Act\. wgt (\d{1,4}(?:\.\d{1,3})?) kg$/i;
+const SIGNED = /^Signed by (.*\p{L}.*)$/iu;
+
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
 
 /** A Doora number, upper case and without spaces. */
@@ -65,6 +75,23 @@ const attribute = (tag: string, name: string): string | undefined =>
 
 const cellsOf = (row: string, tag: 'td' | 'th'): string[] =>
   [...row.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)(?=<\\/${tag}>|<t[dhr]\\b|$)`, 'gi'))].map((cell) => textFromHtml(cell[1], 300));
+
+/** The value beside a label above the scan table, such as the masked consignee's name; '' without a letter. */
+function named(body: string, label: string): string {
+  const cell = new RegExp(`<th\\b[^>]*>\\s*${label}:\\s*</th>\\s*<td\\b[^>]*>([\\s\\S]*?)</td>`, 'i').exec(body)?.[1];
+  const value = textFromHtml(cell ?? '', 120);
+  return /\p{L}/u.test(value) ? value : '';
+}
+
+/** The carrier the parcel was handed to, when the catalog knows it, and its number there when it has one of its own. */
+function handedOver(body: string, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const [, , name = '', given = ''] = HANDED_OVER.exec(body) ?? [];
+  const partner = textFromHtml(name, 60);
+  const carrier = PARTNERS.get(partner.toUpperCase()) ?? (partner ? carrierIdFromName(partner) : undefined);
+  const reference = squeeze(textFromHtml(given, 64)).replace(/-/g, '');
+  return { ...(carrier ? { delivery_carrier: carrier } : {}),
+    ...(/^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/.test(reference) && reference !== number.replace(/-/g, '') ? { delivery_tracking_number: reference } : {}) };
+}
 
 /** A row's wall clock: its day, and its time when it has one. */
 function wallClock(provider: string, date: string, time: string): string {
@@ -98,7 +125,7 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
   const rows = table.split(/(?=<tr\b)/i).filter((row) => /^<tr\b/i.test(row));
   const headers = cellsOf(rows[0] ?? '', 'th');
   const column = (name: string) => headers.findIndex((cell) => cell.toLowerCase() === name.toLowerCase());
-  const [dateColumn, timeColumn, areaColumn, statusColumn, koreanColumn] = ['Date', 'Time', 'Area', 'Status', 'Status(KOR)'].map(column);
+  const [dateColumn, timeColumn, areaColumn, statusColumn, koreanColumn, remarkColumn] = ['Date', 'Time', 'Area', 'Status', 'Status(KOR)', 'Remarks'].map(column);
   if ([dateColumn, timeColumn, statusColumn].some((index) => index! < 0)) throw new SchemaError(provider, `${provider} changed its scan table`);
   const scans = rows.slice(1).filter((row) => /^tr\d+$/i.test(attribute(/^<tr\b[^>]*>/i.exec(row)![0], 'id') ?? ''));
   if (scans.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned too many rows`);
@@ -107,8 +134,12 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
     throw new SchemaError(provider, `${provider} returned a scan table without rows or its not-found answer`);
   }
 
+  // Doora's install keeps a row's remark in a hidden row, `remark_1` for `tr1`; EFS's in the row's own last cell.
+  const idOf = (row: string) => attribute(/^<tr\b[^>]*>/i.exec(row)![0], 'id') ?? '';
+  const hidden = new Map(rows.filter((row) => /^remark_\d+$/i.test(idOf(row))).map((row) => [idOf(row).slice(7), cellsOf(row, 'td')[0] ?? '']));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let weight: number | undefined, signer: string | undefined;
   for (const row of scans) {
     // The page draws a flagged row in red, as its staff tools mark a deleted scan.
     const flag = /<input\b[^>]*\bname\s*=\s*["']?change_tr_(?:color|val)\b[^>]*>/i.exec(row)?.[0];
@@ -126,6 +157,9 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
     if (seen.has(key)) continue;
     seen.add(key);
     const stage = lmsStage(description);
+    const remark = hidden.get(idOf(row).slice(2)) ?? (remarkColumn! >= 0 ? cells[remarkColumn!]! : '');
+    weight = Number(WEIGHT.exec(remark)?.[1]) || weight;
+    if (stage?.stage === 'delivered') signer = SIGNED.exec(remark)?.[1] ?? signer;
     events.push({ local_time: local, description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }
@@ -135,6 +169,7 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const sender = named(body, 'Shipper name'), recipient = named(body, 'Consignee name');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -142,6 +177,11 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
+    ...handedOver(body, number),
     events,
   };
 }

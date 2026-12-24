@@ -44,19 +44,23 @@
       "remarks",
       "delivery_partner",
       "delivery_tracking_number",
-      "office_contact_details"
+      "office_contact_details",
+      "weight",
+      "signatory"
     ],
     "scraped": [
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "sender_name",
       "recipient_name",
-      "customer_reference",
-      "remarks",
       "delivery_partner",
       "delivery_tracking_number",
+      "weight",
+      "signatory"
+    ],
+    "discarded": [
+      "customer_reference",
+      "remarks",
       "office_contact_details"
     ],
     "unavailable": [

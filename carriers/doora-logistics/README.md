@@ -21,14 +21,16 @@ lms.doora.co.kr.
   skipped.
 - Statuses are staged by the page's English wording: a few of the LMS's own words the shared rules miss are mapped, the
   rest go through the shared rules. The Korean status is read only when a row has no English one.
+- The masked shipper and consignee names are read, as are the weight in a remark and who signed, when a delivery's
+  remark says so. The page's script names the delivery partner and the number the parcel has there, which can be
+  Doora's own.
 - Times give no zone and are written in Korea and in the destination country: each keeps its wall clock in
   `local_time`.
 - EFS Asia's tracker runs the same LMS script; the reading takes the provider's name so it can serve that tracker too.
 
 ## Limitations
 
-- The remark (a weight, a town), the shipper and consignee names and the delivery partner the page names, with its
-  number and telephone, are not read. No delivery estimate.
+- The remark's town and the delivery partner's telephone are not read. No delivery estimate.
 - The page's script can resubmit a chosen reference (`search_ref`), for a reference several shipments share. Such a
   list has not been seen and is read as a schema error.
 

@@ -6,8 +6,7 @@
  * "Unregistered or Incorrect Tracking Number". Doora's reading of that page is used unchanged.
  *
  * EFS's install draws a scan row without the id (`tr1`, ...) Doora's gives it, and writes the remark in the row's last
- * cell rather than in a hidden row of its own: the rows are numbered first, as Doora's are. The shipper and consignee
- * names, the order number, the remarks (weights, towns, signatures) and the delivery partner the page names are not read.
+ * cell rather than in a hidden row of its own: the rows are numbered first, as Doora's are. The order number is not read.
  */
 import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';

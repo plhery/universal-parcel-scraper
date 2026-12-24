@@ -27,8 +27,7 @@ web.efs.asia.
 
 - No live sample is known: the found page is synthetic, in the row layout an open-source tracker's copy of an EFS page
   shows. The live check covers the route and its not-found answer.
-- The shipper and consignee names, the order number, the remarks and the delivery partner the page names, with its
-  number and telephone, are not read. No delivery estimate.
+- The order number, the remarks' towns and the delivery partner's telephone are not read. No delivery estimate.
 
 ## Numbers
 
