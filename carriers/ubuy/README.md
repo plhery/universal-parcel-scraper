@@ -24,8 +24,8 @@ ubuylogi.com.
   hand, so the order of the rows decides, not their clocks.
 - The warehouse's first row names SF Express's waybill. It is the delivery tracking number when SF Express's own
   rules take it.
-- SF Express's rows can name the courier with their mobile, or the delivering outlet's street. The adapter removes
-  them from the text.
+- SF Express's rows can name the courier with their mobile, who signed, or the delivering outlet's street. The
+  adapter removes them from the text; the courier and the signer are result fields.
 
 ## Limitations
 

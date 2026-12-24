@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, UbuyTracker, ubuyUrl } from './adapter.js';
 import { normalizeUbuyNumber, parseUbuy, ubuyText } from './parser.js';
 import { statusMap, ubuyStage, ubuyWording } from './status.js';
@@ -55,9 +56,15 @@ describe('UBUYLOGI tracking lookup', () => {
     expect(events.map((event) => event.stage)).not.toContain(undefined);
   });
 
-  it('keeps the SF courier\'s name and mobile and the outlet\'s street out of the result', () => {
+  it('reads the SF courier and who signed, and keeps them and the outlet\'s street out of the rows', () => {
     const result = parseUbuy(page('delivered'), NUMBER, READ_AT);
-    expect(JSON.stringify(result)).not.toMatch(/\*\*\*|13800000000|地址|某区/u);
+    expect(result).toMatchObject({ signed_by: '本人', courier_phone: '13800000000' });
+    expect(result).not.toHaveProperty('courier_name');
+    expect(viewerText(result)).not.toMatch(/\*\*\*|13800000000|地址|某区/u);
+    const named = parseUbuy(page('delivered').replace('<td>正在派送途中</td>', '<td>正在派送途中，快递员：示例某，电话：13900000001</td>')
+      .replace('电话：13800000000', '电话：'), NUMBER, READ_AT);
+    expect(named).toMatchObject({ courier_name: '示例某', courier_phone: '13900000001' });
+    expect(viewerText(named)).not.toMatch(/示例某|13900000001/u);
     expect(result.events!.map((event) => event.description)).toContain('快件到达【杭州某某店】');
     expect(ubuyText('正在派送途中，快递员：某某，电话：13800000000')).toBe('正在派送途中');
     expect(ubuyText('已签收，签收人是：某某。')).toBe('已签收。');

@@ -5,6 +5,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -31,7 +32,7 @@ const IN_CHINA = /(?:到达|抵达)中国|中国机场|顺丰/u;
 const IN_GERMANY = /【德国仓】|德国/u;
 // The warehouse's first row names the courier's waybill in China: "【德国仓】 国际运单已生成 单号SF…".
 const HANDOFF = /国际运单已生成\s*单号\s*([A-Za-z0-9]{8,30})/u;
-// The courier's name and mobile, the delivering outlet's street, who signed and any phone: none belongs in a row.
+// The courier's name and mobile, the delivering outlet's street, who signed and any phone: a row's text leaves them out.
 const COURIER = [
   /[，,]?\s*如有疑问请电联快递员\s*【[^】]*】/gu,
   /【[^】]*(?:电话|手机|联系方式)[^】]*】/gu,
@@ -130,16 +131,20 @@ export function parseUbuy(body: string, raw: string, readAt = Date.now()): Carri
   rows.forEach((row, index) => {
     if (IN_CHINA.test(row.said) && !row.said.includes('【德国仓】')) arrival = index;
   });
+  // The rows' whole texts: SF Express's name the courier and who signed.
+  const sentences = new Map<CarrierEvent, string>();
   const events: CarrierEvent[] = rows.flatMap((row, index) => {
     if (!row.description) return [];
     const china = arrival >= 0 && index <= arrival;
     const staged = ubuyStage(row.description);
-    return [{
+    const event: CarrierEvent = {
       ...dated(row.local, china ? CHINA : GERMANY, china ? 'destination' : 'carrier', readAt),
       local_time: row.local,
       description: row.description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    }];
+    };
+    sentences.set(event, row.said);
+    return [event];
   });
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const partner = partnerOf(rows, number);
@@ -153,6 +158,7 @@ export function parseUbuy(body: string, raw: string, readAt = Date.now()): Carri
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(rows.some((row) => IN_GERMANY.test(row.said)) ? { origin_country: 'DE' } : {}),
     ...(arrival >= 0 || partner.delivery_carrier ? { destination_country: 'CN' } : {}),
