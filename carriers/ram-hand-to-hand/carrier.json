@@ -29,7 +29,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.ram.co.za/track/{trackingNumber}",
@@ -41,27 +43,28 @@
       "history",
       "location",
       "customer_reference",
-      "recipient_name",
       "recipient_address",
-      "remarks"
+      "remarks",
+      "signatory",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "sender_name",
+      "remarks"
     ],
     "discarded": [
       "customer_reference",
-      "recipient_name",
-      "recipient_address",
-      "remarks"
+      "recipient_address"
     ],
     "unavailable": [
       "provider_code",
       "eta",
       "weight",
       "service_name",
-      "sender_name",
       "proof_of_delivery",
       "delivery_tracking_number",
       "offset_timestamps"

@@ -53,12 +53,12 @@
       "eta",
       "eta_window",
       "sender_name",
-      "delivered_at"
+      "delivered_at",
+      "delivery_instructions"
     ],
     "discarded": [
       "recipient_name",
-      "recipient_address",
-      "delivery_instructions"
+      "recipient_address"
     ],
     "unavailable": [
       "location"

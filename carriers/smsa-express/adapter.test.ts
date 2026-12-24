@@ -7,6 +7,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SMSA_ENDPOINT, SmsaTracker } from './adapter.js';
 import { parseSmsaApp, SMSA_APP_ENDPOINT } from './app.js';
 import { parseSmsa, smsaBranch, smsaScanStageOf, smsaSigner, smsaWording } from './parser.js';
@@ -61,11 +62,13 @@ describe('SMSA Express app service', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered cross-border history as instants with SMSA’s codes, the recipient and the signer, without the shipper, comments or the repeated scan', () => {
+  it('reads a delivered cross-border history as instants with SMSA’s codes, the shipper, the recipient and the signer, without the comments or the repeated scan', () => {
     const result = parseSmsaApp(app('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, Signed by: Sample Person', last_update: '2026-10-05T08:32:45Z', expected_delivery: null, weight_kg: 12.5,
-      destination_country: 'SA', receiver_name: 'Sample Person', signed_by: 'Sample Person' });
+      destination_country: 'SA', sender_name: 'Sample Shop', receiver_name: 'Sample Person', receiver_address: 'Example Town', signed_by: 'Sample Person',
+      delivered_at: '2026-10-05T08:32:45Z' });
+    for (const kept of ['Sample Person', 'Example Town']) expect(viewerText(result)).not.toContain(kept);
     expect(appRows(result)).toEqual([
       ['2026-10-05T08:32:45Z', 'DL', 'Delivered, Signed by: Sample Person', 'Example Town', 'delivered'],
       ['2026-10-05T06:06:00Z', 'OD', 'Out for Delivery', 'Example Town', 'out_for_delivery'],
@@ -84,7 +87,7 @@ describe('SMSA Express app service', () => {
       ['2026-09-17T21:10:00Z', 'PU', 'Shipment Picked up from the shipper.', 'Sample City', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    const rest = { ...result, receiver_name: undefined, signed_by: undefined, last_status_text: undefined, events: result.events?.slice(1) };
+    const rest = { ...result, sender_name: undefined, receiver_name: undefined, signed_by: undefined, last_status_text: undefined, events: result.events?.slice(1) };
     expect(JSON.stringify(rest)).not.toMatch(/Sample Person|Sample Shop|SAMPLE-REF|SYNTHETIC|Sample Courier|PIN Verified|0500000000|Signed|Forward|"AE"|2026-09-17T10:29/);
   });
 
@@ -117,6 +120,8 @@ describe('SMSA Express app service', () => {
     expect(parseSmsaApp(app('in-transit').replace('<EDD>10/14/2026</EDD>', '<EDD>10/12/2026</EDD>'), TRANSIT).expected_delivery).toBe('2026-10-12');
     const odd = parseSmsaApp(app('delivered').replace('<ShipmentWeight>12.5</ShipmentWeight>', '<ShipmentWeight>12,5 KG</ShipmentWeight>')
       .replace('<ShipmentDestCountry>SA</ShipmentDestCountry>', '<ShipmentDestCountry>Saudi</ShipmentDestCountry>'), DELIVERED);
+    const starred = parseSmsaApp(app('delivered').replace('>Sample Shop<', '>Sa*** Sh**<').replace('<ShipmentDestCity>Example Town<', '<ShipmentDestCity> - <'), DELIVERED);
+    for (const field of ['sender_name', 'receiver_address']) expect(starred).not.toHaveProperty(field);
     expect(odd).not.toHaveProperty('weight_kg');
     expect(odd).not.toHaveProperty('destination_country');
   });

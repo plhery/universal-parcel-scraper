@@ -33,9 +33,9 @@ request in English and reads the order's rows: a date, a time, a wording and a n
 - A row's wording has a stage only once `statuses.json` records it.
 - The page shows each row's note under its wording. A note names where the row happened, a town
   or a facility, and on a delivery where the parcel was left after " - ", as "Town - Door"; it is
-  kept as written as the row's place. A note with a digit, a comma or more than four words to a
-  side is a remark, and follows the wording in brackets. The delivery photos and the driver's and
-  delivery address's coordinates are never read.
+  kept as written as the row's place, and where the parcel was left is the `delivery_note` too. A
+  note with a digit, a comma or more than four words to a side is a remark, and follows the wording
+  in brackets. The delivery photos and the driver's and delivery address's coordinates are never read.
 
 ## Limitations
 

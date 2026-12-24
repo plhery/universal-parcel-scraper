@@ -169,6 +169,8 @@ export function parseSevenHours(payload: unknown, order: string): CarrierResult 
   const newest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // "Town - Door": what follows the town on a delivery is where the parcel was left.
+  const left = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.location?.split(' - ')[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -176,6 +178,7 @@ export function parseSevenHours(payload: unknown, order: string): CarrierResult 
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(left ? { delivery_note: left } : {}),
     events,
   };
 }

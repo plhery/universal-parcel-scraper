@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HermesTracker, parseHermesTrackingResponse } from './adapter.js';
 import { hermesStatus } from './status.js';
 
@@ -222,6 +223,20 @@ describe('Hermes no-data response', () => {
     ));
     expect(serialized).not.toContain('Beispielweg');
     expect(serialized).not.toContain('4711');
+  });
+
+  it('gives the place the recipient allowed the delivery to be left at', () => {
+    const permitted = (abstellgenehmigung: unknown) => {
+      const payload = delivered();
+      bodyOf(payload).abstellgenehmigung = abstellgenehmigung;
+      return parseHermesTrackingResponse(payload, DELIVERED_NUMBER);
+    };
+    const result = permitted({ erteiltUm: '2026-08-04 18:20', abstellort: ' Gartenhaus  hinter der Musterhecke ' });
+    expect(result.delivery_note).toBe('Gartenhaus hinter der Musterhecke');
+    expect(viewerText(result)).not.toContain('Gartenhaus');
+    for (const none of [undefined, null, {}, { erteiltUm: null, abstellort: null }, { abstellort: ' - ' }, { abstellort: 'Garage, bitte 0170 0000000 anrufen' }]) {
+      expect(permitted(none)).not.toHaveProperty('delivery_note');
+    }
   });
 
   it('reads the planned day with its time window and drops it once delivered', () => {

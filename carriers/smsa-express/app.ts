@@ -23,6 +23,8 @@ const INVALID = /^Your AirWaybill Number (\S{1,64}) is not valid SMSA AirWaybill
 const REFUSED = /^Username or password is not correct/;
 const ESTIMATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
 const WEIGHT = /^\d{1,6}(?:\.\d{1,3})?$/;
+// Letters, and no masked name.
+const NAMED = /^[^*]*\p{L}[^*]*$/u;
 const CODE = /^[A-Za-z0-9-]{1,20}$/;
 // The fields a known shipment fills in; an unknown one names only the number.
 const SHIPMENT_FIELDS = ['EDD', 'ShipDate', 'ShipmentDestCity', 'ShipmentDestCountry', 'ShipmentOriginCity', 'ShipmentOriginCountry',
@@ -56,8 +58,8 @@ function estimate(value: string): string | null {
 /**
  * The app's reply for one airway bill: the shipment's details and its scans,
  * newest first, each with SMSA's code and an instant with an offset. The
- * details must name the airway bill asked. The recipient's name and the
- * delivery scan's signer are kept; the shipper, references, the delivery
+ * details must name the airway bill asked. The shipper, the recipient with
+ * their town and the delivery scan's signer are kept; references, the delivery
  * code and the scans' comments, which can hold a phone number, are dropped.
  */
 export function parseSmsaApp(xml: string, raw: string): CarrierResult {
@@ -132,7 +134,10 @@ export function parseSmsaApp(xml: string, raw: string): CarrierResult {
   const kilograms = WEIGHT.test(weight) ? Number(weight) : 0;
   const country = countryCode(text(details, 'ShipmentDestCountry', TRACK, 20));
   const recipient = text(details, 'RecepientName', TRACK, 100);
+  const town = text(details, 'ShipmentDestCity', TRACK, 80);
+  const sender = text(details, 'ShipmentShipper', TRACK, 100);
   const signer = smsaSignedBy(events, stage);
+  const deliveredAt = stage === 'delivered' ? scanned!.time : undefined;
   const branch = smsaBranch(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -144,7 +149,10 @@ export function parseSmsaApp(xml: string, raw: string): CarrierResult {
     expected_delivery: done ? null : smsaEstimate(estimate(text(details, 'EDD', TRACK, 20)), newest.time?.slice(0, 10)),
     ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...(NAMED.test(sender) ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(NAMED.test(town) ? { receiver_address: town } : {}),
+    ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(branch ? { pickup_point: branch } : {}),
     events,

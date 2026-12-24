@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CHILEXPRESS_PAGE, CHILEXPRESS_TOKEN_URL, CHILEXPRESS_TRACKING_URL, ChilexpressTracker } from './adapter.js';
 import { parseChilexpress } from './parser.js';
 import { chilexpressStage, statusMap } from './status.js';
@@ -153,7 +154,8 @@ describe('Chilexpress HTTP adapter', () => {
       ['2026-03-02T21:05:12', '0', 'registered', 'Orden de Transporte creada', 'SUCURSAL MODELO'],
     ]);
     expect(result.events!.every(event => !('time' in event))).toBe(true);
-    expect(result).toMatchObject({ signed_by: 'SYNTHETIC RECEIVER', receiver_address: 'CA********************, VILLA EJEMPLO' });
+    expect(result).toMatchObject({ signed_by: 'SYNTHETIC RECEIVER', receiver_address: 'CA********************\nVILLA EJEMPLO' });
+    for (const kept of ['SYNTHETIC RECEIVER', 'CA****']) expect(viewerText(result)).not.toContain(kept);
     expect(result).not.toHaveProperty('receiver_name');
     const kept = JSON.stringify(result);
     for (const dropped of ['11111111', 'Folio', 'RUTA', 'LOCAL', '990000000100']) {
@@ -163,6 +165,9 @@ describe('Chilexpress HTTP adapter', () => {
     for (const row of unnamed.ListTracking!) row.gls_recibe = ' - ';
     unnamed.ListTracking![0]!.gls_destinatario = 'JANE EXAMPLE';
     expect(parseChilexpress(unnamed, DELIVERED)).toMatchObject({ receiver_name: 'JANE EXAMPLE' });
+    expect(viewerText(parseChilexpress(unnamed, DELIVERED))).not.toContain('JANE EXAMPLE');
+    unnamed.DatosOT!.direccionCalle = '**********';
+    expect(parseChilexpress(unnamed, DELIVERED).receiver_address).toBe('VILLA EJEMPLO');
     expect(parseChilexpress(unnamed, DELIVERED)).not.toHaveProperty('signed_by');
   });
 

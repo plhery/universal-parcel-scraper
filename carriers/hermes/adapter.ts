@@ -34,6 +34,14 @@ function senderOf(body: JsonObject): string {
   return [dealer.name, sender.shopname, sender.name].map((value) => clean(value, 120)).find(Boolean) ?? '';
 }
 
+/** Where the recipient allowed the crew to leave the delivery, as myhes.de shows it back to them. */
+function safePlace(body: JsonObject): string {
+  const permission = isRecord(body.abstellgenehmigung) ? body.abstellgenehmigung : {};
+  const place = clean(permission.abstellort, 160);
+  // A free text: one with a long number may hold a telephone.
+  return /\p{L}/u.test(place) && !/\d{5}/.test(place.replace(/[\s/().-]/g, '')) ? place : '';
+}
+
 function clock(value: unknown): string {
   const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(clean(value, 16));
   if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return '';
@@ -112,6 +120,7 @@ export function parseHermesTrackingResponse(
     ? hermesStatus(meaningfulEvents[0].statusId, meaningfulEvents[0].description)
     : 'pending';
   const sender = senderOf(body);
+  const place = safePlace(body);
   // Once delivered, `lieferdatum` is the delivery day, not an estimate.
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   return {
@@ -122,6 +131,7 @@ export function parseHermesTrackingResponse(
     last_update: events[0]?.time || null,
     expected_delivery: status === 'delivered' ? null : estimateOf(order),
     ...(sender ? { sender_name: sender } : {}),
+    ...(place ? { delivery_note: place } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(deliveryNote !== requested ? { canonical_tracking_number: deliveryNote } : {}),
     timezone: 'Europe/Berlin',

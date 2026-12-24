@@ -38,8 +38,8 @@ makes.
 - A parcel going back is closed under its waybill, `RETURN TO SENDER ON` another one, and the lines
   after it end in `(Returned on …)`: they are the way back, whose `DELIVERED` is the parcel returned
   and whose receiver is no signatory. The return's own waybill is not kept.
-- A collection's lines name the sender, whose premises are left out, and the courier, so the map reads
-  them by their opening words: the request and the courier's assignment are registered, the courier's app recording the
+- A collection's lines name the sender, who is the `sender_name` and whose premises are left out, and
+  the courier who collects, so the map reads them by their opening words: the request and the courier's assignment are registered, the courier's app recording the
   collection is the acceptance, and a collection the courier could not make is no delivery attempt.
   `CONSIGNED` is the acceptance too, unless a collection was asked for: the parcel then waits at
   the sender's.

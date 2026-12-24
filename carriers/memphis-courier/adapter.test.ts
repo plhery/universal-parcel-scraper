@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MemphisTracker } from './adapter.js';
 import { memphisUrl, normalizeMemphisNumber, parseMemphis, parseMemphisReply } from './parser.js';
 import { memphisStage, statusMap } from './status.js';
@@ -109,6 +110,7 @@ describe('Memphis Courier guest adapter', () => {
     }), NUMBER);
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Entregue (Recebido na portaria)', receiver_address: '00000-000 Cidade Exemplo, XX' });
+    expect(viewerText(result)).not.toContain('00000-000');
     expect(parseMemphis(changed(h => { h.destCep = null; h.destEstado = ''; }), NUMBER).receiver_address).toBe('Cidade Exemplo');
     for (const totalWeight of [0, -1, '0.75', null, Number.NaN, 20_000]) expect(parseMemphis(changed(h => { h.totalWeight = totalWeight; }), NUMBER).weight_kg).toBeUndefined();
   });

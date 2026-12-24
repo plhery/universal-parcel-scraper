@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, RAM_API, RamTracker } from './adapter.js';
 import { normalizeRamNumber, parseRam, ramLine } from './parser.js';
 import { ramMappedStage, ramStage, statusMap } from './status.js';
@@ -69,6 +70,8 @@ describe('RAM HTTP adapter', () => {
       // The proof of delivery, filed hours later, leaves the delivery the status line.
       last_status_text: 'DELIVERED, RECEIVED BY SAMPLE PERSON', last_update_local: '2026-03-05T10:30:00', expected_delivery: null,
       signed_by: 'SAMPLE PERSON' });
+    expect(result).not.toHaveProperty('sender_name');
+    expect(viewerText(result)).not.toContain('SAMPLE PERSON');
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage ?? null])).toEqual([
       ['2026-03-05T19:30:00', 'POD CAPTURED', null],
       ['2026-03-05T17:30:00', 'POD RETURNED', null],
@@ -113,7 +116,10 @@ describe('RAM HTTP adapter', () => {
     expect(ramLine('Synthetic note')).toEqual({ description: 'Synthetic note' });
   });
 
-  it('reads a collection as the order RAM waits on until the courier collects it, a failed one included', () => {
+  it('reads a collection as the order RAM waits on until the courier collects it, a failed one included, and its sender', () => {
+    const collected = (sender: string) => parseRam({ waybillNo: IN_TRANSIT, groups: [{ date: '8 June 2026', events: [{ time: '09:00', description: `COLLECTION REQUESTED BY ${sender} (SAMPLE ESTATE )` }] }] }, IN_TRANSIT);
+    // Bob Go is the platform a shop books RAM through.
+    expect(collected('BOB GO')).not.toHaveProperty('sender_name');
     const result = parseRam({ waybillNo: IN_TRANSIT, groups: [
       { date: '8 June 2026', events: [
         { time: '09:00', description: 'CONSIGNED IN Client Site.' },
@@ -126,7 +132,9 @@ describe('RAM HTTP adapter', () => {
         { time: '16:00', description: 'ITEMS SCANNED INTO HUB FROM COLLECTION IN Exampleville Hub, Sampleton.' },
       ] },
     ] }, IN_TRANSIT);
-    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', sender_name: 'SAMPLE SENDER' });
+    // The courier who collects is not the one on the delivery round.
+    expect(result).not.toHaveProperty('courier_name');
     expect(result.events!.map((event) => [event.description, event.location ?? null, event.stage ?? null, event.stage_source ?? null])).toEqual([
       ['ITEMS SCANNED INTO HUB FROM COLLECTION', 'Exampleville Hub, Sampleton', 'in_transit', 'carrier_map'],
       ['RAMMobile Collected by SAMPLE, COURIER', null, 'accepted', 'carrier_map'],

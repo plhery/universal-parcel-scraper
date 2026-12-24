@@ -49,14 +49,16 @@
       "location",
       "remarks",
       "proof_of_delivery",
-      "coordinates"
+      "coordinates",
+      "delivery_detail"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "location",
-      "remarks"
+      "remarks",
+      "delivery_detail"
     ],
     "discarded": [
       "proof_of_delivery",

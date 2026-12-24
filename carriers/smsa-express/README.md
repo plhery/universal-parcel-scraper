@@ -29,15 +29,15 @@ its tracking page as a fallback.
 
 ## Notes
 
-- The app's service dates each scan with an offset, `+00:00`, which events keep in `time`. The
-  page shows the same scans three hours later, as Saudi clocks, for scans in Kuwait and the UAE
+- The app's service dates each scan with an offset, `+00:00`, which events keep in `time`, the
+  delivery's in `delivered_at` too. The page shows the same scans three hours later, as Saudi clocks, for scans in Kuwait and the UAE
   as well. Its events keep `local_time` with no offset, and the result `last_update_local`.
 - The service's codes, such as `HOP` or `BTRO`, are the events' `provider_code`. The map reads the
   wording, which the page shares, since a code comes in variants such as `DEX93-5`.
 - The delivery scan goes on with `Signed by:` and the signer. The scan keeps that wording, is
-  staged without it, and gives `signed_by`. The app's reply gives the recipient's name. Its
-  shipper, reference and delivery code are not kept, nor the scans' comments, which can hold a
-  phone number, nor each scan's country code, which reads `SA` for scans abroad too. The delivery
+  staged without it, and gives `signed_by`. The app's reply gives the shipper and the
+  recipient's name and town. Its reference and delivery code are not kept, nor the scans' comments,
+  which can hold a phone number, nor each scan's country code, which reads `SA` for scans abroad too. The delivery
   code is checked at the door, not at a pickup point.
 - The branch a parcel waits at is named only in the wording of that scan, by its district and street
   after "SMS sent at". That is the pickup point, while it waits there or once it was collected there.

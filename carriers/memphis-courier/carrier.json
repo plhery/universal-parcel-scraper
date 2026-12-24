@@ -28,7 +28,8 @@
     "history",
     "location",
     "provider_code",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://clients.memphiscourier.com.br/",
@@ -52,12 +53,12 @@
       "location",
       "provider_code",
       "weight",
-      "postcodes"
+      "postcodes",
+      "destination",
+      "remarks"
     ],
     "discarded": [
       "parcel_count",
-      "destination",
-      "remarks",
       "progress_rail",
       "customs_documents"
     ],

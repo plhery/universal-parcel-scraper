@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SEVEN_HOURS_LOOKUP } from './adapter.js';
 import { normalizeSevenHoursNumber, parseSevenHours, SEVEN_HOURS_APPLICATION_ID, sevenHoursOrderId } from './parser.js';
 import { statusMap } from './status.js';
@@ -164,6 +165,15 @@ describe('7 Hours Express replies', () => {
       'Sample Town - ', `${'Example '.repeat(7)}Town`, 'A'.repeat(61), 'Sample, Town', '', ' ', 42, null, ['Sample Town']]) {
       expect(place(other), String(other)).toBeUndefined();
     }
+  });
+
+  it('gives where a delivery was left as its note, and no other row\'s', () => {
+    const at = (text: string, note: unknown) => parseSevenHours(reply([{ ...row('2026-11-20', '14:05'), text, note }]), OTHER);
+    const left = at('Delivered', 'Sample Town - Front Desk');
+    expect(left).toMatchObject({ status: 'delivered', delivery_note: 'Front Desk' });
+    expect(left.events![0]).toMatchObject({ location: 'Sample Town - Front Desk', description: 'Delivered' });
+    expect(viewerText(left)).not.toContain('Front Desk');
+    for (const other of [at('Delivered', 'Sample Town'), at('Delivered', ''), at('Out for Delivery', 'Sample Town - Door')]) expect(other).not.toHaveProperty('delivery_note');
   });
 
   it('reads a date and time only in the forms it knows', () => {

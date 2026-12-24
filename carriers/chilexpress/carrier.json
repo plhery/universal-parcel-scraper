@@ -35,7 +35,10 @@
     "service_name",
     "weight",
     "dimensions",
-    "pickup_point"
+    "pickup_point",
+    "signed_by",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://centrodeayuda.chilexpress.cl/pre-seguimiento/{trackingNumber}",
@@ -55,7 +58,10 @@
       "signature",
       "proof_of_delivery",
       "progress_rail",
-      "pickup_point"
+      "pickup_point",
+      "signatory",
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -67,7 +73,10 @@
       "weight",
       "dimensions",
       "destination",
-      "pickup_point"
+      "pickup_point",
+      "signatory",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

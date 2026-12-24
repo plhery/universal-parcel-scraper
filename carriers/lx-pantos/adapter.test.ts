@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PantosTracker } from './adapter.js';
 import { normalizePantosNumber, pantosBody, pantosDetailRequest, pantosShipment, parsePantos } from './parser.js';
 import { pantosStage, statusMap } from './status.js';
@@ -57,6 +58,10 @@ describe('LX Pantos tracker', () => {
       ['2026-04-27T13:22:00', 'CRT', 'registered', 'JAPAN'],
     ]);
     expect(result.events!.every(event => event.time === undefined)).toBe(true);
+  });
+
+  it('gives the consignee to the parcel\'s owner alone', () => {
+    expect(viewerText(parsePantos(shipment(), scans()))).not.toContain('NAWONSEOK');
   });
 
   it('finds the shipment by the delivering courier\'s number too', () => {

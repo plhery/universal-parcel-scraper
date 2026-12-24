@@ -100,8 +100,8 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 /** The recipient's name, and the delivery address with its street masked as the service gives it. */
 function recipient(order: Record<string, unknown> | null, rows: readonly unknown[]): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const name = rows.map((row) => (isRecord(row) ? clean(row.gls_destinatario, 120) : '')).find(named);
-  const street = order ? ['direccionCalle', 'dirNumero', 'dirComplemento'].map((key) => clean(order[key], 120)).filter(Boolean).join(' ') : '';
-  const address = [street, order ? clean(order.gls_cobertura, 80) : ''].filter(Boolean).join(', ');
+  const street = order ? ['direccionCalle', 'dirNumero', 'dirComplemento'].map((key) => clean(order[key], 120)).filter((part) => /[^*]/.test(part)).join(' ') : '';
+  const address = [street, order ? clean(order.gls_cobertura, 80) : ''].filter(Boolean).join('\n');
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 

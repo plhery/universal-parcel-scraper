@@ -48,6 +48,7 @@ const CLOSED = /^CLOSED IN (\S.*), RETURN TO SENDER ON [A-Z0-9]+$/;
 const ON_RETURN = /\s*\(Returned on [A-Z0-9]+\)[\s.]*$/i;
 // A collection's line names who asked for it, then the premises, which are the sender's address.
 const COLLECTION_PREMISES = /^(COLLECTION REQUESTED BY [^(]*[^(\s])\s*\([^()]*\)$/;
+const COLLECTION = /^COLLECTION REQUESTED BY (.+)$/;
 // RAM's word for the sender's premises and the platform a shop books RAM through, which name no place.
 const NO_PLACE = /^(?:client site|bob go)$/i;
 
@@ -145,6 +146,7 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   let signedBy: string | undefined;
+  let sender: string | undefined;
   // Newest first; the stable sort keeps the reply's order, turned round, within a minute.
   for (const { local, said } of scans.reverse().sort((left, right) => right.local.localeCompare(left.local))) {
     const { description, location, signer } = ramLine(said);
@@ -153,6 +155,8 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
     seen.add(key);
     const staged = ramStage(description);
     if (staged?.stage === 'delivered') signedBy ??= signer;
+    const requester = COLLECTION.exec(description)?.[1];
+    if (requester && !NO_PLACE.test(requester)) sender ??= requester;
     events.push({
       local_time: local,
       ...(location ? { location } : {}),
@@ -175,6 +179,7 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: shown.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

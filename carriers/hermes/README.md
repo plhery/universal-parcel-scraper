@@ -44,9 +44,10 @@ different company and tracking system from Hermes Germany's parcel network
   `shopname`, else `name`. Nothing else in `versenderdaten` is read.
 - The number alone unlocks the order, so treat it as a credential: never log it or put it in
   an issue.
-- Not used: the appointment/address endpoints on myhes.de — they return the recipient address
-  and drop-off permission, which we don't keep. The recipient block and `abstellgenehmigung`
-  in the order response are never read.
+- The place in the order's `abstellgenehmigung`, where the recipient allowed the delivery to be
+  left, is the `delivery_note`. One with a telephone in it is left out.
+- Not used: myhes.de's appointment endpoints, and its `empfaengerdaten` lookup, which gives the
+  recipient's name and address only for the order's postcode.
 
 ## Numbers
 
