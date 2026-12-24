@@ -43,9 +43,9 @@ A lookup that fails to reach the tracker or hangs gets one more try.
 
 ## Limitations
 
-- The proof of delivery is not read: its photos, signature and the recipient's name, some of them
-  behind the recipient's name and the sender's e-mail. The FedEx number the page shows on a return
-  is not read either.
+- The delivery's event gives where the parcel was left and who took it. The proof of delivery's
+  photos and signature are not read; some are behind the recipient's name and the sender's e-mail.
+- The FedEx number the page shows on a return is not read.
 
 ## Links
 

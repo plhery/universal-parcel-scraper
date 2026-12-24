@@ -109,6 +109,22 @@ function wording(code: string | undefined, event: Record<string, unknown>): stri
   return reason ? `${own}: ${reason}` : own;
 }
 
+// Where the page says a parcel was left, by the words it shows for its driver's choices.
+const LEFT_AT: ReadonlyMap<string, string> = new Map([['frontdoor', 'Front Door'], ['frontporch', 'Front Porch'], ['backdoor', 'Back Door'],
+  ['sidedoor', 'Side Door'], ['garage', 'Garage'], ['mailroom', 'Mailroom'], ['reception', 'Reception'], ['office', 'Office'],
+  ['warehouse', 'Warehouse'], ['other', 'Other']]);
+
+/** The first value filled and not masked, as the page picks it. */
+const unmasked = (...values: unknown[]): string => values.map((value) => text(value, 120)).find((value) => value && !/[*＊]/.test(value)) ?? '';
+
+/** Where the parcel was left and who took it, which the page shows on the delivery's event. */
+function handover(event: Record<string, unknown>): Pick<CarrierResult, 'delivery_note' | 'signed_by'> {
+  const place = unmasked(event.receiptLocation, event.deliverLocation, event.deliveryLocation, event.deliveryLocationName, event.signLocation);
+  const signer = unmasked(event.receiverName, event.recipientName, event.consignee, event.consigneeName);
+  const note = LEFT_AT.get(place.replace(/[^a-z0-9]/gi, '').toLowerCase()) ?? place;
+  return { ...(note ? { delivery_note: note } : {}), ...(signer ? { signed_by: signer } : {}) };
+}
+
 /** The row for one number: the events newest first, staged by their type or wording. */
 export function parseFimileReply(body: string, raw: string): CarrierResult {
   const number = normalizeFimileNumber(raw);
@@ -137,6 +153,7 @@ export function parseFimileReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sources = new Map<CarrierEvent, Record<string, unknown>>();
   for (const event of list) {
     if (!isRecord(event)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid event`);
     const code = eventCode(event);
@@ -152,9 +169,11 @@ export function parseFimileReply(body: string, raw: string): CarrierResult {
     const mapped = code ? fimileStage(code) : undefined;
     const worded = mapped || (code && fimileWording(code)) ? null : classifyWording(description, 'in_transit');
     const staged = mapped ? { stage: mapped, source: 'carrier_map' } : worded && worded.source !== 'none' ? worded : null;
-    events.push({ ...when, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
+    const scan: CarrierEvent = { ...when, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-      ...(code && fimileReturnAtWarehouse(code) ? { return_state: 'under_way' as const } : {}) });
+      ...(code && fimileReturnAtWarehouse(code) ? { return_state: 'under_way' as const } : {}) };
+    sources.set(scan, event);
+    events.push(scan);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -171,6 +190,7 @@ export function parseFimileReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(stage === 'delivered' && lead ? handover(sources.get(lead)!) : {}),
     events,
   };
 }

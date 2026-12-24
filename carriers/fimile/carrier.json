@@ -37,13 +37,17 @@
       "history",
       "location",
       "scan_times",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_instructions",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "delivery_instructions",
+      "signatory"
     ],
     "discarded": [
       "proof_of_delivery"
