@@ -30,7 +30,11 @@
     "history",
     "location",
     "delivered_at",
-    "eta"
+    "eta",
+    "provider_code",
+    "destination_country",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.uniuni.com/tracking/?no={trackingNumber}",
@@ -43,7 +47,10 @@
       "location",
       "delivered_at",
       "estimated_delivery",
-      "eta_window"
+      "eta_window",
+      "recipient_address",
+      "delivery_comments",
+      "contact_details"
     ],
     "scraped": [
       "status",
@@ -51,15 +58,19 @@
       "location",
       "delivered_at",
       "estimated_delivery",
-      "eta_window"
+      "eta_window",
+      "provider_code",
+      "destination_country",
+      "recipient_address",
+      "delivery_comments",
+      "sender_name"
     ],
     "discarded": [
       "inactive_legacy_estimates",
-      "detailed_delivery_prose",
-      "addresses",
       "coordinates",
       "operators",
-      "proof_images"
+      "proof_images",
+      "contact_details"
     ],
     "unavailable": []
   },

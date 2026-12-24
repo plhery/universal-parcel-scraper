@@ -29,7 +29,9 @@ images are excluded.
 
 A delivery or a failed attempt shows UniUni's detailed sentence (`pathInfo`), after the short English
 summary when the sentence does not hold it, and its address (`pathAddress`) becomes `receiver_address`.
-A "due to" that ends either without a reason is left out.
+A "due to" that ends either without a reason is left out. What the sentence on a delivery holds in brackets, where
+the driver left the parcel, is `delivery_note`. A shipper's name on the scans is the sender; an account number in its
+place is not.
 
 A scan's place is its city and province, UniUni's only field for where it was scanned. The
 province is not added to a city that already ends with it, as `Mississauga ON Canada`, and

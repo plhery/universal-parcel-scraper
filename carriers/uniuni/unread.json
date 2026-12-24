@@ -1,0 +1,15 @@
+{
+  "err_code": "The reply's own code, 1 beside SUCCESS; `status` says the same.",
+  "data.valid_tno[].state": "The code of the newest scan, which stands in the history.",
+  "data.valid_tno[].full_spath_info": "The history again, as one line.",
+  "data.valid_tno[].estimate_time": "An older estimate that UniUni's page no longer shows. The estimate service gives the current one.",
+  "data.valid_tno[].second_delivery_sn": "Empty in UniUni's replies, on a parcel handed to another courier too.",
+  "data.valid_tno[].orders_list[].*": "The pieces of a master shipment, for which the lookup is inconclusive.",
+  "data.valid_tno[].spath_list[].lat": "On most scans the recipient's door, not where the parcel was scanned.",
+  "data.valid_tno[].spath_list[].lng": "On most scans the recipient's door, not where the parcel was scanned.",
+  "data.valid_tno[].spath_list[].dateTime.offsetByGMT": "Read on a scan without corrected seconds. On the others the instant says it.",
+  "data.valid_tno[].spath_list[].operator": "The login or name of the staff member who wrote the scan.",
+  "data.valid_tno[].spath_list[].pathAddr": "The recipient's town or a warehouse of UniUni's on every scan, whichever place scanned the parcel.",
+  "data.valid_tno[].spath_list[].pathTime": "The scan's local clock written as if it were UTC. `dateTime` has the instant.",
+  "data[].delivery_estimate.estimated_delivery_date.day": "A changed reply made up by a test."
+}

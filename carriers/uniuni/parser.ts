@@ -28,6 +28,15 @@ function detailed(summary: string, detail: string): string {
 /** UniUni's words without the "due to" left at their end when it gives no reason: "Delivery failed due to". */
 const finished = (words: string): string => words.replace(/\s+due to[\s:.]*$/i, '');
 
+/** Where UniUni's driver left the parcel, as its sentence on the delivery ends: "Delivered. (Recipient's front door)". */
+const LEFT_AT = /^Delivered\. \((?!(?:handed|given|received|signed)\b)([^()]{3,200})\)$/i;
+
+/** The shipper's name on a scan, unless it is an account number. */
+function shipperName(value: unknown): string {
+  const name = typeof value === 'string' ? clean(value, 120) : '';
+  return /\p{L}{2}/u.test(name) && !/^\S*\d\S*$/.test(name) ? name : '';
+}
+
 /** Discovery only probes formats confirmed for individual parcels. */
 export function normalizeUniuniRecognitionNumber(raw: string): string {
   const number = normalizeUniuniNumber(raw);
@@ -131,6 +140,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
   const guesses: (ParsedTime | null)[][] = [];
   const seen = new Set<string>();
   let address = '';
+  let sender = '';
   const scans: unknown[] = item.spath_list;
   // The public client displays this oldest-first list in reverse. Keep that
   // sequence when the newest clock is incomplete, including equal-time scans.
@@ -152,6 +162,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
     const door = mapped?.stage === 'delivered' || mapped?.stage === 'failed_attempt';
     const description = door && !partner && typeof scan.pathInfo === 'string' ? detailed(summary, finished(clean(scan.pathInfo, 500))) : summary;
     if (door && !address && typeof scan.pathAddress === 'string') address = clean(scan.pathAddress, 300);
+    sender ||= shipperName(scan.shipper);
     const read = clock(scan.dateTime);
     const event: CarrierEvent = { description, ...(state === undefined ? {} : { provider_code: String(state) }), ...read,
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) };
@@ -175,8 +186,10 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
   const mapped = statuses[0];
   // UniUni delivers within the United States and Canada; the parcel names which.
   const country = item.country === 'US' || item.country === 'CA' ? item.country : undefined;
+  const note = mapped?.stage === 'delivered' ? LEFT_AT.exec(latest.description!)?.[1] : undefined;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: null, ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(country ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}), events: events.slice(0, 100) };
+    ...(country ? { destination_country: country } : {}), ...(sender ? { sender_name: sender } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(note ? { delivery_note: note } : {}), events: events.slice(0, 100) };
 }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, UniuniTracker } from './adapter.js';
 import { normalizeUniuniNumber, normalizeUniuniRecognitionNumber, parseUniuni } from './parser.js';
 import { uniuniStatus } from './status.js';
@@ -118,9 +119,10 @@ describe('UniUni parcel history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|pathTime|latitude|longitude|operator|estimate_time|second_delivery/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(scan => scan.location)),
-      delivered_at: Boolean(result.delivered_at) };
-    // An estimate belongs to the separate active-parcel fixture.
-    for (const capability of metadata.capabilities.filter((value: string) => value !== 'eta')) expect(evidence[capability], capability).toBe(true);
+      delivered_at: Boolean(result.delivered_at), provider_code: Boolean(result.events?.every(scan => scan.provider_code)),
+      destination_country: Boolean(result.destination_country), receiver_address: Boolean(result.receiver_address) };
+    // An estimate belongs to the separate active-parcel fixture, and a shipper's name to some parcels only.
+    for (const capability of metadata.capabilities.filter((value: string) => !['eta', 'sender_name'].includes(value))) expect(evidence[capability], capability).toBe(true);
   });
 
   it('keeps a partner courier\'s scans after a handover and a Uni Store drop-off', () => {
@@ -336,6 +338,28 @@ describe('UniUni parcel history', () => {
     expect(words({ description_en: `${sentence} due to`, pathInfo: `${sentence} due to ` })).toBe(sentence);
     expect(words({ description_en: `${sentence} due to`, pathInfo: `${sentence} due to no access to the building` }))
       .toBe(`${sentence} due to no access to the building`);
+  });
+
+  it('names the shipper of its scans, unless it is an account number', () => {
+    const read = (shipper: unknown) => {
+      const value = fixture();
+      for (const scan of value.data.valid_tno[0].spath_list) scan.shipper = shipper;
+      return parseUniuni(value, NUMBER).sender_name;
+    };
+    expect(read('Example Trading Co., Ltd.')).toBe('Example Trading Co., Ltd.');
+    for (const shipper of ['1000000000000000', 'SHOP_01', '', null]) expect(read(shipper), String(shipper)).toBeUndefined();
+  });
+
+  it('tells its owner alone where the driver left the parcel', () => {
+    const read = (pathInfo: string) => {
+      const value = fixture();
+      Object.assign(value.data.valid_tno[0].spath_list.at(-1), { description_en: 'Delivered', pathInfo });
+      return normalizeCarrierResult(parseUniuni(value, NUMBER));
+    };
+    const result = read("Delivered. (Recipient's front door)");
+    expect(result).toMatchObject({ delivery_note: "Recipient's front door", events: expect.arrayContaining([expect.objectContaining({ description: "Delivered. (Recipient's front door)" })]) });
+    expect(viewerText(result)).not.toContain('front door');
+    for (const words of ['Delivered', 'Delivered. ()', 'Delivered. (Handed to the recipient)']) expect(read(words), words).not.toHaveProperty('delivery_note');
   });
 
   it('uses the actual latest scan instead of a terminal summary and keeps failed attempts nonterminal', () => {
