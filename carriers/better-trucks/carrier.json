@@ -59,7 +59,8 @@
       "destination_country",
       "offset_timestamps",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "delivery_instructions"
     ],
     "discarded": [
       "progress_rail",

@@ -188,7 +188,7 @@ export function parseBetterTrucks(payload: unknown, raw: string): CarrierResult 
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  const takers = new Map<CarrierEvent, string>();
+  const takers = new Map<CarrierEvent, { taker: string; spot: string }>();
   for (const row of rows) {
     if (!isRecord(row)) invalid('Better Trucks returned an invalid scan');
     const event = projectRow(row);
@@ -197,7 +197,7 @@ export function parseBetterTrucks(payload: unknown, raw: string): CarrierResult 
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
-    takers.set(event, detailOf(row, 'ConsigneeName'));
+    takers.set(event, { taker: detailOf(row, 'ConsigneeName'), spot: detailOf(row, 'DropoffLocation') });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Every scan is an instant; newest first by the clock, the order stays stable.
@@ -208,7 +208,7 @@ export function parseBetterTrucks(payload: unknown, raw: string): CarrierResult 
   const stage = scan?.stage as Stage | undefined;
   const country = text(record(payload, 'address_to'), 'country', 8).toUpperCase();
   const destination = destinationOf(payload);
-  const taker = stage === 'delivered' ? takers.get(scan!) : '';
+  const { taker, spot } = (stage === 'delivered' && takers.get(scan!)) || {};
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scan!.stage_source } : {}),
@@ -218,6 +218,7 @@ export function parseBetterTrucks(payload: unknown, raw: string): CarrierResult 
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(destination ? { receiver_address: destination } : {}),
     ...(taker ? { signed_by: taker } : {}),
+    ...(spot ? { delivery_note: spot } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

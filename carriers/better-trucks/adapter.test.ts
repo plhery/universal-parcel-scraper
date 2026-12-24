@@ -12,6 +12,7 @@ import { adapter, BETTER_TRUCKS_API, betterTrucksLookupUrl, BetterTrucksTracker 
 import { normalizeBetterTrucksNumber, parseBetterTrucks } from './parser.js';
 import { betterTrucksStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'BTPA0123SMPL001';
 const IN_TRANSIT = 'BTS_0123SMPL002';
@@ -63,8 +64,9 @@ describe('Better Trucks HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered (Front Door)',
       last_update: '2026-07-08T14:42:05-05:00', delivered_at: '2026-07-08T14:42:05-05:00', destination_country: 'US',
-      receiver_address: 'Sampleton, TX 77999', signed_by: 'Jordan Sample',
+      receiver_address: 'Sampleton, TX 77999', signed_by: 'Jordan Sample', delivery_note: 'Front Door',
     });
+    expect(viewerText(result)).not.toMatch(/Jordan Sample|Front Door/);
     expect(result).not.toHaveProperty('receiver_name');
     expect(events(result)).toEqual([
       ['2026-07-08T14:42:05-05:00', 'Delivered (Front Door)', 'delivered', 'Sampleton, TX, 77999', 'DELIVERED'],
@@ -84,6 +86,7 @@ describe('Better Trucks HTTP adapter', () => {
     // A delivery that names nobody has no signatory.
     const unnamed = parseBetterTrucks(changed('delivered', (body) => { body.tracking_history.forEach((row) => { row.event_details = null; }); }), DELIVERED);
     expect(unnamed).not.toHaveProperty('signed_by');
+    expect(unnamed).not.toHaveProperty('delivery_note');
     expect(result).not.toHaveProperty('expected_delivery');
   });
 

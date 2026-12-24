@@ -38,7 +38,7 @@ through the lookup its tracking page makes.
 - The adapter reads the recipient's town and ZIP code, and who took a delivered parcel from the
   delivery scan's `ConsigneeName`. Where the parcel was left (`DropoffLocation`) or why a delivery
   failed (`FailureReason`) follows the scan's wording in brackets, and a scan's ZIP code ends its
-  place. The reply also gives the sender's town and ZIP code, the recipient's position, delivery
+  place. Where a delivered parcel was left is also `delivery_note`. The reply also gives the sender's town and ZIP code, the recipient's position, delivery
   photos and an estimate the page does not show, which are not read. The page names the Vinted Go
   point a parcel waits at, which the adapter does not read either.
 
