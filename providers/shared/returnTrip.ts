@@ -48,13 +48,14 @@ export function withReturnTrip(result: CarrierResult, carrier?: string | null): 
   } : {}) };
 }
 
-// JD's words for a parcel it stopped at the sender's request, "您的快件已拦截成功，正在退回寄件人".
-const STOPPED = /[拦攔]截成功[，,] ?正在退回/;
+// JD's words for a parcel it stopped at the sender's request, "您的快件已拦截成功，正在退回寄件人", and YTO's for one a
+// branch sends back, "您的快件已被【…】安排退回，退回原因：…".
+const STOPPED = /[拦攔]截成功[，,] ?正在退回|已被【[^】]{1,60}】安排退回/;
 
 /**
- * A provider's copy of a history in which JD stopped the parcel and sends it back. JD words its hubs' scans on the way
- * back as those on the way out ("您的快件已到达"), so the scans after the stop read as the way back (`returnLegStage`):
- * the recipient no longer gets the parcel.
+ * A provider's copy of a history in which JD or YTO stopped the parcel and sends it back. Both word their scans on the
+ * way back as those on the way out ("您的快件已到达", and "请您及时取件" to the sender at a station), so the scans after
+ * the stop read as the way back (`returnLegStage`): the recipient no longer gets the parcel.
  */
 export function withStoppedParcel(result: CarrierResult): CarrierResult {
   const events: CarrierEvent[] = Array.isArray(result.events) ? result.events : [];

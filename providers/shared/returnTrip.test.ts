@@ -103,7 +103,7 @@ describe('a provider copy of a USPS return', () => {
   });
 });
 
-describe('a provider copy of a parcel JD stopped', () => {
+describe('a provider copy of a parcel JD or YTO stopped', () => {
   const stopped = [
     scan('2026-10-05T01:30:00Z', '您的快件已离开的路上', 'in_transit'), scan('2026-10-05T01:00:00Z', '您的快件已到达', 'in_transit'),
     scan('2026-10-04T10:00:00Z', '您的快件已拦截成功，正在退回寄件人', 'exception'), scan('2026-10-04T05:00:00Z', '您的快件已到达', 'in_transit'),
@@ -116,6 +116,16 @@ describe('a provider copy of a parcel JD stopped', () => {
       ['exception', 'return'], ['exception', 'return'], ['exception', null], ['in_transit', null]]);
     const back = withStoppedParcel(answer([scan('2026-10-06T02:00:00Z', '您的快件已签收', 'delivered'), ...stopped], { status: 'delivered', current_stage: 'delivered' }));
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
+  it('reads a parcel a YTO branch sends back the same way, up to its wait at the sender\'s station', () => {
+    const read = withStoppedParcel(answer([scan('2026-10-06T05:00:00Z', '您的快件已到达[示例驿站]，请您及时取件', 'ready_for_pickup'),
+      scan('2026-10-06T01:00:00Z', '【示例市】的示例正在为您派件', 'out_for_delivery'),
+      scan('2026-10-04T10:00:00Z', '您的快件已被【示例市】安排退回，退回原因：发件人要求退回', 'exception'),
+      scan('2026-10-04T05:00:00Z', '您的快件已经到达【示例市】', 'in_transit')], { status: 'in_transit', current_stage: 'ready_for_pickup' }));
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(read.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([
+      ['exception', 'return'], ['exception', 'return'], ['exception', null], ['in_transit', null]]);
   });
 
   it('leaves a history the stop ends, or without one, as it is', () => {
