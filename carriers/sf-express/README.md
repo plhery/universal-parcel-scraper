@@ -57,6 +57,9 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   request to send it on to another address, accepted the same way, is a parcel on its way. Code `125` is a parcel
   waiting for collection: the courier put it in a Hive Box locker. A drone's take-off and landing (`1051`, `1061`)
   between two stations are in transit, not a flight that tells export clearance from import.
+- "Signed by 3rd party" is a delivery (code `80`), also when its brackets name a courier station: SF writes it for
+  whoever took the parcel, a company or a warehouse too, scans nothing afterwards, and has codes of its own for a
+  parcel that waits for collection.
 - Summary `expressState` `99` is broad transit, so a mapped latest scan wins over it. Other summary
   states win over the scan.
 - `scanDateTime` has no offset. Every scan's clock reads UTC+08:00, the time of mainland China,
