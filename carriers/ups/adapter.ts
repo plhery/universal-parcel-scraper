@@ -704,7 +704,8 @@ export function parseUPSTrackingResponse(
   // The ship-to address, else the delivery address, and who took a delivered parcel.
   const shipTo = [detail.shipToAddress, detail.deliveryAddress].map(postalAddress).find(Boolean) ?? '';
   const taker = delivered ? text(detail.receivedBy, 120) : '';
-  if (delivered) nameLeftAt(decider, text(detail.leftAt, 120));
+  const leftAt = delivered ? text(detail.leftAt, 120) : '';
+  nameLeftAt(decider, leftAt);
   // Never projected: the proof-of-delivery link, the access point's attention
   // name, hours and coordinates, and `senderShipperNumber`, an account number.
   return {
@@ -718,6 +719,7 @@ export function parseUPSTrackingResponse(
     ...(country ? { destination_country: country } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
     ...(taker ? { signed_by: taker } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(service ? { service_name: service } : {}),
     ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     events,
@@ -983,7 +985,8 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
   const shipTo = postalAddress(destination);
   const handover = delivered && isRecord(detail.deliveryInformation) ? detail.deliveryInformation : {};
   const taker = text(handover.receivedBy, 120);
-  nameLeftAt(decider, text(handover.location, 120));
+  const leftAt = text(handover.location, 120);
+  nameLeftAt(decider, leftAt);
   const service = isRecord(detail.service) ? clean(text(detail.service.description, 200).replace(/[®™℠]/g, ' '), 80) : '';
   const waitsThere = atAccessPoint(events);
   const pickupPoint = waitsThere ? apiAccessPoint(detail) : '';
@@ -1007,6 +1010,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
     ...(taker ? { signed_by: taker } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(dimensions ? { dimensions_text: dimensions } : {}),

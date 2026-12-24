@@ -76,7 +76,8 @@
       "delivery_partner",
       "signatory",
       "recipient_address",
-      "recipient_name"
+      "recipient_name",
+      "delivery_instructions"
     ],
     "discarded": [
       "proof_of_delivery"

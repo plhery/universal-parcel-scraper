@@ -145,7 +145,7 @@ that USPS's page does not find.
 - `receiver_address` is the ship-to address, else the delivery address: the street lines, then
   "City, ST 12345" when a state or province is named and "12345 City" otherwise. Once the parcel
   is delivered, `receivedBy` is `signed_by`, and where the courier left it (the page's `leftAt`, the
-  API's `deliveryInformation.location`) closes the delivering scan's words: "DELIVERED (Front Door)".
+  API's `deliveryInformation.location`) is `delivery_note` and closes the delivering scan's words: "DELIVERED (Front Door)".
   The API also names the destination, which becomes `receiver_name`.
 - `weight_kg` and `dimensions_text` come from the API, in the units its reply names.
 - A government agency's release and "A hold on your package has been resolved." move the parcel on

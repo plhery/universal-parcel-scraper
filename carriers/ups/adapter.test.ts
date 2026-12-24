@@ -7,6 +7,7 @@ import { resolveResult } from '../../core/result/resolve.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { STATUS_HOLD_MS, UPSStatusHeldError, UPSTracker, parseUPSTrackingHtml, parseUPSTrackingResponse, upsTrackingUrl } from './adapter.js';
 import { upsWorded } from './language.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -991,10 +992,12 @@ describe('UPS structured response', () => {
     // Where the courier left it closes the delivery's words, and only the delivery's.
     const left = parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED', '20260804 15:10:00'), scan('OT', 'Out For Delivery Today', '20260804 09:12:04')],
       { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY);
-    expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED (Front Door)',
+    expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED (Front Door)', delivery_note: 'Front Door',
       events: [{ description: 'DELIVERED (Front Door)', stage: 'delivered', provider_code: 'KB' }, { description: 'Out For Delivery Today' }] });
-    expect(parseUPSTrackingResponse(withScans([scan('OT', 'Out For Delivery Today', '20260804 09:12:04')], { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY)
-      .events?.[0]?.description).toBe('Out For Delivery Today');
+    expect(viewerText(left)).not.toContain('Front Door');
+    const onRound = parseUPSTrackingResponse(withScans([scan('OT', 'Out For Delivery Today', '20260804 09:12:04')], { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY);
+    expect(onRound.events?.[0]?.description).toBe('Out For Delivery Today');
+    expect(onRound).not.toHaveProperty('delivery_note');
     // A flat address with a US state, written as the page writes one.
     const flat = parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED', '20260804 15:10:00')], {
       shipToAddress: null, deliveryAddress: { streetAddress1: '1 Example Ave', streetAddress2: 'Suite 2', city: 'Example Town', state: 'NY', zipCode: '00000', country: 'US' },
