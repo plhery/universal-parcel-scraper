@@ -75,7 +75,8 @@ partner reported, from a label to an arrival abroad, so their wording decides.
 "Parcel arrival notified" is Helthjem's notice that the shop announced the parcel, a
 label rather than an arrival.
 A partner's transit scans relayed without a code are staged by their whole
-wording. "Shipment received in … systems (not arrive in …)", whatever partner and
+wording. China Post's, in Chinese on a line it flies, read as its own map reads them: "【…】退回", its
+exchange office sending the item back into China, is a problem. "Shipment received in … systems (not arrive in …)", whatever partner and
 place it names, is that partner's pre-advice, read as transit once the parcel has
 moved. A partner's "In transit" under the delivery code `FPX_D_SD` is a move
 toward the office that delivers, days before the round, so it reads as in
@@ -128,7 +129,10 @@ FedEx's or SF Express's check digit also passes, and recognition asks 4PX first 
 The range moves on as 4PX issues waybills. The feed answers the
 [GLS Spain](../gls-es/README.md) barcodes on 4PX's parcels to Spain too, `616873` and eight
 digits, with GLS Spain's scans and without the postcode GLS Spain asks for, so detection
-suggests 4PX first for them and recognition asks it. It also follows the Cainiao Express `DOFR…HD` numbers of parcels 4PX hands to
+suggests 4PX first for them and recognition asks it. Items 4PX sends from China through
+[Singapore Post](../singapore-post/README.md), `LF` or `LT` numbers ending in SG, are in 4PX's feed from its pickup on,
+days before Singapore Post has them: the number stays Singapore Post's and 4PX is its origin, asked while
+Singapore Post knows nothing of the item. It also follows the Cainiao Express `DOFR…HD` numbers of parcels 4PX hands to
 Cainiao Express in France, from the first mile; Cainiao answers them only once Cainiao
 Express has the parcel, without 4PX's leg. Aggregators name 4PX "4PX Express" for those, and
 that name is an alias, so their naming leads to this adapter, which still has to find the parcel.

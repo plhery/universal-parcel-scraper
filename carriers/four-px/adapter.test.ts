@@ -61,6 +61,14 @@ describe('4PX result projection', () => {
     expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body)).queryCodes).toEqual(['4XP00000000000001']);
   });
 
+  it('is the origin of the Singapore Post items it sends from China, which stay Singapore Post\'s', () => {
+    for (const number of ['LT000000005SG', 'LF000000005SG']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'singapore-post', confidence: 'high', origins: ['four-px'] });
+    }
+    // Another class, a failing check digit or another country's post.
+    for (const number of ['RT000000005SG', 'LT000000006SG', 'LT000000005CN']) expect(detectCarrierMatch(number).origins ?? [], number).not.toContain('four-px');
+  });
+
   it('keeps wrong-identity recognition replies distinct from the explicit missing result', async () => {
     const number = 'LP0000000000001CN';
     const missing = fixture('not-found'); missing.data[0].queryCode = number;
@@ -430,6 +438,10 @@ describe('4PX result projection', () => {
     ['FPX_O_DW', 'Departed from sorting center', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_O_RC', 'Arrived at departure transport hub', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_Q_ECC', 'Export customs clearance complete', 'in_transit', 'in_transit', 'carrier_map'],
+    // China Post's rows on a line it flies: export customs, an office, and the exchange office sending the item back.
+    ['FPX_Q_UEPC', '送交出口海关', 'in_transit', 'customs', 'carrier_map'],
+    ['', '邮件到达【示例市国际交换站】', 'in_transit', 'in_transit', 'carrier_map'],
+    ['', '【示例市国际交换站】退回', 'exception', 'exception', 'carrier_map'],
     ['FPX_C_WD', 'Hand over to airline failed-weight difference is too large', 'exception', 'exception', 'carrier_map'],
     ['FPX_C_CRLD', 'Hand over to airline failed-category restrictions: liquid', 'exception', 'exception', 'carrier_map'],
     ['FPX_C_SPQS', '4px received shipment.', 'in_transit', 'accepted', 'carrier_map'],

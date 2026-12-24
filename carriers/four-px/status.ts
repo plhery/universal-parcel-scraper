@@ -1,5 +1,6 @@
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap, type IntentionalStatusGap } from '../../core/status/statusMap.js';
+import { chinaPostRelayedStage } from '../china-post/status.js';
 import { DPD_DE_DAY_ANNOUNCEMENT } from '../dpd-de/status.js';
 
 const CODES = new Map<string, ClassifiedStatus>([
@@ -85,6 +86,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_O_DW', { status: 'in_transit', stage: 'in_transit' }], // Left the origin sorting centre.
   ['FPX_O_RC', { status: 'in_transit', stage: 'in_transit' }], // At the hub the line haul leaves from.
   ['FPX_O_NM', { status: 'in_transit', stage: 'in_transit' }], // At the origin facility, waiting for the line haul's pickup.
+  ['FPX_Q_UEPC', { status: 'in_transit', stage: 'customs' }], // China Post presenting the item to export customs.
   ['FPX_Q_ECC', { status: 'in_transit', stage: 'in_transit' }], // Export clearance complete; the parcel moves on.
   // The airline refused the parcel because its weight differed from the declared one: it stays at the origin
   // facility to be measured again, a problem to resolve rather than a step on the way.
@@ -256,8 +258,10 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
 const PRE_ADVICE = /^shipment received in \S+ systems \(not arrive in [^)]+\)$/;
 // Ecoscooting's missed delivery (LM_DELIVERY_FAILURE), its reason in brackets: "[Recipient not at home]".
 const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
+// On a line China Post flies, its rows come in Chinese and mostly without a code: they read as China Post's own map
+// reads them, the exchange office sending the item back ("【…】退回") as a problem.
 const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
-  ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
+  ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : chinaPostRelayedStage(wording));
 // iMile's rows after its station's name, "【Sample Station】": the parcel back at the station after a run, as iMile's own
 // map reads it (`readImileStationReturns` settles it against the row before), and its driver being given the parcel the
 // evening before the round, or a hub sending it on.

@@ -4826,6 +4826,11 @@
         "pattern": "^616873\\d{8}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^L[FT]\\d{9}SG$",
+        "confidence": "low",
+        "checksum": "s10"
       }
     ]
   },

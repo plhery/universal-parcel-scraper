@@ -26,7 +26,9 @@ scan's time is the result's `delivered_at`.
 
 ## Numbers
 
-Detection names Singapore Post for the UPU S10 form ending in SG when its check digit passes.
+Detection names Singapore Post for the UPU S10 form ending in SG when its check digit passes. Some `LF` and `LT`
+items are ones [4PX](../four-px/README.md) sends from China: 4PX is asked for them while Singapore Post knows nothing
+of the item.
 Parcels from China that Singapore Post delivers can also carry `CNSGS` and ten digits, which its
 tracker answers. No public sample shows that layout, so a low-confidence rule offers Singapore
 Post for it. Its next-day deliveries carry `SPNDD` and eight digits, and Speedpost Saver
