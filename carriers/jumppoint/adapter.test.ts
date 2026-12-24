@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, JUMPPOINT_API, JumppointTracker, jumppointLookupUrl } from './adapter.js';
 import { normalizeJumppointNumber, parseJumppoint } from './parser.js';
@@ -67,7 +68,9 @@ describe('Jumppoint HTTP adapter', () => {
     ]);
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('pickup_point');
-    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|0000 ?0000|SAMPLEORDER|請致電/);
+    expect(result).toMatchObject({ courier_name: 'Sample Courier', courier_phone: '00000000' });
+    expect(viewerText(result)).not.toMatch(/Sample Courier|00000000/);
+    expect(JSON.stringify(result)).not.toMatch(/0000 0000|SAMPLEORDER|請致電/);
     // A remark on a row that is no delivery names no signatory.
     const attempted = changed('delivered', (shipment) => { shipment.statusLogs.at(-1)!.status = 'UNDELIVERED'; });
     expect(parseJumppoint(attempted, DELIVERED)).not.toHaveProperty('signed_by');

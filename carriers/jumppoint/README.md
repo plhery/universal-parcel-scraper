@@ -37,7 +37,8 @@ Tracked through the lookup its tracking page makes.
 - A coded reason, such as nobody answering the door, is shown in the page's words. Any other
   remark stays as written and does not stage the row. A delivery's "signed by" remark gives who
   signed.
-- The courier's phone numbers, the merchant's order number and the pick-up point's phone and
+- The courier is named, with a phone, once the parcel is on its round.
+- The merchant's order number and the pick-up point's phone and
   opening hours are not kept. The pick-up point's name and address are kept while the parcel
   waits there and after it is collected.
 - Numbers of Jumppoint's international service, `JP`, two letters and ten digits, belong to

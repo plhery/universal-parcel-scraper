@@ -117,6 +117,18 @@ function pickupPoint(shipment: Record<string, unknown>): string {
   return name ? [name, address].filter(Boolean).join('\n') : '';
 }
 
+// A firm where the courier's name would stand.
+const FIRM = /jumppoint|\b(?:ltd|limited|express|logistics|company)\b/i;
+
+/** The courier the shipment names once it is on its round, with the number the page gives to call them. */
+function courierContact(shipment: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const contact = shipment.courierContact;
+  if (!isRecord(contact) || !stage || !['out_for_delivery', 'failed_attempt', 'delivered'].includes(stage)) return {};
+  const name = clean(contact.name, 80);
+  const phone = clean(contact.secondaryNum, 40);
+  return name && !FIRM.test(name) ? { courier_name: name, ...(phone ? { courier_phone: phone } : {}) } : {};
+}
+
 /** A refusal the reply words itself: a failed reCAPTCHA check, a request it no longer accepts, or its own failure. */
 function refusal(error: unknown): never {
   const message = isRecord(error) ? clean(error.user_message, 80) : '';
@@ -171,6 +183,7 @@ export function parseJumppoint(payload: unknown, raw: string): CarrierResult {
     expected_delivery: stage === 'delivered' || stage === 'returned' || isJumppointReturning(current) ? null : estimate(shipment.deliveryDate),
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(delivery && receivers.get(delivery) ? { signed_by: receivers.get(delivery) } : {}),
+    ...courierContact(shipment, stage),
     ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
