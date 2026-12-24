@@ -2,7 +2,7 @@
   {
     "tracking_number": "000002",
     "status": "In Transit",
-    "expected_delivery_date": "2026-04-17",
+    "expected_delivery_date": "2026-04-17", "recipient_name": "Sample Recipient", "destination_address": "Sample Plaza, Sampleville", "delivered_by": "",
     "status_history": [
       { "status": "Pending", "created_at": "2026-04-15T07:30:00+00:00" },
       { "status": "In Transit", "created_at": "2026-04-15T13:15:27.004+00:00" }

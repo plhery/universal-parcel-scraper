@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ANON_KEY, lookupUrl } from './adapter.js';
 import { normalizeMakiztoNumber, parseMakiztoReply } from './parser.js';
 
@@ -16,7 +17,7 @@ const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 const track = (response: Response, number = DELIVERED) => carrier(vi.fn<typeof fetch>().mockResolvedValue(response)).track({ number });
 
 describe('Makizto HTTP adapter', () => {
-  it('reads the shipment and its history in one read of the fields that name no person', async () => {
+  it('reads the shipment and its history in one read of the fields the page shows', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(raw('delivered')));
     const result = await carrier(fetcher).track({ number: ' 000001 ' });
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -24,11 +25,13 @@ describe('Makizto HTTP adapter', () => {
     expect(String(url)).toBe(lookupUrl(DELIVERED));
     const query = new URL(String(url)).searchParams;
     expect(query.get('tracking_number')).toBe('eq.000001');
-    expect(query.get('select')).not.toMatch(/name|address|contact|notes|delivered_by|\*/);
+    expect(query.get('select')).not.toMatch(/sender|contact|note|\*/);
     expect(init).toMatchObject({ redirect: 'manual' });
     expect((init!.headers as Record<string, string>).apikey).toBe(ANON_KEY);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'Delivered',
-      last_status_text: 'Delivered', last_update: '2026-04-15T11:05:19.500Z', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: '2026-04-15T11:05:19.500Z', expected_delivery: null,
+      receiver_name: 'Sample Recipient', receiver_address: 'Sample Plaza, Sampleville', courier_name: 'Sample Courier' });
+    expect(viewerText(result)).not.toMatch(/Sample/);
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
       ['2026-04-15T11:05:19.500Z', 'Delivered', 'delivered'],
       ['2026-04-14T09:40:02.770Z', 'In Transit', 'in_transit'],
@@ -41,6 +44,7 @@ describe('Makizto HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'In Transit',
       last_update: '2026-04-15T13:15:27.004Z', expected_delivery: '2026-04-17' });
     expect(result.events!.map((event) => event.provider_code)).toEqual(['In Transit', 'Pending']);
+    expect(result).not.toHaveProperty('courier_name');
   });
 
   it('reads an empty list as not found', async () => {

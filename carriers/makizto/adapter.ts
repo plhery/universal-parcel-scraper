@@ -14,8 +14,8 @@ export const APP = 'https://makizto-track-and-tr-bbgb.bolt.host/';
 export const PROJECT = 'https://zcyasestdolldxlhtrrw.supabase.co';
 // The project's public anon key, the same for every visitor of the tracking app, which ships it in its script.
 export const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjeWFzZXN0ZG9sbGR4bGh0cnJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMzcwNzYsImV4cCI6MjA5MTcxMzA3Nn0.R1o0RaLvz5jJeO857EWBnrz1Rnq66Yor9iRKIQAbxBE'; // gitleaks:allow
-// The fields the tracking page shows that name no person: not the recipient, the destination or the courier.
-const FIELDS = 'tracking_number,status,expected_delivery_date,status_history(status,created_at)';
+// The fields the tracking page shows: not the phone numbers, the sender or the staff's notes, which the row holds too.
+const FIELDS = 'tracking_number,status,expected_delivery_date,recipient_name,destination_address,delivered_by,status_history(status,created_at)';
 
 export function lookupUrl(number: string): string {
   const query = new URLSearchParams({ select: FIELDS, tracking_number: `eq.${number}` });

@@ -14,9 +14,9 @@ the row's `status_history`, from its Supabase project with the anon key it ships
    history embedded and the app's anon key. No session or account.
 2. `retry`: one more read after a network failure or a timeout. The first gets half of the budget.
 
-- The read asks only for the number, the status, the expected delivery day and each status change
-  with the instant it was written. The recipient, the destination, the courier's name and the notes
-  staff write beside a change are not requested.
+- The read asks for what the page shows: the number, the status, the expected delivery day, the
+  recipient, the destination, the courier, and each status change with the instant it was written.
+  The phone numbers, the sender and the notes staff write are not requested.
 - An empty list is not found: it is what the app reads before it says no shipment matches. A refused
   key, a missing table and any other error status are an unavailable tracker, HTTP 429 a rate limit,
   and a reply that is not a list of one shipment under the number asked a schema failure.

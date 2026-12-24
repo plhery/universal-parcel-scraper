@@ -2,13 +2,14 @@
  * Makizto's tracking app reads its Supabase project's `shipments` row for the number typed in, then the row's
  * `status_history`, oldest first. The row carries the current status (Pending, In Transit, Delivered or Failed), the
  * pickup and expected delivery dates and the delivery date; each history row a status and the instant it was
- * written. The adapter asks for both in one PostgREST read, the row's history embedded, and for no field naming or
- * reaching a person. A number the project holds no row for comes back as an empty list.
+ * written. The adapter asks for both in one PostgREST read, the row's history embedded, with the recipient, the
+ * destination and the courier the page shows. A number the project holds no row for comes back as an empty list.
  */
 import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { makiztoStage } from './status.js';
 
@@ -37,6 +38,11 @@ function day(value: unknown): string | null {
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid date`);
   }
   return value as string;
+}
+
+/** A name or an address the staff typed. */
+function typed(value: unknown, max: number): string {
+  return typeof value === 'string' ? clean(value, max) : '';
 }
 
 function change(row: unknown): CarrierEvent {
@@ -73,6 +79,10 @@ export function parseMakiztoReply(body: unknown, raw: string): CarrierResult {
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const stage: Stage | undefined = makiztoStage(current);
   const expected = day(row.expected_delivery_date);
+  const receiver = typed(row.recipient_name, 120);
+  const address = typed(row.destination_address, 300);
+  // Staff name the assigned courier; until the parcel moves, that can be who collects it.
+  const courier = stage === 'registered' ? '' : typed(row.delivered_by, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -80,6 +90,9 @@ export function parseMakiztoReply(body: unknown, raw: string): CarrierResult {
     last_status_text: current,
     last_update: events[0]?.time ?? null,
     expected_delivery: stage === 'delivered' ? null : expected,
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(courier ? { courier_name: courier } : {}),
     events,
   };
 }
