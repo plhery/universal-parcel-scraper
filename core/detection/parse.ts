@@ -92,7 +92,8 @@ function cleanLinkTrackingNumber(raw: string, carrier: CarrierId): string {
   return parts.length > 1 && parts.every((part) => normalizeTrackingNumber(part).length >= 8 && validTrackingNumber(part)) ? parts[0]! : first;
 }
 
-function queryParam(url: URL, names: string[]): string | undefined {
+/** The first value the query gives one of the names, whatever their case. */
+export function queryParam(url: URL, names: readonly string[]): string | undefined {
   const wanted = new Set(names.map((name) => name.toLowerCase()));
   for (const [name, value] of url.searchParams) {
     if (wanted.has(name.toLowerCase()) && value.trim()) return value;
@@ -380,7 +381,8 @@ function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): Tracking
           confidence: 'high',
           candidates: [carrier],
           preferred: [],
-          trackingUrl: rule.keepsCapabilityUrl ? trackingUrl : undefined,
+          trackingUrl: rule.keepsCapabilityUrl || (rule.capabilityParams && queryParam(url, rule.capabilityParams) !== undefined)
+            ? trackingUrl : undefined,
           ...(postcode ? { postcode } : {}),
           source: 'link',
         };

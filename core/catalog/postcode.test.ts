@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { parseTrackingInput } from '../detection/index.js';
 import { carrierRequirements, requirementSatisfied } from './index.js';
-import { normalizeCarrierInputs, normalizeDeliveryPostcode } from './inputs.js';
+import { carrierCapabilityUrl, normalizeCarrierInputs, normalizeDeliveryPostcode } from './inputs.js';
+import { parcelTrackingLinks } from './parcel.js';
+
 describe('universal recipient postcode', () => {
   it.each(['8000', '75001', 'SW1A 1AA', 'M5V 3L9', '1000-001'])('retains country-specific separators: %s', (postcode) => {
     expect(normalizeDeliveryPostcode(postcode.toLowerCase())).toBe(postcode);
@@ -83,6 +86,54 @@ describe('Mondial Relay numbers that need no postcode', () => {
     expect(normalizeCarrierInputs('mondial-relay', number, '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null });
     expect(normalizeCarrierInputs('mondial-relay', number, '', '1012 ab')).toEqual({ trackingUrl: null, postcode: '1012 AB', phoneDigits: null, houseNumber: null });
     expect(() => normalizeCarrierInputs('mondial-relay', number, '', '12')).toThrow('requires a valid delivery postcode');
+  });
+});
+
+describe("a Mondial Relay link with the shop's brand", () => {
+  // Synthetic shipment and brand.
+  const kept = 'https://www.mondialrelay.fr/suivi-de-colis/?codeMarque=ZZ&numeroExpedition=12345678';
+  const empty = { trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null };
+
+  it.each([
+    'https://www.mondialrelay.com/en-gb/parcel-tracking/?country=FR&ens=ZZEXAMPL&exp=12345678&language=EN',
+    'https://www.mondialrelay.fr/suivi-de-colis?codeMarque=ZZ&numeroExpedition=12345678&codePostal=75001',
+    'http://www.mondialrelay.fr/suivi-de-colis/?nexp=12345678&cmrq=ZZEXAMPL',
+    'https://www.mondialrelay.be/fr-be/suivi-de-colis/?m=ZZ&numeroExpedition=12345678',
+    kept,
+  ])('stands for the postcode: %s', (link) => {
+    expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: '12345678', carrier: 'mondial-relay', trackingUrl: link });
+    expect(carrierRequirements('mondial-relay', '12345678', link)).toEqual([]);
+    expect(normalizeCarrierInputs('mondial-relay', '12345678', link, '')).toEqual({ ...empty, trackingUrl: kept });
+    expect(normalizeCarrierInputs('mondial-relay', '12345678', link, '1012 ab')).toEqual({ ...empty, trackingUrl: kept, postcode: '1012 AB' });
+    expect(carrierCapabilityUrl('mondial-relay', '12345678', link)).toBe(kept);
+  });
+
+  it('is left out, and the postcode asked for, when it names no brand or another shipment', () => {
+    for (const link of [
+      'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=12345678',
+      'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=12345678&codeMarque=',
+      'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=12345678&codeMarque=Z',
+      'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=87654321&codeMarque=ZZ',
+    ]) {
+      expect(carrierRequirements('mondial-relay', '12345678', link).map(({ field }) => field), link).toEqual(['postcode']);
+      expect(() => normalizeCarrierInputs('mondial-relay', '12345678', link, ''), link).toThrow('requires the delivery postcode');
+      expect(normalizeCarrierInputs('mondial-relay', '12345678', link, '75001'), link).toEqual({ ...empty, postcode: '75001' });
+    }
+    expect(parseTrackingInput('https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=12345678').trackingUrl).toBeUndefined();
+  });
+
+  it('is not needed beside a number that carries its brand, and is no other site’s', () => {
+    expect(normalizeCarrierInputs('mondial-relay', '1212345678', 'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=1212345678&codeMarque=ZZ', '')).toEqual(empty);
+    for (const link of ['https://mondialrelay.fr.example.invalid/?numeroExpedition=12345678&codeMarque=ZZ', 'https://example.invalid/', 'no link']) {
+      expect(() => normalizeCarrierInputs('mondial-relay', '12345678', link, '75001'), link).toThrow('A tracking URL is not used');
+      expect(carrierRequirements('mondial-relay', '12345678', link), link).toHaveLength(1);
+    }
+    // Another carrier's requirements don't read a link.
+    expect(carrierRequirements('colis-prive', '991122334455', kept)).toHaveLength(1);
+  });
+
+  it('opens the parcel for its owner', () => {
+    expect(parcelTrackingLinks({ carrier: 'mondial-relay', trackingNumber: '12345678', trackingUrl: kept })[0]?.url).toBe(kept);
   });
 });
 

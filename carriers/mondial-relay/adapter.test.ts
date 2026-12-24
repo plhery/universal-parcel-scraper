@@ -856,6 +856,44 @@ describe('Mondial Relay web session', () => {
     expect(JSON.parse(String(fetcher.mock.calls[1]![1]?.body)).url).toBe(apiUrl(OFFICIAL_PDF_SHIPMENT, '1000-001'));
   });
 
+  it("asks the website with the shop's brand from the parcel's link in place of a postcode, and never the app", async () => {
+    const reply = (payload: unknown) => new Response(JSON.stringify(payload), { headers: { 'Content-Type': 'application/json' } });
+    const page = () => reply({ tier: 2, statusCode: 200, url: TRACKING_PAGE, html: VUE_PAGE, body: numericByteObject(tokenPage()) });
+    const branded = (brand: string) => apiUrl(OFFICIAL_PDF_SHIPMENT, '').replace('brand=', `brand=${brand}`);
+    const found = (url: string) => reply({ tier: 2, statusCode: 200, url, html: VUE_PAGE, body: numericByteObject(JSON.stringify(syntheticSuccessFixture())) });
+    const link = `https://www.mondialrelay.com/en-gb/parcel-tracking/?country=FR&ens=ZZEXAMPL&exp=${OFFICIAL_PDF_SHIPMENT}&language=EN`;
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(page()).mockResolvedValueOnce(found(branded('ZZ')));
+    const environment = { trawl: new TrawlClient('http://trawl.internal:8191'), browserExecutablePath: null, env: { MONDIAL_RELAY_REFRESH_TOKEN: 'test' }, recorder: NOOP_RECORDER };
+    const result = await adapter(environment).track({ number: OFFICIAL_PDF_SHIPMENT, trackingUrl: link }, { budgetMs: 2_000 });
+    expect(result).toMatchObject({ tracking_source: 'browser-session-response', tracking_url: mondialRelayTrackingUrl(OFFICIAL_PDF_SHIPMENT, OFFICIAL_PAGE_POSTCODE) });
+    expect(JSON.stringify(result)).not.toContain('ZZ');
+    expect(fetcher.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).url)).toEqual([TRACKING_PAGE, branded('ZZ')]);
+
+    // An answer about another shop's shipment is not the parcel's.
+    fetcher.mockReset().mockResolvedValueOnce(page()).mockResolvedValueOnce(found(branded('YY')));
+    await expect(adapter(environment).track({ number: OFFICIAL_PDF_SHIPMENT, trackingUrl: link }, { budgetMs: 2_000 }))
+      .rejects.toMatchObject({ kind: 'schema' });
+
+    // A link that names no brand, or another shipment, leaves the postcode to ask for; so does the app without a browser.
+    fetcher.mockReset().mockRejectedValue(new Error('must not fetch'));
+    for (const trackingUrl of [link.replace('ens=ZZEXAMPL', 'ens='), link.replace(OFFICIAL_PDF_SHIPMENT, '00000000'), `https://example.invalid/?exp=${OFFICIAL_PDF_SHIPMENT}&ens=ZZEXAMPL`]) {
+      await expect(adapter(environment).track({ number: OFFICIAL_PDF_SHIPMENT, trackingUrl }, { budgetMs: 2_000 })).rejects.toMatchObject({ kind: 'input_required' });
+    }
+    await expect(adapter({ ...environment, trawl: null }).track({ number: OFFICIAL_PDF_SHIPMENT, trackingUrl: link }, { budgetMs: 2_000 }))
+      .rejects.toMatchObject({ kind: 'input_required' });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('keeps a postcode given beside the brand for the app, and one it cannot use for nothing', () => {
+    expect(normalizeMondialRelayCredential('12345678', '75001', '', 'ZZ')).toEqual({ shipment: '12345678', postcode: '75001', brand: 'ZZ' });
+    expect(normalizeMondialRelayCredential('12345678', '1000001', '', 'ZZ')).toEqual({ shipment: '12345678', postcode: '1000-001', brand: 'ZZ' });
+    for (const [postcode, country] of [['', ''], ['1000', 'PT'], ['?', '']] as const) {
+      expect(normalizeMondialRelayCredential('12345678', postcode, country, 'ZZ')).toEqual({ shipment: '12345678', postcode: '', brand: 'ZZ' });
+    }
+    // The longer forms carry the brand themselves.
+    expect(normalizeMondialRelayCredential('1212345678', '', '', 'ZZ')).toEqual({ shipment: '1212345678', postcode: '', canonicalShipment: '12345678' });
+  });
+
   it.each(['numeric-object', 'buffer'] as const)('uses TRAWL %s bodies for the token/API sequence', async (format) => {
     const bootstrap = {
       tier: 3,

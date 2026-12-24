@@ -181,6 +181,7 @@
       "CarrierResult",
       "CarrierStatus",
       "CarrierTrackingMode",
+      "CarrierUrlStandIn",
       "ChecksumRejection",
       "ClassifiedStatus",
       "ClassifiedWording",

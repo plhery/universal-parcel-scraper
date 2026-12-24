@@ -122,6 +122,11 @@ it('redacts a house number from a request address and body, keeping the postcode
     body: JSON.stringify({ number: 'TEST123', postcode: '1012AB', houseNumber: '7', address: { huisnummer: '7' } }) },
   { provider: 'Test carrier', timeoutMs: 8000, fetcher }).catch(error => error);
   expect(posted.request.body).toBe('{"number":"TEST123","postcode":"1012AB","houseNumber":"[redacted]","address":{"huisnummer":"[redacted]"}}');
+  // So is the shop's brand Mondial Relay's website takes in place of a postcode, in the address the browser service is given.
+  const branded = await fetchBounded('https://browser.example/scrape', { method: 'POST',
+    body: JSON.stringify({ url: 'https://carrier.example/api/tracking?shipment=TEST123&postcode=&brand=ZZ&codePays=fr' }) },
+  { provider: 'Test carrier', timeoutMs: 8000, fetcher }).catch(error => error);
+  expect(branded.request.body).toBe('{"url":"https://carrier.example/api/tracking?shipment=TEST123&postcode=&brand=[redacted]&codePays=fr"}');
 });
 
 

@@ -37,6 +37,9 @@ export type CarrierInputValidator =
   | 'phoneLastFour'
   | 'houseNumber';
 
+/** A carrier's own link that stands for an input its lookup otherwise needs. */
+export type CarrierUrlStandIn = 'mondialRelayShopUrl';
+
 /** What the "add a parcel" forms render for a carrier that needs extra input. */
 export interface CarrierInputRequirement {
   field: CarrierInputField;
@@ -54,6 +57,11 @@ export interface CarrierInputRequirement {
    * beside the postcode. Unset where the carrier reads the postcode alone.
    */
   readsCountry?: boolean;
+  /**
+   * The carrier's own link can find the parcel without this input, as Mondial Relay's does with the shop's brand:
+   * a form that was given such a link leaves the input out (`carrierRequirements` with the link).
+   */
+  replacedByUrl?: CarrierUrlStandIn;
   label: string;
   type: 'text' | 'url';
   placeholder?: string;
@@ -72,6 +80,8 @@ export interface CarrierRequirementRule {
   optional?: boolean;
   /** An optional input the carrier shows more of the parcel with (`CarrierInputRequirement.showsMore`). */
   showsMore?: boolean;
+  /** The carrier's own link that finds the parcel without the input (`CarrierInputRequirement.replacedByUrl`). */
+  replacedByUrl?: CarrierUrlStandIn;
 }
 
 export interface CarrierCatalogRequirement
@@ -169,6 +179,11 @@ export interface RawTrackingLinkRule {
    */
   ownNumbersOnly?: boolean;
   keepsCapabilityUrl?: boolean;
+  /**
+   * Query parameters whose value finds the parcel beside its number, as the shop's brand does on Mondial Relay's
+   * links: a link that holds one of them is kept with the parcel, and any other link is not.
+   */
+  capabilityParams?: readonly string[];
   /**
    * The link vouches for an id of six to forty letters alone, as 7 Hours Express's names an order:
    * a number otherwise reads only with a digit or a carrier's rule claiming it.

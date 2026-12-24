@@ -41,9 +41,9 @@ so only the Spanish names resolve here. InPost Spain's own `FV` numbers are read
    - Load `/suivi-de-colis/` and read the `token` attribute of `#tracking` from
      the captured response body (`trawlBody()`), not the rendered HTML: the Vue
      app replaces that root as soon as it boots.
-   - Call `GET /api/tracking?shipment=…&postcode=…&brand=&codePays=fr` with the
+   - Call `GET /api/tracking?shipment=…&postcode=…&brand=…&codePays=fr` with the
      token as `RequestVerificationToken`, as the official bundle does. Check the
-     answered URL still names the same shipment and postcode.
+     answered URL still names the same shipment, postcode and brand.
    - The token serves the lookups of the next half hour, which make the call
      alone: the browser service replays the site's saved session, with which
      the token stays good, and the page takes several seconds to load against
@@ -81,7 +81,7 @@ Without the app step or a browser service (`FLARESOLVERR_URL`) the lookup fails
 at once with a `ChallengeError`. Lookups are serialized per adapter instance
 (`singleFlight`) so the token and the API call stay on one browser identity. Errors: warning
 reply → `NotFoundError`; no token → `ChallengeError`; 8-digit shipment without
-a postcode, or with only the first four digits of a Portuguese one →
+a postcode or the shop's link, or with only the first four digits of a Portuguese one →
 `InputRequiredError`; malformed number, or the website's "Le numéro d'expédition est
 invalide" error for a number it does not issue → `InvalidInputError`; a reply for another
 shipment → `SchemaError`.
@@ -124,13 +124,17 @@ shipment → `SchemaError`.
 - Never read the barcode's routing suffix as a postcode: it looks like one, and a
   wrong postcode returns another parcel or nothing.
 - The website also finds an 8-digit shipment without a postcode when it is given
-  the brand code that notification links carry (`codeMarque`). The adapter has
-  no input for it.
+  the shop's two-character brand. Its links carry it, as `codeMarque`, or as the first
+  two characters of the shop's account in `ens`: marketplaces' notification links have one. Such
+  a link stands for the postcode (`trackingUrl`): it is kept with its number and brand alone,
+  and the website is asked with the brand and no postcode. The app reads the
+  postcode only, so it is asked when one is given beside the link. A link without a
+  brand, or beside a longer number, is left out.
 - Shipment numbers are reused: an old number can return a later parcel.
 - The website echoes the shipment as a JSON number, which drops leading zeroes;
   they are put back before the identity check.
-- The postcode is part of the credential: kept out of logs and fixtures. The
-  tracking link carries it as `codePostal` when it is known, and a pasted link gives it.
+- The postcode and the brand are part of the credential: kept out of logs and fixtures. The
+  tracking link carries the postcode as `codePostal` when it is known, and a pasted link gives it.
 - Pasted links are read from the French, Belgian, Dutch and international sites. The Belgian
   and Dutch trackers take `numeroExpedition` as the French one does, and the international
   tracker on `mondialrelay.com` takes the shipment as `exp`.

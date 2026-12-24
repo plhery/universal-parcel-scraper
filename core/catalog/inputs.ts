@@ -1,5 +1,6 @@
 /** Validate parcel credentials against the catalog and pure carrier URL validators. */
 import { activeRequirements, carrierDefinition, type CarrierRequirementRule } from './index.js';
+import type { CarrierId } from '../../generated/catalog.js';
 import type { CarrierInputField, CarrierInputValidator } from './types.js';
 import { isValidMondialRelayBarcode, normalizeTrackingNumber } from '../detection/index.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -15,8 +16,10 @@ import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl, validateTemuShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
 import { readTransOFlexTrackingUrl, transOFlexAddressUrl, validateTransOFlexTrackingUrl } from './urls.js';
+import { standInUrl } from './urls.js';
 import { validateTrackYourParcelUrl } from './urls.js';
 import { houseNumberText } from './houseNumber.js';
+import { carrierLinkRules, matchesDomain } from './linkRules.js';
 import { DELIVERY_POSTCODE, colisPrivePostcode, deliveryPostcodeText } from './postcode.js';
 
 export {
@@ -84,8 +87,21 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
  * or null when the carrier takes none for the number. A URL that fails the check throws a TypeError.
  */
 export function carrierCapabilityUrl(carrierId: string, trackingNumber: string, url: string): string | null {
-  const requirement = activeRequirements(carrierId, trackingNumber).find((item) => item.field === 'trackingUrl');
-  return requirement ? capabilityUrl(requirement.validator, url, trackingNumber, carrierId) ?? null : null;
+  const requirements = activeRequirements(carrierId, trackingNumber);
+  const requirement = requirements.find((item) => item.field === 'trackingUrl');
+  if (requirement) return capabilityUrl(requirement.validator, url, trackingNumber, carrierId) ?? null;
+  const replaced = requirements.find((item) => item.replacedByUrl);
+  return replaced ? standInUrl(replaced.replacedByUrl!, url, trackingNumber) : null;
+}
+
+/**
+ * Whether the URL is on the site of a carrier whose links can stand for another input. Such a link is an extra: one
+ * that stands for nothing, such as Mondial Relay's without the shop's brand, is left out rather than refused.
+ */
+function isStandInSite(carrierId: string, url: string): boolean {
+  if (!URL.canParse(url) || !carrierDefinition(carrierId).tracking.requirements?.some((item) => item.replacedByUrl)) return false;
+  const { hostname } = new URL(url);
+  return carrierLinkRules(carrierId as CarrierId).some((rule) => rule.domains.some((domain) => matchesDomain(hostname, domain)));
 }
 
 /** The capability URL a carrier's validator would take, built from the id alone; undefined when the id cannot make it. */
@@ -198,9 +214,12 @@ export function normalizeCarrierInputs(
   if (mondialWithoutPostcode(carrierId, trackingNumber) && supplied.postcode) {
     requirements.set('postcode', { field: 'postcode', validator: 'internationalPostcode' });
   }
+  const standsIn = supplied.trackingUrl !== null && !requirements.has('trackingUrl') && isStandInSite(carrierId, supplied.trackingUrl);
+  if (standsIn) supplied.trackingUrl = carrierCapabilityUrl(carrierId, trackingNumber, supplied.trackingUrl!);
   for (const [field, value] of Object.entries(supplied) as Array<[CarrierInputField, string | null]>) {
     if (value !== null && !requirements.has(field)) {
       if (field === 'trackingUrl') {
+        if (standsIn) continue;
         throw new TypeError('A tracking URL is not used for this carrier or tracking number');
       }
       if (field === 'phoneDigits') {
@@ -216,7 +235,7 @@ export function normalizeCarrierInputs(
     const value = supplied[field];
     if (!value) {
       // An optional input only unlocks extra detail; a supplied one is still checked below.
-      if (requirement.optional) continue;
+      if (requirement.optional || (requirement.replacedByUrl && standsIn && supplied.trackingUrl)) continue;
       throw new MissingCarrierInputError(field, carrierId, missingInputMessage(carrierId, field, requirement));
     }
     switch (requirement.validator) {

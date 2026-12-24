@@ -1,8 +1,10 @@
 import { TRACK_YOUR_PARCEL_PAGE } from '../../carriers/maersk-ecommerce/number.js';
 import { normalizeTrackingNumber } from '../detection/index.js';
+import { linkRulesForHost, numberFromRule, queryParam } from '../detection/parse.js';
 import { AMAZON_STORE_COUNTRIES } from './amazon.js';
 import { houseNumberText } from './houseNumber.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from './postcode.js';
+import type { CarrierUrlStandIn } from './types.js';
 
 const PLANZER_SHARED_HOST = 'trackandtrace.planzergroup.com';
 const PLANZER_SHARED_PATH = /^\/shared\/sendungen\/([^/]+)\/?$/;
@@ -236,6 +238,40 @@ export function validateSteadfastTrackingUrl(rawUrl: string, trackingNumber: str
     }
   }
   return `https://${STEADFAST_HOST}/tl/${code}`;
+}
+
+/** A Mondial Relay link that names the shop's brand beside the shipment. */
+export interface MondialRelayShopLink {
+  /** The link as it is kept, on the French site. */
+  url: string;
+  /** The brand's two characters, private like the postcode they stand for. */
+  brand: string;
+}
+
+/**
+ * Read the shop's brand from a Mondial Relay tracking link for this 8-digit shipment, which its tracker finds with the
+ * brand and no postcode. The site's page reads the brand from `codeMarque` or `m`, or from the first two characters of
+ * the shop's account in `ens` or `cmrq`. Null for a link that names no brand, another shipment or another site, and for
+ * a longer number, which needs neither.
+ */
+export function readMondialRelayShopUrl(rawUrl: string, trackingNumber: string): MondialRelayShopLink | null {
+  const shipment = normalizeTrackingNumber(trackingNumber);
+  if (rawUrl.length > 4096 || !/^\d{8}$/.test(shipment)) return null;
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { return null; }
+  if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+  const rule = linkRulesForHost(url.hostname).find((candidate) => candidate.carrier === 'mondial-relay'
+    && normalizeTrackingNumber(numberFromRule(url, candidate) ?? '') === shipment);
+  const brand = /^[A-Z0-9]{2}/i.exec(queryParam(url, rule?.capabilityParams ?? [])?.trim() ?? '')?.[0];
+  return brand ? { url: `https://www.mondialrelay.fr/suivi-de-colis/?codeMarque=${brand}&numeroExpedition=${shipment}`, brand } : null;
+}
+
+/** A carrier's own link that stands for an input, as it is kept with the parcel; null for a link that stands for none. */
+export function standInUrl(kind: CarrierUrlStandIn, rawUrl: string, trackingNumber: string): string | null {
+  switch (kind) {
+    case 'mondialRelayShopUrl': return readMondialRelayShopUrl(rawUrl, trackingNumber)?.url ?? null;
+    default: return kind satisfies never;
+  }
 }
 
 // The Freightways networks' domains. Their receiver sites and older ITNG

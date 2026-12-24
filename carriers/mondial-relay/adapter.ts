@@ -3,6 +3,7 @@ import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { readerLanguage, recognizeFromLookup, type AdapterFactory, type KnownEstimate, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
+import { readMondialRelayShopUrl } from '../../core/catalog/urls.js';
 import { isValidMondialRelayBarcode } from '../../core/detection/index.js';
 import { isMondialRelayBarcodeHead } from '../../core/detection/mondialRelay.js';
 import { ChallengeError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -79,6 +80,8 @@ interface MondialRelayCredential {
   canonicalShipment?: string;
   /** Read from a checksummed label barcode, which needs no postcode. */
   barcode?: true;
+  /** The shop's brand from the link of an 8-digit shipment, which the website finds with it and no postcode. */
+  brand?: string;
 }
 
 interface ParsedEvent {
@@ -123,12 +126,15 @@ function heldPostcode(postcode: string, country: string): string {
  * alongside only picks the reply's language. `postcodeCountry` is the country
  * the postcode is from, when the caller knows it. Only an 8-digit shipment
  * needs it; the 10- and 12-digit forms carry the brand and are found without
- * one, so a postcode typed for them is not sent.
+ * one, so a postcode typed for them is not sent. `brand` is the shop's, from the
+ * parcel's link (`readMondialRelayShopUrl`): with it an 8-digit shipment needs none
+ * either, and a postcode only serves the app.
  */
 export function normalizeMondialRelayCredential(
   rawShipment: string,
   rawPostcode = '',
   postcodeCountry = '',
+  brand = '',
 ): MondialRelayCredential {
   let shipment = rawShipment.trim().replace(/[\s.-]/g, '');
   let postcode = deliveryPostcodeText(rawPostcode);
@@ -152,6 +158,11 @@ export function normalizeMondialRelayCredential(
     shipment = shipment.slice(0, -5);
   }
   if (!/^(?:\d{8}|\d{10}|\d{12})$/.test(shipment)) throw new InvalidInputError('Mondial Relay', CREDENTIAL_MESSAGE);
+  const country = postcodeCountry.trim().toUpperCase();
+  if (shipment.length === 8 && brand) {
+    const usable = DELIVERY_POSTCODE.test(postcode) && !(country === 'PT' && /^\d{4}$/.test(postcode));
+    return { shipment, postcode: usable ? heldPostcode(postcode, country) : '', brand };
+  }
   if (shipment.length === 8 && !DELIVERY_POSTCODE.test(postcode)) {
     // A well-shaped number without a usable postcode is a missing credential.
     throw new InputRequiredError('Mondial Relay', 'the recipient postcode', CREDENTIAL_MESSAGE);
@@ -160,7 +171,7 @@ export function normalizeMondialRelayCredential(
   // 12-digit one adds the parcel sequence), and the API echoes the shipment.
   return shipment.length > 8
     ? { shipment, postcode: '', canonicalShipment: shipment.slice(2, 10) }
-    : { shipment, postcode: heldPostcode(postcode, postcodeCountry.trim().toUpperCase()) };
+    : { shipment, postcode: heldPostcode(postcode, country) };
 }
 
 /** A number as InPost Spain's page is asked it, when it is one of InPost Spain's own. */
@@ -178,11 +189,12 @@ export function mondialRelayTrackingUrl(rawShipment: string, rawPostcode = ''): 
   return url.toString();
 }
 
-function trackingApiUrl(credential: MondialRelayCredential, brand = ''): string {
+function trackingApiUrl(credential: MondialRelayCredential): string {
   const url = new URL(TRACKING_API);
   url.searchParams.set('shipment', credential.shipment);
-  url.searchParams.set('postcode', credential.postcode);
-  url.searchParams.set('brand', brand);
+  // The brand finds the shipment by itself, so a mistyped postcode beside it hides nothing.
+  url.searchParams.set('postcode', credential.brand ? '' : credential.postcode);
+  url.searchParams.set('brand', credential.brand ?? '');
   // Only the reply's language: the postcode matches whatever country it is from.
   // The status and event parsers read French.
   url.searchParams.set('codePays', 'fr');
@@ -443,7 +455,8 @@ function assertTrawlTarget(response: TrawlScrapeResponse, expectedUrl: string): 
   if (actual.origin !== expected.origin
     || actual.pathname !== expected.pathname
     || actual.searchParams.get('shipment') !== expected.searchParams.get('shipment')
-    || actual.searchParams.get('postcode') !== expected.searchParams.get('postcode')) {
+    || actual.searchParams.get('postcode') !== expected.searchParams.get('postcode')
+    || actual.searchParams.get('brand') !== expected.searchParams.get('brand')) {
     throw new SchemaError('Mondial Relay', 'Mondial Relay browser fallback returned a different shipment');
   }
 }
@@ -508,14 +521,14 @@ export class MondialRelayTracker {
     }
   }
 
-  async fetch(rawShipment: string, rawPostcode = '', context: TrackingContext = {}, postcodeCountry = ''): Promise<CarrierResult> {
+  async fetch(rawShipment: string, rawPostcode = '', context: TrackingContext = {}, postcodeCountry = '', link = ''): Promise<CarrierResult> {
     // InPost Spain's own numbers are tracked on its page alone, with no browser or account.
     const inpost = inpostSpainNumber(rawShipment);
     if (inpost) return this.#inpostSpain(inpost, context);
     // One lookup at a time: the page token and the API call have to stay on the
     // same solved browser identity, and the app's access token is renewed once.
     // A number or postcode it cannot take is refused before the lookup waits for its turn.
-    const credential = normalizeMondialRelayCredential(rawShipment, rawPostcode, postcodeCountry);
+    const credential = normalizeMondialRelayCredential(rawShipment, rawPostcode, postcodeCountry, readMondialRelayShopUrl(link, rawShipment)?.brand);
     return takeTurn(this.#serialize, 'Mondial Relay', context, (left) => this.#lookup(credential, left));
   }
 
@@ -541,8 +554,10 @@ export class MondialRelayTracker {
     // Cloudflare blocks every non-browser client of the website with an HTTP
     // 403 WAF block (verified from multiple networks, 2026-09-10). The app's
     // backend answers plain HTTP, but only for a signed-in account.
-    const app = this.#app;
+    // The app finds an 8-digit shipment only with its postcode, whatever the brand.
+    const app = credential.brand && !credential.postcode ? null : this.#app;
     const trawl = this.#trawl;
+    if (this.#app && !app && !trawl) throw new InputRequiredError('Mondial Relay', 'the recipient postcode', CREDENTIAL_MESSAGE);
     if (!app && !trawl) {
       throw new ChallengeError(
         'Mondial Relay',
@@ -733,7 +748,7 @@ export const adapter: AdapterFactory = (environment) => {
     // Asked in French, which the parser reads; the website's Spanish and Portuguese word each scan
     // for a reader of either (`mondialRelayWorded`).
     track: async (input, context) => mondialRelayWorded(
-      await tracker.fetch(input.number, input.postcode ?? '', context, input.postcodeCountry ?? ''),
+      await tracker.fetch(input.number, input.postcode ?? '', context, input.postcodeCountry ?? '', input.trackingUrl ?? ''),
       readerLanguage(input, MONDIAL_RELAY_LANGUAGES),
     ),
     recognize: (number, context) => tracker.recognize(number, context),

@@ -20,6 +20,7 @@ export interface TrackingLinkRule {
   detectFromNumber?: boolean;
   ownNumbersOnly?: boolean;
   keepsCapabilityUrl?: boolean;
+  capabilityParams?: string[];
   lettersOnlyIds?: boolean;
   postcodeParams?: string[];
   postcodePath?: RegExp;
@@ -37,6 +38,7 @@ export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DE
     detectFromNumber: rule.detectFromNumber,
     ownNumbersOnly: rule.ownNumbersOnly,
     keepsCapabilityUrl: rule.keepsCapabilityUrl,
+    capabilityParams: rule.capabilityParams ? [...rule.capabilityParams] : undefined,
     lettersOnlyIds: rule.lettersOnlyIds,
     postcodeParams: rule.postcodeParams ? [...rule.postcodeParams] : undefined,
     postcodePath: rule.postcodePath ? new RegExp(rule.postcodePath, 'i') : undefined,

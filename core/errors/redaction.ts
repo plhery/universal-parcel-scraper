@@ -4,7 +4,7 @@
  * reports, so they keep what explains a failure, the tracking number and postcode in a
  * query or body included, and no credential: credential header values, an address's user
  * info and fragment, and query parameters and body fields named after a key, token, secret,
- * session or signature, or after a house number, which is private, read `[redacted]`. A reply's body is kept for adapters to read by
+ * session or signature, or after a house number or a shop's brand, which are private, read `[redacted]`. A reply's body is kept for adapters to read by
  * name, but is not enumerable.
  */
 import type { UpstreamHttpDiagnostics } from '../transport/upstreamHttpDiagnostics.js';
@@ -24,9 +24,9 @@ function redactedHeaders(headers: Record<string, string>): Record<string, string
 
 /**
  * Query parameters and body fields named after a key, token, secret, password, session, signature or authorization,
- * or after the delivery address's house number.
+ * or after the delivery address's house number, or Mondial Relay's shop brand, which opens a parcel as its postcode does.
  */
-const CREDENTIAL_NAME = /captcha|turnstile|token|secret|passw|key$|^key|api[-_]?key|session|sig(?:nature)?$|^sig|auth|credential|csrf|xsrf|^x-amz-|^code_verifier$|^street_?no$|house_?(?:number|no)$|hausnummer|huisnummer/i;
+const CREDENTIAL_NAME = /captcha|turnstile|token|secret|passw|key$|^key|api[-_]?key|session|sig(?:nature)?$|^sig|auth|credential|csrf|xsrf|^x-amz-|^code_verifier$|^street_?no$|house_?(?:number|no)$|hausnummer|huisnummer|^(?:brand|codemarque|ens|cmrq)$/i;
 
 /** `name=value` pairs, as a query or a form body writes them, with the credentials' values redacted. */
 function redactedPairs(pairs: string): string {

@@ -170,6 +170,9 @@ function validateCarrierSemantics(carrier, adapterFolders) {
     fields.set(requirement.field, requirement);
     if (requirement.showsMore && !requirement.optional) throw new Error(`${where} shows more only with an optional input`);
     if (requirement.readsCountry && requirement.field !== 'postcode') throw new Error(`${where} reads a country only with a postcode`);
+    if (requirement.replacedByUrl && (requirement.optional || requirement.field === 'trackingUrl' || !carrier.links.some((rule) => rule.capabilityParams))) {
+      throw new Error(`${where} replaces only an input it requires, by a link one of its rules keeps`);
+    }
     if (requirement.whenTrackingNumber) new RegExp(requirement.whenTrackingNumber);
     if (requirement.pattern) new RegExp(requirement.pattern);
   }

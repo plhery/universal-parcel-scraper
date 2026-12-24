@@ -49,6 +49,7 @@ import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { amazonOrdersUrl, amazonShippingUrl } from './amazon.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import { colisPrivePostcode } from './postcode.js';
+import { standInUrl } from './urls.js';
 import type { CarrierDefinition, CarrierInfo, CarrierInputRequirement } from './types.js';
 
 export * from './types.js';
@@ -241,16 +242,21 @@ function requirementPattern(cache: WeakMap<object, RegExp>, requirement: object,
   return pattern;
 }
 
-/** The requirements a form shows for one number, matched unanchored. */
+/**
+ * The requirements a form shows for one number, matched unanchored. With the link the parcel came from or is kept with,
+ * an input that link stands for is left out, as the postcode is beside a Mondial Relay link with the shop's brand.
+ */
 export function carrierRequirements(
   carrierId: CarrierId,
   trackingNumber: string,
+  trackingUrl = '',
 ): CarrierInputRequirement[] {
   const normalized = normalizeTrackingNumber(trackingNumber);
   return CARRIERS[carrierId].capabilities.tracking.requirements.filter(
     (requirement) =>
-      !requirement.whenTrackingNumber
-      || requirementPattern(numberPatterns, requirement, requirement.whenTrackingNumber).test(normalized),
+      (!requirement.whenTrackingNumber
+        || requirementPattern(numberPatterns, requirement, requirement.whenTrackingNumber).test(normalized))
+      && !(trackingUrl && requirement.replacedByUrl && standInUrl(requirement.replacedByUrl, trackingUrl, normalized)),
   );
 }
 
