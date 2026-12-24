@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ROSS_TRACE, rossTraceUrl } from './adapter.js';
 import { normalizeRossNumber, parseRossTrace } from './parser.js';
 import { statusMap } from './status.js';
@@ -45,18 +46,20 @@ describe('Ross Express tracking adapter', () => {
     expect(rossTraceUrl(PRO)).toBe('https://tracking.carrierlogistics.com/scripts/rxic.pol/protracexml.htm?pronum=6378333');
   });
 
-  it('reads the delivered public sample with its wall clocks and without the signer', () => {
+  it('reads the delivered public sample with its wall clocks, the consignee’s town and who signed', () => {
     const result = parseRossTrace(DELIVERED, PRO);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2021-11-24T12:59:00', weight_kg: 27.216,
+      signed_by: 'SIGNER NAME', receiver_address: 'Willimantic, CT 06226',
       events: [
         { local_time: '2021-11-24T12:59:00', location: 'Willimantic, CT', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2021-11-24T08:27:00', location: 'Auburn, MA', description: 'Out For Delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { local_time: '2021-11-24T08:27:00', location: 'Auburn, MA', description: 'Loaded On Trailer', stage: 'in_transit', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/SIGNER|SHIPPER|Etobicoke|M9C/);
+    expect(viewerText(result)).not.toMatch(/SIGNER|06226/);
+    expect(JSON.stringify(result)).not.toMatch(/SHIPPER|Etobicoke|M9C/);
   });
 
   it('reads the trace’s answer naming the PRO as not found, and one naming another as inconclusive', async () => {

@@ -113,9 +113,9 @@ function failure(root: XmlNode, pro: string): never {
 
 /**
  * The reply of Ross Express's XML trace on Carrier Logistics (`rxic.pol/protracexml.htm`) for one
- * PRO, without a login: the shipment with its lifecycle, weight and history, newest first, or an
- * error naming the number. The references, the towns and ZIP codes of the shipper and consignee,
- * the terminals, the pieces, the delivery's clock and status line and the signer are not read.
+ * PRO, without a login: the shipment with its lifecycle, weight, history, newest first, the
+ * consignee's town and who received it, or an error naming the number. The references, the
+ * shipper's town, the terminals, the pieces and the delivery's clock and status line are not read.
  */
 export function parseRossTrace(xml: string, raw: string): CarrierResult {
   const pro = normalizeRossNumber(raw);
@@ -148,6 +148,9 @@ export function parseRossTrace(xml: string, raw: string): CarrierResult {
     ?? (lead?.stage ? { stage: lead.stage as Stage, source: lead.stage_source ?? 'carrier_map' } : null);
   const newest = events[0];
   const weight = weightKg(text(root, 'weight', 16));
+  const signer = delivered ? text(root, 'receivedby', 120) : '';
+  const region = [text(root, 'deststate', 16), text(root, 'destzip', 16)].filter(Boolean).join(' ');
+  const town = [text(root, 'destcity', 80), region].filter(Boolean).join(', ');
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
@@ -155,6 +158,8 @@ export function parseRossTrace(xml: string, raw: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time! } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

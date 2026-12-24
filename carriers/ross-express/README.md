@@ -29,12 +29,13 @@ adapter reads a PRO from Ross's XML trace on Carrier Logistics.
 - A delivery on the lifecycle above the rows settles the stage. Otherwise the newest staged row
   leads.
 - The weight is given in pounds and kept in kilograms.
-- The bill and purchase order numbers, the towns and ZIP codes of the shipper and consignee, the
-  terminals, the pieces and the delivery's clock, status line and signer are not read.
+- The consignee's town and ZIP code become the recipient's address, and who received a delivered
+  shipment signs for it. The bill and purchase order numbers, the shipper's town, the terminals,
+  the pieces and the delivery's clock and status line are not read.
 
 ## Limitations
 
-- No offsets, no estimate, no sender, recipient or signer.
+- No offsets, no estimate, no sender and no recipient's name.
 - A PRO reaches the adapter when it is filed under Ross Express: seven digits are a length many
   carriers share, so no rule claims them and preflight does not ask it.
 
