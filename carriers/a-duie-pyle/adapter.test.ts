@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PYLE_API, pyleLookupUrl, PyleTracker } from './adapter.js';
 import { normalizePyleNumber, parsePyle } from './parser.js';
 import { pyleStage, pyleWordingStage, statusMap } from './status.js';
@@ -78,7 +79,10 @@ describe('A. Duie Pyle HTTP adapter', () => {
     ]);
     // The windows are not scans, and the billing status moves nothing.
     expect(JSON.stringify(result)).not.toMatch(/WINDOW|INVOICED/);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:MILLS|LOGISTICS)|EXAMPLE RD|INVENTED|MADEUP CITY|6999|SAMPLEBOL|PO-SAMPLE|DOOR|J SAMPLE/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:MILLS|LOGISTICS)|EXAMPLE RD|INVENTED|MADEUP CITY|6999|SAMPLEBOL|PO-SAMPLE/);
+    // The comment the page shows beside the delivered status is the delivery note, and stays there.
+    expect(result.delivery_note).toBe('LEFT AT DOOR 4 SIGNED J SAMPLE');
+    expect(viewerText(result)).not.toMatch(/DOOR|J SAMPLE/);
   });
 
   it('reads a midnight pickup as its day, a repeated hour by the offset the reply gives, and a hand-off to a partner', () => {

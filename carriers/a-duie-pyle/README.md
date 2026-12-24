@@ -37,9 +37,10 @@ status page makes.
 - The weight is in pounds without a unit.
 - A shipment handed to Dayton Freight, Southeastern Freight Lines or Oak Harbor, the partners
   the page links, names that partner and its PRO.
-- The consignee's name and address are read as the recipient's. The reply also names the
-  shipper and the paying customer with their addresses, and holds the bill of lading, the
-  purchase order, a delivery comment and the piece count, which are not read.
+- The consignee's name and address are read as the recipient's, and the comment the page writes
+  beside a delivered status is the delivery note. The reply also names the shipper, of whom the
+  page shows only the town, and the paying customer, and holds the bill of lading, the purchase
+  order and the piece count, which are not read.
 
 ## Limitations
 
