@@ -180,10 +180,15 @@ const INSTRUCTED: ReadonlySet<string> = new Set(([
   ['DLW', 'Your delivery has been scheduled according to your instructions'],
 ] as const).map(([code, wording]) => `${code} ${normalizeStatusWording(wording)}`));
 
+// SPX is the parcel on DPD's premises before the line haul. Worded so, minutes after the hub took it in, it is stopped
+// there: its size, weight or packing is not what DPD carries.
+const NOT_TO_STANDARDS = normalizeStatusWording('There is an issue with your parcel, it does not conform to our standards');
+
 /** The stage for a guest API scan code read with its wording, or null when the code is not mapped. */
 export function wordedScanStage(code: string, wording: string): Stage | null {
   const normalized = normalizeStatusWording(wording);
   if (code === 'DLW' && normalized === WAITING_AT_DEPOT) return 'in_transit';
+  if (code === 'SPX' && normalized === NOT_TO_STANDARDS) return 'exception';
   if (INSTRUCTED.has(`${code} ${normalized}`)) return 'in_transit';
   return scanStage(code);
 }

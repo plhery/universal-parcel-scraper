@@ -1174,6 +1174,9 @@ describe('DPD status vocabulary', () => {
     expect(wordedScanStage('DLW', 'Your parcel will be delivered to a retrieval point according to your instructions')).toBe('in_transit');
     expect(wordedScanStage('DLW', 'Your delivery has been scheduled according to your instructions')).toBe('in_transit');
     expect(wordedScanStage('DLQ', 'Your parcel is at our delivery depot, it will soon be on its way')).toBe('in_transit');
+    // On DPD's premises before the line haul, and stopped there.
+    expect(wordedScanStage('SPX', 'Your parcel is on our premises, it will soon be on its way')).toBe('in_transit');
+    expect(wordedScanStage('SPX', 'There is an issue with your parcel, it does not conform to our standards')).toBe('exception');
     // Taken off the round and back at the depot for the recipient's own instruction: no door was tried.
     expect(wordedScanStage('DEX', 'Your delivery has been scheduled according to your instructions')).toBe('in_transit');
     expect(wordedScanStage('DLR', 'Your delivery was rescheduled according to your instructions')).toBe('in_transit');
