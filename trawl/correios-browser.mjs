@@ -9,9 +9,10 @@ const MAX_BODY = 1_000_000;
 // some seconds later; past this long after the page's first word of a failure it has not been seen to pass.
 const AFTER_REFUSAL_MS = 10_000;
 // The tracker's versioned scripts and styles: its server takes over a second for each, and a
-// fresh context would read them all again before the page can show its form.
-const kept = keptFiles({ match: /^https:\/\/rastreamento\.correios\.com\.br\/(?:static|lib|core\/templates|app)\/[\w./-]{1,200}\.(?:js|css)(?:\?[\w.]{1,20})?$/,
-  maxFiles: 40 });
+// fresh context would read them all again before the page can show its form. The page loads
+// more than fifty, and a new release of it as many under new addresses.
+const kept = keptFiles({ match: /^https:\/\/rastreamento\.correios\.com\.br\/(?:static|lib|core\/(?:templates|js)|app)\/[\w./-]{1,200}\.(?:js|css)(?:\?[\w.]{1,20})?$/,
+  maxFiles: 120 });
 const reportVerification = fields => console.warn(JSON.stringify({ level: 'warn', event: 'correios.verification', ...fields }));
 
 const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);

@@ -150,7 +150,7 @@ test('serves only the tracker\'s versioned scripts and styles from earlier looku
   await runCorreiosBrowser(active.options);
   assert.equal(routes.length, 1);
   for (const path of ['static/css/global.css?v2.12.8', 'lib/jquery/jquery.js', 'app/index.js?v2.12.8', 'app/parceiros/index.css?v2.12.8',
-    'core/templates/bunker/js/bunker.js?3']) assert.equal(routes[0].test(`https://rastreamento.correios.com.br/${path}`), true, path);
+    'core/templates/bunker/js/bunker.js?3', 'core/js/rastroUnico.js']) assert.equal(routes[0].test(`https://rastreamento.correios.com.br/${path}`), true, path);
   for (const path of ['app/index.php', 'app/resultado.php', 'app/controle.php', 'app/index.js?v=1&x=2', 'ruxitagentjs_ICA7NVfgqrux_1.js',
     'app/index.js#x']) assert.equal(routes[0].test(`https://rastreamento.correios.com.br/${path}`), false, path);
   assert.equal(routes[0].test('https://example.test/static/css/global.css'), false);
