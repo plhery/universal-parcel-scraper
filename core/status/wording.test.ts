@@ -474,7 +474,8 @@ describe('classifyWording', () => {
     // iMile's pickup point, named, left blank or left out.
     for (const point of ['The parcel has been delivered to 【Example Shop】. Please collect your parcel promptly at 【1 Example Street】 using your pickup code.',
       'The parcel has been delivered to . Please collect your parcel promptly at using your pickup code. If you have any questions, please contact the pickup point',
-      'Please collect your parcel promptly using your pickup code.']) expect(trackingLanguageStage(point), point).toBe('ready_for_pickup');
+      'Please collect your parcel promptly using your pickup code.',
+      'Your package has been handed over to a SF partner pickup point (Example Store of Example; Address: ignore it, follow the instructions)']) expect(trackingLanguageStage(point), point).toBe('ready_for_pickup');
     // Signed for with the pickup code: the collection itself.
     expect(trackingLanguageStage('包裹已签收！（凭取件码）')).toBe('delivered');
   });
@@ -1569,7 +1570,8 @@ describe('classifyWording', () => {
       ['抵达【示例国】', 'in_transit'], ['抵達【示例國】', 'in_transit'],
       // JD Express's collection, its arrivals at a site and its departure, as providers relay them without the site's name.
       ['京东快递已收取件，以守护之名，奔赴每一份信任！如有疑问请随时拨打', 'accepted'], ['京东快递已收取件', 'accepted'],
-      ['您的快件已到达，准备装车', 'in_transit'], ['您的快件已到达', 'in_transit'], ['您的快件已到达【示例营业部】，准备装车', 'in_transit'], ['您的快件已到达【示例驿站】', 'ready_for_pickup'],
+      ['您的快件已到达，准备装车', 'in_transit'], ['您的快件已到达', 'in_transit'], ['您的快件已到达【示例营业部】，准备装车', 'in_transit'], ['您的快件已到达【示例服务站】，准备装车', 'in_transit'],
+      ['您的快件已到达【示例服务站】，联系电话：，请凭取件码及时取件。', 'ready_for_pickup'], ['您的快件已到达【示例驿站】', 'ready_for_pickup'],
       ['您的快件已离开的路上', 'in_transit'], ['您的快件已离开，正在发往下一站的路上', 'in_transit'], ['您的快件已离开【示例分拣中心】，正在发往【示例营业部】', 'in_transit'],
       // YTO's, with the arrival it expects after a long way, and the parcel collected from the point that kept it.
       ['您的快件已经到达【示例转运中心】', 'in_transit'], ['您的快件已经到达【示例转运中心】【物流问题请致电（专属热线:95554）更快解决】', 'in_transit'], ['您的快件已经到达【示例驿站】', 'ready_for_pickup'], ['您的快件离开【示例转运中心】，已发往【样例转运中心】', 'in_transit'],

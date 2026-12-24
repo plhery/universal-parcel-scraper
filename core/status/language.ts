@@ -536,8 +536,9 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // is no pickup point, nor is a pickup code the scan says has expired ("取件码已失效"), nor one the
   // recipient signed with ("签收人凭取件码签收", "包裹已签收！（凭取件码）"), the collection itself. A courier's round can end
   // with the parcel kept at the point ("快件已由…快递员…送达菜鸟驿站暂存，取件地址：…", "已暂存至【…驿站】"). A collection
-  // from the sender (揽) is none, though China Post names its delivery office (揽投部) after the parcel left at a point.
-  [new RegExp(String.raw`^(?!.*(?:揽(?!投)|攬(?!投)|寄件人|下单|下單|预约|預約|上门|上門|预计|預計|出库|出庫|[凭憑](?:取件|提[货貨])[码碼][签簽]收|已[签簽]收[！!]?[（(][凭憑](?:取件|提[货貨])[码碼])).*(?:(?:取件|提[货貨])[码碼](?![^，,。；;]{0,6}?(?:失效|过期|過期|作废|作廢|无效|無效))|[请請]您?(?:及时|及時|尽快|儘快)?(?:前往|到|凭|憑)?[^，,。；;]{0,20}?(?:取件|[领領]取|自取|取[货貨])|(?:待|等待)(?:客户|客戶|收件人|您)(?:到?(?:网点|網點|自提点|自提點))?(?:取件|[领領]取|自提)|到达待取|到達待取|(?:投[递遞]|放入|存入|存放|放置|投放|送达|送達|到达|到達|投入|暂存|暫存)(?:至|到|在|于|於|进|進)?[^，,。；;]{0,40}${ZH_PICKUP_PLACE}|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}(?:代收|代[签簽]收?|[签簽]收)|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}?(?:[为為]您)?(?:代[为為]|暂[为為]|暫[为為])保管|已投柜|已投櫃)`), 'ready_for_pickup'],
+  // from the sender (揽) is none, though China Post names its delivery office (揽投部) after the parcel left at a point, and
+  // a service station that loads the parcel on a van ("准备装车") is JD's depot.
+  [new RegExp(String.raw`^(?!.*(?:揽(?!投)|攬(?!投)|寄件人|下单|下單|预约|預約|上门|上門|预计|預計|出库|出庫|[准準][备備][装裝][车車]|[凭憑](?:取件|提[货貨])[码碼][签簽]收|已[签簽]收[！!]?[（(][凭憑](?:取件|提[货貨])[码碼])).*(?:(?:取件|提[货貨])[码碼](?![^，,。；;]{0,6}?(?:失效|过期|過期|作废|作廢|无效|無效))|[请請]您?(?:及时|及時|尽快|儘快)?(?:前往|到|凭|憑)?[^，,。；;]{0,20}?(?:取件|[领領]取|自取|取[货貨])|(?:待|等待)(?:客户|客戶|收件人|您)(?:到?(?:网点|網點|自提点|自提點))?(?:取件|[领領]取|自提)|到达待取|到達待取|(?:投[递遞]|放入|存入|存放|放置|投放|送达|送達|到达|到達|投入|暂存|暫存)(?:至|到|在|于|於|进|進)?[^，,。；;]{0,40}${ZH_PICKUP_PLACE}|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}(?:代收|代[签簽]收?|[签簽]收)|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}?(?:[为為]您)?(?:代[为為]|暂[为為]|暫[为為])保管|已投柜|已投櫃)`), 'ready_for_pickup'],
   // Delivered ("已妥投", "邮件已妥投", "【…】已妥投", STO's "您的快件已投递"), signed for ("已签收", "本人签收", "他人代收"), or
   // handed over ("已送达"). "未妥投", "请签收" and "签收后" are not deliveries, nor is an arrival at the
   // place in brackets ("已送达【…转运中心】").
@@ -666,6 +667,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // iMile's notice of a parcel at a pickup point, which may name neither the point nor its address: "The parcel has been
   // delivered to … Please collect your parcel promptly at … using your pickup code."
   if (/(?:^|\. ?)please collect your parcel promptly\b.* using your pickup code\b/.test(text)) return 'ready_for_pickup';
+  // SF Express's store that keeps the parcel for its recipient, as ParcelsApp words the row its map reads as one.
+  if (/^your package has been handed over to a sf partner pickup point\b/.test(text)) return 'ready_for_pickup';
   if (/^spedizione ritirata da gls$/.test(text)) return 'accepted';
   if (/^item received at delivery unit$/.test(text)) return 'in_transit';
   // A network's record of a shipment the sender created, waiting for the carrier that brings it, as ParcelsApp relays
