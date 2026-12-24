@@ -46,6 +46,8 @@ export function normalizeWanbLookup(raw: string): string {
 
 // A sentence of Hermes's own, which names it: its pre-advice, its forwarding note and its takeover at a depot.
 const HERMES_SENTENCE = /\bHermes\b/;
+// Posti's own sentences: "The item is in sorting…", "The item has a reservation at a Posti outlet…".
+const POSTI_SENTENCE = /^The item /;
 
 // The steps CTT Portugal takes on a parcel CTT Express hands it: its operations centre's receipt ("Delegación destino",
 // at the second of CTT Portugal's own scan an hour later), a round, a failed attempt, a pickup point's availability and
@@ -53,15 +55,17 @@ const HERMES_SENTENCE = /\bHermes\b/;
 const PORTUGAL_LEG: ReadonlySet<string> = new Set(['LastMileWarehouseProcess', 'LastMileOutForDelivery', 'LastMileDeliveryTried', 'LastMileWaitForCollection', 'LastMileDelivered']);
 
 /**
- * A scan's instant. Two couriers pass WanbExpress their scans on another clock than the row's,
+ * A scan's instant. Three couriers pass WanbExpress their scans on another clock than the row's,
  * and WanbExpress dates them as if that wall clock were the row's own zone, its `TimeZone`:
  * J&T Express Australia on J&T's China clock (UTC+8), so its copies come `TimeZone` − 8 hours
- * early (10 in Melbourne), and Hermes Germany on UTC, so its rows come `TimeZone` hours
- * early (1 in Germany), as Hermes's own tracker and the second of WanbExpress's processing that
- * Hermes's pre-advice follows show. On a parcel whose courier number is J&T Australia's, a
+ * early (10 in Melbourne), and Hermes Germany and Posti on UTC, so their rows come `TimeZone` hours
+ * early (1 in Germany, 2 in Finland), as Hermes's and Posti's own trackers and the second of WanbExpress's
+ * processing that Hermes's pre-advice follows show. On a parcel whose courier number is J&T Australia's, a
  * partner's row in one of J&T's sentences is read back on the China clock, and on one whose
  * courier number is Hermes's, a partner's row without a code, or one WanbExpress codes whose
- * sentence names Hermes, as its takeover does, on UTC. The partners' scans carry
+ * sentence names Hermes, as its takeover does, on UTC. So is a row in one of Posti's sentences on a parcel to
+ * Finland whose courier number can be Posti's; it shows Finland's clock, whose offset tells an app that the row it
+ * stored on UTC is the same scan. The partners' scans carry
  * seconds; the rows WanbExpress's agents enter, the flight, customs and handover rows in
  * Australia, are stamped to the whole minute, even the handover in J&T's pickup sentence, which
  * J&T's own reply does not list. Those, and every other row, keep the instant WanbExpress states.
@@ -75,12 +79,13 @@ function scanTime(row: Record<string, unknown>, content: string, courier: string
   }
   const zone = row.TimeZone;
   const clock = courier === 'j-and-t-au' ? (jAndTAuMappedStage(content.replace(/[\s,.]+$/u, '')) ? 8 : null)
-    : courier === 'hermes-de' && (!row.Status || HERMES_SENTENCE.test(content)) ? 0 : null;
+    : courier === 'hermes-de' && (!row.Status || HERMES_SENTENCE.test(content)) ? 0
+      : courier === 'posti' && POSTI_SENTENCE.test(content) ? 0 : null;
   if (!time || clock === null || row.Source !== 'Supplier' || typeof zone !== 'number' || !Number.isInteger(zone) || zone === clock
     || zone < -12 || zone > 14) return time;
   const instant = DateTime.fromISO(time, { setZone: true });
   if (instant.second === 0 && instant.millisecond === 0) return time;
-  return instant.plus({ hours: zone - clock }).toUTC().toISO({ suppressMilliseconds: true }) ?? undefined;
+  return instant.plus({ hours: zone - clock }).setZone(courier === 'posti' ? 'Europe/Helsinki' : 'UTC').toISO({ suppressMilliseconds: true }) ?? undefined;
 }
 
 const CURRENT: Readonly<Record<string, Stage>> = { Delivered: 'delivered', InTransit: 'in_transit', OutForDelivery: 'out_for_delivery' };
@@ -120,6 +125,8 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   const detected = courier === undefined ? undefined : detectCarrierMatch(courier);
   const courierCarrier = detected?.carrier ?? undefined;
   const portugal = metadata.DestinationCountryCode === 'PT' && (detected?.candidates as string[] | undefined)?.includes('ctt-express') === true;
+  // Posti's SSCC numbers have a shape other posts share.
+  const relay = metadata.DestinationCountryCode === 'FI' && (detected?.candidates as string[] | undefined)?.includes('posti') ? 'posti' : courierCarrier;
   // A courier number binds only as the parcel's own courier number, whole; a reference stays inconclusive.
   // The tracker matches some parcels' WNB identifier as their reference id: matched whole, it is still WanbExpress's.
   const bound = PARCEL_ID.test(number) ? data.Match === 'ParcelId' || data.Match === 'ParcelReferenceId'
@@ -136,7 +143,7 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
     // A partner's text can arrive with its UTF-8 read as Latin-1, as DHL's German places do ("KÃ¶ln").
     // A partner's line can end with the empty field joined to it ("on its way to you today,null").
     const content = repairMisreadUtf8(row.Content).replace(/\s*,(?:null)?\s*$/, '');
-    const time = scanTime(row, content, courierCarrier, portugal);
+    const time = scanTime(row, content, relay, portugal);
     if (!time) throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid scan clock');
     const mapped = wanbStage(code || null, content);
     const wording = mapped === undefined ? classifyWording(content) : null;

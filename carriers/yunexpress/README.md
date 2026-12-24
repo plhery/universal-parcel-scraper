@@ -56,7 +56,10 @@ local carrier", "Transport to delivery centre") come on UTC, newest or not:
 the arrival La Poste dates 18:08:37+02:00 came as 16:08:37, and 14:21:33+01:00
 in winter as 13:21:33. Read on Paris time, they showed twice beside La Poste's
 own. The record states Paris's offset for them as well, but its delivery
-office's scans keep the office's clock. CTT Express's rows, relayed for a parcel it delivers in Spain
+office's scans keep the office's clock. Some platforms' one scan comes twice, as "Handled by local
+carrier" at La Poste's second and as "Arrived at destination" with Paris's offset taken off once more, an
+hour before it in winter and two in summer: that copy is left out.
+CTT Express's rows, relayed for a parcel it delivers in Spain
 or Portugal ("En Transito Internacional", "Delegación de tránsito"), come on UTC too, at the second its
 own tracker gives, the first of them among China's rows; YunExpress's rows between them are on the
 destination's clock. In Portugal, the steps CTT Express relays from CTT Portugal (the first

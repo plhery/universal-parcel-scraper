@@ -240,13 +240,15 @@ const UK_ROUND_HOUR = /^your local courier will deliver your parcel between \d{1
 // without iMile's 【】 station name in front: a round filed as waiting for collection, hours before its delivery, a
 // parcel filed as waiting for collection while the partner says it will tell when it is, and the courier's round filed
 // as transit. Under the round's own code (LastMileDeliveryReady) come lines from before it: iMile naming the delivery
-// associate hours before the run, and Relay's route booked for the parcel, its code `scheduled`, sent in the small hours.
+// associate hours before the run, Relay's route booked for the parcel, its code `scheduled`, sent in the small hours, and
+// GOFO's depot in the Netherlands preparing the parcel, minutes before its round.
 const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileWaitForCollection', 'out of delivery', 'out_for_delivery'],
   ['LastMileWaitForCollection', 'your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'in_transit'],
   ['LastMileInTransit', 'out for delivery, parcel is at courier, delivery expected soon.', 'out_for_delivery'],
   ['LastMileDeliveryReady', 'dispatch task assigned to da.', 'in_transit'],
   ['LastMileDeliveryReady', 'scheduled for delivery', 'in_transit'],
+  ['LastMileDeliveryReady', 'preparing for delivery', 'in_transit'],
 ] as const).map(([code, wording, stage]) => [JSON.stringify([code, wording]), stage]));
 
 // A German last mile's hubs, in 【】 after its town: "【…】Die Sendung ist bei【…】 angekommen." and "【…】Die Sendung hat【…】

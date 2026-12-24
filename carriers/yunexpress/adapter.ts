@@ -81,6 +81,18 @@ const GOFO_FACILITY = /^arrived at gofo\b/;
 const LA_POSTE_UTC = new Set(['arrived at destination', 'handled by local carrier', 'transport to delivery centre']);
 
 /**
+ * Some platforms' one scan comes twice: "Handled by local carrier" at La Poste's second, and "Arrived at destination" with
+ * Paris's offset taken off once more, an hour before it in winter and two in summer. The early copy goes.
+ */
+function dropLaPosteCopies(events: CarrierEvent[]): void {
+  const copyOf = (event: CarrierEvent, scan: CarrierEvent) => wording(scan) === 'handled by local carrier' && scan.location === event.location
+    && Date.parse(scan.time!) - Date.parse(event.time!) === DateTime.fromISO(scan.time!).setZone('Europe/Paris').offset * 60_000;
+  const copies = events.filter((event, at) => wording(event) === 'arrived at destination' && event.location
+    && events.slice(0, at).some((scan) => copyOf(event, scan)));
+  for (const copy of copies) events.splice(events.indexOf(copy), 1);
+}
+
+/**
  * YunExpress's notice that DHL has the parcel's data names the destination country while the
  * parcel is still in China: that country is no place the parcel has been, but its clock is the
  * notice's: the latest-scan record states the country's offset for it. A country of several
@@ -450,6 +462,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     }
   }
   if (!events.length) throw new IndeterminateError('YunExpress');
+  if (laPosteRelay) dropLaPosteCopies(events);
   keepBrokerAfterClearance(events);
   // iMile's parcel back at its station after a run that never reached it is no attempt.
   readImileStationReturns(events);

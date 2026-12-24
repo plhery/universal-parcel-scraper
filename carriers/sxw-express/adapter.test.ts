@@ -578,6 +578,31 @@ describe('SXW Express tracking adapter', () => {
     ]);
   });
 
+  it("keeps Royal Mail's receipt at a mail centre on Beijing's clock on that line, and its other rows there on the UK's", () => {
+    // A synthetic record shaped like that line's: Royal Mail's own receipt is at the second Beijing's clock gives.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-11-21 08:00:00', track_content: content, track_location: location });
+    const read = (first: string) => {
+      Object.assign(payload[0].data[0], { consigneeCountry: 'GB', trackDetails: [
+        row('2026-11-20 03:12:44', 'Inward MC - Automation Acceptance', 'Sampleford MC'),
+        row('2026-11-19 19:21:33', 'SHIPMENT RECEIVED IN DEPOT', 'Exampleton MC'),
+        row('2026-11-19 08:05:10', 'Departed from facility', 'EXAMPLETOWN, EXAMPLE, GB'),
+        row('2026-11-09 18:40:00', first, 'Shenzhen'),
+      ] });
+      return dateLocalClocks('sxw-express', parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-21T00:00:00Z'))!).events!;
+    };
+    const events = read('Parcel processed at Shenzhen Sorting Centre.');
+    expect(events.map((event) => event.time)).toEqual(['2026-11-20T03:12:44+00:00', '2026-11-19T19:21:33+08:00', '2026-11-19T08:05:10+00:00', '2026-11-09T18:40:00+08:00']);
+    // On another line the receipt keeps the UK's wall clock.
+    const other = read('Arrived at the receiving point');
+    expect(other.map((event) => event.time)).toEqual(['2026-11-20T03:12:44+00:00', '2026-11-19T19:21:33+00:00', '2026-11-19T08:05:10+00:00', '2026-11-09T18:40:00+08:00']);
+    // The row stored from it on the UK's clock shows the same wall clock, place and words, and is taken over.
+    const [scan, stored] = [events[1]!, other[1]!];
+    expect([scan.location, scan.description, scan.stage]).toEqual([stored.location, stored.description, stored.stage]);
+    expect(sameInstantIdentityPolicy('sxw-express', { supportsScanMatching: true })).toMatchObject({ matchWallClock: true });
+  });
+
   it("dates Swiss Post's rows without a place on Switzerland's clock, its notice of the posting before the line's flight", () => {
     // A synthetic record shaped like a parcel to Switzerland: SXW copies the rows at the wall clock Swiss Post gives them.
     const payload = JSON.parse(own('track.json'));

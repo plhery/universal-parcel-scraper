@@ -174,6 +174,26 @@ describe('WanbExpress', () => {
       '2031-04-14T11:33:05Z', '2031-04-14T11:33:03Z', '2031-04-14T11:15:16Z', '2031-04-14T10:33:05Z', '2031-04-13T08:00:00Z']);
   });
 
+  it('reads Posti\'s sentences on a parcel to Finland back on the UTC clock Posti hands WanbExpress, and shows them on Finland\'s', () => {
+    const point = (Time: string, Content: string, TimeZone = 2) => ({ Time, TimeZone, Source: 'Supplier', Content, Status: null, Location: '' });
+    const rows = [
+      point('2031-02-10T09:12:40Z', 'Arrived at sorting center'),
+      point('2031-02-11T16:20:31Z', 'The item is in sorting.'),
+      point('2031-02-12T03:44:18Z', 'The item is in transport.'),
+      point('2031-07-02T05:08:27Z', 'The item has a reservation at a Posti outlet or Posti parcel locker.', 3),
+    ];
+    const times = (DestinationCountryCode: string, TrackingNumber: string) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null,
+      Metadata: { OriginCountryCode: 'CN', DestinationCountryCode, TrackingNumber }, TrackPoints: rows } }, number).events!.map(e => e.time);
+    // Posti's digits are UTC, read by WanbExpress as Finland's: two hours early in winter, three in summer.
+    const read = ['2031-07-02T11:08:27+03:00', '2031-02-12T07:44:18+02:00', '2031-02-11T20:20:31+02:00', '2031-02-10T09:12:40Z'];
+    expect(times('FI', 'JJFI99999999999999999')).toEqual(read);
+    // Posti's SSCC numbers have a shape other posts share.
+    expect(times('FI', '00364999999999999991')).toEqual(read);
+    for (const [country, courier] of [['FI', 'XY987654321098765'], ['SE', '00364999999999999991']] as const) {
+      expect(times(country, courier)).toEqual(rows.map((row) => row.Time).reverse());
+    }
+  });
+
   it('finds a parcel under the Cainiao Express number it was relabelled with, bound as its courier number', async () => {
     const courier = 'DOFR9990000000001HD';
     const relabelled = () => {
@@ -251,6 +271,9 @@ describe('WanbExpress', () => {
     expect(wanbStage('LastMileDeliveryReady', '【Sample DS】Dispatch task assigned to DA.')).toBe('in_transit');
     expect(wanbStage('LastMileDeliveryReady', 'Dispatch task assigned to DA.')).toBe('in_transit');
     expect(wanbStage('LastMileDeliveryReady', 'Scheduled for delivery')).toBe('in_transit');
+    // GOFO's depot in the Netherlands prepares the parcel minutes before its round.
+    expect(wanbStage('LastMileDeliveryReady', 'Preparing for delivery')).toBe('in_transit');
+    expect(wanbStage('LastMileOutForDelivery', 'Out for delivery with the courier')).toBe('out_for_delivery');
     expect(wanbStage(null, 'scheduled to <2031-04-23> .')).toBeNull();
     // The recipient's change of address, at the minute of a failed attempt, moves nothing either.
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null,

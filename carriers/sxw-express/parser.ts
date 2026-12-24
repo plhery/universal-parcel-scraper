@@ -126,6 +126,11 @@ const DHL_PAKET_CLOCK: HualeiZoneClock = { zone: DHL_PAKET_ZONE, basis: 'carrier
 const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center of origin|arrived in the region of recipient)\b/;
 const SORTING_CENTRE_LINE = /^Parcel (?:received|processed) at \S.* Sorting Centre\.?$/;
 
+// The same line writes Royal Mail's receipt at a mail centre ("Example MC") on Beijing's clock too, which gives
+// Royal Mail's own second: the UK's put it eight hours late. Its other rows at a mail centre are on the UK's.
+const ROYAL_MAIL_RECEIPT = /^Shipment received in depot\.?$/i;
+const royalMailReceipt = (row: HualeiRow): boolean => ROYAL_MAIL_RECEIPT.test(row.content.trim()) && /\sMC$/.test(row.location.trim());
+
 // Swiss Post's rows, which SXW copies without a place, its notice of the posting before the line's flight, are at Swiss
 // Post's wall clock: Beijing's clock put them seven hours before Swiss Post's own scans of the same words.
 const SWISS_POST_CLOCK: HualeiZoneClock = { zone: mainZone('CH') ?? 'Europe/Zurich', basis: 'carrier' };
@@ -162,7 +167,8 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
  * Germany's with its notices before, Swiss Post's rows without a place on Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's
- * waybill row is in UTC. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's.
+ * waybill row is in UTC. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's, and so does
+ * Royal Mail's receipt at a mail centre on the line that passes a Sorting Centre in Shenzhen.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   if (!arrivals.has(rows)) {
@@ -185,7 +191,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   const notice = ARAMEX_NZ_NOTICE.test(row.content.trim()) ? ARAMEX_NZ_CLOCKS[row.location.trim().toUpperCase()] : undefined;
   if (notice) return notice;
   if (!arrival.abroad || row.clock < arrival.abroad || (arrival.jAndTAu && jAndTAuRow(row))
-    || (arrival.dpdPl && isDpdPlWording(row.content))) return 'platform';
+    || (arrival.dpdPl && isDpdPlWording(row.content)) || (arrival.sortingCentre && royalMailReceipt(row))) return 'platform';
   return australiaPost(row.location.trim()) ? AUSTRALIA_POST_CLOCK : 'wall';
 }
 

@@ -781,6 +781,28 @@ describe('YunExpress captured response projection', () => {
     }
   });
 
+  it("leaves out the early copy of La Poste's platform scan, Paris's offset before it at the same place", () => {
+    const listed = (handled: string, arrived: string, place = 'SAMPLE PLATFORM A', change = {}) => {
+      const payload = fixture('la-poste-relay');
+      const item = payload.ResultList[0];
+      Object.assign(item.TrackInfo, change);
+      const rows = item.TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string; ProcessDate: string }[] }) => group.ProcessDetailList);
+      rows.find((row: { ProcessContent: string }) => row.ProcessContent.startsWith('Handled by local carrier')).ProcessDate = handled;
+      Object.assign(rows.find((row: { ProcessContent: string }) => row.ProcessContent.startsWith('Arrived at destination')),
+        { ProcessDate: arrived, ProcessContent: `Arrived at destination----${place}` });
+      return parse(payload, NUMBER).events!.map((event) => event.description).filter((text) => /^(?:Arrived at destination|Handled by local carrier)$/.test(text!));
+    };
+    const both = ['Handled by local carrier', 'Arrived at destination'];
+    // An hour in winter, two in summer.
+    expect(listed('2026-01-14T09:21:35', '2026-01-14T08:21:35')).toEqual(['Handled by local carrier']);
+    expect(listed('2026-07-06T19:09:03', '2026-07-06T17:09:03')).toEqual(['Handled by local carrier']);
+    // Another gap, another place or another partner is a scan of its own.
+    expect(listed('2026-07-06T19:09:03', '2026-07-06T18:09:03')).toEqual(both);
+    expect(listed('2026-01-14T09:21:35', '2026-01-14T08:21:36')).toEqual(both);
+    expect(listed('2026-01-14T09:21:35', '2026-01-14T08:21:35', 'SAMPLE HUB')).toEqual(both);
+    expect(listed('2026-01-14T09:21:35', '2026-01-14T08:21:35', 'SAMPLE PLATFORM A', { TrackingNumber: '9000000000000000000001' })).toEqual(both);
+  });
+
   it("dates China Post's relayed scans on China's clock, abroad too", () => {
     const payload = fixture();
     const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);

@@ -501,6 +501,16 @@
       "template": "delivery_in_preparation"
     },
     {
+      "code": "LastMileDeliveryReady",
+      "wording": "Preparing for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "GOFO's depot in the Netherlands preparing the parcel, filed under the run's code minutes before \"Out for delivery with the courier\": the run has not started.",
+      "template": "delivery_in_preparation"
+    },
+    {
       "wording": "<Route not completed>",
       "language": "en",
       "stage": "in_transit",

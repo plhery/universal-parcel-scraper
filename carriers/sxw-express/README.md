@@ -98,6 +98,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   flight, are on Germany's clock too when they name no place. On the line whose parcels are
   "received at Shenzhen Sorting Centre", DHL's rows are on Beijing's clock: Lianyu International's
   tracker has the same line's, and its round there comes in Germany's working day only when read so.
+  Royal Mail's "SHIPMENT RECEIVED IN DEPOT" at a mail centre ("… MC") is on Beijing's clock on that
+  line too, which gives the second of Royal Mail's own scan; its other rows there keep the UK's.
 - Some lines run through CNE Express, whose rows SXW copies ("Departure Scan", "Arrived At The
   Delivery Company"). CNE's tracker does not know SXW's numbers, and SXW's record gives the last
   mile's number rather than CNE's, so there is no hand-off to CNE to follow.

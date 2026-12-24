@@ -37,14 +37,16 @@ not-found. The reply's status (`Delivered`, `InTransit`, `OutForDelivery`) sets 
 stage, but it calls the parcel in transit from the sorting centre's receipt, its acceptance: until
 a scan moves the parcel further, the newest scan's stage stands.
 Scans carry UTC instants; their display offsets are not applied a second time.
-J&T Express Australia's and Hermes Germany's scans are the exceptions. J&T hands them over on its
-China clock (UTC+8) and Hermes on UTC, and WanbExpress dates that wall clock as the row's own zone
-(`TimeZone` 10 or 1): J&T's come two hours early, Hermes's an hour. On a parcel whose courier
+J&T Express Australia's, Hermes Germany's and Posti's scans are the exceptions. J&T hands them over on its
+China clock (UTC+8), Hermes and Posti on UTC, and WanbExpress dates that wall clock as the row's own zone
+(`TimeZone` 10, 1 or 2): J&T's and Posti's come two hours early, Hermes's an hour. On a parcel whose courier
 number is J&T Australia's, a partner's row in one of J&T's sentences is read back on the China
 clock, which matches J&T's own reply to the second. On one whose courier number is Hermes's, a
 partner's row without a code is read back on UTC, which matches Hermes's own tracker and puts its
 pre-advice at the second of the sorting centre's processing. So is a row WanbExpress codes whose
-sentence names Hermes, such as its takeover at a depot. The partners' scans carry seconds;
+sentence names Hermes, such as its takeover at a depot. On a parcel to Finland whose courier number can
+be Posti's, a partner's row in one of Posti's sentences ("The item is in sorting…") is read back on UTC,
+at the second of Posti's own scan, and shown on Finland's clock. The partners' scans carry seconds;
 the rows WanbExpress's agents enter, in Australia, are stamped to the whole minute, even the
 handover in J&T's pickup sentence, which J&T's reply does not list, and keep their instant.
 On a parcel CTT Express takes to Portugal, CTT Portugal's steps (its operations centre's receipt, a
@@ -68,8 +70,9 @@ upstream ("KÃ¶ln"), which the parser puts right. InPost's lines on a parcel to
 the sorting centre's receipt: the parcel on its way to InPost reads as registered, InPost's "We
 have your parcel" as accepted, and its note that the recipient's account settings apply moves
 nothing. WanbExpress files some lines from before the run under the run's code
-(`LastMileDeliveryReady`): iMile naming the delivery associate and Relay's "Scheduled for
-delivery", its route booked for a parcel in the UK. Their words keep them in transit.
+(`LastMileDeliveryReady`): iMile naming the delivery associate, Relay's "Scheduled for
+delivery", its route booked for a parcel in the UK, and "Preparing for delivery" at GOFO's depot in the
+Netherlands, minutes before its round. Their words keep them in transit.
 The return codes go the other way: a scan that carries one is on the way back, whatever the partner's
 sentence says, an exception until its words say the sender has the parcel: DHL's "delivered directly
 from the parcel center" under `LastMileReturn` is the parcel back at the sender's warehouse, not the
