@@ -30,10 +30,12 @@ and riders. Tracked through the lookup its public tracking page makes.
   A closed order's history can shrink to a single in-transit line; the status then stays the
   last text and the history is marked truncated.
 - An invoice line, which bills the merchant after the delivery, has no stage.
-- The rider's name and phone number at the end of the out-for-delivery wording are taken out,
-  as are phone numbers and amounts of money anywhere else. A hold keeps its reason, in Bengali.
-  The sender, the recipient, the package's weight, contents and cash amounts and the `rotp`
-  field in the reply are not kept.
+- The rider's name and phone number at the end of the out-for-delivery wording are the courier's
+  and leave the wording, as phone numbers and amounts of money do anywhere else. A hold keeps its
+  reason, in Bengali.
+- The sender's name and the recipient's name and address are read. The recipient's phone number,
+  which is masked, the sender's address, the package's weight, contents and cash amounts and the
+  `rotp` field are not kept.
 - An order found by its Daraz reference gives its own order number as the canonical number.
 
 ## Limitations

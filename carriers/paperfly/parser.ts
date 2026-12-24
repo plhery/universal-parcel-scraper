@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
@@ -24,6 +25,8 @@ const MAX_EVENTS = 100;
 // The rider a line names, from the first "Name:" or "Call:" to its end:
 // "On the way to delivery,Name: …,Call: …".
 const PERSON = /\s*,?\s*\b(?:name|call|phone|mobile|contact)\s*:[\s\S]*$/i;
+const RIDER = /\bname\s*:\s*([^,;:]{2,80}?)\s*(?:[,;]|$)/i;
+const RIDER_PHONE = /\b(?:call|phone|mobile|contact)\s*:\s*(\+?\d[\d\s()-]{6,20}\d)/i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens
 // between them, as phone numbers are written, and a masked one ("017XXXXX000").
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])|(?<![A-Z\d])\d{2,5}X{3,}\d{2,4}(?![A-Z\d])/gi;
@@ -51,9 +54,17 @@ export function paperflyWording(message: string): string {
     .replace(/\s+([,.;:])/g, '$1').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent } | null {
+/** The rider a line of the round names, with their phone number. */
+function riderOf(message: string): NamedCourier {
+  const name = clean(RIDER.exec(message)?.[1], 80);
+  const phone = clean(RIDER_PHONE.exec(message)?.[1], 40);
+  return { ...(name && !name.includes('*') ? { name } : {}), ...(phone ? { phone } : {}) };
+}
+
+function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent; courier: NamedCourier | null } | null {
   const clock = text(row, 'date_time', 40);
-  const description = paperflyWording(text(row, 'message', 2_000));
+  const message = text(row, 'message', 2_000);
+  const description = paperflyWording(message);
   if (NO_CLOCK.test(clock) || !description) return null;
   const parsed = zonedTime(clock, CLOCK, ZONE);
   if (!parsed) throw new SchemaError(PROVIDER, 'Paperfly returned an invalid scan time');
@@ -63,7 +74,17 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([parsed.timestamp, description]), timestamp: parsed.timestamp, event };
+  return { key: JSON.stringify([parsed.timestamp, description]), timestamp: parsed.timestamp, event,
+    courier: staged?.stage === 'out_for_delivery' ? riderOf(message) : null };
+}
+
+/** The shop, the recipient and their address, as the tracking page shows them: the street, then the upazila and district. */
+function parties(payload: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = isRecord(payload.sender) ? text(payload.sender, 'full_name', 120) : '';
+  const to = isRecord(payload.receiver) ? payload.receiver : {};
+  const receiver = text(to, 'full_name', 120);
+  const address = [text(to, 'address_line', 300), [text(to, 'thana_name', 80), text(to, 'district', 80)].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
@@ -71,8 +92,8 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
  * the lookup Paperfly's public tracking page makes. A number no order has is
  * HTTP 400 with `{"error":"Data not found. Record:0"}`. The order must name
  * the number asked, as its order number or its merchant's reference. The
- * sender, the recipient, the package's weight, price and cash amounts and
- * the `rotp` field are never read.
+ * sender's address, the package's weight, price and cash amounts and the
+ * `rotp` field are never read.
  */
 export function parsePaperfly(payload: unknown, raw: string): CarrierResult {
   const number = compared(paperflyRequestNumber(raw));
@@ -95,7 +116,7 @@ export function parsePaperfly(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Paperfly returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; event: CarrierEvent }[] = [];
+  const scans: { timestamp: number; event: CarrierEvent; courier: NamedCourier | null }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Paperfly returned an invalid history line');
     const scan = projectRow(row);
@@ -126,6 +147,8 @@ export function parsePaperfly(payload: unknown, raw: string): CarrierResult {
     last_update: newest?.time ?? null,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    ...courierFields(scans.map((scan) => scan.courier)),
+    ...parties(payload),
     ...(own !== number && PAPERFLY_LAYOUT.test(own) ? { canonical_tracking_number: paperflyRequestNumber(own) } : {}),
     ...(events.length ? {} : { summary_only: true }),
     ...(truncated || events.length > MAX_EVENTS ? { history_truncated: true } : {}),

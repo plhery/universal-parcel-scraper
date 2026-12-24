@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PAPERFLY_API, PaperflyTracker } from './adapter.js';
 import { paperflyRequestNumber } from './number.js';
@@ -54,11 +55,14 @@ describe('Paperfly HTTP adapter', () => {
     expect(paperflyRequestNumber('pfl-bd-zz-0000000001')).toBe('PFL-BD-ZZ-0000000001');
   });
 
-  it('reads the history at Bangladesh’s offset, newest first, without the riders', () => {
+  it('reads the history at Bangladesh’s offset, newest first, with the last rider, the shop and the recipient', () => {
     const result = parsePaperfly(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Invoiced', last_update: '2026-01-07T18:30:00+06:00', expected_delivery: null,
-      delivered_at: '2026-01-07T14:12:45+06:00', canonical_tracking_number: '010126-000001-A1-B2' });
+      delivered_at: '2026-01-07T14:12:45+06:00', canonical_tracking_number: '010126-000001-A1-B2',
+      courier_name: 'SAMPLE RIDER', courier_phone: '01000000000', sender_name: 'SAMPLE SHOP', receiver_name: 'Sample Person',
+      receiver_address: 'House 0, Sample Road, Sample Town\nSample Upazila, Sample District' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE RIDER|01000000|Sample /);
     expect(result.events!.map((event) => [event.time, event.description, event.stage ?? null])).toEqual([
       ['2026-01-07T18:30:00+06:00', 'Invoiced', null],
       ['2026-01-07T14:12:45+06:00', 'Delivered', 'delivered'],
@@ -72,7 +76,7 @@ describe('Paperfly HTTP adapter', () => {
       ['2026-01-02T11:00:00+06:00', 'Pickup request sent', 'registered'],
     ]);
     expect(result).not.toHaveProperty('history_truncated');
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Person|Upazila|District|Road|Thana|goods)|SAMPLE (?:SHOP|RIDER)|01000000|XXXXX|1250|000000"|rotp|0\.50/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Thana|goods)|SAMPLE RIDER TWO|01000000001|XXXXX|1250|"000000"|rotp|0\.50/);
   });
 
   it('keeps an order found by its own number without a canonical number', () => {
