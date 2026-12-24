@@ -41,13 +41,14 @@ Tracked through the lookup that site's tracking page makes.
 - The docket's own `docketStatus` decides a delivery, also when a later scan holds the docket.
 - The delivery date promised at booking, or its revision, is the expected delivery while the
   docket is not delivered. The booked weight, which the page does not show, is kept.
-- The consignee is the recipient's name, and the receiver of a delivered docket is who signed.
-  The consignor, delivery remarks, customer reference, booking and delivery stations and the
-  proof of delivery link are not kept.
+- The consignor is the sender, the consignee the recipient's name, and the receiver of a
+  delivered docket is who signed. The service is read from `seriveName`, as the reply spells it.
+  The delivery remarks, customer reference, booking and delivery stations and the proof of
+  delivery link are not kept.
 
 ## Limitations
 
-- No service name, pickup point or delivery partner.
+- No pickup point or delivery partner.
 - The tracking form also takes a reference or a mobile number with the receiver's name; the
   adapter looks up docket numbers only.
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, GATI_TOKEN_URL, GATI_TRACKING_URL, GatiTracker } from './adapter.js';
 import { normalizeGatiNumber, parseGati } from './parser.js';
@@ -80,11 +81,12 @@ describe('AllcargoGATI HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.local_time)).toBe(true);
   });
 
-  it('reads the consignee and who received the docket, without the consignor, remarks, references or proof of delivery link', () => {
+  it('reads the consignor, the consignee, the service and who received the docket, without remarks, references or proof of delivery link', () => {
     const result = parseGati(fixture('delivered'), DELIVERED);
-    expect(result).toMatchObject({ receiver_name: 'Asha Example', signed_by: 'Asha Example' });
+    expect(result).toMatchObject({ sender_name: 'SAMPLE TRADERS', receiver_name: 'Asha Example', signed_by: 'Asha Example', service_name: 'SUR EXPRESS' });
     const text = JSON.stringify(result);
-    expect(text).not.toMatch(/SAMPLE|Ravi|neighbour|good condition|viewPOD|gati\.com|NORTHPUR|SOUTHGANJ|SUR EXPRESS|10000001"/);
+    expect(text).not.toMatch(/SAMPLE-REF|Ravi|neighbour|good condition|viewPOD|gati\.com|NORTHPUR|SOUTHGANJ|10000001"/);
+    expect(viewerText(result)).not.toContain('Asha');
     const transit = parseGati(fixture('in-transit'), IN_TRANSIT);
     expect(transit.receiver_name).toBe('Vikram Example');
     expect(transit).not.toHaveProperty('signed_by');
