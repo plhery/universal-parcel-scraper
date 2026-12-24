@@ -154,6 +154,7 @@ export function parseStarlinksGlobal(html: string, raw: string): CarrierResult {
   const stage = latest?.stage as Stage | undefined;
   const destination = typeof parcel.consignee_country === 'string' && /^[A-Z]{2}$/.test(parcel.consignee_country) ? parcel.consignee_country : undefined;
   const town = typeof parcel.consignee_city === 'string' && parcel.consignee_city.length <= 120 ? text(parcel.consignee_city, 'town') : '';
+  const shop = typeof parcel.shipper_company === 'string' && parcel.shipper_company.length <= 160 ? text(parcel.shipper_company, 'shop') : '';
   const weight = typeof parcel.weight === 'number' && Number.isFinite(parcel.weight) && parcel.weight > 0 && parcel.weight_unit === 'kg' ? parcel.weight : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -162,6 +163,7 @@ export function parseStarlinksGlobal(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(/[\p{L}\p{N}]/u.test(shop) ? { sender_name: shop } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),

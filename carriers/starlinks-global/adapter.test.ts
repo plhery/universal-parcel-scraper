@@ -10,6 +10,7 @@ import { adapter, STARLINKS_GLOBAL_TRACKER, StarlinksGlobalTracker } from './ada
 import { normalizeStarlinksGlobalNumber, parseStarlinksGlobal } from './parser.js';
 import { starlinksGlobalMappedStage, starlinksGlobalPlace, starlinksGlobalStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const PARCEL = 'XYZ0001GB12345678001';
 const COURIER = 'GF0000000000000017';
@@ -68,7 +69,7 @@ describe('Starlinks Global HTTP adapter', () => {
   it('keeps the events as wall clocks with their places, newest first, and hands the parcel to its courier', () => {
     const result = parseStarlinksGlobal(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-03-12T10:32:09', expected_delivery: null, destination_country: 'US', receiver_address: 'Sampleville',
+      last_update: null, last_update_local: '2026-03-12T10:32:09', expected_delivery: null, destination_country: 'US', receiver_address: 'Sampleville', sender_name: 'Example Shop',
       weight_kg: 0.2, delivery_carrier: 'gofo', delivery_tracking_number: COURIER });
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-03-12T10:32:09', 'Delivered', undefined, 'delivered'],
@@ -81,9 +82,9 @@ describe('Starlinks Global HTTP adapter', () => {
       ['2026-03-06T18:25:21', 'Accepted at Processing Hub', undefined, 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The recipient's town is their address; the shop is not kept.
-    const rest = { ...result, receiver_address: undefined };
-    expect(JSON.stringify(rest)).not.toMatch(/Sampleville|Example Shop|Example Regional/);
+    // The recipient's town is their address.
+    expect(viewerText(result)).not.toMatch(/Sampleville/);
+    expect(JSON.stringify(result)).not.toMatch(/Example Regional/);
   });
 
   it('reads the scans after the turn as the way back to the sender', () => {
