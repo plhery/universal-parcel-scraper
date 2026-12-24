@@ -1,0 +1,7 @@
+{
+  "events[].location.name": "A changed reply made up by a test.",
+  "oriChannel": "The platform's prefix of the number, `SR`.",
+  "oriCountry": "The country the parcel leaves from.",
+  "oriNumber": "The shipper's own reference for the parcel.",
+  "status": "The feed's overall status, which stays at in transit for an order without a scan. The scans stage the parcel."
+}

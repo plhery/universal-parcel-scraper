@@ -115,9 +115,9 @@ export function parseFleetex(payload: unknown, raw: string): CarrierResult {
   // The newest staged scan settles the status.
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const shipper = text(payload, 'carrier', 160).replace(ACCOUNT, '');
+  const shipper = clean(payload.carrier, 160).replace(ACCOUNT, '');
   // "CA" or "Canada".
-  const country = countryCode(text(payload, 'destCountry', 60));
+  const country = countryCode(clean(payload.destCountry, 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
