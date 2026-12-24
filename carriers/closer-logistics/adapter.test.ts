@@ -11,6 +11,7 @@ import { isCloserNotFound, normalizeCloserNumber, parseCloser } from './parser.j
 import { closerStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '900000000011';
 const IN_TRANSIT = '900000000022';
@@ -78,11 +79,34 @@ describe('Closer Logistics HTTP adapter', () => {
     expect(result.events!.filter((event) => event.stage).every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps no recipient, phone number, address, coordinates, receiver, driver or internal identifier', () => {
+  it('reads the recipient, their address and who took the parcel, for its owner alone', () => {
+    const delivered = parseCloser(shipment('delivered'), DELIVERED);
+    expect(delivered).toMatchObject({ receiver_name: 'Sample Recipient',
+      receiver_address: 'Calle Ejemplo 1, 1A\n28000 Sample Town, España', signed_by: 'Sample Receiver' });
+    expect(viewerText(delivered)).not.toMatch(/Sample (?:Recipient|Receiver|Town)|Calle/);
+    // Nobody has taken a parcel that is on its way, and a stand-in is nobody.
+    const under = (status: string, name: unknown) => parseCloser(changed('delivered', (reply) => {
+      Object.assign(reply, { status, proofOfDelivery: { name } });
+    }), DELIVERED);
+    expect(under('out_for_delivery', 'Sample Receiver')).not.toHaveProperty('signed_by');
+    for (const name of ['-', 'N/A', '', null, 7]) expect(under('delivered', name), String(name)).not.toHaveProperty('signed_by');
+    // An address without a postcode stays on its line; a changed customer costs no history.
+    const where = (customer: unknown) => parseCloser(changed('delivered', (reply) => { reply.customer = customer; }), DELIVERED);
+    expect(where({ name: null, address: { formattedAddress: 'Sample Town, España' } }).receiver_address).toBe('Sample Town, España');
+    for (const customer of [null, 'Sample Recipient', { address: 'Calle' }]) {
+      expect(where(customer)).toMatchObject({ current_stage: 'delivered' });
+      expect(where(customer)).not.toHaveProperty('receiver_address');
+    }
+  });
+
+  it('keeps no phone number, coordinates, driver or internal identifier, and nobody of a pickup', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT], ['pickup', PICKUP]] as const) {
       const text = JSON.stringify(parseCloser(shipment(name), number));
-      expect(text, name).not.toMatch(/Sample (?:Recipient|Customer|Receiver|Town)|Calle|\+34|600 00|40\.\d|-3\.\d|1000001|2000001|30001|6000001|7999980|geoposition/);
+      expect(text, name).not.toMatch(/\+34|600 00|40\.\d|-3\.\d|1000001|2000001|30001|6000001|7999980|geoposition/);
     }
+    // The customer of a pickup sends the parcel, and the page's name is of who handed it over.
+    const pickup = parseCloser(changed('pickup', (reply) => { reply.proofOfDelivery = { name: 'Sample Receiver' }; }), PICKUP);
+    expect(JSON.stringify(pickup)).not.toMatch(/Sample (?:Recipient|Customer|Receiver|Town)|Calle/);
   });
 
   it('merges the packages of a shipment and keeps a status at the same clock once', () => {

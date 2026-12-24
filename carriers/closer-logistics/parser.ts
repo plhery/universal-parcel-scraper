@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -129,11 +130,17 @@ function history(shipment: Record<string, unknown>, pickup: boolean): CarrierEve
     .map(({ event: item }) => item);
 }
 
+/** A delivery's address, which the reply writes on one line: the street, then the postcode, the town and the country. */
+function address(written: unknown): string {
+  const line = clean(written, 300);
+  const [, street, postcode, town] = /^(.+?)[\s,]+(\d{5})[\s,]+(.+)$/u.exec(line) ?? [];
+  return street ? `${street}\n${postcode} ${town}` : line;
+}
+
 /**
  * The reply of the tracking page's lookup, `GET /tracking/shipments/{number}`
  * on admin.closerlogistics.com: the shipment, its shop, its recipient and
- * each package's statuses. Only the statuses, the shipment's own status and
- * the shop are kept, and a shipment must name the number asked.
+ * each package's statuses. A shipment must name the number asked.
  */
 export function parseCloser(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCloserNumber(raw);
@@ -154,6 +161,12 @@ export function parseCloser(payload: unknown, raw: string): CarrierResult {
   const shop = part(payload, 'distributor');
   // The page names the shop as the sender of a delivery and the recipient of a pickup.
   const sender = shop && !pickup ? clean(shop.name, 80) : '';
+  // The customer is the recipient of a delivery and the sender of a pickup.
+  const customer = !pickup && isRecord(payload.customer) ? payload.customer : {};
+  const receiver = clean(customer.name, 120);
+  const destination = isRecord(customer.address) ? address(customer.address.formattedAddress) : '';
+  // The page's "Persona que ha recogido el paquete".
+  const taker = !pickup && stage === 'delivered' && isRecord(payload.proofOfDelivery) ? clean(payload.proofOfDelivery.name, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -162,6 +175,9 @@ export function parseCloser(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...signerOrSpot(taker),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -1,0 +1,23 @@
+{
+  "customer.address.geolocation.*": "The coordinates of the recipient's address, which is read.",
+  "customer.phoneNumber": "The customer's own phone number.",
+  "distributor.createdAt": "When the shop's record was made.",
+  "distributor.id": "The key of the shop whose name is read.",
+  "id": "The key of the shipment's record.",
+  "lastIncidence.id": "The key of the incidence's record.",
+  "lastIncidence.reason.createdAt": "When the reason was added to the carrier's list of reasons.",
+  "lastIncidence.reason.id": "The key of the reason whose name is read.",
+  "lastRouteShipment.createdAt": "When the parcel was put on a driver's route, before the route leaves.",
+  "lastRouteShipment.id": "The key of the parcel's place on a route.",
+  "lastRouteShipment.position": "The parcel's place in the order of the driver's stops, for which a result has no field.",
+  "lastRouteShipment.route.createdAt": "When the driver's route was made.",
+  "lastRouteShipment.route.id": "The key of the driver's route.",
+  "lastRouteShipment.route.user.createdAt": "When the driver's account was made.",
+  "lastRouteShipment.route.user.geoposition.*": "Where the driver is, for which a result has no field.",
+  "lastRouteShipment.route.user.id": "The key of the driver's account, which has no name.",
+  "message": "The lookup's words for an unknown number, whose code is read.",
+  "packages[].createdAt": "When the package's record was made, as the shipment's.",
+  "packages[].id": "The key of the package's record.",
+  "packages[].status": "The package's newest status, which its history gives.",
+  "trackingNumber.value": "A changed reply made up by a test."
+}

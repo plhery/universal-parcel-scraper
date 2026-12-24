@@ -40,8 +40,10 @@ page makes.
 - The shipment's own status, which the page gives as its latest, decides the current stage.
 - The page shows the latest incidence's reason under a failed attempt. The adapter adds it to
   the failed attempt dated like the incidence.
-- The shop is kept as the sender of a delivery. The recipient's name, phone number, address and
-  coordinates, the driver's position, whoever took the parcel and internal identifiers are not.
+- The shop is the sender of a delivery and the customer its recipient, whose name and address are
+  read, as is whoever took a delivered parcel. On a pickup the customer is the sender, so none of
+  them is read. The recipient's phone number and coordinates, the driver's position and internal
+  identifiers are left out.
 
 ## Limitations
 
