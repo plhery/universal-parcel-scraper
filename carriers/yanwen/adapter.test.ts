@@ -27,10 +27,11 @@ function reworded(wording: string, keepIcon = false) {
 type Row = [day: string, clock: string, place: string, wording: string, icon?: string];
 
 /** The fixture with both timelines replaced by these rows, newest first, and the category and destination given. */
-function history(rows: Row[], category?: string, country?: string) {
+function history(rows: Row[], category?: string, country?: string, lastMile?: string) {
   const $ = load(fixture());
   if (category) $('input[name=wcdhA]').attr('status', category);
   if (country) $('.cx_top_nr').each((_, element) => { $(element).children('.colFlex').eq(3).text(country); });
+  if (lastMile) $('.cx_top_nr').each((_, element) => { $(element).children('.colFlex').eq(1).text(lastMile); });
   $('.czhaodl dl').html(rows.map(([day, clock, where, wording, icon]) => `<dt>${day}</dt><dd><p class="timePoint">${clock}</p>`
     + `<div class="cz_c"><img src="${icon ? `/static/img/${icon}.png` : NONE_ICON}"></div>`
     + `<div class="cz_r">${where ? `<h6>[${where}]</h6>` : ''}<h6>${wording}</h6></div></dd>`).join(''));
@@ -323,6 +324,19 @@ describe('Yanwen result projection', () => {
       ['2026-12-04', '05:18:09 [GMT-04]', '', 'ELECTRONIC INFORMATION SUBMITTED BY SHIPPER'],
     ])).toEqual(['2026-12-08T03:29:57-05:00', '2026-12-08T03:29:57-05:00', '2026-12-07T16:24:00-05:00', '2026-12-07T11:02:00-04:00',
       '2026-12-06T07:20:00-05:00', '2026-12-04T05:18:09-05:00']);
+    // OCK's line to Canada comes without the hand-over, its notices with a town. What Yanwen states on Beijing's clock or
+    // in UTC stays, and without OCK's number the same rows do.
+    const ock: Row[] = [
+      ['2026-12-22', '10:02:49 [GMT-04]', 'KITCHENER CA', 'EXPECTED DELIVERY DATE UPDATED'],
+      ['2026-12-22', '03:42:20 [GMT-04]', 'KITCHENER CA', 'Arrive Transithub'],
+      ['2026-12-20', '18:23:31 [GMT-04]', 'CA', 'Warehouse handover, awaiting scanning, extraction, and internet access'],
+      ['2026-12-20', '16:23:04 [GMT+00]', 'KENNEDY CA', 'Customs Clearance Completed'],
+      ['2026-12-19', '05:57:00 [GMT-04]', '', 'Arrived at destination airport'],
+      ['2026-12-17', '03:39:00 [GMT+08]', '', 'Next stop destination airport'],
+    ];
+    expect(history(ock, undefined, 'CA', 'OCK99999999971').events?.map((event) => event.time)).toEqual(['2026-12-22T10:02:49-05:00', '2026-12-22T03:42:20-05:00',
+      '2026-12-20T18:23:31-05:00', '2026-12-20T16:23:04Z', '2026-12-19T05:57:00-05:00', '2026-12-17T03:39:00+08:00']);
+    expect(times('CA', ock)?.at(-2)).toBe('2026-12-19T05:57:00-04:00');
     expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
       ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
     // iMile's plain rows in Australia come at +00:00 with the digits of Brisbane's clock, on which its bracketed rows are stated.
@@ -368,6 +382,11 @@ describe('Yanwen result projection', () => {
     expect(times('BA', postNl)).toEqual(['2026-12-17T18:47:00+01:00', '2026-12-17T16:07:00+01:00', '2026-12-16T19:34:00+01:00',
       '2026-12-16T17:48:56Z', '2026-12-16T15:24:00+01:00', '2026-12-16T11:44:00+01:00', '2026-07-16T09:44:00+02:00']);
     expect(times('GB', [['2026-12-16', '11:44:00 [GMT+00]', '', 'The item is ready for shipment']])).toEqual(['2026-12-16T11:44:00Z']);
+    // A delivery under its icon that names no place, where one zone serves the whole country.
+    const delivery: Row = ['2026-12-23', '11:05:12 [GMT+02]', '', 'Delivered to the mailbox/letter box', 'LM40'];
+    expect(times('CH', [delivery])).toEqual(['2026-12-23T11:05:12+01:00']);
+    expect(times('GR', [delivery])).toEqual(['2026-12-23T11:05:12+02:00']);
+    expect(times('CA', [['2026-12-23', '11:05:12 [GMT-04]', '', 'Delivered', 'LM40']])).toEqual(['2026-12-23T11:05:12-04:00']);
     // Norway under +02:00 in December, after a hand-over on its own offset.
     expect(times('NO', [
       ['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],

@@ -37,6 +37,13 @@ const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?::(\d{2}))?$/;
 const CHINA_ZONE = 'Asia/Shanghai';
 // A place in China or Hong Kong: written in Chinese, or a city of the line's Chinese leg.
 const CHINA_PLACE = /^(?:shen\s*zhen|guang\s*zhou|dong\s*guan|hong\s*kong|china|cn|hk)(?![a-z])/i;
+// What the line files in Shenzhen about the flight to come, under the airport the parcel is bound for: Yanwen's copies
+// of these rows state Beijing's offset at the same digits.
+const FILED_AHEAD = /^(?:begin cleance|customs clearance started|estimated time of arrival.*)$/i;
+// The customs row of the line to Canada at Kennedy comes in UTC: Yanwen's and 4PX's copies state it so,
+// and Mississauga's row of it is five hours earlier by its digits.
+const CUSTOMS_CLEARED = /^customs clearance completed$/i;
+const CUSTOMS_IN_UTC = /^kennedy,? ca$/i;
 const MAX_BLOCKS = 10;
 const MAX_ROWS = 300;
 
@@ -99,10 +106,12 @@ function rowsOf(block: string): Row[] {
 
 /**
  * A row's clock. Rows in China are on Beijing's clock, and so are the warehouse system's rows without a place before
- * the parcel is first placed outside China; the rest keep the wall clock of their place.
+ * the parcel is first placed outside China and what is filed ahead of a flight; the rest keep the wall clock of their
+ * place, but for the customs row that comes in UTC.
  */
 function clockOf(row: Row, beforeAbroad: boolean): Pick<CarrierEvent, 'time' | 'local_time'> {
-  if (!(row.location ? inChina(row.location) : beforeAbroad)) return { local_time: row.local };
+  if (CUSTOMS_CLEARED.test(row.description) && CUSTOMS_IN_UTC.test(row.location)) return { time: `${row.local}Z` };
+  if (!(row.location ? inChina(row.location) || FILED_AHEAD.test(row.description) : beforeAbroad)) return { local_time: row.local };
   return { time: firstOccurrence(DateTime.fromISO(row.local, { zone: CHINA_ZONE })).toISO({ suppressMilliseconds: true })! };
 }
 

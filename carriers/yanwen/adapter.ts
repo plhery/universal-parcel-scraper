@@ -157,29 +157,34 @@ function onFrenchUtcClock(event: CarrierEvent): CarrierEvent {
  * Emile's scans keep Toronto's offset, which its feed states wherever the depot
  * is. Ecoscooting's hub near Madrid, on the way to Portugal, comes under
  * Lisbon's offset with the digits of Madrid's clock. A town the gazetteer does
- * not place there and a history without the hand-over stay as they come.
+ * not place there and a history without the hand-over stay as they come, but
+ * for OCK's line to Canada, which Yanwen writes without one: its rows come
+ * with the digits of OCK's own page, which are the town's clock, and those
+ * that name no town, such as the landing in Toronto, are on Ontario's.
  */
-function onDestinationClock(events: CarrierEvent[], country: string): CarrierEvent[] {
+function onDestinationClock(events: CarrierEvent[], country: string, lastMile: string): CarrierEvent[] {
   const zone = countryTimeZone(country);
   const handOvers = events.flatMap((event) => event.provider_code === 'LH40' && !event.location && event.time ? [DateTime.fromISO(event.time).toMillis()] : []);
-  if (!handOvers.length || !/^[A-Z]{2}$/.test(country)) return events;
-  const from = Math.min(...handOvers);
+  const ock = country === 'CA' && OCK_NUMBER.test(lastMile);
+  if (!(handOvers.length || ock) || !/^[A-Z]{2}$/.test(country)) return events;
+  const from = ock ? -Infinity : Math.min(...handOvers);
   const townZone = (location: string, land: string): string | null => {
     const place = locatePlace(location, { countries: [land] });
     return place?.precision === 'city' && place.country === land ? placeTimeZone(place) : null;
   };
   const emile = relaysEmile(events.map((event) => event.description ?? ''));
   return events.map((event) => {
-    if (!event.location || !event.time || (emile && isEmileScan(event.description ?? ''))) return event;
+    const unplaced = !event.location || event.location === country;
+    if ((unplaced && !ock) || !event.time || (emile && isEmileScan(event.description ?? ''))) return event;
     const wall = DateTime.fromISO(event.time, { setZone: true });
     const onZone = (own: string | null, ahead: number) => {
       const local = own ? isoTime(wall.toISO({ includeOffset: false }), own) : undefined;
       return local && local.timestamp >= from && wall.offset === DateTime.fromISO(local.iso, { setZone: true }).offset + ahead ? local.iso : undefined;
     };
-    const own = zone ?? townZone(event.location, country);
+    const own = zone ?? (unplaced ? POST_CLOCKS[country]! : townZone(event.location!, country));
     const local = onZone(own, 60);
     if (local) return { ...event, time: local, ...(zone ? {} : { time_zone: own!, time_zone_basis: 'place' }) };
-    const spanish = country === 'PT' && !townZone(event.location, 'PT') ? townZone(event.location, 'ES') : null;
+    const spanish = country === 'PT' && !townZone(event.location!, 'PT') ? townZone(event.location!, 'ES') : null;
     const there = onZone(spanish, -60);
     return there ? { ...event, time: there, time_zone: spanish!, time_zone_basis: 'place' } : event;
   });
@@ -201,6 +206,9 @@ function onImileAustraliaClock(events: CarrierEvent[], country: string): Carrier
     ? { ...event, time: DateTime.fromISO(event.time!, { setZone: true }).setZone(IMILE_AU_ZONE, { keepLocalTime: true }).toISO({ suppressMilliseconds: true })! }
     : event);
 }
+
+// OCK's numbers, which its line to Canada gives as the last mile's.
+const OCK_NUMBER = /^OCK\d{11}$/;
 
 // The delivering posts' own notices, which name no place: Canada Post's, DHL's and Swiss Post's. Each post's tracker
 // gives the same notice at the same wall clock an hour behind the offset Yanwen states in winter, on Ottawa's clock for
@@ -234,14 +242,16 @@ function noticesOnPostClock(events: CarrierEvent[], read: CarrierEvent[], countr
     if (event.location || !event.time) return event;
     const beside = moved.get(event.time);
     if (beside) return { ...event, time: beside.time!, ...(beside.time_zone ? { time_zone: beside.time_zone, time_zone_basis: beside.time_zone_basis } : {}) };
-    if (event.provider_code) return event;
+    // A delivery under its icon that names no place, in a country of one clock: Swiss Post's "Delivered to the mailbox/letter box".
+    const delivered = event.provider_code === 'LM40' && Boolean(countryTimeZone(country));
+    if (event.provider_code && !delivered) return event;
     const wall = DateTime.fromISO(event.time, { setZone: true });
     const wallClock = wall.toISO({ includeOffset: false });
     if (postNl && !wall.offset && POSTNL_NOTICE.test(event.description ?? '')) return { ...event, time: isoTime(wallClock, 'Europe/Amsterdam')?.iso ?? event.time };
     if (PRE_ADVICE_WORDING.test(event.description ?? '') || (POSTING_CLOSED.test(event.description ?? '') && swissNotices.has(wallClock))) {
       return { ...event, time: isoTime(wallClock, PRE_ADVICE_ZONE)?.iso ?? event.time };
     }
-    if (!zone || !(POST_NOTICE.test(event.description ?? '') || (country === 'CH' && SWISS_POST_SCAN.test(event.description ?? '')))) return event;
+    if (!zone || !(delivered || POST_NOTICE.test(event.description ?? '') || (country === 'CH' && SWISS_POST_SCAN.test(event.description ?? '')))) return event;
     const local = isoTime(wallClock, zone);
     return local && wall.offset === DateTime.fromISO(local.iso, { setZone: true }).offset + 60 ? { ...event, time: local.iso } : event;
   });
@@ -414,8 +424,9 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     columns.find('a').remove();
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
     const local = withoutBeijingCopies(withoutUtcCopies(scanned), country);
+    const lastMile = clean(columns.eq(1).text(), 64).toUpperCase();
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
-    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(local, country), country), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
+    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(local, country), country, lastMile), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
     // The page lists its rows by their digits, whatever their offsets: a Canadian evening under Beijing's morning.
     const ordered = [...clocked].sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
     const events = withNotices(ordered.map(onDayAlone));
@@ -434,9 +445,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const status = scan?.status ?? category?.status ?? 'unknown';
     const stage = scan?.stage ?? category?.stage;
     const delivery = status === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-    const deliveryNumber = clean(columns.eq(1).text(), 64).toUpperCase();
-    if (parcel !== number && deliveryNumber !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
-    const handoff = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
+    if (parcel !== number && lastMile !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
+    const handoff = lastMile !== number && /^[A-Z0-9]{4,40}$/.test(lastMile) ? lastMile : '';
     const notes = block.find('.addNotes p').toArray().map((line) => clean($(line).text(), 300));
     const point = ['ready_for_pickup', 'delivered'].includes(stage ?? reading(heading)) ? pickupPoint(events) : '';
     const partner = handoff ? distributor(notes, handoff, events.flatMap((event) => event.location || []), country) : undefined;

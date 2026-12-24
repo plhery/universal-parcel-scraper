@@ -97,6 +97,19 @@ describe('OCK HTTP adapter', () => {
       stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
+  it('dates what is filed ahead of the flight on Beijing’s clock, and the customs row at Kennedy in UTC', () => {
+    const canada = REPLY.replace(/<tbody>.*<\/body>/s, `<tbody>${[
+      ['2026-12-20 16:23:04', 'Customs Clearance Completed', 'KENNEDY CA'],
+      ['2026-12-20 11:23:00', 'Customs Clearance Completed', 'MISSISSAUGA CA'],
+      ['2026-12-19 05:57:00', 'Arrived at destination airport', 'YYZ YYZ CA'],
+      ['2026-12-17 09:36:20', 'Estimated Time of Arrival12/19  05:05', 'YYZ YYZ CA'],
+      ['2026-12-17 03:39:00', 'begin cleance', 'YYZ YYZ CA'],
+    ].map((cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</body>`);
+    const dated = dateLocalClocks('ock-cn', parseOck(canada, NUMBER), Date.parse('2026-12-21T00:00:00Z'));
+    expect(dated.events!.map((event) => event.time)).toEqual(['2026-12-20T16:23:04Z', '2026-12-20T11:23:00-05:00', '2026-12-19T05:57:00-05:00',
+      '2026-12-17T09:36:20+08:00', '2026-12-17T03:39:00+08:00']);
+  });
+
   it('names a place once where the tracker writes it twice, with a space after each comma', () => {
     for (const [cell, place] of [
       ['Sample Town,CA,US Sample Town,CA,US', 'Sample Town, CA, US'], ['Sample Town,CA,00000,US', 'Sample Town, CA, 00000, US'],

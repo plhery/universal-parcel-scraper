@@ -104,7 +104,8 @@ scan goes with it. So do the notices Canada Post, DHL, Swiss Post and Royal Mail
 themselves, such as Canada Post's new delivery date, whose own trackers give
 them at the same wall clock an hour behind; Canada Post's are on Ottawa's clock.
 Swiss Post's arrival, customs and sorting of a letter to Switzerland come that way
-too. Its notice that a letter will shortly be handed over, and the close of the
+too, and so does a delivery under its icon that names no place, in a country of one
+clock. Swiss Post's notice that a letter will shortly be handed over, and the close of the
 posting list at the same digits, are on the sender's Beijing clock, as in
 [Swiss Post's own reply](../swiss-post/README.md).
 PostNL's sentences about a parcel on its way through the Netherlands, wherever
@@ -117,6 +118,9 @@ China Post's relay of the same round, and are read on Brisbane's clock too.
 Emile's scans keep Toronto's offset, which its feed states for every depot, and
 Ecoscooting's hub near Madrid, on the way to Portugal, comes under Lisbon's
 offset with the digits of Madrid's clock.
+OCK's line to Canada comes without the hand-over scan: its parcels have OCK's
+number as the last mile's, and their rows an hour ahead keep the digits OCK's own
+page shows, on the town's clock, or Ontario's where they name none.
 A scan stored at Yanwen's offset keeps its row when it is read an hour later.
 
 Canada Post's scans can come twice: under the town's offset, and one hour later
