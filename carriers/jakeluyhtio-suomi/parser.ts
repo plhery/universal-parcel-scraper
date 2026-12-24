@@ -15,7 +15,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
 export const PROVIDER = 'Jakeluyhtiö Suomi';
@@ -99,7 +99,7 @@ function readSteps(shipment: Record<string, unknown>): CarrierEvent[] {
 
 /**
  * The service's list for one number: the shipment of that number with the newest step, as one number can hold
- * several. The destination postcode and town and the other tracking code are not kept.
+ * several. The destination postcode and town are all it says of the recipient's address.
  */
 export function parseJakeluyhtioReply(body: string, raw: string): CarrierResult {
   const number = normalizeJakeluyhtioNumber(raw);
@@ -126,6 +126,7 @@ export function parseJakeluyhtioReply(body: string, raw: string): CarrierResult 
   const stage = lead?.stage as Stage | undefined;
   const eta = stage === 'delivered' ? null : deliveryDay(shipment.deliveryDate);
   const grams = typeof shipment.weight === 'number' && Number.isFinite(shipment.weight) && shipment.weight > 0 ? shipment.weight : null;
+  const address = [cleanScalar(shipment.postalCode, 16), text(shipment.city, 120)].filter((part) => /[\p{L}\p{N}]/u.test(part)).join(' ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -134,6 +135,7 @@ export function parseJakeluyhtioReply(body: string, raw: string): CarrierResult 
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: eta,
     ...(grams !== null ? { weight_kg: Math.round(grams) / 1000 } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

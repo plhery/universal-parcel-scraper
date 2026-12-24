@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP, ORIGIN } from './adapter.js';
 import { parseJakeluyhtioReply } from './parser.js';
 
@@ -14,7 +15,7 @@ const step = (ackTime: unknown, en = 'Shipment in transit') => ({ jysId: 'x', ac
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Jakeluyhtiö Suomi', () => {
-  it('reads the shipment with the newest step, its steps newest first and once each, without the destination or the other code', () => {
+  it('reads the shipment with the newest step, its steps newest first and once each, without the other code', () => {
     const result = parseJakeluyhtioReply(found, ' test 0000000001 ');
     expect(result.events!.map(({ time, location, description, stage }) => [time, location, description, stage])).toEqual([
       ['2026-10-13T05:05:00.000Z', 'Vantaa', 'Shipment in transit', 'in_transit'],
@@ -23,7 +24,12 @@ describe('Jakeluyhtiö Suomi', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment in transit',
       last_update: '2026-10-13T05:05:00.000Z', expected_delivery: '2026-10-14', weight_kg: 1.25 });
-    expect(JSON.stringify(result)).not.toMatch(/00100|Example|EXAMPLE/);
+    expect(result.receiver_address).toBe('00100 Example');
+    expect(viewerText(result)).not.toMatch(/00100|Example|EXAMPLE/);
+    expect(JSON.stringify(result)).not.toContain('EXAMPLE');
+    for (const [fields, address] of [[{ city: null }, '00100'], [{ postalCode: '' }, 'Example'], [{ postalCode: null, city: '-' }, undefined]] as const) {
+      expect(parseJakeluyhtioReply(withShipment(fields), 'TEST0000000001').receiver_address).toBe(address);
+    }
   });
 
   it('keeps a step time without an offset as a wall clock, reads the wording in Finnish without English, and drops the estimate once delivered', () => {

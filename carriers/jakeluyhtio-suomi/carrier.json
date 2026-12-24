@@ -27,7 +27,8 @@
     "history",
     "location",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://seuranta.jakeluyhtio.fi/seuranta/{trackingNumber}",
@@ -51,11 +52,11 @@
       "location",
       "scan_times",
       "eta",
-      "weight"
+      "weight",
+      "postcodes",
+      "destination"
     ],
     "discarded": [
-      "postcodes",
-      "destination",
       "delivery_tracking_number"
     ],
     "unavailable": []

@@ -1,0 +1,6 @@
+{
+  "[].ackHistory[].jysId": "The key of the step's record.",
+  "[].ackHistory[].trackingPageDescriptions.sv": "The step's wording in Swedish; the English one is read.",
+  "[].externalCode": "Another tracking code of the parcel, which the page shows without saying whose it is.",
+  "[].jysId": "The key of the shipment's record."
+}

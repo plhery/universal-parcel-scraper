@@ -32,7 +32,8 @@ the tracker or hangs gets one more try.
   status map needs the wording of real replies.
 - A step's time with an offset is kept as an instant; without one, as a wall clock, as the page
   shows it.
-- The destination postcode and town and the other tracking code are not kept.
+- The page shows the destination postcode and town, all it says of the recipient's address, which are read. It shows
+  the other tracking code without saying whose it is, so that code is not.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script
   reads, and no rule offers Jakeluyhtiö Suomi.
 
