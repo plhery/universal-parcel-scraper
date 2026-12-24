@@ -185,6 +185,12 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   const ahead = places.map((place, at) => Boolean(place && serves.length > 0 && !serves.includes(place.country)
     && (!reading.destinationCountry || place.country === reading.destinationCountry)
     && text(scans[at]!.stage) === 'registered'));
+  // A label or notice filed ahead of the first scan that handles the parcel, placed by a country of several clocks alone where the
+  // carrier works, is on a clock of that country: UPS's label at "United States" before its pickup in Hong Kong. A line's record
+  // of an order bound for a country it does not work in ("SPAIN" at one from China) is on the line's own.
+  const works = (country: string) => !serves.length || serves.includes(country);
+  const named = places.map((place, at) => place ?? (filed[at] && works(filed[at].country) && paperwork(at)
+    && !scans.slice(0, at).some((_, other) => handles(other)) ? filed[at] : null));
   const neighbour = (zone: string | null | undefined): Zoned | null => zone ? { zone, basis: 'neighbour' } : null;
   const crossed = crossings(scans);
   const home = carrierHomeZone(carrier, result);
@@ -217,15 +223,15 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     // A next one that lands is on the far side of the crossing, unless it arrives in the country the scan is in, or in the
     // carrier's own: "Arrived at USPS Regional Destination Facility" in Los Angeles after a scan placed "US".
     const arrives = places[after]?.country;
-    const domestic = places[at] ? places[at].country === arrives : Boolean(arrives && home && keepsZone(arrives, home));
+    const domestic = named[at] ? named[at].country === arrives : Boolean(arrives && home && keepsZone(arrives, home));
     return crossed.slice(at + 1, domestic ? after : after + 1).includes(true) ? null : neighbour(lent(after));
   };
   const destination = destinationZone(carrier, country ?? '', home);
   const zoneAt = (at: number): Zoned | null => {
-    const place = places[at];
+    const place = named[at];
     if (own[at]) return { zone: own[at], basis: 'place' };
     // It lends that clock to no other scan.
-    const office = !place && filed[at] ? zoneOf(filed[at]) : null;
+    const office = !places[at] && filed[at] ? zoneOf(filed[at]) : null;
     if (office) return { zone: office, basis: 'place' };
     if (place) {
       const town = leg(at, (other) => other?.country === place.country);

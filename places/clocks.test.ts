@@ -468,6 +468,19 @@ describe('dateLocalClocks', () => {
     ]);
   });
 
+  it('keeps a label its carrier files under a country of several clocks alone on a clock of that country, not of the pickup abroad', () => {
+    const label = (carrier: string, sent: string, country: string, landed: string) => dated(dateLocalClocks(carrier, { status: 'in_transit', destination_country: landed, events: [
+      { local_time: '2030-11-17T00:02:00', description: 'Arrived at facility', location: country, stage: 'in_transit' },
+      { local_time: '2030-11-14T21:32:00', description: 'Departed from facility', location: sent, stage: 'in_transit' },
+      { local_time: '2030-11-12T16:02:00', description: 'Picked up', location: sent, stage: 'accepted' },
+      { local_time: '2030-11-11T20:33:00', description: 'Label created', location: country, stage: 'registered' },
+    ] }).events![3]);
+    // UPS's own answers state the offset of a label at "United States": an American one.
+    expect(label('ups', 'Hong Kong', 'United States', 'US')).toEqual(['2030-11-11T20:33:00-05:00', 'America/New_York', 'place']);
+    // A line from China writes its record of the order there, whatever country it names.
+    expect(label('huaya-express', 'Shenzhen', 'Spain', 'ES')).toEqual(['2030-11-11T20:33:00+08:00', 'Asia/Shanghai', 'neighbour']);
+  });
+
   it('lends the clock of a registration in a country where the carrier does not work to no scan that handles the parcel', () => {
     // The German carrier's record of the sender's data, which a line from China copies before the parcel leaves.
     const events = [
