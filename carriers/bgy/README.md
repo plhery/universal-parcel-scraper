@@ -19,7 +19,7 @@ lines to the US, Canada and Europe. Its site's tracking page answers a form, whi
 - A found waybill's summary shows the shipper's reference instead of the number asked, so only the request binds
   the answer to the number. The adapter leaves the reference out.
 - The summary's heading names the product line, kept as the service name. It also gives the onward number, kept as
-  the delivery tracking number, the destination country, and the recipient, whom the adapter leaves out.
+  the delivery tracking number, the destination country, and the recipient.
 - Rows are a wall clock without a zone, a place and a text. The clocks are each scan's local time, so each row keeps
   its wall clock alone. The page does not say which way its rows run: on equal clocks the row the summary names as
   the latest comes first.

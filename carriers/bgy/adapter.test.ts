@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BGY_TRACKING, BgyTracker } from './adapter.js';
 import { bgyText, normalizeBgyNumber, parseBgy } from './parser.js';
 import { bgyStage, statusMap } from './status.js';
@@ -49,7 +50,7 @@ describe('BGY tracking lookup', () => {
     expect(JSON.stringify(result)).not.toContain('XRF');
   });
 
-  it('reads a longer history newest first with its places, and leaves the recipient out', () => {
+  it('reads a longer history newest first with its places, and the recipient', () => {
     const result = parseBgy(tracks(summary(SUMMARY) + history([
       ['2024-02-09 14:05:00', 'SPRINGFIELD, IL 62701', 'Delivered, In/At Mailbox'],
       ['2024-02-09 08:10:00', 'SPRINGFIELD, IL 62701', 'Out for Delivery'],
@@ -62,8 +63,8 @@ describe('BGY tracking lookup', () => {
       ['2024-02-05T22:41:00', 'CHICAGO IL NETWORK DISTRIBUTION CENTER', 'in_transit'],
       ['2024-01-29T11:43:56', undefined, 'registered'],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', service_name: '美国专线', delivery_tracking_number: 'LZ000000017CN' });
-    expect(JSON.stringify(result)).not.toContain('J***');
+    expect(result).toMatchObject({ status: 'delivered', service_name: '美国专线', delivery_tracking_number: 'LZ000000017CN', receiver_name: 'J*** D**' });
+    expect(viewerText(result)).not.toContain('J***');
   });
 
   it('puts the summary\'s latest status first on equal clocks, else follows the page\'s order', () => {

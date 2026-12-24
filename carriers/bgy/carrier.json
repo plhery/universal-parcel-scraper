@@ -47,11 +47,11 @@
       "location",
       "destination_country",
       "service_name",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name"
     ],
     "discarded": [
-      "related_tracking_numbers",
-      "recipient_name"
+      "related_tracking_numbers"
     ],
     "unavailable": [
       "eta",

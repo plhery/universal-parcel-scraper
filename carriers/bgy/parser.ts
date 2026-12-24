@@ -60,7 +60,7 @@ interface Read {
  * heading naming the product line, then rows of a wall clock without a zone, a place and a text. The clocks are
  * each scan's local time, so each row keeps its wall clock alone. A found waybill's summary shows the shipper's
  * reference rather than the number asked; an unknown one shows the number asked with every other cell empty. The
- * recipient and the reference are left out.
+ * reference is left out.
  */
 export function parseBgy(html: string, raw: string): CarrierResult {
   const number = normalizeBgyNumber(raw);
@@ -78,7 +78,7 @@ export function parseBgy(html: string, raw: string): CarrierResult {
   if (!product || head.length !== 6 || values.length !== 6 || head.slice(1).some((label, index) => label !== HEADINGS[index])) {
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid waybill summary`);
   }
-  const [reference, onward, destination, , latestStatus] = values as [string, string, string, string, string, string];
+  const [reference, onward, destination, , latestStatus, recipient] = values as [string, string, string, string, string, string];
   const history = HISTORY.exec(tracks)?.[1];
   if (history === undefined) throw new SchemaError(PROVIDER, `${PROVIDER} returned a page without its history list`);
   const [heading, ...rows] = [...history.matchAll(LIST)].map((list) => items(list[1]!));
@@ -117,6 +117,7 @@ export function parseBgy(html: string, raw: string): CarrierResult {
   const country = destination === 'UK' ? 'GB' : destination;
   const details: Partial<CarrierResult> = {
     ...(service ? { service_name: service } : {}),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(/^[A-Z0-9]{8,40}$/.test(partner) && partner !== number ? { delivery_tracking_number: partner } : {}),
   };
