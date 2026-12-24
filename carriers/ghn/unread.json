@@ -1,0 +1,16 @@
+{
+  "data.expires_in": "How long the page's session lasts.",
+  "data.order_info.cod_transaction_id": "The key of the cash-on-delivery payment.",
+  "data.order_info.from_address": "The sender's address.",
+  "data.order_info.leadtime": "The estimate's end, read when GHN gives no window for it.",
+  "data.order_info.order_date": "When the shop filed the order, which is no scan.",
+  "data.order_info.picktime": "When the parcel was to be collected from the shop.",
+  "data.order_info.shop_id": "GHN's key for the shop, without its name.",
+  "data.order_info.status_name": "The order's status in words, read when it has no scans. The newest scan says it otherwise.",
+  "data.tracking_logs[].action_code": "What the staff member did in GHN's system. The status code stages the scan.",
+  "data.tracking_logs[].executor.*": "The staff member who recorded the scan, not proven to be the courier of the round.",
+  "data.tracking_logs[].location.warehouse_id": "GHN's key for the post office, whose address is read.",
+  "data.tracking_logs[].reason_code": "The code of a failed step's reason, which is read in words.",
+  "message": "The reply's status in words. Its code is read.",
+  "timings[].tier": "The browser service's own timing, not GHN's."
+}
