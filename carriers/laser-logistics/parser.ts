@@ -31,7 +31,7 @@ export function normalizeLaserNumber(raw: string): string {
 }
 
 interface Scan { time: string; timestamp: number; description: string; code: string }
-interface Waybill { number: string; status: string; statusCode: string; service: string; weight: string; delivered: string | null; scans: Scan[] }
+interface Waybill { number: string; status: string; statusCode: string; service: string; weight: string; suburb: string; delivered: string | null; scans: Scan[] }
 
 function instant(text: string, format: string): { iso: string; timestamp: number } {
   const parsed = zonedTime(text, format, ZONE);
@@ -58,7 +58,7 @@ function fromXml(xml: string): Waybill | null {
   const deliveredDate = field('DeliveredDate');
   return {
     number: field('WaybillNumber'), status: field('CurrentStatus'), statusCode: field('CurrentStatusCode'),
-    service: field('ServiceType'), weight: field('TotalWeight'),
+    service: field('ServiceType'), weight: field('TotalWeight'), suburb: field('DestinationSuburb'),
     delivered: deliveredDate ? instant(`${deliveredDate} ${field('DeliveredTime') || '0000'}`, 'ddMMyyyy HHmm').iso : null,
     scans: waybills.children('TrackingEvents').toArray().map((node) => {
       const event = $(node);
@@ -79,7 +79,7 @@ function fromTable($: CheerioAPI): Waybill | null {
   const date = facts.get('delivered date');
   return {
     number: facts.get('waybill number') ?? '', status: facts.get('current status') ?? '', statusCode: '',
-    service: facts.get('service type') ?? '', weight: facts.get('total weight (kg)') ?? '',
+    service: facts.get('service type') ?? '', weight: facts.get('total weight (kg)') ?? '', suburb: facts.get('destination suburb') ?? '',
     delivered: date ? instant(`${date} ${facts.get('delivered time') || '00:00'}`, 'yyyy-MM-dd HH:mm').iso : null,
     scans: $('.events-info tbody tr').toArray().map((row) => {
       const cells = $(row).children('td').toArray().map((cell) => clean($(cell).text(), 400));
@@ -151,6 +151,7 @@ export function parseLaser(html: string, raw: string): CarrierResult {
     ...(stage === 'delivered' && waybill.delivered ? { delivered_at: waybill.delivered } : {}),
     ...(waybill.weight && Number.isFinite(weight) && weight > 0 ? { weight_kg: weight } : {}),
     ...(waybill.service ? { service_name: waybill.service } : {}),
+    ...(waybill.suburb ? { receiver_address: waybill.suburb } : {}),
     destination_country: 'ZA',
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

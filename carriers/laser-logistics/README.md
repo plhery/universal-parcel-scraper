@@ -32,8 +32,9 @@ tracker, so it has its own entry and no Laser alias.
 - The proof of delivery's scan comes before the driver's confirmation off the delivery sheet,
   which is written hours later; the delivered time is the waybill's own, the proof of delivery's.
 - "In Trip" is the load onto the delivery trip at the delivering hub, so it is out for delivery.
-- Scans name a branch code, not a place, so they have no location. The suburbs, the pieces, the
-  shipper's reference and the receiver field the page hides, which reads "SIGNED", are not kept.
+- Scans name a branch code, not a place, so they have no location. The destination suburb is the
+  recipient's address. The pieces, the shipper's reference and the receiver field the page hides,
+  which reads "SIGNED", are not kept.
 
 ## Numbers
 
