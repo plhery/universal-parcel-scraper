@@ -34,8 +34,9 @@ tracking page shows.
   the platform's messages, from replies and from the API documentation's examples, stage them,
   with the shared wording rules for the rest.
 - The feed's overall status, in 17TRACK's vocabulary, is not read: it is `InTransit` for an
-  order whose only scan is its submitted details. The shipper's name and its own reference for
-  the parcel are not read either.
+  order whose only scan is its submitted details.
+- `carrier` is the shipper's name, sometimes after its account number, which is dropped. The
+  destination is a country alone. The shipper's own reference for the parcel is not read.
 
 ## Numbers
 

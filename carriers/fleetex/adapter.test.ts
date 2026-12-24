@@ -51,12 +51,12 @@ describe('FleetExpress HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery with its scans as instants in UTC, newest first, without the shipper or its reference', () => {
+  it('reads a delivery with its scans as instants in UTC, newest first, with the shipper and without its reference', () => {
     const result = parseFleetex(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your Parcel Has Been Delivered Successfully. Thank You!', last_update: '2026-09-17T00:15:09Z',
-      delivered_at: '2026-09-17T00:15:09Z',
+      delivered_at: '2026-09-17T00:15:09Z', sender_name: 'Synthetic Shop Inc.', destination_country: 'CA',
       events: [
         { time: '2026-09-17T00:15:09Z', description: 'Your Parcel Has Been Delivered Successfully. Thank You!', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-09-16T12:30:00Z', location: 'Exampleville Depot', description: 'Out For Delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -67,19 +67,19 @@ describe('FleetExpress HTTP adapter', () => {
         { time: '2026-09-14T20:02:11Z', description: 'Your Shipment Information Has Been Submitted.', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shop|SYNTH-ORDER/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTH-ORDER/);
   });
 
   it('keeps the instant of a scan whose offset is the account’s zone, not the scan’s place', () => {
     const result = parseFleetex(fixture('in-transit'), MOVING);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Your Shipment Is In Transit.',
-      last_update: '2026-11-23T23:05:00Z' });
+      last_update: '2026-11-23T23:05:00Z', sender_name: 'Synthetic Inc.', destination_country: 'CA' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.location ?? null, event.stage])).toEqual([
       ['2026-11-23T23:05:00Z', 'Testbury Warehouse', 'in_transit'],
       ['2026-11-23T03:26:12Z', null, 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Inc|123000|Canada/);
+    expect(JSON.stringify(result)).not.toMatch(/9999-0000|123000/);
   });
 
   it('orders scans by their instants, keeps equal scans once, leaves out a scan without a message, and lets the newest staged scan decide', () => {

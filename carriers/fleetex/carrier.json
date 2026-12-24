@@ -42,13 +42,17 @@
       "history",
       "delivered_at",
       "coordinates",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "sender_name",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "sender_name",
+      "destination_country"
     ],
     "discarded": [
       "progress_rail",
@@ -60,7 +64,6 @@
       "eta",
       "weight",
       "service_name",
-      "sender_name",
       "recipient_name",
       "signatory",
       "delivery_partner"

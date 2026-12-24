@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { fleetexStage } from './status.js';
@@ -16,6 +17,8 @@ const NUMBER = /^(?:SR|DS)\d{12}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
 // The feed's notice for a number it holds no parcel under.
 const NO_MATCH = /^tracking number not found\.?$/i;
+// The account number before a shipper's name: "9999-0000 <name>".
+const ACCOUNT = /^\d[\d-]{3,}\s+/;
 const MAX_ROWS = 200;
 
 /** A number for FleetExpress's tracker, in capitals; anything else is not one FleetExpress issues. */
@@ -76,8 +79,8 @@ function projectRow(row: unknown, index: number): Scan | null {
  * message and sometimes a place, and an overall status in 17TRACK's
  * vocabulary, which is not read. A number it holds no parcel under is HTTP 200
  * with the notice `Tracking number not found`. The reply must name the number
- * asked. The shipper's name and own reference and the parcel's countries are
- * never read.
+ * asked. `carrier` is the shipper's name, sometimes after its account number.
+ * The shipper's own reference and the origin are never read.
  */
 export function parseFleetex(payload: unknown, raw: string): CarrierResult {
   const number = normalizeFleetexNumber(raw);
@@ -112,12 +115,17 @@ export function parseFleetex(payload: unknown, raw: string): CarrierResult {
   // The newest staged scan settles the status.
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const shipper = text(payload, 'carrier', 160).replace(ACCOUNT, '');
+  // "CA" or "Canada".
+  const country = countryCode(text(payload, 'destCountry', 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(shipper ? { sender_name: shipper } : {}),
+    ...(country ? { destination_country: country } : {}),
     events,
   };
 }
