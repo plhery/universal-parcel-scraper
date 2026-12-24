@@ -18,6 +18,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -147,8 +148,8 @@ function answers(shipment: Record<string, unknown>, number: string): boolean {
 }
 
 /**
- * The shipment's history newest first and its state. `full` is the fuller history, when it has rows. The page's
- * names of the shipper, the receiver and who signed are left out, and so are the references.
+ * The shipment's history newest first and its state. `full` is the fuller history, when it has rows. The
+ * shipper, the recipient's town, who signed and the weight are read; the references are not.
  */
 export function parseRangelShipment(shipment: Record<string, unknown>, raw: string, full: CarrierEvent[] | null = null): CarrierResult {
   const number = normalizeRangelNumber(raw);
@@ -183,12 +184,23 @@ export function parseRangelShipment(shipment: Record<string, unknown>, raw: stri
     throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed',
       ...(partner ? { deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number } : {}) });
   }
+  // The page shows `receptor` under "signed by", else beside the delivery's row its `receiverName`, and the weight in kilograms.
+  const signer = stage === 'delivered' ? text(shipment.receptor) || rows.map((row) => isRecord(row) ? text(row.receiverName) : '').filter(Boolean).at(-1) : '';
+  const country = countryCode(text(shipment.recipientCountryDescription));
+  const people = {
+    ...(text(shipment.shipperName) ? { sender_name: text(shipment.shipperName) } : {}),
+    ...(text(shipment.recipientLocale) ? { receiver_address: text(shipment.recipientLocale) } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(typeof shipment.weight === 'number' && shipment.weight > 0 ? { weight_kg: shipment.weight } : {}),
+  };
   const summary = {
     status: stage ? languageStageStatus(stage) : 'unknown' as const,
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: wording ?? latest?.description ?? null,
     ...(state ? { provider_code: state } : {}),
     ...(partner ?? {}),
+    ...people,
   };
   if (!latest) return { ...summary, last_update: null, expected_delivery: null, summary_only: true, events: [] };
   return {

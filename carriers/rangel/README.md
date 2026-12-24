@@ -40,7 +40,8 @@ gets one more try.
 - A carrier named on the shipment, with its number under the carrier-code reference, becomes the delivery partner
   when the catalog tracks that carrier and its rules offer it for the number.
 - A time with an offset is kept as an instant, and one without as a wall clock.
-- The names of the shipper, the receiver and who signed, the references and the signatures are left out.
+- The shipper, the recipient's town and country, who signed and the weight are read under the keys the page shows them
+  from. The references and the signatures are left out.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads, and
   no rule offers Rangel.
 

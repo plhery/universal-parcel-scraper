@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FULL_HISTORY, REDIRECT, SHIPMENT } from './adapter.js';
 import { normalizeRangelNumber, parseRangelShipment, readFullHistory, readRedirect, readShipment, statusMap } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -50,7 +51,16 @@ describe('Rangel', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregue', provider_code: '5', last_update: '2026-03-14T12:35:00.000Z', expected_delivery: null });
     expect(result).not.toHaveProperty('delivery_carrier');
+    expect(result).toMatchObject({ receiver_address: 'Porto', destination_country: 'PT', weight_kg: 12.5 });
     expect(JSON.stringify(result)).not.toMatch(/receiverName|reason|Portugal/);
+    const named = structuredClone(readShipment(found)!);
+    expect(parseRangelShipment(named, 'TEST0000000001')).not.toHaveProperty('signed_by');
+    Object.assign(named, { shipperName: 'Loja Exemplo', receptor: 'Pessoa Exemplo' });
+    expect(parseRangelShipment(named, 'TEST0000000001')).toMatchObject({ sender_name: 'Loja Exemplo', signed_by: 'Pessoa Exemplo' });
+    Object.assign(named, { receptor: null });
+    (named.history as Record<string, unknown>[])[5]!.receiverName = 'Vizinha Exemplo';
+    expect(parseRangelShipment(named, 'TEST0000000001').signed_by).toBe('Vizinha Exemplo');
+    expect(viewerText(parseRangelShipment(named, 'TEST0000000001'))).not.toContain('Vizinha');
   });
 
   it('takes the stage from the shipment state, else the delivered step, else the history; and keeps a time without an offset as a wall clock', () => {
@@ -62,7 +72,8 @@ describe('Rangel', () => {
       .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Em Distribuição' });
     expect(read({ stateId: 9999, trackingStateCode: null, history: [{ stateId: 9999, effectiveDate: '2026-03-14T12:31:00', localOccurrence: 'null' }] })).toEqual({
       status: 'unknown', last_status_text: '9999', provider_code: '9999', last_update: null, last_update_local: '2026-03-14T12:31:00',
-      expected_delivery: null, events: [{ local_time: '2026-03-14T12:31:00', description: '9999', provider_code: '9999' }],
+      expected_delivery: null, receiver_address: 'Porto', destination_country: 'PT', weight_kg: 12.5,
+      events: [{ local_time: '2026-03-14T12:31:00', description: '9999', provider_code: '9999' }],
     });
     expect(read({ history: [] })).toMatchObject({ current_stage: 'delivered', summary_only: true, events: [] });
     expect(() => read({ stateId: 3, trackingStateCode: 2, history: [] })).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
