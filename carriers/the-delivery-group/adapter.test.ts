@@ -21,11 +21,11 @@ describe('The Delivery Group guest item history', () => {
     const result = parse();
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
       last_update_local: '2026-09-30T09:26:00', expected_delivery: null,
-      receiver_name: 'SYNTHETIC RECIPIENT', receiver_address: 'SYNTHETIC ADDRESS' });
+      receiver_name: 'SYNTHETIC RECIPIENT', receiver_address: 'SYNTHETIC ADDRESS\nSYNTHETIC TOWN' });
     expect(result.events).toHaveLength(10);
     expect(result.events?.[0]).toMatchObject({ time: '2026-09-30T09:26:00', description: 'Delivered', stage: 'delivered' });
     expect(result.delivered_at).toBeUndefined();
-    expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|SYNTHETIC ADDRESS/);
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|SYNTHETIC ADDRESS|SYNTHETIC TOWN/);
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC POD|Synthetic relay note|EffectiveFromUtc|08:26:00Z/);
   });
 

@@ -148,8 +148,8 @@ function addressOf(receiver: unknown, zip: unknown): string {
 }
 
 /**
- * The people of the parcel, from its rows newest first: the shop or the sender, the recipient and the address, the
- * courier of the last mile once the parcel is with them, and who took it, which the delivery's own row names.
+ * The people of the parcel, from its rows newest first: the shop or the sender, the recipient and the address, and the
+ * courier of the last mile once the parcel is with them.
  */
 function people(rows: readonly { source: Record<string, unknown>; scan: Scan }[]): Partial<CarrierResult> {
   const [newest] = rows;
@@ -159,15 +159,15 @@ function people(rows: readonly { source: Record<string, unknown>; scan: Scan }[]
   const sender = clean(order.customerName, 120) || person(source.sender) || person(order.sender);
   const receiver = person(source.receiver) || person(order.receiver);
   const address = addressOf(source.receiver, source.receiverZipcode) || addressOf(order.receiver, '');
-  const stage = rows.find(({ scan }) => scan.event.stage)?.scan.event.stage;
-  const taken = stage === 'delivered' ? rows.map((row) => (row.scan.event.stage === 'delivered' ? clean(row.source.recipent, 120) : '')).find(Boolean) : '';
   const round = rows.filter(({ scan }) => ROUND.has(String(scan.event.stage))).map((row) => {
     const member = isRecord(row.source.lastDeliveryMan) && isRecord(row.source.lastDeliveryMan.member) ? row.source.lastDeliveryMan.member : {};
     const phone = cleanScalar(member.phone, 20);
-    return { name: person(member), ...(/^\+?\d{6,15}$/.test(phone) ? { phone } : {}) };
+    const name = person(member);
+    // A login in place of a name, as "driver_01".
+    return { ...(/[_\d]/.test(name) ? {} : { name }), ...(/^\+?\d{6,15}$/.test(phone) ? { phone } : {}) };
   });
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address ? { receiver_address: address } : {}), ...(taken ? { signed_by: taken } : {}), ...courierFields(round) };
+    ...(address ? { receiver_address: address } : {}), ...courierFields(round) };
 }
 
 /**

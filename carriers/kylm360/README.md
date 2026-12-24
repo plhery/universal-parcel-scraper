@@ -20,8 +20,7 @@ the track page of its site.
 ## Notes
 
 - Each row is a sentence that leads with the member's station; it is the description and gives the stage
-  through `statuses.json`. A clause that names a person or gives a phone is left out of it; the courier with
-  their phone, who signed and the point a parcel waits at become fields of their own.
+  through `statuses.json`. A clause that names a person or gives a phone is left out.
 - The track page also asks `waybill/user` for the member's contact name and mobile to show beside the rows.
   The adapter never asks it.
 - The reply states no zone, so every row keeps its wall clock.

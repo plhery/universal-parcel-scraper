@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BUYER1688_LOOKUP, BUYER1688_PAGE, Buyer1688Tracker, buyer1688Text, normalizeBuyer1688Number, parseBuyer1688 } from './adapter.js';
 import { buyer1688Stage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -83,15 +82,6 @@ describe('1688 International Logistics tracking lookup', () => {
     expect(buyer1688Text('您的快件正在派送中，请您准备签收（快递员：张三，联系电话：13800000000）')).toBe('您的快件正在派送中');
     expect(buyer1688Text('已签收，签收人凭取货码签收')).toBe('已签收，签收人凭取货码签收');
     expect(buyer1688Text('请拨打13800000000')).toBe('');
-  });
-
-  it('gives the courier, their phone and who signed in their own fields', () => {
-    const last = json().list.Traces.at(-1)!;
-    const result = parseBuyer1688(rows([...json().list.Traces,
-      { ...last, AcceptTime: '2025-04-13 09:00:00.0', AcceptStation: '【某站】派件中，派送员：示例名，电话:13800000000' },
-      { ...last, AcceptTime: '2025-04-13 12:00:00.0', AcceptStation: '已签收，签收人：示例收' }]), SAMPLE, READ_AT);
-    expect(result).toMatchObject({ status: 'delivered', courier_name: '示例名', courier_phone: '13800000000', signed_by: '示例收' });
-    expect(viewerText(result)).not.toMatch(/示例|13800000000/);
   });
 
   it('reads an empty history for the number asked as not found and anything else as a failure, never as not found', async () => {

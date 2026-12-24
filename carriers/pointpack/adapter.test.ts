@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { isUnknownNumberReply, parsePointpackReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -19,7 +18,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const routeAnswer = (allow: string | null, status = 200) => reply('', status, allow ? { Allow: allow } : {});
 
 describe('Pointpack', () => {
-  it('reads the scans newest first in the words the page gives their codes, once each, with who took the parcel', () => {
+  it('reads the scans newest first in the words the page gives their codes, once each, without notes or operators', () => {
     const result = parsePointpackReply(found, ` ${NUMBER.toLowerCase()} `);
     expect(result.events!.map(({ time, description, provider_code, location, stage }) => [time, provider_code, description, location, stage])).toEqual([
       ['2026-03-04T11:47:30.000Z', 'DOR', 'Przesyłka doręczona do odbiorcy', 'Przykładowo', 'delivered'],
@@ -32,21 +31,9 @@ describe('Pointpack', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Przesyłka doręczona do odbiorcy', last_update: '2026-03-04T11:47:30.000Z', expected_delivery: null });
-    expect(result.signed_by).toBe('Jan Przykładowy');
-    expect(viewerText(result)).not.toContain('Jan Przykładowy');
-    expect(JSON.stringify(result)).not.toMatch(/Odebrał|godziny|TT_NEW_STATUS/);
+    expect(JSON.stringify(result)).not.toMatch(/Przykładowy|godziny|TT_NEW_STATUS/);
     expect(result.events!.every((event) => Object.keys(event).every((key) => ['time', 'description', 'provider_code', 'location', 'stage',
       'stage_source'].includes(key)))).toBe(true);
-  });
-
-  it('reads the hours a round promises on its own day, until something follows the round', () => {
-    const round = scans.filter((scan) => scan.state !== 'DOR');
-    expect(parsePointpackReply(json(round), NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-04 10:00–14:00' });
-    const notice = { date: '2026-03-04T08:00:00.000+00:00', operator: 'DHL', state: 'PNPT', place: null, notes: null };
-    expect(parsePointpackReply(json([...round, notice]), NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
-    const noted = (notes: string) => parsePointpackReply(json([{ ...scans.find((scan) => scan.state === 'LK'), notes }]), NUMBER).expected_delivery;
-    expect(noted('Przewidywane godziny doręczenia: 9:00-12:00.')).toBe('2026-03-04 09:00–12:00');
-    for (const notes of ['Przewidywane godziny doręczenia: 14:00-10:00', 'Przewidywane godziny doręczenia: 05:00-07:00', 'Zadzwonić']) expect(noted(notes), notes).toBeNull();
   });
 
   it('keeps the stage under a notice that moves nothing, and a time without an offset as a wall clock', () => {

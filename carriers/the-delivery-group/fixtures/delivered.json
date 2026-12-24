@@ -103,7 +103,10 @@
         }
       ],
       "RecipientName": "SYNTHETIC RECIPIENT",
-      "RecipientAddress": "SYNTHETIC ADDRESS",
+      "RecipientAddress": [
+        "SYNTHETIC ADDRESS",
+        "SYNTHETIC TOWN"
+      ],
       "AssociatedImages": [
         {
           "ImageString": "SYNTHETIC POD"

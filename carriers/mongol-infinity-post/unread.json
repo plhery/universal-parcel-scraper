@@ -78,5 +78,6 @@
   "result.item.ORDER.*": "The numbers of the customs order, its bag and its bill of lading.",
   "result.item.STATUS_CD": "The newest customs state again: its list is read.",
   "result.item.STATUS_LIST[].STATUS_ID": "The number of the customs state, whose code is read.",
-  "result.item.UPDATE_DATE": "When the customs record last changed: its states' own times are read."
+  "result.item.UPDATE_DATE": "When the customs record last changed: its states' own times are read.",
+  "result.hits[]._source.recipent": "Meant for who took the parcel, and empty on every scan seen."
 }

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { normalizePeruBoxAirNumber, parsePeruBoxAirReply } from './parser.js';
 
@@ -42,13 +41,8 @@ describe('Perú Box Air replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADO', last_update: null, last_update_local: '2026-03-07T15:22:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(result.signed_by).toBe('PERSONA EJEMPLO');
-    expect(viewerText(result)).not.toContain('PERSONA EJEMPLO');
-    // The other observations, the user and the document never reach the result.
-    expect(JSON.stringify(result)).not.toMatch(/USUARIO|PBA0000001|RECEPCIONADO|TBA000|ARTICULOS/);
-    const noted = (obser: string) => parsePeruBoxAirReply(withRows([{ ...rows.at(-1)!, desmot: 'ENTREGADO', codmot: '15', obser }]), FOUND);
-    expect(noted('ENTREGADO A: OTRA PERSONA')).toMatchObject({ signed_by: 'OTRA PERSONA' });
-    for (const obser of ['ENTREGADO A DOMICILIO 12345678', 'ENTREGADO CONFORME']) expect(noted(obser), obser).not.toHaveProperty('signed_by');
+    // The observation, user and document fields never reach the result.
+    expect(JSON.stringify(result)).not.toMatch(/EJEMPLO|PBA0000001|RECEPCIONADO|TBA000|ARTICULOS/);
   });
 
   it('stages a row by its step when nothing else does, and keeps a stated offset as an instant', () => {

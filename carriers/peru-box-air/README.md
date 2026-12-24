@@ -34,9 +34,8 @@ gets one more try.
   the shared wording rules, then from the widget's progress step (`ordmot`, 1 to 6: warehouse to delivery).
 - The widget shows a scan's time without a zone, so it is kept as a wall clock.
 - The reply echoes no field known to hold the guide number, so it is not bound to the number asked.
-- A delivery's observation, "ENTREGADO A" and a name, is read for who took the parcel. The other
-  observations, the summary's pieces, contents and references, its weight, which has no unit, and each scan's
-  user and document are not read.
+- The summary's weight, pieces, contents and references, and each scan's observation, user and document, are
+  not read; a delivery's observation can name its receiver.
 - The current tracking page asks its own `/api/tracking.php?guia={number}`, which answers an unknown guide with
   HTTP 404; the adapter asks Powersys's service, whose replies the widget's script documents.
 - No public number is known, so the found reply is synthetic, in the layout of the real not-found reply and the

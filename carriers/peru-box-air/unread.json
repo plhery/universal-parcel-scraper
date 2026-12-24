@@ -8,5 +8,6 @@
   "[].cdocu": "The kind of paper the scan is filed under.",
   "[].estado": "Whether the scan's record counts.",
   "[].ndocu": "The number of the paper the scan is filed under.",
-  "[].nomusu": "The staff member who made the scan."
+  "[].nomusu": "The staff member who made the scan.",
+  "[].obser": "A note on the scan. A delivery's may name who took the parcel, but no real one has been seen."
 }

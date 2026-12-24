@@ -27,8 +27,7 @@ page on its own site.
 - `exressno1` is the JD Logistics waybill, and the number asked again when there is none. It becomes the delivery
   tracking number, with JD Logistics as the delivery carrier, only when JD Logistics' rules take it.
 - The page writes each row's text as HTML; the adapter reads it as text. The platform's own rows name no one. A row
-  that names a courier or gives a phone loses that clause and everything after it, and the courier, their phone and
-  who signed go into the result's own fields.
+  that names a courier or gives a phone would lose that clause and everything after it.
 - `Action` is 1 on every row seen, so it is not kept as a code. `Location` was always empty.
 
 ## Limitations

@@ -50,7 +50,6 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "signatory",
       "driver_name",
       "driver_phone"
     ],
@@ -66,7 +65,6 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "signatory",
       "driver_name",
       "driver_phone"
     ],

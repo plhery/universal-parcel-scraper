@@ -31,8 +31,7 @@ bjytsywl.com. Tracked through the tracking page on that site.
   sorting centres in 【】 by their pattern, whichever centres they name.
 - A row names the collector by role (收件员), with their name when it gives one. The adapter takes a role
   word and the name after it out of the wording, and any phone number with its label. A signature by the
-  sender stays, since it names no one and reads as the return. A row left with nothing is dropped. The
-  courier of the round, their phone and who signed go into the result's own fields; the collector doesn't.
+  sender stays, since it names no one and reads as the return. A row left with nothing is dropped.
 - Places stay in the wording: `location` comes back empty.
 
 ## Limitations

@@ -37,14 +37,12 @@
       "weight",
       "parcel_count",
       "progress_rail",
-      "remarks",
-      "signatory"
+      "remarks"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times",
-      "signatory"
+      "scan_times"
     ],
     "discarded": [
       "weight",

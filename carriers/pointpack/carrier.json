@@ -39,17 +39,13 @@
       "location",
       "scan_times",
       "delivery_partner",
-      "remarks",
-      "signatory",
-      "eta"
+      "remarks"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times",
-      "signatory",
-      "eta"
+      "scan_times"
     ],
     "discarded": [
       "delivery_partner",

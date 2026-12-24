@@ -1,7 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -69,9 +68,8 @@ const text = (value: unknown, max: number): string => (typeof value === 'string'
  * The waybill's rows, newest first as the service lists them. A row keeps its wall clock alone:
  * the reply states no zone. Its kind (`StateType`) is the row's code; the branch that wrote it
  * (`Area`, else `City`) is its place. The staff fields are never read. A repeated row is read once.
- * `sentences` gets each row's whole sentence, for the people it names.
  */
-function rowsOf(rows: readonly Record<string, unknown>[], number: string, sentences: Map<CarrierEvent, string>): CarrierEvent[] {
+function rowsOf(rows: readonly Record<string, unknown>[], number: string): CarrierEvent[] {
   const seen = new Set<string>();
   const read: { local: string; index: number; event: CarrierEvent }[] = [];
   for (const [index, row] of rows.entries()) {
@@ -87,13 +85,11 @@ function rowsOf(rows: readonly Record<string, unknown>[], number: string, senten
     const coded = code ? hlyexCodeStage(code) : undefined;
     const worded = coded ? null : classifyWording(description, 'in_transit');
     const stage = coded ?? (worded!.source === 'none' ? undefined : worded!.stage);
-    const event: CarrierEvent = {
+    read.push({ local, index, event: {
       local_time: local, ...(location ? { location } : {}), description,
       ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage, stage_source: coded ? 'carrier_map' : worded!.source } : {}),
-    };
-    sentences.set(event, row.State);
-    read.push({ local, index, event });
+    } });
   }
   return read.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
     .map((row) => row.event);
@@ -115,14 +111,11 @@ export function parseHlyex(payload: unknown, raw: string): CarrierResult {
   if (!rows.every((row) => isRecord(row) && typeof row.Awbno === 'string' && normalizeTrackingNumber(row.Awbno) === number)) {
     throw new SchemaError(PROVIDER, `${PROVIDER} did not answer for the waybill asked`);
   }
-  const sentences = new Map<CarrierEvent, string>();
-  const events = rowsOf(rows as Record<string, unknown>[], number, sentences);
+  const events = rowsOf(rows as Record<string, unknown>[], number);
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the waybill without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
-  // The delivered row names its signer in a field of its own.
-  const signer = stage === 'delivered' ? (rows as Record<string, unknown>[]).map((row) => text(row.SignName, 80)).find((name) => /\p{L}/u.test(name)) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -130,8 +123,6 @@ export function parseHlyex(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...relayedFields(events, stage, (event) => sentences.get(event)),
-    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

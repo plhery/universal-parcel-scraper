@@ -11,5 +11,6 @@
   "data[].Ftime": "The scan's clock again.",
   "data[].ID": "The key of the row's record.",
   "data[].Ptype": "A coarser kind of the row. `StateType` stages it.",
-  "data[].Yn": "Whether the row counts. Every one says it does."
+  "data[].Yn": "Whether the row counts. Every one says it does.",
+  "data[].SignName": "Meant for who signed, and empty in every reply seen."
 }

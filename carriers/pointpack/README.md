@@ -32,8 +32,7 @@ fails to reach the tracker or hangs gets one more try.
 - The page drops a scan whose code it does not know, and so does the adapter. Notices and recipient
   choices, such as a new delivery day, keep the stage of the scan before them.
 - A time with an offset is an instant; one without is kept as a wall clock.
-- The notes are free text. Who took the parcel ("Odebrał: …") and the hours of a round ("Przewidywane godziny
-  doręczenia: …"), as DHL writes them, are read. Other notes and the operator are not.
+- The operator and the notes are not read: the notes are free text that can name the recipient.
 
 ## Links
 
