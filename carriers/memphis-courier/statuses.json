@@ -67,7 +67,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
       "note": "The airport's cargo terminal receives the parcel, before clearance starts.",
-      "template": "arrived_facility"
+      "template": "arrived_destination_airport"
     },
     {
       "code": "BRP",
@@ -96,8 +96,7 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "ANVISA, Brazil's health regulator, inspects the parcel during clearance.",
-      "template": "in_customs"
+      "note": "ANVISA, Brazil's health regulator, inspects the parcel during clearance."
     },
     {
       "code": "CLA",

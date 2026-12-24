@@ -45,7 +45,7 @@
     {"code": "out-for-delivery",
       "wording": "Out for delivery: Departed on delivery in …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
     {"code": "out-for-delivery",
-      "wording": "Out for delivery: \"On my way\" SMS sent by the driver - … mins", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
+      "wording": "Out for delivery: \"On my way\" SMS sent by the driver - … mins", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "delivered", "wording": "Delivered: Recipient details entered and POD file(s) captured", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
     {"code": "at-hub",
       "wording": "At hub: Departed from hub … at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},

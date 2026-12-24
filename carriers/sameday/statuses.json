@@ -27,7 +27,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
       "note": "The sender's drop-off at a pickup point, under the order's state: Sameday holds the parcel. On the return leg the adapter files it under exception, the return under way.",
-      "template": "received_by_carrier"
+      "template": "dropped_off_shop"
     },
     {
       "code": "2/4",
@@ -292,8 +292,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "9/137",

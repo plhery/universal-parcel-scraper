@@ -935,8 +935,7 @@
       "language": "pt",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "F200",
@@ -962,8 +961,7 @@
       "language": "pt",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "Delivered",
@@ -989,8 +987,7 @@
       "language": "pt",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed_retry"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

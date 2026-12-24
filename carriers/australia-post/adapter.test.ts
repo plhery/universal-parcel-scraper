@@ -208,9 +208,11 @@ const scan = (eventCode: string, description: string, location: string, localeDa
 describe('Australia Post status codes and places', () => {
   it('maps every recorded code and label to its recorded stage', () => {
     for (const entry of statuses.entries) {
-      const { code, milestone = '' } = australiaPostCodeParts('code' in entry ? entry.code : '');
-      const classified = code ? australiaPostStatus(milestone, code) : australiaPostStatus(entry.wording);
-      expect(classified?.stage, 'code' in entry ? entry.code : entry.wording).toBe(entry.stage);
+      const recorded = 'code' in entry ? entry.code ?? '' : '';
+      const { code, milestone = '' } = australiaPostCodeParts(recorded);
+      const wording = entry.wording ?? '';
+      const classified = code ? australiaPostStatus(milestone, code) : australiaPostStatus(wording);
+      expect(classified?.stage, recorded || wording).toBe(entry.stage);
     }
   });
 

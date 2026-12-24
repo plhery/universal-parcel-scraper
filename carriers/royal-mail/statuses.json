@@ -622,7 +622,7 @@
     {"code": "EVPPA", "wording": "Accepted at … Post Office", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
     {"code": "EVORW", "wording": "Arrived at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "EVODO", "wording": "Item Despatched to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
-    {"code": "EVKSF", "wording": "Delivered to … by …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"code": "EVKSF", "wording": "Delivered to … by …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "EVKOP", "wording": "Delivered by …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
     {"code": "EVKLS", "wording": "Delivered to Your Collection Point by …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "pickup_ready_soon"},
     {"code": "PSPPA", "wording": "Accepted at Your Local Convenience Royal Mail Shop", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_shop"}

@@ -37,7 +37,7 @@
     { "code": "57201", "wording": "Delivered. Position: Meet customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient" },
     { "code": "57201", "wording": "Delivered. Position: Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_locker" },
     { "code": "57201", "wording": "Delivered. Position: Mailroom", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_reception" },
-    {"code": "57614", "wording": "Attempted Delivery: No access. The package is undeliverable and schedule to redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_failed_retry"},
+    {"code": "57614", "wording": "Attempted Delivery: No access. The package is undeliverable and schedule to redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "52002", "wording": "Arrived at SpeedX Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "57102", "wording": "Arrived at SpeedX Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
   ]

@@ -1028,7 +1028,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "arrived_delivery_depot"
+      "template": "processed_sorting_center"
     },
     {
       "code": "CL",
@@ -1088,8 +1088,7 @@
       "language": "fr",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delayed"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "CR",
@@ -1132,8 +1131,7 @@
       "wording": "Colis en attente (Nouvelle présentation programmée le lendemain)",
       "language": "fr",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_scheduled"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "R",
@@ -1141,8 +1139,7 @@
       "language": "fr",
       "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "returning_to_sender"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "NA",
@@ -1150,8 +1147,7 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "recipient_absent"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "P",
@@ -1186,8 +1182,7 @@
       "language": "fr",
       "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "damaged"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

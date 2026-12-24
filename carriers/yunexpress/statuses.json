@@ -1678,7 +1678,7 @@
     {"wording": "Completed Unloading at Delivery Location:Normal Status", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "Loaded on Truck:Normal Status", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"wording": "Arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The landing in the destination country, on its clock, after \"Departed from airport\"."},
-    {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_failed_retry"},
+    {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "集荷", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
   ]
 }

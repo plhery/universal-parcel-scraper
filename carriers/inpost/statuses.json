@@ -19,7 +19,7 @@
     { "code": "LMD.3006", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-08-31", "note": "Last mile redirect." },
     { "code": "LMD.3014", "language": "pl", "wording": "Paczka przekierowana", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Redirected to another pickup point like LMD.3013, mostly before the first scan: not a movement, so the parcel keeps the stage it had.", "template": "delivery_address_changed"},
     { "code": "LMD.3013", "language": "pl", "wording": "Paczka przekierowana", "confirmedBy": "live", "note": "Redirected to another pickup point, also right after the label is created: not a movement, so the parcel keeps the stage it had.", "template": "delivery_address_changed"},
-    { "code": "INF.9001", "language": "en", "wording": "Possible delivery delay", "confirmedBy": "live", "note": "A notice between two moves at a logistics centre, followed by the next one: not a movement, so the parcel keeps the stage it had.", "template": "delayed" },
+    { "code": "INF.9001", "language": "en", "wording": "Possible delivery delay", "confirmedBy": "live", "note": "A notice between two moves at a logistics centre, followed by the next one: not a movement, so the parcel keeps the stage it had." },
     { "code": "LMD.1004", "language": "en", "wording": "Ready for collection", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "In the locker or pickup point.", "template": "ready_for_pickup" },
     { "code": "LMD.1005", "language": "en", "wording": "Ready for collection", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "In the locker or pickup point.", "template": "ready_for_pickup" },
     { "code": "LMD.9001", "language": "en", "wording": "Reminder of a waiting parcel", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Awaiting collection.", "template": "pickup_reminder" },
@@ -125,8 +125,8 @@
     {"code": "LMD.9001", "wording": "Przypomnienie o czekającej paczce", "language": "pl", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "InPost's wording of the event in Polish.", "template": "pickup_reminder"},
     {"code": "MMD.1003", "wording": "Moving through our network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "InPost UK's wording of the parcel leaving a logistics centre.", "template": "on_the_way"},
     {"code": "RTS.1002", "wording": "Zwrot do Nadawcy", "language": "pl", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "InPost Poland's wording of the parcel back with its sender.", "template": "returned_to_sender"},
-    {"code": "FMD.1001", "wording": "Nadana przez Paczkomat/PaczkoPunkt", "language": "pl", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
-    {"code": "LMD.3006", "wording": "Readdressed parcel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_address_changed"},
+    {"code": "FMD.1001", "wording": "Nadana przez Paczkomat/PaczkoPunkt", "language": "pl", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Handed in at a locker or a pickup point.", "template": "received_by_carrier"},
+    {"code": "LMD.3006", "wording": "Readdressed parcel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The parcel goes to another address or point.", "template": "delivery_address_changed"},
     {"code": "LMD.3014", "wording": "You've updated your collection point to a locker", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The recipient chose another pickup point: it moves nothing, so the scan keeps the stage of the one before it.", "template": "other_pickup_point"}
   ]
 }

@@ -39,8 +39,7 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "The item stays at the distribution center, off every delivery round, until the information it lacks is found.",
-      "template": "address_incomplete"
+      "note": "The item stays at the distribution center, off every delivery round, until the information it lacks is found."
     },
     {
       "wording": "Irregularity item : problem address",

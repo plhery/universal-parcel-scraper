@@ -1034,7 +1034,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The delivering carrier's receipt.",
-      "template": "handed_to_carrier"
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "airline misroute – under investigation with airline",
@@ -1102,8 +1102,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "tracking_number_changed"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

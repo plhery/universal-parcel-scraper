@@ -834,8 +834,7 @@
       "language": "fr",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "duties_due"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "AARTAXDOU/DO2",
@@ -843,8 +842,7 @@
       "language": "fr",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "duties_due"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "ACHIECA/ET1",
@@ -1068,8 +1066,7 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "EP1",
@@ -1077,8 +1074,7 @@
       "language": "fr",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delayed"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "AARNAT/ET1",

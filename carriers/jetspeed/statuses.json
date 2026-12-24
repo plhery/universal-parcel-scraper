@@ -751,8 +751,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "to_next_facility"
+      "firstSeen": "2026-12-24"
     },
     {
       "wording": "Arrived at the delivery station <town>, <state>",

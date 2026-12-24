@@ -164,9 +164,10 @@ describe('scan templates', () => {
   });
 
   it('gives a scan of any stage the notice its wording is, such as a delivery put off or a parcel kept at its depot', () => {
-    expect(scanTemplate('dhl', { description: 'Ihr Paket wird bei uns gelagert und am gewünschten Liefertag zugestellt.' }))
-      .toEqual({ id: 'held_at_depot', language: 'de' });
+    expect(scanTemplate('japan-post', { description: 'Item held at delivery depot/delivery office' })).toEqual({ id: 'held_at_depot', language: 'en' });
     expect(templates.held_at_depot!.stage).toBeNull();
+    // The day the recipient chose is no part of that text, so a sentence that promises it stays in the carrier's words.
+    expect(scanTemplate('dhl', { description: 'Ihr Paket wird bei uns gelagert und am gewünschten Liefertag zugestellt.' })).toBeUndefined();
   });
 
   it('tells two scans of one wording apart by their codes', () => {

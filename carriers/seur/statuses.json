@@ -223,8 +223,7 @@
       "wording": "LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.",
       "language": "es",
       "stage": "in_transit",
-      "confirmedBy": "live",
-      "template": "other_pickup_point"
+      "confirmedBy": "live"
     },
     {
       "code": "LJ300",
@@ -369,8 +368,7 @@
       "wording": "EL ENVÍO NO SE HA ENTREGADO POR AUSENCIA O CIERRE. SE PUEDE REPROGRAMAR UNA NUEVA ENTREGA.",
       "language": "es",
       "stage": "failed_attempt",
-      "confirmedBy": "live",
-      "template": "recipient_absent"
+      "confirmedBy": "live"
     },
     {
       "code": "LI503",
@@ -395,8 +393,7 @@
       "wording": "EL ENVÍO NO SE HA ENTREGADO PORQUE NO ES LA DIRECCIÓN ACTUAL DEL DESTINATARIO.",
       "language": "es",
       "stage": "exception",
-      "confirmedBy": "live",
-      "template": "address_incomplete"
+      "confirmedBy": "live"
     },
     {
       "code": "LI573",

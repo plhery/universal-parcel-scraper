@@ -155,8 +155,7 @@
       "language": "it",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

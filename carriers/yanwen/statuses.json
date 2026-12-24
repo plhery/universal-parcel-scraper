@@ -2628,7 +2628,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The forwarder's flight leaving China.",
-      "template": "departed_facility"
+      "template": "departed_origin_country"
     },
     {
       "wording": "Flight Arrived",

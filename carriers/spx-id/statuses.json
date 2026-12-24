@@ -59,6 +59,6 @@
     {"code": "F580", "wording": "Pesanan tiba di lokasi transit ….", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "F515", "wording": "Pesanan telah disortir di ….", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
     {"code": "F510", "wording": "Pesanan diproses di lokasi sortir ….", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "at_sorting_center"},
-    {"code": "F550", "wording": "Pesanan dikirim dari lokasi sortir … ke … via darat dengan estimasi waktu … hari.", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_sorting_center"}
+    {"code": "F550", "wording": "Pesanan dikirim dari lokasi sortir … ke … via darat dengan estimasi waktu … hari.", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"}
   ]
 }

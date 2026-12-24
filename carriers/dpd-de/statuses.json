@@ -942,8 +942,7 @@
       "wording": "Your parcel will be delivered to a safe place according to your instructions",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_preference_set"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "DLW",
@@ -977,7 +976,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "delivery_failed"
+      "template": "failed_to_pickup_point"
     },
     {
       "wording": "International Hub - In Transit",

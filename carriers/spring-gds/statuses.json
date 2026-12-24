@@ -298,8 +298,7 @@
       "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "A label of PostNL's domestic tracker, seconds after the sorting: its first estimate of the delivery time, a forecast, not a scan, so it keeps the stage of the scan before it.",
-      "template": "delivery_date_updated"
+      "note": "A label of PostNL's domestic tracker, seconds after the sorting: its first estimate of the delivery time, a forecast, not a scan, so it keeps the stage of the scan before it."
     },
     {
       "code": "A27",
@@ -630,8 +629,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit.",
-      "template": "delayed"
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit."
     },
     {
       "code": "J30",
@@ -650,7 +648,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "A label of PostNL's domestic tracker: the driver taking the parcel to a PostNL point, after a missed delivery (K70) or in place of a full parcel locker (J42), hours before the hand-over there (J21). On its way, not the recipient's round.",
-      "template": "to_next_facility"
+      "template": "to_pickup_point"
     },
     {
       "code": "J02",
@@ -978,8 +976,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "customs_status_updated"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "2121/transit",

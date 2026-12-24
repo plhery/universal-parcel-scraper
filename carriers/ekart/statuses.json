@@ -242,8 +242,7 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-11",
-      "note": "The same row as results show it.",
-      "template": "returning_to_sender"
+      "note": "The same row as results show it."
     },
     {
       "code": "RtoExpected",
@@ -290,8 +289,7 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "dispatched",

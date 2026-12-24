@@ -24,8 +24,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "The round could not reach the recipient or the delivery point; the next round delivered the parcel.",
-      "template": "delivery_failed"
+      "note": "The round could not reach the recipient or the delivery point; the next round delivered the parcel."
     },
     {
       "code": "206",
@@ -182,8 +181,7 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "delivery_failed"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

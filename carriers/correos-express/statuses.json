@@ -71,6 +71,6 @@
     { "code": "X060000V", "wording": "EN DESTINO. Tu envío ha llegado a las instalaciones de destino. Seguimos avanzando para su entrega.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot" },
     { "code": "X010000V", "wording": "INFORMADO. Hemos recibido la información de tu envíos. Te informaremos cuando lo tengamos en nuestras instalaciones.", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" },
     { "code": "X020000V", "wording": "EN RUTA A LOCALIDAD DE DESTINO. Tu envío está en camino hacia el destino. Seguimos avanzando para su entrega.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way" },
-    {"code": "X090070R", "wording": "ESTACIONADO. Hemos detectado una incidencia con tu envío. El acceso a la zona de entrega estaba limitado o no disponible.", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_failed"}
+    {"code": "X090070R", "wording": "ESTACIONADO. Hemos detectado una incidencia con tu envío. El acceso a la zona de entrega estaba limitado o no disponible.", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"}
   ]
 }

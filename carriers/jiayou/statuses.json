@@ -20,8 +20,7 @@
       "wording": "New tracking number assigned …",
       "language": "en",
       "confirmedBy": "live",
-      "note": "JiaYou's number for the parcel, written as its warehouse scans the parcel in: it moves nothing and keeps the stage of the row before it.",
-      "template": "tracking_number_changed"
+      "note": "JiaYou's number for the parcel, written as its warehouse scans the parcel in: it moves nothing and keeps the stage of the row before it."
     },
     {
       "wording": "Shipping information received. Your parcel is on its way to UniUni for delivery to you",

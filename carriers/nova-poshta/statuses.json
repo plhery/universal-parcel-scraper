@@ -400,8 +400,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "customs_cleared"
+      "firstSeen": "2026-12-24"
     },
     {
       "code": "6",
@@ -426,8 +425,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24",
-      "template": "arrived_facility"
+      "firstSeen": "2026-12-24"
     }
   ]
 }

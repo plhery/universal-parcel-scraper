@@ -214,7 +214,7 @@
     {"wording": "航班起飞（Flight departure）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"},
     {"wording": "航班落地（Flight arrival）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_landed"},
     {"code": "YG", "wording": "Customs Cleared.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "customs_cleared"},
-    {"code": "AP", "wording": "The goods have arrived in Hong Kong", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "AP", "wording": "The goods have arrived in Hong Kong", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "GG", "wording": "Arrived at the receiving point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "GG", "wording": "On the way to port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
     {"code": "LD", "wording": "Flight landing, waiting for customs clearance and picking up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_landed"},
