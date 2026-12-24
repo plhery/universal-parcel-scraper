@@ -59,12 +59,15 @@ TrackYourParcel answers a parcel's page to a plain `GET`, in the same two steps:
   to the shop, its delivery to the warehouse included, until "Returned to Customer".
 - TrackYourParcel names the last-mile carrier by a logo or by its own name for it, with a link to the
   carrier's page. A link the catalog reads names the carrier, else the few names the adapter knows.
-- The destination's town and state become `receiver_address`. The client's order number and code
-  and the partner's tracking link are not read.
+- The destination's town and state become `receiver_address`. The reply names Maersk's client, which
+  is the shop, `sender_name`, unless the client ships for shops or the name is an account's code.
+  The client's order number and the partner's tracking link are not read, and neither is a scan's
+  country, which is the destination's on every scan.
 
 ## Limitations
 
-- No sender, signature or proof of delivery. Maersk's tracker shows no recipient's name or weight.
+- No signature or proof of delivery, only whether Maersk has one. Maersk's tracker shows no
+  recipient's name or weight, and TrackYourParcel no sender.
   TrackYourParcel shows the weight, and the delivery address only through a link with a `HASH`.
 - The numbers Maersk gives Cainiao's parcels, `1MCAINIXX` and ten digits, are tracked under
   [AliExpress](../aliexpress/README.md): Cainiao's tracker holds the journey from China as well.

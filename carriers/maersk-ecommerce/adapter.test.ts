@@ -54,7 +54,7 @@ describe('Maersk eCommerce HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads Maersk’s scans as instants with their offsets, the partner’s number, the destination’s town and none of the client’s details', () => {
+  it('reads Maersk’s scans as instants with their offsets, the partner’s number, the destination’s town, and neither the client’s order number nor its code', () => {
     const result = parseMaersk(fixture('in-transit'), PARCEL);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'In-Transit Scan', last_update: '2026-04-06T16:10:00Z', expected_delivery: '2026-04-08', service_name: 'Standard',
@@ -76,6 +76,13 @@ describe('Maersk eCommerce HTTP adapter', () => {
     expect(result.events!.every((event) => !('local_time' in event))).toBe(true);
     const json = JSON.stringify(result);
     for (const excluded of ['ORDER0000000001', 'EXAMPLE1']) expect(json).not.toContain(excluded);
+  });
+
+  it('reads the shop from the client Maersk names, and none from an account’s code or a client that ships for shops', () => {
+    const sender = (code: unknown) => parseMaersk(changed((whole) => { whole.customerCode = code; }, 'delivered'), DELIVERED).sender_name;
+    expect(sender('EXAMPLE_SHOES_CO')).toBe('EXAMPLE SHOES CO');
+    expect(sender('EXAMPLE.ONE_AT')).toBe('EXAMPLE.ONE AT');
+    for (const none of ['DHL_ECOMMERCE_SOLUTIONS', 'EXAMPLE1', 'EX', '', null, undefined]) expect(sender(none), String(none)).toBeUndefined();
   });
 
   it('keeps the wall clock of a partner’s scan that states no offset, and dates no delivery without an instant', () => {

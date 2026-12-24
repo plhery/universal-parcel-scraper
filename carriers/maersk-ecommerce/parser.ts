@@ -61,6 +61,16 @@ function scanClock(row: Record<string, unknown>): Pick<CarrierEvent, 'time' | 'l
   return { time: time.iso };
 }
 
+// A client that ships for shops, or an account's code, is not who sent the parcel.
+const CLIENT_NAME = /^\p{L}[\p{L} .&'’+-]{2,59}$/u;
+const SHIPPING_COMPANY = /\b(?:b2c|cainiao|dhl|express|fulfil\w*|global-?e|logistics?|maersk|parcels?|post|shipping|visible scm|e-?commerce)\b/i;
+
+/** The shop that sends the parcel: `customerCode` is Maersk's client by name, with underscores for spaces. */
+function shop(payload: Record<string, unknown>): string {
+  const name = clean(text(payload, 'customerCode', 80).replace(/_/g, ' '), 80);
+  return CLIENT_NAME.test(name) && !SHIPPING_COMPANY.test(name) ? name : '';
+}
+
 /** The partner's number, when Maersk names a partner the catalog tracks and the number is one of its own. */
 function handoff(payload: Record<string, unknown>, country: string | undefined): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const named = PARTNERS[text(payload, 'lastMileCarrier', 64).toUpperCase()];
@@ -78,7 +88,7 @@ function handoff(payload: Record<string, unknown>, country: string | undefined):
  * The reply of `GET /ecommerce/tracking/public/packages/{number}`: one parcel,
  * its scans newest first, the destination and the last-mile carrier. Only a
  * reply whose `maerskTrackingNumber` is the whole number asked is read. The
- * client's order number and code and the partner's tracking link are never read.
+ * client's order number and the partner's tracking link are never read.
  */
 export function parseMaersk(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMaerskNumber(raw);
@@ -114,6 +124,7 @@ export function parseMaersk(payload: unknown, raw: string): CarrierResult {
   // The tracker shows this day as the expected delivery, with a clock that names no zone.
   const estimate = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}$/.exec(text(payload, 'estimatedDeliveryDate', 32))?.[1];
   const service = text(payload, 'serviceName', 80).replace(/_/g, ' ');
+  const sender = shop(payload);
   return {
     status: staged ? languageStageStatus(staged.stage as Stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
@@ -123,6 +134,7 @@ export function parseMaersk(payload: unknown, raw: string): CarrierResult {
     expected_delivery: delivery || !estimate ? null : estimate,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(country ? { destination_country: country } : {}),
     ...handoff(payload, country),
