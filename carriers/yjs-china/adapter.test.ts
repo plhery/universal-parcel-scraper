@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, YJS_CHINA_TRACKER, YjsChinaTracker } from './adapter.js';
 import { normalizeYjsChinaNumber, parseYjsChina, yjsChinaText } from './parser.js';
 import { statusMap, yjsChinaStage } from './status.js';
@@ -37,7 +38,7 @@ describe('YJS Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'yjs-china', step: 'direct', outcome: 'ok' }));
   });
 
-  it("reads the sample newest first, each row's wall clock dated on China's clock, without the people and phones it names", () => {
+  it("reads the sample newest first, each row's wall clock dated on China's clock, without the people and phones it names in the words", () => {
     const result = parseYjsChina(html('signed'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '广东省深圳市宝安区龙华公司 已签收。快件已送达', last_update: '2021-04-24T19:55:00+08:00',
@@ -50,10 +51,12 @@ describe('YJS Express tracking lookup', () => {
       { time: '2021-04-24T14:24:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier', local_time: '2021-04-24T14:24:00',
         description: '【广东省深圳市宝安区龙华公司】 派件中', stage: 'out_for_delivery', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(PERSONAL);
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: '张三', courier_phone: expect.stringMatching(/^1\d{10}$/),
+      pickup_point: '深圳龙华民治樟坑区98栋菜鸟驿站' });
+    expect(viewerText(result)).not.toMatch(PERSONAL);
   });
 
-  it('takes people, phones and pickup codes out, keeps stations, a waybill and a signature by the sender, and drops a row left with nothing', () => {
+  it('takes people, phones and pickup codes out of the words, keeps stations, a waybill and a signature by the sender, and drops a row left with nothing', () => {
     expect(yjsChinaText('【赤峰市红山区公司】 已揽收 揽件员: 李四 13900004444')).toBe('【赤峰市红山区公司】 已揽收');
     expect(yjsChinaText('【赤峰市红山区公司】 派件中 派送员：王五，手机：13900005555')).toBe('【赤峰市红山区公司】 派件中');
     expect(yjsChinaText('快件已存放至丰巢快递柜，取件码：A1234，如有疑问请拨打0476-1234567')).toBe('快件已存放至丰巢快递柜');
@@ -64,7 +67,11 @@ describe('YJS Express tracking lookup', () => {
       + row('2024-03-01 09:00:00', '【赤峰市红山区公司】 派件中 派件人: 张三 电话 13900001111')), NUMBER, READ_AT);
     expect(result.events).toHaveLength(1);
     expect(result.events![0]).toMatchObject({ description: '【赤峰市红山区公司】 派件中', stage: 'out_for_delivery' });
-    expect(JSON.stringify(result)).not.toMatch(PERSONAL);
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: expect.stringMatching(/^1\d{10}$/) });
+    expect(viewerText(result)).not.toMatch(PERSONAL);
+    const waiting = parseYjsChina(withRows(row('2024-03-01 10:00:00', '快件已暂存至示例驿站，取件码：A1234，如有疑问请拨打0476-1234567')), NUMBER, READ_AT);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例驿站', pickup_code: 'A1234' });
+    expect(viewerText(waiting)).not.toMatch(/A1234|0476-1234567/);
   });
 
   it('keeps one row of a repeated row, and lists rows of one second in their order', () => {

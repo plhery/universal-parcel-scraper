@@ -32,7 +32,8 @@ Hong Kong and mainland China. Its site is yjs-china.com. Tracked through the tra
   courier or the station. The adapter takes a role word and the name after it, a call line with its number,
   any other phone number with its label and a pickup code out of the wording. Branch and station names stay. A
   signature by the sender stays, since it names no one and reads as the return. A row left with nothing is
-  dropped.
+  dropped. The courier with their phone, the signer, the station that holds the parcel and its code are result
+  fields.
 - Places stay in the wording: `location` comes back empty.
 
 ## Limitations
