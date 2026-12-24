@@ -1,0 +1,21 @@
+{
+  "apiErrors[].message": "The error's words; its code is read.",
+  "apiErrors[].source": "The error's words; its code is read.",
+  "apiErrors[].type": "The error's words; its code is read.",
+  "response.awb.commodityCode": "What the goods are and how to handle them.",
+  "response.awb.natureGoods": "What the goods are and how to handle them.",
+  "response.awb.sccCodes": "What the goods are and how to handle them.",
+  "response.awb.originCityName": "The airport's town at either end, not the consignee's.",
+  "response.awb.destCityName": "The airport's town at either end, not the consignee's.",
+  "response.awb.overallBookingStatus": "The state of the booking and the hours of the whole flight.",
+  "response.awb.overallJourneyTime": "The state of the booking and the hours of the whole flight.",
+  "response.awb.routing.line[].*": "The flight's own details: aircraft, booking, hours, towns and what it carries.",
+  "response.awb.segments.segment[].bookingStatus": "The flight's booking and planned departure; the milestone has its own clock.",
+  "response.awb.segments.segment[].departureTime": "The flight's booking and planned departure; the milestone has its own clock.",
+  "response.awb.segments.segment[].flightDate": "The flight's booking and planned departure; the milestone has its own clock.",
+  "response.awb.segments.segment[].volume": "The volume and its units, for which a result has no field.",
+  "response.awb.volume": "The volume and its units, for which a result has no field.",
+  "response.awb.unitMeasurements.dimensionUnit": "The volume and its units, for which a result has no field.",
+  "response.awb.unitMeasurements.volumeUnit": "The volume and its units, for which a result has no field.",
+  "response.awb.segments.segment[].weight": "The weight of the pieces the milestone moved; the waybill's own weight is read."
+}

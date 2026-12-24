@@ -1,11 +1,12 @@
 /**
  * The reply of Etihad Cargo's tracker, www.etihadcargo.com: one waybill with its pieces, weight, planned and flown
  * flights (`routing.line`), and its milestones (`segments.segment`), newest first, each with a Cargo-IMP code, its
- * wording, the station's airport code and clock, the flight and the pieces it moved.
+ * wording, the station's airport code and clock, the flight and the pieces it moved. A flight states where its two
+ * airports are.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import { plannedEvents } from '../../core/result/planned.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -45,6 +46,18 @@ function rows(value: unknown): Record<string, unknown>[] {
 const clock = (day: unknown, time: unknown): string =>
   stationClock(/^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4}) (\d{2}:\d{2})$/.exec(`${text(day, 20).replaceAll('-', ' ')} ${text(time, 10)}`));
 
+/** Where the flights' airports are, by code, as the milestones and the planned flights state it. */
+function airportPoints(segments: readonly Record<string, unknown>[], lines: readonly Record<string, unknown>[]): Map<string, EventPoint> {
+  const points = new Map<string, EventPoint>();
+  const add = (code: unknown, latitude: unknown, longitude: unknown): void => {
+    const point = eventPoint(latitude, longitude);
+    if (airport(code) && point) points.set(airport(code), point);
+  };
+  for (const row of segments) { add(row.origin, row.originLat, row.originLong); add(row.dest, row.destLat, row.destLong); }
+  for (const line of lines) { add(line.flightOrigin, line.originLat, line.originLong); add(line.flightDest, line.destLat, line.destLong); }
+  return points;
+}
+
 /** The error a refused lookup stands for: "No records found" is a waybill the tracker does not hold. */
 export function parseEtihadError(reply: unknown): Error | undefined {
   const errors = record(reply).apiErrors;
@@ -57,18 +70,20 @@ export function parseEtihad(reply: unknown, waybill: string): CarrierResult {
   const awb = record(record(reply).response).awb;
   if (!isRecord(awb) || typeof awb.num !== 'string') throw new SchemaError(PROVIDER, `${NAME} returned an invalid tracking reply`);
   if (awb.num.replace('-', '') !== waybill) throw new IndeterminateError(PROVIDER, `${NAME} answered for another waybill`);
-  const total = amount(awb.pieces), segments = rows(record(awb.segments).segment);
+  const total = amount(awb.pieces), segments = rows(record(awb.segments).segment), lines = rows(record(awb.routing).line);
+  const points = airportPoints(segments, lines);
 
   const moves = segments.map((segment, index): WaybillMove => {
     const code = text(segment.status, 10).toUpperCase(), wording = text(segment.statusCode), local = clock(segment.eventDate, segment.eventTime);
     if (!code || !wording || !local) throw new SchemaError(PROVIDER, `${NAME} returned an invalid milestone`);
     const flight = flightOf(segment.flightNum), stage = etihadStage(code), count = amount(segment.numPieces), location = airport(segment.airportCode);
+    const point = points.get(location);
     const kind = code === 'BKD' ? 'booking' : code === 'DEP' ? 'departure' : undefined;
     return {
       sequence: segments.length - index, ...(stage ? { stage } : {}), ...(kind ? { kind } : {}),
       ...(count ? { pieces: { whole: total > 0 && count >= total, count } } : {}),
       event: { local_time: local, description: flight && FLIGHT[code] !== undefined ? `${wording}${FLIGHT[code]} ${flight}` : wording,
-        ...(location ? { location } : {}), provider_code: code },
+        ...(location ? { location } : {}), ...(point ? { point } : {}), provider_code: code },
     };
   });
   if (!moves.length) throw new NoHistoryError(PROVIDER, `${NAME} lists the waybill without milestones`, { reason: 'listed' });
@@ -76,7 +91,7 @@ export function parseEtihad(reply: unknown, waybill: string): CarrierResult {
   const history = waybillHistory(joinParts(moves), total);
   const arrived = history.current_stage === 'ready_for_pickup' || history.current_stage === 'delivered';
   // A flight's departure is an actual one ("A") once it has left.
-  const planned = arrived ? [] : plannedEvents(rows(record(awb.routing).line).flatMap((line) => {
+  const planned = arrived ? [] : plannedEvents(lines.flatMap((line) => {
     const local = line.typeOfDepartureTime === 'A' ? '' : clock(line.departureDate, line.departureTime), flight = flightOf(line.flightNum);
     const [from, to] = [airport(line.flightOrigin), airport(line.flightDest)];
     return local && flight && from && to ? [{ local_time: local, description: `Flight ${flight} to ${to}`, location: from, stage: 'in_transit' as const }] : [];

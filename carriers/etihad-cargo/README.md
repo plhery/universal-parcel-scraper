@@ -31,6 +31,7 @@ A waybill the tracker does not hold is a 400 with its own error code, "No record
 - A waybill delivered in parts is delivered once its delivered pieces reach its total, as on
   [Biman's tracker](../biman-bangladesh/README.md).
 - A flight still to depart becomes a planned event until the goods can be picked up.
+- A milestone's point is its airport's position, which the reply states with the flights.
 - The product the goods were booked under, such as `Specialized Commodities`, is the service.
 
 ## Limitations

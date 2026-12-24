@@ -60,6 +60,19 @@ describe('Etihad Cargo air waybills', () => {
     ]);
   });
 
+  it('puts a milestone where the reply says its airport is', () => {
+    const point = { latitude: 51.4706, longitude: -0.4619 };
+    expect(parseEtihad(delivered, SAMPLE).events!.map((event) => event.point)).toEqual([
+      ...Array(5).fill(point), { latitude: 24.4384, longitude: 54.625 },
+      ...Array(2).fill({ latitude: 28.5665, longitude: 77.1031 }), ...Array(2).fill({ latitude: 24.4384, longitude: 54.625 }),
+      ...Array(6).fill({ latitude: 28.5665, longitude: 77.1031 }),
+    ]);
+    // A planned flight names its airports too. One without a position, or with an empty one, gives none.
+    const line = { flightOrigin: 'AUH', flightDest: 'LHR', originLat: '0', originLong: '0', destLat: '51.470600', destLong: '-0.461941' };
+    const transfer = segment('RCF', 'Shipment Received from Flight', 'AUH', '02-Dec-2026', '09:00');
+    expect(parseEtihad(shipment([notified, transfer, accepted], line), WAYBILL).events!.map((event) => event.point)).toEqual([point, undefined, undefined]);
+  });
+
   it('gives the flights still to come while the goods travel', () => {
     const line = [{ flightNum: 'EY0219', flightOrigin: 'DEL', flightDest: 'AUH', departureDate: '02-Dec-2026', departureTime: '04:30', typeOfDepartureTime: 'A' },
       { flightNum: 'EY0063', flightOrigin: 'AUH', flightDest: 'LHR', departureDate: '03-Dec-2026', departureTime: '08:00', typeOfDepartureTime: 'S' }];
