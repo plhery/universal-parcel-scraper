@@ -26,9 +26,18 @@ function lifetime(headers, now) {
   return changed < served ? Math.min((served - changed) / 10, DAY_MS) : 0;
 }
 
+const reportDrop = fields => console.warn(JSON.stringify({ level: 'warn', event: 'kept-files.dropped', ...fields }));
+
 /** A bounded store for the files whose address matches `match`, with the route that serves them. */
-export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, longest = DAY_MS }) {
+export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, longest = DAY_MS, report = reportDrop }) {
   const kept = new Map();
+  // A store too small for its page is said once per bound: the page then waits for those files again in every lookup.
+  const said = new Set();
+  const dropped = (reason, url, fields) => {
+    if (said.has(reason)) return;
+    said.add(reason);
+    report({ host: new URL(url).host, reason, ...fields });
+  };
   /** The kept copy of a file, while it may still be used. */
   const get = (url, now = Date.now()) => {
     const file = kept.get(url);
@@ -61,10 +70,16 @@ export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, longest 
     const varies = names.map(name => [name, sent[name]]);
     let body;
     try { body = await response.body(); } catch { return; }
+    if (body.length > maxBytes) dropped('size', url, { bytes: body.length, maxBytes });
     if (!body.length || body.length > maxBytes) return;
     kept.set(url, { until: now + ms, body, varies,
       headers: Object.fromEntries(HEADERS.filter(name => headers[name]).map(name => [name, headers[name]])) });
-    while (kept.size > maxFiles) kept.delete(kept.keys().next().value);
+    // Files past their lifetime make room first, and without a word.
+    if (kept.size > maxFiles) for (const [address, file] of kept) if (file.until <= now) kept.delete(address);
+    while (kept.size > maxFiles) {
+      kept.delete(kept.keys().next().value);
+      dropped('count', url, { maxFiles });
+    }
   };
   /** Serves kept files to the page and keeps the ones it reads. */
   const install = async page => {

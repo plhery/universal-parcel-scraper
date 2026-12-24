@@ -74,6 +74,23 @@ test('a file that varies by a header is served only to requests that send it as 
   assert.equal(await ask({ ...SENT, 'x-fit': '2' }, 'b'), 'other');
 });
 
+test('a store too small for its page says so once, and a file past its lifetime makes room without a word', async () => {
+  const reports = [];
+  const files = keptFiles({ match: /^https:\/\/static\.example\.test\//, maxBytes: 20, maxFiles: 2, report: fields => reports.push(fields) });
+  const read = (name, age, body, now) => files.keep(reply(`https://static.example.test/${name}.js`, { 'cache-control': `max-age=${age}` }, body), now);
+  await read('large', 600, 'x'.repeat(21), 1000);
+  await read('larger', 600, 'x'.repeat(30), 1000);
+  assert.deepEqual(reports, [{ host: 'static.example.test', reason: 'size', bytes: 21, maxBytes: 20 }]);
+  await read('a', 600, 'a', 1000);
+  await read('b', 10, 'b', 1000);
+  await read('c', 600, 'c', 1000 + 10_000);
+  assert.deepEqual(['a', 'b', 'c'].map(name => Boolean(files.get(`https://static.example.test/${name}.js`, 1000 + 10_000))), [true, false, true]);
+  assert.equal(reports.length, 1);
+  await read('d', 600, 'd', 1000 + 10_000);
+  await read('e', 600, 'e', 1000 + 10_000);
+  assert.deepEqual(reports.slice(1), [{ host: 'static.example.test', reason: 'count', maxFiles: 2 }]);
+});
+
 test('each helper\'s files are its own', async () => {
   const one = keptFiles({ match: /^https:\/\/one\.example\.test\// }), two = keptFiles({ match: /^https:\/\/two\.example\.test\// });
   await one.keep(reply('https://one.example.test/a.js', { 'cache-control': 'max-age=600' }), 1000);

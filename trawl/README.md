@@ -552,7 +552,8 @@ Track123, Correios, China Post, ZTO, SF Express and J&T Brazil wait for static f
 Their helpers keep them with `kept-files.mjs` and serve them again in later lookups' fresh contexts, as
 a browser cache would. The lifetime comes from the file's cache headers, or a tenth of the time since it
 changed when they state none, and is one day at most. A helper's store must hold every file its page loads:
-a smaller one drops the first, which are the ones the page waits for. Files marked private or uncacheable stay on the
+a smaller one drops the first, which are the ones the page waits for, and logs one `kept-files.dropped`
+warning with the host and the bound it met. Files marked private or uncacheable stay on the
 network, as do files that vary by cookie; one that varies by another header, such as the browser's name,
 is served again only to requests that send the same. J&T Brazil's page is an empty shell, the same for
 every visitor, that names the site's scripts by release: it is kept for ten minutes at most. SF Express's
