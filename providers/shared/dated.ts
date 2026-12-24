@@ -10,7 +10,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function datedScans(result: CarrierResult): CarrierEvent[] {
-  const carrier = result.discovered_carrier ?? '';
+  const carrier = typeof result.discovered_carrier === 'string' ? result.discovered_carrier : '';
   const byDay = Object.hasOwn(CARRIER_DEFINITIONS, carrier) && CARRIER_DEFINITIONS[carrier as CarrierId].tracking.dateOnlyScans === true;
   return (result.events ?? []).filter((event) => event.time || (byDay && typeof event.local_time === 'string' && DAY.test(event.local_time)));
 }

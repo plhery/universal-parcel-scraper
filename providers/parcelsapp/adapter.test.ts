@@ -5059,6 +5059,40 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("keeps a step dated by its day alone beside another network's scan of that day, which is another movement", () => {
+    const read = (usps: string) => parseParcelsAppResponse({ carriers: ['UPS', 'USPS'], states: [
+      { date: usps, status: 'Arrived at USPS Facility', carrier: 1, location: 'EXAMPLE CITY CA DISTRIBUTION CENTER' },
+      { date: '2026-11-06T00:00:00Z', status: 'Departed Shipping Partner Facility, EXAMPLE CITY, CA 12345', carrier: 0, location: 'EXAMPLE CITY, CA 12345' },
+      { date: '2026-11-05T04:43:00Z', status: 'Processing at UPS Facility', carrier: 0, location: 'EXAMPLE CITY, CA, US' },
+    ] }, number, identity(), null, Date.parse('2026-11-09T18:00:00Z')).events?.map((scan) => scan.description);
+    const scans = ['Arrived at USPS Facility', 'Departed Shipping Partner Facility', 'Processing at UPS Facility'];
+    expect(read('2026-11-07T14:43:00Z')).toEqual(scans);
+    expect(read('2026-11-06T14:43:00Z')).toEqual(scans);
+  });
+
+  it('reads a scan filed under two networks at the same digits once, on one clock', () => {
+    const scan = (date: string, status: string, carrier: number, location?: string) => ({ date, status, carrier, ...(location ? { location } : {}) });
+    const read = (carriers: string[], destinationCode: string, states: object[]) => parseParcelsAppResponse({ carriers, originCode: 'CN', destinationCode, states }, number, identity())
+      .events?.map(({ description, time, local_time }) => [description, time ?? local_time]);
+    const notice = 'The sender has notified us that a parcel is on its way to our terminal';
+    const outbound = scan('2026-10-03T09:12:31Z', 'Yanwen facility - Outbound', 0);
+    // Bring's notice: Oslo's clock, the destination's, whichever copy comes first.
+    for (const order of [[0, 1], [1, 0]]) {
+      expect(read(['Yanwen Logistics', 'Bring'], 'NO', [...order.map((carrier) => scan('2026-10-04T10:21:43Z', notice, carrier)), outbound])).toEqual([
+        [notice, '2026-10-04T08:21:43.000Z'], ['Yanwen facility - Outbound', '2026-10-03T01:12:31.000Z']]);
+    }
+    // An arrival abroad: Yanwen's copy claims no instant, the other line's takes China's clock.
+    expect(read(['WMYC', 'Yanwen Logistics'], 'CA', [
+      ...[0, 1].map((carrier) => scan('2026-10-05T20:35:00Z', 'Port of destination - Arrival', carrier)), { ...outbound, carrier: 1 },
+    ])).toEqual([['Port of destination - Arrival', '2026-10-05T20:35:00.000'], ['Yanwen facility - Outbound', '2026-10-03T01:12:31.000Z']]);
+    // The network that the words name.
+    expect(read(['Bring', 'Yanwen Logistics'], 'NO', [{ ...outbound, carrier: 0 }, { ...outbound, carrier: 1 }]))
+      .toEqual([['Yanwen facility - Outbound', '2026-10-03T01:12:31.000Z']]);
+    // Two places at the same digits are two scans.
+    expect(read(['Yanwen Logistics', 'Bring'], 'NO', [scan('2026-10-04T10:21:00Z', 'Arrived at facility', 0, 'Shenzhen, China'), scan('2026-10-04T10:21:00Z', 'Arrived at facility', 1, 'Oslo, Norway')]))
+      .toHaveLength(2);
+  });
+
   it("leaves out the markup of a relayed label and keeps the text it marks", () => {
     // Bring Denmark's hand-in links the parcel shop it names; ParcelsApp relays the link as HTML.
     const result = parseParcelsAppResponse({ carriers: ['Bring'], originCode: 'DK', destinationCode: 'DK', states: [{
@@ -5932,6 +5966,19 @@ describe('ParcelsApp browser capture', () => {
     // A history the page renders anyway is still read.
     const html = rendered(row('18 Aug 2026', '03:04', 'Electronic information submitted by shipper'));
     fetcher.mockResolvedValue(captured({ error: 'NO_DATA' }, { html }));
+    await expect(tracker(fetcher).fetch(number, undefined, null, 'Europe/Zurich')).resolves.toMatchObject({ current_stage: 'registered' });
+  });
+
+  it('tells a postcode asked for and a carrier out of reach apart from no history, as over HTTP', async () => {
+    const gate = { carriers: ['SEUR'], states: [{ date: '2026-01-01T00:00:00', status: 'Enter recipient details', carrier: 0,
+      require_fields: [{ name: 'zipcode', type: 'text' }] }] };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(captured(gate));
+    await expect(tracker(fetcher).fetch(number)).rejects.toMatchObject({ kind: 'input_required', field: 'postcode', carrier: 'seur' });
+    fetcher.mockResolvedValue(captured({ error: 'DOWN', carriers: ['Example Courier'] }));
+    await expect(tracker(fetcher).fetch(number)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'carrier_unavailable' });
+    // A history the page renders anyway is still read.
+    const html = rendered(row('18 Aug 2026', '03:04', 'Electronic information submitted by shipper'));
+    fetcher.mockResolvedValue(captured(gate, { html }));
     await expect(tracker(fetcher).fetch(number, undefined, null, 'Europe/Zurich')).resolves.toMatchObject({ current_stage: 'registered' });
   });
 

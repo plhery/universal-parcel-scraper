@@ -3108,10 +3108,13 @@ function passedDeliveries(events: readonly CarrierEvent[]): CarrierEvent[] {
  * parcel DPD Germany delivers, whose "Parcel out for delivery" ParcelsApp has
  * at its minute. With no time, the copy has no place among the day's scans. A
  * network's own scans are not copies of its step: USPS's "In Transit to Next
- * Facility" stays beside the day's facility scans.
+ * Facility" stays beside the day's facility scans. Nor is a movement another
+ * network's: UPS's hand-over to its partner's facility stays beside USPS's
+ * arrival that day. A parcel goes out once a day and is delivered once.
  */
+const ONCE_A_DAY: ReadonlySet<string> = new Set(['out_for_delivery', 'delivered']);
 function timedTwins(carried: readonly { event: CarrierEvent; carrier: string }[], days: ReadonlySet<CarrierEvent>): CarrierEvent[] {
-  return carried.filter(({ event: day, carrier }) => days.has(day) && day.stage_source !== 'none'
+  return carried.filter(({ event: day, carrier }) => days.has(day) && day.stage_source !== 'none' && ONCE_A_DAY.has(day.stage ?? '')
     && carried.some(({ event: other, carrier: network }) => network !== carrier && !days.has(other) && other.stage === day.stage
       && other.stage_source !== 'none' && clockOf(other).slice(0, 10) === day.local_time)).map(({ event }) => event);
 }
@@ -3132,6 +3135,40 @@ const postalEvent = (description: string | undefined) => {
   const text = (description ?? '').replace(/\s+/g, ' ').trim().replace(/\.$/, '').toLowerCase();
   return POSTAL_EVENTS.findIndex((words) => words.test(text));
 };
+
+/**
+ * One scan that ParcelsApp files under two networks of a reply, at the same digits and in the same words, read on
+ * two clocks: Bring's notice of a parcel on its way stood under Bring, on Oslo's clock, and under Yanwen, on
+ * Shanghai's, seven hours before. Digits belong to one clock, so one copy is read as the scan: the one of the network
+ * the words name, else one placed or with an offset, else one on a clock of the destination, else one that keeps its
+ * wall clock and claims no instant, else the first. Copies at two different places are two scans, and midnight can be
+ * a day alone.
+ */
+function clockCopies(rows: readonly { name: unknown; key: string; zone: string | null; offset: string | null | undefined; wallOnly: boolean; location: string; wording: string }[],
+  destination: string | null): Set<number> {
+  const groups = new Map<string, number[]>();
+  rows.forEach(({ key }, index) => {
+    if (key && !/T00:00(?::00(?:\.0+)?)?\|/.test(key)) groups.set(key, [...groups.get(key) ?? [], index]);
+  });
+  const clock = ({ zone, offset, wallOnly }: typeof rows[number]) => offset ? `UTC${offset}` : zone ?? (wallOnly ? 'wall' : 'label');
+  const rank = ({ name, zone, offset, wallOnly, location, wording }: typeof rows[number]) => {
+    const words = nameKey(wording);
+    const brand = nameKey(typeof name === 'string' ? name.trim().split(/\s+/)[0] : '');
+    if (brand.length > 3 && words.includes(brand)) return 0;
+    if (location || offset) return 1;
+    if (zone && destination && keepsZone(destination, zone)) return 2;
+    return !zone && wallOnly ? 3 : 4;
+  };
+  const copies = new Set<number>();
+  for (const group of groups.values()) {
+    const read = group.map((index) => rows[index]!);
+    if (new Set(read.map(({ name }) => nameKey(name))).size < 2 || new Set(read.map(clock)).size < 2
+      || new Set(read.flatMap(({ location }) => location ? [location.trim().toLowerCase()] : [])).size > 1) continue;
+    const kept = group.reduce((best, index) => rank(rows[index]!) < rank(rows[best]!) ? index : best);
+    for (const index of group) if (index !== kept) copies.add(index);
+  }
+  return copies;
+}
 
 /**
  * One UPU event that two sources ParcelsApp files apart give at the same instant
@@ -3654,6 +3691,7 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   const dayOnly = dayOnlyNetworks(entries);
   const midnight = midnightCopies(entries, dayOnly);
   const dialed = twelveHourCopies(entries, zones);
+  const clocked = clockCopies(entries.map((entry, index) => ({ ...entry, key: copyKey(entry), zone: zones[index]!.zone })), destination);
   const twins = midnightTwins(entries, (index) => {
     const { name, raw, date } = entries[index]!;
     return Boolean(datedOnly(name, relayedLabel(raw.status), date) ?? networkDay(dayOnly, name, date));
@@ -3661,7 +3699,7 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   const steps = new Set<CarrierEvent>();
   const latest = new LatestScan(SOURCE);
   for (const [index, entry] of entries.entries()) {
-    if (relayed.has(entry) || midnight.has(entry) || dialed.has(entry) || twins.copies.has(index)) continue;
+    if (relayed.has(entry) || midnight.has(entry) || dialed.has(entry) || clocked.has(index) || twins.copies.has(index)) continue;
     const { raw, name, scan, date } = entry;
     const { zone } = zones[index]!;
     // A DHL Express scan whose facility the rule cannot place is a wall clock
@@ -3865,13 +3903,14 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   // clock or its label, else the clock its copies show, as in the JSON reply.
   const zones = rows.map(({ state }) => state.zone ?? state.fallback ?? state.known);
   const zoneSteps = rows.map(({ state }): ZoneStep => state.zone ? 'carrier' : state.fallback ? 'routing' : state.known ? 'known' : 'labeled');
-  copiedNetworkZones(rows.map(({ name, description, state, scan }, index) => {
+  const keys = rows.map(({ description, state, scan }) => {
     const wall = mislabeledWallTime(state.date);
     const parsed = wall ? localEvent(wall, scan?.wording ?? description) : null;
     const text = parsed ? copyWording(parsed) : '';
-    return { name, key: wall && text ? `${wall}|${text}` : '', zone: zones[index]!,
-      fixed: Boolean(state.offset) || relaysFacilityClock(name), location: '' };
-  })).forEach((zone, index) => {
+    return wall && text ? `${wall}|${text}` : '';
+  });
+  copiedNetworkZones(rows.map(({ name, state }, index) => ({ name, key: keys[index]!, zone: zones[index]!,
+    fixed: Boolean(state.offset) || relaysFacilityClock(name), location: '' }))).forEach((zone, index) => {
     if (zone) [zones[index], zoneSteps[index]] = [zone, 'copy'];
   });
   uspsLabelZones(rows.map(({ name, description, state }, index) => ({ name, status: description, date: state.date, zone: zones[index] ?? null })),
@@ -3882,9 +3921,11 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
     const { name, description, state } = rows[index]!;
     return Boolean(datedOnly(name, description, state.date) ?? networkDay(dayOnly, name, state.date));
   });
+  const clocked = clockCopies(rows.map(({ name, description, state, scan }, index) => ({ name, key: keys[index]!, zone: zones[index]!,
+    offset: state.offset, wallOnly: state.wallOnly, location: '', wording: scan?.wording ?? description })), replyDestination({}, numberOf(trackingNumber)));
   const steps = new Set<CarrierEvent>();
   for (const [index, { name, description, state, scan }] of rows.entries()) {
-    if (twins.copies.has(index)) continue;
+    if (twins.copies.has(index) || clocked.has(index)) continue;
     const zone = zones[index]!;
     const unplaced = !zone && relaysFacilityClock(name);
     latest.see(mislabeledWallTime(state.date) ?? '', unplaced);
@@ -4022,23 +4063,27 @@ export class ParcelsAppTracker {
         const page = await loadCapture(this.options.trawl ?? null, capture);
         let noData = false;
         let refusedReply = false;
+        let told: Error | undefined;
         for (const body of capturedBodies(page, capture)) {
           let payload: unknown;
           try {
             payload = JSON.parse(body);
             return parseResponse(payload, number, page.html, timezone, Date.now(), carrier);
-          } catch {
-            // Polling replies, unrelated numbers and demo shipments are not history.
+          } catch (error) {
+            // Polling replies, unrelated numbers and demo shipments are not history. A postcode asked for, a number
+            // refused and a carrier out of reach are ParcelsApp's answers, as the direct step tells them.
+            if (error instanceof InputRequiredError || error instanceof InvalidInputError
+              || (error instanceof IndeterminateError && error.reason === 'carrier_unavailable')) told = error;
             refusedReply ||= refused(payload);
             noData ||= !refused(payload) && isRecord(payload) && (payload.error === 'NO_DATA' || payload.error === 'NO_TRACKER');
           }
         }
-        if (refusedReply && !noData) {
-          // A refused page has no history to render; read one only if it does.
+        if (told || (refusedReply && !noData)) {
+          // Such a page has no history to render; read one only if it does.
           try {
             return parseHtml(page.html, number, timezone, Date.now(), carrier);
           } catch {
-            throw refusal();
+            throw told ?? refusal();
           }
         }
         // For a number it has no data for, ParcelsApp renders its empty view, which

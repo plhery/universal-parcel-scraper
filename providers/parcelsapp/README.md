@@ -47,8 +47,8 @@ deadline still wins.
    For a number it has no data for, ParcelsApp renders its empty view
    (`.tracking-info.empty`), which leaves out the number, so no captured reply can be
    bound to it. With the page's own `NO_DATA` or `NO_TRACKER` that is no history, as on
-   the direct step; without either it is inconclusive. A captured refusal (below) stays a
-   refusal unless the page renders a history.
+   the direct step; without either it is inconclusive. A captured refusal (below), a postcode
+   asked for or a carrier out of reach stays that answer unless the page renders a history.
 
 Other outcomes:
 
@@ -271,10 +271,11 @@ Node alone is enough. The browser step exists for future protocol changes.
   near them, they came at a US midnight. So does a shipping partner's step filed under UPS
   or USPS ("Departed Shipping Partner Facility, EXAMPLE CITY, CA 12345"), which UPS's own
   lookup dates to the minute that morning. A pickup at another time, another FedEx, BRT,
-  UPS or USPS scan at 00:00 and other carriers' midnight scans keep their instants. Such a step is
-  left out when a timed scan of another network shows the same stage that day, as DPD
-  Germany's "Parcel out for delivery" does BRT's "FOR DELIVERY" on a parcel BRT hands to
-  it: without a time, the copy has no place among that day's scans.
+  UPS or USPS scan at 00:00 and other carriers' midnight scans keep their instants. A round or a
+  delivery dated so is left out when a timed scan of another network shows the same stage that
+  day, as DPD Germany's "Parcel out for delivery" does BRT's "FOR DELIVERY" on a parcel BRT
+  hands to it: without a time, the copy has no place among that day's scans. A movement stays:
+  UPS's hand-over to its partner is not USPS's arrival that day.
 - A date ParcelsApp sends with no time at all ("2026-10-16"), as it has on BRT parcels
   while BRT's own tracker was down, keeps its day the same way, whatever the carrier.
 - DPD's "Parcel picked up by DPD driver", which ParcelsApp gives at 00:00 with no place,
@@ -395,6 +396,11 @@ Node alone is enough. The browser step exists for future protocol changes.
   two sources at one instant that word one event (arrival at or departure from an office of
   exchange, presentation to import customs, a customs hold) are one scan: the post's own row,
   else the first with a place. Two events at one minute stay two scans.
+- ParcelsApp can file one scan under two networks of a reply, at the same digits and in the same words:
+  Bring's notice under Bring and under Yanwen, read on Oslo's clock and on Shanghai's, stood twice, seven
+  hours apart. Only one copy is read: the one of the network its words name, else one with a place or an
+  offset, else one on a clock of the destination, else one that claims no instant. Copies at two places are
+  two scans.
 - Wall clocks: the dates of USPS, Canada Post, GOFO's US scans, SpeedPAK, EMS, Cainiao,
   EcoScooting, 4PX, MailAmericas, Australia Post and FIRST LINE abroad are each scan's local clock under a label that is
   never its instant (checked 2026-10-10 scan for scan: USPS's page and the "at 8:25 am" in

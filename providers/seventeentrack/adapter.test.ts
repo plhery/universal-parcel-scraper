@@ -2568,7 +2568,9 @@ describe('17TRACK carrier choice', () => {
 
   it('keeps Loggi\'s scans, which it dates by the day alone', async () => {
     const days = reply(100457, 'Loggi Express BR', [20, 19]);
-    for (const scan of days.shipments[0]!.shipment.tracking.providers[0]!.events) Object.assign(scan, { time_raw: { ...scan.time_raw, time: null } });
+    const [{ shipment }] = days.shipments as [{ shipment: { tracking: { providers: [{ events: { time_raw: object }[] }] } } }];
+    const scans = shipment.tracking.providers[0].events;
+    for (const scan of scans) Object.assign(scan, { time_raw: { ...scan.time_raw, time: null } });
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(noHistory()))
       .mockResolvedValueOnce(captured(days, { url: `https://t.17track.net/en#nums=${number}&fc=100457` }));
     await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'loggi')).resolves.toMatchObject({
