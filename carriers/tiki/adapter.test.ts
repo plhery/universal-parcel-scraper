@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TIKI_API, TIKI_APP_KEY, TikiTracker, tikiToken } from './adapter.js';
 import { parseTiki, tikiWording } from './parser.js';
 import { statusMap, tikiCodeStage } from './status.js';
@@ -64,7 +65,7 @@ describe('TIKI tracking adapter', () => {
     expect(exp - iat).toBe(100);
   });
 
-  it('reads a delivered resi newest first, on its offices’ wall clocks, without the receiver, phone numbers or fees', () => {
+  it('reads a delivered resi newest first, on its offices’ wall clocks, the people in their fields, without phone numbers or fees', () => {
     const result = parseTiki(answer('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Success / [M] RECEIVED BY', last_update: null, last_update_local: '2026-07-04T14:20:05',
@@ -92,8 +93,11 @@ describe('TIKI tracking adapter', () => {
       'Shipment Data Entry at JAKARTA TIMUR',
     ]);
     expect(result.events!.every(event => !('time' in event))).toBe(true);
+    expect(result).toMatchObject({ sender_name: 'TOKO CONTOH', receiver_name: 'ANI CONTOH', receiver_address: 'Jawa Barat', signed_by: 'ANI CONTOH' });
+    expect(viewerText(result)).not.toMatch(/ANI|Jawa/);
+    expect(JSON.stringify(result.events)).not.toMatch(/ANI|CONTOH/);
     const kept = JSON.stringify(result);
-    for (const dropped of ['ANI', 'CONTOH', 'YBS', '0812', '3456', 'TOKO', 'DKI', 'Jawa', '18000', '1500', 'CGK01.00', 'BDO01.00']) {
+    for (const dropped of ['YBS', '0812', '3456', 'DKI', '18000', '1500', 'CGK01.00', 'BDO01.00']) {
       expect(kept, dropped).not.toContain(dropped);
     }
   });
@@ -108,7 +112,9 @@ describe('TIKI tracking adapter', () => {
       ['2026-06-21T18:10:35', 'MDE 12', 'in_transit', 'SURABAYA'],
       ['2026-06-20T16:50:54', 'MDE 02', 'accepted', 'AGEN CONTOH'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/REF-CONTOH|BUDI|SITI|41000|Sulawesi|Jawa|SUB01|UPG01/);
+    expect(result).toMatchObject({ sender_name: 'BUDI CONTOH', receiver_name: 'SITI CONTOH', receiver_address: 'Sulawesi Selatan' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/REF-CONTOH|41000|Jawa|SUB01|UPG01/);
     const nowhere = parseTiki(answer('in-transit', events => { events[0]!.entry_place = null; events[0]!.entry_name = ''; }), TRAVELLING);
     expect(nowhere.events![0]).toEqual({ local_time: '2026-06-22T09:14:32', description: 'Transit at MAKASSAR', provider_code: 'TRS',
       stage: 'in_transit', stage_source: 'carrier_map' });
@@ -140,7 +146,8 @@ describe('TIKI tracking adapter', () => {
       ['2026-05-11T23:37:12', 'CON 01', 'in_transit', 'JAKARTA'],
       ['2026-05-11T15:52:29', 'MDE 04', 'accepted', 'JAKARTA PUSAT'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/JOKO|CV CONTOH|912000/);
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result.events)).not.toMatch(/JOKO|CV CONTOH|912000/);
     const done = parseTiki(answer('pieces', (_, value) => {
       value.response[1]!.history.unshift({ ...value.response[0]!.history[0]!, seq_no: 2, entry_date: '2026-05-17 10:00:00' });
     }), PIECES);

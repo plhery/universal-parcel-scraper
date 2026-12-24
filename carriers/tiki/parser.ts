@@ -115,6 +115,17 @@ function pieceOf(value: unknown, number: string, offset: number): Piece {
   return { record: value, scans: newestFirst(events.map((event, index) => ({ event, order: offset + index }))) };
 }
 
+/** Who took the newest piece delivered, from "RECEIVED BY : NAME (OTHER) 0812…", without the relation and the phone. */
+function signerOf(pieces: Piece[]): string {
+  const taken = pieces.flatMap(piece => (piece.record.history as Record<string, unknown>[] | null) ?? [])
+    .map(row => ({ at: text(row, 'entry_date', 40), code: text(row, 'status', 20).toUpperCase(), noted: text(row, 'noted', 600) }))
+    .filter(({ code, noted }) => tikiStage(code, tikiWording(noted, code) || code)?.stage === 'delivered')
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  const named = /\b(?:RECEIVED BY|DITERIMA OLEH)\b\s*:?\s*(\S.*)$/i.exec(taken?.noted ?? '')?.[1] ?? '';
+  const name = clean(named.replace(PHONE, '').replace(/\s*\([^)]*\)\s*$/, ''), 100);
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /** The delivery estimate, a calendar day, or nothing. */
 function estimate(record: Record<string, unknown>): string | null {
   const value = text(record, 'est_date', 16);
@@ -188,6 +199,8 @@ export function parseTiki(payload: unknown, raw: string): CarrierResult {
   const service = serviceOf(first);
   const weight = weightOf(pieces);
   const expected = stage && FINAL.has(stage) ? null : estimate(first);
+  const sender = text(first, 'consignor_name', 100), receiver = text(first, 'consignee_name', 100), province = text(first, 'consignee_address', 200);
+  const signer = stage === 'delivered' ? signerOf(started) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: deciding.stage_source } : {}),
@@ -197,6 +210,10 @@ export function parseTiki(payload: unknown, raw: string): CarrierResult {
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(province ? { receiver_address: province } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

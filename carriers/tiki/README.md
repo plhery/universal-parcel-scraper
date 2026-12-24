@@ -40,10 +40,11 @@ Indonesia keeps three time zones and the service names none, so scan clocks stay
 scan without a town of its own takes the town in brackets after its office's name.
 
 A delivery names the receiver and how they relate to the addressee, sometimes with a phone
-number, and a return names the sender. The adapter drops them and phone numbers. The product code,
+number, and a return names the sender. The scan keeps neither; the receiver's name is who signed.
+The sender, the recipient and the recipient's province have their own fields. The product code,
 such as `REG`, is the service name; the weight is kept when every piece gives the same one, and the
-estimated delivery day until the consignment is delivered or returned. Sender, recipient, their
-provinces, fees and the proof-of-delivery image are not read.
+estimated delivery day until the consignment is delivered or returned. Phone numbers, the sender's
+province, fees and the proof-of-delivery image are not read.
 
 ## Limitations
 
