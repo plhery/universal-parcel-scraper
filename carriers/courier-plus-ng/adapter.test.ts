@@ -16,7 +16,7 @@ const answer = (...data: unknown[]) => JSON.stringify({ status: 200, success: tr
 const row = (date: unknown, status: string, location = '') => ({ status, location, date });
 
 describe('CourierPlus replies', () => {
-  it('reads the shipment’s rows newest first on their wall clocks, with its estimate and not who took it', () => {
+  it('reads the shipment’s rows newest first on their wall clocks, with its estimate, its destination and who took it', () => {
     const result = parseCourierPlusReply(found, NUMBER.toLowerCase());
     expect(result.events!.map(({ local_time, description, location }) => [local_time, description, location ?? null])).toEqual([
       ['2026-03-11T14:20:00', 'Package Delivered', 'Lekki, Lagos'],
@@ -26,8 +26,13 @@ describe('CourierPlus replies', () => {
       ['2026-03-09T09:30:00', 'Shipment Created', 'Wuse, Abuja'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Package Delivered', last_update: null,
-      last_update_local: '2026-03-11T14:20:00', expected_delivery: '2026-03-12' });
-    expect(JSON.stringify(result)).not.toMatch(/Recipient|FCT/);
+      last_update_local: '2026-03-11T14:20:00', expected_delivery: '2026-03-12', receiver_address: 'Lagos', signed_by: 'A. Recipient' });
+    expect(JSON.stringify(result)).not.toMatch(/FCT/);
+    // Only a delivery names who took the parcel.
+    const moving = parseCourierPlusReply(answer({ awbNo: NUMBER, tracking_status: [{ ...row('2026-03-11 08:05:00', 'Out For Delivery'),
+      destination: 'Lagos', pod: 'A. Recipient' }] }), NUMBER);
+    expect(moving).toMatchObject({ current_stage: 'out_for_delivery', receiver_address: 'Lagos' });
+    expect(moving).not.toHaveProperty('signed_by');
   });
 
   it('reads a clock with an offset as an instant, and an undelivered row as no delivery', () => {

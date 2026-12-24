@@ -5,7 +5,7 @@
  * (`tracking_status`, newest first: `status`, `location`, `date`), the newest row's origin and destination states and
  * scan date (`scanDate`), who took a delivered parcel (`pod`) and the delivery estimate (`expectedDeliveryDate`). A
  * number the service does not hold leaves `data` empty, with "No data found for the specified shipment numbers". The
- * states and who took the parcel are not read.
+ * origin state is not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -116,6 +116,10 @@ export function parseCourierPlusReply(body: string, raw: string): CarrierResult 
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  // The page reads these off the first row: "Destination State", and "Delivered to" once the parcel is delivered.
+  const first = rows[0] as Record<string, unknown>;
+  const state = text(first.destination, 80);
+  const signer = stage === 'delivered' ? text(first.pod, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -123,6 +127,8 @@ export function parseCourierPlusReply(body: string, raw: string): CarrierResult 
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: estimateOf(shipment.expectedDeliveryDate),
+    ...(state ? { receiver_address: state } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

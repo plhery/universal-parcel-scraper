@@ -26,7 +26,8 @@ selfservice.courierplus-ng.com/track-shipment.
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws, and its date format
   is not seen. The live check covers the route and its not-found answer.
-- No weight or service. The origin and destination states and the name of who took a delivered parcel are not read.
+- No weight or service. The destination state is the only part of the recipient's address the page shows, and the name
+  under "Delivered to" is who took the parcel. The origin state and who created the shipment are not read.
 
 ## Numbers
 
