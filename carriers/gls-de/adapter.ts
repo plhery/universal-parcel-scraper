@@ -26,6 +26,7 @@ import {
   selectGLSOverview,
 } from '../gls-ch/adapter.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from '../gls-ch/language.js';
+import { withNationalPoint } from '../gls-ch/nationalPoint.js';
 
 // GLS's GROUP recipient service covers the parcels GLS delivers across its
 // network, so the delivery postcode can be any country's. Keep the shared
@@ -109,14 +110,16 @@ export class GLSGermanyTracker {
     } catch (error) {
       return glsWorded({ ...glsWithoutPostcode(glsDetailRefusal(error, parcelNumber, number), summary), timezone: 'Europe/Berlin' }, language);
     }
+    let result: CarrierResult;
     try {
-      const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
-      // Both services use CET/CEST; expose the regional timezone to clients.
-      return glsWorded({ ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' }, language);
+      result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
     } catch (error) {
       if (error instanceof GLSSwitzerlandTrackingError) throw new GLSGermanyTrackingError();
       throw error;
     }
+    result = await withNationalPoint(result, postcode, budget, { fetcher: this.#fetcher, userAgent: this.#userAgent, signal: context.signal });
+    // Both services use CET/CEST; expose the regional timezone to clients.
+    return glsWorded({ ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' }, language);
   }
 
   /**

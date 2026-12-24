@@ -15,6 +15,7 @@ import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
+import { withNationalPoint } from './nationalPoint.js';
 import {
   classifyDescription, COLLECTION_FAILED, GLS_STATUSES, HELD, noticeNote, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode,
 } from './status.js';
@@ -793,7 +794,8 @@ export class GLSSwitzerlandTracker {
     } catch (error) {
       return glsWorded(glsWithoutPostcode(glsDetailRefusal(error, parcelNumber, trackingNumber), parseGLSParcel(parcel)), language);
     }
-    const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber));
+    const result = await withNationalPoint(parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber)), rawPostcode, budget,
+      { fetcher: this.#fetcher, userAgent: this.#userAgent, signal: context.signal });
     return glsWorded({ ...result, ...glsDeliveryReference(parseGLSParcel(parcel)) }, language);
   }
 

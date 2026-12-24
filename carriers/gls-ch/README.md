@@ -154,6 +154,13 @@ upstream error.
   street and town on their own lines. Without it, the scan that names the shop
   gives the name alone. The shop's id and opening hours are not read. A
   delivered parcel has none, collected there or not.
+- The reply has no `parcelShop` for a parcel GLS Spain, Portugal or Italy delivers, though its
+  scan says the parcel is at a shop. Once it waits there, or was collected there, that country's
+  own tracker is asked for the point ([nationalPoint.ts](nationalPoint.ts)):
+  [GLS Spain](../gls-es/README.md)'s takes the group's parcel number with the postcode, for
+  Portugal too, and [GLS Italy](../gls-it/README.md)'s takes the national number its site's search
+  gives for the group's. Without that answer the parcel has no point, as in Finland, for which the
+  group's reply names no shop either.
 - `recognizes(number)`, the adapter's `recognize()`, reads the overview alone.
   It takes the overview's not-found codes as an unknown number and keeps any
   other failure one. Carrier recognition uses it, and the user is then asked

@@ -106,7 +106,10 @@ rejects, so the catalog link carries it.
 
 ## Limitations
 
-- Parcel numbers, delivery-note references and international searches are not supported.
+- Delivery-note references and the group's eleven-digit parcel numbers are not tracked here: a
+  parcel that has one is [GLS](../gls-ch/README.md)'s. The search on gls-italy.com takes that number and
+  names the national shipment ([international.ts](international.ts)), which GLS's adapters read for
+  the point the parcel waits at.
 - A shipment forwarded or returned under a new number is not followed.
 - No delivery estimate beyond the days its scans name, no sender name.
 - Older shipments drop out of the tracker and come back not found. A not-found the recheck

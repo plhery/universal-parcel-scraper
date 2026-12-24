@@ -32,6 +32,8 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
 
 ## Notes
 
+- The service also answers a GLS group parcel number, its eleven digits or the twelve of its label, for a
+  parcel from another country: [GLS](../gls-ch/README.md)'s adapters ask it for the point such a parcel waits at.
 - The service matches the shipment number, a parcel's barcode or the sender's reference, and
   the reply names its shipment number but does not echo every barcode or reference. The
   shipment number is returned as `canonical_tracking_number` when the lookup used another.

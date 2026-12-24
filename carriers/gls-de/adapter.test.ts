@@ -72,6 +72,58 @@ describe('GLS Germany', () => {
     // fixture-driven capability test in ../gls-ch/adapter.test.ts.
   });
 
+  it("names the point of a parcel waiting in Spain, Portugal or Italy from that country's own tracker, once the group names none", async () => {
+    const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+    const atShop = (owner: string, ...newer: JsonObject[]): JsonObject => ({ ...parcel(), signature: undefined,
+      progressBar: newer.length ? parcel().progressBar : { statusInfo: 'DELIVEREDPS', statusText: 'Delivered at the ParcelShop' },
+      owners: [{ type: 'REQUEST', code: 'DE01' }, { type: 'DELIVERY', code: owner }],
+      history: [...newer, { date: '03-Mar-2026', time: '16:15', evtDscr: 'The parcel has been delivered at the Parcelshop (see Parcelshop information).' },
+        { date: '03-Mar-2026', time: '09:10', evtDscr: 'The parcel is expected to be delivered during the day.' }] });
+    const spanish = read('../gls-es/fixtures/delivered.json');
+    spanish.found.tracking.shift();
+    spanish.found.state = { code: 'receivedOnParcel', description: 'Received in GLS Point' };
+    const page = (international: string) => `<table id="dettaglioSpedizioneRS"><tr><td><b>N. Spedizione:</b></td><td><span>ZZ900000001&nbsp;</span></td>
+      <td><b>DDT:</b></td><td><span>PRIVATE</span></td></tr><tr><td id="inter"><strong>Rif. Internazionale:</strong> ${international}  </td></tr></table>`;
+    const italian = read('../gls-it/fixtures/delivered.json');
+    italian.tuStatus[0].history.splice(0, 5, { time: '12:45:00', date: '2026-03-04', evtDscr: 'Available for collection at GLS POINT.',
+      note: 'Bar Example - VIA ESEMPIO 1/A - 199 - SAMPLE VILLAGE - (YY)', address: { city: 'Sample Village' } });
+    const track = async (detail: JsonObject, national: Record<string, () => Response>) => {
+      const asked: string[] = [];
+      const result = await new GLSGermanyTracker({ fetcher: async (input) => {
+        const url = new URL(String(input));
+        if (url.pathname.includes('/GROUP/en/rstt029')) return Response.json({ tuStatus: [overview()] });
+        if (url.pathname.includes('/GROUP/en/rstt028')) return Response.json(detail);
+        asked.push(url.href);
+        return national[url.host]?.() ?? new Response('down', { status: 503 });
+      } }).fetch(NUMBER, '01234');
+      return { asked, result };
+    };
+    const spain = { 'api.consignee.gls-spain.es': () => Response.json(spanish) };
+    const inSpain = await track(atShop('ES01'), spain);
+    expect(inSpain.result).toMatchObject({ current_stage: 'ready_for_pickup', timezone: 'Europe/Berlin',
+      pickup_point: 'Example Point Shop\nExample Street 2\n99997 Point Town' });
+    expect(inSpain.result.events).toHaveLength(2);
+    expect((await track(atShop('PT01'), spain)).result.pickup_point).toContain('Example Street 2');
+    const italy = { 'www.gls-italy.com': () => new Response(page(NUMBER)), 'gls-group.com': () => Response.json(italian) };
+    const inItaly = await track(atShop('IT01'), italy);
+    expect(inItaly.result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Bar Example\nVIA ESEMPIO 1/A\n00199 SAMPLE VILLAGE (YY)' });
+    expect(inItaly.asked.map((url) => new URL(url).searchParams.get('numero_spedizione') ?? new URL(url).searchParams.get('match')))
+      .toEqual([NUMBER, 'ZZ900000001']);
+    // Another parcel's page names nothing, and neither does a tracker that fails: the group's history stands.
+    const other = await track(atShop('IT01'), { ...italy, 'www.gls-italy.com': () => new Response(page('99999999999')) });
+    expect(other.asked).toHaveLength(1);
+    for (const { result } of [other, await track(atShop('ES01'), {}), await track(atShop('IT01'), {})]) {
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(result).not.toHaveProperty('pickup_point');
+    }
+    // A parcel collected from the point keeps it. One on its round, brought to a door, or in another country asks nobody.
+    const collected = { date: '04-Mar-2026', time: '10:00', evtDscr: 'The parcel has been delivered.' };
+    expect((await track(atShop('ES01', collected), spain)).result).toMatchObject({ status: 'delivered', pickup_point: expect.stringContaining('Example Point Shop') });
+    const round = { ...atShop('ES01'), progressBar: { statusInfo: 'INDELIVERY' }, history: [{ date: '03-Mar-2026', time: '09:10', evtDscr: 'The parcel is expected to be delivered during the day.' }] };
+    const door = { ...parcel(), owners: atShop('ES01').owners };
+    for (const detail of [round, door, atShop('FI01')]) expect((await track(detail, spain)).asked).toEqual([]);
+  });
+
   it('retains the Swiss delivery owner from the overview when detail omits it', async () => {
     const overview = parcel();
     (overview.owners as JsonObject[]).push({ type: 'DELIVERY', code: 'CH01' });
