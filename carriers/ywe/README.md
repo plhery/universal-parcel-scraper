@@ -11,6 +11,9 @@ for numbers of YWE and fourteen digits.
 2. `retry`: one more read when the first fails to connect or hangs. The first gets half of the
    budget.
 
+While the newest scan is one the page files under Transit, it asks `POST /data/getDeliveryTime` for the delivery
+estimate, and so does the adapter, within the budget left. The history stands without it.
+
 ## Notes
 
 - The reply is a list with an entry per number asked. Only the entry whose `expressCode` is the
@@ -20,10 +23,13 @@ for numbers of YWE and fourteen digits.
 - Scans are English wording from YWE's US hubs and delivery stations, staged by the wording
   recorded in [statuses.json](statuses.json), whatever hub code, failure reason or drop-off place
   it names, then
-  the shared rules. The category the page groups parcels by is not read: it files a delivery
+  the shared rules. The category the page groups parcels by stages nothing: it files a delivery
   station's receipt under Alert. The scan code becomes `provider_code`.
 - A delivery line keeps the name of whoever signed for or received the parcel, and that name
-  becomes `signed_by`.
+  becomes `signed_by`. The spot it names in brackets is the `delivery_note`, unless the recipient took the parcel in
+  person.
+- The estimate is a window of six and a half hours, of which the page prints only the days, during the depot's working
+  hours. The result gives the same days, in the depot's zone.
 - YWE's record of a second tracking number ("Secondary Tracking Number:", a USPS label's barcode in
   the one seen) moves nothing and has no stage. The result does not name that number's carrier: YWE's
   hubs went on moving the parcel after it.
@@ -31,8 +37,8 @@ for numbers of YWE and fourteen digits.
   parcel is flown in from China, already on its way, and the receipt is its handover from the line
   that flew it in. Yanwen and Techlink relay these scans with the same stage.
 - A scan's place is its town, state and country. The street lines of a delivery or a failed attempt
-  are the recipient's and become `receiver_address`. The proof-of-delivery photos, the delivery window
-  and the driver's position, which the page asks for separately, are not read.
+  are the recipient's and become `receiver_address`. The proof-of-delivery photos, behind the recipient's ZIP
+  code, and the driver's position, which the page asks for separately, are not read.
 - A number the tracker has nothing for comes back with its `expressCode` alone, which is no
   history rather than a missing parcel: the tracker answers any number that way. Redirects,
   404s and browser checks are never read as a missing parcel.

@@ -7,9 +7,10 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, YWE_API, YWE_PAGE, yweLookupUrl, YweTracker } from './adapter.js';
-import { normalizeYweNumber, parseYwe } from './parser.js';
+import { adapter, YWE_API, YWE_ESTIMATE_API, YWE_PAGE, yweLookupUrl, YweTracker } from './adapter.js';
+import { normalizeYweNumber, parseYwe, yweEstimate } from './parser.js';
 import { statusMap, yweStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -96,12 +97,13 @@ describe('YWE HTTP adapter', () => {
       'Parcel departed from Local Facility.']) {
       expect(yweStage(wording)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
-    // The place a delivery was left stays in its wording.
+    // The place a delivery was left stays in its wording, and is the delivery's note.
     const left = parseYwe(changed((entry) => {
       entry.events = [scan('Parcel has been delivered.(Sample Place)', { timestamp: Date.UTC(2026, 4, 16, 16), category: 'Deliverd', operationTip: '07' })];
     }), PARCEL);
     expect(left).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Parcel has been delivered.(Sample Place)', delivered_at: '2026-05-16T09:00:00-07:00' });
+      last_status_text: 'Parcel has been delivered.(Sample Place)', delivered_at: '2026-05-16T09:00:00-07:00', delivery_note: 'Sample Place' });
+    expect(viewerText(left)).not.toContain('Sample Place');
     const worded = parseYwe(changed((entry) => {
       entry.events = [scan('Delivered, signed by SAMPLE RECIPIENT', { timestamp: Date.UTC(2026, 4, 16, 16), category: 'Deliverd', operationTip: '04' }),
         scan('Parcel is out for delivery.'), scan('Sample Status Note', { timestamp: Date.UTC(2026, 4, 16, 14), operationTip: 'A1' })];
@@ -112,6 +114,11 @@ describe('YWE HTTP adapter', () => {
     expect(worded).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       delivered_at: '2026-05-16T09:00:00-07:00', signed_by: 'SAMPLE RECIPIENT' });
     expect(left).not.toHaveProperty('signed_by');
+    expect(worded).not.toHaveProperty('delivery_note');
+    // Handed over in person, left nowhere the line names, or not delivered yet.
+    for (const wording of ['Parcel has been delivered.(Personally accepted)', 'Parcel has been delivered.()', 'Parcel is out for delivery.']) {
+      expect(parseYwe(changed((entry) => { entry.events = [scan(wording)]; }), PARCEL), wording).not.toHaveProperty('delivery_note');
+    }
     const unstaged = parseYwe(changed((entry) => { entry.events = [scan('Sample Status Note')]; }), PARCEL);
     expect(unstaged).toMatchObject({ status: 'unknown', last_status_text: 'Sample Status Note' });
     expect(unstaged).not.toHaveProperty('current_stage');
@@ -222,6 +229,48 @@ describe('YWE HTTP adapter', () => {
     expect(slow.ended.map((at) => at - started)).toEqual([60, 120]);
     const large = vi.fn<typeof fetch>().mockResolvedValue(new Response(new Uint8Array(512 * 1024 + 1)));
     await expect(carrier(large).track({ number: PARCEL })).rejects.toThrow('unexpectedly large');
+  });
+
+  // 9:00 in Los Angeles.
+  const NOW = Date.UTC(2026, 4, 16, 16);
+  const HOUR = 3_600_000;
+  const estimate = (data: Row = {}, extra: Row = {}) => ({ code: 200, success: true, message: '',
+    data: { now: NOW, remaining: 6 * HOUR, timeZone: 'America/Los_Angeles', ...data }, ...extra });
+
+  it('reads the days the page prints for a delivery, during the hours it shows them', () => {
+    expect(yweEstimate(estimate())).toEqual({ expected_delivery: '2026-05-16' });
+    // The window opens at 20:00 and closes after midnight, in the depot's zone.
+    expect(yweEstimate(estimate({ remaining: 11 * HOUR }))).toEqual({ expected_delivery: '2026-05-17', expected_delivery_from: '2026-05-16' });
+    expect(yweEstimate(estimate({ timeZone: 'America/New_York' }))).toEqual({ expected_delivery: '2026-05-17', expected_delivery_from: '2026-05-16' });
+    // From seven in the morning until six in the evening.
+    expect(yweEstimate(estimate({ now: NOW - 2 * HOUR }))).toEqual({ expected_delivery: '2026-05-16' });
+    for (const data of [{ now: NOW - 2 * HOUR - 1 }, { now: NOW + 9 * HOUR }, { now: 0 }, { now: String(NOW) }, { remaining: 0 }, { remaining: null },
+      { remaining: 1e12 }, { timeZone: '' }, { timeZone: 'Sample/Zone' }]) {
+      expect(yweEstimate(estimate(data)), JSON.stringify(data)).toBeNull();
+    }
+    for (const payload of [null, [], {}, estimate({}, { success: false }), estimate({}, { data: null })]) expect(yweEstimate(payload)).toBeNull();
+  });
+
+  it('asks for the estimate only while the page files the parcel under Transit, and keeps the history without it', async () => {
+    const onTheWay = (category = 'Transit') => JSON.stringify(changed((entry) => {
+      entry.events = [scan('Parcel is out for delivery.', { category }), scan('Parcel departed from Facility.', { timestamp: Date.UTC(2026, 4, 16, 10) })];
+    }));
+    const track = async (scans: string, second: () => Promise<Response>, budgetMs = 5000) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === YWE_ESTIMATE_API ? second() : reply(scans)));
+      return { result: await carrier(fetcher).track({ number: PARCEL }, { budgetMs }), fetcher };
+    };
+    const shown = await track(onTheWay(), async () => reply(JSON.stringify(estimate())));
+    expect(shown.result).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-16' });
+    const [url, init] = shown.fetcher.mock.calls[1]!;
+    expect(url).toBe(YWE_ESTIMATE_API);
+    expect(init).toMatchObject({ method: 'POST', body: JSON.stringify({ waybillNumber: PARCEL }) });
+    for (const second of [async () => reply(JSON.stringify(estimate({}, { success: false }))), async () => reply('', { status: 500 }),
+      async () => reply('<html></html>'), async () => { throw new TypeError('fetch failed'); }]) {
+      expect((await track(onTheWay(), second)).result).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
+    }
+    // Another group, or no time left for it.
+    expect((await track(onTheWay('Alert'), async () => reply(JSON.stringify(estimate())))).fetcher).toHaveBeenCalledOnce();
+    expect((await track(onTheWay(), async () => reply(JSON.stringify(estimate())), 400)).fetcher).toHaveBeenCalledOnce();
   });
 
   it('answers a number detection names YWE for', async () => {

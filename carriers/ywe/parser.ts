@@ -1,4 +1,4 @@
-import { DateTime, FixedOffsetZone } from 'luxon';
+import { DateTime, FixedOffsetZone, IANAZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -25,6 +25,14 @@ const MAX_EVENTS = 100;
 // keeps the name; a scan is told apart without it.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b.*$/i;
 const TAKER = /\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory)\s*:?\s*(\S.*)$/i;
+// Where a delivery left the parcel, "Parcel has been delivered.(Front door)". "Personally accepted" is the recipient in person.
+const LEFT_AT = /^Parcel has been delivered\.\s*\((?!Personally accepted\b)([^()]*\S)\s*\)$/i;
+// The page's delivery window: the hours it stays open, and the hours of the depot's day it is shown in.
+const WINDOW_MS = 6.5 * 3_600_000;
+const SHOWN_AFTER_HOUR = 6;
+const SHOWN_BEFORE_HOUR = 18;
+// An estimate further away than this is a changed field.
+const MAX_REMAINING_MS = 30 * 86_400_000;
 
 /** A YWE parcel number; anything else is not one its tracker answers. */
 export function normalizeYweNumber(raw: string): string {
@@ -70,6 +78,39 @@ function doorAddress(value: unknown): string {
   return [...street, [text(value, 'city', 80), text(value, 'state', 40)].filter(Boolean).join(', ')].filter(Boolean).join('\n');
 }
 
+/** The reply's entry for the number asked. */
+function boundEntry(payload: unknown, number: string): Record<string, unknown> {
+  if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'YWE returned an invalid reply');
+  const bound = payload.filter((item: unknown) => isRecord(item) && typeof item.expressCode === 'string'
+    && normalizeTrackingNumber(item.expressCode) === number) as Record<string, unknown>[];
+  if (bound.length !== 1) throw new SchemaError(PROVIDER, 'YWE did not answer for the parcel asked');
+  return bound[0]!;
+}
+
+/** Whether the page asks for a delivery estimate: only while it groups the newest scan under Transit. */
+export function yweShowsEstimate(payload: unknown, raw: string): boolean {
+  const { events } = boundEntry(payload, normalizeYweNumber(raw));
+  return Array.isArray(events) && isRecord(events[0]) && events[0].category === 'Transit';
+}
+
+/**
+ * The page's delivery estimate: `remaining` milliseconds after `now` a window opens that lasts six and a half hours,
+ * and the page prints the days it opens and closes on in the depot's zone. It shows them during the depot's working
+ * hours only. `success: false` is a parcel without an estimate.
+ */
+export function yweEstimate(payload: unknown): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> | null {
+  const data = isRecord(payload) && payload.success === true && isRecord(payload.data) ? payload.data : {};
+  const { now, remaining, timeZone } = data;
+  if (typeof now !== 'number' || !(now >= EARLIEST_MS && now < LATEST_MS) || typeof remaining !== 'number'
+    || !(remaining > 0 && remaining < MAX_REMAINING_MS) || typeof timeZone !== 'string' || !IANAZone.isValidZone(timeZone)) return null;
+  const zoned = (at: number) => DateTime.fromMillis(Math.floor(at), { zone: timeZone });
+  const { hour } = zoned(now);
+  if (hour <= SHOWN_AFTER_HOUR || hour >= SHOWN_BEFORE_HOUR) return null;
+  const from = zoned(now + remaining).toISODate();
+  const to = zoned(now + remaining + WINDOW_MS).toISODate();
+  return from && to ? { expected_delivery: to, ...(from === to ? {} : { expected_delivery_from: from }) } : null;
+}
+
 /**
  * The reply of the tracking page's `/server` lookup: a list with an entry per
  * number asked, each its `expressCode` and its scans, newest first. A scan
@@ -80,11 +121,7 @@ function doorAddress(value: unknown): string {
  */
 export function parseYwe(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYweNumber(raw);
-  if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'YWE returned an invalid reply');
-  const bound = payload.filter((item: unknown) => isRecord(item) && typeof item.expressCode === 'string'
-    && normalizeTrackingNumber(item.expressCode) === number) as Record<string, unknown>[];
-  if (bound.length !== 1) throw new SchemaError(PROVIDER, 'YWE did not answer for the parcel asked');
-  const rows = bound[0]!.events;
+  const rows = boundEntry(payload, number).events;
   if (rows === undefined || rows === null) throw new NoHistoryError(PROVIDER);
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'YWE returned a parcel with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'YWE returned an oversized history');
@@ -124,7 +161,9 @@ export function parseYwe(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
-  const signatory = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered')?.taker : '';
+  const delivery = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered') : undefined;
+  const signatory = delivery?.taker;
+  const leftAt = LEFT_AT.exec(delivery?.event.description ?? '')?.[1];
   const address = scans.find((scan) => scan.address)?.address;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -134,6 +173,7 @@ export function parseYwe(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -28,7 +28,10 @@
     "location",
     "delivered_at",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "eta",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.yanwenexpress.com/tracking.html?label={trackingNumber}",
@@ -40,7 +43,9 @@
       "history",
       "location",
       "offset_timestamps",
-      "eta_window",
+      "eta",
+      "recipient_address",
+      "delivery_comments",
       "coordinates",
       "proof_of_delivery"
     ],
@@ -51,16 +56,16 @@
       "offset_timestamps",
       "delivered_at",
       "provider_code",
-      "signatory"
+      "signatory",
+      "eta",
+      "recipient_address",
+      "delivery_comments"
     ],
     "discarded": [
-      "address",
-      "eta_window",
       "coordinates",
       "proof_of_delivery"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "service_name",
       "destination_country",
