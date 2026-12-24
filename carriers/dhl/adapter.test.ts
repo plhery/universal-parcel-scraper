@@ -387,6 +387,28 @@ describe('DHL public tracking normalization', () => {
     expect(stagesOf(home).slice(0, 6)).toEqual(['returned', ...Array<string>(4).fill('exception under_way'), 'in_transit']);
   });
 
+  it("reads a missed round and the wait at a branch after the return start as the sender's, once DHL flags the parcel as sent back", () => {
+    const read = (ruecksendung: boolean) => {
+      const payload = shipment({ ruecksendung, sendungsverlauf: { status: 'Die Sendung liegt in der Filiale zur Abholung bereit.', datumAktuellerStatus: '2026-12-22T17:10:00+01:00', fortschritt: 4, events: [
+        { datum: '2026-12-14T01:15:00+01:00', status: 'Die Sendung wurde im Start-Paketzentrum bearbeitet.' },
+        { datum: '2026-12-15T09:12:00+01:00', status: 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.' },
+        // DHL dates the missed door and the return it starts at one instant, in either order.
+        { datum: '2026-12-15T13:40:00+01:00', status: 'Die Sendung wird zurückgesandt.' },
+        { datum: '2026-12-15T13:40:00+01:00', status: 'Die Sendung konnte nicht zugestellt werden.' },
+        { datum: '2026-12-22T09:05:00+01:00', status: 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.' },
+        { datum: '2026-12-22T12:30:00+01:00', status: 'Die Sendung konnte nicht zugestellt werden.' },
+        { datum: '2026-12-22T17:10:00+01:00', status: 'Die Sendung liegt in der Filiale zur Abholung bereit.' },
+      ] } });
+      return parseDHLTrackingResponse(payload, NUMBER);
+    };
+    const back = read(true);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events?.every((event, index) => index > 3 || event.return_state === 'under_way')).toBe(true);
+    expect(back.events?.slice(4).map((event) => event.stage)).toEqual(['failed_attempt', 'out_for_delivery', 'in_transit']);
+    // Without the flag, DHL tries the recipient again.
+    expect(read(false)).toMatchObject({ current_stage: 'ready_for_pickup' });
+  });
+
   it('reads the way back of a parcel left uncollected past its storage period, once DHL flags it as sent back', () => {
     const read = (ruecksendung: boolean) => {
       const payload = shipment({ ruecksendung, istZugestellt: ruecksendung, sendungsverlauf: { status: 'Die Sendung wurde zugestellt.', fortschritt: 5, events: [

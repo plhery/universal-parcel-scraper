@@ -406,8 +406,11 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const stops = scans.filter((scan) => scan.time && stoppedAbroad(scan.description));
   const atOrigin = scans.filter((scan) => scan.time && atOriginCentre(scan.description));
   for (const stop of stops) if (atOrigin.some((scan) => millis(scan.time) >= millis(stop.time))) Object.assign(stop, { return_state: 'under_way' });
-  const instant = (scan: (typeof scans)[number]) => byDayAlone.get(scan)
-    ?? millis(scan.time) + (atOrigin.includes(scan) && stops.some((stop) => millis(stop.time) === millis(scan.time)) ? 1 : 0);
+  // So does the way back that starts at the instant of the missed door it follows.
+  const missed = scans.filter((scan) => scan.time && scan.stage === 'failed_attempt');
+  const comesSecond = (scan: (typeof scans)[number]) => (atOrigin.includes(scan) ? stops : goesBack(scan.description) ? missed : [])
+    .some((first) => millis(first.time) === millis(scan.time));
+  const instant = (scan: (typeof scans)[number]) => byDayAlone.get(scan) ?? millis(scan.time) + (comesSecond(scan) ? 1 : 0);
   const kept = scans.filter((scan) => !(scan.time && preAdvice(scan.description) && millis(scan.time) > firstMove))
     .sort((left, right) => instant(right) - instant(left)).slice(0, 100);
   // The recipient's order for the delivery names the address's country, but DHL logs it in Germany (`RECIPIENT_ORDER`).
@@ -445,11 +448,11 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     moved ||= accepted && event.stage === 'in_transit';
   }
   // The moves after DHL's latest return start carry the parcel back to the sender, up to that delivery when there is one,
-  // and so does the round after it while DHL flags the shipment as sent back. DHL flags one left uncollected past its
-  // storage period so too: its return starts there, without a scan that says so.
+  // and so do the round after it, a missed one and the wait at a branch while DHL flags the shipment as sent back. DHL
+  // flags one left uncollected past its storage period so too: its return starts there, without a scan that says so.
   const older = events.slice(returnEnd + 1);
   const starts = (event: CarrierEvent) => event.return_state === 'under_way' || event.stage === 'returned' || (sentBack && storageEnded(event.description ?? ''));
-  for (const event of older.slice(0, returnTrip(older, starts, sentBack))) Object.assign(event, onReturnLeg(event.stage as Stage));
+  for (const event of older.slice(0, returnTrip(older, starts, sentBack))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
   const summary = withoutPartnerLink(clean(timeline.status));
   if (!events.length && !summary && details.istZugestellt !== true) {
     if (Object.values(missing).some((flag) => flag === true)) return noData();
@@ -480,12 +483,12 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     ? details.ruecksendung === true ? 'returned' : 'delivered'
     : outdated ? events[movedOn]!.stage! : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
   // DHL heads a round that ends in the return with "Delivery not possible": the newest scan says the parcel goes back.
-  // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date, as does
-  // the round to the sender of a shipment DHL flags as sent back ("In Zustellung").
+  // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date, as do
+  // the round to the sender of a shipment DHL flags as sent back ("In Zustellung") and its wait at the sender's branch.
   const latest = events[0]?.stage;
   const goingBack = latest !== undefined && events[0]?.return_state === 'under_way';
   const stage = (reported === 'failed_attempt' && (latest === 'exception' || latest === 'returned'))
-    || ((goingBack || latest === 'returned') && (reported === 'in_transit' || reported === 'customs' || (sentBack && reported === 'out_for_delivery')))
+    || ((goingBack || latest === 'returned') && (reported === 'in_transit' || reported === 'customs' || (sentBack && ['out_for_delivery', 'ready_for_pickup'].includes(reported))))
     // Nor does a second acceptance DHL sums up after the parcel moved on.
     || (reported === 'accepted' && latest === 'in_transit' && moved) ? latest : reported;
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};

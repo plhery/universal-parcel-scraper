@@ -194,18 +194,16 @@ const MOVED = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_att
 
 /** Stages of the scans that carry the parcel back once its return started. */
 const RETURN_TRIP: ReadonlySet<string> = new Set(['in_transit', 'customs']);
-/** The same, with the round that delivers it to the sender, while DHL flags the shipment as sent back. */
-const FLAGGED_RETURN_TRIP: ReadonlySet<string> = new Set([...RETURN_TRIP, 'out_for_delivery']);
 
 /**
  * The scans, newest first, that carry the parcel back after DHL's latest return start (`starts`): the
  * moves since it, while nothing else came after it. A round, a failed attempt or a delivery after the
  * return ends it, and the moves before that went to the recipient again, unless DHL flags the
- * shipment as sent back (`ruecksendung`): its round is then the delivery to the sender.
+ * shipment as sent back (`ruecksendung`): its round, a missed one and the wait at a branch are then the sender's.
  */
 export function returnTrip<Scan extends { stage?: string }>(scans: readonly Scan[], starts: (scan: Scan) => boolean, sentBack = false): number {
-  const trip = sentBack ? FLAGGED_RETURN_TRIP : RETURN_TRIP;
-  const moves = scans.findIndex((scan) => !trip.has(scan.stage ?? ''));
+  if (sentBack) return Math.max(0, scans.findIndex(starts));
+  const moves = scans.findIndex((scan) => !RETURN_TRIP.has(scan.stage ?? ''));
   return moves > 0 && starts(scans[moves]!) ? moves : 0;
 }
 

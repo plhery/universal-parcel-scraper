@@ -205,7 +205,8 @@ how a consumer learns that DHL holds one behind a postcode.
   parcel gets no delivery date. A round, a failed attempt or a delivery after the return ends it,
   as DHL can try the recipient again after announcing one. While DHL flags the shipment as sent
   back (`ruecksendung`), its round after the return start is the delivery to the sender, so it
-  stays the return under way. A parcel left uncollected past its storage period ("Lagerfrist
+  stays the return under way, as do a missed one and the wait at a branch, which are the sender's.
+  DHL can date the missed door and the return it starts at one instant: the return comes second. A parcel left uncollected past its storage period ("Lagerfrist
   überschritten") goes back without a scan that says so, so under that flag its return starts
   there. A parcel that "cannot be delivered in the destination country" has not turned back by
   that scan alone, but it has once a scan at its origin's parcel centre comes with it or after it:
