@@ -189,9 +189,9 @@ export async function jdDomesticLookup(trawl: TrawlClient, number: string, signa
   }
 }
 
-/** The search's verdict on the digits it was sent: it shows no waybill, and says so of this one. */
+/** The search's verdict on the digits it was sent: it shows no waybill, and says so of this one. Its code is then 0, or 1 as beside a history. */
 function refusesDigits(payload: unknown, number: string): boolean {
-  const obj = isRecord(payload) && payload.code === 1 && isRecord(payload.obj) ? payload.obj : null;
+  const obj = isRecord(payload) && (payload.code === 0 || payload.code === 1) && isRecord(payload.obj) ? payload.obj : null;
   if (!obj || obj.allNotPassedByNoData === true || (Array.isArray(obj.trackData) && obj.trackData.length)) return false;
   return Array.isArray(obj.notPassedCodes) && obj.notPassedCodes.includes(number)
     || Array.isArray(obj.passedCodes) && !obj.passedCodes.length;

@@ -363,8 +363,8 @@ describe('JD domestic recovery boundaries', () => {
     const number = 'JDX257394086173';
     const { trawl, scrape } = client();
     const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
-    const refusal = (obj: unknown, extra = {}) => ({ tier: 3, statusCode: 200, capturedResponses: [{ url: JD_DOMESTIC_TRACK_NEW, status: 200, headers: {},
-      truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: number, phoneDigitsSubmitted: true, body: JSON.stringify({ code: 1, obj }), ...extra }] } as never);
+    const refusal = (obj: unknown, extra = {}, code = 0) => ({ tier: 3, statusCode: 200, capturedResponses: [{ url: JD_DOMESTIC_TRACK_NEW, status: 200, headers: {},
+      truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: number, phoneDigitsSubmitted: true, body: JSON.stringify({ code, obj }), ...extra }] } as never);
     scrape.mockResolvedValue(refusal({ passedCodes: [], notPassedCodes: [number], allNotPassedByNoData: false }));
     for (let asked = 0; asked < 2; asked++) {
       const refused: unknown = await tracker.fetch({ number, phoneDigits: '4821' }).catch((error: unknown) => error);
@@ -372,11 +372,12 @@ describe('JD domestic recovery boundaries', () => {
       expect(String(refused)).not.toContain('4821');
     }
     expect(scrape).toHaveBeenCalledTimes(1);
+    scrape.mockResolvedValueOnce(refusal({ passedCodes: [], notPassedCodes: [number], allNotPassedByNoData: false }, {}, 1));
     await expect(tracker.fetch({ number, phoneDigits: '1111' })).rejects.toMatchObject({ kind: 'input_required' });
     expect(scrape).toHaveBeenCalledTimes(2);
-    // No waybill at all, another code, or a reply to a search without digits says nothing of the digits.
+    // No waybill at all, a failure's code, another waybill, or a reply to a search without digits says nothing of the digits.
     for (const answer of [refusal({ passedCodes: [], notPassedCodes: [number], allNotPassedByNoData: true }),
-      refusal({ notPassedCodes: [OTHER] }), refusal({ passedCodes: [], notPassedCodes: [number] }, { phoneDigitsSubmitted: undefined })]) {
+      refusal({ passedCodes: [], notPassedCodes: [number] }, {}, -200010), refusal({ notPassedCodes: [OTHER] }), refusal({ passedCodes: [], notPassedCodes: [number] }, { phoneDigitsSubmitted: undefined })]) {
       scrape.mockResolvedValueOnce(answer);
       await expect(tracker.fetch({ number, phoneDigits: '2222' })).rejects.toMatchObject({ kind: 'indeterminate' });
     }
