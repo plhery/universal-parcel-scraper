@@ -19,7 +19,9 @@ its site.
 
 - Each row carries an epoch instant. The page's text list shows the same rows on Beijing time.
 - The rows include China Post's scans on the mainland, some twice in different words; only exact
-  repeats are dropped. The postman's name and phone after a scan's wording are left out.
+  repeats are dropped. The postman's name and phone after a scan's wording are
+  left out of it and become the courier's fields, and the agreed box a parcel was left in (协议信箱)
+  is its delivery note.
 - Every row names the China Post number the parcel travels under, which becomes the delivery
   tracking number. No adapter here takes China Post's domestic numbers of that shape, so the
   delivery carrier stays unnamed.

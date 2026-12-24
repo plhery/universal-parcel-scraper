@@ -6,6 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, WTO_ENDPOINT, WTO_PAGE, WtoTracker } from './adapter.js';
 import { normalizeWtoNumber, parseWto } from './parser.js';
@@ -57,6 +58,9 @@ describe('WTO Logistics HTTP adapter', () => {
     expect(events.at(-1)).toEqual({ time: '2019-04-29T08:21:00+08:00', description: '【台湾海外仓】已包装', location: '台北港',
       stage: 'accepted', stage_source: 'carrier_map' });
     for (const event of events) expect(event.description).not.toMatch(/投递员|揽投员|13800000000/);
+    expect(result).toMatchObject({ courier_name: expect.any(String), courier_phone: '13800000000', delivery_note: '协议信箱：菜鸟裹裹' });
+    expect(viewerText(result)).not.toMatch(/13800000000|菜鸟裹裹/);
+    expect(viewerText(result)).not.toContain(result.courier_name!);
   });
 
   it('keeps rows at one instant in the endpoint order and names no partner when the rows disagree', () => {

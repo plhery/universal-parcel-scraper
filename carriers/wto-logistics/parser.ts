@@ -9,6 +9,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
@@ -60,7 +61,7 @@ function place(address: unknown, description: string): string | undefined {
 
 /**
  * The rows the endpoint gives for one waybill. Every row must name the whole waybill asked; the
- * staff names, phones and map points beside them are not read.
+ * operator's name and phone and the map point beside its wording are not read.
  */
 export function parseWto(body: unknown, raw: string): CarrierResult {
   const number = normalizeWtoNumber(raw);
@@ -68,6 +69,7 @@ export function parseWto(body: unknown, raw: string): CarrierResult {
   if (!body.length) throw new NotFoundError(PROVIDER);
   if (body.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'WTO Logistics returned an invalid history');
   const events: { millis: number; event: CarrierEvent }[] = [], seen = new Set<string>(), partners = new Set<string>();
+  const sentences = new Map<CarrierEvent, string>();
   for (const row of body as unknown[]) {
     if (!row || typeof row !== 'object' || Array.isArray(row)) throw new SchemaError(PROVIDER, 'WTO Logistics returned an invalid history row');
     const { sWtoOrderNo, sEmsOrderNo, sDesc, sAddr, dCreateTime } = row as Record<string, unknown>;
@@ -75,14 +77,15 @@ export function parseWto(body: unknown, raw: string): CarrierResult {
       throw new SchemaError(PROVIDER, 'WTO Logistics returned another waybill');
     }
     const ms = millis(dCreateTime);
-    const description = typeof sDesc === 'string' ? textFromHtml(sDesc, 300).replace(STAFF, '').trim() : '';
+    const sentence = typeof sDesc === 'string' ? textFromHtml(sDesc, 300) : '';
+    const description = sentence.replace(STAFF, '').trim();
     if (ms === undefined || !description) throw new SchemaError(PROVIDER, 'WTO Logistics returned an invalid scan');
     if (typeof sEmsOrderNo === 'string' && sEmsOrderNo.trim()) partners.add(normalizeTrackingNumber(sEmsOrderNo));
     const location = place(sAddr, description), staged = wtoStage(description);
     const event: CarrierEvent = { time: DateTime.fromMillis(Math.floor(ms / 1000) * 1000, { zone: ZONE }).toISO({ suppressMilliseconds: true })!,
       description, ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push({ millis: ms, event }); }
+    if (!seen.has(key)) { seen.add(key); events.push({ millis: ms, event }); sentences.set(event, sentence); }
   }
   // Newest first; rows at the same instant keep the endpoint's order.
   const sorted = events.sort((a, b) => b.millis - a.millis).map(({ event }) => event);
@@ -101,6 +104,7 @@ export function parseWto(body: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: lead!.time! } : {}),
     ...handoff,
+    ...relayedFields(sorted, stage, (event) => sentences.get(event)),
     events: sorted.slice(0, 200),
   };
 }
