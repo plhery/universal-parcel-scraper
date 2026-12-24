@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { normalizeSpaceshipNumber, parseSpaceship, SPACESHIP_LOOKUP } from './parser.js';
 import catalog from './carrier.json' with { type: 'json' };
@@ -65,6 +66,7 @@ describe('Spaceship tracking', () => {
   });
 
   it('reads a booked label', () => {
+    expect(viewerText(parseSpaceship(label(), NUMBER))).not.toContain('Petites Roches');
     expect(parseSpaceship(label(), NUMBER)).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', provider_code: 'preparing.label_created',
       last_status_text: 'Label created. Last-mile tracking number to be provided in a subsequent update.',

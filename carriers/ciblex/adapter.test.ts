@@ -7,6 +7,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { createTracker } from '../../facade/index.js';
 import { UniversalTracker } from '../../providers/universal.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   CiblexTracker,
   adapter,
@@ -164,6 +165,7 @@ describe('Ciblex response normalization', () => {
     expect(result).toMatchObject({ status: 'delivered', events: expect.arrayContaining([expect.objectContaining({ description: expect.any(String) })]) });
     expect(result.events).toHaveLength(8);
     expect(result).toMatchObject({ sender_name: 'EXAMPLE SARL', receiver_name: 'JANE EXEMPLE', receiver_address: '99999 VILLE EXEMPLE' });
+    expect(viewerText(result)).not.toMatch(/JANE|VILLE EXEMPLE/);
     expect(result.delivered_at).toBe(result.events!.find(event => event.stage === 'delivered')!.time);
     expect(parseCiblexTrackingHtml(framed.replace('EXAMPLE SARL', '-'), '000000000000000000000001')).not.toHaveProperty('sender_name');
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');

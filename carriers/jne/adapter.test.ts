@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JneTracker, JNE_LOGIN, JNE_LOOKUP } from './adapter.js';
 import { jneScan, normalizeJneNumber, parseJne } from './parser.js';
 import { jneMappedStage, statusMap } from './status.js';
@@ -81,6 +82,7 @@ describe('JNE HTTP adapter', () => {
     // Without the summary's signatory, the delivery scan names who took the parcel.
     const scanned = parseJne(changed('delivered', (body) => { body.cnote.cnote_pod_receiver = ''; }), DELIVERED);
     expect(scanned.signed_by).toBe('BUDI PRIVATE (YANG BERSANGKUTAN)');
+    expect(viewerText(scanned)).not.toMatch(/BUDI|JL SAMPLE/);
     expect(parseJne(changed('delivered', (body) => { body.cnote.keterangan = ''; }), DELIVERED).signed_by).toBe('BUDI PRIVATE');
   });
 
