@@ -225,11 +225,13 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   // milestone of the code, a drop-off by the sender among them: the newest scan
   // names the milestone. STOPPED's, "The shipment item has been stopped during
   // transport", labels a hold for a booked delivery like a real trouble: its
-  // scan says which, and an item put in store keeps the stage it had.
+  // scan says which, or a newer one that gives customs as the reason, such as
+  // the import charge asked for, and an item put in store keeps the stage it had.
   const heading = header.replace(/\.$/, '');
   const newest = (code === 'EN_ROUTE' && heading === 'The shipment item is under transportation'
     && scans[0]!.mapped && EN_ROUTE_STAGES.has(scans[0]!.mapped.stage))
-    || (code === 'STOPPED' && heading === 'The shipment item has been stopped during transport' && scans[0]!.event.provider_code === code)
+    || (code === 'STOPPED' && heading === 'The shipment item has been stopped during transport'
+      && (scans[0]!.event.provider_code === code || scans[0]!.mapped?.stage === 'customs'))
     || isPostnordStored(code, header)
     ? scans[0]!.mapped : undefined;
   const mapped: ClassifiedStatus | undefined = back ? { status: 'exception', stage: 'returned' } : newest ?? classifyPostnordStatus(code, header);

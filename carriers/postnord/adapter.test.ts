@@ -122,7 +122,10 @@ describe('PostNord direct tracking', () => {
     const booked = 'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.';
     expect(stopped(booked)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: booked });
     expect(stopped('The shipment item is being customs cleared by us.')).toMatchObject({ current_stage: 'customs' });
-    // No scan of the code says why: the heading stands.
+    // The import charge asked for after the stop is its reason.
+    expect(stopped('Import Charge sent to recipient.', 'OTHER')).toMatchObject({ status: 'in_transit', current_stage: 'customs',
+      last_status_text: 'Import Charge sent to recipient.' });
+    // No scan of the code or of customs says why: the heading stands.
     expect(stopped('The shipment item is under transportation.', 'OTHER')).toMatchObject({ current_stage: 'exception',
       last_status_text: 'The shipment item has been stopped during transport' });
   });

@@ -58,7 +58,8 @@ response is inconclusive.
 Summary status comes from the selected item's current status. EN_ROUTE's heading, "The shipment
 item is under transportation", labels every milestone of the code, so under it the newest scan
 names the stage. STOPPED's, "The shipment item has been stopped during transport", labels a hold for a
-booked delivery as it does a trouble, so the scan of that code decides. A drop-off by the sender, even after the day's last collection, reads as
+booked delivery as it does a trouble, so the scan of that code decides, or a newer customs scan, as when the import
+charge is asked for. A drop-off by the sender, even after the day's last collection, reads as
 accepted. Customs clearance, a delay and a hold for a booked delivery are not exceptions. Nor is "The shipment item
 has been stored", also under STOPPED, which a depot scans while the parcel waits at its service point and a
 terminal before the round of the same day: the parcel keeps the stage it had. An item PostNord returns
