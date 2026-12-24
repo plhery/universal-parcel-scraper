@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { askedOnlyWhenNamed, outsideCountryLast } from '../../core/testing/recognition.js';
 import { InvalidInputError } from '../../core/errors/index.js';
@@ -190,6 +191,19 @@ describe('DHL eCommerce Iberia parser', () => {
     expect(parseDhlEcommerceEs({ ...payload, Tracking: [data!] }, NUMBER)).toMatchObject({ current_stage: 'registered' });
   });
 
+  it('keeps the stage of the scan before a note on the delivery, and reads a refusal as a problem', () => {
+    const payload = clone();
+    const [round, arrival] = [payload.Tracking[6]!, payload.Tracking.at(-2)!];
+    const note = { Date: '11/03/2026', Time: '12:00', Description: 'Additional instructions for the delivery have been updated', Code: 'OBS', Town: 'Madrid' };
+    payload.Tracking = [note, { ...round, Date: '11/03/2026', Time: '09:00', Description: 'Out for delivery', Code: 'A' }, arrival];
+    payload.Status = 2;
+    const noted = parseDhlEcommerceEs(payload, NUMBER);
+    expect(noted).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for delivery' });
+    expect(noted.events?.[0]).toMatchObject({ provider_code: 'OBS', stage: 'out_for_delivery', stage_source: 'none' });
+    payload.Tracking[0] = { ...note, Description: 'Refused because of damage If you are the sender, please contact DHL Parcel, if you are the recipient please contact the sender', Code: 'MR' };
+    expect(parseDhlEcommerceEs(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('reads the round that takes the parcel to its ServicePoint as out for delivery, after the request it fulfils', () => {
     const payload = clone();
     // The recipient asked for a ServicePoint the day before; the next round took the parcel there.
@@ -245,6 +259,10 @@ describe('DHL eCommerce Iberia parser', () => {
 
   it('gives every recorded code one known stage', () => {
     for (const entry of statuses.entries) {
+      if (!('stage' in entry)) {
+        expect(statusMapAnswer({ carrier: 'dhl-ecommerce-es', providerCode: entry.code, description: entry.wording })).toEqual({ kind: 'intentional_gap', note: entry.note });
+        continue;
+      }
       expect(STAGES).toContain(entry.stage);
       expect(dhlEcommerceEsStatus(entry.code, entry.wording).stage).toBe(entry.stage);
     }

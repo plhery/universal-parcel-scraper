@@ -6,7 +6,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { dhlEcommerceEsStatus, dhlEcommerceEsSummaryStage, statusForStage } from './status.js';
+import { dhlEcommerceEsStatus, dhlEcommerceEsSummaryStage, isDhlEcommerceEsNote, statusForStage } from './status.js';
 
 const PROVIDER = 'DHL eCommerce Iberia';
 const MAX_SCANS = 1_000;
@@ -104,11 +104,12 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
     if (event.provider_code === 'ES' && before?.stage === 'out_for_delivery') event.stage = 'out_for_delivery';
   }
   // The shipment's data can reach DHL after the parcel: hours after the pickup, the day after an arrival. It then keeps
-  // the stage of the scan before it, and the parcel's newest scan stands.
+  // the stage of the scan before it, and the parcel's newest scan stands. So does a note on the delivery ("Additional
+  // instructions for the delivery have been updated").
   const papers = new Set<CarrierEvent>();
   let before: Stage | undefined;
   for (const event of [...events].reverse()) {
-    if (event.provider_code === 'DOC' && before) {
+    if ((event.provider_code === 'DOC' || isDhlEcommerceEsNote(event.provider_code)) && before) {
       Object.assign(event, { stage: before, stage_source: 'none' });
       papers.add(event);
     }

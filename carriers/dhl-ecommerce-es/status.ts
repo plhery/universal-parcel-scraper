@@ -11,8 +11,11 @@ import type { Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-type Entry = { code?: string; wording: string; stage: string };
-const ENTRIES: readonly Entry[] = statuses.entries;
+type Entry = { code?: string; wording: string; stage?: string; note?: string };
+type Staged = Entry & { stage: string };
+const ENTRIES: readonly Staged[] = (statuses.entries as readonly Entry[]).filter((entry): entry is Staged => entry.stage !== undefined);
+/** The codes recorded without a stage, each with the reason: a note that moves nothing. */
+const NOTES = new Map<string, string>((statuses.entries as readonly Entry[]).flatMap((entry) => entry.code && !entry.stage ? [[entry.code, entry.note!]] : []));
 const CODES = new Map<string, Stage>(ENTRIES.flatMap((entry) => entry.code ? [[entry.code, entry.stage as Stage]] : []));
 /** A scan sent without a code that is no depot scan: its wording alone says the stage. */
 const UNCODED = new Map<string, Stage>(ENTRIES.filter((entry) => !entry.code)
@@ -45,6 +48,9 @@ export function dhlEcommerceEsStatus(code: string | undefined, wording: string):
   return { movement, ...(stage ? { stage } : {}) };
 }
 
+/** Whether a scan's code is a note on the delivery, which moves nothing. */
+export const isDhlEcommerceEsNote = (code: string | undefined): boolean => code !== undefined && NOTES.has(code);
+
 export function dhlEcommerceEsSummaryStage(status: unknown): Stage | undefined {
   return typeof status === 'number' && Object.hasOwn(SUMMARIES, status) ? SUMMARIES[status] : undefined;
 }
@@ -63,5 +69,5 @@ export const statusMap: CarrierStatusMap = {
     const movement = [...MOVEMENTS.keys()].find((key) => wording === key || wording.startsWith(`${key} `));
     return dhlEcommerceEsStatus(code ?? undefined, movement ?? wording).stage;
   },
-  gaps: [],
+  gaps: [...NOTES].map(([code, note]) => ({ code, note })),
 };

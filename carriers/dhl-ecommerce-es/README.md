@@ -44,7 +44,8 @@ the gateway behind its customer tracking page. German DHL Paket is
 - A code missing from the list has no stage. The current stage then comes
   from the shipment's own status number.
 - The shipment's data (`DOC`) can reach DHL after the parcel does. After a scan
-  it keeps that scan's stage; alone it is the registration.
+  it keeps that scan's stage; alone it is the registration. A note that the delivery's
+  instructions changed (`OBS`) moves nothing and keeps the stage before it too.
 - A delivery stays the current stage when a notice follows it, but not when a
   later delivery round or failed attempt shows it came early.
 - "On its way to our DHL ServicePoint" (`ES`) straight after "Out for delivery"
