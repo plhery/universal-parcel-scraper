@@ -10,6 +10,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JCEX_API, JcexTracker } from './adapter.js';
 import { normalizeJcexNumber, parseJcex } from './parser.js';
 import { statusMap } from './status.js';
@@ -194,6 +195,25 @@ describe('JCEX HTTP adapter', () => {
     expect(delivered('Delivered -track_signperson:Jane Example')).toMatchObject({ signed_by: 'Jane Example', last_status_text: 'Delivered' });
     // A wording of the field alone keeps it.
     expect(delivered('-track_signperson:OK').events![0]!.description).toBe('-track_signperson:OK');
+  });
+
+  it('tells where the delivering partner left a parcel, and the hours USPS promises on its round', () => {
+    const worded = (wording: string, change?: (row: Row) => void) => parseJcex(changed('delivered', (content) => {
+      content.trackDetails[0]!.eventDetailEn = wording;
+      change?.(content.trackDetails[0]!);
+    }), NUMBER, READ);
+    for (const [wording, spot] of [
+      ['Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox.', 'In/At Mailbox'], ['Delivered, Door/Yard.', 'Door/Yard'],
+      ['Delivered. Position: Front door', 'Front door'], ['Delivered - Left in a safe place', 'safe place'],
+      ['Delivered, Your parcel has been left at a safe place (ATL)', 'safe place (ATL)'],
+    ] as const) expect(worded(wording).delivery_note, wording).toBe(spot);
+    expect(viewerText(worded('Delivered. Position: Front door'))).not.toContain('Front door');
+    for (const wording of ['Delivered', 'Delivered, EXAMPLE TOWN', 'Delivered -track_signperson:OK']) expect(worded(wording), wording).not.toHaveProperty('delivery_note');
+
+    const round = (row: Row) => { row.platformEventCode = 'OutForDelivery_Other'; };
+    const promised = 'Out for Delivery, Expected Delivery Between 10:15am and 2:15pm';
+    expect(worded(promised, round)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-04-20 10:15–14:15' });
+    expect(worded('Out for Delivery', round).expected_delivery).toBeNull();
   });
 
   it('shows a row in Chinese and in English in English', () => {

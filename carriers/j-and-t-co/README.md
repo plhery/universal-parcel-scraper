@@ -31,7 +31,7 @@ lookup its tracking page makes, with the last four digits of the recipient's or 
   names a hub, the courier or who took the parcel is staged by its fixed words (`status.ts`), and any other by the shared
   wording rules.
 - The place set apart at the head of a sentence is the scan's location, and the customer service line at its end is left
-  out. Who took the parcel is `signed_by`.
+  out. Who took the parcel is `signed_by`; the round's sentence names the courier, with their phone.
 - The tracker writes `scanTime` in the zone the request's `timezone` names. The adapter names `GMT+0000`, so each scan
   time is an instant in UTC.
 

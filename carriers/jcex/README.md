@@ -136,7 +136,9 @@ Tracked through the lookup its tracking page makes.
     held whatever their words.
 - The recipient's city, province and postcode are the result's `receiver_address`. A partner's
   field after a delivery's wording, "-track_signperson:", is left out of it and names who signed,
-  unless it only says "OK". The shipment's reference and the delivery estimate are never read.
+  unless it only says "OK". Where the partner left the parcel ("Delivered, Door/Yard.") is the note of the delivery, and
+  the hours USPS promises as it sends a parcel out are the estimate. The shipment's reference and the days its line
+  usually takes are not read.
 - Common scans JCEX words in Chinese, such as the collection, the export and import releases and
   the flight's departure, carry scan templates, so readers outside China get them in their language.
   A row in Chinese and in English is shown in English, in its own words or, where those say something
@@ -144,7 +146,7 @@ Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No delivery estimate, service, sender, recipient's name or proof of delivery.
+- No service, sender, recipient's name or proof of delivery, and no estimate but the hours USPS promises on its round.
 - The delivering partner and its number are not named: the reply leaves them empty.
 - A copy listed without the scan it copies keeps the offset it carries, which can be the
   destination's on Beijing's wall clock. The app's scan-identity policy lets that scan take the

@@ -36,7 +36,9 @@
     "history",
     "location",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "delivery_note",
+    "eta"
   ],
   "portal": {
     "url": "https://track.jcex.com/?nums={trackingNumber}",
@@ -47,7 +49,9 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "delivery_comments",
+      "eta"
     ],
     "scraped": [
       "status",
@@ -58,11 +62,12 @@
       "destination_country",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivery_comments",
+      "eta"
     ],
     "discarded": [],
     "unavailable": [
-      "eta",
       "service_name",
       "sender_name",
       "recipient_name",

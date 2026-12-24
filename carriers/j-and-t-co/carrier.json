@@ -43,7 +43,10 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.jtexpress.co/tracking?q={trackingNumber}",
@@ -55,7 +58,8 @@
       "history",
       "location",
       "event_details",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -64,6 +68,7 @@
       "delivered_at",
       "offset_timestamps",
       "driver_name",
+      "driver_phone",
       "event_details",
       "signatory"
     ],

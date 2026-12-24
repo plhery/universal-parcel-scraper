@@ -5,6 +5,7 @@
  */
 import type { AdapterFactory, TrackingContext, TrackingInput } from '../../core/adapter/index.js';
 import { IndeterminateError, InputRequiredError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { namedCourier } from '../../core/result/courier.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -42,7 +43,7 @@ export interface JAndTPhoneNetwork extends JAndTPhoneStages {
 
 /**
  * One scan: its sentence without the place set apart at its head and the customer service line at its end, the label
- * the reply lists it under when that is in the language asked for, and who the sentence says took the parcel.
+ * the reply lists it under when that is in the language asked for, and who the sentence says took the parcel or brings it.
  */
 function readScan(row: Record<string, unknown>): JAndTScan | null {
   const tracking = typeof row.customerTracking === 'string' ? row.customerTracking.replace(HOTLINE, '') : '';
@@ -52,8 +53,9 @@ function readScan(row: Record<string, unknown>): JAndTScan | null {
   if (!sentence && !label) return null;
   const head = LEADING_PLACE.exec(tracking);
   const location = head ? jAndTMxPlace(head[1], head[2]) : '';
+  const courier = namedCourier(tracking);
   return { description: sentence || label, wording: jAndTWording(jAndTMxSentence(tracking)).slice(0, 300),
-    receiver: jAndTMxSigner(tracking), recipient: '', ...(location ? { location } : {}), ...(label ? { label } : {}) };
+    receiver: jAndTMxSigner(tracking), recipient: '', courier: { name: courier.name ?? '', phone: courier.phone ?? '' }, ...(location ? { location } : {}), ...(label ? { label } : {}) };
 }
 
 /** The network as the shared module reads its replies. */

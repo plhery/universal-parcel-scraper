@@ -15,6 +15,7 @@ import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { mainZone, otherRegionZones } from '../../places/zones.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { hualeiLeftAt, hualeiRoundEstimate } from '../gzyl/usps-rows.js';
 import { jcexPlace, OFFSET_PLACE, readerPlace, shownPlace } from './place.js';
 import { isJcexGap, jcexEnglish, jcexStage } from './status.js';
 import { subStatusWords, withoutPartnerMark } from './wording.js';
@@ -46,6 +47,9 @@ const US_STATE_FIRST = /^([A-Z]{2}),\s*([^,\s][^,]{2,})$/;
 // Two lines' steps in the US on Beijing's clock, where other lines write "Flight arrived", "Import released" or "Clearance processing completed".
 const HOME_CLOCK_STEP = /^(?:Flight arrival|Customs clearance has been completed|Shipment arrived at airport|Custom clearance completed)\.?$/i;
 const CUSTOMS_CODE = /^InTransit_Customs/;
+// Where other delivering partners say they left a parcel: "Delivered. Position: Front door", "Delivered - Left in a safe
+// place", "Delivered, Your parcel has been left at a safe place (ATL)".
+const LEFT = /^Delivered(?:\. Position: | - Left (?:at|in) (?:an? )?|, Your parcel has been left (?:at|in) (?:an? )?)(\p{L}[\p{L} /()-]{2,60})\.?$/iu;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // Once JCEX takes a parcel in, it writes a timeline up to the delivering partner: rows on one
@@ -584,6 +588,10 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? lines.find(({ row, event }) => row.signer && event.stage === 'delivered')?.row.signer : undefined;
+  const wording = (stage === 'delivered' && current!.description) || '';
+  const leftAt = hualeiLeftAt(wording) || (LEFT.exec(wording)?.[1] ?? '');
+  // USPS promises an hour of the day its scan was made, on the place's clock; a row on China's can stand on another day.
+  const round = newest.time?.endsWith(HOME_OFFSET) ? undefined : { ...newest, local_time: newest.time ?? newest.local_time };
   // The reply gives the recipient's town, province and postcode, not their name or street.
   const receiver = [...new Set(['recipientCity', 'recipientProvince', 'recipientPostCode'].map((key) => text(shipment, key, 120)))].filter(Boolean).join(', ');
   return {
@@ -593,11 +601,12 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: null,
+    expected_delivery: hualeiRoundEstimate(round),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) && countryCode(destination) ? { destination_country: destination } : {}),
     ...(receiver ? { receiver_address: receiver } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
     ...(ahead.length ? { written_ahead: [...new Set(ahead.map(({ event }) => event.time ?? event.local_time!))] } : {}),

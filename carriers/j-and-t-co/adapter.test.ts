@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter as peru } from '../j-and-t-pe/adapter.js';
 import { J_AND_T_PE } from '../j-and-t-pe/parser.js';
 import { adapter } from './adapter.js';
@@ -45,6 +46,7 @@ describe('J&T Express Colombia and Peru HTTP adapter', () => {
   it('reads the scans, their places, who took the parcel and the moves between hubs', () => {
     const result = parseJAndTPhone(J_AND_T_CO, fixture('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', signed_by: 'Sample Recipient',
+      courier_name: 'Sample Courier', courier_phone: '3000000000',
       last_status_text: '¡Envío entregado! La persona que recibió el envío Sample Recipient.' });
     expect(result.events!.map(({ time, stage, location, provider_code: label }) => [time, stage, location, label])).toEqual([
       ['2026-05-14T21:42:10Z', 'delivered', 'Sample City Branch', 'Entregado'],
@@ -58,6 +60,12 @@ describe('J&T Express Colombia and Peru HTTP adapter', () => {
       'Tu envío ha llegado a Sample City Hub', 'Tu envío ha salido de Origin Town Hub con destino a Sample City Hub',
       '¡Recolección exitosa!. El mensajero de J&T asignado Sample Courier',
     ]);
+    expect(viewerText(result)).not.toMatch(/Sample Recipient|Sample Courier|3000000000/);
+    // Who collects a parcel from its sender isn't who brings it.
+    const answer = fixture('delivered');
+    answer.data.details = answer.data.details.slice(-1);
+    const collected = parseJAndTPhone(J_AND_T_CO, answer, NUMBER);
+    for (const field of ['courier_name', 'courier_phone']) expect(collected, field).not.toHaveProperty(field);
   });
 
   it('stages a scan by its sentence when the reply gives no label in Spanish, from a list as from one answer', () => {
