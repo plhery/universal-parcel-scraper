@@ -43,8 +43,9 @@ tracking page makes for a visitor.
 - The page leaves out rows with code `S`, the cash-on-delivery amount credited to the sender, and
   so does the adapter. Each row also names a route, which the page does not show. It names the
   route the parcel left or arrived on rather than where the scan happened, so it is not read.
-- Only the number, the rows' days, clocks, wordings and codes, and the summary's status and
-  delivery time are kept; the reply's other details are not.
+- The summary names the recipient (`nombreDestinatario`, "Nombre del destinatario" on the page) and who
+  received the parcel (`recibio`, "Recibido por"), who is the signer of a delivered guía only.
+- The sender's name, which can be a private person's, and the amount to collect are not kept.
 
 ## Limitations
 

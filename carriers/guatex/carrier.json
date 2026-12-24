@@ -31,7 +31,9 @@
   "capabilities": [
     "history",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://servicios.guatex.gt/Guatex/RastreoTracking?tipo=G&dato={trackingNumber}",
@@ -51,12 +53,12 @@
       "status",
       "history",
       "delivered_at",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "signatory"
     ],
     "discarded": [
       "sender_name",
-      "recipient_name",
-      "signatory",
       "payment_details"
     ],
     "unavailable": [

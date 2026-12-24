@@ -9,6 +9,7 @@ import { normalizeGuatexNumber, parseGuatex } from './parser.js';
 import { guatexStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'Z0000Z00001';
 const IN_TRANSIT = 'Z0000Z00002';
@@ -70,9 +71,26 @@ describe('Guatex HTTP adapter', () => {
       { time: '2026-03-02T14:10:00Z', description: 'Recolección Móvil', stage: 'accepted', stage_source: 'carrier_map', provider_code: 'R' },
     ]);
     expect(Object.keys(result).sort()).toEqual(['current_stage', 'current_stage_source', 'delivered_at', 'events', 'expected_delivery',
-      'last_status_text', 'last_update', 'status', 'timezone']);
+      'last_status_text', 'last_update', 'receiver_name', 'signed_by', 'status', 'timezone']);
     expect(JSON.stringify(result)).not.toMatch(ROUTES);
+    expect(JSON.stringify(result)).not.toContain('REMITENTE');
     expect(parseGuatex(changed('delivered', (body) => { body.tracking[0]!.fecha = '5/3/2026'; }), DELIVERED).events).toEqual(result.events);
+  });
+
+  it('names the recipient, and who received the parcel once it is delivered', () => {
+    const people = { receiver_name: 'DESTINATARIA SINTETICA', signed_by: 'RECEPTORA SINTETICA' };
+    const result = parseGuatex(fixture('delivered'), DELIVERED);
+    expect(result).toMatchObject(people);
+    expect(viewerText(result)).not.toMatch(/DESTINATARIA|RECEPTORA/);
+    expect(parseGuatex(changed('delivered', (body) => { body.tracking = []; }), DELIVERED)).toMatchObject({ summary_only: true, ...people });
+    const returned = parseGuatex(changed('returned', (body) => { Object.assign(body.informacionTracking, { nombreDestinatario: 'DESTINATARIA SINTETICA', recibio: 'RECEPTORA SINTETICA' }); }), RETURNED);
+    expect(returned.receiver_name).toBe('DESTINATARIA SINTETICA');
+    expect(returned).not.toHaveProperty('signed_by');
+    for (const none of ['', '-', null, 7, {}]) {
+      const blank = parseGuatex(changed('delivered', (body) => { Object.assign(body.informacionTracking, { nombreDestinatario: none, recibio: none }); }), DELIVERED);
+      expect(blank, String(none)).not.toHaveProperty('receiver_name');
+      expect(blank, String(none)).not.toHaveProperty('signed_by');
+    }
   });
 
   it('keeps the courier’s delivery as the handover without the summary’s clock', () => {
@@ -122,7 +140,7 @@ describe('Guatex HTTP adapter', () => {
       expect(parseGuatex(changed('delivered', (body) => { body.tracking = rows as never; }), DELIVERED)).toEqual({
         status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'ENTREGADO',
         last_update: '2026-03-05T21:04:00Z', expected_delivery: null, delivered_at: '2026-03-05T21:04:00Z', timezone: 'America/Guatemala',
-        summary_only: true, events: [],
+        summary_only: true, receiver_name: 'DESTINATARIA SINTETICA', signed_by: 'RECEPTORA SINTETICA', events: [],
       });
       expect(() => parseGuatex(changed('in-transit', (body) => { body.tracking = rows as never; }), IN_TRANSIT))
         .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));

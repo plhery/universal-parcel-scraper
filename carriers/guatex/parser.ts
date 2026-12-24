@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -127,9 +128,8 @@ function rowsOf(value: unknown, number: string): Row[] {
  * lookup of the tracker page at servicios.guatex.gt. A guía it knows is code
  * 200 with a summary and its rows, newest first; one it does not know is code
  * 204, "El número de guía no existe", and a number not in its format code 450.
- * Both name the guía, which must be the one asked. Only the number, the rows'
- * clocks, wordings and codes, and the summary's status and delivery time are
- * read; the reply's other details are not.
+ * Both name the guía, which must be the one asked. The summary also names the
+ * recipient and who received the parcel, as the page labels them.
  */
 export function parseGuatex(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGuatexNumber(raw);
@@ -166,6 +166,10 @@ export function parseGuatex(payload: unknown, raw: string): CarrierResult {
   const day = received ? text(summary, 'fecha', 16) : '';
   const clock = day ? readClock(day, text(summary, 'hora', 16), 'delivery date') : undefined;
   const deliveredOn = clock && 'time' in clock ? clock.time : undefined;
+  // "Nombre del destinatario" and "Recibido por" on the page.
+  const recipient = clean(summary.nombreDestinatario, 120);
+  const named = /\p{L}{2}/u.test(recipient) ? { receiver_name: recipient } : {};
+  const taker = signerOrSpot(clean(summary.recibio, 120));
 
   if (!events.length) {
     if (!received) throw new NoHistoryError(PROVIDER);
@@ -177,6 +181,8 @@ export function parseGuatex(payload: unknown, raw: string): CarrierResult {
       last_update: deliveredOn ?? null,
       expected_delivery: null,
       ...(deliveredOn ? { delivered_at: deliveredOn } : {}),
+      ...named,
+      ...taker,
       timezone: ZONE,
       summary_only: true,
       events: [],
@@ -205,6 +211,8 @@ export function parseGuatex(payload: unknown, raw: string): CarrierResult {
     ...(!newest.time && newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...named,
+    ...(stage === 'delivered' ? taker : {}),
     timezone: ZONE,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -6,6 +6,9 @@
   "informacionTracking": {
     "noguia": "Z0000Z00001",
     "fechaCreacion": "02/03/2026",
+    "nombreRemitente": "REMITENTE SINTETICO",
+    "nombreDestinatario": "DESTINATARIA SINTETICA",
+    "recibio": "RECEPTORA SINTETICA",
     "piezas": "2",
     "fecha": "05/03/2026",
     "hora": "15:04",
