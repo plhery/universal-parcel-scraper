@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import vocabulary from '../../data/scan-templates.json' with { type: 'json' };
-import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
+import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
 import { plainWords, scanWords } from '../result/plainWords.js';
 import { normalizeStatusWording } from './statusMap.js';
 import { scanTemplate, sharedWording } from './templates.js';
@@ -126,6 +126,35 @@ describe('scan templates', () => {
     ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
     expect(scanTemplate('js-express', { description: '【Example DS】 Back To DS.' })).toBeUndefined();
     expect(scanTemplate('speedaf', { description: 'Issue Parcel Reason【No Answer】' })).toBeUndefined();
+  });
+
+  it('reads such a sentence the same once results show it without the 【】', () => {
+    for (const [sentence, [id, language]] of Object.entries(SITE_SCAN_TEMPLATES)) {
+      for (const site of ['Example Center', 'EXA-Example.DS', 'exa 01', 'iMile Köln DC Center']) {
+        // SF Express writes its two halves without a space between.
+        const given = sentence.replaceAll('…', `【${site}】`).replace(', has been sent', ',has been sent');
+        expect(scanWords(given), given).toBe(sentence.replaceAll('…', site));
+        for (const description of [given, scanWords(given), `${scanWords(given)}.`]) {
+          expect(scanTemplate('not-a-carrier', { description }), description).toEqual({ id, language });
+        }
+      }
+    }
+    for (const description of [
+      'The shipment has arrived at the example office at the destination and is being prepared for customer pickup',
+      'The shipment has arrived at EX hub warehouse and is waiting to be transferred to the local warehouse',
+      'The shipment has arrived at Example Center. It is on hold',
+      'Your package has arrived at the pickup point', 'Your package has arrived at pick-up point 12', 'The shipment has arrived at customs',
+      'Your package has arrived at our regional agency, it will be handed over to your driver',
+    ]) expect(scanTemplate('not-a-carrier', { description }), description).toBeUndefined();
+  });
+
+  it("reads GOFO's German delivery with and without the 【】, ahead of its hotline", () => {
+    for (const [way, id] of [['Haustür', 'delivered_door'], ['Briefkasten', 'delivered_mailbox'], ['persönliche Übergabe', 'delivered_to_recipient']]) {
+      const given = `Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【${way}】 . Bei Problemen oder Beschwerden wenden Sie sich bitte an `
+        + 'unsere Kundenservice-Hotline unter +49 30 0000000.';
+      expect(scanWords(given)).toContain(`ist ${way}. Bei Problemen`);
+      for (const description of [given, scanWords(given)]) expect(scanTemplate('js-express', { description })).toEqual({ id, language: 'de' });
+    }
   });
 
   it('reads a notice to the recipient, which has no stage of its own', () => {

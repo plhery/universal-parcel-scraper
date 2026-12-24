@@ -3091,9 +3091,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "已完成清关": ["customs_cleared","zh"],
     },
     patterns: {
-      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【persönliche übergabe】 .+": ["delivered_to_recipient","de"],
-      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【briefkasten】 .+": ["delivered_mailbox","de"],
-      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【haustür】 .+": ["delivered_door","de"],
+      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【persönliche übergabe】 \\. .+": ["delivered_to_recipient","de"],
+      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist persönliche übergabe\\. .+": ["delivered_to_recipient","de"],
+      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【briefkasten】 \\. .+": ["delivered_mailbox","de"],
+      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist briefkasten\\. .+": ["delivered_mailbox","de"],
+      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【haustür】 \\. .+": ["delivered_door","de"],
+      "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist haustür\\. .+": ["delivered_door","de"],
       "【.+】delivered, receiver type:【self or family】\\.": ["delivered","en"],
       "【.+】shipment out for delivery\\.": ["out_for_delivery","en"],
       "【.+】parcel shipped\\.": ["to_next_facility","en"],
@@ -8060,4 +8063,20 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "预报订单信息已收到": ["shipment_info_received","zh"],
   "飞机进港": ["flight_landed","zh"],
   "驿站代收": ["ready_for_pickup","zh"],
+};
+
+/** Those of them that name a site in 【】, as results show them, with … for the name. */
+export const SITE_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {
+  "arrive at distribution …": ["arrived_facility","en"],
+  "arrived at site …": ["arrived_facility","en"],
+  "delivery, your order has arrived at …": ["arrived_facility","en"],
+  "en tránsito (tu envío ha salido de … con destino a …)": ["departed_facility","es"],
+  "in transit, your order has been shipped from …": ["departed_facility","en"],
+  "loaded at …; departed for …": ["departed_facility","en"],
+  "shipment loaded at …, prepare to send to next station": ["loaded_on_vehicle","en"],
+  "shipment loaded at …, prepare to send to …": ["loaded_on_vehicle","en"],
+  "the shipment has arrived at …": ["arrived_facility","en"],
+  "the shipment has arrived at … and is ready for transportation to …": ["arrived_facility","en"],
+  "the shipment has departed from …, has been sent to …": ["departed_facility","en"],
+  "your package has arrived at …": ["arrived_facility","en"],
 };

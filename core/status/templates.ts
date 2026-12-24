@@ -6,7 +6,7 @@
  * language and keep the carrier's own words for a reader of that one.
  */
 import type { CarrierId } from '../../generated/catalog.js';
-import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
+import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { normalizeStatusWording } from './statusMap.js';
 
@@ -64,6 +64,19 @@ function matches(source: string, wording: string): boolean {
   return pattern.test(wording);
 }
 
+// A site's name where only the words around it tell where it ends: none that opens with a word for a kind of place, which can say
+// another step ("the pickup point", "customs"), and nothing the sentence goes on with ("NB hub warehouse and is waiting to be …").
+const SITE = String.raw`(?!(?:the|an?|any|its|our|this|their|your|customs|destination|local|origin|pick-?\s?up|post office)\b)`
+  + String.raw`(?:(?!\s(?:and|has|is|was|which)\b|\.\s)[^【】(),;:!?。，；：]){1,60}`;
+let atSites: ReadonlyArray<readonly [pattern: string, key: ScanTemplateKey]> | undefined;
+
+/** The template of a sentence that names a site, as results show it: without the 【】 `wordingsAtSites` finds the name by. */
+function templateAtSite(wording: string): ScanTemplateKey | undefined {
+  atSites ??= Object.entries(SITE_SCAN_TEMPLATES)
+    .map(([words, key]) => [words.split('…').map((part) => part.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')).join(SITE), key] as const);
+  return atSites.find(([pattern]) => matches(pattern, wording))?.[1];
+}
+
 const keyed = <T>(keys: Readonly<Record<string, T>> | undefined, key: string): T | undefined => (key && keys && Object.hasOwn(keys, key) ? keys[key] : undefined);
 
 /** What a carrier's own entries say of a scan: a template, null where they keep one apart from every template, or undefined. */
@@ -94,6 +107,7 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
   if (own === null) return undefined;
   const found = own
     ?? keyed(SHARED_SCAN_TEMPLATES, shared)
-    ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined);
+    ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined)
+    ?? templateAtSite(shared);
   return found ? { id: found[0], language: found[1] } : undefined;
 }

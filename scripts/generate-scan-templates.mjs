@@ -21,7 +21,8 @@
  * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
  *
  * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them, and a sentence in another language
- * that names its sites so, "【…】Arrived.", with the brackets left empty.
+ * that names its sites so, "【…】Arrived.", with the brackets left empty. Results show the brackets no more
+ * where a word leads to the name, so such a sentence is also listed as it then reads: "Your order has arrived at …".
  *
  * Results show a wording without what scanWords takes out of it, such as the sentence that announces a link or the Chinese
  * beside its English, so a wording is keyed as the carrier gives it and as results show it.
@@ -186,6 +187,13 @@ const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: sta
   return settled ? [[wording, [template, language]]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));
 
+/** The shared sentences whose sites results show without the 【】, as `scanWords` leaves them. */
+const siteKeys = sharedKeys.flatMap(([wording, key]) => {
+  if (!wording.includes('【】') || han.test(wording)) return [];
+  const shown = shared(scanWords(wording.replaceAll('【】', '【…】')));
+  return shown.includes('【') ? [] : [[shown, key]];
+});
+
 if (problems.length) throw new Error(`Scan templates:\n${problems.join('\n')}`);
 
 const content = [
@@ -219,6 +227,11 @@ const content = [
   '/** The templates of wordings that mean the same with any carrier, by `sharedWording` form. */',
   'export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {',
   ...sharedKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
+  '};',
+  '',
+  '/** Those of them that name a site in 【】, as results show them, with … for the name. */',
+  'export const SITE_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {',
+  ...siteKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
   '};',
   '',
 ].join('\n');
