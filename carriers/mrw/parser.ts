@@ -1,7 +1,7 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, firstOccurrence, regionHasTown, townKey } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -130,6 +130,12 @@ function pointAddress(link: string | undefined): string {
   return lines.map((text) => clean(text, 200)).filter((text) => /\p{L}{2}/u.test(text)).join('\n');
 }
 
+/** Where the map of a pickup point's link opens: the two numbers before its texts, latitude first. */
+function pointOnMap(link: string | undefined): EventPoint | null {
+  const at = /openMap\(\s*(-?\d{1,2}(?:\.\d{1,20})?)\s*,\s*(-?\d{1,3}(?:\.\d{1,20})?)\s*[,)]/.exec(link ?? '');
+  return at ? eventPoint(at[1], at[2]) : null;
+}
+
 /** A wall clock's instant in the zone; none for a clock the zone skips when its clocks go forward. */
 function instant(wall: string, zone: string): string | null {
   const placed = firstOccurrence(DateTime.fromISO(wall, { zone }));
@@ -176,11 +182,14 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
   if (rows.length > 500) throw new SchemaError('MRW', 'Shipment history is unexpectedly large');
   // A pickup point's place links to its map; a later row there, such as the
   // collection, shows its code without the link.
-  const points = new Set(rows.toArray().flatMap((row) => {
+  const maps = new Map<string, EventPoint | null>();
+  for (const row of rows.toArray()) {
     const place = $(row).children('td').eq(3);
     const code = /^\d{5}(?=\s)/.exec(officeLabel(place.text()))?.[0];
-    return code && place.find('a[onclick*="openMap"]').length ? [code] : [];
-  }));
+    const link = place.find('a[onclick*="openMap"]');
+    if (code && link.length) maps.set(code, maps.get(code) ?? pointOnMap(link.attr('onclick')));
+  }
+  const points = new Set(maps.keys());
   // The zones of the offices' towns, for the points among them; none for a town whose offices disagree.
   const townZones = new Map<string, string | null>();
   for (const row of rows.toArray()) {
@@ -207,6 +216,7 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     if (!rawStatus || rawStatus.length > 160) throw new SchemaError('MRW', 'History row lacks a bounded status');
     // A pickup point's place shows its town; its map link holds its address and coordinates.
     const location = officeLabel(cells.eq(3).text());
+    const point = maps.get(location.slice(0, 5));
     const clock = rowClock(date, hour, location, points, townZones);
     const key = JSON.stringify([date, hour, rawStatus, location]);
     if (seen.has(key)) continue;
@@ -217,7 +227,7 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     } else if (events.length || mapped?.stage !== 'delivered' || !points.has(location.slice(0, 5))) atPoint = false;
     events.push({ description: mapped ? rawStatus : MRW_NEUTRAL_STATUS,
       ...(mapped ? { provider_status: rawStatus, stage: mapped.stage } : { original_description: rawStatus }),
-      ...clock, ...(location ? { location: mrwShownPlace(location) } : {}) });
+      ...clock, ...(location ? { location: mrwShownPlace(location) } : {}), ...(point ? { point } : {}) });
   }
   const latest = events[0]!;
   const listed = rows.toArray().map((row) => {

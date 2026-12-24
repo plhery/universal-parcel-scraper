@@ -68,7 +68,8 @@ delivered.
 
 The place of a hand-over to a PointCorner links to its map. The point's name and
 address in that link are the `pickup_point` while the parcel waits there and once it was
-collected there; its coordinates, phone and hours are not read.
+collected there, and its coordinates are the `point` of every scan at it; its phone and hours are
+not read.
 
 The external link's `track.asp` takes the reference from its address and opens the summary.
 

@@ -62,6 +62,15 @@ describe('MRW anonymous tracking', () => {
     expect(parseMrwHistory(waiting.replace(/openMap\([^)]*\)/, 'openMap(0, 0)'), NUMBER, current).pickup_point).toBeUndefined();
   });
 
+  it('puts the scans at a pickup point where its map link opens, the collection without a link among them', () => {
+    const linked = (at: string) => fixture('history').replace('<td>02600 Ejemplo</td>', '<td>40000 Muestra</td>').replace(/openMap\([^)]*\)/, `openMap(${at}, `
+      + `'40000 Muestra', 'LIBRERIA EJEMPLO', 'Calle Ejemplo, 1<br>40000 Muestra (Muestra)', '', 'De 10:00 a 16:00')`);
+    const points = (at: string) => normalizeCarrierResult(parseMrwHistory(linked(at), NUMBER, summary())).events?.map(event => event.point);
+    const point = { latitude: 40.1235, longitude: -3.4568 };
+    expect(points('40.123456789012345, -3.4567890123456789')).toEqual([point, point, undefined, undefined, undefined]);
+    for (const none of ['0, 0', '0,0', '95.1, 3.2', "'', ''"]) expect(points(none), none).toEqual(Array(5).fill(undefined));
+  });
+
   it('accepts a bound current status when the official history page is blank, without a synthetic scan', () => {
     // The summary names no office, so its clock stays local.
     expect(parseMrwHistory(fixture('blank-history'), NUMBER, summary())).toEqual({ status: 'delivered',
