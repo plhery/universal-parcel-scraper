@@ -34,8 +34,11 @@ across Korea, through hub terminals between them. Tracked through its tracking p
   while that scan is the newest. A later delivery day given there is not read.
 - The receiver column of the delivery names who took the parcel or where it was left, such as
   `현관/문앞`, kept as the signatory. The details' recipient, masked, and address are kept too.
-- The staff, office and phone columns are not kept, and lines lose phone numbers. The sender,
-  goods and parcel count in the details are not kept either.
+- The office column of the out-for-delivery scan and of the delivery gives the route and the
+  courier, as `<route>-<name>`, and the phone column their phone: `courier_name` and
+  `courier_phone`. On other scans the two are a branch's or the collecting driver's and are not
+  kept, and lines lose phone numbers. The sender, masked, the goods, masked, and the parcel count
+  in the details are not kept either.
 - The mobile page `/m/personal/trace/{number}` and its pop-up `/m/personal/trace.pop/{number}`
   show the same scans without their labels and sites.
 

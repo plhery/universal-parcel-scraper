@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOGEN_TRACE, LogenTracker } from './adapter.js';
 import { logenWording, normalizeLogenNumber, parseLogen } from './parser.js';
 import { logenStage, statusMap } from './status.js';
@@ -72,13 +73,25 @@ describe('Logen HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps the recipient, their address and who took the parcel, and no sender, goods, staff or phone number', () => {
-    const text = JSON.stringify(parseLogen(fixture('delivered'), DELIVERED));
+  it('keeps the recipient, their address and who took the parcel, and no sender, goods, staff or phone number in a scan', () => {
+    const text = JSON.stringify({ ...parseLogen(fixture('delivered'), DELIVERED), courier_name: null, courier_phone: null });
     expect(text).not.toMatch(/김철수|샘\*|010-|0505|배송예정|16시/);
     // Before the delivery, the receiver column holds the window, which names no one.
     const out = parseLogen(fixture('out-for-delivery'), OUT_FOR_DELIVERY);
     expect(out).toMatchObject({ receiver_name: '이**', receiver_address: '부산 가상구 예시동' });
     expect(out).not.toHaveProperty('signed_by');
+  });
+
+  it('reads the courier of the delivery round and their phone, not the collecting driver or a branch', () => {
+    const delivered = parseLogen(fixture('delivered'), DELIVERED);
+    expect(delivered).toMatchObject({ courier_name: '김철수', courier_phone: '010-0000-0003' });
+    expect(viewerText(delivered)).not.toMatch(/김철수|010-0000-0003/);
+    expect(parseLogen(fixture('out-for-delivery'), OUT_FOR_DELIVERY)).toMatchObject({ courier_name: '홍길동', courier_phone: '010-0000-0006' });
+    expect(parseLogen(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_name');
+    // A branch in the office column names nobody.
+    const branch = parseLogen(fixture('out-for-delivery').replaceAll('자차3-홍길동', '자차지점'), OUT_FOR_DELIVERY);
+    expect(branch).not.toHaveProperty('courier_name');
+    expect(branch).not.toHaveProperty('courier_phone');
   });
 
   it('gives the window of an out-for-delivery scan on its day while it is the newest scan', () => {

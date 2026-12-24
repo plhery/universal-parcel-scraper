@@ -57,7 +57,8 @@
       "parcel_count",
       "driver_name",
       "signatory",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -69,14 +70,15 @@
       "delivered_at",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "progress_rail",
       "sender_name",
       "order_contents",
       "parcel_count",
-      "driver_name",
       "office_contact_details"
     ],
     "unavailable": [

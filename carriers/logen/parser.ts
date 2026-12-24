@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -28,6 +29,10 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|g-recaptcha|
 const WINDOW = /^(\d{1,2})시\s*~\s*(\d{1,2})시$/;
 // A run of nine or more digits, with hyphens, dots, spaces or brackets between them, as phone numbers are written.
 const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){8,}(?!\d)/g;
+// The office of a delivery round, its route and then its courier: "마바1-<name>".
+const ROUTE = /^[^-]{1,20}\d\s*-\s*(\p{L}[\p{L} ]{0,38}\p{L})$/u;
+// A Korean mobile number, or one of the 050 numbers couriers give in its place.
+const MOBILE = /^0(?:1\d|50\d)[\s.-]?\d{3,4}[\s.-]?\d{4}$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -75,14 +80,21 @@ function deliveryWindow(scanned: DateTime, text: string): { from: string; to: st
   return { from: instant(day.plus({ hours: from })), to: instant(day.plus({ hours: to })) };
 }
 
-interface Scan { event: CarrierEvent; window: { from: string; to: string } | null; receiver: string }
+/** The courier a round's scan gives: its office column names their route and them, its phone column their phone. */
+function courierOf(office: string, phone: string): NamedCourier {
+  const name = ROUTE.exec(office)?.[1];
+  return name ? { name, ...(MOBILE.test(phone) ? { phone } : {}) } : {};
+}
+
+interface Scan { event: CarrierEvent; window: { from: string; to: string } | null; receiver: string; courier: NamedCourier }
 
 /**
  * The page `www.ilogen.com/web/personal/trace/{number}` answers. A parcel's
  * details must name the number asked, and name the recipient and their
  * address; its history table lists the scans oldest first. The receiver column
  * gives who took a delivered parcel, and an out-for-delivery scan's window. The
- * staff, office and phone columns are not read.
+ * office and phone columns of those two scans give the courier; on other scans
+ * they are a branch's or the collecting driver's and are not read.
  */
 export function parseLogen(html: string, raw: string): CarrierResult {
   const number = normalizeLogenNumber(raw);
@@ -141,6 +153,8 @@ export function parseLogen(html: string, raw: string): CarrierResult {
       window: staged?.stage === 'out_for_delivery' ? deliveryWindow(wall, clean(cells.eq(5).text(), 40)) : null,
       // Who took a delivered parcel, or where it was left: "본인", "현관/문앞".
       receiver: staged?.stage === 'delivered' ? clean(cells.eq(5).text().replace(PHONE, ' '), 80) : '',
+      courier: staged?.stage === 'out_for_delivery' || staged?.stage === 'delivered'
+        ? courierOf(clean(cells.eq(6).text(), 80), clean(cells.eq(7).text(), 40)) : {},
     });
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
@@ -168,6 +182,7 @@ export function parseLogen(html: string, raw: string): CarrierResult {
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(stage === 'delivered' && current!.receiver ? { signed_by: current!.receiver } : {}),
+    ...courierFields(newestFirst.map((scan) => scan.courier)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
