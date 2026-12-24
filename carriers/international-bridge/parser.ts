@@ -9,10 +9,11 @@
  *
  * The page puts a status that shares its time with the one after it in order, cuts the history
  * after its last final status and drops an early delivery a later final status replaces. The
- * adapter does the same. It leaves out the comments, which can name who took the parcel, the
- * contact facility and the parcel's other codes.
+ * adapter does the same. Of the comments it reads the delivery's, which says where the parcel was
+ * left, and of the codes the USPS number of the last leg. The contact facility is not read.
  */
 import { DateTime, FixedOffsetZone } from 'luxon';
+import { uspsPackageIdentifier } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -68,6 +69,7 @@ interface Row {
   utc: string;
   time: ParsedTime;
   location: unknown;
+  comment: string;
 }
 
 /**
@@ -102,7 +104,7 @@ function rowOf(event: unknown): Row {
   const time = instantOf(event.time);
   if (!name || !time) throw new SchemaError(PROVIDER, `${PROVIDER} returned an event without its status or time`);
   const id = typeof event.status.id === 'number' ? event.status.id : null;
-  return { id, name, utc: text(event.time.utc, 40), time, location: event.location };
+  return { id, name, utc: text(event.time.utc, 40), time, location: event.location, comment: text(event.comment, 200) };
 }
 
 /** The index of the last row after `from` that passes, or -1. */
@@ -196,6 +198,8 @@ export function parseMyibReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const newest = events[0]!;
+  const note = stage === 'delivered' ? [...rows].reverse().find((row) => row.comment && myibStage(row.name)?.stage === 'delivered')?.comment : undefined;
+  const usps = uspsPackageIdentifier(text(entry.currentTrackingCode, 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -203,6 +207,8 @@ export function parseMyibReply(body: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: estimateOf(entry, rows[rows.length - 1]!, stage),
     delivered_at: stage === 'delivered' ? lead!.time! : null,
+    ...(note ? { delivery_note: note } : {}),
+    ...(usps && usps !== number ? { delivery_carrier: 'usps', delivery_tracking_number: usps } : {}),
     events,
   };
 }

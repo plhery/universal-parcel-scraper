@@ -40,8 +40,9 @@ Bridge", which is kept as an alias. Tracked through MyIB, its tracking page.
   at the facility's offset when the two clocks differ by a whole offset.
 - The estimate is the day of `edd` as written. The page drops it once the latest status stops
   the clock, such as a delivery, a notice left or a hand-over to USPS, and so does the adapter.
-- The comment under a final status can name who took the parcel, so it is not kept. Neither are
-  the contact facility the page shows nor the parcel's other codes.
+- The comment under the delivery, which can say where the parcel was left or who took it, is the
+  delivery note. The current tracking code is handed over when it is a USPS number. The contact
+  facility the page shows is not read.
 - The found fixture is synthetic, built from the fields the page's script reads.
 
 ## Numbers
