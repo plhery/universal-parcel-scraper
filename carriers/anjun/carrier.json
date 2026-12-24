@@ -64,7 +64,8 @@
       "destination_country",
       "recipient_address",
       "signatory",
-      "contact_details"
+      "contact_details",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail"

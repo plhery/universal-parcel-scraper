@@ -134,8 +134,8 @@ function wallClock(wall: string): string {
   return local;
 }
 
-/** What a reply tells of the recipient. */
-type Recipient = Pick<CarrierResult, 'signed_by' | 'receiver_address'>;
+/** What a reply tells of the recipient and of the courier on the round to them. */
+type Details = Pick<CarrierResult, 'signed_by' | 'receiver_address' | 'courier_name'>;
 
 /** A scan as either lookup gives it, before it is worded and staged. */
 interface Scan { code: string; status: string; details: string[]; remark: string; local: string; location: string }
@@ -175,11 +175,25 @@ function recipientAddress(row: Record<string, unknown>): string {
 }
 
 /** What the tracker's rows tell of the recipient: who took the parcel, from the delivery's note, and their address. */
-function recipient(rows: readonly Record<string, unknown>[]): Recipient {
+function recipient(rows: readonly Record<string, unknown>[]): Details {
   const delivery = rows.find((row) => anjunStage(cleanScalar(row.stateCode, 80), text(row, 'status', 500))?.stage === 'delivered');
   const signer = delivery ? clean(TAKEN_BY.exec(textFromHtml(text(delivery, 'remark', 1000), 1000))?.[1], 120) : '';
   const address = rows.map(recipientAddress).find(Boolean);
   return { ...(signer ? { signed_by: signer } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+// The scans whose courier (`operateUserName`) is on the round to the recipient; a collection's is the one sent to the sender.
+const ON_ROUND: ReadonlySet<string> = new Set<Stage>(['out_for_delivery', 'failed_attempt', 'delivered']);
+const PERSON = /^\p{L}[\p{L}\p{M}'’. -]{1,79}$/u;
+
+/** The courier of the newest round, which either lookup names on a scan's row. */
+function roundCourier(rows: readonly Record<string, unknown>[], scans: readonly { event: CarrierEvent }[]): Details {
+  const named = scans.flatMap(({ event }, index) => {
+    const name = clean(rows[index]!.operateUserName, 120);
+    return event.stage && ON_ROUND.has(event.stage) && PERSON.test(name) ? [{ at: event.local_time as string, name }] : [];
+  });
+  const newest = named.sort((left, right) => right.at.localeCompare(left.at))[0];
+  return newest ? { courier_name: newest.name } : {};
 }
 
 function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
@@ -199,7 +213,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 
 /**
  * A scan of Anjun Express's lookup in Brazil. Its place is kept only as a town and a state; the
- * sender's note (`content`), coordinates, the site, the courier, signatures and photos are never read.
+ * sender's note (`content`), coordinates, the site, signatures and photos are never read.
  * Of a place after a street, the sender's at a collection, the town and state are kept, and it dates the scan as
  * another place in Brazil does.
  */
@@ -236,8 +250,8 @@ function projectScan({ code, status, details, remark, local, location }: Scan): 
  * The reply of `GET /open/website/track` for one number. A number the tracker
  * does not know is `code` 500 with its not-found message; another failure
  * says nothing about the parcel. A history must echo the number asked in
- * `extra.trackNo`. Coordinates, facilities' addresses, couriers and delivery
- * files in the rows are never read.
+ * `extra.trackNo`. Coordinates, facilities' addresses and delivery files in the
+ * rows are never read.
  */
 export function parseAnjun(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAnjunNumber(raw);
@@ -263,7 +277,7 @@ export function parseAnjun(payload: unknown, raw: string): CarrierResult {
     return row;
   });
   const scans = records.map(projectRow);
-  return history(!country || country === 'BR' ? brazilOnBrasiliaClock(scans) : scans, country, recipient(records));
+  return history(!country || country === 'BR' ? brazilOnBrasiliaClock(scans) : scans, country, { ...recipient(records), ...roundCourier(records, scans) });
 }
 
 /**
@@ -285,10 +299,12 @@ export function parseAnjunExpress(payload: unknown, raw: string): CarrierResult 
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Anjun Express returned a history with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Anjun Express returned an oversized history');
   // Anjun Express carries parcels within Brazil: a scan without a place is on one of Brazil's clocks, not Anjun's in China.
-  return history(brazilOnBrasiliaClock(rows.map((row) => {
+  const records = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Anjun Express returned an invalid scan');
-    return projectNode(row);
-  })), 'BR');
+    return row;
+  });
+  const scans = records.map(projectNode);
+  return history(brazilOnBrasiliaClock(scans), 'BR', roundCourier(records, scans));
 }
 
 /** Whether the tracker's history has reached Brazil: a scan it places in a Brazilian town and state, or the Brazilian line's clearance. */
@@ -307,7 +323,9 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
   const events = tracker.events ?? [];
   const codes = new Set(events.map((event) => anjunCodeKey(event.provider_code ?? '')));
   const added = (express.events ?? []).filter((event) => event.provider_code && !codes.has(anjunCodeKey(event.provider_code)));
-  if (!added.length) return tracker;
+  const courier = tracker.courier_name ?? express.courier_name;
+  const named = courier ? { courier_name: courier } : {};
+  if (!added.length) return { ...tracker, ...named };
   const merged = [...events];
   for (const event of added) {
     const cleared = anjunCodeKey(event.provider_code!) === 'clearance_successful';
@@ -317,11 +335,11 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
   }
   return history(merged.map((event) => ({ key: JSON.stringify([event.local_time, event.provider_code, event.description, event.location]), event })),
     tracker.destination_country ?? '', { ...(tracker.signed_by ? { signed_by: tracker.signed_by } : {}),
-      ...(tracker.receiver_address ? { receiver_address: tracker.receiver_address } : {}) });
+      ...(tracker.receiver_address ? { receiver_address: tracker.receiver_address } : {}), ...named });
 }
 
 /** The result of either lookup's scans, without repeats, newest first. */
-function history(scans: readonly { key: string; event: CarrierEvent }[], country: string, details: Recipient = {}): CarrierResult {
+function history(scans: readonly { key: string; event: CarrierEvent }[], country: string, details: Details = {}): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const scan of scans) {

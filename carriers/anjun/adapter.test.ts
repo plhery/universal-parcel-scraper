@@ -12,6 +12,7 @@ import { anjunStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'AJ260301000000101';
 const IN_TRANSIT = 'AJ260514000000201';
@@ -136,7 +137,7 @@ describe('Anjun HTTP adapter', () => {
   it('keeps the delivery with who took the parcel, without the proof of delivery, customer service\'s contacts or the repeated scan', () => {
     const result = parseAnjun(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'O pacote foi assinado. Recebido por Sample Person', signed_by: 'Sample Person', last_update: '2026-03-14T15:42:10-03:00' });
+      last_status_text: 'O pacote foi assinado. Recebido por Sample Person', signed_by: 'Sample Person', courier_name: 'Sample Courier', last_update: '2026-03-14T15:42:10-03:00' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events).toHaveLength(20);
     expect(result.events!.slice(0, 5).map((event) => [event.provider_code, event.stage, event.description])).toEqual([
@@ -147,7 +148,23 @@ describe('Anjun HTTP adapter', () => {
       ['Delivery_point_reception', 'in_transit', 'Objeto chegou ao ponto de entrega'],
     ]);
     expect(result.events!.filter((event) => event.provider_code === 'TRANSIT_WAREHOUSE_SENT')).toHaveLength(1);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|example\.com|0000-0000|latitude|-50|Exemplo|SPXD000|00000000/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.com|0000-0000|latitude|-50|Exemplo|SPXD000|00000000/);
+    expect(viewerText(result)).not.toMatch(/Sample (?:Courier|Person)/);
+  });
+
+  it('names the courier of the newest round, not the one who collected the parcel from its sender', () => {
+    const named = (names: Record<number, unknown>) => parseAnjun(changed('delivered', (rows) => {
+      rows.forEach((row, index) => { row.operateUserName = names[index] ?? null; });
+    }), DELIVERED).courier_name;
+    expect(named({ 1: 'Second Courier', 3: 'First Courier' })).toBe('Second Courier');
+    expect(named({ 4: 'Station Worker' })).toBeUndefined();
+    for (const code of ['BR000123', '', 7]) expect(named({ 0: code }), String(code)).toBeUndefined();
+    expect(parseAnjunExpress(fixture('express-in-transit'), DOMESTIC)).not.toHaveProperty('courier_name');
+    const round = parseAnjunExpress(changed('express-in-transit', (rows) => {
+      const [row] = (rows[0] as { nodeDataList: Row[] }).nodeDataList;
+      Object.assign(row!, { statusCode: 'to_be_delivered', status: 'Objeto saiu para entrega ao destinatário', operateUserName: 'Sample Driver' });
+    }), DOMESTIC);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Driver' });
   });
 
   it('adds the detail the page shows beside a line and the destination country, and keeps the recipient’s address', () => {
