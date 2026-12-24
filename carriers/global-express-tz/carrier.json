@@ -62,18 +62,18 @@
       "scan_times",
       "location",
       "offset_timestamps",
-      "provider_code"
+      "provider_code",
+      "driver_name",
+      "driver_phone",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "event_details",
       "sender_name",
       "recipient_name",
-      "driver_name",
-      "driver_phone",
-      "signatory",
       "delivered_at",
       "origin",
-      "destination",
       "item_category"
     ],
     "unavailable": [

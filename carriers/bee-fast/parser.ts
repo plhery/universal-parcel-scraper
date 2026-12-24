@@ -140,7 +140,7 @@ export function parseBeeFastReply(body: string, raw: string): CarrierResult {
   const stage = status === '23' && lead?.stage === 'exception' ? 'exception' : stated?.stage ?? lead?.stage as Stage | undefined;
   const town = clean(item.to_area, 120);
   const signer = stage === 'delivered'
-    ? clean((rows as Record<string, unknown>[]).find((row) => cleanScalar(row.status, 10) === '3' && clean(row.sign_user_name, 120))?.sign_user_name, 120) : '';
+    ? clean((rows as Record<string, unknown>[]).find((row) => cleanScalar(row.status, 10) === '3' && /\p{L}{2}/u.test(clean(row.sign_user_name, 120)))?.sign_user_name, 120) : '';
   const summary = { status: stage ? languageStageStatus(stage) : 'unknown' as const,
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     ...(town ? { receiver_address: town } : {}), ...(signer ? { signed_by: signer } : {}) };

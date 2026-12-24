@@ -74,6 +74,8 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
   const current = chinaPostStatus(events[0]!.provider_code ?? '', labels[0]!);
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: events[0]!.description, last_update: events[0]!.time ?? null, last_update_local: events[0]!.local_time,
-    ...(destination ? { destination_country: destination } : {}), ...(signer ? { signed_by: signer } : {}), ...roundCourierFields(events), ...(pickup ? { pickup_point: pickup } : {}),
+    ...(destination ? { destination_country: destination } : {}), ...(signer ? { signed_by: signer } : {}),
+    // The round of an item on its way back is its sender's.
+    ...(events.some((event) => event.stage === 'returned') ? {} : roundCourierFields(events)), ...(pickup ? { pickup_point: pickup } : {}),
     history_truncated: true, events };
 }

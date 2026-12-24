@@ -73,13 +73,13 @@
       "delivered_at",
       "weight",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "dimensions"
     ],
     "discarded": [
       "parcel_count",
-      "dimensions",
-      "scheduled_pickup",
-      "signatory"
+      "scheduled_pickup"
     ],
     "unavailable": [
       "history",

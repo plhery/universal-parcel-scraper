@@ -7,6 +7,6 @@
     {"code": "incident", "wording": "Recolectado en centro de distribución", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "The page draws an incident on the third step; the code names a problem, which the reply's incidents word."},
     {"code": "return", "wording": "Recolectado en centro de distribución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "The page draws a return on the third step; the code names the return."},
     {"code": "started", "wording": "¡En ruta!", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "The fourth step of the rail, which covers the trip until the delivery; the English page calls it Delivery in process."},
-    {"code": "successful", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "The last step of the rail; a delivered parcel's reply gives the carrier's delivery wording and who took it, which the adapter leaves out."}
+    {"code": "successful", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "The last step of the rail; a delivered parcel's reply gives the carrier's delivery wording and who took it, which is read apart from the wording."}
   ]
 }

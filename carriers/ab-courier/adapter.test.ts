@@ -69,6 +69,9 @@ describe('A&B Courier HTTP adapter', () => {
     });
     expect(JSON.stringify(result)).not.toMatch(/4321|BOX|10"|2026-03-08/);
     expect(viewerText(result)).not.toContain('J Sample');
+    const unsigned = fixture('delivered');
+    (unsigned.trackingDtl as Record<string, unknown>).pod = '-';
+    expect(parseAbCourier(unsigned, DELIVERED)).not.toHaveProperty('signed_by');
     const several = fixture('delivered');
     const boxes = several.packageDetails as unknown[];
     boxes.push(boxes[0]);

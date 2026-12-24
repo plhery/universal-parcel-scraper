@@ -18,7 +18,7 @@
     {"wording": "반출신고", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Korean customs: released from the bonded area to Korea Post."},
     {"wording": "접수", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Korea Post's receipt at its international mail logistics centre after clearance, not the parcel's first acceptance."},
     {"wording": "발송", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Sent on by a Korea Post mail centre or post office."},
-    {"wording": "배달준비", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Korea Post's delivering post office prepares the round. The row names the postman after it, which is never read."},
-    {"wording": "배달완료", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Delivered by Korea Post. The row adds (배달) and who took the parcel, which are never read."}
+    {"wording": "배달준비", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Korea Post's delivering post office prepares the round. The row names the postman after it, who is the courier."},
+    {"wording": "배달완료", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "firstSeen": "2026-11-24", "note": "Delivered by Korea Post. The row adds (배달) and who took the parcel, who is the signer."}
   ]
 }

@@ -33,6 +33,8 @@ describe('Southwest Airlines Cargo', () => {
     expect(result).toMatchObject({ sender_name: 'EXAMPLE SHIPPER', receiver_name: 'EXAMPLE CONSIGNEE', receiver_address: '2 EXAMPLE AVE\nPHOENIX, AZ 00000',
       signed_by: 'J EXAMPLE', service_name: 'Next Flight Guaranteed', weight_kg: 24.04 });
     expect(viewerText(result)).not.toMatch(/EXAMPLE CONSIGNEE|EXAMPLE AVE|PHOENIX|J EXAMPLE/);
+    expect(parseSouthwestShipment(withReply({ consigneeAddress: { ...reply.consigneeAddress, addressLine2: 'DOCK 3' } }), NUMBER))
+      .toMatchObject({ receiver_address: '2 EXAMPLE AVE, DOCK 3\nPHOENIX, AZ 00000' });
     // Three pieces have no one size.
     expect(result).not.toHaveProperty('dimensions_text');
     const single = parseSouthwestShipment(withReply({ lineInformations: [{ ...reply.lineInformations[0], pieces: 1 }] }), NUMBER);

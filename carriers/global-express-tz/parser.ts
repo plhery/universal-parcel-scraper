@@ -96,7 +96,7 @@ export function parseGlobalExpressReply(text: string, raw: string): CarrierResul
   const latest = events[0];
   // The page's "Delivery", "Courier", and under "Delivery confirmed" its "Received by" and "Note".
   const address = clean(parcel.deliveryLocation, 200);
-  const courier = stage && stage !== 'registered' ? { name: clean(parcel.driver, 120), phone: clean(parcel.driverPhone, 40) } : null;
+  const courier = stage && stage !== 'registered' && stage !== 'exception' ? { name: clean(parcel.driver, 120), phone: clean(parcel.driverPhone, 40) } : null;
   const confirmation = stage === 'delivered' && isRecord(parcel.confirmation) ? parcel.confirmation : {};
   const signer = clean(confirmation.receivedBy, 120);
   const note = clean(confirmation.note, 300);

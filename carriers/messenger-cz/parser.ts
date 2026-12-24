@@ -107,6 +107,8 @@ function pickupPoint(details: unknown): string {
 /** Who sent it, who receives it and where, and once delivered who took it, whom the delivery's text names in brackets. */
 function partiesOf(data: Record<string, unknown>, notes: readonly unknown[], delivered: boolean): Partial<CarrierResult> {
   const sender = clean(data.initialFirm, 160);
+  // The page names a recipient ("Příjemce") only for a parcel without a delivery point, whose place it shows instead.
+  const toPoint = isRecord(data.deliveryPointDetails);
   const receiver = clean(data.terminalFirm, 160);
   const street = [clean(data.terminalStreet, 120), cleanScalar(data.terminalHouseNumber, 20)].filter(Boolean).join(' ');
   const town = [cleanScalar(data.terminalPostcode, 20), clean(data.terminalCity, 80)].filter(Boolean).join(' ');
@@ -117,8 +119,8 @@ function partiesOf(data: Record<string, unknown>, notes: readonly unknown[], del
   }).find(Boolean) : undefined;
   return {
     ...(sender ? { sender_name: sender } : {}),
-    ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address ? { receiver_address: address } : {}),
+    ...(receiver && !toPoint ? { receiver_name: receiver } : {}),
+    ...(address && !toPoint ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
   };
 }

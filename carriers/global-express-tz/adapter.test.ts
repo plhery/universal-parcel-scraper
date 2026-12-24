@@ -58,6 +58,10 @@ describe('Global Express Logistics HTTP adapter', () => {
     expect(moving).not.toHaveProperty('delivery_note');
     const created = parseGlobalExpressReply(changed((parcel) => { parcel.status = 'assigned'; }), SAMPLE);
     expect(created).not.toHaveProperty('courier_name');
+    const cancelled = parseGlobalExpressReply(changed((parcel) => { parcel.status = 'cancelled'; }), SAMPLE);
+    expect(cancelled).toMatchObject({ current_stage: 'exception' });
+    expect(cancelled).not.toHaveProperty('courier_name');
+    expect(cancelled).not.toHaveProperty('courier_phone');
   });
 
   it('stages the parcel by its status code, then by its newest staged row, and reads a parcel listed without history', () => {

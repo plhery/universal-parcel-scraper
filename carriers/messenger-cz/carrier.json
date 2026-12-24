@@ -68,15 +68,16 @@
       "service_name",
       "pickup_point",
       "pickup_deadline",
-      "pickup_point_address"
+      "pickup_point_address",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "office_opening_hours",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
       "postcodes",
       "size_class",
       "payment_details",

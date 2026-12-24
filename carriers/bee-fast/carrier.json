@@ -48,12 +48,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "destination",
+      "signatory"
     ],
     "discarded": [
       "postcodes",
       "parcel_count",
-      "signatory",
       "signature",
       "delivery_photo"
     ],

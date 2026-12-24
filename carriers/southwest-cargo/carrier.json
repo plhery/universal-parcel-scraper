@@ -52,22 +52,22 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "service_name",
+      "weight",
+      "dimensions",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signature"
     ],
     "discarded": [
       "origin",
       "destination",
       "eta",
       "flight_schedule",
-      "service_name",
       "parcel_count",
-      "weight",
-      "dimensions",
-      "sender_name",
-      "sender_address",
-      "recipient_name",
-      "recipient_address",
-      "signature"
+      "sender_address"
     ],
     "unavailable": []
   },

@@ -193,8 +193,7 @@ function milestone(clock: { time: string } | { local_time: string }, location: s
  * the estimate, the total weight and the driver. The page puts the status's
  * step and wording in a picture over the summary. There is no history. An
  * order it does not have is `statusCode` 300 with "Not able to find this order
- * on our server.". The signer, the driver, the boxes and their sizes are not
- * read.
+ * on our server.". The driver and the kinds of box are not read.
  */
 export function parseAbCourier(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAbCourierNumber(raw);
@@ -234,7 +233,7 @@ export function parseAbCourier(payload: unknown, raw: string): CarrierResult {
   const service = text(detail, 'serviceType', 80);
   const kilograms = weightOf(detail);
   const country = COUNTRIES[text(detail, 'deliveryCountry', 4).toUpperCase()];
-  const signer = decided?.stage === 'delivered' ? text(detail, 'pod', 120) : '';
+  const signer = decided?.stage === 'delivered' && /\p{L}{2}/u.test(text(detail, 'pod', 120)) ? text(detail, 'pod', 120) : '';
   const size = sizeOf(payload);
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',

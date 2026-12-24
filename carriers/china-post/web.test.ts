@@ -68,6 +68,9 @@ describe('China Post public web preview', () => {
     expect(round).not.toHaveProperty('signed_by');
     expect(domestic('702', '派送中', '武汉市，快件正在派送中，如有疑问请电联快递员【张示例，电话:13800000000】'))
       .toMatchObject({ courier_name: '张示例', courier_phone: '13800000000' });
+    // The courier of an item on its way back goes to its sender.
+    expect(parseChinaPostWebPreview(page(entry({ success: true, match: true, scans: [{ ...scan, code: 'O_098', state: '已退回', time: '2030-01-01 12:30' },
+      { ...scan, code: '702', state: '派送中', text: '武汉市，快件正在派送中，如有疑问请电联快递员【张示例，电话:13800000000】' }] })), number)).not.toHaveProperty('courier_name');
     expect(round).not.toHaveProperty('pickup_point');
     expect(round).not.toHaveProperty('destination_country');
   });

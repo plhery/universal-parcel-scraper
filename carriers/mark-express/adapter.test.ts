@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MARK_DETAIL, MarkTracker } from './adapter.js';
 import { isMarkErrorPage, normalizeMarkNumber, parseMark } from './parser.js';
 import { markMappedStage, markStage } from './status.js';
@@ -72,6 +73,7 @@ describe('Mark Express HTTP adapter', () => {
     });
     // The offices' addresses and phone numbers, in the names' tooltips, stay out; the delivery's receiver is who took it.
     expect(JSON.stringify(result.events)).not.toMatch(/MAHARASHTRA|Ph:|\d{9}|HARESH/);
+    expect(viewerText(result)).not.toContain('HARESH');
   });
 
   it('keeps an air waybill on its way in transit, from its newest scan, and a booking alone as accepted', () => {

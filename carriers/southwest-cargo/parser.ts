@@ -140,7 +140,8 @@ function parties(reply: Record<string, unknown>): Pick<CarrierResult, 'sender_na
   const receiver = text(reply.consigneeName, 160);
   const to = isRecord(reply.consigneeAddress) ? reply.consigneeAddress : {};
   const region = clean(`${text(to.state, 40)} ${text(to.zipCode, 20)}`, 60);
-  const address = [text(to.addressLine1, 200), [text(to.city, 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  const street = [text(to.addressLine, 200), text(to.addressLine2, 200)].filter(Boolean).join(', ');
+  const address = [street, [text(to.city, 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 

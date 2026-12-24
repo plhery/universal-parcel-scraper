@@ -46,6 +46,9 @@ describe('BeeFast replies', () => {
     // A name on a row counts only once the consignment is delivered.
     const signed = [{ status: 3, time: '2026-03-04 07:55', sign_user_name: 'A. Example' }];
     expect(parseBeeFastReply(answer(consignment({ status: 22, trajectory: signed })), NUMBER)).not.toHaveProperty('signed_by');
+    // Nor does a mark in a name's place.
+    const unsigned = [{ ...signed[0], sign_user_name: '-' }];
+    expect(parseBeeFastReply(answer(consignment({ status: 3, trajectory: unsigned })), NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('reads the service’s miss as not found, and failures, empty answers and other references as inconclusive', () => {

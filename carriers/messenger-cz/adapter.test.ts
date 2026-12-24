@@ -84,7 +84,10 @@ describe('Messenger tracking adapter', () => {
       ['2026-10-24T16:00:00+02:00', 'přijata', 'registered'],
     ]);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result).toMatchObject({ sender_name: 'Sample Shop a.s.', receiver_address: 'Ukážková 4\n000 00 Bratislava' });
+    expect(result).toMatchObject({ sender_name: 'Sample Shop a.s.' });
+    // The page shows the delivery point in the recipient's place.
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(result).not.toHaveProperty('receiver_address');
     expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/Sample (?:Stop|note)|\+421|example\.com/);
   });
