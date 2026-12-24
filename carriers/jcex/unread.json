@@ -1,0 +1,14 @@
+{
+  "data[].content.departureTime": "When JCEX sent the parcel's batch off, without a zone; the scans tell the departures with their clocks.",
+  "data[].content.packageStatusCode": "The shipment's state as JCEX's own code, which the scans tell.",
+  "data[].content.platformEventCode": "The newest scan's code again. It reads delivered for a hand-over too.",
+  "data[].content.refNumber": "The sender's own reference; the reply ties it to no carrier.",
+  "data[].content.timeliness*": "The days the line usually takes, or zeros: no promise for this parcel.",
+  "data[].content.trackDetails[].eventCode": "JCEX's own code, which groups rows of several stages; `platformEventCode` is read.",
+  "data[].content.trackDetails[].eventDetailEn.en": "A changed reply made up by a test.",
+  "data[].content.trackDetails[].eventTimeUtc": "The scan's time on the offset the row states, which is often not the clock it was written on.",
+  "data[].content.trackDetails[].platformEventStatus": "The first half of the scan's `platformEventCode`, which is read.",
+  "data[].content.transportModeCode": "Whether the line flies, sails or drives, which the scans tell.",
+  "msg": "The service's word that the lookup worked, which its code tells.",
+  "timestamp": "The clock of the reply."
+}
