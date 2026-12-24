@@ -14,13 +14,16 @@ The page owns Turnstile and its tracking request. Its asynchronous script can lo
 its initialization callback exists, leaving an empty widget. The helper invokes the existing
 callback once in the page context when that happens, then permits bounded native checkbox
 interaction. It waits for the tracking reply after submitting, including delayed native XHR,
-and reserves time to close its fresh context. Refused verification keeps provider fallback;
+and reserves time to close its fresh context. A refused verification is a challenge;
 after three refusals in a row, lookups leave the page for half an hour
 ([PageRest](../../core/runner/pageRest.ts)).
 
 The reply must name the whole reference beside its dated history. Only the explicit native
 negative is not-found; generic errors, missing captures, blocked HTML and incomplete replies
-stay distinct. The parser keeps the carrier's minute-precision wall clocks without assigning
+stay distinct. No universal provider is asked when the page refuses, since none lists Onlog
+([evidence](../../providers/COVERAGE.md#method)).
+
+The parser keeps the carrier's minute-precision wall clocks without assigning
 a national offset. It projects scan wording and locations, omitting party fields and document
 links. An internal object alias or a displayed operator name does not establish a different
 tracking issuer or a handoff.

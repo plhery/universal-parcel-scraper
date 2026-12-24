@@ -16,6 +16,11 @@ const API = 'https://rhemate.com/order-manager/booking/api/SelfScheduling';
 const REDIRECTS = [301, 302, 303, 307, 308];
 const JSON_TYPE = /^application\/(?:problem\+)?json\b/i;
 const DEFAULT_BUDGET_MS = 20_000;
+/**
+ * The steps service's answer for an order that went through a status it does not know itself ("Requested value
+ * 'ReceivedAtLsc' was not found."), at every read: the order's own status is then all there is.
+ */
+const UNREADABLE_STEPS = 422;
 
 /** The portal's lookup of an order by its number and delivery postcode. */
 export const rhenusDeOrderUrl = (number: string, postcode: string): string =>
@@ -35,28 +40,29 @@ function withoutPostcode(error: unknown): unknown {
 export class RhenusDeTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  private async get(url: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
+  private async get(url: string, signal: AbortSignal, timeoutMs: number, allowed: readonly number[] = []): Promise<{ status: number; body: string }> {
     let response: Response;
     let bytes: Uint8Array;
     try {
       ({ response, bytes } = await fetchBounded(url, { signal, headers: {
         Accept: 'application/json', 'RH-Locale': 'de', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: RHENUS_DE_MAX_BYTES, redirect: 'manual',
-        fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403] }));
+        fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403, ...allowed] }));
     } catch (error) {
       throw withoutPostcode(error);
     }
     if (response.status === 403) throw new ChallengeError(PROVIDER, 'Rhenus refused the lookup', { status: 403 });
     // A redirect is a moved service, not a missing order.
-    if (response.status !== 200) throw new TransportError(PROVIDER, 'Rhenus moved its booking service', { status: response.status });
+    if (response.status !== 200 && !allowed.includes(response.status)) throw new TransportError(PROVIDER, 'Rhenus moved its booking service', { status: response.status });
     if (!JSON_TYPE.test(response.headers.get('content-type') ?? '')) throw new SchemaError(PROVIDER, 'Rhenus answered with a page');
-    return decodeText(bytes);
+    return { status: response.status, body: decodeText(bytes) };
   }
 
   private async read(number: string, postcode: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
     const ends = Date.now() + timeoutMs;
-    const order = readRhenusDeOrder(await this.get(rhenusDeOrderUrl(number, postcode), signal, timeoutMs), number);
-    return parseRhenusDe(order, await this.get(rhenusDeTrackingUrl(order.internalOrderId), signal, ends - Date.now()));
+    const order = readRhenusDeOrder((await this.get(rhenusDeOrderUrl(number, postcode), signal, timeoutMs)).body, number);
+    const steps = await this.get(rhenusDeTrackingUrl(order.internalOrderId), signal, ends - Date.now(), [UNREADABLE_STEPS]);
+    return parseRhenusDe(order, steps.status === UNREADABLE_STEPS ? '[]' : steps.body);
   }
 
   async fetch(raw: string, rawPostcode: string | null | undefined, context: TrackingContext = {}): Promise<CarrierResult> {

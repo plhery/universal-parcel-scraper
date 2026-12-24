@@ -17,6 +17,8 @@ booking service behind its recipient portal, rhenusmydelivery.com, with the deli
   reports `input_required`, and enabled universal providers answer instead.
 - An unknown order number and a wrong postcode both get `{"isOk":false,"order":null}`. That answer does not show the
   order is missing, so it is `indeterminate` (`portal_not_found`).
+- The steps service answers HTTP 422 at every read of an order that went through a status it does not know itself. The
+  order's own status is then the answer, without a history or a delivery time: the order names only its appointment.
 - The lookup's order must carry the number asked. A 403 is a challenge, a redirect a moved service, and any other
   reply a schema failure. Failures drop the request details `fetchBounded` attaches: the address holds the postcode.
 - There is no recognition, since every lookup needs the postcode.

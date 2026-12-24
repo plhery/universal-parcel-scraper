@@ -10,6 +10,7 @@
     {"code": "problemInDepot", "wording": "Ware unvollständig", "stage": "exception", "language": "de", "confirmedBy": "bundle", "note": "A step the portal's script words; the depot holds only part of the goods."},
     {"code": "OrderCreated", "wording": "Auftrag erfasst", "stage": "registered", "language": "de", "confirmedBy": "bundle", "note": "The order's current status, worded by the portal's script."},
     {"code": "ReceivedAtHub", "wording": "Ware im Depot", "stage": "accepted", "language": "de", "confirmedBy": "bundle"},
+    {"code": "ReceivedAtLsc", "wording": "Ware im Depot", "stage": "accepted", "language": "de", "confirmedBy": "live", "note": "The goods are at the local service centre. The steps service names the status when it fails on it; the portal's script has no wording for it, so it is worded as ReceivedAtHub."},
     {"code": "GoodsAvailable", "wording": "Ware im Depot", "stage": "accepted", "language": "de", "confirmedBy": "bundle"},
     {"code": "Picked", "wording": "Ware im Depot", "stage": "accepted", "language": "de", "confirmedBy": "bundle", "note": "Picked in the depot for the delivery tour."},
     {"code": "GoodsLoaded", "wording": "Ware im Depot", "stage": "accepted", "language": "de", "confirmedBy": "bundle"},

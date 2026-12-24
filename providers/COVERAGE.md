@@ -323,6 +323,9 @@ No provider is asked about a Flash Courier, J&T Brazil or J&T Germany parcel. Ea
 its own adapter, and no provider returned history for any of their parcels, though each was
 asked about many. Azul Cargo Express, which has no adapter, still asks them. Nor is any asked
 about an XYL-Ships parcel: they relay only the rows its route template writes, which the adapter
-holds back as written ahead, so no parcel kept a row of theirs. Ship24 is not
+holds back as written ahead, so no parcel kept a row of theirs. Nor about an Onlog Express
+parcel: ParcelsApp, Ship24 and 17TRACK do not list the carrier, none had history for a parcel
+Onlog tracks, and ParcelsApp takes the number for another carrier's and may ask for the postcode
+that one needs, which Onlog does not. Ship24 is not
 asked about a GZYL parcel: it returned none of their histories, while 17TRACK and ParcelsApp
 answered for most of the same parcels.

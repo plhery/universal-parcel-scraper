@@ -86,7 +86,7 @@ describe('universal discovery chain', () => {
   });
 
   it('asks no provider about a carrier none has answered for, unless another carrier is named first', () => {
-    for (const carrier of ['flash-courier', 'j-and-t-br', 'j-and-t-de', 'xyl-ships']) {
+    for (const carrier of ['flash-courier', 'j-and-t-br', 'j-and-t-de', 'onlog-express', 'xyl-ships']) {
       expect(universalPlan({ carriers: [carrier], trackingNumber: number, enablePostalNinja: true }).sources, carrier).toEqual([]);
       expect(universalPlan({ carriers: [null, carrier], trackingNumber: number }).sources, carrier).toEqual([]);
     }

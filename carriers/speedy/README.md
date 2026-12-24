@@ -74,6 +74,9 @@ A delivery postponed to a later day and the contents-check scans have no stage: 
 not say whether a courier tried or the parcel moved. A route MySpeedy removed would answer the
 same 404 page as an unknown number. Partners other than ACS are not named.
 
+Universal providers are a weak fallback while the check refuses: from the number alone they take the
+parcel for GLS's or Poste Italiane's, and one told that it is Speedy's seldom has its history.
+
 ## Links
 
 Speedy's tracking page reads the number from `shipmentNumber` at

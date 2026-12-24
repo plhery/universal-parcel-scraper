@@ -87,6 +87,21 @@ describe('Rhenus Germany tracking adapter', () => {
     expect(JSON.stringify(failure)).not.toContain(POSTCODE);
   });
 
+  it("answers with the order's own status when the steps service fails on a status of its own", async () => {
+    const problem = (status: number) => new Response(JSON.stringify({ title: "Requested value 'ReceivedAtLsc' was not found.", status,
+      detail: "Requested value 'ReceivedAtLsc' was not found." }), { status, headers: { 'Content-Type': 'application/problem+json; charset=utf-8' } });
+    const read = (lookup: string, status = 422) => carrier(replies(json(lookup), problem(status))).track({ number: SAMPLE, postcode: POSTCODE });
+    const done = await read(fixture('order.json'));
+    expect(done).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Auftrag zugestellt', summary_only: true,
+      last_update: null, expected_delivery: null, events: [] });
+    expect(done.delivered_at).toBeUndefined();
+    await expect(read(order({ currentStatus: 'ReceivedAtLsc' }))).resolves.toMatchObject({ current_stage: 'accepted', last_status_text: 'Ware im Depot',
+      expected_delivery: '2026-06-18T21:00:00+02:00', summary_only: true });
+    // An outage of the steps service can pass, and the lookup itself never answers 422 for a missing order.
+    await expect(read(fixture('order.json'), 503)).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(carrier(replies(problem(422))).track({ number: SAMPLE, postcode: POSTCODE })).rejects.toMatchObject({ kind: 'transport' });
+  });
+
   it('refuses an order for another number', async () => {
     await expect(carrier(replies(json(order({ orderNumber: '465294363' })))).track({ number: SAMPLE, postcode: POSTCODE }))
       .rejects.toMatchObject({ kind: 'indeterminate' });
