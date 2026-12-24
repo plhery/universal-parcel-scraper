@@ -5546,7 +5546,7 @@
       "mode": "automatic",
       "adapter": "dtdc",
       "browserRecognitionRank": 600,
-      "browserRecognitionPattern": "^(?:[BCDHMPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
+      "browserRecognitionPattern": "^(?:[ABCDHMPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
     },
     "canaryUrl": "https://web.mydtdc.in/",
     "trackingUrlTemplate": "https://web.mydtdc.in/",
@@ -5573,7 +5573,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^[BCDHMPRTUV]\\d{10}$",
+        "pattern": "^[ABCDHMPRTUV]\\d{10}$",
         "confidence": "low"
       },
       {

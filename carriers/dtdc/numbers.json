@@ -883,6 +883,22 @@
         ]
       },
       "note": "A customer review gives this number. DTDC's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "A1099999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "gls-it"
+        ]
+      },
+      "note": "Made-up number in the shape of a shipment the app tracked with DTDC, whose tracker showed its history. Its serial sits far beyond the range in use."
     }
   ]
 }

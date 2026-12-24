@@ -433,6 +433,8 @@ describe('DTDC recognition', () => {
     const asked = (number: string) => recognitionCandidates(number, { phase: 'browser' }).some(({ carrier }) => carrier === 'dtdc');
     expect(recognitionCandidates('U0000000001', { phase: 'browser', countryHint: 'IN' })[0]).toMatchObject({ carrier: 'dtdc' });
     expect(asked('B00000001')).toBe(true);
+    // A series of ten digits its tracker answers; other carriers, AJEX among them, print the same shape.
+    expect(asked('A0000000001')).toBe(true);
     // GLS Italy prints M and ten digits too, and answers in the quick round, before DTDC is asked.
     expect(asked('M0000000001')).toBe(true);
     expect(recognitionCandidates('M0000000001', { countryHint: 'IN' })[0]).toMatchObject({ carrier: 'gls-it' });

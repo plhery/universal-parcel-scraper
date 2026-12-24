@@ -61,8 +61,9 @@ suggested. PalletOnline's order IDs share the `N` shape; DTDC, which prints far 
 stays selected, and an order ID reaches PalletOnline when it is filed or linked there. `A`
 waybills are left out: one DTDC reply shows one, and a Day & Ross sample shares the shape. `W` waybills are left out too: DTDC's tracker answers them, but
 GLS Canada's samples share the shape. Consignments of one letter and ten digits are suggested
-only for the letters public samples show DTDC answering; `Z` ones share Packeta's
-shape and stay with Packeta.
+only for the letters DTDC's tracker has answered. Other carriers, AJEX among them, print `A`
+ones too, so DTDC is asked about them and not chosen; `Z` ones share Packeta's shape and stay
+with Packeta.
 
 DTDC's international consignments, `N` and eight digits, get the feed's generic
 failure. DTDC Australia's open tracker, `GET www.dtdcaustralia.com.au/track_order/{number}`,
