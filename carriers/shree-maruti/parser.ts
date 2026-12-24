@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -98,11 +99,23 @@ function reasonOf(row: Record<string, unknown>, code: string, stage: Stage | und
   return reason.charAt(0).toUpperCase() + reason.slice(1).toLowerCase();
 }
 
+// The rows of a round, whose agent (`dpDetails`) brings the parcel.
+const ON_ROUND: ReadonlySet<string | undefined> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
+
+/** The delivery agent of a round's row: "NAME | BRANCH", where a missing surname reads "undefined", and their mobile. */
+function agentOf(row: Record<string, unknown>, stage: string | undefined): NamedCourier | null {
+  if (!ON_ROUND.has(stage) || !isRecord(row.dpDetails)) return null;
+  const name = clean(row.dpDetails.daName, 160).split('|')[0]!.replace(/\b(?:undefined|null)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const phone = cleanScalar(row.dpDetails.daMobile, 20);
+  return { ...(/\p{L}/u.test(name) ? { name } : {}), ...(/^(?:\+?91)?[6-9]\d{9}$/.test(phone) ? { phone } : {}) };
+}
+
 interface Scan {
   readonly key: string;
   readonly at: number;
   readonly stored: number;
   readonly event: CarrierEvent;
+  readonly agent: NamedCourier | null;
 }
 
 function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null {
@@ -132,22 +145,24 @@ function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(returning || reading.wayBack ? { return_state: 'under_way' as const } : {}),
   };
-  return { key: JSON.stringify([when, code, description, location]), at, stored: stored ?? clock, event };
+  return { key: JSON.stringify([when, code, description, location]), at, stored: stored ?? clock, event, agent: returning || reading.wayBack ? null : agentOf(row, staged?.stage) };
 }
 
-/** The order's recipient: the name, and the destination's PIN code and town on one line. */
-function recipientOf(order: Record<string, unknown> | null): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/** The order's sender and recipient by name, and the destination's PIN code and town on one line. */
+function partiesOf(order: Record<string, unknown> | null): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = isRecord(order?.senderDetails) ? clean(order.senderDetails.sender_name, 200) : '';
   const name = isRecord(order?.receiverDetails) ? clean(order.receiverDetails.receiver_name, 200) : '';
   const destination = isRecord(order?.destinationLocation) ? order.destinationLocation : {};
   const address = [clean(destination.pincode, 20), clean(destination.city, 120)].filter(Boolean).join(' ');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  return { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
  * The reply of `tracking/v2/{number}`: the order and its rows, newest first.
  * An unknown number is an empty list, or no order and no rows. The order and
- * every row kept must name the number asked. The order gives the recipient's
- * name and the destination's PIN code and town.
+ * every row kept must name the number asked. The order gives the sender's and
+ * the recipient's name and the destination's PIN code and town, and the rows of
+ * a round its delivery agent.
  */
 export function parseShreeMaruti(payload: unknown, raw: string): CarrierResult {
   const number = normalizeShreeMarutiNumber(raw);
@@ -198,7 +213,9 @@ export function parseShreeMaruti(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
-    ...recipientOf(order),
+    ...partiesOf(order),
+    // The round of a parcel that went back is its sender's.
+    ...(stage === 'returned' ? {} : courierFields(scans.map(({ agent }) => agent))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

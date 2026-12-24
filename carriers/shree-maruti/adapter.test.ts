@@ -10,6 +10,7 @@ import { normalizeShreeMarutiNumber, parseShreeMaruti } from './parser.js';
 import { shreeMarutiReading, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '99000000000011';
 const IN_TRANSIT = '99000000000022';
@@ -75,9 +76,25 @@ describe('Shree Maruti HTTP adapter', () => {
       ['2026-03-02T11:00:00+05:30', 'order_confirmed', 'registered', 'SAMPLE CITY', 'Shipment Confirmed'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(result).toMatchObject({ receiver_name: 'SAMPLE RECIPIENT', receiver_address: '000002 SAMPLE TOWN' });
-    const rest = { ...result, receiver_name: undefined, receiver_address: undefined };
+    // The placeholder mobile, ten zeros, is nobody's.
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE RECIPIENT', receiver_address: '000002 SAMPLE TOWN',
+      courier_name: 'SAMPLE AGENT' });
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(viewerText(result)).not.toMatch(/SAMPLE (?:AGENT|RECIPIENT)/);
+    const rest = { ...result, sender_name: undefined, receiver_name: undefined, receiver_address: undefined, courier_name: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/SAMPLE (?:AGENT|RECIPIENT|SENDER|ROAD|AREA|LANE|MARKET)|0000000000|example\.com|00000[12]|softdata|updated/i);
+  });
+
+  it('names the agent of the round with their mobile, and nobody once the parcel went back', () => {
+    const onRound = (status: string) => changed('delivered', (body) => {
+      body.statuses = body.statuses.slice(3);
+      Object.assign(body.statuses[0]!, { status, event: status, category: status.toUpperCase(),
+        dpDetails: { daId: '0000', daName: 'SAMPLE undefined | SAMPLE TOWN', daMobile: '9000000001' } });
+    });
+    const round = parseShreeMaruti(onRound('out_for_delivery'), DELIVERED);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'SAMPLE', courier_phone: '9000000001' });
+    expect(viewerText(round)).not.toMatch(/9000000001/);
+    expect(parseShreeMaruti(onRound('rto_delivered'), DELIVERED)).not.toHaveProperty('courier_name');
   });
 
   it('reads an in-transit history, with the hub system’s rows filed under its own number field', () => {
