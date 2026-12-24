@@ -78,6 +78,10 @@ guest tracking client. It is included with the maintainer's approval.
   there it is ready for pickup; at any other office it stays in transit. The post office is
   the scan's location when An Post gives none, and `pickup_point` while that scan is current
   or is the scan right before the current delivery, which is then the collection there.
+  The scan gives the office's name alone. The website's Post Office Locator lists every office with its address,
+  so one more request (`StoreLocator/Search`, with the key the page gives every visitor) completes the
+  `pickup_point` when exactly one office has that name. Two offices of one name, as in Dundrum, or a locator that
+  does not answer leave the name alone.
 - A delivery attempt (code 16) is reworded as the website does, "Your item was delivered"
   when its reason says DELIVERED, else "We attempted to deliver your item", and staged
   accordingly; its activity may then be empty, null or missing. A negated reason ("NOT

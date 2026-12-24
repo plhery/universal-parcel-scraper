@@ -2,12 +2,15 @@ import { BudgetExceededError, CarrierError, ChallengeError, NotFoundError, RateL
 import type { CarrierResult } from '../../core/result/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { AN_POST_LOCATOR_KEY, AN_POST_OFFICES_URL, officeWithAddress } from './office.js';
 import { AN_POST, isAnPostItemNumber, normalizeAnPostNumber, parseAnPostEvents, parseAnPostReference, parseAnPostSummary, type AnPostSummary } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 /** The guest tracking service of the An Post app (ie.anpost.app), behind Azure API Management. */
 export const AN_POST_APP_API = 'https://apim-anpost-anpostmobileapp.anpost.com/TTServicePublic';
 const MAX_BYTES = 256_000;
+/** The most time the post office's address may take, out of the lookup's own. */
+const OFFICES_TIMEOUT_MS = 4_000;
 // Shared guest-tracking application key, distributed with the maintainer's approval.
 const APPLICATION_KEY = '71cb89d5d5c74cf49942cee3447f30f9';
 
@@ -46,10 +49,24 @@ export async function readAnPostApp(raw: string, options: {
     }
     return parseAnPostReference(await post('GetCustItemSummary', { getCustItemSummary: { customerNumbers: [number] } }), number);
   };
+  // The history stands without the address, so a locator that does not answer leaves the office's name.
+  const located = async (result: CarrierResult): Promise<CarrierResult> => {
+    const timeoutMs = Math.min(OFFICES_TIMEOUT_MS, Math.floor(deadline - performance.now()));
+    if (!result.pickup_point || timeoutMs < 500) return result;
+    try {
+      const { bytes } = await fetchBounded(AN_POST_OFFICES_URL, { signal: options.signal, headers: { Accept: 'application/json',
+        'Ocp-Apim-Subscription-Key': AN_POST_LOCATOR_KEY, 'User-Agent': userAgentOf(options.userAgent) },
+      }, { provider: AN_POST, maxBytes: 4_000_000, timeoutMs, fetcher: options.fetcher });
+      return { ...result, pickup_point: officeWithAddress(result.pickup_point, JSON.parse(decodeText(bytes))) };
+    } catch {
+      options.signal.throwIfAborted();
+      return result;
+    }
+  };
   try {
     const summary = await summarize();
     // The history echoes no identity, and answers only the canonical number.
-    return parseAnPostEvents(await post('GetEvents', { getEvents: { barcodeItem: summary.number } }), summary);
+    return await located(parseAnPostEvents(await post('GetEvents', { getEvents: { barcodeItem: summary.number } }), summary));
   } catch (error) {
     // The step's deadline is the budget running out; a cancellation keeps the caller's reason.
     if (options.signal.aborted) {

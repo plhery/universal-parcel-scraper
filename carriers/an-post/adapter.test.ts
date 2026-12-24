@@ -10,6 +10,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { AN_POST_APP_API } from './app.js';
+import { AN_POST_OFFICES_URL, officeWithAddress } from './office.js';
 import { normalizeAnPostNumber, parseAnPostEvents, parseAnPostSummary } from './parser.js';
 import { ATTEMPT_DELIVERED, ATTEMPT_MADE, anPostScanStage, anPostSummaryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -448,6 +449,41 @@ describe('An Post guest history', () => {
     // Taken back out for delivery, the item is no longer collected there.
     const outAgain = scan(4, 'Your item is out for delivery', '2026-03-13T09:00:00');
     expect(parseAnPostEvents(eventsOf([collected, outAgain, ...history]), summaryFor(collected))).not.toHaveProperty('pickup_point');
+  });
+
+  const listed = (Name: string, address: string[], rest: Record<string, unknown> = {}) => ({ Type: 'Post Office', Name, EirCode: 'A00 0000',
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(line => [`Address${line}`, address[line - 1] ?? ''])), Phone: '01-0000000',
+    OpeningHours: 'Mon 09:00 - 17:30', ...rest });
+
+  it('adds the address of the one listed office of that name', () => {
+    // As the locator lists them: the first line is the office's name again, in its own or the usual words.
+    const offices = [listed('SYNTHETIC TOWN', ['SYNTHETIC TOWN POST OFFICE', '1 SYNTHETIC STREET', 'SYNTHETIC TOWN', 'CO. DUBLIN']),
+      listed('SYNTHETIC TOWN POST & PAY', ['Synthetic Town Post & Pay', '2 SYNTHETIC STREET']),
+      listed('SYNTHETIC TOWN', ['SYNTHETIC TOWN POST OFFICE', '1 SYNTHETIC STREET'], { Type: 'POSTBOX' }),
+      listed('TWINNED', ['TWINNED POST OFFICE', 'NORTH ROAD']), listed('TWINNED LIMERICK', ['TWINNED POST OFFICE', 'SOUTH ROAD']),
+      listed('BARE', ['BARE POST OFFICE'])];
+    expect(officeWithAddress('SYNTHETIC TOWN, POST OFFICE', offices))
+      .toBe('SYNTHETIC TOWN, POST OFFICE\n1 SYNTHETIC STREET, SYNTHETIC TOWN, CO. DUBLIN\nA00 0000');
+    expect(officeWithAddress('TWINNED LIMERICK POST OFFICE', offices)).toBe('TWINNED LIMERICK POST OFFICE\nSOUTH ROAD\nA00 0000');
+    // Two offices go by this name, no office by the next, and the last has no address.
+    for (const office of ['TWINNED, POST OFFICE', 'SYNTHETIC, POST OFFICE', 'BARE, POST OFFICE']) expect(officeWithAddress(office, offices)).toBe(office);
+    expect(officeWithAddress('SYNTHETIC TOWN, POST OFFICE', { message: 'none' })).toBe('SYNTHETIC TOWN, POST OFFICE');
+  });
+
+  it('asks the locator only for an item at a post office, and keeps the history when it does not answer', async () => {
+    const office = scan(52, 'Your delivery is in SYNTHETIC TOWN, POST OFFICE', '2026-03-13T08:53:14');
+    const read = async (locator: () => Response, rows: unknown[] = [office, ...eventRows().slice(1)], current: Record<string, unknown> = office) => {
+      const api = service(() => reply(summaryOf([{ ...summaryItem(), status: current.activity, reason: current.reason, date: current.date }])), () => reply(eventsOf(rows)));
+      const fetcher = vi.fn<typeof fetch>(async (input, init) => (String(input) === AN_POST_OFFICES_URL ? locator() : api(input, init)));
+      return { result: await instance(fetcher).track({ number: NUMBER }), asked: fetcher.mock.calls.filter(([input]) => String(input) === AN_POST_OFFICES_URL).length };
+    };
+    const list = [listed('SYNTHETIC TOWN', ['SYNTHETIC TOWN POST OFFICE', '1 SYNTHETIC STREET'])];
+    expect(await read(() => reply(list))).toMatchObject({ asked: 1, result: { current_stage: 'ready_for_pickup',
+      pickup_point: 'SYNTHETIC TOWN, POST OFFICE\n1 SYNTHETIC STREET\nA00 0000' } });
+    for (const refused of [() => reply({ statusCode: 401 }, { status: 401 }), () => reply('<html>', { headers: { 'Content-Type': 'text/html' } })]) {
+      expect(await read(refused)).toMatchObject({ asked: 1, result: { current_stage: 'ready_for_pickup', pickup_point: 'SYNTHETIC TOWN, POST OFFICE' } });
+    }
+    expect((await read(() => reply(list), eventRows(), eventRows()[0])).asked).toBe(0);
   });
 
   it('gives no pickup point for an office that is no post office, a collection notice or a delivery to the door', () => {
