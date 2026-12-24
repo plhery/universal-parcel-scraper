@@ -408,7 +408,7 @@ function domesticObservations(collo: JsonObject, observations: readonly JsonObje
 const DOMESTIC_DETAILS = ['receiver_name', 'receiver_address', 'sender_name', 'weight_kg', 'dimensions_text'] as const;
 
 /** An address as PostNL's page shows it: the street with the house number and its suffix, then the postcode and town. */
-function domesticAddress(address: JsonObject): string[] {
+function shownAddress(address: JsonObject): string[] {
   const [street, number, suffix, postcode, town] = ['street', 'houseNumber', 'houseNumberSuffix', 'postalCode', 'town']
     .map((key) => domesticText(typeof address[key] === 'number' ? String(address[key]) : address[key]));
   return [[street, street && number].filter(Boolean).join(' ') + (street && number && suffix ? `-${suffix}` : ''),
@@ -425,7 +425,7 @@ function domesticDetails(collo: JsonObject): Pick<CarrierResult, (typeof DOMESTI
   const sender = record(record(collo.sender).names);
   const name = domesticText(names.personName) || domesticText(names.companyName);
   const from = domesticText(sender.companyName) || domesticText(sender.personName);
-  const lines = domesticAddress(record(recipient.address));
+  const lines = shownAddress(record(recipient.address));
   const size = record(record(collo.details).dimensions);
   const measured = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
   const grams = measured(size.weight);
@@ -444,7 +444,7 @@ function domesticDetails(collo: JsonObject): Pick<CarrierResult, (typeof DOMESTI
 function retailPoint(collo: JsonObject): string {
   const point = record(collo.retailDeliveryLocation);
   const name = domesticText(point.locationName);
-  return [name, ...domesticAddress(record(point.address))].filter(Boolean).join('\n');
+  return [name, ...shownAddress(record(point.address))].filter(Boolean).join('\n');
 }
 
 /**
