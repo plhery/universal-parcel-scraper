@@ -108,12 +108,22 @@ function weight(shipment: Record<string, unknown>): number | undefined {
   return typeof kg === 'number' && Number.isFinite(kg) && kg > 0 ? kg : undefined;
 }
 
+/** The sides of a guide's only parcel, in the centimetres its fields name; zeros say it was not measured. */
+function dimensions(shipment: Record<string, unknown>): string {
+  const parcels = isRecord(shipment.DetalleBultos) ? shipment.DetalleBultos.Bultos : undefined;
+  const parcel: unknown = Array.isArray(parcels) && parcels.length === 1 ? parcels[0] : undefined;
+  if (!isRecord(parcel)) return '';
+  const sides = [parcel.LargoCm, parcel.AnchoCm, parcel.AltoCm];
+  return sides.every((side) => typeof side === 'number' && Number.isFinite(side) && side > 0) ? `${sides.join(' × ')} cm` : '';
+}
+
 /**
  * The reply of the tracking page's `/api/seguimiento/buscar` for one guide: the
  * current state, the guide's identity and parcels, and its events oldest
  * first. It answers HTTP 200 with an empty list for a guide it does not know.
- * The guide must be the one asked. The recipient's name and delivery address
- * are read; the sender, the payment and the page's own progress step are not.
+ * The guide must be the one asked. The sender's and recipient's names, the
+ * delivery address and a single parcel's sides are read; the payment and the
+ * page's own progress step are not.
  */
 export function parseIntegralPack(payload: unknown, raw: string): CarrierResult {
   const guide = normalizeIntegralPackGuide(raw);
@@ -158,6 +168,8 @@ export function parseIntegralPack(payload: unknown, raw: string): CarrierResult 
   const source = state && state.stage !== scanned?.stage ? state.source : scanned?.stage_source;
   const pickup = pickupPoint(shipment);
   const kg = weight(shipment);
+  const size = dimensions(shipment);
+  const sender = text(shipment, 'Remitente', 160);
   const receiver = text(shipment, 'Destinatario', 160);
   const address = text(shipment, 'DireccionEntrega', 300);
   return {
@@ -167,10 +179,12 @@ export function parseIntegralPack(payload: unknown, raw: string): CarrierResult 
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...(kg !== undefined ? { weight_kg: kg } : {}),
+    ...(size ? { dimensions_text: size } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

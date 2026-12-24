@@ -29,9 +29,9 @@ agencies. Tracked through the lookup its tracking page makes.
 - A parcel the recipient collects at the destination agency keeps that agency's name and
   address as its pickup point.
 - The weight is the reply's total for the guide's parcels, kept when it is positive.
-- The recipient's name and the delivery address are read as the guide gives them. The sender's
-  name, the payment, the parcels' dimensions and the agency's coordinates and phone are not
-  kept.
+- The sender's and recipient's names and the delivery address are read as the guide gives them,
+  with the sides of a guide's only parcel when it was measured. The payment, the size name and the
+  agency's coordinates and phone are not kept.
 
 ## Limitations
 
