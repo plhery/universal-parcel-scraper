@@ -11,6 +11,7 @@ import { normalizeExelotNumber, parseExelot } from './parser.js';
 import { exelotStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'XLT000000001';
 const PICKUP = 'XLT000000002';
@@ -81,7 +82,8 @@ describe('Exelot HTTP adapter', () => {
     const result = parseExelot(parcels('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered (Left with Dana Example, 050-0000000)', last_update: '2026-03-03T10:47:21Z', delivered_at: '2026-03-03T10:47:21Z',
-      destination_country: 'IL', receiver_address: '"7" Sampleville IL' });
+      destination_country: 'IL', receiver_address: '"7" Sampleville IL', signed_by: 'Dana Example', delivery_note: 'Please call Dana Example before noon' });
+    expect(viewerText(result)).not.toMatch(/Dana|050-0000000|noon|Sampleville/);
     expect(result).not.toHaveProperty('timezone');
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.provider_code, event.stage]))
@@ -101,9 +103,20 @@ describe('Exelot HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
   });
 
-  it('keeps no masked contact, sender address, remark, order, origin district or partner link', () => {
+  it('names who took a parcel only once it is delivered, and from a note that names someone', () => {
+    const noted = (message: string, change: (rows: Record<string, unknown>[]) => void = () => {}) => parseExelot(changed('delivered', (parcel) => {
+      const rows = parcel.statusHistory as Record<string, unknown>[];
+      rows[0]!.message = message;
+      change(rows);
+    }), DELIVERED).signed_by;
+    expect(noted('Left with Dana Example')).toBe('Dana Example');
+    for (const message of ['Left at the door', 'Left with 050-0000000', '']) expect(noted(message), message).toBeUndefined();
+    expect(noted('Left with Dana Example', (rows) => { rows[0]!.statusCode = '50'; })).toBeUndefined();
+  });
+
+  it('keeps no masked contact, sender address, order, origin district or partner link', () => {
     const text = JSON.stringify(parseExelot(parcels('delivered'), DELIVERED)) + JSON.stringify(parseExelot(parcels('ready-for-pickup'), PICKUP));
-    for (const kept of ['050****', 'example.com', 'noon', 'Samplecounty', 'Sample Couriers', 'couriers.example',
+    for (const kept of ['050****', 'example.com', 'Samplecounty', 'Sample Couriers', 'couriers.example',
       'opaque', 'Flight XX', 'Example Road', 'Synthetic sub text', 'bakery', '31.0000', '09:00', 'homeDelivery', 'pickupPoint']) {
       expect(text, kept).not.toContain(kept);
     }

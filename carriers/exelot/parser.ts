@@ -96,6 +96,15 @@ function scan(row: unknown, destination: string): { timestamp: number; event: Ca
   } };
 }
 
+// Who took a delivered parcel, in the courier's note on it: "Left with <name>, <phone>". The phone is theirs, and is not read apart.
+const LEFT_WITH = /^Left with\s+(\p{L}[\p{L}\p{M} .'’-]{1,79}?)\s*(?:,|$)/iu;
+
+/** Who took the parcel, from the newest delivery's note. */
+function signerOf(rows: readonly unknown[], delivery: number): string {
+  const row = rows[delivery];
+  return isRecord(row) ? LEFT_WITH.exec(clean(row.message, 200))?.[1] ?? '' : '';
+}
+
 /** The pickup point the page shows: its name, then its street and town. */
 function pickupPoint(value: unknown): string | undefined {
   if (!isRecord(value)) return undefined;
@@ -135,12 +144,15 @@ export function parseExelot(payload: unknown, raw: string): CarrierResult {
   if (!history.length) throw new NoHistoryError(PROVIDER, 'Exelot has no scans for the parcel yet', { reason: 'listed' });
   const destination = clean(parcel.destinationCountry, 3).toUpperCase();
   // Newest first; scans at the same instant keep the reply's order.
-  const events = history.map((row, index) => ({ ...scan(row, destination), index }))
-    .sort((a, b) => b.timestamp - a.timestamp || a.index - b.index)
-    .map(({ event }) => event);
+  const scans = history.map((row, index) => ({ ...scan(row, destination), index }))
+    .sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
+  const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const signer = delivery ? signerOf(history, scans.find(({ event }) => event === delivery)!.index) : '';
+  // What the parcel's remark asks of the courier, "Please call … before noon".
+  const remark = clean(parcel.publicRemark, 300);
   const pickup = pickupPoint(parcel.pudoPoint);
   const address = events.find((event) => event.location && atRecipient(event.provider_code, event.stage ?? undefined))?.location;
   return {
@@ -151,6 +163,8 @@ export function parseExelot(payload: unknown, raw: string): CarrierResult {
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(/\p{L}/u.test(remark) ? { delivery_note: remark } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

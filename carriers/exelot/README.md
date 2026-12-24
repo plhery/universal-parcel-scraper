@@ -40,9 +40,11 @@ tracker page makes.
   attempt: those happen at the recipient's address, and their place is kept as Exelot names
   it, part of that address included, and is also the recipient's address.
 - A scan's `message`, such as whom the parcel was left with, follows its wording in brackets.
+  "Left with <name>, <phone>" on a delivery gives `signed_by`, without the phone.
+- The parcel's remark, what it asks of the courier, is `delivery_note`.
 - The pickup point the page shows is kept with its name, street and town.
-- The remark, the buyer's masked email and phone, the order number, the origin district, and
-  the delivery partner's name, number and link are not kept.
+- The buyer's masked email and phone, the order number, the origin district, and the delivery
+  partner's name, number and link are not kept.
 
 ## Limitations
 
