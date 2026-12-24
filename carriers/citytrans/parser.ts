@@ -82,6 +82,13 @@ function wording(value: unknown): string {
   return '';
 }
 
+/** Where the shipment goes: its street, then its postcode and town. The recipient's name is not in the reply. */
+function addressOf(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const part = (field: unknown, max: number) => (typeof field === 'number' ? String(field) : text(field, max));
+  return [part(value.Strasse, 120), [part(value.Plz, 12), part(value.Ort, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+}
+
 /** One of the shipment's numbers, as the reply gives it, text or a number. */
 function shipmentNumber(value: unknown): string {
   if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return String(value);
@@ -90,7 +97,7 @@ function shipmentNumber(value: unknown): string {
 
 /**
  * The handler's reply for one number: the shipment's statuses newest first, staged by their wording, and its
- * delivery window while it is not delivered. The reply must name the number among the shipment's three.
+ * delivery window while it is not delivered, and its delivery address. The reply must name the number among the shipment's three.
  */
 export function parseCitytransReply(body: string, raw: string): CarrierResult {
   const number = normalizeCitytransNumber(raw);
@@ -140,6 +147,7 @@ export function parseCitytransReply(body: string, raw: string): CarrierResult {
   const window = isRecord(shipment.DeliveryDate) && stage !== 'delivered'
     ? windowEstimate(shipment.DeliveryDate.From, shipment.DeliveryDate.To)
     : { expected_delivery: null };
+  const address = addressOf(shipment.DeliveryAddress);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -147,6 +155,7 @@ export function parseCitytransReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...window,
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

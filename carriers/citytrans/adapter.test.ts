@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseCitytransReply } from './parser.js';
 
@@ -13,7 +14,7 @@ const withShipment = (fields: Record<string, unknown>) => JSON.stringify({ ...re
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Citytrans', () => {
-  it('reads the statuses newest first at their wall clocks, once each, staged by the shared wording rules, and leaves the places out', () => {
+  it('reads the statuses newest first at their wall clocks, once each, staged by the shared wording rules, with the delivery address and not the loading one', () => {
     const result = parseCitytransReply(found, ' ct2026000001 ');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2026-03-13T10:17:31', 'Zugestellt', 'delivered'],
@@ -22,9 +23,12 @@ describe('Citytrans', () => {
       ['2026-03-11T16:05:00', 'Auftrag erstellt', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Zugestellt', last_update: null,
-      last_update_local: '2026-03-13T10:17:31', expected_delivery: null });
+      last_update_local: '2026-03-13T10:17:31', expected_delivery: null, receiver_address: 'Musterweg 2\n3011 Bern' });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Beispielstrasse|Musterweg|8952|3011|Schlieren|Bern/);
+    expect(JSON.stringify(result)).not.toMatch(/Beispielstrasse|8952|Schlieren/);
+    expect(viewerText(result)).not.toMatch(/Musterweg|3011/);
+    expect(parseCitytransReply(withShipment({ DeliveryAddress: { Strasse: '', Plz: 3011, Ort: 'Bern' } }), 'CT2026000001').receiver_address).toBe('3011 Bern');
+    expect(parseCitytransReply(withShipment({ DeliveryAddress: null }), 'CT2026000001')).not.toHaveProperty('receiver_address');
   });
 
   it('finds the shipment by any of its three numbers, and reads its delivery window until it is delivered', () => {

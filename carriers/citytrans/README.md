@@ -17,8 +17,8 @@ The "Sendungsverfolgung" bar on the home page posts the number, with no sign-in,
 the site's WordPress handler: `POST https://www.citytrans.ch/wp-admin/admin-ajax.php` with `action`
 `get_data` and the number as `data`. The handler relays Citytrans's tracking service: its reply carries
 the service's status code and the shipment as JSON text in `body`. The adapter reads the shipment's
-statuses, with their time and German wording, and its delivery window. A lookup that fails to reach
-the site or hangs gets one more try.
+statuses, with their time and German wording, its delivery window and its delivery address. A lookup
+that fails to reach the site or hangs gets one more try.
 
 - An empty shipment, `{}`, is a number the service does not hold: not found. The page then shows
   nothing.
@@ -32,8 +32,8 @@ the site or hangs gets one more try.
 - Statuses carry no codes, so the shared wording rules stage them.
 - The page reads a status's time on the browser's clock. A time without an offset is kept as a wall
   clock.
-- The delivery window is the estimate until a status says delivered. The loading window and both
-  addresses are left out.
+- The delivery window is the estimate until a status says delivered. The loading window and the
+  loading address are left out.
 - No public number is known, so the found reply is synthetic, in the layout the home page's script
   reads, and no rule offers Citytrans.
 

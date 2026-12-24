@@ -49,13 +49,13 @@
       "status",
       "history",
       "scan_times",
-      "eta_window"
+      "eta_window",
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "departure_date",
       "sender_address",
-      "recipient_address",
-      "postcodes",
       "customer_reference"
     ],
     "unavailable": [
