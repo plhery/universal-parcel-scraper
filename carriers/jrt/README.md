@@ -85,6 +85,11 @@ is needed.
   under the place alone when one comes at that clock. Where every copy under the place alone came an
   hour early, as at the delivering post office, a row there with no other copy, the delivery
   included, is moved on the hour too: its state's main zone would misdate a town on another clock.
+- A write of USPS's scans can take Central time for Indiana, which puts its rows there an hour late.
+  Where USPS's sentence in that write states the facility's clock, its rows in that state are read on
+  it, except those to the second, which the same write gives right
+  ([usps-rows.ts](../gzyl/usps-rows.ts)). USPS's acceptance at a town and its state's code is on the
+  platform's clock, unlike GOFO's scans under such a place.
 - The line into the United States can end with GOFO instead. The tracker copies GOFO's scans in
   GOFO's English under the town and its state's code ("EXAMPLE TOWN,IL"), and GOFO's label
   ("Shipping Label Created") without a place, at the digits GOFO's own reply gives: a station GOFO

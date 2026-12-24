@@ -463,6 +463,32 @@ describe('JRT tracking adapter', () => {
     expect(dateJrtRows(alone).events).toEqual(alone.events);
   });
 
+  it('reads USPS’s rows of a write that took Central time for Indiana on the facility’s clock its sentence states, and a scan to the minute over its copy to the second', () => {
+    // Live shape: the write of 12:20 puts Indiana's rows an hour late, its row to the second excepted.
+    const [hub, office, plant] = ['EXAMPLE HUB IN DISTRIBUTION CENTER', 'EXAMPLE TOWN, IN, 46200', 'SAMPLE CITY IL LOGISTICS CENTER'];
+    const departed = `Departed USPS Facility -> Your item departed our USPS facility in ${hub} on March 6, 2026 at 3:14 am. The item is currently in transit to the destination.`;
+    const payload = fixture('track-gofo') as { data: { trackDetails: Record<string, string>[] }[] }[];
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, location: string, date: string, created: string) =>
+      ({ ...details[0]!, track_content: content, track_location: location, track_date: date, track_createdate: created });
+    details.splice(0, 1,
+      row('Out for Delivery, Expected Delivery by 5:50pm', office, '2026-03-06 20:38:24', '2026-03-07 12:20:09'),
+      row('Arrived at Post Office', office, '2026-03-06 19:45:00', '2026-03-07 12:20:09'),
+      row(departed, hub, '2026-03-06 17:14:00', '2026-03-07 12:20:09'),
+      row('Departed USPS Facility', plant, '2026-03-05 19:57:42', '2026-03-07 12:20:09'),
+      row('Departed USPS Facility', plant, '2026-03-05 19:57:00', '2026-03-05 22:20:09'),
+      // USPS's scan at a town and its state's code is on the platform's clock, unlike GOFO's there.
+      row('Accepted at USPS Facility', 'EXAMPLE TOWN, IL', '2026-03-05 14:14:00', '2026-03-05 22:20:09'));
+    const result = parseJrtTrack(payload, 'UP0000000000000004', Date.parse('2026-03-08T00:00:00Z'))!;
+    expect(dateLocalClocks('jrt-express', result).events!.slice(0, 5).map(({ time, time_zone, time_zone_basis, location }) => [time, time_zone, time_zone_basis, location])).toEqual([
+      ['2026-03-06T20:38:24+08:00', undefined, undefined, office],
+      ['2026-03-06T05:45:00-05:00', 'America/New_York', 'carrier', office],
+      ['2026-03-06T03:14:00-05:00', 'America/New_York', 'carrier', hub],
+      ['2026-03-05T19:57:00+08:00', undefined, undefined, plant],
+      ['2026-03-05T14:14:00+08:00', undefined, undefined, 'EXAMPLE TOWN, IL'],
+    ]);
+  });
+
   it('reads UPS’s access point note on UPS’s wall clock, as its other rows', () => {
     const payload = fixture('track-ups') as { data: { consigneeCountry: string; trackDetails: Record<string, string>[] }[] }[];
     const record = payload[0]!.data[0]!;

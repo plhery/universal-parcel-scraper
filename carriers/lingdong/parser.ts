@@ -1,11 +1,10 @@
 import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { comparablePlace } from '../../core/result/repeats.js';
-import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { dateHualeiGofoRows, hualeiGofoStationClock, isHualeiUpsRow, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateHualeiDpdRows, hualeiBritishClock, hualeiColissimoClock, hualeiGofoFranceClock, isHualeiDpdScan } from '../gzyl/europe-rows.js';
-import { HUALEI_ZONE, hualeiDpdRow, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
-import { uspsScanZone } from '../usps/clock.js';
+import { hualeiDpdRow, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { hualeiUspsMisreadClock, hualeiUspsWallClock, isEchoedRow, withoutHualeiUspsCopies } from '../gzyl/usps-rows.js';
 import { isLingdongArrivalForecast, isLingdongFlightBooked, lingdongShown, lingdongStage, repeatsLingdongRow } from './status.js';
 
 export const PROVIDER = 'Lingdong International';
@@ -39,40 +38,14 @@ export function withoutLingdongUpsCopies(result: CarrierResult): CarrierResult {
 
 // USPS's scan at a town, under the town, its state and its ZIP code ("EXAMPLE TOWN, IL 00000").
 const USPS_TOWN = /,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/;
-// The zone some of the platform's writes take for every US facility's wall clock.
-const EASTERN = 'America/New_York';
-// The tracker's echo of a row's English after it: "Accepted at USPS Facility(中文:Accepted at USPS Facility)".
-const ECHO = /\(中文:.*\)$/s;
-const minute = (time: string, zone: string) => DateTime.fromISO(time, { setZone: true }).setZone(zone).toFormat("yyyy-LL-dd'T'HH:mm");
-// USPS's status, before its sentence and the echo.
-const uspsStatus = (description: string) => normalizeStatusWording(description.replace(ECHO, '').split(' -> ')[0]!);
 
-/**
- * The result without the copies of USPS's scans the platform wrote on another clock. It writes USPS's
- * wall clocks on Beijing time from the facility's zone, but some of its writes take Eastern time for
- * every facility, so a scan at a Chicago facility comes again an hour early, and the rows it echoes
- * after their English keep the facility's wall clock, half a day early on Beijing time. A row whose
- * instant shows, on Eastern time, or on Beijing time for an echoed row, the wall clock that a row of
- * the same status at that place, written at another time, shows on the place's zone is that row's copy.
- */
-export function withoutLingdongMisreadUspsCopies(result: CarrierResult): CarrierResult {
-  const events = result.events ?? [];
-  const platform = (event: CarrierEvent) => Boolean(event.time) && !event.time_zone && !US_COUNTRY.test(event.location ?? '');
-  const copy = (event: CarrierEvent) => {
-    const zone = platform(event) && event.location ? uspsScanZone(event.location) : null;
-    if (!zone) return false;
-    const misread = ECHO.test(event.description ?? '') ? HUALEI_ZONE : EASTERN;
-    const [shown, status] = [minute(event.time!, misread), uspsStatus(event.description ?? '')];
-    return events.some((other) => other !== event && platform(other) && other.location === event.location
-      && other.written_at !== event.written_at && minute(other.time!, zone) === shown && minute(other.time!, misread) !== shown
-      && uspsStatus(other.description ?? '') === status);
-  };
-  return events.some(copy) ? { ...result, events: events.filter((event) => !copy(event)) } : result;
-}
+/** The clock of a USPS scan that is not on Beijing time from its facility's zone: the rows the tracker echoes keep the facility's. */
+const uspsClock = (row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null =>
+  hualeiUspsWallClock(row, rows, ({ content }) => isEchoedRow(content)) ?? hualeiUspsMisreadClock(row, rows);
 
 /** The shared client's result with GOFO's rows on GOFO's clocks, and each UPS and USPS scan once. */
 export const lingdongResult = (result: CarrierResult): CarrierResult =>
-  withoutLingdongMisreadUspsCopies(withoutLingdongUpsCopies(dateHualeiGofoRows(dateHualeiDpdRows(result))));
+  withoutHualeiUspsCopies(withoutLingdongUpsCopies(dateHualeiGofoRows(dateHualeiDpdRows(result))));
 
 // The line into the United States ends with GOFO, whose scans the tracker copies on GOFO's clocks, as JRT's does,
 // with UPS, whose scans it copies in Chinese on UPS's wall clock, or with USPS, whose scans it writes on Beijing time,
@@ -84,7 +57,7 @@ export const lingdongResult = (result: CarrierResult): CarrierResult =>
 export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER, origin: LINGDONG_ORIGIN, stage: lingdongStage, returnArrives: true,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
   rowBrand: hualeiDpdRow,
-  clock: (row, rows) => hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
+  clock: (row, rows) => uspsClock(row, rows) ?? hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
     && (isHualeiUsPartnerRow(row.content, row.location) || isHualeiUpsRow(row.content) || UPS_TOWN.test(row.location.trim()))) ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform'),
   notice: (_code, wording) => isLingdongFlightBooked(wording) || isLingdongArrivalForecast(wording) };
 

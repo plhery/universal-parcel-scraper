@@ -373,6 +373,91 @@ describe('Lingdong International tracking adapter', () => {
     expect(alone!.time_zone).toBeUndefined();
   });
 
+  describe('USPS’s scans the tracker echoes, whose clock the platform wrote unread', () => {
+    // Newest first, as the tracker lists them.
+    const read = (...rows: readonly (readonly [content: string, place: string, clock: string, written: string])[]) => {
+      const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+      const details = payload[0]!.data[0]!.trackDetails;
+      details.unshift(...rows.map(([content, place, clock, written]) => ({ ...details[0]!, track_content: content, track_kind: '',
+        track_location: place, track_date: clock, track_createdate: written })));
+      const result = dateLocalClocks('lingdong', parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-20T00:00:00Z'))!);
+      return { ...result, scans: result.events!.slice(0, -2).map(({ time, time_zone, location, description }) => [time, time_zone, location, description]) };
+    };
+    const echoed = (wording: string) => `${wording}(中文:${wording})`;
+    const NEXT = 'In Transit to Next Facility';
+    const CITY = 'SAMPLE CITY NY DISTRIBUTION CENTER';
+    const FLORIDA = 'EXAMPLE TOWN FL DISTRIBUTION CENTER';
+    const ILLINOIS = 'EXAMPLE TOWN IL DISTRIBUTION CENTER';
+    const left = (place: string, clock: string) => `Departed USPS Facility -> Your item departed our USPS facility in ${place} on March 7, 2026 at ${clock}. `
+      + 'The item is currently in transit to the destination.';
+
+    it('keeps the platform’s row of a scan it also lists echoed, with the country after the place and to the second', () => {
+      const result = read(
+        [echoed('Arrived at USPS Facility'), `${CITY}, US`, '2026-03-07 19:35:49', '2026-03-08 14:03:49'],
+        ['Arrived at USPS Facility', CITY, '2026-03-08 08:35:00', '2026-03-08 09:57:07'],
+        [`In Transit, Arriving On Time -> ${NEXT_FACILITY}`, '', '2026-03-07 22:48:00', '2026-03-07 23:35:18'],
+        [echoed(NEXT), 'US', '2026-03-07 09:48:00', '2026-03-08 14:03:49'],
+        [left(CITY, '5:58 am'), CITY, '2026-03-07 18:58:00', '2026-03-07 23:35:18'],
+        [echoed(left(CITY, '5:58 am')), `${CITY}, US`, '2026-03-07 05:58:50', '2026-03-08 14:03:49']);
+      expect(result.scans).toEqual([
+        ['2026-03-08T08:35:00+08:00', undefined, CITY, 'Arrived at USPS Facility'],
+        ['2026-03-07T22:48:00+08:00', undefined, undefined, `In Transit, Arriving On Time -> ${NEXT_FACILITY}`],
+        ['2026-03-07T18:58:00+08:00', undefined, CITY, left(CITY, '5:58 am')],
+      ]);
+      expect(result.last_update).toBe('2026-03-08T08:35:00+08:00');
+    });
+
+    it('dates one it lists only echoed on the facility’s zone, and a move between two on that of the facility before it', () => {
+      const written = '2026-03-08 14:03:49';
+      expect(read(
+        [echoed('Out for Delivery'), 'EXAMPLE TOWN, IL 00000, US', '2026-03-07 08:10:00', written],
+        [echoed(NEXT), 'US', '2026-03-07 04:20:00', written],
+        [echoed('Departed USPS Facility'), `${ILLINOIS}, US`, '2026-03-07 03:15:20', written],
+        [echoed(NEXT), 'US', '2026-03-06 21:05:00', written],
+        [echoed('Arrived at USPS Facility'), CITY, '2026-03-06 20:51:00', written],
+        [echoed(NEXT), 'US', '2026-03-06 19:00:00', written]).scans.map(([time, zone]) => [time, zone])).toEqual([
+        ['2026-03-07T08:10:00-06:00', 'America/Chicago'], ['2026-03-07T04:20:00-06:00', 'America/Chicago'], ['2026-03-07T03:15:20-06:00', 'America/Chicago'],
+        ['2026-03-06T21:05:00-05:00', 'America/New_York'], ['2026-03-06T20:51:00-05:00', 'America/New_York'], ['2026-03-06T19:00:00-05:00', 'America/New_York']]);
+    });
+
+    it('leaves the tracker’s own echoed rows, and a move no facility dates, on Beijing time', () => {
+      expect(read(['包裹已交付邮局(中文:包裹已交付邮局)', 'US', '2026-03-07 15:01:59', '2026-03-08 14:43:06'],
+        [echoed(NEXT), 'US', '2026-03-07 04:20:00', '2026-03-08 14:03:49']).scans.map(([time, zone]) => [time, zone]))
+        .toEqual([['2026-03-07T15:01:59+08:00', undefined], ['2026-03-07T04:20:00+08:00', undefined]]);
+    });
+
+    it('reads a write’s rows at a facility on the zone it took for that facility, as USPS’s sentence there tells', () => {
+      // Central time in Florida, for the arrival of the same write too; a later write of Eastern time, and one without the sentence, are copies.
+      expect(read(
+        ['Departed USPS Facility', FLORIDA, '2026-03-07 19:08:00', '2026-03-10 07:57:07'],
+        [left(FLORIDA, '5:08 am'), FLORIDA, '2026-03-07 19:08:00', '2026-03-07 19:46:15'],
+        [left(FLORIDA, '5:08 am'), FLORIDA, '2026-03-07 18:08:00', '2026-03-09 22:21:06'],
+        ['Arrived at USPS Facility', FLORIDA, '2026-03-07 16:59:00', '2026-03-07 19:46:15'],
+        [echoed('Departed USPS Facility'), `${FLORIDA}, US`, '2026-03-07 05:08:03', '2026-03-08 16:18:25'],
+        // Another facility's row of that write stays: the platform took its own zone there.
+        ['Departed USPS Facility', CITY, '2026-03-07 03:58:00', '2026-03-07 19:46:15'],
+        [echoed('Arrived at USPS Facility'), `${FLORIDA}, US`, '2026-03-07 02:59:11', '2026-03-08 16:18:25']).scans).toEqual([
+        ['2026-03-07T05:08:00-05:00', 'America/New_York', FLORIDA, left(FLORIDA, '5:08 am')],
+        ['2026-03-07T02:59:00-05:00', 'America/New_York', FLORIDA, 'Arrived at USPS Facility'],
+        ['2026-03-07T03:58:00+08:00', undefined, CITY, 'Departed USPS Facility'],
+      ]);
+      // Eastern time in Illinois.
+      expect(read([left(ILLINOIS, '5:08 am'), ILLINOIS, '2026-03-07 18:08:00', '2026-03-07 19:46:15']).scans[0]!.slice(0, 2))
+        .toEqual(['2026-03-07T05:08:00-06:00', 'America/Chicago']);
+    });
+
+    it('keeps the echoed row of a scan in Florida whose copy, an hour late, no sentence tells', () => {
+      expect(read(
+        ['Arrived at USPS Facility', FLORIDA, '2026-03-07 16:59:00', '2026-03-07 19:46:15'],
+        [echoed('Arrived at USPS Facility'), `${FLORIDA}, US`, '2026-03-07 02:59:11', '2026-03-08 16:18:25']).scans.map(([time]) => time))
+        .toEqual(['2026-03-07T02:59:11-05:00']);
+      // In a state the platform reads right, an arrival an hour after another is another scan.
+      expect(read(
+        ['Arrived at USPS Facility', CITY, '2026-03-07 16:59:00', '2026-03-07 19:46:15'],
+        [echoed('Arrived at USPS Facility'), `${CITY}, US`, '2026-03-07 02:59:11', '2026-03-08 16:18:25']).scans).toHaveLength(2);
+    });
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });

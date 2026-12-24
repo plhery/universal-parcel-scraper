@@ -240,6 +240,35 @@ describe('Huaya Express tracking adapter', () => {
     expect(delivered.events![0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
   });
 
+  it('dates USPS’s rows on the wall clock of the facility each names, and a move between two on that of the one before it', () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, created: string, content: string, location: string) =>
+      ({ ...template, track_date: date, track_createdate: created, track_content: content, track_location: location, track_kind: '' });
+    record.consigneeCountry = 'US';
+    // Newest first, with the platform's 4-hourly polls. The sentence states the clock its row carries.
+    record.trackDetails = [
+      row('2026-12-04 06:10:00', '2026-12-04 22:43:08', 'Out for Delivery', 'EXAMPLE TOWN, IL 60000'),
+      row('2026-12-03 23:40:00', '2026-12-04 14:43:05', 'In Transit to Next Facility', ''),
+      row('2026-12-03 20:18:00', '2026-12-04 10:43:05', 'Departed USPS Facility -> Your item departed our USPS facility in SAMPLE CITY IL DISTRIBUTION CENTER on December 3, 2026 at 8:18 pm.', 'SAMPLE CITY IL DISTRIBUTION CENTER'),
+      row('2026-12-02 21:05:00', '2026-12-03 10:43:05', 'Accepted at USPS Facility', 'EXAMPLE HUB NY DISTRIBUTION CENTER'),
+      row('2026-12-01 10:00:00', '2026-12-01 10:00:09', 'It has been handed over to the service provider.', ''),
+    ];
+    const read = () => dateLocalClocks('huaya-express', parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-04T16:00:00Z'))!).events!
+      .map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis]);
+    expect(read()).toEqual([
+      ['2026-12-04T06:10:00-06:00', 'America/Chicago', 'carrier'],
+      ['2026-12-03T23:40:00-06:00', 'America/Chicago', 'carrier'],
+      ['2026-12-03T20:18:00-06:00', 'America/Chicago', 'carrier'],
+      ['2026-12-02T21:05:00-05:00', 'America/New_York', 'carrier'],
+      ['2026-12-01T10:00:00+08:00', undefined, undefined],
+    ]);
+    // On a record that never names USPS the same words can be another carrier's.
+    record.trackDetails.splice(2, 2);
+    expect(read()[1]).toEqual(['2026-12-03T23:40:00+08:00', undefined, undefined]);
+  });
+
   it('dates Colissimo’s rows under "FR" on the Paris clock, and keeps the tracker’s own Chinese rows abroad on Beijing’s', () => {
     const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
     const record = reply[0].data[0];

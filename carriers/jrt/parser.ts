@@ -8,6 +8,7 @@ import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { dateHualeiGofoRows, dateWallClocks, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows } from '../gzyl/jt-mexico-rows.js';
 import { dateHualeiDpdRows, hualeiGofoFranceClock, isHualeiDpdScan } from '../gzyl/europe-rows.js';
+import { hualeiUspsMisreadClock, namesUsps, withoutHualeiUspsCopies } from '../gzyl/usps-rows.js';
 import {
   hualeiDpdRow, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock,
 } from '../gzyl/hualei.js';
@@ -61,7 +62,10 @@ function jrtClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   if (isJrtRoyalMailAdvice(content, location)) return BRITISH_CLOCK;
   const canadaPost = canadaPostClock(row, rows, destination);
   if (canadaPost) return canadaPost;
-  return hualeiGofoFranceClock(row) ?? (isJrtUpsRow(content, location) || isHualeiUsPartnerRow(content, location) || isJrtDhlRow(content, location)
+  const misread = hualeiUspsMisreadClock(row, rows);
+  if (misread) return misread;
+  // USPS's scan at a town and its state's code is on the platform's clock, as its others are; GOFO's keeps the town's.
+  return hualeiGofoFranceClock(row) ?? (isJrtUpsRow(content, location) || (isHualeiUsPartnerRow(content, location) && !namesUsps(content)) || isJrtDhlRow(content, location)
     || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null || isHualeiDpdScan(row, rows) || isFedexScan(row, rows) ? 'wall' : 'platform');
 }
 
@@ -198,7 +202,7 @@ export function dateJrtUspsCopies(result: CarrierResult): CarrierResult {
 export function dateJrtRows(result: CarrierResult): CarrierResult {
   const dated = dateHualeiGofoRows(dropJrtCanadaCopies(dateJrtCanadaRows(dateJrtJtMexicoRows(dateHualeiDpdRows(dateJrtDhlRows(result))))));
   const unmoved = new Set(dated.events);
-  return dateJrtUspsSentences(dateJrtUspsCopies(dated), (event) => unmoved.has(event));
+  return withoutHualeiUspsCopies(dateJrtUspsSentences(dateJrtUspsCopies(dated), (event) => unmoved.has(event)));
 }
 
 export const normalizeJrtNumber = (raw: string): string => normalizeHualeiNumber(raw, PROVIDER);

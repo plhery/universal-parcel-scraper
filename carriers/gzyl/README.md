@@ -118,8 +118,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   the destination's own clock allows, and on the destination's clock some delivery rows would be
   written before they happened. Every row is read on Beijing time, as on the other tenants
   except Mayi Yinfu, where a row copied from the delivering carrier without a place can come on
-  that carrier's clock, and [Kun Express](../kun-express/README.md), whose rows copied from USPS
-  are on the facility's clock. Each scan keeps the platform's clock when its row was written as
+  that carrier's clock, and rows copied from USPS, which [Kun Express](../kun-express/README.md) and
+  [Huaya Express](../huaya-express/README.md) keep on the facility's clock and other tenants on both
+  ([usps-rows.ts](usps-rows.ts)). Each scan keeps the platform's clock when its row was written as
   `written_at`, from the track interface: a row written as it happens is written minutes after
   its clock, so stored rows show which clock a destination's rows are on.
 - One feed of the last mile's scans is off that clock on any tenant that has not judged the row: the rows in

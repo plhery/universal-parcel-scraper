@@ -1,23 +1,32 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
+import { hualeiUspsWallClock } from '../gzyl/usps-rows.js';
 import { huayaStage, huayaUsStateZone, isHuayaAnnouncement, isHuayaCttExpressNotice, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow,
   isHuayaItalianRow, isHuayaLastMileEnd, isHuayaNotice, isHuayaPostnlRow, isHuayaUkRow, isHuayaUsRow } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
+
+/** A row's clock: the platform's, or that of the delivering carrier the tracker copies the row from. USPS's rows keep the facility's, as its sentences state. */
+function huayaClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
+  const { content, location } = row;
+  if (isHuayaCttExpressNotice(content)) return { zone: 'Europe/Madrid', basis: 'carrier' };
+  if (isHuayaPostnlRow(content, location)) return { zone: 'Europe/Amsterdam', basis: 'carrier' };
+  return hualeiUspsWallClock(row, rows, () => true) ?? (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
+    || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
+    || isHuayaGofoRow(content, location) || isHuayaLastMileEnd(content, location) ? 'wall' : 'platform');
+}
+
 export const HUAYA: HualeiTenant = {
   carrier: 'huaya-express', provider: PROVIDER, origin: HUAYA_ORIGIN, stage: huayaStage, returnArrives: true,
   notice: (_code, wording) => isHuayaNotice(wording),
   // The delivering carrier's announcement is copied at the destination's code, where the parcel has not been yet.
   split: (content, location) => ({ content, location: isHuayaAnnouncement(content) ? '' : location }),
-  clock: ({ content, location }) => (isHuayaCttExpressNotice(content) ? { zone: 'Europe/Madrid', basis: 'carrier' }
-    : isHuayaPostnlRow(content, location) ? { zone: 'Europe/Amsterdam', basis: 'carrier' } : isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
-    || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
-    || isHuayaGofoRow(content, location) || isHuayaLastMileEnd(content, location) ? 'wall' : 'platform'),
+  clock: huayaClock,
 };
 
 // The Italian last mile writes its rows on Italy's clock: each was written at the platform's next 4-hourly
