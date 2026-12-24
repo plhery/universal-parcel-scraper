@@ -35,8 +35,8 @@ Macedonia, through the lookup its tracking page on posta.com.mk makes.
   relays the notes. Office names stay as written. The page shows a delivered item's note in Cyrillic.
 - An arrival at an inward office of exchange gives the destination country.
 - For some items the service gives a delivery record instead of scans, which reads as known
-  without history. The record's recipient name and address, and the postman's name on newer
-  delivery rows, are never read. Next offices and dispatch numbers are dropped too.
+  without history. Beside scans, the record gives the recipient's name and address. Newer delivery
+  rows name the postman (`courier_name`). Next offices and dispatch numbers are dropped.
 
 ## Limitations
 

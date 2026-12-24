@@ -12,13 +12,14 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { carrierScan } from '../../providers/shared/scans.js';
 import { postaNorthMacedoniaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'ZZ000000014DE';
 const IN_TRANSIT = 'ZZ000000028MK';
 const WITHOUT_HISTORY = 'ZZ000000031IT';
 const UNKNOWN = 'ZZ000000045MK';
-// The postman, the recipient, postcodes and dispatch numbers never reach the result.
-const PRIVATE = /Primer Primerovski|PRIMER|PRIMERNA|99\d\d|DE-99999|DEXMP|1234|\bPV\b/;
+// Postcodes of offices, next offices and dispatch numbers never reach the result, and the recipient no error.
+const PRIVATE = /PRIMER|PRIMERNA|99\d\d|DE-99999|DEXMP|1234|\bPV\b/;
 
 type Row = Record<string, unknown>;
 const text = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -53,7 +54,8 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
     const result = parsePostaNorthMacedonia(rows('delivered.json'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Ispora~ana', last_update: null, last_update_local: '2026-06-04T11:25:00', expected_delivery: null,
-      destination_country: 'MK' });
+      destination_country: 'MK', courier_name: 'Primer Primerovski' });
+    expect(viewerText(result)).not.toMatch(/Primerovski/);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-06-04T11:25:00', 'Ogle~evo-Dostava', 'Ispora~ana', 'delivered'],
@@ -139,9 +141,13 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
     expect(error).toMatchObject({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' });
     expect(JSON.stringify(error)).not.toMatch(PRIVATE);
     expect(String((error as Error).message)).not.toMatch(PRIVATE);
-    // A delivery record beside scans adds nothing.
-    const mixed = edited('in-transit.json', (payload) => { payload.push({ PRAPRIEMENBROJ: IN_TRANSIT, PRIMAC_IME: 'PRIMER', DATA_PERPUNIMIT: null }); });
-    expect(parsePostaNorthMacedonia(mixed, IN_TRANSIT).events).toHaveLength(3);
+    // A delivery record beside scans adds the recipient, and no scan.
+    const mixed = parsePostaNorthMacedonia(edited('in-transit.json', (payload) => {
+      payload.push({ ...rows('no-history.json')[0]!, PRAPRIEMENBROJ: IN_TRANSIT });
+    }), IN_TRANSIT);
+    expect(mixed.events).toHaveLength(3);
+    expect(mixed).toMatchObject({ receiver_name: 'PRIMER PRIMEROVSKI', receiver_address: 'UL. PRIMERNA 1\n9950' });
+    expect(viewerText(mixed)).not.toMatch(/PRIMEROVSKI|PRIMERNA|9950/);
   });
 
   it('rejects a changed reply', () => {

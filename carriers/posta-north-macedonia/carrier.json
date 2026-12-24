@@ -53,7 +53,10 @@
       "history",
       "location",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "recipient_name",
+      "recipient_address",
+      "driver_name"
     ],
     "discarded": [
       "postcodes"

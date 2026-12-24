@@ -1,5 +1,6 @@
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -74,14 +75,28 @@ function officeCountry(code: string): string | null {
   return country ? countryCode(country) : null;
 }
 
-interface Scan { event: CarrierEvent; country: string | null; inward: boolean }
+/** A person's name in the letters the service writes, some of them symbols, as it writes office names. */
+function person(row: Record<string, unknown>, key: string): string {
+  const name = text(row, key, 120);
+  return /^\p{L}[\p{L}\p{M}'’. ~!{}-]{1,119}$/u.test(name) ? name : '';
+}
+
+/** Who the item's delivery record names: the recipient, their street, and the postcode it goes to. */
+function recipientOf(row: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const [name, street, postcode] = [person(row, 'PRIMAC_IME'), text(row, 'PRIMAC_ADRESA', 200), text(row, 'PRAODREDISTE', 10)];
+  const address = /\p{L}/u.test(street) ? [street, /^\d{4}$/.test(postcode) ? postcode : ''].filter(Boolean).join('\n') : '';
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+interface Scan { event: CarrierEvent; country: string | null; inward: boolean; postman: string }
 
 /**
  * A row of the item's history. Rows from the post's own offices name the
  * office in `EMRI` beside its postcode. Rows from the UPU's exchange of
  * events leave `EMRI` blank and give an office code led by its country, so
- * they name only that country. Neither the next office (`POSTA_FUND`), the
- * dispatch numbers nor the postman's name are read.
+ * they name only that country. The delivery names its postman
+ * (`EMRI_POSTJERI`). Neither the next office (`POSTA_FUND`) nor the dispatch
+ * numbers are read.
  */
 function scanOf(row: Record<string, unknown>): Scan {
   const description = text(row, 'ZABELESKA', 200);
@@ -99,6 +114,7 @@ function scanOf(row: Record<string, unknown>): Scan {
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     },
     country,
+    postman: person(row, 'EMRI_POSTJERI'),
     // Arrived at the inward office of exchange: the country of destination.
     inward: wordingKey(description).endsWith('(vlez)'),
   };
@@ -109,8 +125,8 @@ function scanOf(row: Record<string, unknown>): Scan {
  * set order. An empty array is the tracking page's "no data found", which it
  * gives an unknown code and one whose records expired. Each row names its item
  * in `NR_R_DERGESES`, and every one must name the whole code asked. A row with
- * `PRAPRIEMENBROJ` instead is the item's delivery record, without a scan; its
- * recipient fields are never read.
+ * `PRAPRIEMENBROJ` instead is the item's delivery record, without a scan, which
+ * names the recipient and their address. Alone, it says nothing of the item's way.
  */
 export function parsePostaNorthMacedonia(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizePostaNorthMacedoniaNumber(rawNumber);
@@ -118,6 +134,7 @@ export function parsePostaNorthMacedonia(payload: unknown, rawNumber: string): C
   if (payload.length === 0) throw new NotFoundError(PROVIDER);
   if (payload.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Pošta na Severna Makedonija returned an oversized history');
   const scans: Scan[] = [];
+  let recipient: ReturnType<typeof recipientOf> = {};
   const seen = new Set<string>();
   for (const row of payload) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Pošta na Severna Makedonija returned an invalid row');
@@ -125,7 +142,10 @@ export function parsePostaNorthMacedonia(payload: unknown, rawNumber: string): C
     if (!scanned && !Object.hasOwn(row, 'PRAPRIEMENBROJ')) throw new SchemaError(PROVIDER, 'Pošta na Severna Makedonija returned a row without its item');
     const named = text(row, scanned ? 'NR_R_DERGESES' : 'PRAPRIEMENBROJ', 64);
     if (normalizeTrackingNumber(named) !== number) throw new SchemaError(PROVIDER, 'Pošta na Severna Makedonija answered for a different item');
-    if (!scanned) continue;
+    if (!scanned) {
+      recipient = { ...recipient, ...recipientOf(row) };
+      continue;
+    }
     const scan = scanOf(row);
     // A row the reply lists twice is kept once.
     const identity = JSON.stringify(scan.event);
@@ -151,6 +171,8 @@ export function parsePostaNorthMacedonia(payload: unknown, rawNumber: string): C
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(destinations.size === 1 ? { destination_country: [...destinations][0]! } : {}),
+    ...recipient,
+    ...courierFields(ordered.map(({ postman }) => ({ name: postman }))),
     events,
   };
 }
