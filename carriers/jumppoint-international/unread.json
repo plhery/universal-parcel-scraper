@@ -1,0 +1,4 @@
+{
+  "data.trackings[].recipient": "A changed reply made up by a test: neither the recorded reply nor the page's script knows a recipient.",
+  "data.trackings[].statusLogs[].recipient": "A changed reply made up by a test: neither the recorded reply nor the page's script knows a recipient."
+}

@@ -1,0 +1,6 @@
+{
+  "finalRes.country_origin": "The country the line flies from, not the sender's.",
+  "finalRes.status": "The newest scan's stage again, as a label.",
+  "finalRes.statusCode": "The newest scan's stage again, as a label.",
+  "finalRes.tracking_status_id": "The newest scan's stage again, as a key."
+}

@@ -1,0 +1,7 @@
+{
+  "error": "The refusal's text, whose code is read.",
+  "message": "The refusal's text, whose code is read.",
+  "notify.telegram": "The name of MyPoint's Telegram bot, the same for every parcel.",
+  "point.latitude": "The pickup point's position, whose name and address are read.",
+  "point.longitude": "The pickup point's position, whose name and address are read."
+}
