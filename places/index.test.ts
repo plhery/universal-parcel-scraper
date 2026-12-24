@@ -427,6 +427,8 @@ describe('locatePlace', () => {
     expect(placesForEvents(['Milan center', 'CAN 01'], { destinationCountry: 'IT', carriers: ['imile'] })).toEqual([
       expect.objectContaining({ country: 'IT', name: 'Milan' }), null]);
     expect(place('CAN 01', ['IT', 'TR'])).toBeNull();
+    // J&T Express Germany's depot in Bavaria is in no town called Bay.
+    expect(place('C.BAY018', ['DE'])).toBeNull();
     expect(placesForEvents(['Milan center', 'Milan center', 'BLQ 01', 'BLQ 01'], { destinationCountry: 'IT', carriers: ['imile'] })
       .map((found) => found?.name)).toEqual(['Milan', 'Milan', 'Bologna', 'Bologna']);
   });
@@ -1146,12 +1148,18 @@ describe('placesForEvents', () => {
     // The name alone, a large city's and a town another scan's country confirms stay.
     expect(route(['Forest', 'Liège'], { carriers: ['royal-mail'] })).toEqual(['Forest, BE', 'Liège, BE']);
     expect(route(['International Helsinki Main', 'Shenzhen'])).toEqual(['Helsinki, FI', 'Shenzhen, CN']);
+    // A shop's name is no Candia, however often the parcel is scanned there; an airport's own name beside its town is no other word.
+    expect(route(['Liège', 'BOUTIQUE CANDIE', 'BOUTIQUE CANDIE'], { destinationCountry: 'BE', carriers: ['bpost'] })).toEqual(['Liège, BE', null, null]);
+    expect(route(['Hong Kong', 'Doha Hamad International Airport'], { destinationCountry: 'CH', carriers: ['sxw-express'] })).toEqual(['Hong Kong, HK', 'Doha, QA']);
   });
 
   it("reads Puerto Rico's and the Virgin Islands' ZIP codes, and a state ahead of its town", () => {
     const usps = { destinationCountry: 'US', carriers: ['usps'] };
     expect(route(['CEIBA, PR 00735', 'CHRISTIANSTED, VI 00820'], usps)).toEqual(['Ceiba, PR', 'Christiansted, VI']);
     expect(route(['MO, Saint Louis'], { destinationCountry: 'US', carriers: ['jcex'] })).toEqual(['Saint Louis, US']);
+    // A town the reader does not know leaves the state.
+    expect(placesForEvents(['SHEN ZHEN', 'CA, Exampleville'], { destinationCountry: 'US', carriers: ['jcex'] })[1])
+      .toMatchObject({ precision: 'country', country: 'US', region: 'CA' });
     // Macao stays Macao on a parcel that is not bound for the United States.
     expect(route(['MO, Example Site'], { destinationCountry: 'PT', carriers: ['jcex'] })).toEqual(['Macao, MO']);
   });
@@ -1161,6 +1169,10 @@ describe('placesForEvents', () => {
     expect(route(['Shenzhen', 'VANCOUVER,CA', 'RICHMOND,CA'], line)).toEqual(['Shenzhen, CN', 'Vancouver, CA', 'Richmond, CA']);
     // A code that is no state of the town's country leaves the town where it is.
     expect(route(['EINDHOVEN,NL', 'grâce-hollogne,NL'], { destinationCountry: 'NL' })).toEqual(['Eindhoven, NL', 'Grâce-Hollogne, BE']);
+    // A town of both countries and one the reader has in the state alone, beside a city that is Canada's alone, or beside one that is California's.
+    const ock = { destinationCountry: 'CA', carriers: ['ock-cn'] };
+    expect(route(['RICHMOND CA', 'KENNEDY CA', 'TORONTO CA'], ock)).toEqual(['Richmond, CA', 'Canada, CA', 'Toronto, CA']);
+    expect(route(['RICHMOND CA', 'LOS ANGELES CA', 'TORONTO CA'], ock)[0]).toBe('Richmond, US');
   });
 
   it("reads an Australian state after its town, and keeps a town nobody lists in that state", () => {
@@ -1205,6 +1217,12 @@ describe('placesForEvents', () => {
     expect(route(['Nancheng'], { destinationCountry: 'CN' })).toEqual(['Nancheng, CN']);
     expect(placesForEvents(['SAN ANDRES', 'Buenos Aires, Buenos Aires'], { destinationCountry: 'AR', carriers: ['mailamericas'] })[0])
       .toMatchObject({ country: 'AR', name: 'San Andrés' });
+  });
+
+  it("places MailAmericas's Santa Anita in Lima and NACEX's shortened Vila Nova de Gaia", () => {
+    expect(placesForEvents(['Santa Anita', 'Lima, PE'], { destinationCountry: 'PE', carriers: ['mailamericas'] })[0])
+      .toMatchObject({ country: 'PE', name: 'Santa Anita', latitude: -12.049 });
+    expect(route(['VILA NOVA DE G.'], { destinationCountry: 'PT', carriers: ['nacex'] })).toEqual(['Vila Nova de Gaia, PT']);
   });
 
   it("places a carrier's own site by its whole name on that carrier's parcels", () => {
@@ -1299,6 +1317,9 @@ describe('placesForEvents', () => {
     for (const offset of ['-05:00', '-04:00']) {
       expect(towns(['Boston, USA', 'Mobile, USA', 'Marianna, USA'], ['-04:00', '-05:00', offset])?.[2]).toEqual(['America/Chicago', -85]);
     }
+    // A town whose state or postcode the text writes is in that state, whatever the clock.
+    expect(towns(['Omaha, USA', 'Boston, USA', 'HOUSTON, TX 77002'], ['-05:00', '-04:00', '-04:00'])?.[2]).toEqual(['America/Chicago', -95]);
+    expect(towns(['TORONTO, ON', 'VANCOUVER, BC', 'RICHMOND, BC'], ['-04:00', '-07:00', '-04:00'])?.[2]).toEqual(['America/Vancouver', -123]);
   });
 
   it('gives paperwork filed away from the parcel no place', () => {
@@ -1321,6 +1342,13 @@ describe('placesForEvents', () => {
       .toEqual(['Hong Kong, HK', 'Leipzig, DE', 'Basel, CH', 'Basel, CH']);
     expect(scans([[hongKong, 'in_transit', '2026-01-05T11:47:00'], [basel, 'customs', '2026-01-05T15:53:00']]))
       .toEqual(['Hong Kong, HK', 'Basel, CH']);
+    // A status of the destination's customs, filed as onward transit between two scans in Istanbul: each leg fits a clock two hours
+    // off, the way there and back does not.
+    const istanbul = 'ISTANBUL - TURKEY';
+    const there = (back: string) => scans([[istanbul, 'accepted', '2026-01-05T14:20:00Z'], ['PARIS - FRANCE', 'in_transit', '2026-01-05T14:50:00Z'],
+      [istanbul, 'in_transit', back], ['PARIS - FRANCE', 'in_transit', '2026-01-06T09:00:00Z']]);
+    expect(there('2026-01-05T16:35:00Z')).toEqual(['Istanbul, TR', null, 'Istanbul, TR', 'Paris, FR']);
+    expect(there('2026-01-05T23:35:00Z')).toEqual(['Istanbul, TR', 'Paris, FR', 'Istanbul, TR', 'Paris, FR']);
     // An import released by a central office the parcel never went to.
     expect(scans([['Barcelona, BC, ES', 'in_transit', '2026-01-05T15:51:00Z'], ['Madrid, MD, ES', 'customs', '2026-01-07T11:07:00Z'],
       ['Barcelona, BC, ES', 'in_transit', '2026-01-08T18:02:00Z']])).toEqual(['Barcelona, ES', null, 'Barcelona, ES']);

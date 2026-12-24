@@ -183,6 +183,8 @@ const AWAY_DETOUR_KM = 300;
 // No parcel travels faster than a plane, and two hours absorb a scan clock's rounding and delays.
 const PLANE_KMH = 1000;
 const CLOCK_SLACK_HOURS = 2;
+// Two scans no further apart are in one town, which a parcel may seem to leave and come back to.
+const SAME_TOWN_KM = 50;
 // It takes more scans than this elsewhere to believe a parcel left its destination's country, when the times do not fit.
 const RETURN_SCANS = 5;
 // A county-level city lies this close to the city of its prefecture.
@@ -510,6 +512,8 @@ function awayScans(
  * the longest run a plane could have carried it through says where it was, and one outside it more
  * than 300 km off the way between the two around it, or, before the first, in a country the run only
  * comes to later, was filed elsewhere. One on the way stays: its clock is wrong, not its place.
+ * Before that, one between two scans of a town that no plane could have reached and come back from
+ * in the time between them was filed elsewhere too.
  */
 function detours(places: readonly (EventPlace | null)[], handled: readonly number[], times: readonly (string | null | undefined)[],
   destination: string | null | undefined): number[] {
@@ -527,6 +531,17 @@ function detours(places: readonly (EventPlace | null)[], handled: readonly numbe
   };
   const flies = (one: number, other: number) => at[one] === null || at[other] === null
     || apart(one, other) <= PLANE_KMH * (Math.abs(at[other]! - at[one]!) / 3_600_000 + CLOCK_SLACK_HOURS);
+  // Each leg can fit by the two hours a clock may be off while the way there and back does not: one scan has one clock.
+  const back = new Set<number>();
+  handled.forEach((scan, index) => {
+    if (places[scan]!.country === places[handled[0]!]!.country) return;
+    const far = (other: number) => !back.has(other) && apart(index, other) > AWAY_DETOUR_KM;
+    const around = [...handled.keys()].filter(far);
+    const [before, after] = [around.filter((other) => other < index).at(-1), around.find((other) => other > index)];
+    if (before === undefined || after === undefined || at[before] === null || at[after] === null || apart(before, after) > SAME_TOWN_KM) return;
+    if (apart(before, index) + apart(index, after) > PLANE_KMH * ((at[after]! - at[before]!) / 3_600_000 + CLOCK_SLACK_HOURS)) back.add(index);
+  });
+  if (back.size) return detours(places, handled.filter((_, index) => !back.has(index)), times, destination).concat([...back].map((index) => handled[index]!));
   if (handled.every((_, index) => index === 0 || flies(index - 1, index))) return [];
   // The longest run ending at each scan. Of two as long, the one that crosses a border: a parcel's one scan
   // at its origin counts for more than a notice from where it goes. A parcel seldom starts in its destination's
@@ -793,6 +808,8 @@ interface Located {
   twins?: readonly EventPlace[];
   /** Nothing confirms the town, and the text has other words of a name beside it: "Forest Road Post Office" and Forest in Belgium. */
   partOf?: boolean;
+  /** The text writes the town's own state, province or postcode after it: "HOUSTON, TX 77002". */
+  region?: boolean;
 }
 
 /**
@@ -977,7 +994,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const [, stateFirst, townAfter] = split && hints.countries?.includes('US') ? STATE_FIRST.exec(text) ?? [] : [];
   if (stateFirst && data.countries.has(stateFirst) && data.regionNames.has(`US.${stateFirst}`)) {
     const town = locate(`${townAfter}, ${stateFirst}`, hints);
-    if (town?.place.precision === 'city' && town.place.country === 'US') return town;
+    if (town?.place.country === 'US' && (town.place.precision === 'city' || town.place.region === stateFirst)) return town;
   }
   const explicit = split ? trackingPlace(text) : { country: null, place: text };
   // A state's official name no country is read from ("Paris, French Republic") names a state, not the
@@ -1044,7 +1061,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const station = stationPlace(data, text, context, carriers);
   if (station) return station;
   // A station code no airport places names no town either: iMile's Italian "CAN 01" is not Çan, in Turkey.
-  if (STATION.test(text)) return null;
+  if (STATION.test(text) || GERMAN_DEPOT.test(text)) return null;
   // "CAN" on a parcel to Canada: a country's three-letter code, where the parcel is, is that country.
   const countryCode = split ? countryCodePlace(data, text, context) : null;
   if (countryCode) return countryCode;
@@ -1175,7 +1192,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const inChina = PART_OF_CHINA.test(nameKey(rest));
   // "ITA" alone is Italy's code more often than Itá: a town of a country's three letters needs confirming.
   const countryCoded = COUNTRY_CODES.has(text);
-  let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; shared: boolean; partOf: boolean } | null = null;
+  let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; region: boolean; shared: boolean; partOf: boolean } | null = null;
   const scored: { place: Candidate; score: number; key: string; text: string; field: number; start: number; end: number }[] = [];
   // Whether the text names a town at all, even one nothing confirms.
   let namesTown = false;
@@ -1318,7 +1335,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           - phrase.rank * .3 - fieldIndex * .5;
         scored.push({ place, score, key: phrase.key, text: phrase.text, field: fieldIndex, start: phrase.start, end: phrase.end });
         if (!best || score > best.score) {
-          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), shared: towns.length > 1 && !pairMatch,
+          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), region: adminMatch || postcodeMatch, shared: towns.length > 1 && !pairMatch,
             partOf: !confirmed && !place.hub && fieldTokens[fieldIndex]!.some((token) => token.key.length > 3 && namesMore(token)
               && (token.end <= phrase.start || token.start >= phrase.end) && trackingPlace(fields[fieldIndex]!.slice(token.start, token.end)).country !== place.country) };
         }
@@ -1373,7 +1390,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       text: best.backed,
       thousands: place.thousands,
       shared: best.shared,
-      ...(best.partOf ? { partOf: true } : {}),
+      // The other words can be its airport's name: "Doha Hamad International Airport".
+      ...(best.partOf && !airport ? { partOf: true } : {}),
+      ...(best.region ? { region: true } : {}),
       place: {
         latitude: round(airport?.latitude ?? place.latitude),
         longitude: round(airport?.longitude ?? place.longitude),
@@ -1592,17 +1611,22 @@ function stateNamesake(index: number, locations: readonly (string | null | undef
 
 /**
  * A town read in a state whose code is also that of a country the parcel is in, on a parcel whose other scans write that
- * country after their towns and none in the state's: 4PX's "RICHMOND,CA" beside "VANCOUVER,CA" is in British Columbia.
+ * country after their towns and none in the state's: 4PX's "RICHMOND,CA" beside "VANCOUVER,CA" is in British Columbia. A
+ * scan written so says the state's country only by a city the other has none of: OCK's "RICHMOND CA" and "KENNEDY CA"
+ * beside "TORONTO CA" are Canada's, but not beside "LOS ANGELES CA".
  */
 function countryNamesake(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], base: readonly string[], carriers: readonly string[]): Located | null {
   const code = writtenCountry(locations[index]);
   const own = found[index];
   const text = locations[index]?.trim();
   if (!code || !text || !base.includes(code) || own?.place.precision !== 'city' || own.place.country === code || !ADMIN_CODES[own.place.country]?.[code]) return null;
-  const others = found.flatMap((other, at) => (other && locations[at]?.trim() !== text ? [{ other, written: writtenCountry(locations[at]) }] : []));
+  const others = found.flatMap((other, at) => (other && locations[at]?.trim() !== text ? [{ other, location: locations[at]!.trim(), written: writtenCountry(locations[at]) }] : []));
+  const inCountry = (location: string) => cachedPlace(location.slice(0, -2).replace(/[\s,]+$/u, ''), [code], carriers);
+  const either = (location: string) => { const town = inCountry(location); return town?.place.precision === 'city' && town.place.country === code; };
   if (!others.some(({ other, written }) => written === code && other.place.precision === 'city' && other.place.country === code)
-    || others.some(({ other }) => other.place.country === own.place.country)) return null;
-  const town = cachedPlace(text.slice(0, -2).replace(/[\s,]+$/u, ''), [code], carriers);
+    || others.some(({ other, location, written }) => other.place.country === own.place.country && !(written === code
+      && ((other.thousands ?? 0) < NAMESAKE_THOUSANDS || either(location))))) return null;
+  const town = inCountry(text);
   return town?.place.country === code ? { ...town, text: true } : countryPlace(gazetteer(), code, true);
 }
 
@@ -1751,6 +1775,8 @@ function airportOwnWords(airport: Airport, townWords: ReadonlySet<string>): stri
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
+// J&T Express Germany's depots, by the state they are in and a number: "C.BAY018" is Bavaria's, not in a town called Bay.
+const GERMAN_DEPOT = /^C\.[A-Z]{3}\d{3}$/;
 // A station a carrier names by its town's airport code and a number: "BLQ 01", "NAP02".
 const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
 // An airport's code and the word hub, "LAX HUB", "EWR-HUB", or its country's code before it and the word
@@ -2212,8 +2238,10 @@ export function placesForEvents(
   };
   // A namesake tells its neighbours nothing, and neither does a country guessed from a code nothing backs.
   const doubtful = namesakes(first);
+  // Nor does a word of a longer name that matches a town: a Belgian shop's "BOUTIQUE CANDIE" on two scans is no Candia twice.
+  const guessed = (found: Located) => Boolean(found.partOf) && (found.thousands ?? 0) < LARGE_CITY_THOUSANDS;
   const telling = (found: Located | null, index: number): boolean =>
-    found !== null && !doubtful.has(index) && (found.text || found.place.precision === 'city');
+    found !== null && !doubtful.has(index) && !guessed(found) && (found.text || found.place.precision === 'city');
   // A world city, or a town far larger than its namesake, keeps its own place over one in a
   // country the parcel is in when it lies nearer the way between the scans around it:
   // "Warsaw" between Lviv and New York is in Poland.
@@ -2255,7 +2283,8 @@ export function placesForEvents(
   // A carrier that states each scan's own offset tells a country's towns of one name apart by it:
   // "Lincoln" at -04:00 is not the city in Nebraska. It does when another of the parcel's towns
   // in that country keeps its own, different offset; one stating a single offset everywhere does not.
-  // Where a country's zones follow its states, a town keeps any clock of its state.
+  // Where a country's zones follow its states, a town keeps any clock of its state. A town whose state the text writes is
+  // that one whatever the clock: USPS's "HOUSTON, TX 77002" at the East Coast's.
   const clocks = times.map(statedClock);
   const keepsClock = (place: EventPlace, clock: { at: number; offset: number }) => {
     const region = townRegion(place);
@@ -2266,7 +2295,7 @@ export function placesForEvents(
     && ZONED_REGIONS.has(found.place.country) && clocks[at] !== null && keepsClock(found.place, clocks[at]!);
   const clocked = told.map((found, index) => {
     const clock = clocks[index];
-    if (!found || !clock || found.place.precision !== 'city' || found.place.site || !ZONED_REGIONS.has(found.place.country)
+    if (!found || !clock || found.region || found.place.precision !== 'city' || found.place.site || !ZONED_REGIONS.has(found.place.country)
       || keeps(found, index) || !told.some((other, at) => other?.place.country === found.place.country && keeps(other, at)
         && clocks[at]!.offset !== clock.offset)) return found;
     const fits = candidates(data, nameKey(found.place.name), carriers).filter((town) => !town.hub && town.country === found.place.country
@@ -2286,7 +2315,7 @@ export function placesForEvents(
   // Nor is a word of a longer name the town abroad it matches, in a country nothing else puts the parcel in, unless a
   // large city: Royal Mail's "Forest Road Post Office" is not in Forest, in Belgium.
   clocked.forEach((found, index) => {
-    if (found?.partOf && !base.includes(found.place.country) && (found.thousands ?? 0) < LARGE_CITY_THOUSANDS
+    if (found && guessed(found) && !base.includes(found.place.country)
       && !clocked.some((other, at) => other?.place.country === found.place.country && !other.partOf && !dropped.has(at))) dropped.add(index);
   });
   const places = locations.map((location, index) => {

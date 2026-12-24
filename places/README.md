@@ -54,7 +54,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   is no word of a longer name some town has, unless it is a city of 100,000 people where the
   text or the parcel is: "Mill Hill Post Office" is not in Hill. Nor is a word among others the
   town abroad it matches, in a country no other scan, the destination or the carriers put the
-  parcel in, below 500,000 people: "Forest Road Post Office" is not in Forest, Belgium.
+  parcel in, below 500,000 people: "Forest Road Post Office" is not in Forest, Belgium. Another scan of the same
+  name confirms nothing: "BOUTIQUE CANDIE", a Belgian shop, is not in Candia however often the parcel is scanned there.
 - A country after the last dash is taken off, as DHL Express prints it ("BENIN CITY -
   NIGERIA", "AMSTERDAM - NETHERLANDS, THE"). Georgia stays: it is also a US state. After a comma it
   is the state on a parcel in the United States and not in Georgia ("Norcross, Georgia").
@@ -105,6 +106,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   "Lincoln" at -04:00 after Boston is not in Nebraska. The town whose state keeps that offset
   nearest the scans around it wins. A state split between zones keeps either, so Florida's
   Panhandle keeps Central time; a carrier that states one offset everywhere tells nothing.
+  A town whose state or postcode the text writes is in that state whatever the offset ("HOUSTON,
+  TX 77002" at the East Coast's).
   A scan without an offset there takes its town's: Central west of the Apalachicola River,
   except Gulf County south of the Intracoastal Waterway, as 49 CFR 71.5 draws the line, and
   along the county lines it names, Eastern in eastern Tennessee and Central in western Kentucky
@@ -127,9 +130,12 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   in California where the reader knows one, unless another scan places the parcel in Canada.
   "ONTARIO, CA" is the city in California on a parcel in the US and not in Canada, or beside another
   town of California. The other way round, "RICHMOND,CA" on a parcel to Canada whose other scans write
-  "VANCOUVER,CA" is in British Columbia, unless one of them is in the United States.
+  "VANCOUVER,CA" is in British Columbia, unless one of them is in the United States. Another written
+  with "CA" is there only by a city of 100,000 people that Canada has no town of: OCK's "RICHMOND CA" beside
+  "KENNEDY CA" and "TORONTO CA" is in British Columbia, beside "LOS ANGELES CA" in California.
 - A state's code before its town is read on a parcel to the United States: "MO, Saint Louis" is not
-  in Macao. A ZIP code in 006, 007 or 009 after "PR" is Puerto Rico's and one in 008 after "VI" the
+  in Macao, and a town the reader does not know leaves the state ("CA, EXAMPLE TOWN" in California), unless the
+  parcel may be in the other country. A ZIP code in 006, 007 or 009 after "PR" is Puerto Rico's and one in 008 after "VI" the
   Virgin Islands', whatever countries have a town of that name.
 - A state or province written alone by its code ("WA", "VIC, AU", "SA AUSTRALIA") is in the
   first country the parcel is likely in that has it, before the country, town or airport its
@@ -287,7 +293,10 @@ for more than another scan in the same country, and starting in the destination'
 it, for less, so that several notices there do not outweigh one scan at the origin. A handling scan
 outside that run is away when it lies more than 300 km off the way between the two around it, or
 when it comes before the run, in a country the run only reaches later. Any other keeps its place:
-its clock is wrong, not its town.
+its clock is wrong, not its town. Before that, a scan between two of one town, in a country the
+parcel did not start in, is away when a plane could not have gone there and back in the time between
+them, the two hours counted once: "Customs clearance status updated" in Paris half an hour after the
+pickup in Istanbul and two before the departure from there.
 
 The gazetteer loads once per process, from the packaged asset. `preloadPlaces()` loads it
 ahead of the first lookup. Results are cached in memory; consumers decide whether to
@@ -411,7 +420,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   list holds stays, since other words of six letters start with a country's two ("INPOST").
 - A station named by an airport's code and a number, as iMile names its Italian ones ("BLQ
   01"), is in that airport's town, when the parcel is in the airport's country. Elsewhere the
-  code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan).
+  code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan). Nor does
+  a depot code of J&T Express Germany's ("C.BAY018", Bavaria's).
 - `hubs.json` lists hubs named after a place that is not their town ("ROISSY" is the
   Charles de Gaulle airport, not Roissy-en-Brie), with the town and airport they stand for,
   and hubs the gazetteer cannot place by name, with their point and its source: in a village

@@ -143,6 +143,15 @@ const POSTNORD_SWEDEN_CLOCK: HualeiZoneClock = { zone: mainZone('SE') ?? 'Europe
 const postnordSweden = (row: HualeiRow, destination: string): boolean => /\bBREVTERMINAL$/i.test(row.location.trim())
   || (destination === 'SE' && /^The shipment item\b/i.test(row.content.trim()));
 
+// CNE's rows at an airport abroad, which it names in full ("Doha Hamad International Airport", "Schiphol International Airport -
+// Netherlands"), are at that airport's wall clock: Beijing's put the flight from Hong Kong to Doha at four hours and the one
+// from there to Amsterdam or Zurich at under five. Only these rows: the parcel can still be in transit.
+const AIRPORT_NAMED = /\bAirport\b/i;
+const airportAbroad = (place: string): boolean => {
+  const found = AIRPORT_NAMED.test(place) ? locatePlace(place, { carriers: ['sxw-express'] }) : null;
+  return found?.precision === 'city' && !['CN', 'HK', 'MO'].includes(found.country);
+};
+
 // Emile's waybill row in Canada, which SXW places at "CA" while the parcel is still in China, keeps Emile's UTC digits: on
 // Beijing's clock it came eight hours before Emile's own row of it, ahead of the scan at the sorting centre it follows by a minute.
 const EMILE_WAYBILL: HualeiOffsetClock = { offset: '+00:00' };
@@ -166,9 +175,12 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
- * Germany's with its notices before, Swiss Post's rows without a place on Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's
- * waybill row is in UTC. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's, and so does
- * Royal Mail's receipt at a mail centre on the line that passes a Sorting Centre in Shenzhen.
+ * Germany's with its notices before, Swiss Post's rows without a place on
+ * Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's waybill row is
+ * in UTC. A row at an airport abroad named in full keeps its wall clock before the
+ * parcel has arrived too. J&T Express Australia's, DPD Poland's and Hermes
+ * Germany's rows stay on Beijing's, and so does Royal Mail's receipt at a mail
+ * centre on the line that passes a Sorting Centre in Shenzhen.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   if (!arrivals.has(rows)) {
@@ -190,6 +202,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   if (arrival.dhl && row.clock >= arrival.dhl) return arrival.sortingCentre ? 'platform' : DHL_PAKET_CLOCK;
   const notice = ARAMEX_NZ_NOTICE.test(row.content.trim()) ? ARAMEX_NZ_CLOCKS[row.location.trim().toUpperCase()] : undefined;
   if (notice) return notice;
+  if (airportAbroad(row.location.trim())) return 'wall';
   if (!arrival.abroad || row.clock < arrival.abroad || (arrival.jAndTAu && jAndTAuRow(row))
     || (arrival.dpdPl && isDpdPlWording(row.content)) || (arrival.sortingCentre && royalMailReceipt(row))) return 'platform';
   return australiaPost(row.location.trim()) ? AUSTRALIA_POST_CLOCK : 'wall';

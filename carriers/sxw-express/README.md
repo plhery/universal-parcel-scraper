@@ -40,6 +40,9 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   clock. The line's order row, placed by the destination's code alone ("ES", "CA") as the
   shipment's data comes in, is not the parcel abroad. In Spain, the delivery carrier's own
   copies of its rows, the order row's included, fall on the Beijing clock SXW writes them at.
+- A row at an airport abroad that it names in full ("Doha Hamad International Airport") keeps its wall
+  clock before that first row too: on Beijing's, the flight there from Hong Kong would take half
+  its time.
 - SXW can list a site's receipt and its dispatch or processing, all at one second, in either order: the receipt
   comes first.
 - Emile's waybill row in Canada, at the place "CA", keeps Emile's UTC digits: Beijing's clock put it

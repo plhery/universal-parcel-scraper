@@ -622,6 +622,23 @@ describe('SXW Express tracking adapter', () => {
     ]);
   });
 
+  it("dates CNE's rows at an airport abroad on that airport's clock, before the parcel has arrived too", () => {
+    // A synthetic record: CNE names the airports in full, and the flight on goes from one abroad.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-16 08:00:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'CH', trackDetails: [
+      row('2026-12-13 05:55:00', 'Flight departed from transit airport', 'Doha Hamad International Airport'),
+      row('2026-12-12 23:35:00', 'Arrived at transit airport', 'Doha Hamad International Airport'),
+      row('2026-12-12 19:20:00', 'Flight departed', 'Hong Kong International Airport'),
+      row('2026-12-11 12:00:00', 'Shipment in transit', 'Doha'),
+    ] });
+    const result = dateLocalClocks('sxw-express', parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-16T08:00:00Z'))!);
+    expect(result.events?.map((event) => event.time)).toEqual([
+      '2026-12-13T05:55:00+03:00', '2026-12-12T23:35:00+03:00', '2026-12-12T19:20:00+08:00', '2026-12-11T12:00:00+08:00',
+    ]);
+  });
+
   it("dates PostNord's rows in Sweden on Sweden's clock, and its rows in Denmark on Beijing's", () => {
     // Synthetic records: SXW copies the Swedish rows at PostNord's wall clock, and loses the letters it cannot write.
     const payload = JSON.parse(own('track.json'));
