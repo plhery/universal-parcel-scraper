@@ -79,7 +79,7 @@ export function lbcHistory(scans: readonly LbcScan[], consignee = ''): CarrierRe
   // A row about the cash on delivery comes after the delivery and leaves it standing.
   const current = events.find(event => !isLbcPayout(String(event.provider_code), event.description!)) ?? events[0]!;
   const mapped = classifyLbcScan(String(current.provider_code), current.description!);
-  const signer = mapped?.stage === 'delivered' ? scans.map(scan => TAKEN_BY.exec(scan.wording)?.[1]).findLast(Boolean) : undefined;
+  const signer = mapped?.stage === 'delivered' ? scans.map(scan => TAKEN_BY.exec(scan.wording)?.[1]).filter(Boolean).at(-1) : undefined;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description, last_update: null, ...(current.local_time ? { last_update_local: current.local_time } : {}),
     timezone: 'Asia/Manila', ...(consignee ? { receiver_name: consignee } : {}), ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
