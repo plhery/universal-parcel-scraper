@@ -10,6 +10,7 @@ import {
   parseAmazonShippingTrackingResponse,
 } from './adapter.js';
 import { amazonShippingStatus, classifyStatus } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const TRACKING_NUMBER = 'FR9999999981';
 
@@ -139,7 +140,7 @@ describe('Amazon Shipping France status normalization', () => {
 });
 
 describe('Amazon Shipping France response normalization', () => {
-  it('sorts the scans, keeps the recipient and discards the facility street, merchant, contact and proof fields', () => {
+  it('sorts the scans, keeps the recipient and names the shop, and discards the facility street, contact and proof fields', () => {
     const result = parseAmazonShippingTrackingResponse(deliveredFixture());
 
     expect(result).toEqual({
@@ -150,6 +151,7 @@ describe('Amazon Shipping France response normalization', () => {
       expected_delivery: null,
       delivered_at: '2026-08-11T16:31:56Z',
       timezone: 'Europe/Paris',
+      sender_name: 'PRIVATE MERCHANT',
       receiver_name: 'Jane Example',
       receiver_address: "1 rue de l'Exemple\n99999",
       events: [{
@@ -173,10 +175,23 @@ describe('Amazon Shipping France response normalization', () => {
     const serialized = JSON.stringify(result);
     for (const privateValue of [
       'PRIVATE STREET',
-      'PRIVATE MERCHANT',
       'private@example.test',
       'PRIVATE DELIVERY IMAGE',
     ]) expect(serialized).not.toContain(privateValue);
+  });
+
+  it('names the shop as the page does, who took the parcel and where it was left, for its owner', () => {
+    const delivered = { ...deliveredFixture(), shipperDetails: { shipperName: 'Example Shop', shipperId: '1' },
+      deliveryLocationDetails: { deliveryLocation: 'DELIVERED_TO_NEIGHBOR' }, recipientDetails: { recipientName: 'Alex Invented' } };
+    const result = parseAmazonShippingTrackingResponse(delivered);
+    expect(result).toMatchObject({ sender_name: 'Example Shop', signed_by: 'Alex Invented', delivery_note: 'With a neighbour' });
+    expect(viewerText(result)).not.toMatch(/Alex Invented|neighbour|Jane Example|Exemple/);
+    // A return's shop is where it goes, an unknown place names nothing and a parcel on its way was left nowhere.
+    expect(parseAmazonShippingTrackingResponse({ ...delivered, shipmentProfileType: 'RETURN_PROFILE' })).not.toHaveProperty('sender_name');
+    expect(parseAmazonShippingTrackingResponse({ ...delivered, deliveryLocationDetails: { deliveryLocation: 'DELIVERED_TO_MOON' } })).not.toHaveProperty('delivery_note');
+    const onTheWay = parseAmazonShippingTrackingResponse({ ...outForDeliveryFixture(), deliveryLocationDetails: delivered.deliveryLocationDetails, recipientDetails: delivered.recipientDetails });
+    expect(onTheWay).not.toHaveProperty('delivery_note');
+    expect(onTheWay).not.toHaveProperty('signed_by');
   });
 
   it('covers every capability declared in carrier.json', () => {

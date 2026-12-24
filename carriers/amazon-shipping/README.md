@@ -105,7 +105,10 @@ Checks, before any history is read:
 
 ## Limitations
 
-- `addresses` gives `receiver_name` and `receiver_address`. The merchant's name, the recipient's
+- `addresses` gives `receiver_name` and `receiver_address`, `shipperDetails` (else the summary)
+  the shop as `sender_name`, as the page's "Your order from …". A delivered parcel's
+  `deliveryLocation` is its `delivery_note` in the page's words, and `recipientDetails` names who
+  took it, as `signed_by`. A return's shop is not its sender and is not read. The recipient's
   contact and the proof-of-delivery image are never read. An event's `location` keeps its city,
   region, country and postcode; it also carries the street.
 

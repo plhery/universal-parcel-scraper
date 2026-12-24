@@ -180,6 +180,41 @@ function recipient(value: unknown, provider: string): Pick<CarrierResult, 'recei
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
+/** The place of a delivery, as the tracking page words the reply's `deliveryLocation`. */
+const DELIVERY_NOTES: ReadonlyMap<string, string> = new Map([
+  ['DELIVERED_TO_PORCH', 'Near the front door or porch'],
+  ['DELIVERED_TO_DOORSTEP', 'Near the front door or porch'],
+  ['DELIVERED_TO_BEHIND_WHEELIE_BIN', 'Behind the wheelie bin'],
+  ['DELIVERED_TO_BOX', 'In the mail box'],
+  ['DELIVERED_TO_GARAGE', 'Near the garage'],
+  ['DELIVERED_TO_GARDEN', 'Near the garden'],
+  ['DELIVERED_TO_GREENHOUSE', 'Near the greenhouse'],
+  ['DELIVERED_TO_LOCKER', 'In the locker'],
+  ['DELIVERED_TO_MAIL_ROOM', 'In the mail room'],
+  ['DELIVERED_TO_MAIL_SLOT', 'In the mail slot'],
+  ['DELIVERED_TO_NEIGHBOR', 'With a neighbour'],
+  ['DELIVERED_TO_REAR_DOOR', 'Near the rear door'],
+  ['DELIVERED_TO_RECEPTIONIST', 'With the receptionist'],
+  ['DELIVERED_TO_SAFE_LOCATION', 'In a secure location at the doorstep'],
+  ['DELIVERED_TO_SHED', 'Near the shed'],
+  ['DELIVERED_TO_STORE', 'At the store'],
+]);
+
+/** Who took a delivered parcel and where it was left: the reply's `recipientDetails` and `deliveryLocationDetails`, as the page reads them. */
+function handover(payload: JsonObject): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  const taker = isRecord(payload.recipientDetails) ? cleanScalar(payload.recipientDetails.recipientName, 160) : '';
+  const place = isRecord(payload.deliveryLocationDetails) ? DELIVERY_NOTES.get(String(payload.deliveryLocationDetails.deliveryLocation)) : undefined;
+  return { ...(taker ? { signed_by: taker } : {}), ...(place ? { delivery_note: place } : {}) };
+}
+
+/** The shop, as the page names it: "Your order from …". A return's names the shop it goes to instead. */
+function shop(payload: JsonObject, metadata: JsonObject): Pick<CarrierResult, 'sender_name'> {
+  if (payload.shipmentProfileType !== 'OUTBOUND_PROFILE') return {};
+  const name = (isRecord(payload.shipperDetails) ? cleanScalar(payload.shipperDetails.shipperName, 160) : '')
+    || cleanScalar(metadataValue(metadata, 'shipperName'), 160);
+  return name ? { sender_name: name } : {};
+}
+
 function providerCode(value: unknown): string {
   const code = cleanScalar(value, 64);
   return /^[A-Za-z0-9_-]+$/.test(code) ? code : '';
@@ -455,7 +490,9 @@ export function parseAmazonShippingTrackingResponse(
     expected_delivery: !due || !expected ? null : promiseDay(expected.timestamp, zone, trackingNumber),
     ...(delivery ? { delivered_at: delivery } : {}),
     ...(zone ? { timezone: zone } : {}),
+    ...shop(payload, metadata),
     ...recipient(payload.addresses, provider),
+    ...(delivered ? handover(payload) : {}),
     events,
   };
 }
