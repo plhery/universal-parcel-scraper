@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, KYOUNGDONG_API, KyoungdongTracker } from './adapter.js';
 import { kyoungdongSite, normalizeKyoungdongNumber, parseKyoungdong } from './parser.js';
@@ -61,9 +62,16 @@ describe('Kyungdong Express HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.local_time)).toBe(true);
   });
 
-  it('keeps no sender, recipient, address, phone number, goods or driver', () => {
-    const text = JSON.stringify(parseKyoungdong(fixture('delivered'), DELIVERED));
-    expect(text).not.toMatch(/샘플|홍|최\*|010-|02-000|031-|박스|아파트/);
+  it('names the driver, the shop and the recipient’s address, and keeps no masked name, phone number or goods', () => {
+    const result = parseKyoungdong(fixture('delivered'), DELIVERED);
+    expect(result).toMatchObject({ courier_name: '홍길동', sender_name: '샘플상사', receiver_address: '샘플시 예시구 가상로 1 샘플아파트 101동 101호' });
+    expect(viewerText(result)).not.toMatch(/홍길동|샘플시|샘플아파트/);
+    expect(JSON.stringify(result)).not.toMatch(/홍\*|최\*|010-|02-000|031-|박스|샘플상품|샘플도/);
+    // A driver without the role in brackets, or masked, is not read.
+    for (const site of ['최**(배송기사)', '홍길동']) {
+      const unnamed = parseKyoungdong(changed('delivered', (data) => { data.scanList.at(-1)!.strtPointNm = site; }), DELIVERED);
+      expect(unnamed, site).not.toHaveProperty('courier_name');
+    }
   });
 
   it('reads a parcel at its delivering branch, which the summary names without a number', () => {

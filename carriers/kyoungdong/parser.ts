@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -23,6 +24,8 @@ const PERSON = /[*＊(（]|기사/;
 const BRANCH = /\d|(?:터미널|허브|센터)$/;
 // Scans whose site can be the driver who delivers.
 const DELIVERY_LEG: readonly Stage[] = ['out_for_delivery', 'failed_attempt', 'delivered'];
+// "홍길동(배송기사)": the driver a delivery-leg scan names in place of its site.
+const DRIVER = /^([^*＊()（）]{2,40}?)\s*[(（]\s*배송\s*기사\s*[)）]$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -70,8 +73,8 @@ export function kyoungdongSite(value: string, branches: ReadonlySet<string>, sta
  * and its scans oldest first, or `fail` without data, which the page words as a
  * wrong waybill or a failed lookup: an unknown number, a parcel older than four
  * months or a lookup that failed, so it proves no absence. The parcel must name
- * the number asked. Senders, recipients, addresses, phone numbers, goods and
- * the delivery's signature files are never read.
+ * the number asked. The recipient's masked name, the sender's address, phone
+ * numbers, goods and the delivery's signature files are never read.
  */
 export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
   const number = normalizeKyoungdongNumber(raw);
@@ -93,6 +96,7 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const couriers = new Map<CarrierEvent, NamedCourier>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Kyungdong Express returned an invalid scan');
     const label = text(row, 'scanTypeNm', 40);
@@ -101,17 +105,21 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
     if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, 'Kyungdong Express returned an invalid scan type code');
     const time = scanClock(row);
     const staged = kyoungdongStage(code || null, label);
-    const location = kyoungdongSite(text(row, 'strtPointNm'), branches, staged?.stage);
+    const point = text(row, 'strtPointNm');
+    const location = kyoungdongSite(point, branches, staged?.stage);
     const key = JSON.stringify([time, code, label, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    events.push({
+    const event: CarrierEvent = {
       time,
       ...(location ? { location } : {}),
       description: label,
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    events.push(event);
+    const driver = staged && DELIVERY_LEG.includes(staged.stage as Stage) ? DRIVER.exec(point)?.[1] : undefined;
+    if (driver) couriers.set(event, { name: driver });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first; the reply lists the scans oldest first.
@@ -120,6 +128,9 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const whole = (key: string) => { const value = text(data, key, 200); return /[*＊]/.test(value) ? '' : value; };
+  const address = [whole('rvCustAddr'), whole('rvCustDaddr')].filter(Boolean).join(' ');
+  const sender = whole('snCustNm');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -127,6 +138,9 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: scanned!.time! } : {}),
+    ...courierFields(newestFirst.map((event) => couriers.get(event))),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

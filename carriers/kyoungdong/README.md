@@ -32,10 +32,11 @@ across Korea through its branches. Tracked through the lookup its tracking page 
   scan names the driver there instead, and a line-haul load can name its driver, sometimes
   masked. The adapter keeps a site only when it is a branch the parcel's details name, carries
   a number or names a terminal, hub or centre, and on a delivery-leg scan only a branch the
-  details name. Anything with a role in brackets or a masked name is dropped.
-- The reply also carries the sender's and recipient's names, addresses and phone numbers, the
-  goods, the parcel count, the branches' phone numbers and the delivery's signature files.
-  None of them is kept.
+  details name. Anything with a role in brackets or a masked name is dropped as a site; a
+  delivery's `(배송기사)` is the courier.
+- The sender's name and the recipient's address are kept. The recipient's name, which is
+  masked, the sender's address, the phone numbers, the goods, the parcel count and the
+  delivery's signature files are not.
 
 ## Limitations
 
