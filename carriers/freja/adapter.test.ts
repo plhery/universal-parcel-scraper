@@ -37,7 +37,7 @@ describe('FREJA replies', () => {
     expect(summary).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'POD archived',
       last_update: null, last_update_local: '2026-03-06T08:12:40', expected_delivery: null, sender_name: 'Example Sender AB',
       receiver_name: 'Example Receiver A/S', receiver_address: '7800 SKIVE', destination_country: 'DK', weight_kg: 120, signed_by: 'Example Signer' });
-    expect(viewerText(result as object)).not.toMatch(/Example (?:Receiver|Signer)|7800/);
+    expect(viewerText(result as Exclude<typeof result, string>)).not.toMatch(/Example (?:Receiver|Signer)|7800/);
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-REF|21000/);
   });
 
