@@ -1,0 +1,12 @@
+{
+  "deposito.*": "The depot that handles the consignment; nothing says the goods wait there.",
+  "esiti[].noteEsito": "A free note on the outcome, whose use no reply has shown.",
+  "idSpedizione": "The service's or the depot's own key for the consignment.",
+  "spedizione.codiceSpedizioneConcessionario": "The service's or the depot's own key for the consignment.",
+  "spedizione.dataInserimento": "When the consignment was entered; the outcomes have their own clocks.",
+  "spedizione.importoContrassegno": "The cash on delivery.",
+  "spedizione.numeroPezziSpedizione": "The number of pieces, for which a result has no field.",
+  "spedizione.riferimentoCliente": "The customer's own reference.",
+  "spedizione.riferimentoSpedizione": "The customer's own reference.",
+  "spedizione.volumeSpedizione": "The volume, for which a result has no field."
+}

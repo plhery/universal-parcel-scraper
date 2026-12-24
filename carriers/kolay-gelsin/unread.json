@@ -1,0 +1,15 @@
+{
+  "buildId": "The build of the page.",
+  "props.pageProps.shipmentDetails.LastStatus": "The current step's name again; the milestones are read.",
+  "props.pageProps.shipmentDetails.ReceiverCustomerLat": "The position of the recipient's door.",
+  "props.pageProps.shipmentDetails.ReceiverCustomerLong": "The position of the recipient's door.",
+  "props.pageProps.shipmentDetails.RecipientEmail": "The recipient's e-mail address and telephone number.",
+  "props.pageProps.shipmentDetails.RecipientPhone": "The recipient's e-mail address and telephone number.",
+  "props.pageProps.shipmentDetails.RecipientHashLink": "A private link of the recipient or the sender.",
+  "props.pageProps.shipmentDetails.SenderHashLink": "A private link of the recipient or the sender.",
+  "props.pageProps.shipmentDetails.RelatedTrackingIds[]": "A changed reply made up by a test.",
+  "query.q[]": "A changed reply made up by a test.",
+  "props.pageProps.shipmentDetails.Statuses[].Description": "Free text that nothing on the page explains.",
+  "props.pageProps.shipmentDetails.Statuses[].IconName": "The picture of the step.",
+  "props.pageProps.shipmentDetails.VehicleNumberPlate": "The number plate of the courier's vehicle."
+}

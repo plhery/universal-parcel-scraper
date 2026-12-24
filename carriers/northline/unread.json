@@ -1,0 +1,16 @@
+{
+  "data.activeStatus": "The step of the page's progress rail; the consignment's own status is read.",
+  "data.activeStatusName": "The step of the page's progress rail; the consignment's own status is read.",
+  "data.completedStatus": "The step of the page's progress rail; the consignment's own status is read.",
+  "data.completedStatusName": "The step of the page's progress rail; the consignment's own status is read.",
+  "data.created": "The day the consignment was booked, which is no milestone.",
+  "data.customerNo": "The sender's account and own reference.",
+  "data.customerRefNo": "The sender's account and own reference.",
+  "data.deliveryDate": "The time of the delivery again, which its milestone gives with the zone.",
+  "data.id": "The service's key for the record.",
+  "data.milestoneHistory[].id": "The service's key for the record.",
+  "data.milestoneHistory[].oldStatusText": "The status before the milestone; the one it moved to is read.",
+  "data.milestoneHistory[].oldStatusValue": "The status before the milestone; the one it moved to is read.",
+  "data.senderState": "The sender's town, for which a result has no field.",
+  "data.senderSuburb": "The sender's town, for which a result has no field."
+}

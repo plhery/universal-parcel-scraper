@@ -1,0 +1,16 @@
+{
+  "body.traceInfo[].billOfLadings[]": "The shipper's own references.",
+  "body.traceInfo[].purchaseOrders[]": "The shipper's own references.",
+  "body.traceInfo[].destSvc*": "The service centre at either end of the route, not the place of a scan.",
+  "body.traceInfo[].originSvc*": "The service centre at either end of the route, not the place of a scan.",
+  "body.traceInfo[].pickupDetails.*": "The appointment for the collection, not for the delivery.",
+  "body.traceInfo[].pieces": "The number of pieces, for which a result has no field.",
+  "body.traceInfo[].shipperCity": "The sender's address, which a result does not keep.",
+  "body.traceInfo[].shipperState": "The sender's address, which a result does not keep.",
+  "body.traceInfo[].shipperZip": "The sender's address, which a result does not keep.",
+  "body.traceInfo[].trackTraceDetail[].desc": "A plainer wording of the scan; the one that names the service centre is read.",
+  "body.traceInfo[].trackTraceDetail[].status.text": "A changed reply made up by a test.",
+  "body.traceInfo[].trackTraceDetail[].zipCode": "The postcode of the scan's place, whose town is read where it is not a customer's.",
+  "statusCode": "The HTTP status again, inside the reply.",
+  "statusCodeValue": "The HTTP status again, inside the reply."
+}

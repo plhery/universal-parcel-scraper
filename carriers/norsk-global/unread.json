@@ -1,0 +1,11 @@
+{
+  "[].agentBarcode": "The partner behind Landmark Global and a barcode; no reply proves that the partner tracks the parcel under it.",
+  "[].landmarkAgent": "The partner behind Landmark Global and a barcode; no reply proves that the partner tracks the parcel under it.",
+  "[].agentName[]": "A changed reply made up by a test.",
+  "[].hawb.id": "A changed reply made up by a test.",
+  "[].narrative[].location.name": "A changed reply made up by a test.",
+  "[].narrative[].message[]": "A changed reply made up by a test.",
+  "[].statusDescription.code": "A changed reply made up by a test.",
+  "[].createdOn": "When the record was made; the scans have their own clocks.",
+  "[].pod.signedOn": "The time of the signature; the delivery's scan has its own clock."
+}

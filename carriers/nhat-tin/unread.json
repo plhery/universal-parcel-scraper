@@ -1,0 +1,11 @@
+{
+  "data[].current_step_status": "The step of the page's progress rail; the bill's status decides the stage.",
+  "data[].histories[].operation.text": "A changed reply made up by a test.",
+  "data[].payment_method_name": "Who pays the freight.",
+  "data[].product_description": "What the goods are.",
+  "data[].receiver_contact_tel": "A telephone number, partly masked.",
+  "data[].sender_contact_tel": "A telephone number, partly masked.",
+  "data[].send_date": "When the bill was handed in; the scans have their own clocks.",
+  "data[].sender_city": "The sender's town, for which a result has no field.",
+  "data[].sender_district": "The sender's town, for which a result has no field."
+}

@@ -1,0 +1,15 @@
+{
+  "Message": "The service's own word on the call.",
+  "Result[].shipmentInfo.CREATED_TIME": "When the shipment was entered, which is no scan.",
+  "Result[].shipmentInfo.DATA_CODE": "The customer's own reference.",
+  "Result[].shipmentInfo.DELIVERY_TIME": "The newest scan or the delivery again, which the list of scans gives.",
+  "Result[].shipmentInfo.LAST_STATUS": "The newest scan or the delivery again, which the list of scans gives.",
+  "Result[].shipmentInfo.LAST_STATUS_TIME": "The newest scan or the delivery again, which the list of scans gives.",
+  "Result[].shipmentInfo.NO_PIECES": "The number of pieces, for which a result has no field.",
+  "Result[].shipmentInfo.PKG_TYPE": "A code for the kind of package, without a name.",
+  "Result[].shipmentInfo.SENDER_LOCATION": "The sender's town, for which a result has no field.",
+  "Result[].shipmentInfo.WEIGHT": "A weight without a unit.",
+  "Result[].shipmentStatuses[].COMMENTS": "Free text that can name who took the parcel with a telephone number; the page does not show it.",
+  "Result[].shipmentStatuses[].STATUS_ID.id": "A changed reply made up by a test.",
+  "Result[].shipmentStatuses[].STATUS_VN[]": "A changed reply made up by a test."
+}
