@@ -55,9 +55,9 @@ export function mAndPReceiver(sentence: string): { activity: string; receiver: s
   return { activity: sentence.slice(0, match.index).replace(/[\s,;:]+$/, ''), receiver: clean(match[1], 120).replace(/[\s,;:.]+$/, '') };
 }
 
-/** The booking details' "To" column: the consignee's name, then their city. */
-function consignee($: CheerioAPI): { name: string; city: string } {
-  const label = $('form#trackingForm label.form-label').filter((_, node) => clean($(node).text(), 20) === 'To');
+/** A column of the booking details: the shipper's ("From") or the consignee's ("To") name, then their city. */
+function party($: CheerioAPI, column: 'From' | 'To'): { name: string; city: string } {
+  const label = $('form#trackingForm label.form-label').filter((_, node) => clean($(node).text(), 20) === column);
   const values = label.length === 1 ? label.parent().children('input').map((_, node) => clean($(node).attr('value'), 120)).get() : [];
   return { name: values[0] ?? '', city: values[1] ?? '' };
 }
@@ -101,9 +101,9 @@ interface Scan { event: CarrierEvent; at: number; receiver: string }
  * with the number as asked, the booking date, the shipper and consignee with
  * their cities, then the scans newest first, each with a date, a clock, a
  * status label, the city and a sentence. A consignment the tracker has no
- * record of gets its notice instead of scans. The consignee's name and city
- * and who took the parcel are read; the booking date, the shipper and the order
- * reference are not.
+ * record of gets its notice instead of scans. The shipper's name,
+ * the consignee's name and city and who took the parcel are read; the booking
+ * date, the shipper's city and the order reference are not.
  */
 export function parseMAndP(html: string, rawNumber: string): CarrierResult {
   const number = normalizeMAndPNumber(rawNumber);
@@ -162,7 +162,8 @@ export function parseMAndP(html: string, rawNumber: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const receiver = stage === 'delivered' ? scans.find(({ event }) => event === current)!.receiver : '';
-  const to = consignee($);
+  const from = party($, 'From');
+  const to = party($, 'To');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -170,6 +171,7 @@ export function parseMAndP(html: string, rawNumber: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time } : {}),
+    ...(from.name ? { sender_name: from.name } : {}),
     ...(to.name ? { receiver_name: to.name } : {}),
     ...(to.city ? { receiver_address: to.city } : {}),
     ...(receiver ? { signed_by: receiver } : {}),

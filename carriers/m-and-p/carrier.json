@@ -62,11 +62,11 @@
       "offset_timestamps",
       "recipient_name",
       "signatory",
-      "destination"
+      "destination",
+      "sender_name"
     ],
     "discarded": [
       "origin",
-      "sender_name",
       "customer_reference",
       "booking_details"
     ],

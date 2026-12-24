@@ -40,13 +40,13 @@ describe('M&P HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered consignment newest first in Karachi time, once per scan, with its consignee and who took it', () => {
+  it('reads a delivered consignment newest first in Karachi time, once per scan, with its shipper, its consignee and who took it', () => {
     const result = parseMAndP(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'The shipment has been delivered at the consignee\'s address and has been recieved by Fictive Signer 12',
       last_update: '2026-02-12T16:05:00+05:00', expected_delivery: null, delivered_at: '2026-02-12T16:05:00+05:00',
-      receiver_name: 'Fictive Person', receiver_address: 'Southport', signed_by: 'Fictive Signer 12',
+      sender_name: 'Fictive Shop', receiver_name: 'Fictive Person', receiver_address: 'Southport', signed_by: 'Fictive Signer 12',
       events: [
         { time: '2026-02-12T16:05:00+05:00', description: 'The shipment has been delivered at the consignee\'s address and has been recieved by Fictive Signer 12', location: 'SOUTHPORT',
           provider_code: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
@@ -63,8 +63,8 @@ describe('M&P HTTP adapter', () => {
           location: 'NORTHVILLE', provider_code: 'Booked', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // The shipper, their city and the order reference are not read.
-    expect(JSON.stringify(result)).not.toMatch(/Fictive Shop|Northville|SYN0001/);
+    // The shipper's city and the order reference are not read.
+    expect(JSON.stringify(result)).not.toMatch(/Northville|SYN0001/);
   });
 
   it('reads a twelve-digit consignment in transit through the adapter', async () => {

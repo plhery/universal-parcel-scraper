@@ -33,8 +33,9 @@ through its tracker's page.
   the scan is staged by the words before. Phone numbers and amounts to collect are taken out of
   every sentence. A failed attempt's reason is
   followed by a line on the next try; the two read as one sentence.
-- The consignee and their city above the scans are the recipient's name and address. The
-  booking date, the shipper, their city and the order reference are not kept.
+- The shipper above the scans is the sender, and the consignee and their city are the
+  recipient's name and address. The booking date, the shipper's city and the order reference
+  are not kept.
 
 ## Limitations
 
