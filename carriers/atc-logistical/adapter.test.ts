@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ATC_LOOKUP, atcLookupUrl, atcPageUrl } from './adapter.js';
 import { normalizeAtcNumber, parseAtcPage } from './parser.js';
 import { statusMap } from './status.js';
@@ -95,7 +96,7 @@ describe('ATC replies', () => {
     expect(parseAtcPage(SAMPLE_PAGE, SAMPLE)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', provider_code: 'DISPATCHED',
       last_status_text: 'In transit (LUCKNOW To SHAMBHAVI ROAD LINES)', last_update: null, last_update_local: '2023-07-07',
-      expected_delivery: null,
+      expected_delivery: null, sender_name: 'SAMPLE CONSIGNOR', receiver_name: 'SAMPLE CONSIGNEE', receiver_address: 'SAMPLE ADDRESS\nAKBAR PUR',
       events: [
         { local_time: '2023-07-07', description: 'Dispatched to SHAMBHAVI ROAD LINES', provider_code: 'OUTWARD', location: 'LUCKNOW', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2023-07-07', description: 'Unloaded', provider_code: 'AUS', location: 'LUCKNOW', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -107,9 +108,14 @@ describe('ATC replies', () => {
     });
   });
 
-  it('never gives the consignment’s people, phones, address, invoice or vehicles', () => {
-    const text = JSON.stringify(parseAtcPage(SAMPLE_PAGE, SAMPLE));
-    for (const hidden of ['SAMPLE', '9000000', 'INV-0001', 'UP32KN6405', 'AKBAR PUR', 'BO0434']) expect(text).not.toContain(hidden);
+  it('names the parties and the driver of the run, never their phones, the branch contact, the invoice or the vehicles', () => {
+    const result = parseAtcPage(SAMPLE_PAGE, SAMPLE);
+    const text = JSON.stringify(result);
+    for (const hidden of ['SAMPLE CONTACT', '9000000', 'INV-0001', 'UP32KN6405', 'BO0434']) expect(text).not.toContain(hidden);
+    expect(viewerText(result)).not.toMatch(/SAMPLE CONSIGNEE|SAMPLE ADDRESS|AKBAR PUR/);
+    const driven = parseAtcPage(consignment({ TempoDriver: 'SAMPLE DRIVER', TempoDriverMobileNo: '9000000009' }), OTHER);
+    expect(driven).toMatchObject({ courier_name: 'SAMPLE DRIVER', courier_phone: '9000000009' });
+    expect(viewerText(driven)).not.toMatch(/SAMPLE DRIVER|9000000009/);
   });
 
   it('reads a delivered consignment’s milestones at its delivery branch, with their clocks', () => {

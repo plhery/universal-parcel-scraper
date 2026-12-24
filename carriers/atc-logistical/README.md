@@ -29,8 +29,9 @@ tracker at `atcsure.com` takes the LR number on an ATC consignment note.
 - The statuses and their wording come from the steps the page's script draws.
 - Dates keep the tracker's wall clock. Manifests give a date alone, and the tracker writes
   midnight for a milestone without a time.
-- Names, phone numbers, the delivery address, the invoice, charges, vehicles, drivers and staff
-  codes stay behind. Branches and hubs are the locations.
+- The consignor, the consignee with the address and town, and the driver of the delivery run with
+  their phone are read. The consignor's and consignee's phones, the invoice, charges, the weight,
+  which has no unit, vehicles and staff codes stay behind. Branches and hubs are the locations.
 - atcls.net's Track Shipment button opened an external tracker on a bare address; the tracker
   that still answers there gives less detail.
 
