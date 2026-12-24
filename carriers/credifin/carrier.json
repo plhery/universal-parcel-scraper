@@ -55,20 +55,20 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "canonical_tracking_number",
       "parcel_count",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
       "contact_details",
       "office_contact_details",
       "office_opening_hours",
-      "proof_of_delivery",
-      "signatory"
+      "proof_of_delivery"
     ],
     "unavailable": []
   },

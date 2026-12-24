@@ -34,9 +34,10 @@ that fails to reach the tracker or hangs gets one more try.
 - Events carry a description and a coarser state. A delivered state sets the stage; otherwise
   Credifin's own descriptions, then its states, then the shared wording rules do. The origin
   branch and hub descriptions end with the place's name.
-- The delivery record becomes a delivered event in the page's wording, without the receiver's
-  name it adds. The sender's and recipient's names, addresses and phones, the destination
-  branch's details, attachments and remarks are dropped.
+- The delivery record becomes a delivered event in the page's wording; the receiver's name it
+  adds is the signer. The sender's and recipient's names and the recipient's address come from
+  the shipment. Phones, the sender's address, the destination branch's details, attachments and
+  remarks are dropped.
 - The found shipment reply is synthetic, in the layout the page's script reads; the events
   reply is the archived public sample's.
 

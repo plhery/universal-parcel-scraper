@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, API } from './adapter.js';
-import { DELIVERED_WORDING, parseCredifinEvents, parseCredifinShipment } from './parser.js';
+import { credifinParties, DELIVERED_WORDING, parseCredifinEvents, parseCredifinShipment } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -54,8 +55,10 @@ describe('Credifin', () => {
     const twice = withHistory({ tracking: [tracking.data.tracking[0], tracking.data.tracking[0]] });
     expect(parseCredifinEvents(twice, LABEL).events).toHaveLength(1);
     const delivered = parseCredifinEvents(withHistory({ entrega: { fecha: '2025-04-16T15:10:00', recibe: 'NOMBRE EJEMPLO' } }), LABEL);
-    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: DELIVERED_WORDING, last_update_local: '2025-04-16T15:10:00' });
-    expect(JSON.stringify(delivered)).not.toContain('EJEMPLO');
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: DELIVERED_WORDING, last_update_local: '2025-04-16T15:10:00',
+      signed_by: 'NOMBRE EJEMPLO' });
+    expect(viewerText(delivered)).not.toContain('EJEMPLO');
+    expect(result).not.toHaveProperty('signed_by');
     const state = withHistory({ tracking: [{ ...tracking.data.tracking[0], estado: 'Entregado', fecha: '2025-04-16T15:10:00' }] });
     expect(parseCredifinEvents(state, LABEL)).toMatchObject({ current_stage: 'delivered', last_status_text: 'En Distribución Domiciliaria.' });
   });
@@ -78,6 +81,14 @@ describe('Credifin', () => {
     for (const body of ['<html></html>', JSON.stringify({ status: 'success', data: {} }), withShipment({ guias_detalles_bulto: [{}] })]) {
       expect(() => parseCredifinShipment(body, CODE), body.slice(0, 60)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
+  });
+
+  it('takes the sender\'s name and the recipient\'s name and address from the shipment, and no phone or branch', async () => {
+    const result = await adapter(environment(replies(new Response(shipment)))).track({ number: CODE });
+    expect(result).toMatchObject({ sender_name: 'REMITENTE EJEMPLO', receiver_name: 'DESTINATARIO EJEMPLO', receiver_address: 'CALLE EJEMPLO 200' });
+    expect(JSON.stringify(result)).not.toMatch(/0000000000|CALLE EJEMPLO 100|Sucursal Ejemplo/);
+    expect(viewerText(result)).not.toMatch(/DESTINATARIO|CALLE/);
+    expect(credifinParties(withShipment({ onombre: null, dnombre: '', ddomicilio: null }))).toEqual({});
   });
 
   it('asks the shipment then its package as the tracking page does, and treats another HTTP answer as an unavailable tracker', async () => {

@@ -1,9 +1,9 @@
 /**
  * Credifin's tracker. The tracking page at credifin.com.ar/seguimiento asks
- * `thegroup.credifin.com.ar/public/api/guia/{number}` for the shipment (`guia_info`: its tracking code and its
- * packages' labels, with the sender's and recipient's details, which are dropped), then
+ * `thegroup.credifin.com.ar/public/api/guia/{number}` for the shipment (`guia_info`: its tracking code, its
+ * packages' labels, and the sender's and recipient's names and addresses), then
  * `/seguimiento/{label}` for one package's events (`tracking`: `fecha`, `descripcion`, `estado`, `ubicacion`)
- * and its delivery record (`entrega`). An unknown number gets HTTP 404 and "No encontramos tu envío".
+ * and its delivery record (`entrega`: `fecha`, and `recibe`, who took it). An unknown number gets HTTP 404 and "No encontramos tu envío".
  *
  * The page appends a Z to a time that has none and shows its UTC clock, so it shows the digits as they come:
  * a scan's time is a wall clock, with or without the Z.
@@ -85,6 +85,20 @@ export function parseCredifinShipment(body: string, raw: string): string {
   return label;
 }
 
+/** The sender's name and the recipient's name and address, which the shipment's reply names. */
+export function credifinParties(body: string): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const reply = json(body);
+  const shipment = isRecord(reply) && isRecord(reply.data) && isRecord(reply.data.guia_info) ? reply.data.guia_info : {};
+  const sender = text(shipment.onombre, 120);
+  const recipient = text(shipment.dnombre, 120);
+  const address = text(shipment.ddomicilio, 300);
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+  };
+}
+
 /** A scan's time as a wall clock, checked as a real date and time. */
 function readClock(value: unknown): string | null {
   const match = CLOCK.exec(text(value, 40));
@@ -140,6 +154,7 @@ export function parseCredifinEvents(body: string, label: string): CarrierResult 
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = delivery && stage === 'delivered' ? text(delivery.recibe, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -147,6 +162,7 @@ export function parseCredifinEvents(body: string, label: string): CarrierResult 
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }

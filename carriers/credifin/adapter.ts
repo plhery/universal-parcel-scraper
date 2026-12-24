@@ -5,7 +5,8 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { CREDIFIN_MAX_BYTES, isCredifinMissing, normalizeCredifinNumber, parseCredifinEvents, parseCredifinShipment, PROVIDER } from './parser.js';
+import { CREDIFIN_MAX_BYTES, credifinParties, isCredifinMissing, normalizeCredifinNumber, parseCredifinEvents, parseCredifinShipment,
+  PROVIDER } from './parser.js';
 
 /** Credifin's tracker, over HTTPS. */
 export const PAGE = 'https://credifin.com.ar/seguimiento/';
@@ -36,7 +37,7 @@ class Tracker {
     const label = parseCredifinShipment(shipment.body, number);
     const history = await this.get(`${API}/seguimiento/${label}`, signal, Math.max(1, deadline - Date.now()));
     if (history.status !== 200) throw new TransportError(PROVIDER, `${PROVIDER} tracker is unavailable`, { status: history.status });
-    return parseCredifinEvents(history.body, label);
+    return { ...parseCredifinEvents(history.body, label), ...credifinParties(shipment.body) };
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
