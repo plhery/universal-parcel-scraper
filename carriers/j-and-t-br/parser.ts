@@ -34,6 +34,10 @@ function clock(raw: unknown): Pick<CarrierEvent, 'time' | 'local_time' | 'time_z
 }
 /** Who a delivery's line says took the parcel, before any contact note: "Pedido entregue para Jane Example". */
 const TAKEN_BY = /\bentregue para ([^:]{2,120}?)\s*(?:\.\s+(?:se|em caso)\b.*)?\.?$/iu;
+/** Who else a delivery's line says signed, by their part: "O signatário é [porteiro]". The recipient in person and "outros" name nobody. */
+const SIGNED_BY = /\bsignatário é \[\s*(?!(?:assinar pelo )?próprio\b|outros?\b)(\p{L}[^\]\d*@<>]{1,60}?)\s*\]/iu;
+/** The courier's telephone in the note of a failed visit: "entre em contato com o entregador da J&T: (11) 4000-0000". */
+const COURIER_PHONE = /\bcontato com o entregador(?: da J&T)?:\s*(\+?\(?\d[\d ()-]{6,18}\d)(?!\d)/iu;
 /**
  * The line the tracking page shows for a scan (`customerTracking`): the scan's city in brackets, then J&T's words with
  * its centres in brackets ("[City] Saída da encomenda expressa [CD A] enviada para [CD B]"). J&T's own status says
@@ -52,7 +56,7 @@ function scanLine(raw: unknown): (Pick<CarrierEvent, 'description' | 'location'>
   const place = city && !/[\d*@<>]/.test(city) ? city : '';
   const text = (label ? label[1]!.replaceAll('.', ' ') : place ? raw.slice(lead![0].length) : raw).replace(/\s+/g, ' ').trim();
   if (!/\p{L}/u.test(text) || /https?:|[<>@]/.test(text)) return null;
-  const takenBy = TAKEN_BY.exec(text)?.[1];
+  const takenBy = (TAKEN_BY.exec(text) ?? SIGNED_BY.exec(text))?.[1];
   return { description: text, ...(place ? { location: place } : {}), ...(takenBy ? { takenBy } : {}) };
 }
 /** A reply's code or flag as the message shows it: a short number, word or boolean, else its type. */
@@ -112,9 +116,13 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
   });
   if (!events.some((event) => event.stage === 'delivered')) signedBy = '';
   const newest = events[0]!, stage = newest.stage as Stage | undefined;
+  // Of the last visit alone: another courier may bring the parcel next.
+  const visit = events.find((event) => event.stage === 'out_for_delivery' || event.stage === 'failed_attempt' || event.stage === 'delivered');
+  const courierPhone = COURIER_PHONE.exec(visit?.description ?? '')?.[1];
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description,
     last_update: newest.time ?? null, last_update_local: newest.local_time ?? null, expected_delivery: null,
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(courierPhone ? { courier_phone: courierPhone } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

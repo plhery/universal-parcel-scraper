@@ -6,6 +6,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, JAndTBrTracker } from './adapter.js';
 import { JT_BR_API, JT_BR_PAGE, normalizeJAndTBrNumber, parseJAndTBr } from './parser.js';
@@ -88,7 +89,8 @@ describe('J&T Brazil guest history', () => {
     const contact = 'Em caso de dúvidas, entre em contato com o entregador da J&T: (11) 4000-0000';
     data.data[0].details[0] = problem('2026-01-21 09:25:53', `【Exampleville】Falha na entrega. ${contact}`);
     const failed = parseJAndTBr(data, NUMBER);
-    expect(failed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: `Falha na entrega. ${contact}` });
+    expect(failed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: `Falha na entrega. ${contact}`, courier_phone: '(11) 4000-0000' });
+    expect(viewerText(failed)).not.toContain('4000-0000');
     expect(failed.events?.[0]).toMatchObject({ description: `Falha na entrega. ${contact}`, location: 'Exampleville', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '110', description: `Falha na entrega. ${contact}` }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
@@ -107,6 +109,19 @@ describe('J&T Brazil guest history', () => {
     const moved = parseJAndTBr(data, NUMBER);
     expect(moved).toMatchObject({ current_stage: 'in_transit', provider_code: '90' });
     expect(moved.events?.[1]).toMatchObject({ provider_code: '110', stage: 'exception', description: 'Pedidos problemáticos na transferência' });
+  });
+  it('reads who else signed for a delivery, but neither the recipient in person nor "others"', () => {
+    const signed = (who: string) => {
+      const data = fixture();
+      data.data[0].details.unshift({ ...data.data[0].details[0], code: 100, status: 'Pedido Entregue', scanTime: '2026-01-25 10:00:00',
+        customerTracking: `O pacote foi assinado! O signatário é [${who}], se você tiver alguma dúvida, entre em contato com: 11400000000, se você tiver algum problema ou reclamação, ligue para o número da filial: 1140000001` });
+      return parseJAndTBr(data, NUMBER);
+    };
+    expect(signed('porteiro')).toMatchObject({ current_stage: 'delivered', signed_by: 'porteiro' });
+    expect(viewerText(signed('porteiro'))).not.toContain('porteiro');
+    // The number to call with a question isn't said to be the courier's.
+    expect(signed('porteiro')).not.toHaveProperty('courier_phone');
+    for (const who of ['Assinar pelo próprio', 'próprio', 'outros']) expect(signed(who), who).not.toHaveProperty('signed_by');
   });
   it('reads the scans J&T marks as the way back to the sender as an exception, and the delivery there as returned', () => {
     const data = fixture();

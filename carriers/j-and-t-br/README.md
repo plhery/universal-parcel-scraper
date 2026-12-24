@@ -36,8 +36,10 @@ Each scan is worded with the line the tracking page shows for it, its bracketed 
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
 line names the centres. The rest of the line is kept as J&T writes it: the courier's masked name,
 the agency's or courier's phone number in the note that can follow, and who took the parcel
-("Pedido entregue para …"), which is also the result's signer. The stage reads the first sentence
-alone. A scan without a line keeps J&T's status. J&T's developer page [lists the scan
+("Pedido entregue para …", "O signatário é [porteiro]"), which is also the result's signer. The
+phone of the courier of the last visit ("entre em contato com o entregador da J&T: …") is
+`courier_phone`; J&T masks the courier's name to its first and last letter, which stays in the
+line alone. The stage reads the first sentence alone. A scan without a line keeps J&T's status. J&T's developer page [lists the scan
 codes](https://open.jtjms-br.com/#/apiDoc/logistics/query). Code 110, worded "Em transferencia" too,
 is J&T's problem scan. Its line states the problem: a failed delivery reads as a failed attempt; a
 failed collection, a problem in transfer or one on the way back as an exception. The line puts its
