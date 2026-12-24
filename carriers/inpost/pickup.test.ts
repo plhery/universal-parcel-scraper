@@ -57,8 +57,14 @@ describe('InPost ShipX pickup enrichment', () => {
     expect(waiting('PL', locker, ['LMD.9001', '2026-05-03T09:33:00.000+02:00'])).toBe('2026-05-04T09:33:00+02:00');
     // A paid extension is reminded of again.
     expect(waiting('PL', locker, reminder, ['LMD.9001', '2026-05-03T21:33:00.000+02:00'])).toBe('2026-05-04T09:33:00+02:00');
-    // No reminder yet, a shop, a temporary locker, another country, and a wait that is over.
-    expect(waiting('PL', locker)).toBeUndefined();
+    // Before a reminder, Poland's terms: 48 hours in a locker, none counted for a shop, a temporary locker or another country.
+    expect(waiting('PL', locker)).toBe('2026-05-03T09:33:00+02:00');
+    expect(waiting('GB', locker)).toBeUndefined();
+    expect(waiting('IT', locker)).toBeUndefined();
+    expect(waiting('PL', ['LMD.1004', locker[1]])).toBeUndefined();
+    expect(waiting('PL', ['LMD.9012', locker[1]])).toBeUndefined();
+    expect(waiting('PL', locker, ['LMD.9002', '2026-05-03T09:33:00.000+02:00'])).toBeUndefined();
+    // A shop, a temporary locker, another country, and a wait that is over.
     expect(waiting('PL', ['LMD.1004', locker[1]], reminder)).toBeUndefined();
     expect(waiting('PL', ['LMD.9012', locker[1]], reminder)).toBeUndefined();
     expect(waiting('IT', locker, reminder)).toBeUndefined();

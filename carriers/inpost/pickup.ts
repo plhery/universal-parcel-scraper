@@ -17,7 +17,12 @@ const REMINDER = 'LMD.9001';
 // hours, leaves 24. The United Kingdom's lockers keep a parcel three days and remind after two.
 const HOURS_LEFT = new Map([['PL', 12], ['GB', 24]]);
 
-/** The moment a locker's wait ends, by InPost's newest reminder. */
+// How long InPost Poland's terms keep a parcel in a locker, for one it has not reminded of yet: 48 hours, against 72 at a
+// shop. They add a day for each day the locker's site is closed, which the reply does not tell. Read on 24 December 2026 in
+// https://inpost.pl/sites/default/files/docs/regulaminy/regulamin-uslugi-inpost-paczkomatr-247-obowiazujacy-od-10112026-2402308.pdf
+const LOCKER_HOURS = 48;
+
+/** The moment a locker's wait ends: by InPost's newest reminder, or before one, in Poland, by its terms. */
 export function inpostDeadline(result: CarrierResult): Pick<CarrierResult, 'pickup_deadline'> {
   const left = HOURS_LEFT.get(result.destination_country ?? '');
   const events = (result.events ?? []).filter((event) => event.stage && event.stage_source !== 'none');
@@ -26,7 +31,11 @@ export function inpostDeadline(result: CarrierResult): Pick<CarrierResult, 'pick
   const reminder = wait.find((event) => event.provider_code === REMINDER);
   const placed = wait.find((event) => event.provider_code !== REMINDER);
   // A shop and a temporary locker have hours of their own.
-  if (!left || !reminder?.time || placed?.provider_code !== IN_LOCKER) return {};
+  if (!left || placed?.provider_code !== IN_LOCKER) return {};
+  if (!reminder?.time) {
+    return result.destination_country === 'PL' && !reminder && placed.time ? collectBy(result.current_stage,
+      DateTime.fromISO(placed.time, { setZone: true }).plus({ hours: LOCKER_HOURS }).toISO({ suppressMilliseconds: true })) : {};
+  }
   const at = DateTime.fromISO(reminder.time, { setZone: true });
   const after = at.diff(DateTime.fromISO(placed.time ?? '')).as('hours');
   return collectBy(result.current_stage, at.plus({ hours: Math.abs(after - 48) < 1 ? 24 : left }).toISO({ suppressMilliseconds: true }));
