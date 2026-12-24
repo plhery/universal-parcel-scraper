@@ -40,9 +40,10 @@ History page of its ERP, which its staff app opens for a number.
   partner's waybill number with a link to the partner's tracker. The partner and its waybill are
   reported only when the wording names a catalog carrier, the link does not point at another
   carrier, and the waybill is of a shape that carrier issues.
-- A delivery's wording loses the name of who took the parcel, and every wording loses phone
-  numbers. The lines with the scan's code, the consignment's kind, count and weight, a hold's
-  reason and the staff member's name, and the proof-of-delivery images, are not kept.
+- `Delivered to …` names who took the parcel: that is who signed, and the wording goes without the
+  name. Every wording loses phone numbers. The line under a scan gives the consignment's weight in
+  kilograms. The scan's code, the consignment's kind and count, a hold's reason and the staff
+  member's name, and the proof-of-delivery images, are not kept.
 
 ## Limitations
 

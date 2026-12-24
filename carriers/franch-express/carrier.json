@@ -40,13 +40,13 @@
       "delivered_at",
       "delivery_partner",
       "delivery_tracking_number",
-      "recipient_name",
       "courier_name",
       "provider_code",
       "service_name",
       "parcel_count",
       "weight",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -54,15 +54,15 @@
       "location",
       "delivered_at",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "weight"
     ],
     "discarded": [
-      "recipient_name",
       "courier_name",
       "provider_code",
       "service_name",
       "parcel_count",
-      "weight",
       "proof_of_delivery"
     ],
     "unavailable": [

@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, FranchExpressTracker } from './adapter.js';
 import {
@@ -59,11 +60,11 @@ describe('Franch Express tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'franch-express', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivery at UTC+5:30, newest first, without names, phones, staff, weights or the proof of delivery', async () => {
+  it('reads a delivery at UTC+5:30, newest first, with who took it and the weight, without phones, staff or the proof of delivery', async () => {
     const result = await carrier(site(() => html(page('delivered')))).track({ number: NUMBER });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-05T14:39:00Z', delivered_at: '2026-03-05T14:39:00Z',
-      expected_delivery: null, timezone: 'Asia/Kolkata' });
+      expected_delivery: null, timezone: 'Asia/Kolkata', signed_by: 'SAMPLE RECIPIENT', weight_kg: 0.25 });
     expect(result.events!.map((event) => [event.time, event.location ?? null, event.description, event.stage])).toEqual([
       ['2026-03-05T14:39:00Z', null, 'Delivered', 'delivered'],
       // Just after midnight in India, the evening before in UTC; the repeated scan is kept once.
@@ -75,7 +76,8 @@ describe('Franch Express tracking adapter', () => {
     // The partner's waybill is not of a shape Delhivery issues, so it names no partner.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE RECIPIENT|SAMPLE STAFF|00000 00000|sample-pod|Kgs|Pcs|InScan|TNSMP|KAEXM|Reason|Waybill/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE STAFF|00000 00000|sample-pod|Kgs|Pcs|InScan|TNSMP|KAEXM|Reason|Waybill/);
+    expect(viewerText(result)).not.toMatch(/SAMPLE RECIPIENT/);
   });
 
   it('reads a parcel in transit and the partner it was forwarded to, with the partner’s waybill', async () => {

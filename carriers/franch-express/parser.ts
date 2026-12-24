@@ -41,7 +41,9 @@ const WAYBILL = /^Waybill No\s*:\s*([A-Za-z0-9]{4,40})\s*-\s*Track Now$/i;
 // "Forwarded to SAMPLE PARTNER - Sample State": the partner, then the region it takes the parcel to.
 const FORWARDED = /^Forwarded to\s+(.+?)(?:\s+-\s+[^-]+)?$/i;
 // "Delivered to SAMPLE NAME": the name of who took the parcel follows the wording.
-const DELIVERED_TO = /^(Delivered)\s+to\b[\s\S]*$/i;
+const DELIVERED_TO = /^(Delivered)\s+to\b([\s\S]*)$/i;
+// The consignment's weight, in the line under every scan: "NDx | 1 Pcs | 1.500 Kgs."
+const KILOGRAMS = /\|\s*(\d{1,5}(?:\.\d{1,3})?) Kgs\./i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone numbers are written.
 const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){8,}(?!\d)/g;
 const MAX_ROWS = 300;
@@ -76,18 +78,25 @@ function indianTime(local: string): string | null {
   return wall.toUTC().toISO({ suppressMilliseconds: true });
 }
 
+/** Who took the parcel, as a delivery's wording names them, without a phone number. */
+function signerOf(wording: string): string {
+  const name = clean((DELIVERED_TO.exec(wording)?.[2] ?? '').replace(PHONE, ''), 120).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /** A scan's wording without phone numbers; a delivery loses the name of who took the parcel. */
 export function franchExpressWording(wording: string): string {
   return clean(wording.replace(DELIVERED_TO, '$1').replace(PHONE, ''), 200).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
-interface Scan { event: CarrierEvent; at: string; index: number; key: string; staged: ClassifiedWording | null; partner?: string; waybill?: string }
+interface Scan { event: CarrierEvent; at: string; index: number; key: string; staged: ClassifiedWording | null; signer: string; weight: number;
+  partner?: string; waybill?: string }
 
 /**
  * One scan: its clock, its wording, then a line that is the branch or hub, or
- * the partner's waybill when the parcel was handed over. The lines after it,
- * with the scan's code, the consignment's kind, count and weight, a hold's
- * reason and the staff member's name, are not read.
+ * the partner's waybill when the parcel was handed over. The line after it gives
+ * the consignment's weight; the scan's code, the consignment's kind and count,
+ * a hold's reason and the staff member's name are not read.
  */
 function projectRow($: CheerioAPI, row: Element, index: number): Scan {
   const item = $(row);
@@ -116,6 +125,7 @@ function projectRow($: CheerioAPI, row: Element, index: number): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   return { event, at: time, index, key: JSON.stringify([time, description, location]), staged,
+    signer: signerOf(wording), weight: Number(KILOGRAMS.exec(clean(details.text(), 1000))?.[1] ?? 0),
     ...(partner ? { partner, waybill: normalizeTrackingNumber(waybill![1]!) } : {}) };
 }
 
@@ -186,6 +196,8 @@ export function parseFranchExpress(html: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(delivered && current!.signer ? { signed_by: current!.signer } : {}),
+    ...(scans[0]!.weight ? { weight_kg: scans[0]!.weight } : {}),
     ...partnerOf(scans, number),
     timezone: ZONE,
     events: events.slice(0, MAX_EVENTS),
