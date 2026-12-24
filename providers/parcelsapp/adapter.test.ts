@@ -1513,25 +1513,22 @@ describe('ParcelsApp result parsing', () => {
     expect(time()).toEqual(['2026-11-11T21:59:00.000Z']);
   });
 
-  it("reads La Poste's copy of a sending post's posting on the clock of the country it names", () => {
-    const time = (location: string) => parseParcelsAppResponse({
-      carriers: ['La Poste'], originCode: 'CN', destinationCode: 'FR',
-      states: [{ date: '2026-10-28T17:03:00Z', status: 'Your shipment has been deposited by the sender with postal partner in the country of origin.',
-        carrier: 0, location }],
-    }, number, identity()).events?.map((scan) => scan.time ?? `local ${scan.local_time}`);
-    // La Poste's own lookup dates the posting 09:03 UTC, as China Post's own row does.
-    expect(time('China')).toEqual(['2026-10-28T09:03:00.000Z']);
-    expect(time('United States')).toEqual(['local 2026-10-28T17:03:00.000']);
-    expect(time('France')).toEqual(['2026-10-28T16:03:00.000Z']);
-    // On a tracked letter La Poste shows that wall clock read as UTC on Paris's clock: 18:03 in winter.
-    const letter = 'LA000000014CN';
-    const lettered = (location: string, digits: string) => parseParcelsAppResponse({
-      carriers: ['La Poste'], originCode: 'CN', destinationCode: 'FR',
-      states: [{ date: `2026-10-28T${digits}:00Z`, status: 'Your shipment has been deposited by the sender with postal partner in the country of origin.',
-        carrier: 0, location }],
-    }, letter, identity(letter)).events?.map((scan) => scan.time ?? `local ${scan.local_time}`);
-    expect(lettered('China', '18:03')).toEqual(['2026-10-28T09:03:00.000Z']);
-    expect(lettered('United States', '18:03')).toEqual(['local 2026-10-28T17:03:00.000']);
+  it("reads La Poste's scans abroad and overseas from the wall clock ParcelsApp gives them there", () => {
+    const times = (tracked: string, rows: readonly (readonly [location: string, digits: string])[]) => parseParcelsAppResponse({
+      carriers: ['La Poste'], originCode: 'CN', destinationCode: 'RE',
+      states: rows.map(([location, digits]) => ({ date: `${digits}Z`, status: 'Your shipment is in transit', carrier: 0, location })),
+    }, tracked, identity(tracked)).events?.map((scan) => [scan.time ?? `local ${scan.local_time}`, scan.time_zone]);
+    // A letter China Post accepted at 10:13 in China, 02:13 UTC: La Poste shows that wall clock as 10:13 UTC, 18:13 in China.
+    // La Poste's own scan in Réunion, at 09:58 UTC, keeps its instant; an American office's clock is unknown.
+    expect(times('LA000000014CN', [['Reunion', '2026-12-21T13:58:56'], ['United States', '2026-12-10T08:00:00'], ['China', '2026-12-09T18:13:00']])).toEqual([
+      ['2026-12-21T09:58:56.000Z', 'Indian/Reunion'], ['local 2026-12-10T08:00:00.000', undefined], ['2026-12-09T02:13:00.000Z', 'Asia/Shanghai'],
+    ]);
+    // On a Colissimo parcel La Poste puts Paris's offset on the partner's wall clock: 10:13 in China is 09:13 UTC, 17:13 there.
+    expect(times('CA000000014CN', [['China', '2026-12-09T17:13:00']])).toEqual([['2026-12-09T02:13:00.000Z', 'Asia/Shanghai']]);
+    // Another number names no product, so its scan keeps the instant; one in France is on Paris's clock.
+    expect(times(number, [['France', '2026-12-10T10:00:00'], ['China', '2026-12-09T17:03:00']])).toEqual([
+      ['2026-12-10T09:00:00.000Z', 'Europe/Paris'], ['2026-12-09T09:03:00.000Z', 'Asia/Shanghai'],
+    ]);
   });
 
   it("reads DHL Paket's scans in another country on that country's clock, as DHL's own tracker does", () => {

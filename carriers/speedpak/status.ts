@@ -44,6 +44,8 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'NOT DELIVERED - TO KEEP DURING THE PRESCRIBED TERM BECAUSE THE ADDRESSEE IS NOT AT HOME LEFT MESSAGE IN THE LETTERBOX': { status: 'exception', stage: 'failed_attempt' },
   // The same post's round that could not deliver to an incomplete address; its irregularity scan follows an hour later.
   'NOT DELIVERED - ADDRESS INCOMPLETE': { status: 'exception', stage: 'failed_attempt' },
+  // Its round that found the addressee absent or their office closed, before the next working day's.
+  "FURTHER DELIVERY ATTEMPT NEXT BUSINESS DAY - ADDRESSEE NOT AT ADDRESS INDICATED; ADDRESSEE'S OFFICE CLOSED": { status: 'exception', stage: 'failed_attempt' },
   // The parcel waiting at the destination post's counter.
   'Ready for pickup': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'Out for delivery': { status: 'out_for_delivery', stage: 'out_for_delivery' },

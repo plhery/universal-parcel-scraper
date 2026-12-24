@@ -986,7 +986,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // far, no carrier is accepting it.
   if (/\breceived at (?:the |our )?delivery (?:terminal|depot|hub|station|cent(?:er|re))s?\b/.test(text)) return 'in_transit';
   // Correos in English: the office that delivers taking the parcel in ("Alta en la unidad de reparto"), before its round.
-  if (/\bthe shipment has entered the unit responsible for its delivery\b/.test(text)) return 'in_transit';
+  // And the parcel on its way there.
+  if (/\b(?:the shipment has entered|your shipment is being sent to) the unit responsible for its delivery\b/.test(text)) return 'in_transit';
   // Mondial Relay in English: the locker's countdown, as its own map reads "jours restants pour retirer le colis en Locker".
   if (/\b\d{1,2} days? left to pick up the parcel from the locker\b/.test(text)) return 'ready_for_pickup';
   // GLS: the locker had no room, so the parcel goes to a ParcelShop, as GLS Germany's map reads it.

@@ -862,12 +862,15 @@ Node alone is enough. The browser step exists for future protocol changes.
   Post's own row of it; read on Bratislava's, Chunghwa Post's came seven hours after Slovak
   Post's own row, which states +08:00. Azerbaijan Post names the country before the office
   ("LATVIA: LVRIXA") as it names a town at home: read on Baku's clock, its copies of Latvian
-  Post's scans came two hours before Latvian Post's own. So does La Poste ("China"): read on
-  Paris's clock, its copy of China Post's posting on a parcel came seven hours after La Poste's
-  own instant. On a tracked letter (an S10 number of the L series) La Poste shows that wall
-  clock read as UTC on Paris's clock, as 17TRACK has it, so the digits go back to the wall
-  clock first. Correos de México does the same on Mexico City's clock for 4-72's scans in
-  Colombia ([its clocks](../../carriers/correos-de-mexico/clock.ts)): read as given, they came
+  Post's scans came two hours before Latvian Post's own. ParcelsApp turns
+  La Poste's instants into the wall clock of the country they name ("China", "Reunion"), so the
+  digits go back to the instant first. In Réunion and La Poste's other departments that is the
+  scan's. Abroad, La Poste shows the partner post's wall clock as if it were UTC on a tracked
+  letter (the L series) and Paris time on a Colissimo parcel (the C series)
+  ([its clocks](../../carriers/la-poste/clock.ts)): that wall clock is read in the country's zone.
+  Taken as the partner's own digits, a letter's deposit in China came seven hours after China
+  Post's. Correos de México too shows the wall clock of 4-72's scans in Colombia read as UTC, on
+  Mexico City's clock ([its clocks](../../carriers/correos-de-mexico/clock.ts)): read as given, they came
   six hours before UPU's copies of them, which carry 4-72's digits. So it does for USPS's scans
   at an office of exchange, which stay wall times.
   Correios Brazil names it after "Country, ", in Portuguese: read on Brasília's clock, China Post's posting

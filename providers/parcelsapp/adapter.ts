@@ -44,6 +44,7 @@ import { muserTown, muserTrailingPlace } from '../../carriers/muser/parser.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { chronopostDepotZone, chronopostRelayedPlace } from '../../carriers/chronopost/clock.js';
+import { copiedAbroadClock } from '../../carriers/la-poste/clock.js';
 import { correosDeMexicoForeignClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
@@ -1606,19 +1607,17 @@ function polandPostRelay(name: unknown, date: unknown, location: string, number:
   return written && partner ? { zone: partner.zone, date: `${written}Z` } : null;
 }
 
-// A tracked letter: an S10 number of the L series.
-const TRACKED_LETTER = /^L[A-Z]\d{9}[A-Z]{2}$/;
-
 /**
- * La Poste's copy of a sending post's scan on a tracked letter (`relayedPostZone`): La Poste shows
- * that post's wall clock read as UTC on Paris's clock, as 17TRACK has it, so its digits go back to
- * the wall clock before that post's clock reads them.
+ * La Poste's scan at a country other than France (`relayedCountry`), whose instant ParcelsApp turns into that country's
+ * wall clock: a partner post's scan goes back to the wall clock La Poste misreads, its own overseas keeps its instant
+ * (carriers/la-poste/clock.ts). Read as the partner's wall clock, a letter's deposit in China came seven hours after
+ * China Post's and La Poste's own rows of it, and a scan in Réunion an hour before La Poste's.
  */
-function laPosteLetterRelay(name: unknown, date: unknown, location: string, number: string): { zone: string | null; date: string } | null {
-  if (typeof name !== 'string' || carrierIdFromName(name) !== 'la-poste' || !TRACKED_LETTER.test(number) || !isValidS10TrackingNumber(number)) return null;
-  const zone = relayedPostZone('la-poste', location);
-  const wall = zone === undefined ? null : mislabeledLocalTime(date, 'Europe/Paris');
-  return zone !== undefined && wall ? { zone, date: new Date(wall.timestamp).toISOString() } : null;
+function laPosteRelay(name: unknown, date: unknown, location: string, number: string): { zone: string | null; date: string } | null {
+  if (typeof name !== 'string' || carrierIdFromName(name) !== 'la-poste') return null;
+  const country = countryCode(relayedCountry('la-poste', location) ?? '');
+  const clock = country ? copiedAbroadClock(date, country, isValidS10TrackingNumber(number) ? number : '') : null;
+  return clock && { zone: clock.zone, date: `${clock.wall}Z` };
 }
 
 /**
@@ -1759,9 +1758,8 @@ function placeClockLine(carrier: string, status: string, location: string, date:
  * names the country before the office ("LATVIA: LVRIXA", "LATVİYA: Latvia"),
  * as it does a town at home ("Baku: AZBAKA"): read on Baku's clock, its
  * copies of Latvian Post's scans came two hours before Latvian Post's own.
- * La Poste names the sending country ("China"): read on Paris's clock, its
- * copy of China Post's posting came seven hours after La Poste's own instant
- * (`laPosteLetterRelay` for a tracked letter's).
+ * La Poste names the sending country ("China"), or the overseas department of
+ * its own scan (`laPosteRelay`).
  * Correios Brazil names it after "Country, ": read on Brasília's clock, China
  * Post's posting came eleven hours after China Post's own row of it.
  * DHL Paket, the sending post, names the country of its arrival abroad
@@ -2581,7 +2579,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !stamp;
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
   const mexican = correosDeMexicoRelay(name, raw.date, location, status, origin, destination);
-  const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
+  const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteRelay(name, raw.date, location, number)
     ?? jAndTGermanyRelay(payload, name, raw.date, status) ?? mexican ?? partner;
   const pitneyBowes = relay ? undefined : pitneyBowesClock(payload, raw, status, destination);
   // ePost Global's record of the shipper's data and its label are on the shipper's clock (`epostGlobalShipperClock`).

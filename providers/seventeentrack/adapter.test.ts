@@ -2319,8 +2319,8 @@ describe('17TRACK result parsing', () => {
     expect(times('RR123456785ES')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T07:00:00.000Z', '2026-09-29T15:01:00.000Z', '2026-09-29T14:56:00.000Z']);
   });
 
-  it("reads La Poste's copy of a partner post's scan abroad on a tracked letter on that office's clock", () => {
-    // Public shape: La Poste's feed with its offsets; a partner's scan abroad shows the office's wall clock as UTC on Paris's clock.
+  it("reads La Poste's copy of a partner post's scan abroad on that office's clock", () => {
+    // Public shape: La Poste's feed with its offsets; a partner's scan abroad on a tracked letter shows the office's wall clock as UTC on Paris's clock.
     const row = (time: string, location: string, description: string) => ({ time_iso: time, time_utc: null,
       time_raw: { date: time.slice(0, 10), time: time.slice(11, 19), timezone: time.slice(19) },
       description, location, stage: null, sub_status: 'InTransit_Other' });
@@ -2340,8 +2340,11 @@ describe('17TRACK result parsing', () => {
     // A scan at home that names a town and no country keeps its instant too.
     expect(parse17TrackResponse(reply(letter, 6051, 'EXAMPLE TOWN'), letter).events?.map((event) => event.time ?? event.local_time))
       .toEqual(['2026-11-02T08:15:00.000Z', '2026-10-29T18:00:00', '2026-10-28T09:03:00.000Z']);
-    // A parcel's partner scans have not been compared, and another feed keeps 17TRACK's reading.
-    expect(parse17TrackResponse(reply('CA876543216CN'), 'CA876543216CN').events?.[2]?.time).toBe('2026-10-28T17:03:00.000Z');
+    // On a Colissimo parcel La Poste puts Paris's offset on the office's own digits: 18:03 in China, and in the United States 19:00.
+    expect(parse17TrackResponse(reply('CA876543216CN'), 'CA876543216CN').events?.map((event) => event.time ?? event.local_time))
+      .toEqual(['2026-11-02T08:15:00.000Z', '2026-10-29T19:00:00', '2026-10-28T10:03:00.000Z']);
+    // A number that names no product and another feed keep 17TRACK's reading.
+    expect(parse17TrackResponse(reply('RA876543216CN'), 'RA876543216CN').events?.[2]?.time).toBe('2026-10-28T17:03:00.000Z');
     expect(parse17TrackResponse(reply(letter, 100999), letter).events?.[2]?.time).toBe('2026-10-28T17:03:00.000Z');
   });
 
