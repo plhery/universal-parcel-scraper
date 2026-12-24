@@ -1,0 +1,6 @@
+{
+  "data.unique_code": "The tracker's internal code of the parcel, for its own address.",
+  "order_details.customer_contact": "The recipient's own phone number, masked.",
+  "order_details.final_status": "The milestone's heading, which the newest scan has.",
+  "order_details.remarks": "The delivery's day and time in words, which its scan has."
+}
