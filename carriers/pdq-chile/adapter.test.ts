@@ -76,6 +76,8 @@ describe('PDQ HTTP adapter', () => {
     expect(result).toMatchObject({ receiver_address: 'Sample Town', signed_by: 'Sample Person' });
     expect(JSON.stringify({ ...result, signed_by: null })).not.toMatch(PERSONAL);
     expect(viewerText(result)).not.toContain('Sample Person');
+    // PDQ writes a dash for a delivery that names nobody.
+    expect(parsePdq(changed('delivered', (shipment) => { shipment.recibidoPor = { nombre: '-', conductor: '123456' }; }), DELIVERED)).not.toHaveProperty('signed_by');
   });
 
   it('reads the page’s notice to collect the parcel at a branch as ready for pickup there, and keeps the branch after the collection', () => {

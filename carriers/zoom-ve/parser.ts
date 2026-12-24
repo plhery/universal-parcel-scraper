@@ -14,8 +14,8 @@ export const ZOOM_PAGE = 'https://zoom.red/tracking-de-envios-personas/';
 // The visible ancestor waits for either a final result or the hidden widget response.
 export const ZOOM_READY_SELECTOR = '.zappi-trk-container, body:has(.cf-turnstile input[name="cf-turnstile-response"][value]:not([value=""]))';
 const BLOCKED = /_cf_chl_opt|cf-error-details|<title>\s*(?:Just a moment|Attention Required|Access Denied)|No se pudo validar la identidad del usuario/i;
-// "ENTREGADO AL CLIENTE: <who took it> | 30/10/26 12:27"
-const HANDED_TO = /^ENTREGADO AL CLIENTE\s*:\s*([^|]+)/i;
+// "ENTREGADO AL CLIENTE: <who took it> | 30/10/26 12:27" or "ENTREGADO AL CLIENTE <who took it> - HORA: 12:27:00"
+const HANDED_TO = /^ENTREGADO AL CLIENTE(?:\s*:\s*([^|]+)|\s+(.+?)\s*-\s*HORA\s*:)/i;
 const key = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toUpperCase().replace(/:$/, '');
 
 export function normalizeZoomNumber(raw: string): string {
@@ -126,7 +126,8 @@ export function parseZoom(html: string, raw: string, actualUrl: string): Carrier
     const stage = zoomStage(description);
     const event: CarrierEvent = { local_time: local, description, ...(location ? { location } : {}), ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
     events.push(event);
-    receivers.set(event, clean(HANDED_TO.exec(wording)?.[1], 120));
+    const handed = HANDED_TO.exec(wording), taker = clean(handed?.[1] ?? handed?.[2], 120);
+    receivers.set(event, /\p{L}/u.test(taker) ? taker : '');
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   events.sort((left, right) => right.local_time!.localeCompare(left.local_time!));

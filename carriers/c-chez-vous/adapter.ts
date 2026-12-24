@@ -164,8 +164,10 @@ export function parseCChezVousTrackingHtml(
   // Every parcel of an order goes to the one recipient; `pickupName` names them, not a shop.
   const receiver = parcels.map((parcel) => clean(parcel.pickupName, 160)).find(Boolean);
   const address = parcels.map((parcel) => clean(parcel.address, 300)).find(Boolean);
-  // The page's "Commandé sur": the marketplace's or shop's name, as its script picks it.
-  const shop = (isRecord(payload.eDealer) ? clean(payload.eDealer.name, 160) : '') || clean(payload.shop_name, 160);
+  // The page's "Commandé sur": the marketplace's or shop's name, as its script picks it. For the type `R2C`
+  // the script calls it "Produit vendu sur": the goods come from somebody who sold them there.
+  const shop = payload.delivery_type === 'R2C' ? ''
+    : (isRecord(payload.eDealer) ? clean(payload.eDealer.name, 160) : '') || clean(payload.shop_name, 160);
 
   return {
     status: current?.status ?? 'unknown',

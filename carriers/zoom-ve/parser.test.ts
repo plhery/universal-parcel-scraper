@@ -27,6 +27,14 @@ describe('Zoom result parser', () => {
     expect(viewerText(neighbour)).not.toMatch(/(?:RECIPIENT|NEIGHBOUR)-SYNTHETIC/);
   });
 
+  it('reads who took the parcel when a dash and the hour follow the name', () => {
+    const handed = (rest: string) => parse(fixture().replace('ENTREGADO AL CLIENTE: RECIPIENT-SYNTHETIC | 30/10/26 12:27', `ENTREGADO AL CLIENTE${rest}`));
+    const result = handed('  neighbour synthetic  - HORA: 12:27:00');
+    expect(result).toMatchObject({ last_status_text: 'ENTREGADO AL CLIENTE', signed_by: 'neighbour synthetic' });
+    expect(viewerText(result)).not.toMatch(/neighbour|12:27/);
+    for (const rest of ['', ' - HORA: 12:27:00', ': - | 30/10/26 12:27']) expect(handed(rest)).not.toHaveProperty('signed_by');
+  });
+
   it('does not let a future rail milestone complete an item held for collection', () => {
     const html = fixture().replace(/<tr><td class="nro-fila">7<\/td>[\s\S]*?<\/tr>/, '');
     expect(parse(html)).toMatchObject({ current_stage: 'ready_for_pickup' });

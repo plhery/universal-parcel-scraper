@@ -76,6 +76,14 @@ describe('ICS Courier HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(UNREAD);
   });
 
+  it('reads the delivery address of an older page, which parts the name, the street, the town and the province', () => {
+    const older = 'Delivered at  :SAMPLE RECIPIENT          1 EXAMPLE ST                 SPRINGFIELD              ON A1A 1A1   ';
+    const result = parseIcsCourier(changed('delivered', ($) => {
+      $('td').filter((_, cell) => $(cell).children().length === 0 && $(cell).text().startsWith('Delivered at:')).text(older);
+    }), DELIVERED);
+    expect(result).toMatchObject({ current_stage: 'delivered', receiver_address: 'SAMPLE RECIPIENT\n1 EXAMPLE ST\nSPRINGFIELD ON A1A 1A1' });
+  });
+
   it('reads a parcel on its way with its estimated delivery day', () => {
     const result = parseIcsCourier(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'In Transit',

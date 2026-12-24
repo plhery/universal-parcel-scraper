@@ -91,7 +91,7 @@ function place(station: string): string {
   return station.split(/[,，]/).map((part) => clean(part, 60)).filter(Boolean).reverse().join(', ');
 }
 
-/** The receiver's country, by its Chinese name; the receiver's city and the shipper's places are not kept. */
+/** The receiver's country, by its Chinese name. */
 function destination(name: string): Pick<CarrierResult, 'destination_country' | 'destination_country_name'> {
   if (!name) return {};
   const code = COUNTRY_BY_NAME.get(name) ?? countryCode(name);

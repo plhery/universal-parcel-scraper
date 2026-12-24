@@ -46,7 +46,7 @@ describe('Ziegler', () => {
     const cancelled = parseZieglerReply(withShipment({ eventCancel: 'Shipment cancelled', tabTracking: shipment.tabTracking.slice(3) }), NUMBER);
     expect(cancelled).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', expected_delivery: null });
     expect(parseZieglerReply(withScans(scan({ codeSitu: 'SOL', codeJust: 'REI', descr: 'Returned' })), NUMBER))
-      .toMatchObject({ current_stage: 'returned', events: [{ provider_code: 'SOL/REI', stage: 'returned' }] });
+      .toMatchObject({ current_stage: 'returned', expected_delivery: null, events: [{ provider_code: 'SOL/REI', stage: 'returned' }] });
     expect(parseZieglerReply(withScans(scan({ codeSitu: 'sol', codeJust: 'xyz', descr: 'Instructions received' })), NUMBER).events![0])
       .toMatchObject({ provider_code: 'SOL/XYZ' });
     const clocks = ['05/03/2026 à 11h42', '05.03.2026 11:42:09', '05/03/26 11:42', '2026-03-05 11:42:00', '05/03/2026<br />11:42', '5/3/2026'];

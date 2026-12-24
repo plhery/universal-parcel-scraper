@@ -77,10 +77,18 @@ function wording(text: string): { description: string; location?: string; stagin
   return { description: text, staging: text };
 }
 
-/** Where a delivery went, as its row runs the recipient and their address together: a wide gap parts the street from the town. */
+/** A province's code and a postcode, alone. */
+const PROVINCE = /^[A-Z]{2}\s+[A-Z]\d[A-Z]\s*\d[A-Z]\d$/;
+
+/**
+ * Where a delivery went, as its row runs the recipient and their address
+ * together: wide gaps part the street from the town, and on older pages the
+ * name from the street and the town from its province too.
+ */
 function addresseeOf(row: string): string {
-  const [street = '', ...town] = (/^\s*Delivered at:\s*([\s\S]+)$/i.exec(row)?.[1] ?? '').trim().split(/\s{2,}/);
-  return [clean(street, 200), clean(town.join(' '), 120)].filter(Boolean).join('\n');
+  const parts = (/^\s*Delivered at\s*:\s*([\s\S]+)$/i.exec(row)?.[1] ?? '').trim().split(/\s{2,}/).map((part) => clean(part, 200)).filter(Boolean);
+  const province = parts.length > 1 && PROVINCE.test(parts.at(-1)!) ? parts.pop()! : '';
+  return parts.map((part, index) => (province && index === parts.length - 1 ? `${part} ${province}` : part)).join('\n');
 }
 
 /**

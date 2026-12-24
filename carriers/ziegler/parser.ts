@@ -142,7 +142,7 @@ export function parseZieglerReply(body: string, raw: string): CarrierResult {
   const cancelled = textFromHtml(shipment.eventCancel, 300) !== '';
   const lead = leadingScan(events, statusMap);
   const stage: Stage | undefined = cancelled ? 'exception' : lead?.stage as Stage | undefined;
-  const expected = stage === 'delivered' || cancelled ? null : estimate(shipment.dateArrPrev);
+  const expected = stage === 'delivered' || stage === 'returned' || cancelled ? null : estimate(shipment.dateArrPrev);
   // The page writes " Kg" after the weight and "Signatory" before `geo_sign`.
   const kilograms = Number(cleanScalar(shipment.poidsTotal, 16).replace(',', '.'));
   const signatory = stage === 'delivered' ? textFromHtml(shipment.geo_sign, 120) : '';

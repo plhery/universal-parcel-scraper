@@ -36,7 +36,7 @@ another HTTP answer an unavailable tracker.
   kept as `LIV/CFM`; and wording. The French road-freight codes in `statuses.json` stage a scan,
   as Heppner's tracker reads the same codes; other scans are staged by the shared wording rules.
 - A shipment with a cancellation notice (`eventCancel`) is an exception. The estimated delivery
-  date (`dateArrPrev`) is kept until the delivery.
+  date (`dateArrPrev`) is kept until the delivery or the return.
 - The total weight, which the page shows in kilograms, is kept, and so is the signatory
   (`geo_sign`) once the shipment is delivered.
 - The scans' comments, the delivering agency, the map's points, the volume, the references,

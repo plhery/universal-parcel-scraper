@@ -128,6 +128,8 @@ describe('C Chez Vous response normalization', () => {
     const dealer = parseCChezVousTrackingHtml(trackingPage({ eDealer: { name: 'SYNTHETIC MARKETPLACE' } }), OFFICIAL_EXAMPLE_NUMBER);
     expect(dealer.sender_name).toBe('SYNTHETIC MARKETPLACE');
     expect(parseCChezVousTrackingHtml(trackingPage({ shop_name: null }), OFFICIAL_EXAMPLE_NUMBER)).not.toHaveProperty('sender_name');
+    // An `R2C` order's goods were sold on that shop's site by somebody else.
+    expect(parseCChezVousTrackingHtml(trackingPage({ delivery_type: 'R2C' }), OFFICIAL_EXAMPLE_NUMBER)).not.toHaveProperty('sender_name');
     // The booked window keeps its hours on the Paris clock, not the page's wording.
     expect(serialized).not.toContain('08h00');
     // A parcel without them leaves them to the order's other parcels.

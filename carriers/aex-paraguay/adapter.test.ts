@@ -56,6 +56,8 @@ describe('AEX tracking adapter', () => {
     });
     for (const kept of PRIVATE) expect(viewerText(result), kept).not.toContain(kept);
     expect(JSON.stringify(result)).not.toMatch(/1234567|doc/);
+    // The tracker has also written the colon apart.
+    expect(parseAex(page('delivered').replace('Recibido por:', 'Recibido por :'), DELIVERED).signed_by).toBe('Juana Inventada');
     expect(result.delivered_at).toBeUndefined();
   });
 

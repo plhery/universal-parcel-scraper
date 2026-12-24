@@ -29,7 +29,7 @@ const BLOCKED = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention R
 // A run of seven or more digits, as phone and ID numbers are written.
 const DIGITS = /\+?\d(?:[\s().-]{0,2}\d){6,}/g;
 // The comment under a delivery: "Recibido por: <name>", then "Nro. doc: <ID number>" on its own line.
-const RECEIVED_BY = /^Recibido por:\s*(\D{2,120}?)\s*(?:Nro\.?\s*(?:de\s*)?doc|$)/iu;
+const RECEIVED_BY = /^Recibido por\s*:\s*(\D{2,120}?)\s*(?:Nro\.?\s*(?:de\s*)?doc|$)/iu;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
