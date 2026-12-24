@@ -2,6 +2,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
@@ -12,6 +13,8 @@ import { pplGoesBack, pplStage } from './status.js';
 export const PPL = 'PPL';
 const NOT_FOUND = 'service.TrackAndTrace.ShipmentNotFound';
 const MAX_SCANS = 500;
+// The portal's type of the sender's entry in `addresses`.
+const SENDER = 4;
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'ready_for_pickup']);
 
 export function normalizePplNumber(raw: string): string {
@@ -63,6 +66,21 @@ function estimatedDay(payload: Record<string, unknown>, stage: Stage | undefined
   if (!estimate) return null;
   const day = estimate.iso.slice(0, 10);
   return typeof latest.time === 'string' && day < latest.time.slice(0, 10) ? null : day;
+}
+
+/**
+ * The hours of the day's delivery, `timeWindow`, which the portal puts into the wording of the
+ * `LoadingForDelivery.TimeWindow` scan. A window that is not two instants of that day is named as unread.
+ */
+function deliveryWindow(payload: Record<string, unknown>, newest: CarrierEvent | undefined): Partial<CarrierResult> {
+  if (newest?.provider_code !== 'LoadingForDelivery.TimeWindow' || !isRecord(payload.timeWindow)) return {};
+  const window = payload.timeWindow;
+  const from = explicitOffsetTime(window.from);
+  const to = explicitOffsetTime(window.to);
+  if (from && to && from.timestamp < to.timestamp && to.iso.slice(0, 10) === newest.time?.slice(0, 10)) {
+    return { expected_delivery_from: from.iso, expected_delivery: to.iso };
+  }
+  return unreadEstimates({ 'timeWindow.from': window.from, 'timeWindow.to': window.to });
 }
 
 /**
@@ -120,12 +138,16 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   const country = countryCode(holder.country);
   const deliveredAt = delivery >= 0 ? staged[delivery]!.time : undefined;
   const weight = payload.weight;
+  const addresses: unknown[] = Array.isArray(payload.addresses) ? payload.addresses : [];
+  const sender = clean(addresses.filter(isRecord).find(address => address.type === SENDER)?.name, 160);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description ?? null,
     last_update: latest.time ?? null,
     expected_delivery: back ? null : estimatedDay(payload, stage, latest),
+    ...(back ? {} : deliveryWindow(payload, staged[0])),
+    ...(sender ? { sender_name: sender } : {}),
     ...(typeof deliveredAt === 'string' ? { delivered_at: deliveredAt } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 10_000 ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),

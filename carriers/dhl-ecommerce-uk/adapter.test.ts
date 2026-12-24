@@ -7,6 +7,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 import { DhlEcommerceUkTracker, adapter } from './adapter.js';
 import { normalizeDhlEcommerceUkNumber, parseDhlEcommerceUk } from './parser.js';
 import { dhlEcommerceUkStage, statusMap } from './status.js';
@@ -90,7 +91,9 @@ describe('DHL eCommerce UK parser', () => {
     const result = parseDhlEcommerceUk(fixture('delivered'), NUMBER);
     expect(result.signed_by).toBe('Example');
     const page = fixture('delivered').replace('Signed for by Example on', 'Signed for by Jane Example on');
-    expect(parseDhlEcommerceUk(page, NUMBER).signed_by).toBe('Jane Example');
+    const signed = parseDhlEcommerceUk(page, NUMBER);
+    expect(signed.signed_by).toBe('Jane Example');
+    expect(viewerText(signed)).not.toContain('Jane Example');
     expect(parseDhlEcommerceUk(fixture('in-transit'), NUMBER)).not.toHaveProperty('signed_by');
     const output = JSON.stringify(result);
     expect(output).not.toMatch(/REF-EXAMPLE|Signed for/);

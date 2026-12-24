@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://track.dhlecommerce.co.uk/?con={trackingNumber}",
@@ -42,18 +43,20 @@
       "history",
       "eta",
       "delivered_at",
-      "signature",
-      "sender_reference"
+      "sender_reference",
+      "signatory",
+      "parcel_count"
     ],
     "scraped": [
       "status",
       "history",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
-      "signature",
-      "sender_reference"
+      "sender_reference",
+      "parcel_count"
     ],
     "unavailable": [
       "location",

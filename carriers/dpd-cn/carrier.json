@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://tracking.dpd.cn/?trackNo={trackingNumber}",
@@ -45,7 +46,9 @@
       "destination_country",
       "parcel_count",
       "customer_reference",
-      "event_links"
+      "event_links",
+      "pickup_point",
+      "delivery_detail"
     ],
     "scraped": [
       "status",
@@ -53,7 +56,8 @@
       "location",
       "destination_country",
       "contact_details",
-      "pickup_point"
+      "pickup_point",
+      "delivery_detail"
     ],
     "discarded": [
       "origin_country",

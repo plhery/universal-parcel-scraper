@@ -39,8 +39,8 @@ sengiexpress.com. Tracked through the tracker on its portal.
 
 ## Limitations
 
-- The reply has no estimate and no delivery: the last mile is Poste Italiane's or the
-  destination post's.
+- The reply has no estimate. The last mile is Poste Italiane's or the destination post's: the
+  delivery is in the reply only when Sengi relays Poste Italiane's scans.
 
 ## Numbers
 

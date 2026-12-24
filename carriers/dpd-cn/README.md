@@ -37,7 +37,7 @@ number. The adapter reads the tracker on `tracking.dpd.cn`.
   the delivery scan. Both are kept without a stage, so a delivery is not read twice.
 - Notices to the recipient and the recipient's redirection requests, to a safe place or a pickup
   point, keep the stage of the scan before them. A redirection can be dated before the parcel
-  leaves China.
+  leaves China. The safe place asked for last is the `delivery_note`.
 - A scan that names the pickup point and its address keeps them, and they are the `pickup_point`
   while the parcel waits there and once it is delivered. Phone numbers stay in the wording; e-mail
   addresses do not.

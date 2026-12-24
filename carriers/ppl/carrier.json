@@ -33,7 +33,11 @@
     "weight",
     "delivered_at",
     "pickup_point",
-    "destination_country"
+    "destination_country",
+    "eta_window",
+    "sender_name",
+    "delivery_tracking_number",
+    "offset_timestamps"
   ],
   "portal": {
     "url": "https://www.ppl.cz/?form=track-and-trace&shipmentId={trackingNumber}",
@@ -54,7 +58,9 @@
       "delivery_partner_reference",
       "payment_details",
       "proof_of_delivery",
-      "destination_country"
+      "destination_country",
+      "opening_hours",
+      "parcel_count"
     ],
     "scraped": [
       "status",
@@ -65,16 +71,19 @@
       "delivered_at",
       "pickup_point",
       "pickup_point_address",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
       "eta_window",
       "sender_name",
-      "customer_reference",
       "delivery_partner",
       "delivery_partner_reference",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "customer_reference",
       "payment_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "opening_hours",
+      "parcel_count"
     ],
     "unavailable": [
       "location"

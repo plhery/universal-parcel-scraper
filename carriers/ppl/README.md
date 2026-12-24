@@ -33,7 +33,8 @@ the maintainer's approval. A rejected key is a challenge.
   its name, address and PPL's note on how to find it. Its country is the parcel's destination; the
   reply's other country is the sender's. The reply's hours and position are not kept.
 - The expected day is kept only while the page itself shows it and the parcel is still on its
-  way, and is dropped when it falls before the latest scan.
+  way, and is dropped when it falls before the latest scan. The hours come with the scan
+  `LoadingForDelivery.TimeWindow`, whose wording the page completes with them.
 - Scan clocks carry their UTC offset. A clock without one stays unresolved text.
 - Numbers one apart both occur, so the last digit is no check digit. The first digit names the
   product, from 2 for export parcels to 9 for company pallets in PPL's API documentation, so
@@ -51,9 +52,9 @@ the maintainer's approval. A rejected key is a challenge.
 ## Limitations
 
 Scans carry no place, so events have no location. A partner abroad whose link names no catalog
-carrier is not named. SmartPIN and other search forms are not supported. The
-sender, customer reference, delivery window, payment details and proof of delivery are not
-read.
+carrier is not named. SmartPIN and other search forms are not supported, so the recipient's
+address, which the page shows only after the PIN, is missing. The customer reference, the cash on
+delivery and the proof of delivery are not read.
 
 ## Links
 

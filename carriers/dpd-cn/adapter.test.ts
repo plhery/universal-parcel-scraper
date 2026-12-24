@@ -9,6 +9,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   adapter, DPD_CN_API, dpdCnPlace, dpdCnRequestBody, DpdCnTracker, normalizeDpdCnNumber, parseDpdCn, parseDpdCnReply, withoutEmail,
 } from './adapter.js';
@@ -262,6 +263,15 @@ describe('DPD China replies', () => {
       .toMatchObject({ current_stage: 'delivered', pickup_point: POINT });
     expect(parse(only([scan('Hub inbound', '2026-11-14 09:00:00'), waiting]))).not.toHaveProperty('pickup_point');
     expect(parse(delivered())).not.toHaveProperty('pickup_point');
+  });
+
+  it('notes the safe place the recipient asked for, until they choose a pickup point', () => {
+    const result = parse(delivered());
+    expect(result.delivery_note).toBe('safe place');
+    expect(viewerText(result)).not.toContain('safe place');
+    const repointed = changed((row) => { row.ListTrackingDetails.unshift(scan('Redirection requested to PUDO')); });
+    const none = changed((row) => { row.ListTrackingDetails = row.ListTrackingDetails.slice(0, 13); });
+    for (const other of [repointed, none]) expect(parse(other)).not.toHaveProperty('delivery_note');
   });
 
   it('writes towns in plain case and reads the destination from the row', () => {

@@ -37,7 +37,9 @@
     "provider_code",
     "location",
     "weight",
-    "destination_country"
+    "destination_country",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://m-one.rs/en?{trackingNumber}",
@@ -60,11 +62,11 @@
       "location",
       "weight",
       "destination_country",
-      "recipient_name"
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",
-      "sender_name",
       "origin_country"
     ],
     "unavailable": [

@@ -99,6 +99,7 @@ export function parseSengiExpress(payload: unknown, raw: string): CarrierResult 
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(stage === 'delivered' && staged!.time ? { delivered_at: staged!.time } : {}),
     ...(poste ? { delivery_carrier: 'poste-italiane' } : {}),
     ...(/^[A-Z0-9]{4,40}$/.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,

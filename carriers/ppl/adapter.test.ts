@@ -28,6 +28,10 @@ const transport = (tracking: () => Response) => vi.fn<typeof fetch>().mockImplem
 const carrier = (fetcher: typeof fetch) =>
   adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
+/** The parcel on the day's round, with the reply's hours for it. */
+const onTheRound = (timeWindow: unknown, ...later: Row[]) => parsePpl({ ...payload(), timeWindow,
+  events: [row('LoadingForDelivery.TimeWindow', '2026-01-06T06:05:00+01:00'), ...later] }, NUMBER);
+
 describe('PPL tracking through its tracking page’s service', () => {
   it('posts the page’s search with the included key through the supplied transport', async () => {
     const fetcher = transport(() => reply(delivered));
@@ -45,11 +49,11 @@ describe('PPL tracking through its tracking page’s service', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the scans, their offsets and codes, the ParcelBox name, delivery and weight, and nothing about the people', () => {
+  it('keeps the scans, their offsets and codes, the ParcelBox name, delivery, weight and sender, and not the sender’s reference', () => {
     const result = normalizeCarrierResult(parsePpl(payload(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'We have delivered the shipment to the recipient', last_update: '2026-01-06T15:10:00+01:00',
-      delivered_at: '2026-01-06T15:10:00+01:00', weight_kg: 1.25, pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note', expected_delivery: null });
+      delivered_at: '2026-01-06T15:10:00+01:00', weight_kg: 1.25, pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note', expected_delivery: null, sender_name: 'SYNTHETIC SENDER' });
     expect(result.events?.map(event => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-01-06T15:10:00+01:00', 'Delivered', 'delivered'],
       ['2026-01-06T10:00:00+01:00', 'Delivered.Parcelshop', 'ready_for_pickup'],
@@ -60,7 +64,7 @@ describe('PPL tracking through its tracking page’s service', () => {
       ['2026-01-05T08:15:30.120+01:00', 'WaitingForShipment', 'registered'],
     ]);
     expect(result.events?.every(event => event.stage_source === 'carrier_map' && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC SENDER|SYNTHREF|Parcelbox 001|KM0/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHREF|Parcelbox 001|KM0/);
     const declared = JSON.parse(read('../carrier.json'));
     const ahead = payload();
     ahead.events = ahead.events.slice(0, 4);
@@ -68,7 +72,11 @@ describe('PPL tracking through its tracking page’s service', () => {
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), provider_code: Boolean(result.events?.[0]?.provider_code),
       weight: result.weight_kg === 1.25, delivered_at: Boolean(result.delivered_at), pickup_point: Boolean(result.pickup_point),
       eta: parsePpl(ahead, NUMBER).expected_delivery === '2026-01-07',
-      destination_country: result.destination_country === 'CZ' };
+      destination_country: result.destination_country === 'CZ', sender_name: Boolean(result.sender_name),
+      offset_timestamps: Boolean(result.events?.[0]?.time?.endsWith('+01:00')),
+      eta_window: Boolean(onTheRound({ from: '2026-01-06T10:00:00+01:00', to: '2026-01-06T12:00:00+01:00' }).expected_delivery_from),
+      delivery_tracking_number: Boolean(parsePpl({ ...ahead, externalShipmentId: 'JJD000000000000000000001',
+        partnerUrl: 'https://www.poste.it/cerca/#/risultati-spedizioni/JJD000000000000000000001' }, NUMBER).delivery_tracking_number) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -103,6 +111,24 @@ describe('PPL tracking through its tracking page’s service', () => {
     expect(ahead(moving, '2026-01-04T00:00:00+01:00')).toBeNull();
     expect(ahead(moving, '2026-01-07')).toBeNull();
     expect(ahead([row('Delivered.Parcelshop', '2026-01-06T10:00:00+01:00')], '2026-01-07T00:00:00+01:00')).toBeNull();
+  });
+
+  it('reads the hours of the day’s round, and names a window it cannot read', () => {
+    const hours = { from: '2026-01-06T10:00:00+01:00', to: '2026-01-06T12:00:00+01:00' };
+    expect(onTheRound(hours)).toMatchObject({ expected_delivery_from: hours.from, expected_delivery: hours.to });
+    const missed = onTheRound(hours, row('NotDelivered.Close', '2026-01-06T11:00:00+01:00'));
+    expect(missed.expected_delivery).toBeNull();
+    expect(missed).not.toHaveProperty('expected_delivery_from');
+    expect(onTheRound({ from: null, to: null }).expected_delivery).toBeNull();
+    const clocks = onTheRound({ from: '10:00', to: '12:00' });
+    expect(clocks).toMatchObject({ expected_delivery: null, unread_estimates: ['timeWindow.from', 'timeWindow.to'] });
+    expect(clocks).not.toHaveProperty('expected_delivery_from');
+  });
+
+  it('names no sender when the reply gives none', () => {
+    for (const addresses of [undefined, [], [{ type: 4, country: 'CZ' }], [{ type: 5, name: 'Ann Example' }]]) {
+      expect(parsePpl({ ...payload(), addresses }, NUMBER)).not.toHaveProperty('sender_name');
+    }
   });
 
   it('names the pickup point only while the parcel waits there or once collected from it', () => {

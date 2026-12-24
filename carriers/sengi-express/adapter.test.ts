@@ -17,6 +17,7 @@ const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/sda-waybill.js
 const rows = () => fixture()[NUMBER]!;
 const reply = (body: unknown, status = 200, headers: HeadersInit = { 'content-type': 'application/json;charset=UTF-8' }) =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers });
+const DELIVERY: Row = { description: 'Delivered by post man', eventCode: '300', eventTime: '2026-04-04T11:30:00', timeZone: 2, location: 'TORINO', channelCode: 'PI' };
 const CAPABILITIES = (JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')) as { capabilities: string[] }).capabilities;
 const environment = (fetcher: typeof fetch) => ({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
 
@@ -57,7 +58,12 @@ describe('Sengi Express tracking', () => {
     if (result.events?.length) produced.add('history');
     if (result.events?.some((event) => event.location)) produced.add('location');
     if (result.events?.some((event) => event.provider_code)) produced.add('provider_code');
+    if (result.events?.every((event) => event.time)) produced.add('offset_timestamps');
     if (result.delivery_carrier) produced.add('delivery_partner');
+    const relabelled = parseSengiExpress({ [NUMBER]: rows().map((row) => ({ ...row, relabelTrackingNumber: 'RR000000000IT' })) }, NUMBER);
+    if (relabelled.delivery_tracking_number) produced.add('delivery_tracking_number');
+    const delivered = parseSengiExpress({ [NUMBER]: [...rows(), DELIVERY] }, NUMBER);
+    if (delivered.delivered_at) produced.add('delivered_at');
     expect([...produced].sort()).toEqual([...CAPABILITIES].sort());
   });
 
@@ -70,6 +76,14 @@ describe('Sengi Express tracking', () => {
     expect(parseSengiExpress({ [NUMBER]: relabelled }, NUMBER)).toMatchObject({ delivery_carrier: 'poste-italiane', delivery_tracking_number: 'RR000000000IT' });
     const elsewhere = rows().map((row) => ({ ...row, channelCode: 'XX' }));
     expect(parseSengiExpress({ [NUMBER]: elsewhere }, NUMBER).delivery_carrier).toBeUndefined();
+  });
+
+  it("dates the delivery by Poste Italiane's scan, on the offset it states", () => {
+    const read = (row: Row) => parseSengiExpress({ [NUMBER]: [...rows(), row] }, NUMBER);
+    expect(read(DELIVERY)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-04T11:30:00+02:00' });
+    for (const none of [{ ...DELIVERY, timeZone: null }, { ...DELIVERY, eventCode: '200', description: 'Out for delivery' }]) {
+      expect(read(none)).not.toHaveProperty('delivered_at');
+    }
   });
 
   it('rejects impossible calendar dates', () => {
@@ -167,7 +181,9 @@ it("reads Poste Italiane's scans after it sent the parcel back as the way back t
   const read = (rows: object[]) => parseSengiExpress({ [NUMBER]: rows }, NUMBER);
   expect(read(history)).toMatchObject({ status: 'exception', current_stage: 'exception',
     events: [{ stage: 'exception' }, { stage: 'exception' }, { stage: 'out_for_delivery' }] });
-  expect(read([...history, row('300', 'Delivered by post man', '25')])).toMatchObject({ current_stage: 'returned', events: [{ stage: 'returned' }, {}, {}, {}] });
+  const returned = read([...history, row('300', 'Delivered by post man', '25')]);
+  expect(returned).toMatchObject({ current_stage: 'returned', events: [{ stage: 'returned' }, {}, {}, {}] });
+  expect(returned).not.toHaveProperty('delivered_at');
 });
 
 describe('Sengi Express status map', () => {

@@ -22,6 +22,8 @@ const MAX_ROWS = 300;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 // The pickup point a scan names with its address: "Arrived at Pudo or collection point ( PUDO INFO: … )".
 const PUDO_INFO = /\(\s*PUDO INFO:\s*(.*\p{L}.*?)\s*\)\s*$/iu;
+// What the recipient asked for instead of the door: "Redirection Requested to safe place", "Redirection requested to PUDO".
+const REDIRECTION = /^redirection requested to (safe place|pudo)$/i;
 // A town written in camel case or capitals: "ShenZhen", "SHENZHEN".
 const SHOUTED = /^(?:\p{Lu}\p{Ll}+(?:\p{Lu}\p{Ll}+)+|\p{Lu}{4,})$/u;
 
@@ -123,6 +125,8 @@ export function parseDpdCn(envelope: unknown, raw: string): CarrierResult {
   // The newest pickup point named, once the parcel waits there or was handed over.
   const point = stage === 'ready_for_pickup' || stage === 'delivered'
     ? events.map((event) => clean(PUDO_INFO.exec(event.description!)?.[1], 300)).find(Boolean) : undefined;
+  // The newest choice holds; a pickup point is no place to leave the parcel.
+  const chosen = events.map((event) => REDIRECTION.exec(event.description!)?.[1]).find(Boolean);
   const [, to] = Array.isArray(row.FromTo) ? row.FromTo.map((name) => clean(name, 80)) : [];
   const destination = to ? countryCode(to) : null;
   return {
@@ -133,6 +137,7 @@ export function parseDpdCn(envelope: unknown, raw: string): CarrierResult {
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(chosen && !/^pudo$/i.test(chosen) ? { delivery_note: chosen } : {}),
     ...(destination ? { destination_country: destination } : to ? { destination_country_name: to } : {}),
     events,
   };
