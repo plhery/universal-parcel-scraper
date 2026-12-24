@@ -77,6 +77,12 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   // AliExpress, for import customs abroad, and the same step as its delivery partner words it.
   [/^import customs clearance delay\. ?customs duties payment requested$/, 'duties'],
   [/^customs taxation\. ?please pay the tax follow the guidance provided by customs agent$/, 'duties'],
+  // DHL in Germany, for an import it takes to the customs office near its recipient: the letter says where to clear it,
+  // with its invoice, and after nine days it goes back.
+  [/^die sendung wird dem fur den empfanger zustandigen zollamt ubergeben\. der empfanger kann die sendung, nach erhalt des benachrichtigungsschreibens\b.*$/, 'documents'],
+  [/^die sendung wurde dem zoll ubergeben\. ein schreiben mit ihren zollinformationen ist auf dem weg zu ihnen(?:\..*)?$/, 'documents'],
+  [/^(?:this|the) shipment will be handed over (?:the local customs office\. the consignee will be notified|to the customs office responsible for the recipient\. the recipient can collect)\b.*$/, 'documents'],
+  [/^the (?:shipment|item) has been handed over to customs\. a letter with your customs information is on it'?s way to you(?:\..*)?$/, 'documents'],
   // SMSA Express, Saudi Post and BUFFALO.
   [/^shipment on hold at customs - waiting to complete payment to customs$/, 'duties'],
   [/^waiting for customs payment$/, 'duties'],

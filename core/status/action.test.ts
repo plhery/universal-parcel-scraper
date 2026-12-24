@@ -56,6 +56,18 @@ describe('recipient actions', () => {
     expect(recipientAction('Proceso demorado: Retenido hasta pago de impuestos')).toBe('duties');
   });
 
+  it('reads the customs office DHL takes an import to, whose letter asks for its papers', () => {
+    for (const wording of [
+      'Die Sendung wird dem für den Empfänger zuständigen Zollamt übergeben. Der Empfänger kann die Sendung, nach Erhalt des Benachrichtigungsschreibens der Deutschen Post über den Eingang einer zollpflichtigen Sendung, beim Zoll abholen. Weitere Infos: www.zoll.de Suchbegriff: Postverzollung',
+      'Die Sendung wurde dem Zoll übergeben. Ein Schreiben mit Ihren Zollinformationen ist auf dem Weg zu Ihnen. Weitere Informationen rund um die Verzollung finden Sie hier.',
+      'This shipment will be handed over the local Customs Office. The consignee will be notified by DHL- Deutsche Post in writing with instructions how, and where, the shipment can be collected.',
+      'The shipment will be handed over to the customs office responsible for the recipient. The recipient can collect the shipment from there once he has received notification from customs.',
+      "The shipment has been handed over to customs. A letter with your customs information is on it's way to you. For further information on customs clearance, please go to .",
+    ]) expect(recipientAction(wording), wording).toBe('documents');
+    expect(recipientAction('The shipment has been handed over to customs.')).toBeUndefined();
+    expect(recipientAction('Die Sendung wurde am 12.11. im Zielland Deutschland dem Zoll übergeben.')).toBeUndefined();
+  });
+
   it('reads nothing into a wording that does not say the recipient must act', () => {
     for (const wording of [
       // Done, or the carrier's own step.
@@ -96,6 +108,7 @@ describe('recipient actions', () => {
       'correios-br documents: Necessidade de apresentar documentação ou complementar informação',
       'correios-br duties: Importação autorizada pela autoridade competente - aguardando pagamento',
       'correios-br duties: Aguardando pagamento do despacho postal',
+      'dhl documents: This shipment will be handed over the local Customs Office. The consignee will be notified.',
       'dhl-ecommerce duties: DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       'dhl-express duties: On hold awaiting for payment of shipment related fees',
       'dpd-uk duties: The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
