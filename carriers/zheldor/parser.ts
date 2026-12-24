@@ -1,6 +1,7 @@
 import { isZheldorReference } from '../../core/detection/zheldor.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -26,6 +27,26 @@ function clock(value: unknown): string {
   const day = match && calendarDay(Number(match[3]), Number(match[2]), Number(match[1]));
   if (!day || !match) throw new SchemaError(PROVIDER, 'JDE returned an invalid scan clock');
   return `${day}T${match[4]!.padStart(2, '0')}:${match[5]}:${match[6]}`;
+}
+
+/** A coordinate, "55,7558" with the comma of the reply. */
+const degrees = (value: unknown): string => typeof value === 'string' ? value.replace(',', '.') : '';
+
+/** "24.01.2026" as a day; anything else is no estimate. */
+function day(value: unknown): string | null {
+  const match = typeof value === 'string' && /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(paddedDate(value.trim()));
+  return (match && calendarDay(Number(match[3]), Number(match[2]), Number(match[1]))) || null;
+}
+
+/**
+ * The page's approximate arrival (Ориентировочная дата прибытия), one day or two, at the destination's terminal, which the
+ * reply's own `MST_NAME` names. It stands until a scan there or a stage past the transport.
+ */
+function arrival(data: Record<string, unknown>, events: readonly CarrierEvent[], stage: Stage | undefined): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
+  const to = day(data.SROK_MAX), terminal = clean(data.MST_NAME, 200);
+  const under = stage === 'registered' || stage === 'in_transit';
+  if (!to || !terminal || !under || events.some(event => event.location === terminal)) return { expected_delivery: null };
+  return windowEstimate(day(data.SROK_MIN), to);
 }
 
 function description(value: string, number: string): string {
@@ -66,8 +87,10 @@ export function parseZheldorResponse(text: string, status: number, raw: string):
     const wording = description(row.TEXT, number);
     if (!wording) throw new SchemaError(PROVIDER, 'JDE returned a scan without its wording');
     const stage = zheldorStage(wording), place = clean(row.MST_NAME, 200);
+    // Where the reply puts the scan's town, the same on every scan there.
+    const point = place ? eventPoint(degrees(row.KG_SHIR), degrees(row.KG_DOLG)) : null;
     events.push({ local_time: clock(row.DTIME), description: wording, provider_code: code,
-      ...(place ? { location: place } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+      ...(place ? { location: place } : {}), ...(point ? { point } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'JDE returned no valid dated history');
   let previous: Stage | undefined;
@@ -80,5 +103,5 @@ export function parseZheldorResponse(text: string, status: number, raw: string):
   const newest = events[0]!, stage = newest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
     last_status_text: newest.description, provider_code: newest.provider_code, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
+    ...arrival(data, events, stage), ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

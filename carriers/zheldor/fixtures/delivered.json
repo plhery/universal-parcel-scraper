@@ -58,8 +58,8 @@
       "MST_NAME": "Примерск 2",
       "TEXT": "Убыло в г.Примерск 1",
       "HIDE": "0",
-      "KG_SHIR": "PRIVATE_COORDINATE",
-      "KG_DOLG": "PRIVATE_COORDINATE"
+      "KG_SHIR": "55,1234567890123",
+      "KG_DOLG": "61,9876543210987"
     },
     {
       "ID_TTN": "3746192837054612",
@@ -70,8 +70,8 @@
       "MST_NAME": "Примерск 2",
       "TEXT": "Прибыло на транзитную станцию в г.Примерск 2",
       "HIDE": "0",
-      "KG_SHIR": "PRIVATE_COORDINATE",
-      "KG_DOLG": "PRIVATE_COORDINATE"
+      "KG_SHIR": "55,1234567890123",
+      "KG_DOLG": "61,9876543210987"
     },
     {
       "ID_TTN": "3746192837054612",
@@ -182,8 +182,8 @@
       "KG_DOLG": "PRIVATE_COORDINATE"
     }
   ],
-  "SROK_MIN": "PRIVATE_ESTIMATE",
-  "SROK_MAX": "PRIVATE_ESTIMATE",
+  "SROK_MIN": "19.01.2026",
+  "SROK_MAX": "24.01.2026",
   "MST_NAME": "Примерск 1",
   "mstobj_adr": "PRIVATE_ADDRESS",
   "mstobj_tel": "PRIVATE_PHONE",

@@ -28,8 +28,21 @@ describe('Zheldorexpeditsia receipt history', () => {
     expect(sms).toMatchObject({ stage: 'registered', stage_source: 'none' });
     expect(result.events!.every(event => !event.time && event.local_time && event.description)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|ID_TTN|ID_GM|KG_SHIR|mstobj|SROK/);
+    // The reply's coordinates of a scan's town; a value that is no number gives none.
+    expect(result.events!.map(({ location, point }) => [location, point]).slice(3, 7)).toEqual([['Примерск 1', undefined],
+      ...[1, 2].map(() => ['Примерск 2', { latitude: 55.1235, longitude: 61.9877 }]), ['Примерск 3', undefined]]);
     const data = history(); data.result[0].DTIME = '21.01.2026 3:18:00';
     expect(parse(data).events![0]!.local_time).toBe('2026-01-21T03:18:00');
+  });
+
+  it('gives the page’s approximate arrival until a scan at the destination’s terminal', () => {
+    const underway = (change: Record<string, unknown> = {}) => { const data = history(); return parse({ ...data, result: data.result.slice(4), ...change }); };
+    expect(underway()).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-24', expected_delivery_from: '2026-01-19' });
+    const oneDay = underway({ SROK_MIN: '24.01.2026' });
+    expect(oneDay.expected_delivery).toBe('2026-01-24');
+    expect(oneDay).not.toHaveProperty('expected_delivery_from');
+    for (const change of [{ SROK_MAX: '' }, { SROK_MAX: '30.02.2026' }, { MST_NAME: null }]) expect(underway(change).expected_delivery).toBeNull();
+    for (const kept of [1, 3]) { const data = history(); expect(parse({ ...data, result: data.result.slice(kept) }).expected_delivery).toBeNull(); }
   });
 
   it('binds the whole root and every scan, including hidden scans and rows after the history cap', () => {

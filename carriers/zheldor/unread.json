@@ -1,0 +1,10 @@
+{
+  "KG_NAME_OTPR": "The town the shipment comes from, for which a result has no field.",
+  "MST_DATE_CHANGE[]": "Filled only in a made-up reply: the real one leaves it empty.",
+  "TEXT": "The service's own word on the call.",
+  "documents[]": "Filled only in a made-up reply: the real one holds no documents.",
+  "mstobj_adr": "The address of the terminal at the destination; nothing says that this shipment is collected there.",
+  "mstobj_tel": "The telephone of the terminal at the destination, for which a result has no field.",
+  "result[].DT": "The row's day again; its full clock is read.",
+  "result[].ID_GM": "The key of a record."
+}

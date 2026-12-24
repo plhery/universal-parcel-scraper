@@ -28,14 +28,33 @@
     ],
     "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "eta_window"
+  ],
   "portal": {
     "url": "https://i.jde.ru/track/?ttn={trackingNumber}",
     "searchUrl": "https://i.jde.ru/track/",
     "helpUrl": "https://www.jde.ru/company/faq.html",
     "canaryUrl": "https://i.jde.ru/track/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "eta_window"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "coordinates",
+      "eta",
+      "eta_window"
+    ],
     "discarded": [],
     "unavailable": []
   },
