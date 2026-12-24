@@ -14,7 +14,7 @@ inconclusive; it does not prove shipment existence or absence. HTTP 417 is the f
 block, and an unavailable API route is a transport failure.
 
 Only real tracking-history operations are read, each placed at its city, office postcode and
-country. The recipient's name is read; planned events, the sender, payment information and
+country. The sender's and the recipient's names are read; planned events, payment information and
 account fields are not. The item's weight and destination country come with it, and the day Russian
 Post expects to deliver while the reply says the date can be shown (`expectedDeliveryDateAvailable`)
 and the item is on its way. Scan timestamps retain the

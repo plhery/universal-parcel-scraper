@@ -1,0 +1,8 @@
+{
+  "[].trackingItem.futurePathList[].*": "A step Russian Post still plans: no recorded reply shows what its day means.",
+  "[].trackingItem.globalStatus": "The state of the record, such as archived: the operations are read.",
+  "[].trackingItem.lastOperationDateTime": "The newest operation's clock again, with another offset.",
+  "[].trackingItem.trackingHistoryItemList[].description": "A second text beside the operation's status, made up by a test.",
+  "[].userTrackingItemId": "The key of the parcel in a visitor's account.",
+  "office.phones[]": "The office's phone, for which a result has no field."
+}
