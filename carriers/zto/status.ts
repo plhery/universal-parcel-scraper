@@ -1,5 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // The website client's trace types: 已取件 and 已收件 (collected, received), 运输中 (in transit),
 // 派件中 (out for delivery), 已代收 (held by a collection point for the recipient), 已签收 (signed for)
@@ -16,8 +16,28 @@ const ENGLISH = new Map<string, string>([['PACKED', 'Collected'], ['RECEIVED', '
   ['ABNORMAL', 'Exception notice'], ['EXCEPTION', 'Exception notice'], ['RETURNED', 'Being returned to the sender'],
   ['TERMINATED', 'Delivery stopped']]);
 
+/**
+ * ZTO's signature at a transit warehouse that puts a new waybill on the parcel and sends it on, under the type and label of
+ * any signature: only the sentence says so, "您的包裹已送达【<warehouse>】，将由中转仓换单发往目的地". Its clause and its English are the
+ * scan's wording. A warehouse that signs without that clause is the parcel's address.
+ */
+export const ZTO_SENT_ON_CLAUSE = '您的包裹已送达中转仓，将由中转仓换单发往目的地';
+export const ZTO_SENT_ON = 'At the transit warehouse, which sends it on under a new number';
+const SENT_ON: ReadonlySet<string> = new Set([ZTO_SENT_ON, ZTO_SENT_ON_CLAUSE].map(normalizeStatusWording));
+
+/** Whether a signature's sentence says the parcel goes on from a transit warehouse. */
+export function ztoSentOn(sentence: string): boolean {
+  return /^您的包裹已送达【[^【】]{1,100}】[，,]\s*将由中转仓换单发往目的地/u.test(sentence);
+}
+
+/** Whether a scan's wording is the one such a signature is given, in either language. */
+export function isZtoSentOnWording(wording: string): boolean {
+  return SENT_ON.has(normalizeStatusWording(wording));
+}
+
 /** The English shown for a trace's label in Chinese, by its type; undefined for other wording. */
 export function ztoEnglish(code: string, wording: string): string | undefined {
+  if (wording === ZTO_SENT_ON_CLAUSE) return ZTO_SENT_ON;
   return /\p{Script=Han}/u.test(wording) ? ENGLISH.get(code) : undefined;
 }
 
@@ -28,12 +48,12 @@ export function ztoEnglish(code: string, wording: string): string | undefined {
 const FORWARDER_FLIGHT = /^(?:\[[^[\]]{1,20}\]){1,2}干线航班(?:起飞|落地)(?:\[[^[\]]{1,40}\])?$/u;
 
 export function ztoStage(code: string, wording: string): ClassifiedWording | null {
-  const stage = CODES.get(code) ?? (!code && FORWARDER_FLIGHT.test(wording) ? 'in_transit' : undefined);
+  const stage = isZtoSentOnWording(wording) ? 'in_transit' : CODES.get(code) ?? (!code && FORWARDER_FLIGHT.test(wording) ? 'in_transit' : undefined);
   if (stage) return { stage, source: 'carrier_map' };
   const classified = classifyWording(wording, 'in_transit');
   return classified.source === 'none' ? null : classified;
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => code ? CODES.get(code) : FORWARDER_FLIGHT.test(wording) ? 'in_transit' : undefined, gaps: [],
+  stage: (code, wording) => SENT_ON.has(wording) ? 'in_transit' : code ? CODES.get(code) : FORWARDER_FLIGHT.test(wording) ? 'in_transit' : undefined, gaps: [],
 };

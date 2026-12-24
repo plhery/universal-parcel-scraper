@@ -81,6 +81,33 @@ describe('ZTO', () => {
     const clock = found(); clock.result.items[0]!.traces[0]!.traceTime = NaN;
     expect(() => parseZto(clock, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
+  it('keeps a parcel a transit warehouse sends on under a new number in transit, and one a warehouse only signs for delivered', () => {
+    const signed = (traceDescText: string, chinese = false) => {
+      const told = found(); told.result.items[0]!.traces[1]!.traceDescText = traceDescText;
+      return parseZto(told, number, chinese);
+    };
+    const sentence = '您的包裹已送达【示例中转仓】，将由中转仓换单发往目的地，如有疑问请电联网点【示例网点】，咨询电话：【0000-0000000】';
+    const english = signed(sentence), chinese = signed(sentence, true), before = signed('PRIVATE'), beforeChinese = signed('PRIVATE', true);
+    const wording = 'At the transit warehouse, which sends it on under a new number', clause = '您的包裹已送达中转仓，将由中转仓换单发往目的地';
+    for (const [result, description] of [[english, wording], [chinese, clause]] as const) {
+      expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: description });
+      expect(result.events?.[0]).toMatchObject({ description, original_description: sentence, provider_code: 'SIGNED', stage: 'in_transit', location: 'Example depot' });
+      expect(statusMapAnswer({ carrier: 'zto', providerCode: 'SIGNED', description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    for (const other of ['您的快件已签收，签收人：【示例中转仓】', '您的包裹已送达【示例中转仓】，如有疑问请电联网点【示例网点】', '您的快件已送达，签收人：转运仓代收']) {
+      expect(signed(other), other).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Signed for' });
+    }
+    // Its row takes over the one stored as a delivery, in either language, and no other scan's.
+    const policy = sameInstantIdentityPolicy('zto', { supportsScanMatching: true })!;
+    const row = (result: typeof english, index = 0) => { const event = result.events![index]!;
+      return { time: event.time!, stage: event.stage ?? '', description: event.description ?? '', location: event.location ?? '', providerCode: event.provider_code ?? '' }; };
+    for (const incoming of [english, chinese]) {
+      for (const stored of [before, beforeChinese, english, chinese]) expect(policy.matches!(row(incoming), row(stored))).toBe(true);
+      expect(policy.matches!(row(incoming), { ...row(before), location: 'Another depot' })).toBe(false);
+      expect(policy.matches!(row(incoming), row(before, 1))).toBe(false);
+    }
+    expect(policy.matches!(row(before), row(english))).toBe(false);
+  });
   it("reads a forwarder's rows, which ZTO copies without a type or a label, by their sentence", () => {
     const row = (hour: number, traceDescText: string | null) => ({ traceTime: Date.UTC(2031, 3, 16, hour), traceTypeCode: null, traceTypeDesc: null, traceSiteName: null, traceDescText });
     const read = (...traces: unknown[]) => parseZto({ status: true, statusCode: 'E0000', result: { items: [{ billCode: number, traces }] } }, number);
