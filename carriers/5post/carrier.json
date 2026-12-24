@@ -58,10 +58,10 @@
       "location",
       "pickup_point",
       "pickup_deadline",
-      "delivered_at"
+      "delivered_at",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "payment_details",
       "office_opening_hours",
       "parcel_count"
