@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KEX_TRACK_PAGE, KexTracker, kexLookupUrl } from './adapter.js';
 import { normalizeKexNumber, parseKex } from './parser.js';
 import { kexStage, statusMap } from './status.js';
@@ -63,11 +64,12 @@ describe('KEX Express HTTP adapter', () => {
       ['f'.repeat(32), 'f'.repeat(32), DELIVERED, 'f'.repeat(32), 'f'.repeat(32)].join('fHx8')))}`);
   });
 
-  it("reads a delivered parcel on Bangkok's clock with the recipient as the page masks them, without the sender, the call, the signature or the photos", () => {
+  it("reads a delivered parcel on Bangkok's clock with the parties as the page masks them and the round’s courier, without the call, the signature or the photos", () => {
     const result = parseKex(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Successfully delivered', last_update: '2026-03-06T14:21:04+07:00', expected_delivery: null,
-      delivered_at: '2026-03-06T14:21:04+07:00', receiver_name: 'Sample R*****', receiver_address: '10000 SAMPLE PROVINCE' });
+      delivered_at: '2026-03-06T14:21:04+07:00', sender_name: 'Sample S*****', receiver_name: 'Sample R*****', receiver_address: '10000 SAMPLE PROVINCE',
+      courier_name: 'Sample Courier', courier_phone: '0999999997' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
       .toEqual([
         ['2026-03-06T14:21:04+07:00', 'POD', 'delivered', 'Sample District, Sample Province', 'Successfully delivered'],
@@ -83,7 +85,8 @@ describe('KEX Express HTTP adapter', () => {
     // Only station and distribution-centre scans keep their coordinates; a delivery round's are the courier's or the recipient's.
     expect(result.events!.map((event) => event.point ?? null)).toEqual([null, null, null, { latitude: 13.7123, longitude: 100.5123 },
       { latitude: 13.6, longitude: 100.7 }, { latitude: 13.6, longitude: 100.7 }, null, null, null]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Recipient|S|C)|099|SAMPLE-REF|BK0|example\.invalid|c3ludGhldGlj|ORIGIN PROVINCE/);
+    expect(viewerText(result)).not.toMatch(/Sample (?:Recipient|Sender|Courier|R\*)|099|10000/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Recipient|Sender)|099-|0999999999|SAMPLE-REF|BK0|example\.invalid|c3ludGhldGlj|ORIGIN PROVINCE/);
     expect(result).not.toHaveProperty('signed_by');
   });
 

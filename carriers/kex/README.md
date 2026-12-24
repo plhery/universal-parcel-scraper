@@ -43,11 +43,11 @@ lookup its tracking page makes.
   time of the lookup. The adapter drops it, so such a number has no history.
 - Station and distribution-centre scans keep the facility's coordinates as their point. The
   coordinates on delivery-round scans are the courier's or the recipient's and are not kept.
-- The recipient's name as the page masks it and the destination's postcode and province are
-  read. The reply's unmasked names, the sender, the phone numbers, the reference, the booking,
-  the courier, the call, the signature, the delivery photos and the cash-on-delivery details are
-  not kept, nor are the origin province and the parcel type. Phone numbers are taken out of
-  wording.
+- The sender's and the recipient's names as the page masks them, the destination's postcode and
+  province, and the courier of the delivery round with their phone are read. The reply's unmasked
+  names, which the page never shows, the parties' phone numbers, the reference, the booking, the
+  call, the signature, the delivery photos and the cash-on-delivery details are not kept, nor are
+  the origin province and the parcel type. Phone numbers are taken out of wording.
 
 ## Limitations
 
