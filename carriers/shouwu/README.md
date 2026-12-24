@@ -128,6 +128,11 @@ numbers `shouwu-1` offers.
   DELIVERY", carry UTC's wall clock, which went into the back office as Beijing's: its manifest
   record comes eight hours to the second before Shouwu's receipt of the order data. They give
   `time` on UTC's clock. Stored rows keep their identity by the wall clock.
+- iMile's rows in Europe, filed under its centres, carry their own clock until Shouwu writes them a
+  second time six hours later to the second: their local time turned into Beijing's with the summer
+  offset, in winter too. From the first such write (`createTs`) on, every row at a centre stands six
+  hours late, also one that comes only once, as the delivery. It is read six hours earlier, and the
+  second copies fall on the first ones.
 - A row under a country's code or without a place is the epoch's instant too when Shouwu wrote it
   (`createTs`) before the earliest instant its Beijing wall clock stands for anywhere in that
   country, or in the destination: a flight's arrival under US, written five hours after its

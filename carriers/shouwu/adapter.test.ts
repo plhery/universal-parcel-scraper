@@ -694,6 +694,38 @@ describe('Shouwu International HTTP adapter', () => {
     ]);
   });
 
+  it('reads iMile’s rows six hours less from the write on that repeats them six hours later', async () => {
+    // Live shape: iMile's scans in Europe went in on their own clock, then a day's batch gave them all again on Beijing's
+    // with the summer offset, and every later row, the delivery among them, came on that clock alone.
+    const START = 1766300000; // 21 December 2025, 14:53:20 on Beijing's clock.
+    const at = (epoch: number, wording: string, place: string | null, written: number): Row => ({ ...trace(epoch, wording, place), createTs: written * 1000 });
+    const LATE = 6 * 3600;
+    const batch = START + 40 * 3600;
+    const read = async (rows: Row[]) => {
+      const doubled = changed((traces, order) => { order.countryCodeTwo = 'DE'; traces.splice(0, traces.length, ...rows); });
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === SHOUWU_API
+        ? reply(JSON.stringify(doubled)) : new Response('', { status: 503 })));
+      const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'shouwu' }, { budgetMs: 3000 });
+      return answer.result.events.map((event) => [event.time, event.stage]);
+    };
+    const landed = at(START - 48 * 3600, 'Shipment arrived in the destination country', null, START - 47 * 3600);
+    const first = [at(START + 18 * 3600, 'Out for delivery', 'Sample01', START + 30 * 3600), at(START, 'Arrival at the processing center', 'Sample01', START + 12 * 3600)];
+    const again = [at(START + 18 * 3600 + LATE, 'Out for delivery', 'Sample01', batch + 1), at(START + LATE, 'Arrival at the processing center', 'Sample01', batch)];
+    const alone = [at(START + 47 * 3600 + LATE, 'This parcel has been delivered', 'Sample02', batch + 20 * 3600),
+      at(START + 25 * 3600 + LATE, '<User not at home>', 'Sample01', batch + 1)];
+    expect(await read([alone[0]!, alone[1]!, again[0]!, first[0]!, again[1]!, first[1]!, landed])).toEqual([
+      ['2025-12-23T13:53:20+01:00', 'delivered'],
+      ['2025-12-22T15:53:20+01:00', 'failed_attempt'],
+      ['2025-12-22T08:53:20+01:00', 'out_for_delivery'],
+      ['2025-12-21T14:53:20+01:00', 'in_transit'],
+      ['2025-12-19T14:53:20+08:00', 'in_transit'],
+    ]);
+    // Nothing repeated, or repeated at another distance, and every row keeps its clock.
+    expect((await read([alone[0]!, first[0]!, first[1]!, landed]))[0]).toEqual(['2025-12-23T19:53:20+01:00', 'delivered']);
+    expect((await read([alone[0]!, at(START + LATE + 60, 'Arrival at the processing center', 'Sample01', batch), first[1]!, landed])).slice(0, 3).map(([time]) => time))
+      .toEqual(['2025-12-23T19:53:20+01:00', '2025-12-21T20:54:20+01:00', '2025-12-21T14:53:20+01:00']);
+  });
+
   it('keeps the epoch as the instant of an agent’s milestones without a place, however late it wrote them', async () => {
     // Live shapes: an agent's arrival, clearances and round out for delivery, an hour or two apart on their epochs. Written
     // minutes after their epochs, the first three cannot be Madrid's wall clocks; the round, written hours later, would have

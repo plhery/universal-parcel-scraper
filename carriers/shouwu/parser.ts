@@ -61,6 +61,9 @@ const SHORTEST_FLIGHT_S = 9 * 3600;
 const LANDING = /^package arrived at destination country$/i;
 // How far from Beijing's clock a country lies for that flight to reach it.
 const FAR_MINUTES = 5 * 60;
+// How much later iMile's rows in Europe stand once they come a second time: their local time turned into Beijing's
+// with the summer offset, in winter too.
+const IMILE_LATE_S = 6 * 3600;
 // Two rows of an agent's timer in words other lines use too, and the export clearance it sets before them, under a place
 // only it names.
 const TIMER_ARRIVAL = /^Shipment (?:arrived in the destination country|started the customs clearance process at destination)$/;
@@ -129,6 +132,11 @@ function scanClock(row: Record<string, unknown>): { seconds: number; wall: strin
   const digits = typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : typeof value === 'string' ? value.trim() : '';
   const seconds = EPOCH.test(digits) ? Number(digits.slice(0, 10)) : 0;
   if (seconds <= 0) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan time');
+  return clockAt(seconds);
+}
+
+/** An epoch and the wall clock it shows in Beijing. */
+function clockAt(seconds: number): { seconds: number; wall: string } {
   return { seconds, wall: DateTime.fromSeconds(seconds, { zone: BACK_OFFICE }).toFormat("yyyy-MM-dd'T'HH:mm:ss") };
 }
 
@@ -189,6 +197,29 @@ function timerRows(rows: readonly { row: Record<string, unknown>; clock: { secon
   const beat = ({ clock }: { clock: { seconds: number } | null }) => clock!.seconds % 3600;
   return new Set(set.filter((one) => shouwuTimerRow(one.description) || one.clockPlace === TIMER_ORIGIN || one.clockPlace === 'US'
     || set.some((other) => other.clock!.seconds !== one.clock!.seconds && beat(other) === beat(one))).map(({ row }) => row));
+}
+
+/** Whether a row is filed under a facility's name, as iMile's centres are, in the agent's feed. */
+function atCentre(row: Record<string, unknown>): boolean {
+  const place = text(row, 'traceLocation', 120);
+  return place !== '' && !COUNTRY_CODE.test(place) && !AIRPORT_CODE.test(place) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
+}
+
+/**
+ * When Shouwu began to write iMile's rows six hours late (`IMILE_LATE_S`), in epoch seconds: the first write of a row
+ * that stands there already, in the same words at the same centre, six hours earlier to the second. Infinity without one.
+ */
+function imileLateFrom(rows: readonly { row: Record<string, unknown>; clock: { seconds: number } | null; place: string; description: string }[]): number {
+  const centred = rows.filter(({ row, clock }) => clock && atCentre(row));
+  const key = (seconds: number, place: string, description: string) => JSON.stringify([seconds, place, description]);
+  const written = new Map(centred.map(({ row, clock, place, description }) => [key(clock!.seconds, place, description), writtenAt(row)]));
+  let from = Infinity;
+  for (const { row, clock, place, description } of centred) {
+    const first = written.get(key(clock!.seconds - IMILE_LATE_S, place, description));
+    const again = writtenAt(row);
+    if (first && again && again > first) from = Math.min(from, again);
+  }
+  return from;
 }
 
 /**
@@ -343,6 +374,12 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     return { row, place, clock: scanClock(row), location: shown === 'York' && destination === 'US' && LANDING.test(wording) ? 'New York, NY' : shown, clockPlace: clockPlace(named),
       description: withoutEmail(withoutRepeat(withoutRelayedPlace(wording))) };
   });
+  // iMile's rows written from then on stand six hours late, those that came only once too, as the delivery: read at their
+  // own time, the second copies are the first ones again.
+  const late = imileLateFrom(read);
+  for (const scan of read) {
+    if (scan.clock && atCentre(scan.row) && (writtenAt(scan.row) ?? -Infinity) >= late) scan.clock = clockAt(scan.clock.seconds - IMILE_LATE_S);
+  }
   // The reply can list one scan twice, a second apart at most: the copy that says less of where it was is left out.
   const told = new Map<string, { seconds: number; location: string }[]>();
   for (const { clock, description, location } of read) if (clock) told.set(description, [...told.get(description) ?? [], { seconds: clock.seconds, location }]);
