@@ -2,9 +2,11 @@ import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { adapter, ChunghwaPostTracker, normalizeChunghwaPostNumber, parseChunghwaPost } from './adapter.js';
 import { ChunghwaPostOcr } from './ocr.js';
 import { statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const ocrOnly = (fetcher: typeof fetch): typeof fetch => (url, init) => String(url).endsWith('/webview')
   ? Promise.resolve(new Response('unavailable', { status: 403 })) : fetcher(url, init);
@@ -20,21 +22,65 @@ const unknown = (number = NUMBER) => [{ header: { OutputType: 'Message' }, body:
 } }, { header: { OutputType: 'EndBracket' }, body: { result: 'success' } }];
 
 describe('Chunghwa Post international tracking', () => {
-  it('keeps the reason of a failed round and who took the item', () => {
+  const read = (...items: Record<string, unknown>[]) => {
     const payload = fixture();
-    (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM = [
-      { EVCODE: 'I', STATUS: '投遞成功', DATIME: '20260108101500', BRHNAT: '德國', RCVMAN: 'Jane Example', 'REASON-E': '' },
-      { EVCODE: 'H', STATUS: '投遞不成功', DATIME: '20260107101500', BRHNAT: '德國', RCVMAN: '', 'REASON-E': 'Addressee not at home' },
-      { EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101160803', BRHNAT: '郵局', BRHNO: '000003', RCVMAN: 'Someone Else', 'REASON-E': null },
-    ];
-    const result = parseChunghwaPost(payload, NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', signed_by: 'Jane Example' });
+    (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM = items;
+    return parseChunghwaPost(payload, NUMBER);
+  };
+  const posted = { EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101160803', BRHNAT: '郵局', BRHNO: '000003', SIGNAME: 'Someone Else', 'REASON-E': null };
+
+  it('keeps the reason of a scan that stops the item, what happens to it next, and who signed for it', () => {
+    const missed = { EVCODE: 'H', STATUS: '投遞不成功', DATIME: '20260107101500', BRHNAT: '德國', 'REASON-H-TITLE': '未妥投原因', 'REASON-H': '收件人不在 (1)',
+      'METHOD-TITLE': '後續處理方式', METHOD: '招領中', SIGNAME: '' };
+    const signed = { EVCODE: 'I', STATUS: '投遞成功', DATIME: '20260108101500', BRHNAT: '德國', 'SIGNAME-TITLE': '簽收人姓名', SIGNAME: 'JEXAMPLE' };
+    const result = read(signed, missed, posted);
+    expect(result).toMatchObject({ status: 'delivered', signed_by: 'JEXAMPLE' });
+    expect(viewerText(result)).not.toContain('JEXAMPLE');
     expect(result.events!.map((event) => [event.stage, event.description])).toEqual([
-      ['delivered', '投遞成功'], ['failed_attempt', '投遞不成功 (Addressee not at home)'], ['accepted', '交寄郵件']]);
-    expect(statusMap.stage('H', '投遞不成功 (Addressee not at home)')).toBe('failed_attempt');
-    // Before the delivery, no one took it.
-    (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM.shift();
-    expect(parseChunghwaPost(payload, NUMBER)).not.toHaveProperty('signed_by');
+      ['delivered', '投遞成功'], ['failed_attempt', '投遞不成功 (收件人不在 (1); 招領中)'], ['accepted', '交寄郵件']]);
+    expect(result.events!.some((event) => event.return_state)).toBe(false);
+    expect(statusMap.stage('H', '投遞不成功 (收件人不在 (1); 招領中)')).toBe('failed_attempt');
+    // Before the delivery, no one took it; a delivery can leave the name out.
+    expect(read(missed, posted)).not.toHaveProperty('signed_by');
+    expect(read({ ...signed, SIGNAME: '' }, posted)).not.toHaveProperty('signed_by');
+    // An item that goes back says so only as its follow-up.
+    const back = read({ ...missed, 'REASON-H': '', METHOD: '退回原寄局' }, posted);
+    expect(back).toMatchObject({ current_stage: 'failed_attempt', last_status_text: '投遞不成功 (退回原寄局)' });
+    expect(back.events!.map((event) => event.return_state)).toEqual(['under_way', undefined]);
+    expect(read({ ...missed, METHOD: '招領逾期退回' }, posted).events![0]).not.toHaveProperty('return_state');
+  });
+
+  it('says why customs or the outward office holds the item, and not where an item on its way goes next', () => {
+    const office = { EVCODE: 'L', STATUS: '到達出口互換局', DATIME: '20260102085353', BRHNAT: '郵件處理中心', BRHNO: '000002',
+      'METHOD-L': '郵件轉運／寄中', 'FLIGHT-BOAT-TYPE': '等待航班中', 'REASON-L': '' };
+    expect(read(office, posted)).toMatchObject({ current_stage: 'in_transit', last_status_text: '到達出口互換局' });
+    expect(read({ ...office, 'REASON-L': '文件不全' }, posted).last_status_text).toBe('到達出口互換局 (文件不全; 郵件轉運／寄中)');
+    expect(statusMap.stage('L', '到達出口互換局 (文件不全; 郵件轉運／寄中)')).toBe('in_transit');
+    expect(read({ EVCODE: 'E', STATUS: '海關查驗', DATIME: '20260103102000', BRHNAT: '德國', 'REASON-E': '因不明原因遭海關留置', 'POPBRN-E': '' }, office, posted))
+      .toMatchObject({ current_stage: 'customs', last_status_text: '海關查驗 (因不明原因遭海關留置)' });
+  });
+
+  it("names the town of another post's office of exchange beside its country, and keeps one scan when it starts to", () => {
+    const abroad = (country: string, town: unknown, office = '000001') => read({ EVCODE: 'D', STATUS: '到達寄達國互換局', DATIME: '20260104101100', BRHNAT: country,
+      BRHNO: office, POST_URL: 'https://post.example/', EXCHAT: town }, posted).events![0]!.location;
+    expect(abroad('德國', 'FRANKFURT', 'DEFRAA')).toBe('FRANKFURT, 德國');
+    expect(abroad('日本', 'OSAKA INT')).toBe('OSAKA INT, 日本');
+    // A name that is no town of the country, or none, leaves the country alone.
+    for (const town of ['TAIPEI', 'OFFICE 7', '', null, 7]) expect(abroad('德國', town), String(town)).toBe('德國');
+    // Chunghwa Post's own branch says more than the town of its office of exchange.
+    expect(read({ ...posted, EXCHAT: 'TAIPEI' }).events![0]!.location).toBe('郵局');
+    const { matches } = sameInstantIdentityPolicy('chunghwa-post', { supportsScanMatching: true })!;
+    const scan = { stage: 'in_transit', description: '到達寄達國互換局', location: 'FRANKFURT, 德國', providerCode: 'D' };
+    expect(matches!(scan, { ...scan, location: '德國' })).toBe(true);
+    const held = { stage: 'failed_attempt', description: '投遞不成功 (退回原寄局)', location: '德國', providerCode: 'H' };
+    expect(matches!(held, { ...held, description: '投遞不成功' })).toBe(true);
+  });
+
+  it('lists the day an exported item is to leave as a planned step until the next scan', () => {
+    const exported = { EVCODE: 'C', STATUS: '已出口－資料詳如右方', DATIME: '20260102184319', BRHNAT: '國際航空郵件科', BRHNO: 'TWXXXB', 'FLDATE-TITLE': '預計離開原寄國日期', FLDATE: '20260104' };
+    expect(read(exported, posted).planned_events).toEqual([{ local_time: '2026-01-04', description: '預計離開原寄國日期', stage: 'in_transit' }]);
+    for (const day of ['', '20260101', '20260231', null]) expect(read({ ...exported, FLDATE: day }, posted), String(day)).not.toHaveProperty('planned_events');
+    expect(read({ EVCODE: 'D', STATUS: '到達寄達國互換局', DATIME: '20260104101100', BRHNAT: '德國' }, exported, posted)).not.toHaveProperty('planned_events');
   });
 
   it('binds the item and preserves foreign local clocks, status and location without the sender', () => {
@@ -72,37 +118,32 @@ describe('Chunghwa Post international tracking', () => {
   });
 
   it("dates a scan at another post's office of exchange on the clock its code names, and the delivery after it on the destination's", () => {
-    const read = (items: Record<string, unknown>[]) => {
-      const payload = fixture();
-      (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM = items;
-      return parseChunghwaPost(payload, NUMBER);
-    };
     const exported = { EVCODE: 'C', STATUS: '已出口－資料詳如右方', DATIME: '20260102184319', BRHNAT: '國際航空郵件科', BRHNO: 'TWXXXB', POST_URL: '' };
     const delivered = { EVCODE: 'I', STATUS: '投遞成功', DATIME: '20260106144700', BRHNAT: '', BRHNO: '', POST_URL: '' };
     const abroad = (country: string, office: string) => ({ EVCODE: 'D', STATUS: '到達寄達國互換局', DATIME: '20260104101100', BRHNAT: country, BRHNO: office, POST_URL: 'https://post.example/' });
-    const american = read([delivered, abroad('美國', 'USLAXA'), exported]);
+    const american = read(delivered, abroad('美國', 'USLAXA'), exported);
     expect(american.destination_country).toBe('US');
     expect(american.events![1]).toMatchObject({ time: '2026-01-04T18:11:00Z', local_time: '2026-01-04T10:11:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'place' });
     expect(american.events![0]).not.toHaveProperty('time');
     expect(dateLocalClocks('chunghwa-post', american).events![0]).toMatchObject({ time: '2026-01-06T14:47:00-08:00', time_zone_basis: 'neighbour' });
     // A code that names no airport of its country leaves the clock to the country, which the scan's place names.
-    const british = read([delivered, abroad('英國及北愛爾蘭', '000001'), exported]);
+    const british = read(delivered, abroad('英國及北愛爾蘭', '000001'), exported);
     expect(british).toMatchObject({ destination_country: 'GB' });
     expect(dateLocalClocks('chunghwa-post', british).events!.map((event) => event.time_zone)).toEqual(['Europe/London', 'Europe/London', undefined]);
-    const nameless = dateLocalClocks('chunghwa-post', read([delivered, abroad('美國', 'USZZZA'), exported]));
+    const nameless = dateLocalClocks('chunghwa-post', read(delivered, abroad('美國', 'USZZZA'), exported));
     expect(nameless.events!.map((event) => event.time_zone)).toEqual(['America/New_York', 'America/New_York', undefined]);
     // An item from abroad reaches its destination at Chunghwa Post's own office; one on its way names none yet.
-    expect(read([{ ...exported, STATUS: '到達寄達國互換局' }]).destination_country).toBe('TW');
-    expect(read([exported])).not.toHaveProperty('destination_country');
+    expect(read({ ...exported, STATUS: '到達寄達國互換局' }).destination_country).toBe('TW');
+    expect(read(exported)).not.toHaveProperty('destination_country');
     // The scans in Taiwan state it beside them from the posting on, in a cell of their own; the origin has one too.
     const posted = { EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101160803', BRHNAT: '郵局', BRHNO: '000003', 'NATION-A-TITLE': '寄達國', 'NATION-A': '香港' };
     const waiting = { EVCODE: 'L', STATUS: '到達出口互換局', DATIME: '20260102085353', BRHNAT: '郵件處理中心', BRHNO: '000002', 'NATION-TITLE': '目的地', 'NATION-L': '大陸地區' };
-    expect(read([posted]).destination_country).toBe('HK');
-    expect(read([waiting, posted]).destination_country).toBe('CN');
-    expect(read([{ ...exported, 'NATION-C-TITLE': '寄達國', 'NATION-C': '秘魯' }, posted]).destination_country).toBe('PE');
-    expect(read([abroad('美國', 'USLAXA'), posted]).destination_country).toBe('US');
-    expect(read([{ ...exported, 'NATION-D-TITLE': '原寄國', 'NATION-D': '日本' }])).not.toHaveProperty('destination_country');
-    expect(read([{ ...posted, 'NATION-A-TITLE': '原寄國' }, { ...posted, 'NATION-A': '' }])).not.toHaveProperty('destination_country');
+    expect(read(posted).destination_country).toBe('HK');
+    expect(read(waiting, posted).destination_country).toBe('CN');
+    expect(read({ ...exported, 'NATION-C-TITLE': '寄達國', 'NATION-C': '秘魯' }, posted).destination_country).toBe('PE');
+    expect(read(abroad('美國', 'USLAXA'), posted).destination_country).toBe('US');
+    expect(read({ ...exported, 'NATION-D-TITLE': '原寄國', 'NATION-D': '日本' })).not.toHaveProperty('destination_country');
+    expect(read({ ...posted, 'NATION-A-TITLE': '原寄國' }, { ...posted, 'NATION-A': '' })).not.toHaveProperty('destination_country');
   });
 
   it('stages the international scans by their wording', () => {

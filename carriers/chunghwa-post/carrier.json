@@ -30,7 +30,8 @@
     "history",
     "location",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://postserv.post.gov.tw/pstmail/main_mail.html",
@@ -39,17 +40,23 @@
       "history",
       "location",
       "remarks",
-      "destination_country"
+      "destination_country",
+      "signatory",
+      "next_office",
+      "import_tax"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "destination_country"
+      "destination_country",
+      "remarks",
+      "signatory"
     ],
     "discarded": [
-      "remarks"
+      "next_office",
+      "import_tax"
     ],
     "unavailable": [
       "offset_timestamps",

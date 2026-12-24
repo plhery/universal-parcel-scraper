@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, PlannedEvent } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -12,8 +12,13 @@ import { chunghwaPostReturnStage, chunghwaPostStage, EXPECTED_ARRIVAL, EXPORT_CA
 
 export const PROVIDER = 'Chunghwa Post';
 const TAIWAN = 'Asia/Taipei';
-/** The scans whose reason says more than their wording: a failed round, customs' hold, a return. */
-const REASONED: ReadonlySet<string> = new Set(['failed_attempt', 'customs', 'exception', 'returned']);
+/**
+ * What the official client shows beside a scan that stops the item: the reason of customs' hold, of a failed round, of a
+ * hold at the outward office and of one more event (`X`), and what happens to the item next (後續處理方式).
+ */
+const REMARKS = [['REASON-E'], ['REASON-H', 'METHOD'], ['REASON-L', 'METHOD-L'], ['REASON-X', 'METHOD-X']] as const;
+// The follow-up of an item that goes back: "退回寄件人".
+const SENT_BACK = /^已?退(?:回|還|件|運)/u;
 export const isSupportedChunghwaPostNumber = (number: string): boolean => /^(?:[CELR][A-Z]\d{9}[A-Z]{2}|(?:F[TZ]|U[CH])\d{9}TW)$/.test(number);
 export function normalizeChunghwaPostNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -78,6 +83,35 @@ const AT_DESTINATION = /寄達[國地]/u;
 // title is "寄達國", or "目的地" for mainland China; the country of origin has a title and a key of its own.
 const STATED_DESTINATION = [['NATION-C-TITLE', 'NATION-C'], ['NATION-TITLE', 'NATION-L'], ['NATION-A-TITLE', 'NATION-A']] as const;
 const DESTINATION_TITLE = /^(?:寄達[國地]|目的地)$/u;
+/**
+ * Where a scan was made: Chunghwa Post's branch, or the country abroad with the town of its office of exchange, which the
+ * reply names beside it, when the places list knows that town there.
+ */
+function scanPlace(row: Record<string, unknown>, own: boolean): string {
+  const branch = text(row, 'BRHNAT', 100);
+  const office = own ? '' : clean(row.EXCHAT, 60);
+  const at = office && branch ? locatePlace(`${office}, ${branch}`) : null;
+  return at?.precision === 'city' && at.country === locatePlace(branch)?.country ? `${office}, ${branch}` : branch;
+}
+
+/** A scan's reason and its follow-up. The follow-up of an item held for no reason at the outward office is only its next step. */
+function remark(row: Record<string, unknown>): { words: string; sentBack: boolean } {
+  for (const [reasonKey, methodKey] of REMARKS) {
+    const reason = clean(row[reasonKey], 200);
+    const method = methodKey && (reason || methodKey !== 'METHOD-L') ? clean(row[methodKey], 200) : '';
+    if (reason || method) return { words: [reason, method].filter(Boolean).join('; '), sentBack: SENT_BACK.test(method) };
+  }
+  return { words: '', sentBack: false };
+}
+
+/** The day an exported item is to leave (預計離開原寄國日期), a step still to come while the export is the newest scan. */
+function departure(row: Record<string, unknown>): PlannedEvent | null {
+  const description = clean(row['FLDATE-TITLE'], 100);
+  const day = DateTime.fromFormat(clean(row.FLDATE, 20), 'yyyyMMdd', { zone: 'UTC' });
+  if (!description || text(row, 'STATUS') !== EXPORTED || !day.isValid || day.toFormat('yyyyMMdd') < text(row, 'DATIME', 20).slice(0, 8)) return null;
+  return { local_time: day.toISODate(), description, stage: 'in_transit' };
+}
+
 /** The country a field names; the history stands without one, so a field of another type names none. */
 const namedCountry = (value: unknown): string | null => locatePlace(clean(value, 100))?.country ?? null;
 
@@ -163,18 +197,19 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
     const code = text(row, 'EVCODE', 8);
     if (!description || !/^[A-Z0-9]{1,8}$/.test(code)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan status');
     const classified = chunghwaPostStage(description);
-    const location = text(row, 'BRHNAT', 100);
     const localTime = clock(row.DATIME);
     // A scan abroad is on that country's local clock, as the tracker's notes say: an office of exchange's, or its wall clock alone.
     own.push(ownBranch(row));
+    const location = scanPlace(row, own.at(-1)!);
     const zone = own.at(-1) ? null : officeZone(row);
     const time = own.at(-1) ? taiwanInstant(localTime) : zone ? instant(localTime, zone) : undefined;
     const event: CarrierEvent = { ...(time ? { time } : {}), local_time: localTime, ...(time && zone ? { time_zone: zone, time_zone_basis: 'place' as const } : {}), description, provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
-    const reason = clean(row['REASON-E'], 200);
-    if (reason && classified && REASONED.has(classified.stage)) reasons.set(event, reason);
-    // Who took the item, on its delivery.
-    const taker = clean(row.RCVMAN, 100);
+    const { words, sentBack } = remark(row);
+    if (words) reasons.set(event, words);
+    if (sentBack) event.return_state = 'under_way';
+    // Who signed for the item, on its delivery.
+    const taker = clean(row.SIGNAME, 100);
     if (/\p{L}/u.test(taker)) takers.set(event, taker);
     return event;
   });
@@ -183,19 +218,21 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
   const bound = destination(host.ITEM as Record<string, unknown>[], own);
   const newest = events[0]!;
   const taker = newest.stage === 'delivered' ? takers.get(newest) : undefined;
+  const planned = departure(host.ITEM[0] as Record<string, unknown>);
   const stage = newest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
-    last_update_local: newest.local_time!, expected_delivery: null, ...(bound ? { destination_country: bound } : {}), ...(taker ? { signed_by: taker } : {}), events: events.slice(0, 100),
+    last_update_local: newest.local_time!, expected_delivery: null, ...(bound ? { destination_country: bound } : {}), ...(taker ? { signed_by: taker } : {}),
+    ...(planned ? { planned_events: [planned] } : {}), events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
 
 /**
  * The shorter list the tracker answers UC letter post with: the item and its rows, newest first, each a status, a
  * country and a clock. A row in Taiwan, or naming no country, is dated on Taiwan's clock. A row naming another
- * country keeps its wall clock. A row without a clock, a step still to come, is left out, and so is the forecast
- * arrival in the destination country, which is no scan; both name that country.
+ * country keeps its wall clock. A row without a clock, a step still to come, is left out, and the forecast
+ * arrival in the destination country, which is no scan, is a planned step; both name that country.
  */
 function parseList(list: unknown[], number: string): CarrierResult {
   if (list.length !== 1 || !isRecord(list[0]) || typeof list[0].mailno !== 'string' || list[0].mailno.trim().toUpperCase() !== number) {
@@ -204,6 +241,7 @@ function parseList(list: unknown[], number: string): CarrierResult {
   const rows = list[0].event;
   if (!Array.isArray(rows) || rows.length > 500) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid history');
   const events: CarrierEvent[] = [];
+  const planned: PlannedEvent[] = [];
   let bound: string | null = null;
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan');
@@ -211,11 +249,15 @@ function parseList(list: unknown[], number: string): CarrierResult {
     if (!description) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan status');
     if (AT_DESTINATION.test(description)) bound ??= namedCountry(row.dest);
     const written = text(row, 'proc_datetime', 40);
-    if (!written || description === EXPECTED_ARRIVAL) continue;
+    if (!written) continue;
     const parsed = DateTime.fromFormat(written, 'yyyy/MM/dd HH:mm', { zone: 'UTC' });
     if (!parsed.isValid || parsed.toFormat('yyyy/MM/dd HH:mm') !== written) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan clock');
     const localTime = parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
     const location = text(row, 'dest', 100);
+    if (description === EXPECTED_ARRIVAL) {
+      planned.push({ local_time: localTime, description, ...(location ? { location } : {}), stage: 'in_transit' });
+      continue;
+    }
     const time = !location || location === '臺灣' ? taiwanInstant(localTime) : undefined;
     const classified = chunghwaPostStage(description);
     events.push({ ...(time ? { time } : {}), local_time: localTime, description, ...(location ? { location } : {}),
@@ -227,5 +269,6 @@ function parseList(list: unknown[], number: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null, last_update_local: newest.local_time!,
-    expected_delivery: null, ...(bound ? { destination_country: bound } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    expected_delivery: null, ...(bound ? { destination_country: bound } : {}), ...(planned.length ? { planned_events: planned } : {}),
+    events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

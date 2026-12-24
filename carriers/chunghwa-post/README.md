@@ -28,10 +28,16 @@ client's `EB500200` query envelope. One fresh challenge is allowed after an unre
 explicitly refused answer. Cookies and verification material stay within that lookup.
 
 For this fallback, the server must confirm verification and repeat the requested item. The parser keeps scan
-wording, event codes and processing locations. The English reason of a failed round, a customs
-scan or a return (`REASON-E`) stands in brackets after its wording, and the receiver a delivery
-names (`RCVMAN`) signed for the item. Sender, dispatch-bag and expanded remark fields are not
-read. Only the server's explicit absence message for the requested item is not found.
+wording, event codes and processing locations. The official client's script says which field it shows beside
+which scan. Why customs or the outward office holds the item or a round failed (`REASON-E`, `-H`, `-L`, `-X`)
+and what happens to it next (`METHOD`, `METHOD-X`) stand in brackets after the scan's wording; a
+follow-up that begins with a return puts the item on its way back. The follow-up of an item the outward
+office does not hold is its ordinary next step and is left out. The name a delivery gives (`SIGNAME`) signed
+for the item. A scan at an office of exchange abroad names the office's town beside the country where the
+places list knows it (`EXCHAT`). The day an exported item is to leave (`FLDATE`) is a planned step while
+the export is the newest scan. The dispatch-bag numbers, the office the item goes to next, whether an
+import is taxed and the flight number, which the client no longer shows, are not read. Only the server's
+explicit absence message for the requested item is not found.
 The posting, the arrival at the outward office of exchange and the export carry scan templates,
 so readers of other languages get them in theirs.
 
@@ -42,7 +48,7 @@ Scan times carry no zone. A scan made by one of Chunghwa Post's own branches is 
 official client reads it: a branch code of digits or a `TW` office of exchange, on a row that
 links no other post's website. The tracker's notes say a scan in the destination country is
 on that country's local time. A row at an office of exchange abroad is dated on the clock of the
-airport its UPU code names (`USLAXA`), as the place it states is the country alone; another row
+airport its UPU code names (`USLAXA`); another row
 abroad, which names the country and links its post, keeps its wall clock in `local_time`, as does
 a row whose branch code is missing or of another form. The destination country is that of the
 newest scan at an office of the 寄達國, which also settles the clock of a delivery without a place;
@@ -51,9 +57,9 @@ before one, the country the scans in Taiwan state beside them from the posting o
 
 UC letter post comes back in a shorter list of a status, a country and a clock for each row. A row
 in Taiwan, or naming no country, is dated on `Asia/Taipei`; a row naming another country keeps its
-wall clock. A row without a clock is a step still to come and is left out, and so is the forecast
-arrival in the destination country (`預計抵達寄達國`): it is dated, but it is no scan. Both rows
-name the destination country.
+wall clock. A row without a clock is a step still to come and is left out. The forecast
+arrival in the destination country (`預計抵達寄達國`) is dated, but it is no scan: it is a planned step.
+Both rows name the destination country.
 
 ## Returns
 
@@ -93,8 +99,7 @@ formats as invalid input before any request; enabled universal providers follow 
 The tracker retains six months of history, and destination posts can withhold scans. Its
 notes say thirteen posts, the United States', the United Kingdom's and France's among them,
 no longer give online tracking of registered letters.
-A return to the sender after an unsuccessful delivery abroad shows only in its remark, which the
-adapter does not read.
+A return to the sender after an unsuccessful delivery abroad shows only in that scan's follow-up.
 Most scans abroad have no instant, so an item that has left Taiwan often has a wall clock as its last update.
 ParcelsApp relays a scan as the office and the status in one label, with the follow-up column
 after them when it is empty. The status is read by this map and the office becomes the place; a
