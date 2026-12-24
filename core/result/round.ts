@@ -74,8 +74,20 @@ function readUspsTransit(result: CarrierResult): CarrierResult {
   return events.length === listed.length ? result : { ...result, events };
 }
 
-// A wall clock's own day, or an instant's at an offset the United States keep: another offset is not the round's own clock.
+// An instant at an offset the United States keep is on the round's own clock.
 const AMERICAN = /^\d{4}-\d{2}-\d{2}T.*-(?:0[4-9]|10):00$/;
+
+/**
+ * The day of a USPS round's scan where the round is: a wall clock's own, or an instant's. An instant at an offset of
+ * another country, as a line that writes USPS's rows on Beijing's clock gives it, is read in the middle zone, which has a
+ * morning of either coast on its own day. Read there outside the hours rounds go out, it is no true instant: no day.
+ */
+function uspsRoundDay(round: CarrierEvent): string {
+  if (round.local_time) return round.local_time.slice(0, 10);
+  if (!round.time || AMERICAN.test(round.time)) return (round.time ?? '').slice(0, 10);
+  const central = DateTime.fromISO(round.time, { setZone: true }).setZone('America/Chicago');
+  return central.isValid && central.hour >= 4 && central.hour < 16 ? central.toISODate() : '';
+}
 
 /**
  * An answer with each USPS transit step and round once and, when the parcel is still on the round, the delivery it
@@ -92,9 +104,8 @@ export function readUspsRounds(answer: CarrierResult): CarrierResult {
   const newest = Math.max(...at.map((clock) => clock ?? -Infinity));
   const last = listed.filter((_, index) => at[index] === newest);
   const round = last.find((event) => PROMISED.test(words(event)));
-  const clock = round?.local_time ?? (AMERICAN.test(round?.time ?? '') ? round!.time! : '');
   const promised = round && result.expected_delivery == null && !result.expected_delivery_withdrawn
-    && last.every((event) => event === round || sameUspsRound(event, round)) ? uspsRoundDelivery(words(round), clock.slice(0, 10)) : null;
+    && last.every((event) => event === round || sameUspsRound(event, round)) ? uspsRoundDelivery(words(round), uspsRoundDay(round)) : null;
   return events.length === listed.length && !promised ? result : { ...result, events, ...(promised ? { expected_delivery: promised } : {}) };
 }
 

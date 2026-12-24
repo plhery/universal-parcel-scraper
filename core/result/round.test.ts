@@ -65,9 +65,12 @@ describe('a USPS round a line copies', () => {
     expect(answer([scan(ROUND, BETWEEN), scan(ROUND, 'Out for Delivery')]).expected_delivery).toBe('2026-12-10 08:30–12:30');
     expect(answer([scan(ROUND, BY)]).expected_delivery).toBe('2026-12-10');
     expect(answer([scan(ROUND, BY)], { expected_delivery: '2026-12-11' }).expected_delivery).toBe('2026-12-11');
-    // Delivered since, or dated on a clock that is not the round's own.
+    // On Beijing's clock, where a round of the West coast falls on the next day.
+    expect(answer([scan('2026-12-10T19:10:00+08:00', BY)]).expected_delivery).toBe('2026-12-10');
+    expect(answer([scan('2026-12-11T00:40:00+08:00', BETWEEN)]).expected_delivery).toBe('2026-12-10 08:30–12:30');
+    // Delivered since, or dated at an hour no round goes out: a wall clock taken for Beijing's.
     expect(answer([scan('2026-12-10T10:00:00-05:00', 'Delivered, In/At Mailbox'), scan(ROUND, BY)], { stage: 'delivered' }).expected_delivery).toBeUndefined();
-    expect(answer([scan('2026-12-10T19:10:00+08:00', BY)]).expected_delivery).toBeUndefined();
+    expect(answer([scan('2026-12-10T08:10:00+08:00', BY)]).expected_delivery).toBeUndefined();
   });
 
   it('takes over the row stored with another promise, or with none, whichever carrier lists it', () => {
