@@ -75,7 +75,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count",

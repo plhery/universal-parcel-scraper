@@ -52,15 +52,15 @@
       "location",
       "delivery_partner",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "pickup_point"
     ],
     "discarded": [
       "order_references",
       "unlabelled_weight"
     ],
     "unavailable": [
-      "eta",
-      "pickup_point"
+      "eta"
     ]
   },
   "links": [

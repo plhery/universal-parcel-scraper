@@ -36,6 +36,12 @@ const NAMED = [
   /已到达【([^【】]{1,120})】[，,][^。；;]{0,60}请凭取件码/u, /已派送至【([^【】]{1,120})】[，,]自提点/u,
 ];
 
+// Budbee's token in Finland, passed on by YunExpress and SXW Express with the locker's street as the scan's place.
+const IN_LOCKER = /^(?:delivered_to_locker|delivered to the parcel locker)$/i;
+const STREET = /^\p{L}[^,]{1,80} \d{1,4}(?: ?\p{L})?$/u;
+/** The street of the locker a scan's token puts the parcel in, or ''. */
+const lockerStreet = (description: string, place = ''): string => (IN_LOCKER.test(description) && STREET.test(place.trim()) ? place.trim() : '');
+
 function namedPoint(description: string): string {
   const [, point, address] = DELIVERED_TO.exec(description) ?? [];
   if (point || address) return inLines(point, address);
@@ -104,7 +110,7 @@ export function readWaiting(result: CarrierResult, readers: readonly PointReader
     if (!event.stage || event.stage === 'pending' || event.stage_source === 'none') continue;
     if (event.stage !== 'ready_for_pickup') break;
     const description = (event.description ?? '').trim();
-    point ||= [namedPoint, ...readers].map((read) => read(description)).find(Boolean) ?? '';
+    point ||= [namedPoint, ...readers].map((read) => read(description)).find(Boolean) ?? lockerStreet(description, event.location);
     const day = lastDay(event);
     if (day) days.push(day);
   }

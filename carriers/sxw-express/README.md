@@ -108,6 +108,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
 - Some lines run through CNE Express, whose rows SXW copies ("Departure Scan", "Arrived At The
   Delivery Company"). CNE's tracker does not know SXW's numbers, and SXW's record gives the last
   mile's number rather than CNE's, so there is no hand-off to CNE to follow.
+- In Finland, the place of "DELIVERED_TO_LOCKER" is the street of the locker the parcel waits in, so it
+  is the `pickup_point`.
 - A not-found leaves the enabled universal providers to answer.
 
 ## Limitations

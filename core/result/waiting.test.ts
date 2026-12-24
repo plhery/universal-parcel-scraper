@@ -32,6 +32,13 @@ describe('a waiting parcel whose scans name its point or last day', () => {
       '您的快件已到达【示例服务站】，准备装车']) expect(answer([scan('2030-01-03T10:00:00+01:00', description)]), description).toEqual([undefined, undefined]);
   });
 
+  it('takes the street a locker scan has as its place', () => {
+    for (const [description, location, point] of [
+      ['DELIVERED_TO_LOCKER', 'Esimerkkikatu 9', 'Esimerkkikatu 9'], ['Delivered to the parcel locker', 'Vanha esimerkkitie 12 B', 'Vanha esimerkkitie 12 B'],
+      ['DELIVERED_TO_LOCKER', 'VANTAA, VANTAA, FI', undefined], ['DELIVERED_TO_LOCKER', undefined, undefined], ['Ready for collection', 'Esimerkkikatu 9', undefined],
+    ]) expect(answer([scan('2030-01-03T10:00:00+01:00', description!, undefined, { location })]), `${description} ${location}`).toEqual([point, undefined]);
+  });
+
   it('counts the last day from the scan that gives a delay, in Paris, and keeps the earliest', () => {
     for (const [description, day] of [
       [NOTICE, '2030-01-18'], ['5 days left to pick up the parcel from the Locker', '2030-01-08'], ['5 jours restants pour retirer le colis en Point Relais', '2030-01-08'],

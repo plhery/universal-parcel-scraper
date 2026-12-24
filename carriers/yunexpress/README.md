@@ -138,6 +138,10 @@ reference. That reference is the hand-off when the notes' carrier offers it,
 else when detection gives it to one carrier alone and that carrier delivers in
 the destination country. The feed relays the last-mile carrier's wording
 without codes, so the status map also holds the partner lines seen there.
+In Finland, the place of "DELIVERED_TO_LOCKER" is the street of the locker the parcel waits in, so it is
+the `pickup_point`. The reply has no field for the point, so another last mile's is known only when its
+sentence names it.
+
 A last mile that sends the parcel back ("Returned (Unclaimed item)") moves it on with the words of
 the way out: those scans are the way back, an exception as its start is, and the delivery that ends it
 is the parcel returned.
