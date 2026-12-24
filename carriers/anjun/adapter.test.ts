@@ -588,8 +588,13 @@ describe('Anjun HTTP adapter', () => {
     expect(result.events!.map((event) => event.time)).toEqual(['2026-05-12T21:09:46-03:00', '2026-05-11T20:19:39-03:00',
       '2026-05-10T01:10:31-03:00', '2026-05-09T15:31:26-03:00']);
     expect(new Set(result.events!.map((event) => `${event.time_zone} ${event.time_zone_basis}`))).toEqual(new Set(['America/Sao_Paulo carrier']));
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:sender|Courier)|Rua|SP-01|-23\.0|Sample City/);
-    expect(result.destination_country).toBe('BR');
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:sender|Courier)|Rua|SP-01|-23\.0/);
+    // Of the recipient, the reply names the town.
+    expect(result).toMatchObject({ destination_country: 'BR', receiver_address: 'Sample City / RO' });
+    expect(viewerText(result)).not.toContain('Sample City');
+    for (const destination of [null, '', 'Sample City', 'Rua Sample, 000 - Sample City / RO']) {
+      expect(parseAnjunExpress(changed('express-in-transit', (rows) => { rows[0]!.destination = destination; }), DOMESTIC)).not.toHaveProperty('receiver_address');
+    }
     for (const change of [
       (rows: Row[]) => { (rows[0]!.nodeDataList as Row[])[0]!.dateTime = '2026-05-12 21:09:46'; },
       (rows: Row[]) => { (rows[0]!.nodeDataList as Row[])[0]!.dateTime = '31-02-2026 21:09:46'; },

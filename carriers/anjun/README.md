@@ -76,7 +76,8 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
   e-mail addresses or the sentences that send to customer service ("Dúvidas: …"). A delivery's
   note that says who took the parcel ("Recebido por …") also gives `signed_by`.
 - The recipient's street, number and district (`extraData.logradouro`, `numero`, `bairro`), which
-  the page shows beside some lines, are `receiver_address`. Coordinates, facility addresses and
+  the page shows beside some lines, are `receiver_address`. Anjun Express gives the destination's town
+  and state instead (`destination`). Coordinates, facility addresses and
   the proof-of-delivery file are not read.
 - A row's `operateUserName` is the courier who made the scan. On a round, a failed attempt or the
   delivery it gives `courier_name`; on a collection it is the one sent to the sender, and is left out.

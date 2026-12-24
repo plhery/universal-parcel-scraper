@@ -304,7 +304,9 @@ export function parseAnjunExpress(payload: unknown, raw: string): CarrierResult 
     return row;
   });
   const scans = records.map(projectNode);
-  return history(brazilOnBrasiliaClock(scans), 'BR', roundCourier(records, scans));
+  // The town the parcel goes to, as the page shows it beside its origin.
+  const town = cleanScalar(record.destination, 120);
+  return history(brazilOnBrasiliaClock(scans), 'BR', { ...(TOWN_STATE.test(town) ? { receiver_address: town } : {}), ...roundCourier(records, scans) });
 }
 
 /** Whether the tracker's history has reached Brazil: a scan it places in a Brazilian town and state, or the Brazilian line's clearance. */
@@ -324,7 +326,8 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
   const codes = new Set(events.map((event) => anjunCodeKey(event.provider_code ?? '')));
   const added = (express.events ?? []).filter((event) => event.provider_code && !codes.has(anjunCodeKey(event.provider_code)));
   const courier = tracker.courier_name ?? express.courier_name;
-  const named = courier ? { courier_name: courier } : {};
+  const address = tracker.receiver_address ?? express.receiver_address;
+  const named = { ...(courier ? { courier_name: courier } : {}), ...(address ? { receiver_address: address } : {}) };
   if (!added.length) return { ...tracker, ...named };
   const merged = [...events];
   for (const event of added) {
@@ -334,8 +337,7 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
     merged.splice(older < 0 ? merged.length : older, 0, event);
   }
   return history(merged.map((event) => ({ key: JSON.stringify([event.local_time, event.provider_code, event.description, event.location]), event })),
-    tracker.destination_country ?? '', { ...(tracker.signed_by ? { signed_by: tracker.signed_by } : {}),
-      ...(tracker.receiver_address ? { receiver_address: tracker.receiver_address } : {}), ...named });
+    tracker.destination_country ?? '', { ...(tracker.signed_by ? { signed_by: tracker.signed_by } : {}), ...named });
 }
 
 /** The result of either lookup's scans, without repeats, newest first. */
