@@ -33,6 +33,12 @@ seguimiento", without a stage, and keeps MRW's own words as its original
 description. The status map leaves that label out on purpose. A status the map learns later is
 listed in [identity.ts](identity.ts), so that its row takes over the one stored under the label.
 
+"Pendiente de recibir datos de entrega" is in transit. Shipping guides
+([Packlink's](https://www.packlink.com/ca-ES/blog/estados-envio-mrw/)) take it for details the
+sender left out, but the delivering franchise writes it before a round or during one, and
+[recipients](https://www.mundodvd.com/nuestros-problemas-con-mrw-90177/16/) get the parcel on
+that round or the next without giving any.
+
 Some history rows are followed by a breakdown of each parcel's own scans. Only
 the shipment's rows are read. Hub offices keep their bracketed kind, such as
 "(Plataforma)".

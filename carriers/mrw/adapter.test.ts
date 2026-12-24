@@ -289,7 +289,7 @@ describe('MRW anonymous tracking', () => {
       ['Pendiente de recibir en destino', 'in_transit', 'in_transit'], ['Recibido en Franquicia de destino', 'in_transit', 'in_transit'],
       ['Concertada próxima entrega', 'in_transit', 'in_transit'],
       ['Entrega aplazada pendiente de cobro o cita previa', 'exception', 'exception'],
-      ['Pendiente de recibir datos de entrega', 'exception', 'exception'], ['Dirección entrega incompleta', 'exception', 'exception'],
+      ['Pendiente de recibir datos de entrega', 'in_transit', 'in_transit'], ['Dirección entrega incompleta', 'exception', 'exception'],
       ['Devuelto al remitente', 'exception', 'returned'],
     ] as const) {
       const result = latestAt('02600 Ejemplo', '10/09/2026', '19:29', status);

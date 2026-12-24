@@ -20,9 +20,11 @@ const LABELS: Record<string, ClassifiedStatus> = {
   // A delivery agreed with the recipient puts the parcel back on its way.
   'ENTREGA CONCERTADA': { status: 'in_transit', stage: 'in_transit' },
   'CONCERTADA PROXIMA ENTREGA': { status: 'in_transit', stage: 'in_transit' },
-  // Deliveries held until the recipient pays, books a slot or gives the missing details.
+  // "Awaiting delivery data": MRW writes it at the delivering franchise, before a round or during one, and delivers without
+  // anything asked of the recipient, on that round or the next.
+  'PENDIENTE DE RECIBIR DATOS DE ENTREGA': { status: 'in_transit', stage: 'in_transit' },
+  // Deliveries held until the recipient pays, books a slot or gives the rest of the address.
   'ENTREGA APLAZADA PENDIENTE DE COBRO O CITA PREVIA': { status: 'exception', stage: 'exception' },
-  'PENDIENTE DE RECIBIR DATOS DE ENTREGA': { status: 'exception', stage: 'exception' },
   'DIRECCION ENTREGA INCOMPLETA': { status: 'exception', stage: 'exception' },
   'DEPOSITADO EN PUNTO MRW': { status: 'in_transit', stage: 'ready_for_pickup' },
   'DEPOSITADO EN POINTCORNER DESTINO': { status: 'in_transit', stage: 'ready_for_pickup' },

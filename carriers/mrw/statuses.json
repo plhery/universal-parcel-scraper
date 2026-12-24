@@ -21,7 +21,7 @@
     { "wording": "Recibido en Franquicia de destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "The parcel reached the delivering franchise." },
     { "wording": "Concertada próxima entrega", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "The next delivery is arranged with the recipient." },
     { "wording": "Entrega aplazada pendiente de cobro o cita previa", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "Delivery is held until the recipient pays or books an appointment." },
-    { "wording": "Pendiente de recibir datos de entrega", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "Delivery waits for details the franchise lacks." },
+    { "wording": "Pendiente de recibir datos de entrega", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "Written at the delivering franchise before a round or during one; the parcel is delivered on that round or the next, with nothing asked of the recipient." },
     { "wording": "Dirección entrega incompleta", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "The delivery address lacks details; the wording names no attempt." },
     { "wording": "Devuelto al remitente", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-20" },
     { "wording": "Pendente de recolher", "language": "pt", "stage": "registered", "confirmedBy": "live" },
