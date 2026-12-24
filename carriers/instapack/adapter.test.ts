@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, INSTAPACK_TRACKING, InstapackTracker } from './adapter.js';
 import { instapackResultPath, normalizeInstapackNumber, parseInstapack, parseInstapackRefusal } from './parser.js';
 import { statusMap } from './status.js';
@@ -130,10 +131,14 @@ describe('Instapack pages', () => {
     ]);
   });
 
-  it('never reads the address, the driver, their phone or the sender’s references', () => {
-    const answer = JSON.stringify(parseInstapack(page(SAMPLE, ['12/01/30 09:00 - Conductor asignado', '12/01/30 09:01 - Salida a reparto'], '12/01/2030 11:00'), SAMPLE));
-    for (const hidden of ['Sintética', '28000', 'Synthetic', '600', 'SYNTHETICREF']) expect(answer).not.toContain(hidden);
-    for (const hidden of ['EJEMPLO', 'Nombre', '600 00']) expect(JSON.stringify(parseInstapack(DELIVERED, SAMPLE))).not.toContain(hidden);
+  it('reads the address and the driver with their phone, not the sender’s references', () => {
+    const answer = parseInstapack(page(SAMPLE, ['12/01/30 09:00 - Conductor asignado', '12/01/30 09:01 - Salida a reparto'], '12/01/2030 11:00'), SAMPLE);
+    expect(answer).toMatchObject({ receiver_address: 'Calle Sintética 1, 28000 Madrid', courier_name: 'Synthetic Driver', courier_phone: '600 11 22 33' });
+    expect(viewerText(answer)).not.toMatch(/Sintética|Synthetic|600 11/);
+    expect(JSON.stringify(answer)).not.toContain('SYNTHETICREF');
+    expect(parseInstapack(DELIVERED, SAMPLE)).toMatchObject({ receiver_address: 'C. EJEMPLO 1', courier_name: 'Nombre Apellido Apellido',
+      courier_phone: '600 00 00 00' });
+    expect(parseInstapack(fixture('delivered-order-id'), ORDER_ID).receiver_address).toBe('Calle de Ejemplo 1, Madrid, 28000, Madrid, España');
     // A row never passes on a phone number or an email address.
     expect(parseInstapack(page(SAMPLE, ['12/01/30 09:00 - Incidencias en entrega - Llamar al 600 11 22 33 o a nadie@example.com']), SAMPLE).events?.[0])
       .toMatchObject({ local_time: '2030-01-12T09:00:00', description: 'Incidencias en entrega - Llamar al o a' });

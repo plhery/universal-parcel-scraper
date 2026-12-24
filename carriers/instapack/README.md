@@ -37,8 +37,8 @@ catalog's Madrid clock.
 
 ## Notes
 
-- The page shows the delivery address, the driver's name and phone, the parcel count, the sender's
-  references and a map of the delivery and the driver; none of it is read. A row never passes on a
+- The page's delivery address, and the driver's name and phone, are read. The parcel count, the
+  sender's references and a map of the delivery and the driver are not. A row never passes on a
   phone number or an email address.
 - The tracker finds a parcel by the code its sender gave it, in any case: Instapack's own order ids
   and marketplace numbers such as AliExpress's. The sender's references the page shows are not
