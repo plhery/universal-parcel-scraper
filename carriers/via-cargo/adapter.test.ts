@@ -8,6 +8,7 @@ import { adapter, VIA_CARGO_API, ViaCargoTracker } from './adapter.js';
 import { normalizeViaCargoNumber, parseViaCargo } from './parser.js';
 import { statusMap, viaCargoStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '999000000000';
 const OTHER = '999999999999';
@@ -57,8 +58,9 @@ describe('Via Cargo HTTP adapter', () => {
       ['2026-03-02T09:10:00-03:00', 'ALTA', 'accepted', 'SUCURSAL EJEMPLO - CALLE 0'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(result).toMatchObject({ receiver_name: 'SAMPLE RECIPIENT', receiver_address: 'CALLE EJEMPLO 0\n0000 PUEBLO EJEMPLO', signed_by: 'SAMPLE RECEIVER' });
-    expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null, signed_by: null })).not.toMatch(/SAMPLE|EJEMPLO 0|PROVINCIA|00000000|0000000000|SOLICITUD|IMPROCEDENTE|EFECTUADA|02:20/);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE RECIPIENT', receiver_address: 'CALLE EJEMPLO 0\n0000 PUEBLO EJEMPLO', signed_by: 'SAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE REC/);
+    expect(JSON.stringify({ ...result, sender_name: null, receiver_name: null, receiver_address: null, signed_by: null })).not.toMatch(/SAMPLE|EJEMPLO 0|PROVINCIA|00000000|0000000000|SOLICITUD|IMPROCEDENTE|EFECTUADA|02:20/);
   });
 
   it('reads a shipment on its way to the destination branch', () => {

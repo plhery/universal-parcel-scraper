@@ -92,8 +92,9 @@ function weight(value: unknown): number | null {
  * found, `errores` the lookup's errors and `score` a reCAPTCHA score. The page
  * reports errors as a failed lookup, and an empty `ok` without errors as no
  * shipment for the number. Of the shipment, its number, service, weight,
- * events, the recipient's name and address and who took the parcel are read;
- * the sender, phone and ID numbers and the customer requests are not.
+ * events, the sender's name, the recipient's name and address and who took the
+ * parcel are read; the sender's address, phone and ID numbers and the customer
+ * requests are not.
  */
 export function parseViaCargo(payload: unknown, raw: string): CarrierResult {
   const number = normalizeViaCargoNumber(raw);
@@ -143,6 +144,7 @@ export function parseViaCargo(payload: unknown, raw: string): CarrierResult {
     ? events.slice(0, ended < 0 ? undefined : ended).reverse().find((event) => event.stage === 'delivered') : undefined;
   const service = text(shipment, 'descripcionServicio', 80);
   const kilos = weight(shipment.kilos);
+  const sender = clean(shipment.nombreRemitente, 120);
   const recipient = clean(shipment.nombreDestinatario, 120);
   const town = [clean(shipment.codigoPostalDestinatario, 16), clean(shipment.poblacionDestinatario, 80)].filter(Boolean).join(' ');
   const address = [clean(shipment.direccionDestinatario, 200), town].filter(Boolean).join('\n');
@@ -156,6 +158,7 @@ export function parseViaCargo(payload: unknown, raw: string): CarrierResult {
     ...(delivery ? { delivered_at: delivery.time! } : {}),
     ...(kilos !== null ? { weight_kg: kilos } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(taker ? { signed_by: taker } : {}),
