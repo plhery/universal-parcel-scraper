@@ -9,6 +9,7 @@ import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isValidFedExTrackingNumber } from '../../core/detection/numericChecksums.js';
 import { normalizeSeventeenFeiaNumber } from '../17feia/parser.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 import { ESTIMATE, isTsjyDelay, tsjyStage } from './status.js';
 
 export const PROVIDER = 'TSJY';
@@ -20,6 +21,8 @@ const NUMBER = /^(?:TSJY|CFJY)\d{9}CN$/;
 const HOME_ZONE = 'Asia/Shanghai';
 // No order predates the site; an earlier stamp is a placeholder.
 const EARLIEST = Date.UTC(2015, 0, 1);
+// What the phone page writes for an order without a country: no country.
+const UNKNOWN_COUNTRY = '未知';
 const MAX_ORDERS = 20;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -202,5 +205,23 @@ export function parseTsjy(payload: unknown, raw: string, readAt = Date.now()): C
     ...line,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
+  };
+}
+
+/**
+ * The reply of `POST /oms/api/v1/public/order/query`, the order's card on the phone page: the country the parcel goes
+ * to, in Chinese, and the channel it was booked on. A card of another order adds nothing.
+ */
+export function withTsjyCard(result: CarrierResult, payload: unknown, number: string): CarrierResult {
+  const cards = isRecord(payload) && isRecord(payload.ret) && Array.isArray(payload.ret.list) ? payload.ret.list.filter(isRecord) : [];
+  const own = cards.filter((card) => normalizeTrackingNumber(text(card, 'no', 64)) === number);
+  if (own.length !== 1) return result;
+  const country = text(own[0]!, 'country', 64);
+  const code = chineseCountryCode(country);
+  const channel = text(own[0]!, 'channel', 80);
+  return {
+    ...result,
+    ...(code ? { destination_country: code } : country && country !== UNKNOWN_COUNTRY ? { destination_country_name: country } : {}),
+    ...(/\p{L}/u.test(channel) ? { service_name: channel } : {}),
   };
 }

@@ -18,10 +18,11 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
 - An empty list is the unknown-order answer, which the page shows as 未找到相关的轨迹信息. A
   refusal (`errcode` other than 0), an order whose own lookup did not succeed and an order
   without rows are inconclusive.
-- The phone page's `order/query` gives the order's destination and channel without its rows,
-  and `order/get` gives the rows from the order's internal id. `track/query` needs neither, so
-  the id, which opens the order, is never read.
-- Recognition makes the same request.
+- Then the phone page's `POST …/public/order/query`, with the same body, gives the order's card: the country the
+  parcel goes to, in Chinese, and the channel it was booked on, which is the service. The card is optional: it gets a
+  short part of the budget, and the history stands without it. The card's internal id opens the same rows through
+  `order/get`, so it is never read.
+- Recognition makes the first request alone.
 - `channelNo` hands the order to the line that owns it: a 17FEIA number, or another carrier's
   number its high-confidence rule claims. Twelve digits fit several carriers, so they go to
   FedEx only when FedEx's check digit holds and one of the order's rows names FedEx, in English
@@ -49,8 +50,8 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
   outside China get them in their language.
 - The line is handed over from its number: `17feia` when the number is one of 17FEIA's order
   numbers, else the one carrier whose high-confidence rule claims it, else nobody. The channel's
-  name does not name the delivering carrier (an EU DHL channel can end with DPD Germany) and is
-  not read. 17FEIA's own result names its delivering partner.
+  name does not name the delivering carrier (an EU DHL channel can end with DPD Germany), so it is
+  only the service. 17FEIA's own result names its delivering partner.
 - A line's estimated departure, 17FEIA's in English or a take-off day in Chinese
   ("预计…航班起飞"), is no scan, so the adapter drops it with rows dated after the read and
   repeated rows. Its delayed flight is no movement: the row keeps the stage of the row
@@ -59,7 +60,7 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
 
 ## Limitations
 
-- No delivery estimate, weight, destination, service, sender or recipient.
+- No delivery estimate, weight, sender or recipient.
 - Only TSJY's own order numbers are looked up.
 - Whether TSJY relays the delivering partner's scans after 17FEIA's flight has not been seen;
   the line's adapter has them.

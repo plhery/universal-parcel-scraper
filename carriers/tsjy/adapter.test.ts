@@ -5,7 +5,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { SEVENTEENFEIA_API } from '../17feia/adapter.js';
-import { adapter, TSJY_API, TsjyTracker } from './adapter.js';
+import { adapter, TSJY_API, TSJY_CARD, TsjyTracker } from './adapter.js';
 import { normalizeTsjyNumber, parseTsjy, TSJY_LINES, tsjyHandoff } from './parser.js';
 import { statusMap, tsjyStage } from './status.js';
 import { upsRelayedStage } from '../ups/relay.js';
@@ -36,18 +36,39 @@ const clocks = (result: ReturnType<typeof parseTsjy>) => result.events!.map((eve
   [event.time ?? event.local_time, event.description, event.stage ?? null]);
 
 describe('TSJY HTTP adapter', () => {
-  it('asks the order search’s history lookup for the whole number once, through the supplied transport', async () => {
+  it('asks the order search’s history lookup for the whole number, then the order’s card, through the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('at-line')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new TsjyTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' tsjy-9900-0000-1cn ', { budgetMs: 1000.5 }))
       .resolves.toMatchObject({ current_stage: 'in_transit' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(TSJY_API);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([TSJY_API, TSJY_CARD]);
+    const init = fetcher.mock.calls[0]![1];
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', redirect: 'error', body: JSON.stringify({ nos: [AT_LINE] }) });
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', body: JSON.stringify({ nos: [AT_LINE] }), signal: expect.any(AbortSignal),
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'SyntheticHost/1.0' } });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'tsjy', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the country the parcel goes to and its channel from the order’s card, which the history stands without', async () => {
+    const card = { status: 90, _id: '00000000-0000-0000-0000-000000000001', country: '美国', channel: '示例美国专线', no: AT_LINE, channelNo: LINE,
+      lastDate: 1772688161000, lastEvent: 'Order Confirmed.', lastLoc: 'Haiport' };
+    const track = (body: unknown, init?: ResponseInit) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url) === TSJY_CARD ? reply(body, init) : reply(fixture('at-line')));
+      return carrier(fetcher).track({ number: AT_LINE });
+    };
+    const list = (...cards: unknown[]) => ({ errcode: 0, errmsg: '', ret: { list: cards } });
+    const result = await track(list(card));
+    expect(result).toMatchObject({ current_stage: 'in_transit', destination_country: 'US', service_name: '示例美国专线', delivery_carrier: '17feia' });
+    expect(JSON.stringify(result)).not.toContain('00000000-0000');
+    // A country the names do not give stays as TSJY writes it; its word for an order without one is none.
+    await expect(track(list({ ...card, country: '示例国', channel: '' }))).resolves.toMatchObject({ destination_country_name: '示例国' });
+    for (const [body, init] of [[list({ ...card, country: '未知', channel: null })], [list({ ...card, no: JOURNEY })], [list()], ['<html></html>'],
+      [list({ ...card, country: ['美国'] })], [list(card), { status: 500 }]] as [unknown, ResponseInit?][]) {
+      const bare = await track(body, init);
+      expect(bare).toMatchObject({ current_stage: 'in_transit', delivery_carrier: '17feia' });
+      for (const key of ['destination_country', 'destination_country_name', 'service_name']) expect(bare).not.toHaveProperty(key);
+    }
   });
 
   it('dates TSJY’s own steps and 17FEIA’s rows from its warehouse in China as instants and hands over to 17FEIA', () => {
@@ -290,7 +311,7 @@ describe('TSJY HTTP adapter', () => {
   it('sends a read that failed to reach the site once more', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(fixture('at-line')));
     await expect(carrier(fetcher).track({ number: AT_LINE }, { budgetMs: 5000 })).resolves.toMatchObject({ delivery_carrier: '17feia' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([TSJY_API, TSJY_API, TSJY_CARD]);
   });
 
   it('ends a hanging read inside the caller’s budget', async () => {

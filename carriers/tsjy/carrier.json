@@ -33,6 +33,8 @@
   "capabilities": [
     "history",
     "location",
+    "destination_country",
+    "service_name",
     "delivery_partner",
     "delivery_tracking_number"
   ],
@@ -55,13 +57,13 @@
       "history",
       "location",
       "offset_timestamps",
+      "destination_country",
+      "service_name",
       "delivery_partner",
       "delivery_tracking_number"
     ],
     "discarded": [
-      "origin",
-      "destination_country",
-      "service_name"
+      "origin"
     ],
     "unavailable": [
       "eta",
