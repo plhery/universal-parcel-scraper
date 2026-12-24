@@ -79,6 +79,9 @@ describe('Northline HTTP adapter', () => {
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map' && !event.location)).toBe(true);
     expect(result.receiver_address).toBe('SAMPLE PARK NSW 0000');
     expect(viewerText(result)).not.toMatch(/SAMPLE|0000"|NSW/);
+    const signed = parseNorthline(changed('delivered', (data) => { data.signatureName = 'EXAMPLE PERSON'; }), DELIVERED);
+    expect(signed.signed_by).toBe('EXAMPLE PERSON');
+    expect(viewerText(signed)).not.toContain('PERSON');
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE ORDER|SAMPLEVILLE|QLD|1ABC00"|10000001|2000000/);
   });
 

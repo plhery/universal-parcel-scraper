@@ -98,8 +98,8 @@ function estimate(data: Record<string, unknown>): string | null {
  * `status` with the service's message.
  *
  * The consignment must name the whole number asked: the lookup also takes
- * references. The receiver's suburb, state and postcode are read; the account
- * code, the sender's reference and the sender's place are not.
+ * references. The receiver's suburb, state and postcode and who signed are read;
+ * the account code, the sender's reference and the sender's place are not.
  */
 export function parseNorthline(payload: unknown, raw: string): CarrierResult {
   const number = normalizeNorthlineNumber(raw);
@@ -151,6 +151,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
   const stage = (lead?.stage ?? staged?.stage) as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time ?? null : null;
   const expected = stage && FINAL.has(stage) ? null : estimate(data);
+  const signer = stage === 'delivered' ? text(data, 'signatureName') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.source ?? staged!.stage_source! } : {}),
@@ -160,6 +161,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
     expected_delivery: expected,
     delivered_at: delivered,
     ...receiver,
+    ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

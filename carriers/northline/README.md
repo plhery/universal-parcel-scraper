@@ -36,13 +36,14 @@ tracking page makes.
 - A depot scan can be listed several times over with the same clock; it is kept once.
 - The estimate is a calendar day and is dropped after a delivery. The delivery's instant is
   the delivered milestone's.
-- The receiver's suburb, state and postcode are read. The account code, the sender's reference
-  and the sender's place are not kept.
+- The receiver's suburb, state and postcode are read, and who signed (`signatureName`) once the
+  consignment is delivered. The account code, the sender's reference and the sender's place are
+  not kept.
 - No recognition: no detection rule offers Northline's numbers.
 
 ## Limitations
 
-- Milestones carry no place, and guest lookups no names, weight, service or proof of delivery.
+- Milestones carry no place, and guest lookups no receiver's name, weight in a unit, service or proof of delivery.
 - Exception and return values have not been seen; they fall to the shared wording rules.
 
 ## Numbers

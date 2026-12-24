@@ -32,6 +32,12 @@ function clock(raw: unknown): string {
   return `${day}T${match[4]}`;
 }
 
+/** The day the page expects the freight to arrive (预计到达时间), as the reply writes it. */
+function expectedDay(raw: unknown): string | null {
+  const match = typeof raw === 'string' && /^(\d{4})-(\d{2})-(\d{2})(?: 00:00:00)?$/.exec(raw);
+  return match ? calendarDay(+match[1]!, +match[2]!, +match[3]!) ?? null : null;
+}
+
 export function parseAne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAneNumber(raw);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'ANE Logistics returned no tracking envelope');
@@ -70,7 +76,8 @@ export function parseAne(payload: unknown, raw: string): CarrierResult {
   // The list is whole when it goes back to the receipt.
   const whole = events.length <= 100 && events.at(-1)!.provider_code === 'GOT';
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : expectedDay(info.planArriveTime),
     // The courier of the round, who signed and the point, from the scans' whole sentences.
     ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(whole ? {} : { history_truncated: true }), events: events.slice(0, 100) };

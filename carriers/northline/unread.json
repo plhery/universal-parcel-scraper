@@ -12,5 +12,7 @@
   "data.milestoneHistory[].oldStatusText": "The status before the milestone; the one it moved to is read.",
   "data.milestoneHistory[].oldStatusValue": "The status before the milestone; the one it moved to is read.",
   "data.senderState": "The sender's town, for which a result has no field.",
-  "data.senderSuburb": "The sender's town, for which a result has no field."
+  "data.senderSuburb": "The sender's town, for which a result has no field.",
+  "data.totalQuantity": "The number of pieces, for which a result has no field.",
+  "data.totalWeight": "A weight without a unit."
 }

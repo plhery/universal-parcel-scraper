@@ -51,6 +51,13 @@ describe('ANE Logistics guest adapter', () => {
     expect(result.result.events.slice(0, 2).map(event => event.provider_code)).toEqual(['DEPARTURE_C', 'UNLOAD_IN']);
   });
 
+  it('gives the day the page expects the freight until it is delivered', () => {
+    const planned = (day: unknown, code?: string) => changed(d => { d.data[0].wayBillInfo.planArriveTime = day; if (code) d.data[0].scanList.push({ operateTime: '2026-01-05 09:00:00', scanType: code, city: 'SYNTHETIC TOWN' }); });
+    expect(parseAne(planned('2026-01-06'), NUMBER).expected_delivery).toBe('2026-01-06');
+    expect(parseAne(planned('2026-01-06', 'SIGN'), NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
+    for (const day of [null, '', '2026-02-30', '06/01']) expect(parseAne(planned(day), NUMBER).expected_delivery, String(day)).toBeNull();
+  });
+
   it('requires both whole identities and one unique record', () => {
     for (const data of [changed(d => { d.data[0].billno = '135792468123'; }),
       changed(d => { d.data[0].wayBillInfo.ewbNo = '135792468123'; }),
