@@ -341,6 +341,11 @@ describe('shop tracking-page links', () => {
     expect(shopTrackingLink(`https://ship.shipstation.com/?tracking_number=${UPS}`)).toBeUndefined();
   });
 
+  it('keeps the links beside one whose path holds a broken escape', () => {
+    const good = `https://tracking.narvar.com/acme/tracking/ups?tracking_numbers=${UPS}`;
+    expect(shopTrackingLinks(`${good} https://tracking.narvar.com/caf%E9/tracking/ups`).map(({ shop }) => shop)).toEqual(['acme', undefined]);
+  });
+
   it('leaves links that name an order, not a parcel, unresolved', async () => {
     for (const [link, platform] of [
       ['https://acme.narvar.com/acme/tracking?order_number=1001', 'narvar'],

@@ -432,6 +432,10 @@ describe('normalization', () => {
     expect(detectCarrierMatch('CIO00000005NL').confidence).not.toBe('none');
     // A serial whose check digit fails either way stays as typed.
     expect(normalizeTrackingNumber('CIO00000001NL')).toBe('CIO00000001NL');
+    // Egypt Post's own ENO, eight digits and EG holds the letter, whatever the digits' check says.
+    expect(normalizeTrackingNumber('ENO00000005EG')).toBe('ENO00000005EG');
+    expect(detectCarrierMatch('ENO00000005EG').candidates).toContain('egypt-post');
+    expect(normalizeTrackingNumber('EEO00000005EG')).toBe('EE000000005EG');
   });
 
   it('reads a 1 or a 0 typed for a Juxi Express line’s second letter as the letter I or O', () => {

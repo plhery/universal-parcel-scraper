@@ -74,7 +74,15 @@ const SHIPSTATION: Record<string, CarrierId> = {
 const lower = (value: string | null | undefined) => value?.trim().toLowerCase() || undefined;
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 const param = (url: URL, ...names: string[]) => names.map((name) => url.searchParams.get(name)?.trim()).find(Boolean);
-const segments = (pathname: string) => pathname.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment));
+/** A part of a path as it reads, or as written where its escapes are broken ("caf%E9"). */
+function decoded(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+const segments = (pathname: string) => pathname.split('/').filter(Boolean).map(decoded);
 
 interface Reading {
   /** The numbers the link carries, and the platform's courier code when it names one. */

@@ -66,7 +66,8 @@ function hasCheckedShape(number: string): boolean {
  * An Australia Post label's linear barcode, (01), a GTIN, (91) and the article
  * ID, reads as the article ID, which Australia Post's tracker knows.
  * An S10 serial holds only digits, so a letter O in it ("CIO…NL") is a zero
- * typed as a letter when the check digit then holds. The other way round, a zero
+ * typed as a letter when the check digit then holds, except in Egypt Post's own
+ * ENO, eight digits and EG. The other way round, a zero
  * typed for the second letter ("R0…AT") leaves a letter, ten digits and two
  * letters, a shape no carrier issues after any letter but P: it is the letter O
  * when the nine digits after it hold the check digit. Flash Express Philippines
@@ -242,7 +243,7 @@ export function normalizeTrackingNumber(raw: string): string {
   if (ups && CHECKSUMS.ups(ups)) return ups;
   const letterTypedAsZero = /^([A-OQ-Z])0(\d{9})([A-Z]{2})$/.exec(value);
   if (letterTypedAsZero && hasS10CheckDigit(letterTypedAsZero[2]!)) return `${letterTypedAsZero[1]}O${letterTypedAsZero[2]}${letterTypedAsZero[3]}`;
-  const serial = /^([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);
+  const serial = /^(?!ENO\d{8}EG$)([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);
   if (!serial?.[2]!.includes('O')) return value;
   const digits = serial[2]!.replace(/O/g, '0');
   return hasS10CheckDigit(digits) ? `${serial[1]}${digits}${serial[3]}` : value;
