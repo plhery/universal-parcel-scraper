@@ -63,6 +63,16 @@ function statusWording(wording: string): string {
   return wording.split(/https?:\/\/|(?:recipient|consignee|signed\s+by|received\s+by|phone|签收人|收件人|电话)\s*[:：]?/i, 1)[0]!.trim();
 }
 
+// Who took the parcel or where the courier left it, as iMile's delivery says it: "Delivered, Receiver Type:【Back door】.".
+const RECEIVER_TYPE = /\bReceiver Type\s*[:：]\s*【\s*([^【】]{1,80}?)\s*】/iu;
+const SPOT = /\b(?:door|mail ?box|letter ?box|post ?box|parcel box|locker|porch|garage|garden)\b/iu;
+
+function receiverOf(wording: string): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  const receiver = RECEIVER_TYPE.exec(wording)?.[1] ?? '';
+  if (!/\p{L}/u.test(receiver)) return {};
+  return SPOT.test(receiver) ? { delivery_note: receiver } : { signed_by: receiver };
+}
+
 export function parseProfitFields(payload: unknown, raw: string): CarrierResult {
   const number = normalizeProfitFieldsNumber(raw);
   if (!isRecord(payload) || typeof payload.code !== 'number') throw new SchemaError(PROVIDER, 'Profit Fields returned no tracking envelope');
@@ -115,5 +125,6 @@ export function parseProfitFields(payload: unknown, raw: string): CarrierResult 
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     ...(partner && partner !== number ? { delivery_tracking_number: partner } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...(stage === 'delivered' ? receiverOf(events.find(event => event.stage === 'delivered')?.description ?? '') : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

@@ -56,7 +56,9 @@
       "provider_code",
       "delivery_tracking_number",
       "destination_country",
-      "recipient_name"
+      "recipient_name",
+      "delivery_instructions",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [

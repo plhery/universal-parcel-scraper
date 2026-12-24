@@ -21,7 +21,8 @@ hub's "Received." as signed, a day or more before the delivery.
 
 The field called `carrier` contains a commodity label and does not identify a delivery company.
 The recorded transfer reference stays whole; its issuer can propose a separate confirmation.
-The record's `receiver` is read as the recipient's name. Scans keep their whole wording and place;
+The record's `receiver` is read as the recipient's name. The receiver type of iMile's delivery is the
+delivery note when it names a spot, such as a back door, and else the signatory. Scans keep their whole wording and place;
 a recipient, a signer, a phone or a link after the wording is left out only where the status map reads it.
 Customer order references and diagram details are omitted.
 The delivery signature date and elapsed-day counter are not an estimate.

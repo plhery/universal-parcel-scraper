@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { normalizeProfitFieldsNumber, parseProfitFields } from './parser.js';
 import { profitFieldsStage } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'EWSXY974682510368YQ', PARTNER = 'SPXABC974682510368142731';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/tracking.json', import.meta.url), 'utf8'));
@@ -116,7 +117,14 @@ describe('Profit Fields guest history', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'SIGNED', last_status_text: 'Received.' });
     expect(result.events![0]).toMatchObject({ stage: 'in_transit' });
     row.timeline[0].eventEn = 'Delivered, Receiver Type:【Back door】.';
-    expect(parseProfitFields(data, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    const left = parseProfitFields(data, NUMBER);
+    expect(left).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivery_note: 'Back door' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toMatch(/Back door/);
+    row.timeline[0].eventEn = 'Delivered, Receiver Type:【Family】.';
+    const taken = parseProfitFields(data, NUMBER);
+    expect(taken.signed_by).toBe('Family');
+    expect(taken).not.toHaveProperty('delivery_note');
   });
 
   it('reads iMile\'s scans on the last mile by their words, not by the portal\'s state', () => {
