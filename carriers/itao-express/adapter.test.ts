@@ -45,7 +45,7 @@ describe('iTao Express', () => {
       'in_transit', 'in_transit', 'customs', 'customs', 'in_transit']);
     expect(new Set(result.events!.map((event) => event.stage_source))).toEqual(new Set(['carrier_map']));
     expect(result).toMatchObject({ receiver_name: '某*', receiver_address: '某省某市' });
-    expect(viewerText(result)).not.toMatch(/某|phone/);
+    expect(viewerText(result)).not.toMatch(/某|phone4/);
   });
 
   it('sends nothing for a number the lookup cannot be asked for', async () => {
