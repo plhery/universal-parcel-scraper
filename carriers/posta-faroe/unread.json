@@ -1,0 +1,5 @@
+{
+  "[].eventCategoryTypeId": "The number of the group a scan's code belongs to.",
+  "[].eventDescription[]": "A changed reply made up by a test.",
+  "[].locationName.name": "A changed reply made up by a test."
+}

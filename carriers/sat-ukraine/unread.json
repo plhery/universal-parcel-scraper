@@ -1,0 +1,9 @@
+{
+  "data[].currentStatus": "The newest state again.",
+  "data[].currentStatusDetailed.*": "The newest state's branch again, read from the list of states.",
+  "data[].internationalInformation.currency": "The currency of a price the reply leaves empty.",
+  "data[].ref": "The shipment's record key.",
+  "data[].states[].rspRef": "The key of the branch whose name is read.",
+  "data[].states[].status[]": "A changed reply made up by a test.",
+  "error.text": "The words of an error, whose code is read."
+}

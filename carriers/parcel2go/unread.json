@@ -1,0 +1,3 @@
+{
+  "result.parcels.*.events[].stage": "The portal's step for the scan, read only when neither its code nor its words are known."
+}

@@ -1,0 +1,8 @@
+{
+  "currentStage": "The newest event's step again.",
+  "currentStatus": "The newest event's label again.",
+  "events[].dateSource": "Where the platform took the event's clock from.",
+  "events[].stage": "The platform's step for the event, whose label is read.",
+  "events[].standardStatus": "The platform's group of steps, whose own label is read.",
+  "standardStatus": "The platform's group for the newest step, whose own label is read."
+}

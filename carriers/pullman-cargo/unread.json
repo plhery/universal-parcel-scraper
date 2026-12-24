@@ -1,0 +1,12 @@
+{
+  "nodes[].data[].destino": "Where the page framework keeps the town of destination; the towns name the terminals of the two ends, which the moves name.",
+  "nodes[].data[].fechaEmision": "Where the page framework keeps the day the shipment was booked, which the history dates.",
+  "nodes[].data[].origen": "Where the page framework keeps the town of origin, for which a result has no field.",
+  "nodes[].data[].paso": "Where the page framework keeps the step of the page's progress bar.",
+  "nodes[].data[].piezas": "Where the page framework keeps the number of pieces, for which a result has no field.",
+  "nodes[].data[].tipo": "Where the page framework keeps the kind of goods.",
+  "nodes[].data[].tipoEntrega": "Where the page framework keeps whether the shipment goes to a door or a terminal.",
+  "nodes[].error.message": "The words of an error, which its status tells.",
+  "nodes[].status": "The HTTP status of the error again.",
+  "nodes[].uses.params[]": "Which parts of the address the page framework reads."
+}

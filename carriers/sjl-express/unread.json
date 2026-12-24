@@ -1,0 +1,5 @@
+{
+  "[].Message": "The service's words for its answer, whose code is read.",
+  "data.expiresIn": "How long the picture code stays valid.",
+  "message": "The words for a picture code that is spent or wrong, which its code tells."
+}

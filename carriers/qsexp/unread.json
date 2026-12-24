@@ -1,0 +1,6 @@
+{
+  "company": "The platform's number for the firm.",
+  "error": "The words of an error, which its code tells.",
+  "msg": "The service's words for its answer, whose code is read.",
+  "waybills[].lastPodStatusCode": "The code of the newest delivery scan, whose own row is read."
+}

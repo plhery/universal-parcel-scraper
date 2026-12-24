@@ -1,0 +1,9 @@
+{
+  "[].booksessionid": "The key of the booking.",
+  "[].etaCont": "The arrival again, read from `arrival`.",
+  "[].etdCont": "The departure again, read from `departure`.",
+  "[].isotherdata": "Whether the page has more legs to show.",
+  "[].routeno": "The leg's place in the route.",
+  "[].vesselid": "The ship's key; its name is read.",
+  "[].voyageno": "The voyage's number, which the ship's name carries."
+}

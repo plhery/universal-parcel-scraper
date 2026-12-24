@@ -1,0 +1,9 @@
+{
+  "body[].getDayDiff": "How many days the parcel has been on its way, which the rows tell.",
+  "body[].hkunitedflyExpressDetailTableList[].expressId": "The key of the shipment the row belongs to.",
+  "body[].hkunitedflyExpressDetailTableList[].id": "The row's record key.",
+  "body[].id": "The shipment's record key.",
+  "body[].origin": "The place the shipment leaves from, for which a result has no field.",
+  "enMsg": "The service's words for its answer, whose code is read.",
+  "message": "The service's words for its answer, whose code is read."
+}
