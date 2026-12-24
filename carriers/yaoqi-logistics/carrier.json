@@ -27,7 +27,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "courier_phone",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "http://www.yaoqi56.com/",
@@ -48,11 +51,11 @@
       "location",
       "provider_code",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "pieces",
       "office_contact_details"
     ],

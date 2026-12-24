@@ -29,7 +29,15 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "location",
+    "delivery_tracking_number",
+    "origin_country",
+    "destination_country",
+    "receiver_address",
+    "courier_name",
+    "signed_by",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "https://www.xdexpress.com.au/Express.aspx",
@@ -42,19 +50,24 @@
       "courier",
       "related_tracking_numbers",
       "origin",
-      "destination"
+      "destination",
+      "signatory",
+      "pickup_point",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "courier",
       "related_tracking_numbers",
       "origin",
-      "destination"
+      "destination",
+      "signatory",
+      "pickup_point",
+      "driver_name"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

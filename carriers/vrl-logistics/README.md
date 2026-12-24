@@ -33,8 +33,9 @@ branch or delivery to the door. Tracked through its tracking page.
 - The transit card's current status stages the consignment when the map knows its wording;
   otherwise the newest row with a stage does. `ARRIVED AT DESTINATION` stays in transit: the
   page does not say whether the consignment waits for collection or goes out to the door.
-- The location is the branch's name. The branch codes, the destination branch, the package
-  count and the delivery type are not kept. Every page carries a hidden sample card, which is
+- The location is the branch's name. The destination branch is the pickup point of a delivered
+  consignment whose delivery type is `Office Delivery`. The branch codes and the package count
+  are not kept. Every page carries a hidden sample card, which is
   not read.
 
 ## Limitations

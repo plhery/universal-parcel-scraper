@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { WanjiaTracker } from './adapter.js';
 import { normalizeWanjiaNumber, parseWanjia, WANJIA_ENDPOINT, WANJIA_PAGE } from './parser.js';
 import { statusMap } from './status.js';
@@ -24,7 +25,7 @@ describe('Wanjia Logistics guest adapter', () => {
       last_update_local: '2026-10-27T19:52:43' });
   });
 
-  it('keeps scans, regions, the pickup point and the partner waybill without couriers, collectors or phones', () => {
+  it('keeps scans, regions, the pickup point and the partner waybill without collectors or phones, and the courier as a field', () => {
     const result = parseWanjia(page('picked-up.html'), PICKED_UP);
     expect(result.events).toHaveLength(11);
     expect(result.events!.slice(0, 5).map(event => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
@@ -38,16 +39,30 @@ describe('Wanjia Logistics guest adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-10-25T02:58:46', provider_code: '已揽收',
       description: '您的包裹在【福建省泉州市石狮市塘园分部】已揽收', location: '泉州市石狮市', stage: 'accepted' });
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/阎春瑶|蔡荣沛|揽收人|电话|联系不上|0769|1[3-9]\d{9}/);
+    expect(JSON.stringify(result)).not.toMatch(/蔡荣沛|揽收人|电话|联系不上|0769|1[3-9]\d{9}/);
+    expect(result).toMatchObject({ courier_name: '阎春瑶', pickup_point: '海北千美商城代收\n千美商城院内', delivery_carrier: 'yto', delivery_tracking_number: 'YT0720517807194' });
+    for (const field of ['courier_phone', 'pickup_code', 'signed_by']) expect(result).not.toHaveProperty(field);
+    expect(viewerText(result)).not.toContain('阎春瑶');
   });
 
-  it('keeps a locker store and its address without the pickup code or courier', () => {
+  it('names a network the catalog does not know by its number alone', () => {
+    const result = parseWanjia(page('picked-up.html').replace('转圆通快递', '转示例快递'), PICKED_UP);
+    expect(result.delivery_tracking_number).toBe('YT0720517807194');
+    expect(result).not.toHaveProperty('delivery_carrier');
+    expect(parseWanjia(page('picked-up.html').replace('已为您转圆通快递YT0720517807194派送单号', ''), PICKED_UP)).not.toHaveProperty('delivery_tracking_number');
+  });
+
+  it('keeps a locker store and its address, with the pickup code and courier only as fields', () => {
     const result = parseWanjia(page('locker.html'), LOCKER);
     expect(result.events![0]).toMatchObject({ local_time: '2026-09-18T21:36:00', provider_code: '暂存',
       description: '包裹已送达兔喜生活+暂存,取件地址:新垵村东片176号中通快递厦门海沧海沧新垵东片176店', location: '厦门市', stage: 'ready_for_pickup' });
     expect(result.events!.at(-1)).toMatchObject({ description: '广州沙埔网点 已揽收', location: '增城区', stage: 'accepted' });
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_update_local: '2026-09-18T21:36:00' });
-    expect(JSON.stringify(result)).not.toMatch(/取件码|121315|冯瑞强|投诉|1[3-9]\d{9}/);
+    expect(result).toMatchObject({ courier_name: '冯瑞强', pickup_code: '7号柜121315', pickup_point: '兔喜生活+\n新垵村东片176号中通快递厦门海沧海沧新垵东片176店' });
+    expect(JSON.stringify(result)).not.toMatch(/取件码|投诉|1[3-9]\d{9}/);
+    expect(viewerText(result)).not.toMatch(/121315|冯瑞强/);
+    const plain = parseWanjia(page('locker.html').replace(/取件码:7号柜121315;?/g, '').replace('由快递员冯瑞强送达兔喜生活+暂存,取件地址:', '送达,'), LOCKER);
+    for (const field of ['pickup_code', 'pickup_point', 'courier_name']) expect(plain).not.toHaveProperty(field);
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { normalizeAbujaErrandsNumber, parseAbujaErrandsReply } from './parser.js';
 
@@ -46,6 +47,22 @@ describe('AbujaErrands HTTP adapter', () => {
       ['2026-03-15T14:45:00', 'in_transit'], ['2026-03-15T11:02:00', 'picked_up'], ['2026-03-15T08:30:00', 'pending'],
     ]);
     expect(result.events!.every((event) => !event.time)).toBe(true);
+  });
+
+  it('reads the town a parcel goes to, for the owner alone, and not the one it was picked up in', () => {
+    const changed = reply('delivered');
+    changed.data.pickup_location = { city: 'Sampleville', state: 'FCT' };
+    changed.data.delivery_destination = { city: 'Exampleton', state: 'FCT' };
+    const result = parseAbujaErrandsReply(changed, DELIVERED);
+    expect(result.receiver_address).toBe('Exampleton, FCT');
+    expect(viewerText(result)).not.toContain('Exampleton');
+    expect(JSON.stringify(result)).not.toContain('Sampleville');
+    // A town and a state of one name are said once, and an empty destination says nothing.
+    expect(parseAbujaErrandsReply(reply('in-transit'), MOVING).receiver_address).toBe('Kaduna');
+    for (const none of [null, {}, { city: null, state: ' ' }]) {
+      changed.data.delivery_destination = none;
+      expect(parseAbujaErrandsReply(changed, DELIVERED)).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads the tracker’s own 404 message, and only it, as not found', async () => {

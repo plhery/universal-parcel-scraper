@@ -4,6 +4,7 @@ import { carrierInfo } from '../../core/catalog/index.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { XExpressRsTracker } from './adapter.js';
 import { xExpressRsRequestNumber } from './number.js';
 import { parseXExpressRs } from './parser.js';
@@ -27,7 +28,7 @@ describe('X Express Serbia guest adapter', () => {
       last_update: null, last_update_local: '2026-09-24T16:34:00' });
   });
 
-  it('keeps the scans newest first on Belgrade wall clocks and leaves the parties out', () => {
+  it('keeps the scans newest first on Belgrade wall clocks', () => {
     const result = parseXExpressRs(page('delivered.html'), NUMBER);
     expect(result.events!.map(event => [event.local_time, event.description, event.stage])).toEqual([
       ['2026-09-24T16:34:00', 'PUDO - isporučena', 'delivered'],
@@ -37,8 +38,14 @@ describe('X Express Serbia guest adapter', () => {
       ['2026-09-21T07:41:00', 'Nalog kreiran', 'registered'],
     ]);
     expect(result.events!.every(event => !event.time && !event.location)).toBe(true);
-    const text = JSON.stringify(result);
-    for (const party of ['Ime...', 'Uli...', 'Grad', 'ČAROBNA']) expect(text).not.toContain(party);
+  });
+
+  it('names the sender, and the recipient and their address as the page cuts them', () => {
+    const result = parseXExpressRs(page('delivered.html'), NUMBER);
+    expect(result).toMatchObject({ sender_name: 'KNJIŽARE ČAROBNA KNJIGA', receiver_name: 'Ime...', receiver_address: 'Uli...\nGrad' });
+    for (const hidden of ['Ime...', 'Uli...']) expect(viewerText(result)).not.toContain(hidden);
+    const empty = parseXExpressRs(page('delivered.html').replace(/(pracenje-result-value">)[^<]*/g, '$1'), NUMBER);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(empty).not.toHaveProperty(field);
   });
 
   it('reports a number the tracker does not know as not found, only for the number asked', async () => {

@@ -49,8 +49,11 @@ describe('Yang Ming tracking replies', () => {
   it('reads a bill\'s container moves newest first, at the zone of each town on the bill\'s route', () => {
     const result = read(BILL, { [CONTAINER]: undefined });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Gate in of Empty Equipment by Truck at Port terminal', last_update: '2026-11-16T19:06:00-08:00', expected_delivery: null });
+      last_status_text: 'Gate in of Empty Equipment by Truck at Port terminal', last_update: '2026-11-16T19:06:00-08:00', expected_delivery: null,
+      origin_country: 'IN', destination_country: 'US', weight_kg: 19404.83 });
     expect(result).not.toHaveProperty('history_truncated');
+    const bare = read(BILL, { [CONTAINER]: undefined }, reply => { Object.assign(reply.blList[0]!.basicInfo, { grossWgtUnit: 'LBS', receipt: null, delivery: 'LOS ANGELES' }); });
+    for (const field of ['weight_kg', 'origin_country', 'destination_country']) expect(bare).not.toHaveProperty(field);
     expect(rows(result)).toEqual([
       ['2026-11-16T19:06:00-08:00', '2026-11-16T19:06:00', 'Gate in of Empty Equipment by Truck at Port terminal', 'LOS ANGELES - YUSEN CONTAINER TERMINAL (YTI)', 'delivered'],
       ['2026-11-12T18:13:00-08:00', '2026-11-12T18:13:00', 'Gate out of Laden Equipment by Truck at Port terminal', TRAPAC, 'out_for_delivery'],

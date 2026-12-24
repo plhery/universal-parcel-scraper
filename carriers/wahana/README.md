@@ -15,8 +15,10 @@ load in a bounded worker on first use, with cancellation and a short idle lifeti
 service is needed.
 
 The parser requires one matching shipment card and keeps the complete collapsed timeline.
-It leaves scan clocks local because the page states no offset, removes recipient and courier
-names from delivery wording, and drops contact fields. A capped history stays incomplete.
+It leaves scan clocks local because the page states no offset. Who took the parcel and the
+courier on the round are result fields and are taken out of the wording; the recipient's name,
+masked by the page, and town are fields too. The sender, shown with stars, the phones and the
+contents are not kept. A capped history stays incomplete.
 A verification refusal is separate from the portal's no-history reply.
 
 The Sahabat Wahana app restricts tracking to shipments booked through its own account.

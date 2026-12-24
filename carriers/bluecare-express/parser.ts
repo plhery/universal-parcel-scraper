@@ -77,7 +77,7 @@ function placeOf(text: string): { location?: string; country?: string } {
   return { location: town ? `${town}, ${bracket}` : bracket, country: bracket };
 }
 
-interface Scans { events: CarrierEvent[]; delivery?: string; country?: string }
+interface Scans { events: CarrierEvent[]; delivery?: string; service?: string; country?: string }
 
 /** The scans, newest first as the page lists them, each under the day header above it. */
 function scansOf($: CheerioAPI, number: string, readAt: number): Scans {
@@ -109,7 +109,9 @@ function scansOf($: CheerioAPI, number: string, readAt: number): Scans {
     });
     out.country ??= place.country;
     // "Tracking #: TBA…" or "Carrier: UPS 3 Day Select®, Tracking #: 1Z…": the delivering carrier's number.
-    const delivery = /Tracking #:\s*([A-Z0-9]{4,40})$/.exec(clean(column.find('.ship-track-grid-subtext').text(), 200))?.[1];
+    const handover = clean(column.find('.ship-track-grid-subtext').text(), 200);
+    const delivery = /Tracking #:\s*([A-Z0-9]{4,40})$/.exec(handover)?.[1];
+    out.service ??= /^Carrier:\s*(.*\p{L}.*?)\s*,\s*Tracking #:/u.exec(handover)?.[1];
     if (delivery && delivery !== number) out.delivery ??= delivery;
   }
   return out;
@@ -147,6 +149,10 @@ export function parseBluecare(html: string, raw: string, readAt = Date.now()): C
   const state: { stage?: Stage; source?: string; text: string } = newest.stage && (!progress || progress.stage === 'in_transit')
     ? { stage: newest.stage as Stage, source: newest.stage_source, text: newest.description! }
     : progress ? { ...progress, text: label } : { text: newest.description! };
+  // Beside the progress bar: the recipient's town and postcode, and below it where a delivered parcel was left.
+  const bar = $('.ship-track-large-horizontal-widget .delivery-status');
+  const address = clean(bar.find('.delivery-address').first().text(), 200);
+  const note = state.stage === 'delivered' ? clean(bar.find('.summary-text').first().text(), 300) : '';
   return {
     status: state.stage ? languageStageStatus(state.stage) : 'unknown',
     ...(state.stage ? { current_stage: state.stage, current_stage_source: state.source } : {}),
@@ -156,6 +162,9 @@ export function parseBluecare(html: string, raw: string, readAt = Date.now()): C
     expected_delivery: null,
     ...(scans.country ? { destination_country: scans.country } : {}),
     ...(scans.delivery ? { delivery_tracking_number: scans.delivery } : {}),
+    ...(scans.service ? { service_name: scans.service } : {}),
+    ...(/\p{L}|\d/u.test(address) ? { receiver_address: address } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events: scans.events,
   };
 }

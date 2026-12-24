@@ -5,6 +5,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, amalgamatedTrackingUrl } from './adapter.js';
 import { normalizeAmalgamatedNumber, parseAmalgamated } from './parser.js';
 import { amalgamatedStage, statusMap } from './status.js';
@@ -56,18 +57,28 @@ describe('Amalgamated Distribution tracking', () => {
     expect(amalgamatedTrackingUrl(NUMBER)).toBe(fetcher.mock.calls[0]![0]);
   });
 
-  it('reads the history newest first on Melbourne’s clock, without the driver, the signatory or the signature', async () => {
+  it('reads the history newest first on Melbourne’s clock and the signatory, without the driver or the signature', async () => {
     const result = parseAmalgamated(delivered(), NUMBER);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Deliver', last_update: '2025-03-03T14:40:00+11:00', expected_delivery: null, timezone: 'Australia/Melbourne',
+      last_status_text: 'Deliver', last_update: '2025-03-03T14:40:00+11:00', expected_delivery: null,
+      signed_by: 'Sample Signatory', timezone: 'Australia/Melbourne',
       events: [
         { time: '2025-03-03T14:40:00+11:00', description: 'Deliver', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2025-03-03T09:05:00+11:00', description: 'Picked up', stage: 'accepted', stage_source: 'wording:language' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Sample Signatory|base64|Driver|0001|0002/);
+    expect(JSON.stringify(result)).not.toMatch(/base64|Driver|0001|0002/);
+    expect(viewerText(result)).not.toContain('Sample Signatory');
     await expect(carrier(replying(() => html(delivered()))).track({ number: NUMBER })).resolves.toEqual(result);
+  });
+
+  it('names nobody for a delivery without a signatory, or for one before the latest consignment', () => {
+    const signed = 'Deliver<br><span class="NTsignedby">Sample Signatory</span>';
+    for (const rows of [[row('3 Mar 2025', '2:40 PM', 'Deliver<br><span class="NTsignedby"> </span>')],
+      [row('3 Mar 2025', '2:40 PM', signed), row('4 Mar 2025', '9:05 AM', 'Picked up')]]) {
+      expect(parseAmalgamated(withRows(...rows), NUMBER)).not.toHaveProperty('signed_by');
+    }
   });
 
   it('reads a winter scan on standard time', () => {

@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { arasNumberFor, normalizeYolNumber, parseYolShipment } from './parser.js';
 import { statusMap, yolStage } from './status.js';
@@ -48,7 +49,7 @@ describe('Yol Kargo HTTP adapter', () => {
     expect(fetcher.mock.calls.every(([, init]) => init?.redirect === 'manual' && init.signal instanceof AbortSignal)).toBe(true);
   });
 
-  it('reads Yol Kargo’s own movements newest first as wall clocks, leaving the recipient out', () => {
+  it('reads Yol Kargo’s own movements newest first as wall clocks', () => {
     const result = normalizeCarrierResult(parseYolShipment(shipment, OWN));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'TESLİM GİRİŞİ', last_update: null, last_update_local: '2025-04-25T14:35:20', expected_delivery: null });
@@ -60,7 +61,14 @@ describe('Yol Kargo HTTP adapter', () => {
       ['2025-04-21T12:55:04', 'KARGO YOLA ÇIKTI', 'in_transit'],
     ]);
     expect(result.events?.every(event => !event.time && !event.provider_code && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Mur\*\*|TAÇ/);
+  });
+
+  it('reads the recipient as Yol Kargo’s own page masks them, for the owner alone', () => {
+    const named = (name: string) => normalizeCarrierResult(parseYolShipment(edit(shipment, $ => { $('#lblAliciIsim').text(name); }), OWN));
+    const result = named('Ayş** ÖRN******');
+    expect(result.receiver_name).toBe('Ayş** ÖRN******');
+    expect(viewerText(result)).not.toContain('ÖRN');
+    for (const none of ['', '*** ******']) expect(named(none)).not.toHaveProperty('receiver_name');
   });
 
   it('keeps an unmapped movement without a stage and takes the stage of the newest one that has it', () => {

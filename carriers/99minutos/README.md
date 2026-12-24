@@ -40,9 +40,10 @@ recognition is not asked for them; 99minutos tracking runs when the caller names
   one older than the newest row is dropped. Chile's and Peru's are left out: none was ever seen.
 - For an international shipment the tracker sends the visitor to UPS with the shop's internal
   key, and the adapter hands the parcel over to UPS when that key is a valid UPS number.
-- The record also carries the origin and destination addresses and stations, and the history
-  the drivers' and stations' remarks, which name people, and the delivery evidence. None of them
-  is read, nor is the map.
+- The destination's address is read from the record, and from the rows' remarks the courier a
+  round is given to ("Asignada a …") and who took the parcel with their relation to the addressee
+  ("Titular | …"). The origin's address, the stations, the remarks on the shop's collector and the
+  stations' staff, the delivery evidence and the map are not read.
 
 ## Limitations
 

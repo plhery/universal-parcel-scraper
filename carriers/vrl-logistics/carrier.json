@@ -31,7 +31,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "https://www.vrlgroup.in/Tracking/TrackShipment",
@@ -47,19 +48,21 @@
       "parcel_count",
       "delivery_method",
       "depot_code",
-      "progress_rail"
+      "progress_rail",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "pickup_point",
+      "destination",
+      "delivery_method"
     ],
     "discarded": [
       "scan_times",
       "origin",
-      "destination",
       "parcel_count",
-      "delivery_method",
       "depot_code",
       "progress_rail"
     ],

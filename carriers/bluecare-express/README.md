@@ -33,11 +33,13 @@ other page a schema error.
   United Kingdom, the United States and China, so clocks stay wall clocks (`localClocks`) rather
   than taking the firm's London clock.
 - The newest scan's "Tracking #" is the delivering carrier's number, kept as
-  `delivery_tracking_number` for `deliveryHandoff`. The carrier name the page sometimes gives beside
-  it is a service name and is not read.
+  `delivery_tracking_number` for `deliveryHandoff`. The carrier the page sometimes names beside it,
+  such as "UPS 3 Day Select®", is the service.
 - The delivery line, `[GB] TOWN, POSTCODE`, appears beside the progress bar and on the delivery scan.
-  The one beside the progress bar is not read; on the scan only the town and the country code are
-  kept, and the country becomes `destination_country`. The PIN form is never used.
+  The one beside the progress bar is the recipient's address, as far as the page gives it; on the
+  scan only the town and the country code are kept, and the country becomes `destination_country`.
+  The PIN form is never used.
+- The line under a delivered parcel's address says where it was left, and is the delivery note.
 - A page with a state but no dated scans is a listed parcel (`NoHistoryError`).
 
 ## Limitations

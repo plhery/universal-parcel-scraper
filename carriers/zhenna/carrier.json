@@ -35,7 +35,9 @@
     "provider_code",
     "destination_country",
     "delivery_tracking_number",
-    "offset_timestamps"
+    "offset_timestamps",
+    "origin_country",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://ywjfgj.rtb56.com/webservice/Service.ashx",
@@ -49,7 +51,8 @@
       "offset_timestamps",
       "customer_reference",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "origin"
     ],
     "scraped": [
       "status",
@@ -58,11 +61,12 @@
       "provider_code",
       "destination_country",
       "delivery_tracking_number",
-      "offset_timestamps"
+      "offset_timestamps",
+      "origin",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

@@ -18,8 +18,8 @@ that message an error. A request that fails to reach the server gets one `retry`
 the budget.
 
 The scans keep their wall clock, which is Belgrade's, as the page gives no offset, and name no
-place. The page also shows the recipient's masked name and town and the sender's name, which the
-adapter leaves out.
+place. The page also shows the sender's name, and the recipient's name and street cut to their
+first letters with the whole town; the result gives them as the page does.
 
 ## Numbers
 

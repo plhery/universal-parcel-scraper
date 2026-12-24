@@ -1,0 +1,16 @@
+{
+  "*carrier_name": "The name the page gives a logo: nothing shows whether it is Big Smart or another firm that carries the parcel.",
+  "*customer_address": "A street made up for the test reply: no reply or script of the tracker shows this key.",
+  "*customer_name": "A name made up for the test reply: no reply or script of the tracker shows this key.",
+  "*data[].*_facility.code": "The station's internal code: its town and state are read.",
+  "*data[].*_facility.id": "The station's internal key: its town and state are read.",
+  "*data[].*_facility.name": "The station's name, which the page doesn't show: its town and state are read, as on the page.",
+  "*data[].*_facility.street": "The station's street, which the page doesn't show: its town and state are read, as on the page.",
+  "*data[].id": "The event's internal key.",
+  "*data[].status_code.code_type": "The tracker's own group of its event codes: the code itself is read.",
+  "*data[].status_code.description": "The line under the event's title, which explains the title in Spanish: the title is read.",
+  "*data[].status_code.id": "The internal key of the event's code, which is read.",
+  "data.id": "The order's internal key.",
+  "id": "The order's internal key.",
+  "*tracking_summary[].*": "The steps of the page's progress bar, which repeat the events."
+}

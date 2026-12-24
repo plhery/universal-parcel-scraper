@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, API } from './adapter.js';
 import { parseBigSmartReply } from './parser.js';
 
@@ -31,9 +32,17 @@ describe('Big Smart', () => {
     ]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'On Road',
       last_update: null, last_update_local: '2025-11-23T09:20:00', expected_delivery: '2025-11-24' });
-    // The shipper's alternative number opens the same order; the recipient's fields are never read.
+    // The shipper's alternative number opens the same order; the recipient's name, street and phone are never read.
     expect(parseBigSmartReply(found, 'example1000017').events).toEqual(result.events);
-    expect(JSON.stringify(result)).not.toMatch(/Example Recipient|Calle Ejemplo|0000000000\b|Example Store/);
+    expect(JSON.stringify(result)).not.toMatch(/Example Recipient|Calle Ejemplo|0000000000\b/);
+  });
+
+  it('reads the recipient’s town, for the owner alone, and the shop', () => {
+    const result = parseBigSmartReply(withOrder({ customer_municipality: 'Sampleville' }), '0000000000000017');
+    expect(result).toMatchObject({ receiver_address: 'Sampleville, Example State', sender_name: 'Example Store' });
+    expect(viewerText(result)).not.toContain('Sampleville');
+    const bare = parseBigSmartReply(withOrder({ customer_municipality: null, customer_state: ' ', primary_client_name: '' }), '0000000000000017');
+    for (const name of ['receiver_address', 'sender_name']) expect(bare).not.toHaveProperty(name);
   });
 
   it('reads a delivery by its code, without an estimate, and an order under data', () => {

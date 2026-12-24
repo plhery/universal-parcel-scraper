@@ -25,7 +25,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.wahana.com/lacak-kiriman?noresi={trackingNumber}",
@@ -39,18 +43,24 @@
       "destination",
       "sender_name",
       "recipient_name",
-      "phone_numbers"
+      "phone_numbers",
+      "signatory",
+      "driver_name",
+      "item_category"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory",
+      "recipient_name",
+      "destination",
+      "driver_name"
     ],
     "discarded": [
       "origin",
-      "destination",
       "sender_name",
-      "recipient_name",
-      "phone_numbers"
+      "phone_numbers",
+      "item_category"
     ],
     "unavailable": [
       "eta",

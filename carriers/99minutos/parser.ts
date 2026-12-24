@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isValidUpsTrackingNumber } from '../../core/detection/ups.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -99,12 +100,14 @@ export interface NinetynineSummary {
   readonly eta: number | null;
   /** UPS's number of a parcel UPS carries abroad. */
   readonly handoff: string | null;
+  /** Where the parcel goes: the street first, the address's last part on its own line. */
+  readonly address: string;
 }
 
 /**
- * The shipment's record: the tracking id, the status name and code, the country, the estimate and the delivery
- * type. Its tracking id must be the guía. The shop's internal key is read only on an international shipment,
- * whose UPS number it is; origin and destination addresses and stations are never read.
+ * The shipment's record: the tracking id, the status name and code, the country, the estimate, the delivery type
+ * and the destination's address. Its tracking id must be the guía. The shop's internal key is read only on an
+ * international shipment, whose UPS number it is; the origin's address and the stations are never read.
  */
 export function parseNinetynineSummary(payload: unknown, raw: string): NinetynineSummary {
   const number = normalizeNinetynineNumber(raw);
@@ -120,10 +123,12 @@ export function parseNinetynineSummary(payload: unknown, raw: string): Ninetynin
   const estimate = eta ? instant(eta) : null;
   if (eta && !estimate) throw new SchemaError(PROVIDER, '99minutos returned an estimate without an offset');
   const ups = text(payload, 'delivery_type', 20) === 'INTR';
+  const address = isRecord(payload.destination) ? clean(payload.destination.address, 300) : '';
   const key = ups ? normalizeTrackingNumber(text(payload, 'internal_key', 64)) : '';
   return {
     status, code: (code as number | null | undefined) ?? null, country: text(payload, 'country', 8).toUpperCase(),
     eta: estimate?.timestamp ?? null, handoff: key && isValidUpsTrackingNumber(key) ? key : null,
+    address: address.replace(/,\s*([^,]*\p{L}[^,]*)$/u, '\n$1'),
   };
 }
 
@@ -131,12 +136,16 @@ interface Row {
   readonly event: CarrierEvent & { time: string; description: string; provider_code: string };
   readonly timestamp: number;
   readonly index: number;
+  /** The courier a round's remark names. */
+  readonly courier: string;
+  /** Who took the parcel, with their relation to the addressee, as a delivery's remark names them. */
+  readonly signer: string;
 }
 
 /**
- * One row of the history: its status name and clock. Its remarks name drivers,
- * stations' staff and whoever took the parcel, and its evidence is the proof of
- * delivery: neither is read.
+ * One row of the history: its status name, its clock, and the person its remark names: the courier of a round,
+ * "Asignada a NAME", and who took the parcel, "Titular | NAME". The other remarks name the shop's collector and
+ * stations' staff, and the evidence is the proof of delivery: neither is read.
  */
 function rowOf(value: unknown, index: number): Row {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, '99minutos returned an invalid history row');
@@ -145,11 +154,15 @@ function rowOf(value: unknown, index: number): Row {
   const clock = instant(text(value, 'created_at', 40));
   if (!clock) throw new SchemaError(PROVIDER, '99minutos returned a history row without an offset clock');
   const stage = ninetynineStage(status);
+  const remark = isRecord(value.metadata) ? clean(value.metadata.comment, 400) : '';
+  const [relation, taker] = /^([^|]*)\|([^|]*\p{L}[^|]*)$/u.exec(status === 'Delivery' ? remark : '')?.slice(1).map((part) => part.trim()) ?? [];
   return {
     event: { time: clock.time, description: ninetynineWording(status) ?? status, provider_code: status,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) },
     timestamp: clock.timestamp,
     index,
+    courier: status === 'ToDelivery' ? /^Asignada a\s+(.*\p{L}.*)$/iu.exec(remark)?.[1]?.trim() ?? '' : '',
+    signer: taker ? [taker, relation && `(${relation})`].filter(Boolean).join(' ') : '',
   };
 }
 
@@ -196,6 +209,9 @@ export function parseNinetynine(summary: NinetynineSummary, history: unknown, ra
     last_update: newest?.event.time ?? null,
     expected_delivery: estimatedDay(summary, newest),
     ...(delivered ? { delivered_at: delivered.event.time } : {}),
+    ...(delivered?.signer ? { signed_by: delivered.signer } : {}),
+    ...(summary.address ? { receiver_address: summary.address } : {}),
+    ...courierFields(rows.map((row) => row.courier ? { name: row.courier } : null)),
     ...(summary.handoff ? { delivery_carrier: 'ups', delivery_tracking_number: summary.handoff } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

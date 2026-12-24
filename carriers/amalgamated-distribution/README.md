@@ -19,8 +19,8 @@ amaldist.com.au. The adapter reads its public tracking page.
 - Scans are dated on Melbourne's clock without an offset.
 - The scans carry no code; their wordings are mapped in [statuses.json](statuses.json), and another wording falls
   to the shared wording rules.
-- A delivery adds the signatory and the signature image after its wording. Neither is read, nor the driver's
-  number.
+- A delivery adds the signatory, who is read, and the signature image after its wording. The image is not read,
+  nor the driver's number.
 - The site's pages load reCAPTCHA v3 for their contact form, which shows no widget. A bot check is a firewall
   page or a CAPTCHA widget in place of the tracker's table.
 - A number used again lists every consignment under it, oldest first. A pickup or booking after a delivery opens

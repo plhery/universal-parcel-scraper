@@ -1,0 +1,5 @@
+{
+  "list.{}[].id": "The tracker's key for the row.",
+  "list.{}[].trackType": "A number that is the same on every row, whose meaning the page doesn't give.",
+  "msg": "The tracker's word on the lookup, whose code is read."
+}

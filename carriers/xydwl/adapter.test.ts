@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, parseXydwl, xydwlText } from './adapter.js';
 import { statusMap, xydwlStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -25,7 +26,7 @@ describe('Xinyuda Logistics tracking service', () => {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, on China\'s clock, without the signer', () => {
+  it('reads the example newest first, on China\'s clock, without the signer in the words', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '货物已被签收，感谢您使用鑫宇达物流', last_update: '2024-04-26T08:36:34+08:00', last_update_local: '2024-04-26T08:36:34',
@@ -36,7 +37,14 @@ describe('Xinyuda Logistics tracking service', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map' && event.location === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('广州');
+    expect(JSON.stringify(result.events)).not.toContain('广州');
+    expect(result.signed_by).toBe('广州');
+    const signed = reply();
+    signed.list[WAYBILL]![0]!.trackValue = '货物已被【示例甲】签收，感谢您使用鑫宇达物流；';
+    expect(parse(signed).signed_by).toBe('示例甲');
+    expect(viewerText(parse(signed))).not.toContain('示例甲');
+    signed.list[WAYBILL]![0]!.trackValue = '货物已被【】签收，感谢您使用鑫宇达物流；';
+    expect(parse(signed)).not.toHaveProperty('signed_by');
   });
 
   it('keeps people and phones out of a row', () => {

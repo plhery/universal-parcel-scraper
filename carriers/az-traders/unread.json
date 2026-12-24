@@ -1,0 +1,5 @@
+{
+  "customer_notes_submit": "The label of a button of the tracking page's form.",
+  "request_failed": "The message the tracking page shows when its own request fails.",
+  "retrieving_results": "The message the tracking page shows while it waits for the reply."
+}

@@ -3,8 +3,8 @@
  * `aueapi.aws-api-gateway.auexpress.cn/api/ShipmentOrderTrack/EN?OrderId=<number>` (without `/EN` in Chinese), which
  * answers one shipment: `Code`, 0 when the page draws it; its order number (`OrderId`), departure date, origin,
  * destination, weight, ID upload, service, transfer number (`TransferOrderId`) and duration; and its rows (`TrackList`:
- * `StatusTime`, `Location`, `StatusDetail`, which the page draws as HTML when it is a link), newest first. Only the rows
- * are read.
+ * `StatusTime`, `Location`, `StatusDetail`, which the page draws as HTML when it is a link), newest first. The rows, the
+ * service, the transfer number and the origin's country are read.
  *
  * The service answers a number it does not hold in one of two ways, by the number's layout. Twelve digits, or two
  * letters and eleven digits, get HTTP 400 with `Code` 1, no rows and the warning "Shipment Order does not exist.".
@@ -115,6 +115,9 @@ export function parseAuExpressReply(body: string, raw: string, status = 200): Ca
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  // The page's "Service Type" and its "Courier Number", the parcel's number at the domestic courier, whom no reply names.
+  const service = text(reply.ShipmentMethod, 80);
+  const onward = squeeze(text(reply.TransferOrderId, 64));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -122,6 +125,10 @@ export function parseAuExpressReply(body: string, raw: string, status = 200): Ca
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    // The page writes "Australia" after every origin.
+    ...(text(reply.Origin, 80) ? { origin_country: 'AU' } : {}),
+    ...(/\p{L}{2}/u.test(service) ? { service_name: service } : {}),
+    ...(NUMBER.test(onward) && onward !== number && onward !== squeeze(text(reply.OrderId, 64)) ? { delivery_tracking_number: onward } : {}),
     events,
   };
 }

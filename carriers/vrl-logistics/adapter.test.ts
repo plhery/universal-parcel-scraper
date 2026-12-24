@@ -63,6 +63,12 @@ describe('VRL Logistics HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('names the branch a consignment was collected at, and none for one brought to the door or on its way', () => {
+    expect(parseVrl(fixture('delivered'), DELIVERED).pickup_point).toBe('SAMPLE TOWN EAST');
+    expect(parseVrl(changed('delivered', 'Office Delivery', 'Door Delivery'), DELIVERED)).not.toHaveProperty('pickup_point');
+    expect(parseVrl(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('pickup_point');
+  });
+
   it('keeps no hour, delivery type, package count, branch code or the hidden sample card', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       const text = JSON.stringify(parseVrl(fixture(name), number));

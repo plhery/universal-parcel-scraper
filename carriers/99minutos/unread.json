@@ -1,0 +1,7 @@
+{
+  "[].id": "The history row's internal key.",
+  "[].metadata.deliveryAttempts": "How many rounds the parcel has been on: no field holds it, and each failed one is a row of its own.",
+  "destination.station": "The code of the carrier's own station that serves the address.",
+  "origin.address": "The sender's address.",
+  "origin.station": "The code of the carrier's own station that collects from the sender."
+}

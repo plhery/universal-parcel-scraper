@@ -11,6 +11,11 @@ export const PROVIDER = 'Wahana Express';
 export const WAHANA_MAX_BYTES = 512 * 1024;
 const BLOCKED = /_cf_chl_opt|cf-chl-|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied)|Incapsula incident|Request unsuccessful|verify (?:that )?you are human|403 Forbidden/i;
 
+// "Diterima oleh Bpk Contoh (satpam) (Diwakilkan)": who took it, then whether they are the recipient or stand in for them.
+const TAKEN_BY = /^Diterima oleh\s+(\S.*?)(?:\s*\((?:Diwakilkan|Penerima Langsung)\))?$/i;
+// "Proses pengantaran oleh kurir WAHANA Jakarta Barat, Contoh Kurir": the courier's office, then their name.
+const COURIER = /^(?:Dalam proses|Proses) pengantaran oleh kurir\b[^,]*,\s*(\S.*)$/i;
+
 /** Lookup validation only: eight characters do not establish carrier ownership. */
 export function normalizeWahanaNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -49,6 +54,10 @@ export function parseWahana(html: string, raw: string): CarrierResult {
   if (summaryRows.length !== 1) throw new SchemaError(PROVIDER, 'Wahana changed its current-status row');
   const rows = [...summaryRows.toArray(), ...body.find('.row').filter((_, row) => $(row).children('.list-left').length === 1).toArray()];
   if (rows.length > 501) throw new SchemaError(PROVIDER, 'Wahana returned excessive history');
+  // The recipient's masked name, and the town the parcel goes to.
+  const labelled = (label: string) => clean(header.find('.font-size10').filter((_, node) => clean($(node).text()) === label).first().next('.font-bold').text(), 120);
+  const receiver = labelled('Penerima'), town = labelled('Tujuan');
+  let signer = '', courier = '';
   const seen = new Set<string>(), events: CarrierEvent[] = [];
   for (const row of rows) {
     const content = $(row).children('.list-left').next();
@@ -59,6 +68,8 @@ export function parseWahana(html: string, raw: string): CarrierResult {
     if (descriptionCell.length !== 1 || timeCell.length !== 1 || descriptionCell.text().length > 2000) throw new SchemaError(PROVIDER, 'Wahana returned a malformed scan');
     let description = clean(descriptionCell.text(), 1000);
     if (!description) throw new SchemaError(PROVIDER, 'Wahana returned an unnamed scan');
+    signer ||= TAKEN_BY.exec(description)?.[1] ?? '';
+    courier ||= COURIER.exec(description)?.[1] ?? '';
     if (/^Diterima oleh\b/i.test(description)) description = 'Diterima oleh penerima';
     else description = description.replace(/^((?:Dalam proses|Proses) pengantaran oleh kurir)\b[\s\S]*$/i, '$1');
     const local = clock(clean(timeCell.text(), 80));
@@ -74,5 +85,7 @@ export function parseWahana(html: string, raw: string): CarrierResult {
   return { status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}), ...(town ? { receiver_address: town } : {}),
+    ...(signer && staged?.stage === 'delivered' ? { signed_by: signer } : {}), ...(courier ? { courier_name: courier } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

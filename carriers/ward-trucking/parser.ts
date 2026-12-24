@@ -23,8 +23,10 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Req
 // A movement's clock: "01/22/2025 11:20 AM", a wall clock without a zone.
 const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{1,2}):(\d{2}) ([AP]M)$/i;
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
-// The consignee's signature, which names a person: not read.
-const SIGNATURE = /^Received by\b/i;
+// The consignee's signature, a row beside the delivery's own: who signed.
+const SIGNATURE = /^Received by\b\s*(.*?)\.?$/i;
+// A delivery appointment and its day: "New delivery appointment - 031225.", month, day and year.
+const APPOINTMENT = /^New delivery appointment - (\d{2})(\d{2})(\d{2})\.?$/i;
 const CENTER = /^(\S.*?) Service Center$/i;
 const POUNDS = /^\d{1,6}(?:\.\d+)?$/;
 const POUNDS_TO_KG = 0.453_592_37;
@@ -84,11 +86,18 @@ function placeOf(place: string): string {
   return CENTER.exec(place)?.[1] ?? place;
 }
 
-/** The movements, newest first, without the signature. */
-function movements($: CheerioAPI, group: Cheerio<Element>): CarrierEvent[] {
+/** A party's lines under "From" or "To": the name, the street, the town with its state, then the ZIP code. */
+function party($: CheerioAPI, group: Cheerio<Element>, label: string): string[] {
+  const heading = group.find('label').filter((_, node) => clean($(node).text(), 20) === label).first();
+  return heading.nextAll('p').toArray().map(node => clean($(node).text(), 120)).filter(Boolean);
+}
+
+/** The movements, newest first, without the signature, and who signed. */
+function movements($: CheerioAPI, group: Cheerio<Element>): { events: CarrierEvent[]; signer: string } {
   const rows = group.find('div.movementclass');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Ward returned an oversized history');
   const events: CarrierEvent[] = [];
+  let signer = '';
   for (const node of rows.toArray()) {
     const label = $(node).children('label');
     if (label.length !== 1) throw new SchemaError(PROVIDER, 'Ward changed its movements');
@@ -100,14 +109,15 @@ function movements($: CheerioAPI, group: Cheerio<Element>): CarrierEvent[] {
     if (!clock.trim() && !where.join('').trim() && !description) continue;
     const local_time = wallClock(clean(clock, 40));
     if (!local_time || !description) throw new SchemaError(PROVIDER, 'Ward returned a movement without its clock and wording');
-    if (SIGNATURE.test(description)) continue;
+    const signature = SIGNATURE.exec(description);
+    if (signature) { signer ||= signature[1]!; continue; }
     const location = placeOf(clean(where.join('—'), 120));
     const staged = wardStage(description);
     events.push({ local_time, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   // The page lists the newest first; a list the other way round is turned.
-  return events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time! ? events.reverse() : events;
+  return { events: events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time! ? events.reverse() : events, signer };
 }
 
 function weightKg(value: string | undefined): number | null {
@@ -120,8 +130,8 @@ function weightKg(value: string | undefined): number | null {
  * as Ward prints it, the status line, the shipper's and consignee's names and addresses, the
  * pickup, due and delivery days, the delivery appointment, pieces, handling units, weight in
  * pounds, the BOL and PO numbers, the requested services and the movements, newest first, each a
- * wall clock, a place and a wording. The names and addresses, the references and the signature
- * row are not read. A PRO Ward does not hold comes back with the status "Pro is not in Ward
+ * wall clock, a place and a wording. The signature row names who signed; the shipper's address and
+ * the references are not read. A PRO Ward does not hold comes back with the status "Pro is not in Ward
  * system" and one empty movement.
  */
 export function parseWard(html: string, raw: string): CarrierResult {
@@ -144,7 +154,7 @@ export function parseWard(html: string, raw: string): CarrierResult {
   const status = lines[0]![1]!.trim();
   if (NOT_FOUND.test(status)) throw new NotFoundError(PROVIDER);
 
-  const events = movements($, group);
+  const { events, signer } = movements($, group);
   const headline: ClassifiedWording | null = status ? wardStage(status) : null;
   if (!events.length && !status) throw new NoHistoryError(PROVIDER, 'Ward lists the PRO without movements', { reason: 'listed' });
   // A status line it does not explain, alone, could be a notice rather than the shipment's status.
@@ -157,15 +167,26 @@ export function parseWard(html: string, raw: string): CarrierResult {
   const decided = settled ? headline : scanned ? { stage: scanned.stage as Stage, source: scanned.stage_source! } : null;
   const field = fields($, group);
   const newest = events[0];
+  const [sender] = party($, group, 'From');
+  const [receiver, ...address] = party($, group, 'To');
+  const delivered = decided?.stage === 'delivered';
+  // An appointment made with the consignee replaces the due day.
+  const appointment = events.map(event => APPOINTMENT.exec(event.description!)).find(match => match);
+  const appointed = appointment ? calendarDay(`${appointment[1]}/${appointment[2]}/20${appointment[3]}`) : null;
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
     last_status_text: status || newest?.description || null,
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
-    // Before the delivery, the day Ward has the shipment due.
-    expected_delivery: decided?.stage === 'delivered' ? null : calendarDay(field.get('Due Date') ?? ''),
+    // Before the delivery, the day of its appointment, else the day Ward has the shipment due.
+    expected_delivery: delivered ? null : appointed ?? calendarDay(field.get('Due Date') ?? ''),
     weight_kg: weightKg(field.get('Weight')),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    // The street, then the town with its ZIP code.
+    ...(address.length ? { receiver_address: [...address.slice(0, -2), address.slice(-2).join(' ')].join('\n') } : {}),
+    ...(delivered && signer ? { signed_by: signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

@@ -8,11 +8,12 @@
  *
  * The reader keeps each row's clock and sentence, less the asides in brackets, which hold hotlines,
  * phones and addresses, the courier's names and any clause that names a person or a phone, or begins
- * with advice. It leaves out the destination city and the handed-to number.
+ * with advice. The courier, the signer and the parcel point go into their fields from the whole sentence.
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -36,6 +37,10 @@ const CONTACT = /电话|电联|手机|热线|投诉|快递员|业务员|派件�
 const PLACE = /^【([^【】]{1,30})】/u;
 // The scans its sentences are built around, the more telling first.
 const SCANS = /已签收|已投递|已暂存|正在为您派送|已离开|已到达|已揽收|清关完毕|清关中|已抵达中国|航班已飞往|海关进行安检|等待分拣|身份证信息|司机收件成功|运单已创建/u;
+
+const PARTNER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
+const COUNTRY = /\s([A-Z]{2})$/;
+const DESTINATION = /^(?:[^-－]*[-－]\s*(\S.*?))?\s+([A-Z]{2})$/u;
 
 /** An XD Express waybill, without spaces or hyphens. */
 export function normalizeXdNumber(raw: string): string {
@@ -65,6 +70,11 @@ export function xdWording(value: string): string {
   return clean(kept.join(''), 300).replace(/^[\s,，;；:：。]+|[\s,，;；:：。]+$/gu, '');
 }
 
+/** A value of the block's heading, "转运单号：" and the cell after it. */
+function heading(block: string, label: string): string {
+  return textFromHtml(new RegExp(`<td\\b[^>]*>\\s*${label}[:：]\\s*</td>\\s*<td\\b[^>]*>([^<]{0,120})</td>`, 'u').exec(block)?.[1] ?? '', 120);
+}
+
 /** The waybill's rows, newest first. */
 export function parseXdPage(html: string, raw: string): CarrierResult {
   const number = normalizeXdNumber(raw);
@@ -86,11 +96,13 @@ export function parseXdPage(html: string, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned too many rows`);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [, stamp, sentence] of rows) {
     const clock = CLOCK.exec(textFromHtml(stamp!, 40));
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
-    const description = xdWording(textFromHtml(sentence!, 4000));
+    const whole = textFromHtml(sentence!, 4000);
+    const description = xdWording(whole);
     if (!description) continue;
     const code = SCANS.exec(description.replace(/【[^】]*】/gu, ''))?.[0];
     const staged = xdStage(code, description);
@@ -103,6 +115,7 @@ export function parseXdPage(html: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
+    sentences.set(event, whole);
   }
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without wording`);
 
@@ -112,6 +125,10 @@ export function parseXdPage(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // "7790085758048", "澳大利亚 AU" and "中国-上饶市 CN": the Chinese courier's number, the origin and the destination city.
+  const partner = normalizeTrackingNumber(heading(block, '转运单号'));
+  const origin = COUNTRY.exec(heading(block, '始发地'))?.[1];
+  const [, city, destination] = DESTINATION.exec(heading(block, '目的地')) ?? [];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -120,6 +137,11 @@ export function parseXdPage(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(PARTNER.test(partner) && partner !== number ? { delivery_tracking_number: partner } : {}),
+    ...(origin ? { origin_country: origin } : {}),
+    ...(destination ? { destination_country: destination } : {}),
+    ...(city ? { receiver_address: city } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

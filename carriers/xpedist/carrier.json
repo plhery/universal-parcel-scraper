@@ -24,7 +24,10 @@
     "history",
     "offset_timestamps",
     "provider_code",
-    "service_name"
+    "service_name",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.xpedist.ro/awb?awb={trackingNumber}",
@@ -40,20 +43,28 @@
       "weight",
       "dimensions",
       "eta",
-      "progress_rail"
+      "progress_rail",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "phone_numbers"
     ],
     "scraped": [
       "status",
       "history",
       "offset_timestamps",
-      "service_name"
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "location",
       "weight",
       "dimensions",
       "eta",
-      "progress_rail"
+      "progress_rail",
+      "phone_numbers"
     ],
     "unavailable": []
   },

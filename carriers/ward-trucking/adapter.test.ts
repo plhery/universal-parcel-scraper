@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, WARD_TRACE } from './adapter.js';
 import { parseWard, wardNumber } from './parser.js';
 import { statusMap } from './status.js';
@@ -34,7 +35,7 @@ describe('Ward Transport & Logistics tracker', () => {
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the movements newest first as wall clocks, without the signature or the addresses', async () => {
+  it('reads the movements newest first as wall clocks, the signature only as a field', async () => {
     const result = await carrier(replying(fixture('delivered.html'))).track({ number: PRO });
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
@@ -48,16 +49,26 @@ describe('Ward Transport & Logistics tracker', () => {
       { local_time: '2025-03-10T21:30:00', location: 'Altoona', description: 'Trailer departed.', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2025-03-10T11:00:00', location: 'Altoona', description: 'Shipment en route or at origin facility', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    const text = JSON.stringify(result);
-    for (const dropped of ['SIGNER', 'SHIPPER', 'CONSIGNEE', 'EXAMPLE WAY', 'SYNTHETIC-BOL', 'SYNTHETIC-PO']) expect(text).not.toContain(dropped);
+    expect(result).toMatchObject({ sender_name: 'SYNTHETIC SHIPPER CO', receiver_name: 'SYNTHETIC CONSIGNEE INC',
+      receiver_address: '2 SAMPLE ST\nSYNTHETIC TOWN, PA 19999', signed_by: 'SYNTHETIC SIGNER' });
+    for (const hidden of ['SIGNER', 'CONSIGNEE', 'SAMPLE ST']) expect(viewerText(result)).not.toContain(hidden);
+    for (const dropped of ['EXAMPLE WAY', 'SYNTHETIC-BOL', 'SYNTHETIC-PO']) expect(JSON.stringify(result)).not.toContain(dropped);
   });
 
-  it('puts the newest staged movement ahead of a status line it cannot read, with the due day as the estimate', () => {
+  it('names nobody where the page leaves the parties empty, and no signer before the delivery', () => {
+    const empty = parseWard(fixture('delivered.html').replace(/<p>\s*(?:SYNTHETIC (?:SHIPPER|CONSIGNEE|TOWN)|1 EXAMPLE|2 SAMPLE|ALTOONA|16699|19999)[^<]*<\/p>/g, '<p></p>')
+      .replace('Received by SYNTHETIC SIGNER.', 'Received by .'), PRO);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(empty).not.toHaveProperty(field);
+    expect(parseWard(before('Delivered.', 'Out for Delivery'), PRO)).not.toHaveProperty('signed_by');
+  });
+
+  it('puts the newest staged movement ahead of a status line it cannot read, with the appointment or the due day as the estimate', () => {
     const moving = parseWard(before('Out for delivery.', 'En Route'), PRO);
     expect(moving).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', last_status_text: 'En Route',
-      last_update_local: '2025-03-11T13:31:00', expected_delivery: '2025-03-11',
+      last_update_local: '2025-03-11T13:31:00', expected_delivery: '2025-03-12',
     });
+    expect(parseWard(before('New delivery appointment', 'En Route'), PRO)).toMatchObject({ expected_delivery: '2025-03-11' });
     expect(moving.events).toHaveLength(4);
     const out = parseWard(before('Delivered.', 'Out for Delivery'), PRO);
     expect(out).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery' });

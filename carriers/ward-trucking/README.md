@@ -28,8 +28,9 @@ center, its town.
 
 The status line settles a delivery; otherwise the newest movement with a stage leads
 ([`status.ts`](status.ts)). A delivery appointment, set or moved, keeps the stage before it.
-Before the delivery, the due day is the estimate. The names and addresses, the references and
-the "Received by" movement, which names the signer, are not read.
+Before the delivery, the estimate is the day of a new delivery appointment, which its movement
+names, else the due day. The "Received by" movement gives who signed and is no scan of its own.
+The shipper's address and the references are not read.
 
 ## Network access
 

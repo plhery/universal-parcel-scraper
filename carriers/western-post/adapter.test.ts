@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { STATUS_MAPS } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, WESTERN_POST_PAGE, WESTERN_POST_TRACK, westernPostLookupBody, WesternPostTracker } from './adapter.js';
 import { normalizeWesternPostNumber, parseWesternPost } from './parser.js';
 import { statusMap, westernPostStage } from './status.js';
@@ -67,11 +68,18 @@ describe('Western Post tracking adapter', () => {
     expect(result.events!.map((event) => event.provider_code)).toEqual(['DD', 'OD', 'AP', 'IT', 'PU', 'AC', 'SI']);
     // Every scan has a mapped stage and no instant: the reply names no zone.
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.time === undefined)).toBe(true);
-    // The photo count and the sender's and recipient's towns stay behind.
-    expect(result).not.toHaveProperty('receiver_address');
+    // The photo count and the sender's town stay behind.
+    expect(result.receiver_address).toBe('Indio');
+    expect(viewerText(result)).not.toContain('Indio');
     expect(result).not.toHaveProperty('receiver_name');
     expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/oraCity|osaCity|fileUrl|trackFiles/);
+  });
+
+  it('gives no town where the reply has none for the number asked', () => {
+    for (const receiverInfo of [[], [{ trackingNumber: ITEM, oraCity: '' }], [{ trackingNumber: OTHER, oraCity: 'Indio' }]]) {
+      expect(parseWesternPost(edited((reply) => { reply.data.trackAddress.receiverInfo = receiverInfo; }), ITEM)).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('never reads a person or a street address, should a scan or the reply carry one', () => {

@@ -35,8 +35,9 @@ the page's retired `.aspx` tracker, with a 403. No account, cookie or CAPTCHA is
   discharge and delivery, are read in that place's zone: a US state's or Canadian province's from
   the code after the town, or the country's. Times elsewhere, and all of a container lookup's,
   keep their wall clock.
-- Estimated moves and the estimated arrival are not read, nor vessels, voyages and container
-  sizes.
+- A bill gives its cargo's gross weight and the countries of its places of receipt and delivery.
+- Estimated moves and the ship's estimated arrival are not read, as neither promises the delivery, nor
+  vessels, voyages, container sizes and customs filings.
 
 ## Limitations
 

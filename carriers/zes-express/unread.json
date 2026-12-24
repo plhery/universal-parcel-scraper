@@ -1,0 +1,5 @@
+{
+  "data[].pod_url": "The address of the proof-of-delivery picture.",
+  "data[].shipper_hawbcode": "The shop's own reference of the order.",
+  "data[].track_status": "The parcel's state as the platform sums it up, which repeats the newest row's."
+}

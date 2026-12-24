@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, bluecareTrackingUrl } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
 import numbers from './numbers.json' with { type: 'json' };
@@ -42,6 +43,7 @@ describe('Bluecare Express parser', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: null, last_update_local: '2024-08-25T17:53:00', destination_country: 'GB', delivery_tracking_number: 'QB0924398247',
+      receiver_address: 'TOWN, POSTCODE', delivery_note: 'Parcel was left in letterbox',
     });
     expect(result.events).toEqual([
       { local_time: '2024-08-25T17:53:00', description: 'Delivered. Parcel was left in letterbox', location: 'TOWN, GB', stage: 'delivered', stage_source: 'carrier_map' },
@@ -49,7 +51,16 @@ describe('Bluecare Express parser', () => {
       { local_time: '2024-08-25T07:46:00', description: 'Package arrived at the final delivery station', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2024-08-25T03:04:00', description: 'Package left the courier facility', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toContain('POSTCODE');
+    expect(JSON.stringify(result.events)).not.toContain('POSTCODE');
+    expect(viewerText(result)).not.toContain('POSTCODE');
+    expect(result).not.toHaveProperty('service_name');
+  });
+
+  it('leaves out an address and a note the page leaves empty', () => {
+    const page = fixture('delivered-gb').replace('TOWN, POSTCODE                        </span>', '</span>')
+      .replace(/(<span class="summary-text">)[^<]*/, '$1');
+    const result = parseBluecare(page, GB, READ_AT);
+    for (const name of ['receiver_address', 'delivery_note']) expect(result).not.toHaveProperty(name);
   });
 
   it('takes the latest year whose calendar gives the weekday, no later than the day after the lookup', () => {
@@ -62,8 +73,9 @@ describe('Bluecare Express parser', () => {
     const result = parseBluecare(fixture('returning-ups'), UPS, READ_AT);
     expect(result).toMatchObject({
       status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_update_local: '2021-10-22T18:04:00',
-      delivery_tracking_number: '1Z112F171363234381',
+      delivery_tracking_number: '1Z112F171363234381', service_name: 'UPS 3 Day Select®', receiver_address: 'TOWN ST, POSTCODE',
     });
+    expect(result).not.toHaveProperty('delivery_note');
     expect(result.last_status_text).toBe('The apartment number is either missing or incorrect. This may delay delivery. We\'re attempting to update the address. / The package will be returned to the sender');
     expect(result.destination_country).toBeUndefined();
     expect(result.events).toHaveLength(12);

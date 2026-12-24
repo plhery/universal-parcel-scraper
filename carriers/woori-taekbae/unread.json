@@ -1,0 +1,23 @@
+{
+  "MSG": "The tracker's own text beside an error code, which is read.",
+  "ODS0[].GOODS_CNT": "How many pieces the waybill has, for which a result has no field.",
+  "ODS0[].GOODS_NM": "What is in the parcel, for which a result has no field.",
+  "ODS0[].PRICE": "The freight charge, for which a result has no field.",
+  "ODS0[].PRICE_NM": "How the freight is paid.",
+  "ODS0[].R_AGY_ID": "The delivering branch's key. The scans name the branch.",
+  "ODS0[].R_AGY_NM": "The delivering branch, which its own scans name.",
+  "ODS0[].R_AGY_TEL_NO": "The delivering branch's phone, not a courier's.",
+  "ODS0[].R_HP_NO": "The recipient's own mobile phone.",
+  "ODS0[].R_TEL_NO": "The recipient's own phone.",
+  "ODS0[].SEND_DT": "The day the parcel was booked, which its first scan gives with its hour.",
+  "ODS0[].SLIP_PK_SEQ": "The tracker's key for the waybill.",
+  "ODS0[].S_AGY_ID": "The collecting branch's key. The scans name the branch.",
+  "ODS0[].S_AGY_NM": "The collecting branch, which its own scans name.",
+  "ODS0[].S_AGY_TEL_NO": "The collecting branch's phone.",
+  "ODS0[].S_TEL_NO": "The sender's phone.",
+  "ODS0[].TRACKING_DTL[].SCAN_AGY_ID": "The key of the branch, whose name is read as the place.",
+  "ODS0[].TRACKING_DTL[].SCAN_AGY_TEL_NO": "The phone of the branch that scanned the parcel.",
+  "ODS0[].TRACKING_DTL[].SCAN_NO": "The label of the scanned piece: the waybill and a piece's count.",
+  "ODS0[].TRACKING_DTL[].SCAN_USER_ID": "The key of the scanner or its user.",
+  "ODS0[].TRACKING_DTL[].SCAN_USER_NM": "Who made the scan: a branch, a terminal's scanner, the shipper or a member of staff, without a word on which."
+}

@@ -62,7 +62,7 @@ describe('Zhenna Supply Chain tracking lookup', () => {
     const result = parseZhenna(fixture('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, Door/Yard.', last_update: null, last_update_local: '2026-06-24T16:00:00', expected_delivery: null,
-      destination_country: 'US' });
+      origin_country: 'CN', destination_country: 'US' });
     // GOFO's scans are copied without its number: no hand-off.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');

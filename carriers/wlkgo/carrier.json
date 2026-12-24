@@ -28,7 +28,10 @@
   "capabilities": [
     "history",
     "location",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "https://delivery.wlkgo.com/V1/DeliveryQuery.aspx",

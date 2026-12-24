@@ -1,0 +1,13 @@
+{
+  "data[].aging": "The days the parcel has been under way, counted by the platform: no field holds them.",
+  "data[].destination_country_enname": "The name of the destination country, whose code is read.",
+  "data[].destination_country_name": "The name of the destination country, whose code is read.",
+  "data[].details[].tbs_id": "The platform's internal key of the row.",
+  "data[].details[].trk_id": "The platform's internal key of the row.",
+  "data[].details[].track_status": "The group of the row's code: the row's code and wording are read.",
+  "data[].details[].track_status_cnname": "The Chinese name of the group of the row's code: the row's wording is read.",
+  "data[].details[].track_status_enname": "The English name of the group of the row's code: the row's wording is read.",
+  "data[].pod_url": "The address of the proof-of-delivery picture.",
+  "data[].shipper_hawbcode": "The shop's own reference of the order.",
+  "data[].track_status*": "The parcel's state as the platform sums it up, which repeats the newest row's."
+}

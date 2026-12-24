@@ -28,7 +28,12 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "pickup_point",
+    "pickup_code",
+    "delivery_carrier",
+    "delivery_tracking_number"
   ],
   "portal": {
     "searchUrl": "http://www.manco-logistics.com/h-col-122.html",
@@ -51,12 +56,12 @@
       "provider_code",
       "pickup_point",
       "pickup_point_address",
-      "partner_tracking_number"
+      "partner_tracking_number",
+      "driver_name",
+      "pickup_code"
     ],
     "discarded": [
-      "driver_name",
-      "driver_phone",
-      "pickup_code"
+      "driver_phone"
     ],
     "unavailable": [
       "weight",

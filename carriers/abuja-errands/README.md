@@ -27,8 +27,9 @@ and the example in that message is not a sample, so there is no rule.
 - Statuses are the codes the page's script colours, staged by the adapter's map; the page shows each code as words,
   and so does the adapter.
 - A time with an offset is kept as an instant; one without is kept as a wall clock.
-- The remarks a dispatcher writes beside a status change are free text that can name people, and are left out, as
-  are the pickup and delivery towns, which the result has no place for.
+- The delivery's town and state are the recipient's address, as far as the reply gives it. The pickup's are the
+  sender's, which the result has no place for, and the remarks a dispatcher writes beside a status change are free
+  text that can name people: both are left out.
 - No public number is known, so the shipment reply is checked against synthetic replies in the shape the page's
   script reads.
 

@@ -1,0 +1,7 @@
+{
+  "data.event[].eventdetail[].referenceNo": "The customer's own reference of the order, on every row again.",
+  "data.event[].eventdetail[].shipmentType": "The kind of transport a row belongs to, 快递 on every one.",
+  "data.event[].eventdetail[].visibility": "A level of visibility in Xiong Da's own system, whose meaning the page doesn't give.",
+  "data.event[].mileStones[].*": "A step of the progress rail: a row of the history again, with its code, its time and its drawing.",
+  "data.event[].waybillInfoList[].visibility": "A level of visibility in Xiong Da's own system, whose meaning the page doesn't give."
+}

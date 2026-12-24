@@ -43,6 +43,8 @@ describe('Yaoqi Logistics guest adapter', () => {
     expect(result).toMatchObject({ courier_name: expect.any(String), courier_phone: expect.stringMatching(/^1\d{10}$/) });
     expect(viewerText(result)).not.toMatch(/如有疑问|电联|\[\p{Script=Han}|安徽|\d{7,}/u);
     expect(viewerText(result)).not.toContain(result.courier_name!);
+    expect(result.receiver_address).toBe('安徽合肥');
+    expect(parseYaoqi(page('delivered.html').replace('安徽合肥', ''), DELIVERED)).not.toHaveProperty('receiver_address');
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {

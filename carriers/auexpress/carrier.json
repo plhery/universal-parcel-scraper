@@ -32,7 +32,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "origin_country",
+    "service_name",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.auexpress.com/tracking?OrderId={trackingNumber}",
@@ -56,16 +59,16 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "origin",
+      "service_name",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "departure_date",
-      "origin",
       "destination",
       "weight",
       "recipient_verification",
-      "service_name",
-      "delivery_tracking_number",
       "transit_time",
       "notices"
     ],

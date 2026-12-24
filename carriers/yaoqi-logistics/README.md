@@ -21,8 +21,9 @@ taken out of the wording; the courier on the round with their phone is a result 
 ## Limitations
 
 Waybills are twelve digits, a shape many Chinese carriers share, so the carrier is never detected
-and needs explicit selection. The header's origin, destination, piece count and delivery time are
-left out; the delivery time is the signing row's clock.
+and needs explicit selection. The header's destination, a province and town, is the
+recipient's address. Its origin, piece count and delivery time are left out; the delivery time is the
+signing row's clock.
 
 ## Links
 

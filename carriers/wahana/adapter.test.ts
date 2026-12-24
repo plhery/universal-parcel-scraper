@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WahanaTracker, wahanaQuestionTarget } from './adapter.js';
 import { normalizeWahanaNumber, parseWahana } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'Q7ZX0812';
 const row = (text: string, at = '2026-07-04 10:20:30') => `<div class="row"><div class="list-left"></div><div class="col-10 col-md-11"><div class="font-size14 font-bold">${text}</div><div class="font-size12 font-light">${at}</div></div></div>`;
@@ -12,7 +13,7 @@ const challenge = () => ({ session: 'synthetic.verification.session.0000000001',
 const png = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 describe('Wahana history', () => {
-  it('keeps the complete newest-first history and carrier wall clocks without recipient details', () => {
+  it('keeps the complete newest-first history and carrier wall clocks, the signer only in their field', () => {
     const result = parseWahana(page(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_update: null, last_update_local: '2026-07-04T10:20:30', last_status_text: 'Diterima oleh penerima' });
@@ -20,8 +21,23 @@ describe('Wahana history', () => {
       { local_time: '2026-07-04T10:20:30', description: 'Diterima oleh penerima', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-07-03T09:00:00', description: 'Diterima di fasilitas Example Hub', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.signed_by).toBe('PRIVATE');
+    expect(viewerText(result)).not.toContain('PRIVATE');
     expect(result).not.toHaveProperty('history_truncated');
+  });
+
+  it('reads the masked recipient and their town, who took the parcel and the courier on the round', () => {
+    const party = (label: string, name: string, phone = '') => `<div class="col-5"><div class="font-size10 font-light">${label}</div><div class="font-size14 font-bold lh-16">${name}</div><div class="font-size10 font-light">${phone}</div></div>`;
+    const parties = `<div class="row">${party('Pengirim', 'T****', '0811****')}${party('Penerima', 'C** P****', '0812****')}</div><div class="row">${party('Asal', 'Kota Asal')}${party('Tujuan', 'Kota Tujuan')}</div>`;
+    const full = page(row('Proses pengantaran oleh kurir WAHANA Kota Contoh, Kurir Contoh'), NUMBER, row('Diterima oleh Bpk Budi Contoh (satpam) (Diwakilkan)'))
+      .replace('PRIVATE phone and address', parties);
+    const result = parseWahana(full, NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'C** P****', receiver_address: 'Kota Tujuan', signed_by: 'Bpk Budi Contoh (satpam)', courier_name: 'Kurir Contoh' });
+    expect(result).not.toHaveProperty('sender_name');
+    expect(viewerText(result)).not.toMatch(/Budi|satpam|Kurir Contoh|P\*\*|Tujuan|08\d\d/);
+    const bare = parseWahana(page(row('Proses pengantaran oleh kurir WAHANA Kota Contoh'), NUMBER, row('Diterima di fasilitas Example')), NUMBER);
+    for (const field of ['receiver_name', 'receiver_address', 'signed_by', 'courier_name']) expect(bare).not.toHaveProperty(field);
+    expect(parseWahana(full.replace('C** P****', '*****'), NUMBER)).not.toHaveProperty('receiver_name');
   });
 
   it('removes courier names and keeps unmapped wordings unresolved', () => {

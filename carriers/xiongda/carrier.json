@@ -34,7 +34,9 @@
     "offset_timestamps",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "origin_country",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.xdint.com/no/EmmisTrack.aspx?no={trackingNumber}",
@@ -44,20 +46,23 @@
       "status",
       "history",
       "location",
-      "progress_rail"
+      "progress_rail",
+      "origin_country",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "destination_country"
+      "destination_country",
+      "origin_country",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "customer_reference",
-      "flight",
-      "origin_country"
+      "flight"
     ],
     "unavailable": [
       "eta",

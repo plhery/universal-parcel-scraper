@@ -27,7 +27,8 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by"
   ],
   "portal": {
     "url": "https://online.amaldist.com.au/track/?item={trackingNumber}",
@@ -41,11 +42,11 @@
       "signature"
     ],
     "scraped": [
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
       "driver_name",
-      "signatory",
       "signature"
     ],
     "unavailable": [

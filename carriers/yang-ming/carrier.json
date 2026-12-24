@@ -25,7 +25,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight",
+    "origin_country",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.yangming.com/en/ebusiness/cargo_tracking",
@@ -38,24 +41,25 @@
       "origin",
       "destination",
       "vehicle",
-      "eta"
+      "eta",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight",
+      "origin",
+      "destination"
     ],
     "discarded": [
-      "origin",
-      "destination",
       "vehicle",
       "eta"
     ],
     "unavailable": [
       "sender_name",
       "recipient_name",
-      "proof_of_delivery",
-      "weight"
+      "proof_of_delivery"
     ]
   },
   "links": [

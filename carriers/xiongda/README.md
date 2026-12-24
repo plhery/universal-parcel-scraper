@@ -27,10 +27,10 @@ the tracking page of its site, xdint.com, asks.
   row in another country of one clock on that country's. A US row is on its state's clock when its city names a
   state of one clock; otherwise, and for a row without a country, as UPS's copied scans are, it keeps its wall
   clock alone. The city 市辖区, or its pinyin, names no place and is left out.
-- A note that names who signed or a phone is cut before it.
+- A note that names who signed or a phone is cut before it. Who signed is a result field.
 - The reply names the delivering carrier's number only for some orders. UPS and its number become the delivery
   carrier and number when the reply names UPS and one valid `1Z` number.
-- The waybill's `destinationCountry` gives the destination. Its flight, air waybill and the progress rail's
+- The waybill's `originCountry` and `destinationCountry` give both countries. Its flight, air waybill and the progress rail's
   milestones are left out.
 
 ## Limitations

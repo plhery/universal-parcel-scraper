@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeXdNumber, parseXdPage, XD_PAGE, xdFormState, xdStage, XdTracker, xdWording } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -20,7 +21,7 @@ ${rows.map(([clock, text]) => `<li><dd><i class="iconfont icon-radiobox"></i></d
 </ul></div></div>`;
 
 describe('XD Express pages', () => {
-  it("reads the public sample's rows newest first, without couriers, phones or the parcel point's address", () => {
+  it("reads the public sample's rows newest first, without couriers, phones or the parcel point's address in the words", () => {
     const result = parseXdPage(delivered, NUMBER);
     expect(result.events!.map(({ local_time, description, provider_code, location, stage, stage_source }) =>
       [local_time, description, provider_code ?? null, location ?? null, stage ?? null, stage_source ?? null])).toEqual([
@@ -45,8 +46,23 @@ describe('XD Express pages', () => {
     ]);
     expect(result).toEqual({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', provider_code: '已投递',
       last_status_text: '【代收点】您的快件已投递，收件人凭取件码在【粮贸大厦韵达快递超市】领取', last_update: null, last_update_local: '2026-11-21T09:09:00',
-      expected_delivery: null, events: result.events });
-    expect(JSON.stringify(result)).not.toMatch(/示例|\d{5,}|7790085758048|上饶市 CN/u);
+      expected_delivery: null, delivery_tracking_number: '7790085758048', origin_country: 'AU', destination_country: 'CN', receiver_address: '上饶市',
+      courier_name: '示例乙', pickup_point: '粮贸大厦韵达快递超市', events: result.events });
+    expect(viewerText(result)).not.toMatch(/示例乙|1\d{10}|上饶市/u);
+  });
+
+  it('reads the courier with their phone, the signer, the parcel point and its code from the whole sentence', () => {
+    const round = ['2026-11-20 14:50', '【示例市】示例分部 快递员 示例甲(13800000000) 正在为您派送'] as const;
+    const signed = parseXdPage(page([round, ['2026-11-20 18:00', '已签收，签收人：示例丙，如有疑问请电联：13900000000']]), NUMBER);
+    expect(signed).toMatchObject({ current_stage: 'delivered', courier_name: '示例甲', courier_phone: '13800000000', signed_by: '示例丙' });
+    expect(viewerText(signed)).not.toMatch(/示例[甲丙]|1[38]\d{9}/u);
+    const waiting = parseXdPage(page([['2026-11-20 18:00', '【代收点】您的快件已暂存至示例超市，取件码：1-2-3456，请及时领取签收']]), NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例超市', pickup_code: '1-2-3456' });
+    expect(viewerText(waiting)).not.toContain('1-2-3456');
+    const bare = parseXdPage(page([['2026-11-05 10:14', '司机收件成功']]), NUMBER);
+    for (const field of ['courier_name', 'courier_phone', 'signed_by', 'pickup_point', 'pickup_code', 'delivery_tracking_number', 'origin_country', 'destination_country', 'receiver_address']) {
+      expect(bare).not.toHaveProperty(field);
+    }
   });
 
   it('takes out asides, couriers, phones and advice', () => {

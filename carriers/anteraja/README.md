@@ -13,8 +13,10 @@ after an image CAPTCHA; both return the same shipment activity.
 The reply must repeat the whole waybill. Carrier scan codes set known stages; unknown codes
 remain unstaged. Short Indonesian status wording excludes courier and recipient names.
 Only hub-labelled facility scans retain their location. Times have no offset and stay local;
-the server's order is preserved when clocks tie. Names, addresses, booking references and
-payment details are discarded.
+the server's order is preserved when clocks tie. The recipient's name is read as the reply masks
+it, and who took the parcel, with their relation, from the delivery's message. The reply hides the
+recipient's address and phone; the sender's masked name, the booking reference and the payment
+details are discarded, and the weight, which has no unit.
 
 ## Limitations
 

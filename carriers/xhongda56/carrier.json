@@ -29,7 +29,8 @@
     "history",
     "location",
     "offset_timestamps",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "http://www.xhongda56.com/",

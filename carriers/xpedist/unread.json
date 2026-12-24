@@ -1,0 +1,13 @@
+{
+  "estimatedDelivery": "The hour of the delivery without its day.",
+  "packageDetails.dimensions": "Dimensions without a unit, on the page too.",
+  "packageDetails.packageType": "The kind of shipment, documents or a parcel, for which a result has no field.",
+  "packageDetails.weight": "A weight without a unit, on the page too.",
+  "recipient.email": "The recipient's own e-mail address.",
+  "recipient.phone": "The recipient's own phone.",
+  "sender.address": "The sender's address.",
+  "sender.email": "The sender's e-mail address.",
+  "sender.phone": "The sender's phone.",
+  "timeline[].id": "The tracker's key for the step.",
+  "timeline[].location": "The pickup or delivery address of the step, which the page fills with a note when it has none. The recipient's own address is read."
+}

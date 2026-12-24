@@ -1,0 +1,6 @@
+{
+  "content[].detail.receiver.address": "The recipient's address, which the reply shows as stars alone.",
+  "content[].detail.receiver.phone": "The recipient's own phone, which the reply shows as stars alone.",
+  "content[].detail.sender.name": "The sender's name, which the reply gives with stars in it.",
+  "content[].detail.weight": "A weight without a unit."
+}

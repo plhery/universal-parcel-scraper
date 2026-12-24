@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, XIONGDA_SITE, XiongdaTracker, xiongdaLookupUrl } from './adapter.js';
 import { normalizeXiongdaNumber, parseXiongda, xiongdaRemark, xiongdaZone } from './parser.js';
 import { statusMap, updateWords, xiongdaStage } from './status.js';
@@ -132,7 +133,10 @@ describe('Xiong Da tracking lookup', () => {
     expect(xiongdaRemark('10-21 美国时间，进口清关放行，预计1-3个工作日提货交付')).toBe('10-21 美国时间，进口清关放行，预计1-3个工作日提货交付');
     const signed = parseXiongda(body(withRow({ code: '2115', activity: '妥投', remark: 'Delivered, DELIVERED, Signed by: SYNTHETIC NAME' })), NUMBER, READ_AT);
     expect(signed.events![0]!.description).toBe('妥投 Delivered, DELIVERED');
-    expect(JSON.stringify(signed)).not.toMatch(/SYNTHETIC/);
+    expect(signed.signed_by).toBe('SYNTHETIC NAME');
+    expect(viewerText(signed)).not.toMatch(/SYNTHETIC/);
+    expect(parseXiongda(body(withRow({ code: '2115', activity: '妥投', remark: '已签收，签收人：示例甲' })), NUMBER, READ_AT).signed_by).toBe('示例甲');
+    expect(parseXiongda(body(withRow({})), NUMBER, READ_AT)).not.toHaveProperty('signed_by');
   });
 
   it('reads the empty order under the number asked as not found, and anything else as inconclusive', async () => {

@@ -17,12 +17,14 @@ const NUMBER = /<span>\s*Broj pošiljke:\s*([^<]{1,64}?)\s*<\/span>/;
 const STATUS = /<div class="pracenje-result-status"[^>]*>([^<]{1,200})<\/div>/;
 // "24-09-26 16:34": day, month, two-digit year and minutes on Belgrade's clock.
 const STEP = /<div class="pracenje-track-title_v2">([^<]{1,200})<\/div>\s*<div class="pracenje-track-vrijeme_v2">\s*(\d{2})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d)\s*<\/div>/;
+// The parties beside the scans, each a label and a value: Primalac, Adresa primaoca, Pošiljalac.
+const PARTY = /<div class="pracenje-result-label">([^<]{1,60})<\/div>\s*<div class="pracenje-result-value">([^<]{0,300})<\/div>/g;
 const MAX_STEPS = 100;
 
 /**
  * The tracker's page for one shipment number: the number it found, the current status, the
  * recipient, the recipient's address and the sender, and the scans newest first, each with its
- * wording and minute on Belgrade's clock. The parties are left out. A page saying the number
+ * wording and minute on Belgrade's clock. The page cuts the recipient's name and street. A page saying the number
  * was not found, for the number asked, is a shipment X Express does not know.
  */
 export function parseXExpressRs(html: string, raw: string): CarrierResult {
@@ -60,7 +62,12 @@ export function parseXExpressRs(html: string, raw: string): CarrierResult {
   const newest = events[0];
   if (!newest && !current) throw new SchemaError(PROVIDER, 'X Express Serbia returned a shipment without a status or scans');
   const stage = newest ? newest.stage as ReturnType<typeof xExpressRsStage> : xExpressRsStage(current);
+  const parties = new Map([...result.matchAll(PARTY)].map(([, label, value]) => [textFromHtml(label, 60), textFromHtml(value, 300)]));
+  const receiver = parties.get('Primalac'), sender = parties.get('Pošiljalac');
+  // "Uli..., Grad": the street, then the town on the last line.
+  const address = (parties.get('Adresa primaoca') ?? '').replace(/,\s*([^,]+)$/, '\n$1');
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest?.description ?? current, last_update: null,
-    ...(newest ? { last_update_local: newest.local_time! } : { summary_only: true }), events };
+    ...(newest ? { last_update_local: newest.local_time! } : { summary_only: true }),
+    ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), events };
 }

@@ -4,6 +4,7 @@ import { isValidUpsTrackingNumber } from '../../core/detection/ups.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { namedSigner } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
@@ -27,6 +28,8 @@ const US_PLACE = /^[A-Za-z][A-Za-z .'-]{1,40},\s*([A-Z]{2})(?:\s*,\s*(?:US|USA))
 const SPLIT_STATES = new Set(['AK', 'AZ', 'FL', 'ID', 'IN', 'KS', 'KY', 'MI', 'ND', 'NE', 'NV', 'OR', 'SD', 'TN', 'TX']);
 // Where a note turns to a person: who signed or received the parcel, or a phone.
 const PERSONAL = /[\s,，;；:：]*(?:\b(?:signed (?:for )?by|received by|signer|signature)\b|签收人|签收者|收件人|签字|(?<![\d-])(?:1[3-9]\d{9}|\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4})(?![\d-]))/iu;
+// Who took the parcel, in a note UPS or the firm wrote: "Signed by: …".
+const SIGNED_BY = /\b(?:signed (?:for )?by|received by)\s*[:：]?\s*(\p{L}[^,，;；:：\d]{1,60})/iu;
 const UPS = /\bUPS\b/;
 const UPS_NUMBER = /\b1Z[0-9A-Z]{16}\b/g;
 
@@ -130,10 +133,10 @@ export function xiongdaHandoff(order: Json, number: string): Pick<CarrierResult,
   return ups && !more.length ? { delivery_carrier: 'ups', delivery_tracking_number: ups } : {};
 }
 
-/** The country the waybill says it flies to, as an ISO code. */
-function destinationOf(order: Json): string | null {
+/** A country the waybill gives, where it leaves or where it flies to, as an ISO code. */
+function countryOf(order: Json, name: 'originCountry' | 'destinationCountry'): string | null {
   const fields = Array.isArray(order.waybillInfoList) ? order.waybillInfoList.filter(isObject) : [];
-  const value = clean(fields.find((field) => field.fieldName === 'destinationCountry')?.fieldValue, 8).toUpperCase();
+  const value = clean(fields.find((field) => field.fieldName === name)?.fieldValue, 8).toUpperCase();
   return /^[A-Z]{2}$/.test(value) && countryCode(value) === value ? value : null;
 }
 
@@ -148,6 +151,7 @@ export function parseXiongda(body: string, raw: string, readAt = Date.now()): Ca
   const order = orderOf(body, number);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const signers = new Map<CarrierEvent, string>();
   for (const row of order.eventdetail as unknown[]) {
     if (!isObject(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const local = wallClock(row.eventTime);
@@ -164,7 +168,7 @@ export function parseXiongda(body: string, raw: string, readAt = Date.now()): Ca
     const zoned = xiongdaZone(town, country);
     const instant = zoned && firstOccurrence(DateTime.fromISO(local, { zone: zoned.zone }));
     const staged = xiongdaStage(code, description);
-    events.push({
+    const event: CarrierEvent = {
       ...(zoned && instant && instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: zoned.zone, time_zone_basis: zoned.basis } : {}),
       local_time: local,
@@ -172,13 +176,19 @@ export function parseXiongda(body: string, raw: string, readAt = Date.now()): Ca
       description,
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    events.push(event);
+    const remark = clean(row.remark, 500);
+    const signer = staged?.stage === 'delivered' ? SIGNED_BY.exec(remark)?.[1]?.trim() ?? namedSigner(remark) : '';
+    if (signer) signers.set(event, signer);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const destination = destinationOf(order);
+  const origin = countryOf(order, 'originCountry');
+  const destination = countryOf(order, 'destinationCountry');
+  const signer = stage === 'delivered' ? [...signers.values()][0] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source } : {}),
@@ -186,7 +196,9 @@ export function parseXiongda(body: string, raw: string, readAt = Date.now()): Ca
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(origin ? { origin_country: origin } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...xiongdaHandoff(order, number),
     events,
   };

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, WOORI_LOOKUP } from './adapter.js';
 import { normalizeWooriNumber, parseWoori, wooriClock } from './parser.js';
 import { statusMap, wooriStage } from './status.js';
@@ -129,7 +130,17 @@ describe('Woori Taekbae replies', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps the customers, the phones, the goods and the scan’s user out of the result', () => {
+  it('reads the sender, and the recipient with their address, but no customer’s phone', () => {
+    const named = parseWoori(delivered((_payload, shipment) => Object.assign(shipment, { S_CUST_NM: '예시상사', S_TEL_NO: '02-000-0001',
+      R_CUST_NM: '홍예시', R_TEL_NO: '02-000-0002', R_HP_NO: '010-0000-0003', R_ZIP_CD: '00001', R_ZIP_ADDR: '경남 예시시 예시로 1 101호' })), SAMPLE);
+    expect(named).toMatchObject({ sender_name: '예시상사', receiver_name: '홍예시', receiver_address: '경남 예시시 예시로 1 101호\n00001' });
+    expect(JSON.stringify(named)).not.toMatch(/000-000/);
+    expect(viewerText(named)).not.toMatch(/홍예시|예시로/);
+    const nameless = parseWoori(delivered((_payload, shipment) => Object.assign(shipment, { S_CUST_NM: '', R_CUST_NM: null, R_ZIP_CD: '', R_ZIP_ADDR: ' ' })), SAMPLE);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(nameless).not.toHaveProperty(field);
+  });
+
+  it('keeps the phones, the goods and the scan’s user out of the result', () => {
     const text = JSON.stringify(parseWoori(fixture('delivered'), SAMPLE));
     const shipment = (JSON.parse(fixture('delivered')) as { ODS0: Json[] }).ODS0[0]!;
     const scans = shipment.TRACKING_DTL as Json[];
@@ -140,7 +151,7 @@ describe('Woori Taekbae replies', () => {
       .map(String).filter((value) => value.length > 3)) {
       expect(text, value).not.toContain(value);
     }
-    expect(text).not.toMatch(/redacted|SCAN_|S_CUST|R_CUST|\d{9,}/);
+    expect(text).not.toMatch(/SCAN_|S_CUST|R_CUST|\d{9,}/);
     // A person's name in the scan's user never shows; a place keeps no phone number and is dropped when it names a person.
     const result = parseWoori(withScans(
       scan('집하상차', '20250424154144', { SCAN_USER_NM: '홍길동', SCAN_AGY_NM: '예시지점(010-0000-0000)' }),

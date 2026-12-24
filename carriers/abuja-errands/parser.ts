@@ -8,6 +8,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { abujaErrandsStage } from './status.js';
 
@@ -101,6 +102,10 @@ export function parseAbujaErrandsReply(body: unknown, raw: string): CarrierResul
   const delivered = stage === 'delivered' ? clock(data.actual_delivery_at)?.time ?? null : null;
   const estimate = stage === 'delivered' ? null : clock(data.estimated_delivery_at);
   const latest = events[0];
+  // The town and the state, all the reply says of where the parcel goes.
+  const destination = isRecord(data.delivery_destination) ? data.delivery_destination : {};
+  const town = [destination.city, destination.state].map((part) => typeof part === 'string' ? clean(part, 80) : '')
+    .filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -110,6 +115,7 @@ export function parseAbujaErrandsReply(body: unknown, raw: string): CarrierResul
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: estimate?.time ?? estimate?.local_time ?? null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

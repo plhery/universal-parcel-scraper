@@ -30,6 +30,16 @@ describe('AuExpress replies', () => {
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
+  it('reads the service, the origin’s country and the domestic courier’s number, and leaves out what is empty', () => {
+    expect(parseAuExpressReply(found, NUMBER)).toMatchObject({ origin_country: 'AU', service_name: 'Express', delivery_tracking_number: 'TR1000000001' });
+    const rows = [row('2026-03-04 22:10:00', 'Departed from Sydney')];
+    // A parcel asked by its transfer number has no other.
+    for (const fields of [{ Origin: '', ShipmentMethod: null }, { OrderId: 'ZH10000000002', TransferOrderId: NUMBER }, { TransferOrderId: NUMBER }]) {
+      const result = parseAuExpressReply(answer({ TrackList: rows, ...fields }), NUMBER);
+      for (const name of ['origin_country', 'service_name', 'delivery_tracking_number']) expect(result, name).not.toHaveProperty(name);
+    }
+  });
+
   it('stages a shipment by its rows, and takes a reply naming the number as its transfer number', () => {
     const rows = [row('2026-03-04 22:10:00', 'Departed from Sydney'), row('2026-03-05 08:00', 'Out for delivery', 'Shanghai')];
     expect(parseAuExpressReply(answer({ TrackList: rows }), NUMBER))

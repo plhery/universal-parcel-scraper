@@ -34,8 +34,9 @@ is inconclusive. Alternative numbers keep their case, which the tracker may need
   state instead, and so does the adapter.
 - An event's time is its wall clock in `local_time`: the API states no zone.
 - The order's delivery estimate is a day, read until the parcel is delivered.
-- Only the events, their places and the estimate are read. The order carries more, the recipient's
-  details among them; the parser leaves all of it in the reply.
+- The recipient's town and state, which the tracker shows as the destination, and the shop the
+  order comes from are read. No archived reply or script of the tracker shows the recipient's name or
+  street, so neither is read.
 
 ## Limitations
 

@@ -31,7 +31,9 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://anteraja.id/tracking/{trackingNumber}",
@@ -44,18 +46,20 @@
       "location",
       "service_name",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "service_name"
+      "service_name",
+      "recipient_name",
+      "signatory"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name"
+      "sender_name"
     ],
     "unavailable": [
       "offset_timestamps",

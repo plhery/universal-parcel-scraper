@@ -1,0 +1,8 @@
+{
+  "exception.message": "The sentence of an error the app answers with instead of a shipment.",
+  "exception.name": "The name of an error the app answers with instead of a shipment.",
+  "exception.specificType": "The kind of an error the app answers with instead of a shipment.",
+  "manifest.urlVersions./Tracking/scripts/Tracking.controller.js": "The version of a script of the tracking app that the lookup doesn't need.",
+  "manifest.versionToken": "The version of the tracking app's build, which the adapter reads from the app's version file.",
+  "rolesInfo": "The rights the app gives its anonymous visitor."
+}

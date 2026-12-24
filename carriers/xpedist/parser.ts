@@ -28,12 +28,23 @@ const OFFSET_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|challenges\.cloudflare\.com/i;
 // Codes of a courier's work on the order, after which a new pending step waits for another courier.
 const COURIER_WORK: ReadonlySet<string> = new Set(['confirmed', 'in_transit', 'picked_up', 'absent', 'retur']);
+// "N/A" and a template's empty value, which the page doesn't show either.
+const NOTHING = /^N\/A$|null|undefined/i;
 const SERVICES: Readonly<Record<string, string>> = {
   standard: 'Standard', express: 'Express', instantRetur: 'Retur Instant', weekend: 'Weekend', concierge: 'Concierge',
   'ultra-fast': 'Livrare ultra rapidă', nightdelivery: 'Livrare de noapte',
 };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+
+/** A value of the package, the sender or the recipient, as the page shows it. */
+const shown = (row: Record<string, unknown>, key: string, max = 200) => {
+  const value = text(row[key], max);
+  return NOTHING.test(value) ? '' : value;
+};
+/** A party's name, with a firm's own after its contact. */
+const partyName = (party: Record<string, unknown>) =>
+  [...new Set([shown(party, 'name'), party.type === 'company' ? shown(party, 'companyName') : ''])].filter(Boolean).join(', ');
 
 function base64Digits(code: string): string | null {
   let decoded: string;
@@ -195,7 +206,7 @@ export function parseXpedistReply(body: string, raw: string, httpStatus = 200): 
     const time = stepTime(step.timestamp);
     const { stage, return_state, title } = reading(status, course);
     course = after(course, status);
-    // A step's place is a pickup or delivery address, the sender's or the recipient's: it is not kept.
+    // A step's place is a pickup or delivery address: the recipient's is read from the recipient.
     events.push({ ...(time ? { time } : {}), description: title, provider_code: status,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(return_state ? { return_state } : {}) });
   }
@@ -207,6 +218,10 @@ export function parseXpedistReply(body: string, raw: string, httpStatus = 200): 
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const latest = events[0]!;
   const service = typeof reply.packageDetails.service === 'string' ? SERVICES[reply.packageDetails.service] : undefined;
+  const sender = partyName(reply.sender);
+  const receiver = partyName(reply.recipient);
+  // "Strada Model 2, Cluj-Napoca": the street, then the town on the last line.
+  const address = shown(reply.recipient, 'address', 300).replace(/,\s*([^,]+)$/, '\n$1');
   return {
     status: parcel.stage ? languageStageStatus(parcel.stage) : 'unknown',
     ...(parcel.stage ? { current_stage: parcel.stage, current_stage_source: 'carrier_map' } : {}),
@@ -215,6 +230,9 @@ export function parseXpedistReply(body: string, raw: string, httpStatus = 200): 
     last_update: events.find((event) => event.time)?.time ?? null,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

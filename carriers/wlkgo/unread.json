@@ -1,0 +1,5 @@
+{
+  "packages[].logisticProviderID": "WLKGO's own code as the carrier of its package.",
+  "packages[].logisticProviderName": "WLKGO's own name as the carrier of its package.",
+  "packages[].tracks[].tel": "The phone of the member of staff who made the scan; the courier's is in the text of the round's row."
+}

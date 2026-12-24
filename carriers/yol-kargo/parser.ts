@@ -111,7 +111,7 @@ function wallClock(date: string, time: string): string {
 
 /**
  * Yol Kargo's page for one shipment: its movements, oldest first, each naming the barcode. The
- * recipient's masked name, the goods and the proof-of-delivery picture are not read.
+ * recipient's name is read as the page masks it; the goods and the proof-of-delivery picture are not read.
  */
 export function parseYolShipment(html: string, raw: string): CarrierResult {
   const number = normalizeYolNumber(raw);
@@ -157,11 +157,14 @@ export function parseYolShipment(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const staged = events.find(event => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  // Masked, as "Ayş** ÖRN******"; stars alone name nobody.
+  const recipient = clean($('#lblAliciIsim').first().text(), 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(staged ? { current_stage: stage, current_stage_source: staged.stage_source } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
   };
 }

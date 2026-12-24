@@ -47,13 +47,15 @@
       "origin",
       "destination",
       "parcel_count",
-      "flight_schedule"
+      "flight_schedule",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "origin",

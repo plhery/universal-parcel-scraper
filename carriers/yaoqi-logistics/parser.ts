@@ -50,7 +50,7 @@ function code(description: string): string | undefined {
  * wall clocks to the minute. The header must name the whole waybill asked. A row's place is the
  * site that scanned it, followed in brackets by the site it came from or goes to, which is left
  * out. The courier's name and the phone numbers in the wording are removed from it; the courier on
- * the round is a field.
+ * the round is a field, and so is the header's destination.
  */
 export function parseYaoqi(html: string, raw: string): CarrierResult {
   const number = normalizeYaoqiNumber(raw);
@@ -83,8 +83,10 @@ export function parseYaoqi(html: string, raw: string): CarrierResult {
   // Oldest first on the page; newest first here, rows on the same minute in reverse page order.
   events.reverse().sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
+  // "目 的 地：…" in the header, a province and town.
+  const town = clean(/<span id='HeaderDes'>\s*(?:<br>)?\s*目\s*的\s*地：([^<]{0,60})<\/span>/.exec(head)?.[1] ?? '', 60);
   const stage = newest.stage as ReturnType<typeof yaoqiStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
-    ...roundCourierFields(events, (event) => sentences.get(event)), events: events.slice(0, 300) };
+    ...(town ? { receiver_address: town } : {}), ...roundCourierFields(events, (event) => sentences.get(event)), events: events.slice(0, 300) };
 }

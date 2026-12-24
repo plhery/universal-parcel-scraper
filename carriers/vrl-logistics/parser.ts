@@ -27,6 +27,8 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention
 // The ends of the progress rail: the booking day at the origin, the delivery day at the destination.
 const MARKERS = new Set(['ORIGIN', 'DESTINATION']);
 const MAX_ROWS = 500;
+// The delivery type of a consignment the recipient collects at the branch.
+const OFFICE = /^Office Delivery$/i;
 
 /** An LR (lorry receipt) number: nine or ten digits. Anything else is not a number VRL issues. */
 export function normalizeVrlNumber(raw: string): string {
@@ -147,6 +149,8 @@ export function parseVrl(html: string, raw: string): CarrierResult {
   const decider = summarized ? undefined : events.find((event) => event.stage);
   const stage = (summarized ?? decider?.stage) as Stage | undefined;
   const newest = events[0]!;
+  // A consignment for collection waits at the branch it was sent to; the page does not say when it does before the delivery.
+  const branch = stage === 'delivered' && OFFICE.test(booking.get('Delivery Type') ?? '') ? booking.get('Delivery To') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: summarized ? 'carrier_map' : decider!.stage_source! } : {}),
@@ -154,6 +158,7 @@ export function parseVrl(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(branch ? { pickup_point: branch } : {}),
     events,
   };
 }

@@ -1,0 +1,5 @@
+{
+  "data.pickup_location.city": "The town the parcel was picked up in, the sender's: no field holds it.",
+  "data.pickup_location.state": "The state the parcel was picked up in, the sender's: no field holds it.",
+  "data.status_timeline[].remarks": "Free text a dispatcher writes beside a status change: it can name people and phones, and no public reply shows its wording."
+}

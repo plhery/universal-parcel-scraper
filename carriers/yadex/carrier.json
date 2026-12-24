@@ -28,7 +28,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "http://yadex.com.cn:9000/",

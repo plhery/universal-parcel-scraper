@@ -1,0 +1,6 @@
+{
+  "context": "The step of the tracker's own program that failed, in the error it answers an unknown waybill with.",
+  "level": "The severity the tracker's own program gives the error it answers an unknown waybill with.",
+  "service": "The name of the tracker's own program, in the error it answers an unknown waybill with.",
+  "timestamp": "When the tracker answered the lookup with its error, not a time of the shipment."
+}

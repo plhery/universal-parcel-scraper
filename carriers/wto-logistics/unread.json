@@ -1,0 +1,10 @@
+{
+  "[].fLatitude": "The map point of the scan, whose place the row names.",
+  "[].fLongitude": "The map point of the scan, whose place the row names.",
+  "[].fk_order_id": "WTO's key for the order.",
+  "[].iStatus": "A code that is the same on every row; the wording tells the scan.",
+  "[].iTransportType": "A code for the transport on some rows, whose meaning the page doesn't give.",
+  "[].id": "WTO's key for the row.",
+  "[].sOperatorName": "A made-up value of a test: the reply leaves it empty, and an operator needn't be the courier on the round, whom the wording names.",
+  "[].sOperatorTel": "A made-up value of a test: the reply leaves it empty, and an operator needn't be the courier on the round, whom the wording names."
+}

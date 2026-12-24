@@ -33,8 +33,8 @@ No key, account or CAPTCHA is needed.
 - A shipment Aras Kargo carries comes back as Aras Kargo's result, with `delivery_carrier` and
   `delivery_tracking_number` naming it. It keeps what that adapter keeps, such as the places,
   the planned day and the masked recipient.
-- On Yol Kargo's own page, the recipient's masked name, the goods and the proof-of-delivery
-  picture are not read.
+- On Yol Kargo's own page, the recipient's name is read as the page masks it. The goods and the
+  proof-of-delivery picture are not read.
 
 ## Limitations
 

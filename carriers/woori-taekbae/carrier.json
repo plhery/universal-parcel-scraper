@@ -31,7 +31,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "http://www.honamlogis.co.kr/page/?pid=tracking_number",
@@ -48,13 +51,17 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "staff_details"
+      "staff_details",
+      "phone_numbers"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
@@ -62,10 +69,8 @@
       "office_contact_details",
       "order_contents",
       "parcel_count",
-      "sender_name",
-      "recipient_name",
-      "recipient_address",
-      "staff_details"
+      "staff_details",
+      "phone_numbers"
     ],
     "unavailable": [
       "eta",

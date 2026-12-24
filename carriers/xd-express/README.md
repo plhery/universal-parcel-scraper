@@ -22,9 +22,11 @@ The rows come oldest first, each a wall clock to the minute and a sentence: XD's
 clearance in China, then the Chinese courier's, quoted with its couriers' names and phones, hotlines and
 a parcel point's address. The adapter keeps each sentence without the asides in brackets, the couriers'
 names and the clauses that name a person or a phone or begin with advice, and takes the city a Chinese
-courier's row begins with as its place. It stages the rows by their scan words (`statuses.json`) before
-the shared wording rules, as the Chinese courier's collection after clearance moves the parcel on. It
-leaves out the handed-to number, the origin and the destination.
+courier's row begins with as its place. The courier on the round, who signed and the parcel point are
+result fields read from the whole sentence. It stages the rows by their scan words (`statuses.json`) before
+the shared wording rules, as the Chinese courier's collection after clearance moves the parcel on. The
+handed-to number is the delivery tracking number; the page does not name its courier, so the delivery
+carrier stays unnamed. The destination city is the recipient's address.
 
 ## Links
 

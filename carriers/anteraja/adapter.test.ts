@@ -1,25 +1,40 @@
 import { describe, expect, it, vi } from 'vitest';
 import { adapter, AnterajaTracker, normalizeAnterajaNumber, parseAnteraja } from './adapter.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '11000000000001';
 const fixture = () => ({ status: 200, info: 'OK', content: [{ awb: NUMBER,
-  detail: { waybill: NUMBER, service_code: 'REG', final_status: '250', receiver: { name: 'PRIVATE' }, sender: { address: 'PRIVATE' }, weight: 1000 },
+  detail: { waybill: NUMBER, service_code: 'REG', final_status: '250', 
+    receiver: { name: 'E*****', address: '*****', phone: '*****' }, sender: { name: 'S*** ******* ***e', address: '', phone: '' }, weight: 1000 },
   history: [
-    { tracking_code: 250, timestamp: '2026-01-03 10:20:30', message: { id: 'Delivery sukses oleh SATRIA dan paket telah diterima oleh PRIVATE.' } },
+    { tracking_code: 250, timestamp: '2026-01-03 10:20:30', message: { id: 'Delivery sukses oleh SATRIA dan paket telah diterima oleh Example Signer(Resepsionis ). Terima kasih sudah menggunakan jasa AnterAja.' } },
     { tracking_code: 334, timestamp: '2026-01-03 09:00:00', message: { id: 'Paket tiba di Hub Test City (proses transit).' } },
     { tracking_code: 332, timestamp: '2026-01-03 09:00:00', message: { id: 'Paket menuju ke Hub (proses transit).' } },
   ] }] });
 
 describe('Anteraja guest tracking', () => {
-  it('keeps facility history and local clocks without recipient details, preserving tied clocks', () => {
+  it('keeps facility history and local clocks, preserving tied clocks', () => {
     const result = parseAnteraja(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '250', service_name: 'REG',
       last_update: null, last_update_local: '2026-01-03T10:20:30' });
     expect(result.events!.map(row => row.provider_code)).toEqual(['250', '334', '332']);
     expect(result.events![1]).toMatchObject({ location: 'Test City', local_time: '2026-01-03T09:00:00', stage: 'in_transit' });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(result.delivered_at).toBeUndefined(); expect(result.weight).toBeUndefined();
+  });
+
+  it('reads the masked recipient and who took the parcel, for the owner alone, and not the sender', () => {
+    const result = parseAnteraja(fixture(), NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'E*****', signed_by: 'Example Signer (Resepsionis)' });
+    for (const value of ['E*****', 'Example Signer']) expect(viewerText(result), value).not.toContain(value);
+    expect(JSON.stringify(result)).not.toContain('S***');
+    const value = fixture(); value.content[0]!.detail.receiver.name = '*****';
+    value.content[0]!.history[0]!.message.id = 'Delivery sukses oleh SATRIA dan paket telah diterima oleh .';
+    const nobody = parseAnteraja(value, NUMBER);
+    for (const name of ['receiver_name', 'signed_by', 'sender_name']) expect(nobody).not.toHaveProperty(name);
+    // A parcel still on its way was taken by nobody.
+    const moving = fixture(); moving.content[0]!.history.shift();
+    expect(parseAnteraja(moving, NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('does not let a summary or an unknown code invent the latest state', () => {

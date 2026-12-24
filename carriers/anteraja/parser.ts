@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { anterajaStatus } from './status.js';
 
@@ -22,6 +23,12 @@ function localClock(value: unknown): string {
     if (clock.isValid && clock.toFormat('yyyy-MM-dd HH:mm:ss') === value) return value.replace(' ', 'T');
   }
   throw new SchemaError(PROVIDER, 'Anteraja returned an invalid scan clock');
+}
+
+/** Who took a delivered parcel, with their relation, as its message names them: "diterima oleh NAME (RELATION )." */
+function signerOf(message: string): string {
+  const name = clean(/\btelah diterima oleh\s+(.+?)\s*\.(?=\s*(?:Terima kasih\b|$))/iu.exec(message)?.[1], 200);
+  return /\p{L}/u.test(name) ? name.replace(/\s*\(\s*/g, ' (').replace(/\s+\)/g, ')').trim() : '';
 }
 
 /** The mobile guest reply repeats the waybill; HTTP 200 can still report a refused request. */
@@ -58,12 +65,16 @@ export function parseAnteraja(payload: unknown, raw: string): CarrierResult {
   // The guest API lists newest first, including tied clocks. Do not invent offsets or re-order ties.
   const newest = events[0]!;
   const stage = anterajaStatus(newest.provider_code!).stage;
+  const signer = stage === 'delivered' ? signerOf(((shipment.history[0] as Record<string, unknown>).message as { id: string }).id) : '';
+  // The reply masks the recipient's name, as "R*****", and hides the address and the phone.
+  const recipient = isRecord(shipment.detail.receiver) ? clean(shipment.detail.receiver.name, 200) : '';
   const service = shipment.detail.service_code;
   if (service != null && (typeof service !== 'string' || !/^[A-Z0-9_-]{1,32}$/.test(service))) throw new SchemaError(PROVIDER, 'Anteraja returned an invalid service code');
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: null,
     last_update_local: newest.local_time!, expected_delivery: null,
-    ...(service ? { service_name: service } : {}), events: events.slice(0, 100),
+    ...(service ? { service_name: service } : {}), ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
+    ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

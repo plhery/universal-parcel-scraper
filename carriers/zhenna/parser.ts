@@ -47,6 +47,7 @@ export function parseZhenna(payload: unknown, raw: string): CarrierResult {
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
+  const origin = countryCode(rtb56Text(item, 'origin_country', PROVIDER, 8));
   const channel = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   const onward = ONWARD.test(channel) && channel !== number ? channel : '';
   return {
@@ -56,6 +57,7 @@ export function parseZhenna(payload: unknown, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(origin ? { origin_country: origin } : {}),
     ...(country ? { destination_country: country } : {}),
     ...rtb56SignedBy(item, events, stage),
     ...(onward ? { delivery_tracking_number: onward } : {}),

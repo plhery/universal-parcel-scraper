@@ -30,7 +30,8 @@
     "location",
     "provider_code",
     "weight",
-    "dimensions"
+    "dimensions",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.wpglb.com/",
@@ -43,7 +44,9 @@
       "provider_code",
       "weight",
       "dimensions",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address",
+      "origin"
     ],
     "scraped": [
       "status",
@@ -51,10 +54,12 @@
       "location",
       "provider_code",
       "weight",
-      "dimensions"
+      "dimensions",
+      "recipient_address"
     ],
     "discarded": [
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "origin"
     ],
     "unavailable": [
       "eta",
@@ -64,8 +69,7 @@
       "delivery_partner",
       "delivery_tracking_number",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [],

@@ -32,7 +32,8 @@ town column only for replies of type 1, and the adapter reads it the same way. A
 digit, as a street address or a postcode would, is dropped, and a wording that goes on to name
 who signed for the parcel is cut there. The reply also counts the delivery photos, which the
 page shows only to someone who types the signer's name, and names the sender's and recipient's
-towns, which the page does not show; the adapter reads none of them.
+towns, which the page does not show. The recipient's town is the result's address; the photos
+and the sender's town are not read.
 
 A number the tracker holds nothing for gets every list empty, with no number repeated. The
 lookup posts that one number and keeps no state, so the empty reply binds it and reads as not
@@ -64,7 +65,7 @@ Post's own up to the delivery, so the adapter names no delivery partner.
 
 ## Limitations
 
-- No delivery estimate, destination country, instants or proof of delivery.
+- No delivery estimate, street, destination country, instants or proof of delivery.
 - The map and the clock reading rest on one parcel delivered within California. Other codes keep
   their wording, staged by the shared rules where they can be.
 

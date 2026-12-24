@@ -1,0 +1,8 @@
+{
+  "data[].latestTrack.*": "The newest of the order's tracks again, or the tracker's sentence that it has none.",
+  "data[].tracks[].id": "The tracker's key for the track.",
+  "data[].tracks[].orderCode": "The number asked, which the order's entry gives.",
+  "data[].tracks[].orderId": "The tracker's key for the order.",
+  "data[].tracks[].orderStep": "The number of the step, whose meaning the track query doesn't give.",
+  "msg": "The tracker's word on the lookup, whose code is read."
+}

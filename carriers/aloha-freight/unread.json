@@ -1,0 +1,9 @@
+{
+  "api[].host": "The address of the carrier's own server that answered the lookup.",
+  "api[].program": "The name of the carrier's own program that answered the lookup.",
+  "api[].result": "The program's raw reply, whose values the shipment record repeats.",
+  "api[].service": "The name of the carrier's own service that answered the lookup.",
+  "data.port": "A port under the bare label \"Port\": the page does not say whether the shipment left from it or goes to it.",
+  "data.unload_date[]": "A changed reply made up by a test.",
+  "data.vsl_vyg.name": "A changed reply made up by a test."
+}

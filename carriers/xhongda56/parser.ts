@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { namedSigner } from '../../core/result/relayed.js';
 import { parseGinfo, type GinfoRowText, type GinfoRowZone, type GinfoTenant } from '../hgd/ginfo.js';
 import { statusMap, xhongda56Stage } from './status.js';
 
@@ -17,6 +18,8 @@ const HOME = 'Asia/Shanghai';
 const STAFF = /[,，]?\s*(?:扫描员|收件员|揽件员|揽收员|派件员|派送员|快递员|操作员|司机|签收人)\s*(?:是|为)?\s*[:：]?\s*【[^【】]*】/gu;
 // Anything else that names a person or a phone, "签收人 …" or "签收人:…": the wording stops before it.
 const CONTACT = /签收人|收件人|联系人|揽件员|派件员|快递员|(?:联系)?(?:电话|手机)(?:号码?)?[:：]?\s*\d|1[3-9]\d{9}|\d{3,4}-\d{7,8}/u;
+// Who signed, at the end of the delivery's sentence: "签收录入 签收人 …", "快件已被签收，签收人:…".
+const SIGNED_BY = /签收人\s*[:：]?\s*([^\s,，;；。:：【】]{1,40})\s*$/u;
 const BRACKET = /【([^【】]{1,60})】/u;
 
 /** A waybill on Xinhongda's tracker, without spaces or hyphens. */
@@ -26,11 +29,12 @@ export function normalizeXhongda56Number(raw: string): string {
   return number;
 }
 
-/** A row's wording, without the staff who collected or delivered the parcel, the person who signed, or a phone. */
+/** A row's wording, without the staff who collected or delivered the parcel, the person who signed, or a phone, and that person's name beside it. */
 export function xhongda56Row(info: string): GinfoRowText {
   const text = info.replace(STAFF, '');
   const contact = CONTACT.exec(text);
-  return { description: (contact ? text.slice(0, contact.index) : text).replace(/[\s,，；;：:]+$/u, '').trim() };
+  const signedBy = SIGNED_BY.exec(info)?.[1] ?? namedSigner(info);
+  return { description: (contact ? text.slice(0, contact.index) : text).replace(/[\s,，；;：:]+$/u, '').trim(), ...(signedBy ? { signedBy } : {}) };
 }
 
 /**

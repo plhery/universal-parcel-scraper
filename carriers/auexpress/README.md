@@ -24,8 +24,9 @@ parcels and freight between Australia and China. Its site is auexpress.com.
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
   the route and both not-found answers.
 - The reply's `Delivered` flag is not read: the page ignores it and no found reply has shown what sets it.
-- No delivery estimate. The departure date, origin, destination, weight, ID upload, service, transfer number and
-  duration are not read.
+- No delivery estimate. The service and the domestic courier's number, which the page shows without naming the
+  courier, are read, and Australia as the origin, which the page writes after every origin town. The departure date,
+  the towns, the ID upload and the duration are not read, nor the weight, which has no unit.
 
 ## Numbers
 

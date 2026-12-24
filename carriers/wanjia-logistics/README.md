@@ -15,8 +15,11 @@ reach the server gets one `retry` in the rest of the budget. Both hosts answer o
 The scans are those of the network carrying the parcel, so their wording varies. A row has no
 scan code; the adapter names it after the phrase its wording is built around, such as 已揽收 or
 发往, and takes the region the row opens with, as `[天津市,宁河区]`, or a bracketed city, as its
-location. A row naming a partner's waybill for the last leg keeps it. The pickup code, couriers,
-collectors and phone numbers are removed, as are the lines asking the recipient to call.
+location. A row naming a partner's waybill for the last leg keeps it, and the partner and that
+waybill are the delivery carrier and number. The courier on the round, the shop or point that
+holds the parcel and the pickup code are result fields. The code, couriers, collectors and phone
+numbers are removed from the wording, as are the lines asking the recipient to call. 查件电话 gives
+the merchant's phones, which are never the courier's.
 
 ## Limitations
 

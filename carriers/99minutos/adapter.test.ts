@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ninetynineLookupUrl, NinetynineTracker } from './adapter.js';
 import { normalizeNinetynineNumber, parseNinetynine, parseNinetynineSummary, readNinetynineReply } from './parser.js';
 import { ninetynineIncident, ninetynineStage, ninetynineWording, statusMap } from './status.js';
@@ -41,7 +42,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 /** A tracker that answers every search with this reply. */
 const site = (body: () => Response = () => reply(detail())) => vi.fn<typeof fetch>().mockImplementation(async () => body());
-const summary = (name: string, number: string, fields: Reply = {}) => parseNinetynineSummary({ ...fixture(name), ...fields }, number);
+const summary = (name: string, number: string, fields: Reply = {}) => parseNinetynineSummary(Object.assign(fixture(name), fields), number);
 const rows = (result: ReturnType<typeof parseNinetynine>) => result.events!.map((event) => [event.time, event.provider_code, event.stage]);
 
 describe('99minutos tracking adapter', () => {
@@ -68,7 +69,8 @@ describe('99minutos tracking adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'El pedido fue entregado correctamente.', last_update: '2031-04-02T19:57:33Z',
-      expected_delivery: null, delivered_at: '2031-04-02T19:57:33Z',
+      expected_delivery: null, delivered_at: '2031-04-02T19:57:33Z', signed_by: 'Example Person (Titular)',
+      receiver_address: 'Avenida Inventada 99\nPueblo Ficticio', courier_name: 'Synthetic Courier',
       events: [
         { time: '2031-04-02T19:57:33Z', description: 'El pedido fue entregado correctamente.', provider_code: 'Delivery', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2031-04-02T14:10:19Z', description: 'El pedido salió de la bodega para su entrega.', provider_code: 'ToDelivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -80,10 +82,26 @@ describe('99minutos tracking adapter', () => {
         { time: '2031-04-01T15:02:11Z', description: 'Se está empacando el pedido para su envío.', provider_code: 'Created', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // Remarks, evidence, the shop's key, addresses and stations stay behind.
+    // The shop's collector, the stations and their staff, the evidence, the shop's key and the origin stay behind.
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic', 'Example Person', 'Titular', 'operario', 'EXA', 'EXB', 'Ejemplo', 'Inventada', 'Ficticio', 'hasEvidence', 'NXD']) {
+    for (const value of ['Synthetic Driver', 'operario', 'EXA', 'EXB', 'Ejemplo', 'hasEvidence', 'NXD']) {
       expect(text, value).not.toContain(value);
+    }
+  });
+
+  it('reads the destination, the courier and who took the parcel, for the owner alone', () => {
+    const history = fixture('delivered-detail');
+    const result = parseNinetynine(summary('delivered-track', DELIVERED), history, DELIVERED);
+    for (const value of ['Avenida Inventada', 'Synthetic Courier', 'Example Person']) expect(viewerText(result), value).not.toContain(value);
+    // A parcel still on its round names its courier alone, and a delivery entered without a name nobody.
+    const round = parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'ToDelivery', status: 4001, destination: { address: '' } }), history.slice(0, 8), DELIVERED);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Synthetic Courier' });
+    for (const name of ['signed_by', 'receiver_address']) expect(round).not.toHaveProperty(name);
+    expect(parseNinetynine(summary('delivered-track', DELIVERED), [{ ...history[8], metadata: { comment: ' | Example Person' } }], DELIVERED).signed_by).toBe('Example Person');
+    for (const comment of ['', 'Titular | ', 'Entregado']) {
+      const unnamed = [...history.slice(0, 6), { ...history[8], metadata: { comment } }];
+      const plain = parseNinetynine(summary('delivered-track', DELIVERED), unnamed, DELIVERED);
+      for (const name of ['signed_by', 'courier_name']) expect(plain, comment).not.toHaveProperty(name);
     }
   });
 
@@ -134,7 +152,7 @@ describe('99minutos tracking adapter', () => {
     expect(parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'Linehaul', status: 3004 }), [], DELIVERED)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'El pedido se encuentra en camino hacia el destino.', provider_code: 'Linehaul', summary_only: true,
-      last_update: null, expected_delivery: '2031-04-02', events: [],
+      last_update: null, expected_delivery: '2031-04-02', receiver_address: 'Avenida Inventada 99\nPueblo Ficticio', events: [],
     });
     const incident = parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'Warehouse', status: 8006 }), fixture('delivered-detail').slice(0, 4), DELIVERED);
     expect(incident).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,

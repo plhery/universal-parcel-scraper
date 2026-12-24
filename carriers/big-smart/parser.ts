@@ -5,8 +5,8 @@
  * (`status_code`), the station it left or reached (`origin_facility`, `destiny_facility`) and a wall
  * clock (`created_at`). A number it does not hold gets HTTP 404.
  *
- * Only the events, their stations' towns and the delivery estimate are read: the order's other
- * fields, the recipient's among them, are left in the reply.
+ * The events, their stations' towns, the delivery estimate, the recipient's town and the shop are
+ * read: the order's other fields are left in the reply.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -120,6 +120,9 @@ export function parseBigSmartReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // The page shows both: the town under "Destination", the shop in "The status of your {client} order is".
+  const destination = place(order.customer_municipality, order.customer_state);
+  const shop = text(order.primary_client_name, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -127,6 +130,8 @@ export function parseBigSmartReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: stage === 'delivered' ? null : estimateDay(order.estimated_delivery_date),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(shop ? { sender_name: shop } : {}),
     events,
   };
 }

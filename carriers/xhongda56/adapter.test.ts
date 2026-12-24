@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, XHONGDA56_API, XHONGDA56_SITE, Xhongda56Tracker, xhongda56LookupUrl } from './adapter.js';
 import { normalizeXhongda56Number, parseXhongda56, xhongda56Place, xhongda56Row } from './parser.js';
 import { statusMap, xhongda56Stage } from './status.js';
@@ -38,7 +39,7 @@ describe('Xinhongda Logistics tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'xhongda56', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the test number newest first, on China\'s clock, without who signed', () => {
+  it('reads the test number newest first, on China\'s clock, without who signed in the words', () => {
     const result = parseXhongda56(raw('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '签收录入', last_update: '2022-08-30T10:14:00+08:00', last_update_local: '2022-08-30T10:14',
@@ -54,7 +55,13 @@ describe('Xinhongda Logistics tracking lookup', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/某某|签收人/);
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|签收人/);
+    // Its record has no SIGN: the delivery's row alone names who signed.
+    expect(result.signed_by).toBe('某某');
+    const signed = parseXhongda56(changed('签收人 某某', '签收人 示例甲'), NUMBER, READ_AT);
+    expect(signed.signed_by).toBe('示例甲');
+    expect(viewerText(signed)).not.toContain('示例甲');
+    expect(parseXhongda56(changed(' 签收人 某某', ''), NUMBER, READ_AT)).not.toHaveProperty('signed_by');
   });
 
   it('places the bracketed sentences where the station they name is, not at the next stop', () => {
@@ -73,8 +80,8 @@ describe('Xinhongda Logistics tracking lookup', () => {
 
   it('leaves out the staff a row names, who signed and anything after a phone', () => {
     expect(xhongda56Row('快件已在【H温州北白象】被揽件,揽件员是【某某】')).toEqual({ description: '快件已在【H温州北白象】被揽件' });
-    expect(xhongda56Row('签收录入 签收人 某某')).toEqual({ description: '签收录入' });
-    expect(xhongda56Row('快件已被签收，签收人:某某')).toEqual({ description: '快件已被签收' });
+    expect(xhongda56Row('签收录入 签收人 某某')).toEqual({ description: '签收录入', signedBy: '某某' });
+    expect(xhongda56Row('快件已被签收，签收人:某某')).toEqual({ description: '快件已被签收', signedBy: '某某' });
     expect(xhongda56Row('【H无锡堰桥】正在派件,派件员是【某某】,电话13800000000')).toEqual({ description: '【H无锡堰桥】正在派件' });
     expect(xhongda56Place('H无锡堰桥', '快件已从【无锡分拨】出发,下一站是【H无锡堰桥】')).toBe('无锡分拨');
     expect(xhongda56Place('温州分拨中心', '扫描裝车发往湖北黄石分拨中心')).toBe('温州分拨中心');

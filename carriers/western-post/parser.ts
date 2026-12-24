@@ -126,8 +126,7 @@ function sizeAndWeight(row: Record<string, unknown> | undefined): Pick<CarrierRe
  * recipient's towns, and the parcel's size and weight, each row naming its
  * number too. A number the tracker holds nothing for gets every list empty.
  *
- * Only the asked number's rows are read. The photos and the towns of the sender
- * and recipient, which the page does not show, are never read.
+ * Only the asked number's rows are read, without the photos and the sender's town.
  */
 export function parseWesternPost(payload: unknown, raw: string): CarrierResult {
   const number = normalizeWesternPostNumber(raw);
@@ -160,6 +159,8 @@ export function parseWesternPost(payload: unknown, raw: string): CarrierResult {
   const events = newestFirst(mine.map((row) => scan(row, data.type === 1)));
   const newest = events[0]!;
   const measured = sizes.find((row) => owner(row) === number) as Record<string, unknown> | undefined;
+  const recipient = rows(addresses.receiverInfo, 'recipient town').find((row) => owner(row) === number) as Record<string, unknown> | undefined;
+  const town = text(recipient?.oraCity, 120);
   // The newest scan with a stage leads; a newer one without a stage may have undone a delivery.
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
@@ -171,6 +172,7 @@ export function parseWesternPost(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...sizeAndWeight(measured),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

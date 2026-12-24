@@ -91,6 +91,16 @@ function routeZones(item: Row): Map<string, string> {
   return zones;
 }
 
+/** What a bill says of its cargo: where it is received, where it goes and its gross weight. */
+export type YangMingCargo = Pick<CarrierResult, 'origin_country' | 'destination_country' | 'weight_kg'>;
+
+function cargoOf(item: Row): YangMingCargo {
+  const basic = isRecord(item.basicInfo) ? item.basicInfo : {};
+  const [origin, destination] = ['receipt', 'delivery'].map(key => ROUTE_PLACE.exec(text(basic, key))?.[3]);
+  const weight = text(basic, 'grossWgtUnit', 20) === 'KGS' && typeof basic.grossWgt === 'number' && basic.grossWgt > 0 ? basic.grossWgt : undefined;
+  return { ...(origin ? { origin_country: origin } : {}), ...(destination ? { destination_country: destination } : {}), ...(weight ? { weight_kg: weight } : {}) };
+}
+
 const MOVE_DATE = /^(\d{4})\/(\d{2})\/(\d{2}) ([01]\d|2[0-3]):([0-5]\d)$/;
 
 /** An event's wall clock, and the instant it gives in its town's zone when the route names it. */
@@ -150,7 +160,7 @@ function containerHistory(moves: Move[], complete: boolean): Move[] {
 export type YangMingLookup =
   | { kind: 'missing' }
   | { kind: 'container'; moves: Move[] }
-  | { kind: 'bill'; refNo: string; zones: Map<string, string>; containers: { number: string; latest: Move | null }[] };
+  | { kind: 'bill'; refNo: string; zones: Map<string, string>; cargo: YangMingCargo; containers: { number: string; latest: Move | null }[] };
 
 /** The one entry of a reply, from the list it came in. */
 function entryOf(reply: unknown): { from: string; item: Row } {
@@ -188,7 +198,7 @@ export function yangMingLookup(reply: unknown, query: YangMingQuery): YangMingLo
     seen.add(number);
     return { number, latest: text(row, 'lastEvent') ? move(row, 'lastEvent', zones) : null };
   });
-  return { kind: 'bill', refNo: query.number, zones, containers };
+  return { kind: 'bill', refNo: query.number, zones, cargo: cargoOf(item), containers };
 }
 
 /** The moves of a bill's container, from the lookup the page makes for them. */
@@ -239,7 +249,7 @@ export function yangMingResult(lookup: YangMingLookup, details: ReadonlyMap<stri
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     last_update: newest.time ?? null, ...(newest.time ? {} : { last_update_local: newest.local_time }),
-    expected_delivery: null, ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
+    expected_delivery: null, ...(lookup.kind === 'bill' ? lookup.cargo : {}), ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
   };
 }
 
