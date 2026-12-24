@@ -2,6 +2,7 @@
   "branding.*": "The carrier's logo.",
   "business.name": "The carrier's own name.",
   "details.items[].*": "The contents.",
+  "driver.displayName": "The driver. The page's driver panel is switched off.",
   "revision": "The version of the page's data.",
   "version": "The version of the page's data.",
   "statusLabel": "The status again: read only when the reply has no other name for it.",

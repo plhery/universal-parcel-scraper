@@ -128,6 +128,29 @@ describe('SFC HTTP adapter', () => {
     expect(handedTo(`Last mile courier=>SFC. Tracking No.: ${IN_TRANSIT}`, IN_TRANSIT)).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('names the partner the order is set up for when no scan hands the parcel over', () => {
+    const set = (config: unknown, change: (body: Reply) => void = (body) => { body.trackingList.splice(4, 1); }) => parseSfc(changed('in-transit', (body) => {
+      body.orderInfo.tracking_number = '0000000001';
+      body.track_config = config;
+      change(body);
+    }), IN_TRANSIT);
+    const estafeta = { last_mile_carrer: 'Estafeta', last_mile_website: 'https://www.estafeta.com/', contact_number: '000 000 0000' };
+    expect(set(estafeta)).toMatchObject({ delivery_carrier: 'estafeta', delivery_tracking_number: '0000000001' });
+    expect(JSON.stringify(set(estafeta))).not.toContain('000 000 0000');
+    // A courier the catalog does not know keeps its number alone, as on the scan.
+    expect(set({ last_mile_carrer: 'Sample Courier', last_mile_website: 'https://courier.example/' })).toMatchObject({ delivery_tracking_number: '0000000001' });
+    expect(set({ last_mile_carrer: 'Sample Courier', last_mile_website: 'https://courier.example/' })).not.toHaveProperty('delivery_carrier');
+    // The number alone, or a courier without one, is no hand-over.
+    for (const none of [set(undefined), set([]), set({ last_mile_carrer: '', last_mile_website: '' }),
+      set(estafeta, (body) => { body.trackingList.splice(4, 1); body.orderInfo.tracking_number = ''; })]) {
+      expect(none).not.toHaveProperty('delivery_tracking_number');
+      expect(none).not.toHaveProperty('delivery_carrier');
+    }
+    // The scan that hands the parcel over is newer than what the order was set up for.
+    expect(set(estafeta, (body) => { body.trackingList[4]!.statu = 'Last mile courier=>Sample Courier. Tracking No.: 0000000001 Tracking website: https://courier.example/'; }))
+      .not.toHaveProperty('delivery_carrier');
+  });
+
   it('takes the order’s word for an end or a wait for collection over the scans', () => {
     expect(parseSfc(changed('in-transit', (body) => { body.track_status = 4; }), IN_TRANSIT))
       .toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });

@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "weight"
   ],
   "portal": {
     "url": "https://neptunebermuda.com/track-shipment/",
@@ -38,7 +39,8 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "weight"
     ],
     "discarded": [],
     "unavailable": []

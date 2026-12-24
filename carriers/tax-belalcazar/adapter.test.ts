@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseFivePostal } from '../certipostal/fivepostal.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TENANT } from './adapter.js';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -25,6 +26,16 @@ describe('Tax Belalcázar guest guide tracking', () => {
     expect(result.events).toHaveLength(7);
     expect(result.events?.[0]).toMatchObject({ location: 'VALLEDUPAR', stage: 'delivered' });
     expect(result.events?.at(-1)).toEqual({ local_time: '2025-05-15T16:38:32', description: 'INGRESADA EN POS', location: 'PASTO' });
+  });
+
+  it('gives the parties, the delivery address with its town and the weight', () => {
+    const response = JSON.parse(found);
+    Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight: 10 });
+    const result = parseFivePostal(JSON.stringify(response), guide, 200, TENANT);
+    expect(result).toMatchObject({
+      receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight_kg: 10,
+    });
+    expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE EJEMPLO/);
   });
 
   it('reads the older API’s sentence as not found only for the asked guide', () => {

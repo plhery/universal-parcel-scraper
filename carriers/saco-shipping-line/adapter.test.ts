@@ -37,6 +37,25 @@ it('uses the freight availability scan when the summary is an estimate', () => {
   });
 });
 
+it('gives the town the cargo is handed out in, and the day it is due there while that is ahead', () => {
+  // Invented routing: the fixtures are trimmed without one.
+  const routing = { place_of_receipt: 'Origin Town', port_of_loading: 'Loading Port', port_of_discharge: 'Discharge Port', place_of_delivery: 'Sampleville',
+    eta_discharge: '27.09.2026', eta_delivery: '08.10.2026' };
+  const read = (fields: Record<string, unknown> = {}, from = '2026-10-05') => parseTracking(
+    { ...availableEvents, data: availableEvents.data.filter(row => row.date_time < `${from} 23`) },
+    parseSearch({ ...availableSearch, data: [{ ...availableSearch.data[0], routing: { ...routing, ...fields } }] }, 'CHS246914'));
+  expect(read()).toMatchObject({ current_stage: 'in_transit', receiver_address: 'Sampleville', expected_delivery: '2026-10-08' });
+  expect(JSON.stringify(read())).not.toMatch(/Origin Town|Loading Port|Discharge Port/);
+  // The bill keeps the day once a scan has passed it, or the freight is available.
+  expect(read({ eta_delivery: '04.10.2026' })).not.toHaveProperty('expected_delivery');
+  expect(read({}, '2026-10-07')).toMatchObject({ current_stage: 'ready_for_pickup', receiver_address: 'Sampleville' });
+  expect(read({}, '2026-10-07')).not.toHaveProperty('expected_delivery');
+  for (const none of [read({ place_of_delivery: '', eta_delivery: '' }), read({ place_of_delivery: null, eta_delivery: null })]) {
+    expect(none).not.toHaveProperty('receiver_address');
+    expect(none).not.toHaveProperty('expected_delivery');
+  }
+});
+
 it('rejects absent and unrelated shipment records', () => {
   expect(() => parseSearch(absent, '202613474401')).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseSearch(collectedSearch, 'CHS246914')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

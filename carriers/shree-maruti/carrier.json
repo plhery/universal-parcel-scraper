@@ -36,7 +36,8 @@
     "location",
     "provider_code",
     "offset_timestamps",
-    "delivered_at"
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://shreemaruti.com/track-shipment/?awb={trackingNumber}",
@@ -63,7 +64,8 @@
       "offset_timestamps",
       "delivered_at",
       "failed_delivery_reason",
-      "postcodes"
+      "postcodes",
+      "signatory"
     ],
     "discarded": [
       "origin",

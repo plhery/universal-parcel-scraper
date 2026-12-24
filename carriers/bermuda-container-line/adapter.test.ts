@@ -41,6 +41,16 @@ it('confirms a booking and keeps only container rows from that booking', () => {
     .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
 
+it('gives the weight of the one container a reference answers for', () => {
+  const box = container.groups[0]!.containers[0]!;
+  const read = (...boxes: Record<string, unknown>[]) => parseTracking({ ...booking,
+    groups: [{ documentCode: booking.query, containers: boxes.map(fields => ({ ...box, ...fields })) }] }, booking.query);
+  expect(read({ weightKG: '12,345', weightLBS: '27,216' })).toMatchObject({ weight_kg: 12345 });
+  for (const none of [read({}), read({ weightKG: '' }), read({ weightKG: '0' }), read({ weightKG: '12,345' }, { containerNumber: 'BCLU0000000', weightKG: '2,345' })]) {
+    expect(none).not.toHaveProperty('weight_kg');
+  }
+});
+
 it('recognizes the carrier’s empty result for the published master bill', async () => {
   const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(missing));
   await expect(adapter({ ...config, fetcher }).track({ number: missing.query }))

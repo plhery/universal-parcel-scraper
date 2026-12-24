@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { stageOf, wordingOf } from './status.js';
 
@@ -9,6 +10,8 @@ const provider = 'velocity-express-in';
 
 // Who signed, after a scan's own words: "Delivered, signed by Sample Person".
 const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
+// A stock word in the signer's place. "Self" stays: it says that the recipient took the parcel in person.
+const NO_SIGNER = /^(?:consignee|customer|recipient|receiver)$/i;
 
 export function parseTracking(body: string, number: string, httpStatus: number): CarrierResult {
   let reply: unknown;
@@ -29,6 +32,8 @@ export function parseTracking(body: string, number: string, httpStatus: number):
 
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  // Who took the parcel, by the scan of its delivery.
+  const receivers = new Map<CarrierEvent, string>();
   for (const row of result.Child as unknown[]) {
     if (!isRecord(row) || row.awbno !== number) throw new IndeterminateError(provider, 'Airway bill mismatch in history');
     const { Remarks, Statuscode, Statusdate, Statustime, LocationCity } = row;
@@ -46,18 +51,25 @@ export function parseTracking(body: string, number: string, httpStatus: number):
     const stage = stageOf(Statuscode);
     // A remark that holds a delivery code gives way to the status's own wording.
     const description = holdsCollectionCode(Remarks) ? wordingOf(Statuscode) ?? Statuscode : Remarks;
-    events.push({ local_time, description, provider_code: Statuscode, ...(location ? { location } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+    const event: CarrierEvent = { local_time, description, provider_code: Statuscode, ...(location ? { location } : {}),
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    if (stage === 'delivered') receivers.set(event, clean(row.ReceivedBy, 120));
+    events.push(event);
   }
 
   events.sort((left, right) => right.local_time!.localeCompare(left.local_time!));
   const newest = events[0];
   if (!newest) throw new NoHistoryError(provider);
   const stage = stageOf(newest.provider_code!);
-  const signer = stage === 'delivered' ? SIGNER.exec(newest.description!)?.[1] : undefined;
+  const signer = stage === 'delivered' ? SIGNER.exec(newest.description!)?.[1] ?? receivers.get(newest)?.replace(NO_SIGNER, '') : undefined;
+  const receiver = clean(shipment.Consignee, 200);
+  // The PIN code of the delivery; the reply names no street or town beside it.
+  const pin = cleanScalar(shipment.Pincode, 20);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description!, last_update_local: newest.local_time!, ...(signer ? { signed_by: signer } : {}), events,
+    last_status_text: newest.description!, last_update_local: newest.local_time!,
+    ...(receiver ? { receiver_name: receiver } : {}), ...(/^\d{6}$/.test(pin) ? { receiver_address: pin } : {}),
+    ...(signer ? { signed_by: signer } : {}), events,
   };
 }

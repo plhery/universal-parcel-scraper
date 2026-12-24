@@ -44,9 +44,9 @@ through the lookup its tracking page makes.
   placeholder `default`.
 - The order gives the sender's name, the recipient's name, kept as `receiver_name`, and the
   destination's PIN code and town, kept as `receiver_address`. The newest row of a round that
-  names its delivery agent gives the courier and their mobile. The sender's and the recipient's
-  phones, the agents' and branches' addresses and the links to proof-of-delivery images are not
-  kept.
+  names its delivery agent gives the courier and their mobile. The row of the delivery can name
+  who took the parcel, kept as `signed_by`. The sender's and the recipient's phones, the
+  agents' and branches' addresses and the links to proof-of-delivery images are not kept.
 - The site's support form looks numbers up through `apis.delcaper.com/tracking/v2/{number}`,
   which answers the same rows with a higher rate limit. The adapter uses the tracker's own
   host.

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseMteXpress } from './parser.js';
 
+// The public sample's reply, with an invented sender, recipient and delivery window.
 const found: { shipments: Record<string, unknown>[] } = JSON.parse(readFileSync(new URL('./fixtures/found.json', import.meta.url), 'utf8'));
 const number = 'UAMTDR3FB';
 
@@ -13,12 +15,33 @@ describe('MTE Xpress', () => {
     expect(result.events).toHaveLength(10);
     expect(result.current_stage).toBe('delivered');
     expect(result.delivered_at).toBe('2026-04-10T09:52:18.882Z');
+    expect(result.expected_delivery).toBeNull();
     // The delivery driver collects the parcel at the hub after the transit scans: that leg moves it on.
     expect(result.events!.map(event => `${event.provider_code} ${event.stage}`)).toEqual([
       'delivered delivered', 'out-for-delivery out_for_delivery', 'out-for-delivery out_for_delivery', 'collected in_transit',
       'collection-assigned in_transit', 'in-transit in_transit', 'at-hub in_transit', 'collected accepted',
       'collection-assigned registered', 'submitted registered',
     ]);
+  });
+
+  it('names the recipient to the parcel’s owner alone, and leaves out a locker, a masked name and a stock word', () => {
+    const read = (delivery_to: string) => parseMteXpress({ shipments: [{ ...found.shipments[0], delivery_to }] }, number);
+    const result = read('Sample Recipient');
+    expect(result.receiver_name).toBe('Sample Recipient');
+    expect(viewerText(result)).not.toContain('Sample Recipient');
+    for (const other of ['Sample Locker 12', 'S***** R*****', 'Customer', '']) expect(read(other), other).not.toHaveProperty('receiver_name');
+  });
+
+  it('reads the delivery window while the shipment is on its way, until a later scan', () => {
+    // The sample's shipment as it stood at the hub, the day before its delivery.
+    const shipment = found.shipments[0]!;
+    const atHub = (shipment.tracking_events as unknown[]).slice(6);
+    const read = (window: Record<string, unknown> = {}) => parseMteXpress({ shipments: [{ ...shipment, status: 'at-hub', tracking_events: atHub, ...window }] }, number);
+    expect(read()).toMatchObject({ current_stage: 'in_transit',
+      expected_delivery_from: '2026-04-10T06:00:00Z', expected_delivery: '2026-04-10T15:00:00Z' });
+    const ended = read({ shipment_estimated_delivery_from: '2026-04-09T06:00:00Z', shipment_estimated_delivery_to: '2026-04-09T15:00:00Z' });
+    expect(ended.expected_delivery).toBeNull();
+    expect(ended).not.toHaveProperty('expected_delivery_from');
   });
 
   it('reads Ship Logic codes as Internet Express does, and leaves out the operational events the portal hides', () => {

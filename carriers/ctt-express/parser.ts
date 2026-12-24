@@ -93,6 +93,13 @@ export function cttExpressUnreasoned(description: string): string {
   return description.startsWith(`${INCIDENT}: `) ? INCIDENT : description.replace(/ \([^()]*\)$/, '');
 }
 
+/** The recipient's address in a customer service case: the street, then the postcode and the town, which its second line holds. */
+function caseAddress(detail: Record<string, unknown>): string {
+  const street = clean(detail.recipient_address, 200);
+  const town = [clean(detail.recipient_postal_code, 16), clean(detail.recipient_address_2, 120)].filter(Boolean).join(' ');
+  return /\p{L}/u.test(street) ? [street, town].filter(Boolean).join('\n') : '';
+}
+
 /** The street and town the parcel goes to. The contact's phone is not read. */
 function deliveryAddress(contact: unknown): string {
   if (!isRecord(contact)) return '';
@@ -143,13 +150,18 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const deliveryNotes = new Map<CarrierEvent, string>();
   const rows: unknown[] = history.events;
   const ownHubScan = rows.some((row) => isRecord(row) && row.code === HUB_SCAN && !relayedFromCttPortugal(scanClock(row.event_date)));
-  let recipient = '';
+  let recipient = '', address = '';
   // Preserve duplicates until their chronological leg is known so an earlier
   // return start is not lost.
   for (const row of rows) {
-    // Customer service cases (a new date or address) are not scans, but name the recipient.
+    // Customer service cases (a new date or address) are not scans, but name the recipient and their address, the
+    // newest case last. The phones and the e-mail beside them are not read.
     if (isRecord(row) && row.type === 'MANAGEMENTS' && clean(row.source, 64) === 'CASE_V1') {
-      recipient = (isRecord(row.detail) && clean(row.detail.recipient_name, 120)) || recipient;
+      if (isRecord(row.detail)) {
+        // Some have their e-mail and address typed behind the name.
+        recipient = clean(row.detail.recipient_name, 120).replace(/\s*\S+@.*/, '') || recipient;
+        address = caseAddress(row.detail) || address;
+      }
       continue;
     }
     if (!isRecord(row) || row.type !== 'STATUS' || !['ITEM_STATUS_V2', 'ITEM_STATUS_CHANGE_V1'].includes(clean(row.source, 64))) {
@@ -211,7 +223,8 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   // The weight measured in the network, else the one the sender declared.
   const weight = [data.final_weight, data.declared_weight]
     .find((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100_000);
-  const address = deliveryAddress(data.destin_contact_info);
+  // Most parcels have no case and no contact: `destin_name`, the town they go to, is always there.
+  address ||= deliveryAddress(data.destin_contact_info) || clean(data.destin_name, 120);
   const note = mapped?.status === 'delivered' && !back ? deliveryNotes.get(latest) : undefined;
   return { status: back ? 'exception' : mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,

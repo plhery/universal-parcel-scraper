@@ -19,8 +19,8 @@ after clearance. Its tracking page lists the firm's rows and its partners' toget
 
 ## Notes
 
-- Only the rows and the two numbers are read. The parcel record beside them holds the recipient's and
-  sender's names, phones, addresses and identity card, and is never kept.
+- The parcel record beside the rows gives the recipient's name and address and the sender's name. Its
+  phones, the identity card, the sender's address and what the parcel cost are never kept.
 - Rows copy ZTO's sentences, which name the courier and their mobile, the signer, the pickup point and
   branch phones, and end on a courtesy, which is left out. The courier of the round is `courier_name` and `courier_phone`, who
   signed is `signed_by`, and the station or locker that took the parcel in is `pickup_point`. A row keeps the place it starts with: the
@@ -34,7 +34,7 @@ after clearance. Its tracking page lists the firm's rows and its partners' toget
 
 ## Limitations
 
-- No weight, contents or destination: they are in the parcel record, which is not read.
+- No weight or size: the parcel record writes them without a unit.
 
 ## Numbers
 

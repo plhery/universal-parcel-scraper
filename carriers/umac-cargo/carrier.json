@@ -27,7 +27,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.umaccargo.net/track-your-box-new.html",
@@ -45,13 +47,13 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "recipient_name",
-      "recipient_address",
       "eta"
     ],
     "unavailable": []

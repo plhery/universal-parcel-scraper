@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -8,12 +9,18 @@ import { stages } from './status.js';
 
 export const provider = 'saco-shipping-line';
 
-type Shipment = { id: string; code: number; status: string };
+type Shipment = { id: string; code: number; status: string; town: string; due: string };
 type Movement = CarrierEvent & { local_time: string; description: string; stage: Stage };
 
 function shipmentId(value: unknown): string {
   const id = typeof value === 'number' || typeof value === 'string' ? String(value) : '';
   return /^\d{1,15}$/.test(id) ? id : '';
+}
+
+/** A day as the search writes it, dd.MM.yyyy. */
+function routingDay(value: unknown): string {
+  const day = DateTime.fromFormat(typeof value === 'string' ? value : '', 'dd.MM.yyyy', { zone: 'UTC' });
+  return day.isValid ? day.toFormat('yyyy-MM-dd') : '';
 }
 
 export function parseSearch(reply: unknown, reference: string): Shipment {
@@ -32,7 +39,10 @@ export function parseSearch(reply: unknown, reference: string): Shipment {
   }
   const description = isRecord(row.formatted_status) && typeof row.formatted_status.status_text === 'string'
     ? clean(row.formatted_status.status_text) : '';
-  return { id, code: Number(row.status_code), status: description };
+  // Where and when the cargo is handed out. The other routing days are the ship's.
+  const routing = isRecord(row.routing) ? row.routing : {};
+  return { id, code: Number(row.status_code), status: description,
+    town: clean(routing.place_of_delivery, 120), due: routingDay(routing.eta_delivery) };
 }
 
 function parseMovement(row: unknown): Movement | undefined {
@@ -68,8 +78,11 @@ export function parseTracking(reply: unknown, shipment: Shipment): CarrierResult
   const summaryText = shipment.status && !hasPrivateDeliveryDetails(shipment.status) ? shipment.status : undefined;
   const stage = latest?.stage ?? summaryStage;
   if (!stage) throw new IndeterminateError(provider, 'SACO Shipping Line listed the bill without an observed status', { reason: 'listed' });
+  // The day stays on the bill once the cargo is available or collected.
+  const ahead = shipment.due && stage !== 'delivered' && stage !== 'ready_for_pickup' && isDayAhead(shipment.due, events, event => event.local_time);
   return {
     status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
-    last_status_text: latest?.description ?? summaryText, last_update_local: latest?.local_time, events,
+    last_status_text: latest?.description ?? summaryText, last_update_local: latest?.local_time,
+    ...(ahead ? { expected_delivery: shipment.due } : {}), ...(shipment.town ? { receiver_address: shipment.town } : {}), events,
   };
 }

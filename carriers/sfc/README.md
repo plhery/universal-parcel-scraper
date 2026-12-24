@@ -35,7 +35,8 @@ the destination country. Tracked through the lookup its tracking page makes.
 - The scan written as the parcel leaves SFC's warehouse names the courier that delivers it,
   that courier's number and its website. The number is the hand-off's number when the order's
   own partner number agrees. The courier is named only when the website or the name points to
-  one catalog carrier whose rules take the number.
+  one catalog carrier whose rules take the number. Without that scan, the courier `track_config`
+  names and the order's partner number stand in for it, under the same rules.
 - The order's `track_status` sorts it into the page's tabs. Delivered, returned and waiting for
   collection are taken over the scans; the others, including in transit, which is also the
   page's default, are not.

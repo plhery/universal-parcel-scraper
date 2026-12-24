@@ -17,7 +17,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { holdsCollectionCode, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { clean, cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 
 export interface FivePostalTenant {
@@ -69,9 +69,25 @@ function stageOf(code: string, tenant: FivePostalTenant): Stage | undefined {
 }
 
 /**
+ * The parties and the weight of `data`, which spells the recipient's fields `reseiver_`; `destiny_name`
+ * is the town of the delivery with its department.
+ */
+function shipmentFields(data: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'weight_kg'> {
+  // The platform writes "-" for a name it does not hold.
+  const [sender, receiver] = [data.sender_name, data.reseiver_name].map((value) => clean(value, 200)).map((name) => (/\p{L}/u.test(name) ? name : ''));
+  const address = [clean(data.reseiver_address, 300), clean(data.destiny_name, 120)].filter(Boolean).join('\n');
+  // A letter carries the tariff's lowest step, 0.5 or 1.0, without being weighed.
+  const weight = Number(cleanScalar(data.weight, 20));
+  return {
+    ...(sender && { sender_name: sender }), ...(receiver && { receiver_name: receiver }),
+    ...(address && { receiver_address: address }), ...(weight > 1 && { weight_kg: weight }),
+  };
+}
+
+/**
  * The API's reply for one guide. Each movement keeps its local wall clock, its wording and its
- * branch city; the paperwork entries are left out and repeated records collapse. The sender,
- * recipient, coordinates, images and observations beside them are never read.
+ * branch city; the paperwork entries are left out and repeated records collapse. The coordinates,
+ * images and observations beside them are never read.
  */
 export function parseFivePostal(body: string, number: string, httpStatus: number, tenant: FivePostalTenant): CarrierResult {
   const { carrier, provider } = tenant;
@@ -124,7 +140,7 @@ export function parseFivePostal(body: string, number: string, httpStatus: number
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update_local: latest.local_time, events: history,
+    last_status_text: latest.description, last_update_local: latest.local_time, ...shipmentFields(reply.data), events: history,
   };
 }
 

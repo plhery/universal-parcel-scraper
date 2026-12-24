@@ -708,7 +708,7 @@ describe('India Post response normalization', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'service_name']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'service_name', 'receiver_address']);
     const result = parseIndiaPostTrackingHtml(trackingHistoryHtml() + bookingCard('Consignment Details', {
       'Consignment #': SAMPLE_NUMBER, 'Article Type': 'Inland Speed Post', Tariff: '55.00 INR',
     }), SAMPLE_NUMBER);
@@ -844,6 +844,20 @@ describe('India Post scans abroad', () => {
     expect(deliveryHandoff('india-post', SAMPLE_NUMBER, parse('France')))
       .toEqual({ carrier: 'la-poste', number: SAMPLE_NUMBER, basis: 'destination' });
     expect(deliveryHandoff('india-post', SAMPLE_NUMBER, parse())).toBeNull();
+  });
+
+  it('gives the district and state at home, and abroad the town without its country', () => {
+    const address = (fields: Record<string, string>) => parseIndiaPostTrackingHtml(
+      trackingHistoryHtml(SAMPLE_NUMBER, INBOUND.tracking_events, INBOUND.synced_at) + bookingCard('Origin', { 'City / District': 'ORIGIN CITY', State: 'ORIGIN STATE', Country: 'INDIA' })
+        + bookingCard('Destination', fields), SAMPLE_NUMBER).receiver_address;
+    // The office at home is the post office that delivers, not the recipient's place.
+    expect(address({ 'Destination Office': 'Example Bazar SO', 'City / District': 'EXAMPLE DISTRICT', State: 'EXAMPLE STATE', Country: 'INDIA' }))
+      .toBe('EXAMPLE DISTRICT, EXAMPLE STATE');
+    expect(address({ 'Destination Office': 'Example Bazar SO', Country: 'INDIA' })).toBeUndefined();
+    expect(address({ 'Destination Office': '00001 Villa Esempio EX, Italy', Country: 'Italy' })).toBe('00001 Villa Esempio EX');
+    expect(address({ 'Destination Office': 'Exampleville, CANADA', Country: 'CANADA' })).toBe('Exampleville');
+    expect(address({ 'Destination Office': 'Canada', Country: 'CANADA' })).toBeUndefined();
+    expect(address({ Country: 'United States' })).toBeUndefined();
   });
 
   it('keeps India\'s labels without a foreign destination', () => {
@@ -1176,6 +1190,7 @@ describe('India Post Livewire session', () => {
       ['2026-07-14T09:01:24Z', 'Item Booked'],
     ]);
     expect(result).not.toHaveProperty('destination_country');
+    expect(result).not.toHaveProperty('receiver_address');
     // A flight back to India keeps India's clock for what follows.
     const back = track91Result();
     (back.events as Array<Record<string, unknown>>)[1]!.remarks = 'Flight No: ZZ0102 (From SGSIN To INBOM)';
@@ -1193,6 +1208,15 @@ describe('India Post Livewire session', () => {
     expect(parseIndiaPostTrack91Result(hub, SAMPLE_NUMBER).events?.[0]).toMatchObject({ local_time: '2026-07-19T14:04:00' });
     expect(parseIndiaPostTrack91Result(hub, SAMPLE_NUMBER).events?.[0]).not.toHaveProperty('time');
     expect(() => parseIndiaPostTrack91Result(track91Result(WRONG_VALID_NUMBER), SAMPLE_NUMBER)).toThrow(SchemaError);
+  });
+
+  it('gives the destination\'s PIN from track91, and neither the post office beside it nor the delivering office\'s', () => {
+    const read = (destination: Record<string, unknown>) => parseIndiaPostTrack91Result(
+      { ...track91Result(), destination: [destination, { s: 'arr' }], delivered_postal_code: '100002' }, SAMPLE_NUMBER);
+    const result = read({ address: 'EXAMPLE BAZAR SO', postal_code: '100001' });
+    expect(result.receiver_address).toBe('100001');
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE BAZAR|100002/);
+    expect(read({ address: 'EXAMPLE BAZAR SO', postal_code: null })).not.toHaveProperty('receiver_address');
   });
 
   it('reads the destination post\'s delivery track91 words "Delivered" as delivered, on the wall clock abroad', () => {

@@ -34,7 +34,9 @@
     "eta",
     "weight",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://shipping-tracking.production.cloud2.cttexpress.com/?sc={trackingNumber}",
@@ -51,7 +53,9 @@
       "history",
       "estimated_delivery",
       "weight",
-      "delivery_partner"
+      "delivery_partner",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [],
     "unavailable": []

@@ -26,6 +26,13 @@ function parseScan(value: unknown): DatedScan {
   return { event, at: timestamp.timestamp };
 }
 
+/** Where the parcel goes: the street, then the town with its state and ZIP code. */
+function destination(reply: Record<string, unknown>): string {
+  const region = [clean(reply.destinationProvince, 60), clean(reply.destinationPostalCode, 20)].filter(Boolean).join(' ');
+  const town = [clean(reply.destinationCity, 120), region].filter(Boolean).join(', ');
+  return [clean(reply.destinationStreet, 200), town].filter(Boolean).join('\n');
+}
+
 export function parseTracking(httpStatus: number, body: string, number: string): CarrierResult {
   if (/^\s*</.test(body) && /_cf_chl_opt|<title>\s*(?:Just a moment|Access denied|Request rejected)/i.test(body)) {
     throw new ChallengeError(PROVIDER, 'Sway returned a browser check');
@@ -57,6 +64,8 @@ export function parseTracking(httpStatus: number, body: string, number: string):
   if (!current) throw new NoHistoryError(PROVIDER);
   const stage = current.event.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? current.event.time : undefined;
+  const address = destination(reply);
+  const shop = clean(reply.businessName, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -65,6 +74,9 @@ export function parseTracking(httpStatus: number, body: string, number: string):
     last_update: current.event.time,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(reply.destinationCountry === 'US' ? { destination_country: 'US' } : {}),
+    ...(shop ? { sender_name: shop } : {}),
     ...(!scans.length ? { summary_only: true } : {}),
     events: scans.map(scan => scan.event),
   };

@@ -5,7 +5,8 @@ guest session and a form token. The adapter uses them for a single waybill looku
 checks both the result key and the waybill on each scan.
 
 Scans keep the carrier's local date and clock. Day-only notices keep their precision,
-and the adapter leaves the proof-of-delivery attachments outside the result.
+and the adapter leaves the proof-of-delivery attachments outside the result. The scans
+repeat the destination, whose country is read; `MALAYSIA WEST` and `MALAYSIA EAST` are Malaysia.
 
 Waybills are RAY and thirteen digits, which rule `rayspeed-1` suggests RaySpeed Asia for.
 

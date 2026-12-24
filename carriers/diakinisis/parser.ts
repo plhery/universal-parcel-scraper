@@ -46,6 +46,9 @@ export function parseTracking(body: string, number: string): CarrierResult {
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER);
   const stage = newest.stage as Stage | undefined;
+  // The page's sender is the consignor; `send_company` is Diakinisis itself.
+  const sender = clean(record.order.consignor, 200);
+  const receiver = clean(record.order.recipient, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -53,6 +56,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
     events,
   };
 }

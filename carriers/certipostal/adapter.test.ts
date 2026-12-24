@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { parseTracking } from './parser.js';
@@ -48,6 +49,21 @@ it('requires the requested guide in the shipment and all of its scans', () => {
   const response = JSON.parse(fixture('exception'));
   response.data_track[0].tagid = Number(delivered);
   expect(() => parseTracking(JSON.stringify(response), returned, 200)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+});
+
+it('gives the parties, the delivery address with its town and a weight above the tariff’s lowest step', () => {
+  const shipped = (data: Record<string, unknown>) => {
+    const response = JSON.parse(fixture('delivered'));
+    Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight: 10 }, data);
+    return parseTracking(JSON.stringify(response), delivered, 200);
+  };
+  const result = shipped({});
+  expect(result).toMatchObject({
+    receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight_kg: 10,
+  });
+  expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE EJEMPLO/);
+  const letter = shipped({ sender_name: '-', reseiver_name: '-', weight: 1 });
+  for (const field of ['sender_name', 'receiver_name', 'weight_kg']) expect(letter).not.toHaveProperty(field);
 });
 
 it('keeps a scan that names who signed and leaves out one that holds a PIN', () => {

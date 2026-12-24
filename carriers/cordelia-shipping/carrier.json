@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://cordelialine.com/",
@@ -41,7 +43,9 @@
     ],
     "scraped": [
       "history",
-      "status"
+      "status",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "location",

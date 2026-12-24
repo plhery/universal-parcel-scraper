@@ -7,6 +7,7 @@ CootransTame, the Cooperativa de Transportadores de Tame, delivers freight and p
 1. `direct` opens the guest form for its Livewire snapshot, CSRF field, and anonymous session cookies.
 2. It posts the guide and the form's Paqueteria option (`110`) to the form's native Livewire handler. If the carrier explicitly reports the guide absent, it checks the Mensajería option (`111`) within the same deadline.
 3. It checks the echoed guide, service and returned shipment number. It reports dated status scans and the locations attached to those scans.
+4. It reads the sender's and the recipient's names, the delivery address with its town, and the weight. Their identity numbers and phones, the sender's address and the lorry's details are not read.
 
 ## Limitations
 

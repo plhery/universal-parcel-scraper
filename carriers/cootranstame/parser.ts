@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { cootranstameStage } from './status.js';
 
@@ -42,6 +42,21 @@ export function readForm(html: string): {
   }
 
   return { token, fingerprint: snapshot.fingerprint, serverMemo: snapshot.serverMemo };
+}
+
+/** The parties by name, the recipient's street with the town and department of the delivery, and the weight, in kilograms by its key. */
+function shipmentFields(shipment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'weight_kg'> {
+  const [sender, receiver, city] = [shipment.Remitente, shipment.Destinatario, shipment.CiudadDestino].map((part) => (isRecord(part) ? part : {}));
+  const senderName = clean(sender!.Nombre, 200);
+  const receiverName = clean(receiver!.Nombre, 200);
+  const department = clean(city!.Departamento, 80);
+  const town = [clean(city!.Nombre, 120), department && `(${department})`].filter(Boolean).join(' ');
+  const address = [clean(receiver!.Direccion, 300), town].filter(Boolean).join('\n');
+  const weight = Number(cleanScalar(shipment.PesoKg, 20));
+  return {
+    ...(senderName && { sender_name: senderName }), ...(receiverName && { receiver_name: receiverName }),
+    ...(address && { receiver_address: address }), ...(weight > 0 && { weight_kg: weight }),
+  };
 }
 
 export function parseTracking(text: string, number: string, service: string): CarrierResult {
@@ -90,7 +105,7 @@ export function parseTracking(text: string, number: string, service: string): Ca
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'explicit_mapping' }),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
-    expected_delivery: null, events: events.slice(0, 100),
+    expected_delivery: null, ...shipmentFields(shipment), events: events.slice(0, 100),
     ...(events.length > 100 && { history_truncated: true }),
   };
 }

@@ -29,7 +29,7 @@ function readRows(body: string): { count: number; rows: unknown[] } {
   return { count, rows };
 }
 
-export function parseBill(body: string, number: string): { container: string; booking: string; movementId: string } {
+export function parseBill(body: string, number: string): { container: string; booking: string; movementId: string; weight?: number } {
   const { count, rows } = readRows(body);
   if (count === 0) throw new NotFoundError(provider);
   const match = rows.find(row => isRecord(row) && row.blNo === number);
@@ -43,7 +43,10 @@ export function parseBill(body: string, number: string): { container: string; bo
       || typeof movementId !== 'string' || !/^[A-Z0-9]{1,30}$/.test(movementId)) {
     throw new SchemaError(provider, 'SM Line omitted the container movement identifiers');
   }
-  return { container, booking, movementId };
+  // "12,345.678 KGS": the bill's weight, always with its unit.
+  const written = /^(\d{1,3}(?:,\d{3})*(?:\.\d+)?) KGS$/.exec(typeof match.weight === 'string' ? match.weight.trim() : '')?.[1];
+  const weight = Number(written?.replaceAll(',', '') ?? 0);
+  return { container, booking, movementId, ...(weight > 0 ? { weight } : {}) };
 }
 
 export function parseMovements(body: string, movementId: string): CarrierResult {

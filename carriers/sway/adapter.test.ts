@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import sample from './fixtures/sample.json' with { type: 'json' };
 import { normalizeNumber, parseTracking } from './parser.js';
 
+// The public sample's reply, with an invented shop and address.
 const number = sample.trackingNumber;
 
 describe('Sway tracking', () => {
@@ -16,6 +18,15 @@ describe('Sway tracking', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2023-12-15T22:24:18Z' });
     expect(result.events?.map(event => event.provider_code)).toEqual(['DELIVERED', 'IN_TRANSIT', 'RECEIVED', 'PENDING']);
     expect(normalizeNumber('swy123456789')).toBe('SWY-123456789');
+  });
+
+  it('reads the shop, the country and the address, which only the owner sees', () => {
+    const result = parseTracking(200, JSON.stringify(sample), number);
+    expect(result).toMatchObject({ sender_name: 'Sample Shop', receiver_address: '1 Example St\nSampletown, CA 90000', destination_country: 'US' });
+    expect(viewerText(result)).not.toContain('1 Example St');
+    const bare = parseTracking(200, JSON.stringify({ ...sample, businessName: null, destinationStreet: '', destinationCity: '',
+      destinationProvince: '', destinationPostalCode: '', destinationCountry: '' }), number);
+    for (const field of ['sender_name', 'receiver_address', 'destination_country']) expect(bare).not.toHaveProperty(field);
   });
 
   it('keeps a shipment miss, an API miss, a browser wall, and another identity distinct', () => {

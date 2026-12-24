@@ -36,8 +36,11 @@ read by the DispatchTrack reader in [High Energy Transport's folder](../high-ene
   newer staged event, such as its arrival at the delivery hub, is further along and wins.
 - The delivery window comes from the snapshot, in the zone it names, the delivery's. A delivered
   order keeps no estimate, and its delivery event gives the delivery time.
-- The recipient's name, address and phone, the driver, the truck, the items and the shipper's
-  details are not kept.
+- The recipient's name and address come from the snapshot, unless it says they are masked. The shop
+  and the service come from the widget, which labels them "Client Name" and "Service Type
+  Description".
+- The recipient's phone, the truck, the items and the shipper's address and phones are not kept, nor
+  is the driver, whose panel the tracker page has switched off.
 
 ## Limitations
 

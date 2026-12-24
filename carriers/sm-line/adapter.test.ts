@@ -39,6 +39,16 @@ it('submits the whole bill and reads the returned container movements', async ()
   expect(result.events?.every(event => event.time === undefined)).toBe(true);
 });
 
+it('gives the weight of the bill in kilograms', async () => {
+  const weighed = (weight: string) => bill.replace('"cntrFlg": "Y"', `"cntrFlg": "Y", "weight": "${weight}"`);
+  const fetcher = vi.fn<typeof fetch>()
+    .mockImplementationOnce(async () => new Response(weighed('12,345.500 KGS')))
+    .mockImplementationOnce(async () => new Response(movements));
+  const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+  await expect(tracker.track({ number })).resolves.toMatchObject({ current_stage: 'delivered', weight_kg: 12345.5 });
+  for (const other of ['12,345.500 LBS', '12,345.500', '0.000 KGS', '']) expect(parseBill(weighed(other), unprefixed)).not.toHaveProperty('weight');
+});
+
 it('distinguishes absence, unbound data, and a failed query', () => {
   expect(() => parseBill(missing, 'PUS123456789')).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseBill(bill, 'PUS123456789')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

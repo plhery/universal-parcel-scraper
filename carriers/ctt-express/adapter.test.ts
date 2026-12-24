@@ -410,6 +410,31 @@ describe('CTT Express direct tracking', () => {
     expect(() => parseCttExpress(payload, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('gives the address of the last customer service case, else the contact\'s, else the town', () => {
+    const payload = clone();
+    const [first] = payload.data.shipping_history.events;
+    const caseRow = (detail: Record<string, unknown>) => ({ type: 'MANAGEMENTS', source: 'CASE_V1', code: '71_INAT', description: 'Cambio nueva fecha de entrega',
+      event_date: '2026-01-03T09:00:00Z', detail: { recipient_phones: ['PRIVATE_SYNTHETIC_PHONE'], recipient_email_notify_address: 'PRIVATE_SYNTHETIC_EMAIL', ...detail } });
+    const read = (...details: Record<string, unknown>[]) => {
+      payload.data.shipping_history.events = [first!, ...details.map(caseRow)] as never;
+      return normalizeCarrierResult(parseCttExpress(payload, NUMBER));
+    };
+    const old = { recipient_name: 'Ana Ejemplo', recipient_address: 'CALLE INVENTADA 1', recipient_postal_code: '00001', recipient_address_2: 'VILLA EJEMPLO' };
+    const result = read(old, { ...old, recipient_address: 'PLAZA INVENTADA 2' });
+    expect(result).toMatchObject({ receiver_name: 'Ana Ejemplo', receiver_address: 'PLAZA INVENTADA 2\n00001 VILLA EJEMPLO' });
+    expect(viewerText(result)).not.toMatch(/Ana Ejemplo|INVENTADA/);
+    expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
+    expect(read({ recipient_name: 'Ana Ejemplo ana@example.test VILLA EJEMPLO' }).receiver_name).toBe('Ana Ejemplo');
+    // A later case about something else keeps the address of the one before.
+    expect(read(old, { recipient_address: '', recipient_postal_code: '' }).receiver_address).toBe('CALLE INVENTADA 1\n00001 VILLA EJEMPLO');
+    expect(read().receiver_address).toBe('CALLE EJEMPLO 1, Destination Example');
+    Object.assign(payload.data, { destin_contact_info: null });
+    expect(read().receiver_address).toBe('Destination Example');
+    const nowhere = clone();
+    Object.assign(nowhere.data, { destin_contact_info: null, destin_name: null });
+    expect(normalizeCarrierResult(parseCttExpress(nowhere, NUMBER))).not.toHaveProperty('receiver_address');
+  });
+
   it('gives a delivery incident the reason the reply carries, and the stage that reason says', () => {
     const payload = clone();
     const [first] = payload.data.shipping_history.events;

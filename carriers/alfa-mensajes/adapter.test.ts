@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import delivered from './fixtures/delivered.json' with { type: 'json' };
 import missing from './fixtures/missing.json' with { type: 'json' };
@@ -19,6 +20,15 @@ it('uses the public physical guide route and the carrier’s dated status moveme
   });
   expect(result.events?.map(event => event.provider_code)).toEqual(['entregado', 'Asignado', 'casillero', 'revision']);
   expect(result.events?.find(event => event.provider_code === 'casillero')?.stage).toBeUndefined();
+});
+
+it('gives the recipient and the delivery address with its town', () => {
+  const reply = { ...delivered, data: {
+    ...delivered.data, nombreDestinatario: 'Ana Ejemplo', direccionDestinatario: 'Calle Ejemplo # 0 - 00', ciudad: 'Pueblo', departamento: 'Ejemplo',
+  } };
+  const result = parseTracking(JSON.stringify(reply), number, 200);
+  expect(result).toMatchObject({ receiver_name: 'Ana Ejemplo', receiver_address: 'Calle Ejemplo # 0 - 00\nPueblo, Ejemplo' });
+  expect(viewerText(result)).not.toMatch(/Ana Ejemplo|Calle Ejemplo/);
 });
 
 it('requires the exact physical guide and the native not-found response', () => {

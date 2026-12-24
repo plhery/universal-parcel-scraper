@@ -25,7 +25,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "searchUrl": "https://www.parcel2go.com/tracking",
@@ -45,7 +48,10 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "eta",

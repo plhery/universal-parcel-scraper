@@ -15,6 +15,10 @@
     "dateLabel": "Friday 30th, December 2022"
   },
   "details": {
+    "delivery": {
+      "dropAddressLabel": "1 EXAMPLE ST, SAMMAMISH, WA, 98000",
+      "recipientName": "Sample Recipient"
+    },
     "items": [
       {
         "id": "26535831",
@@ -70,5 +74,9 @@
     "notifyOrderId": 12259636,
     "language": "en"
   },
-  "routeStarted": true
+  "routeStarted": true,
+  "driver": {
+    "displayName": "Sample Driver",
+    "callAllowed": false
+  }
 }

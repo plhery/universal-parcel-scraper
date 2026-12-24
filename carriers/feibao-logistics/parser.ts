@@ -5,6 +5,7 @@ import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
+import { isRecord } from '../../core/types.js';
 import { feibaoStage } from './status.js';
 
 export const PROVIDER = 'Feibao Logistics';
@@ -64,24 +65,27 @@ function row(status: number, station: string, next: string, remark: string): { d
 /**
  * The tracks the endpoint gives for one waybill: its scans with their status, station, next station
  * and instant. The reply must hold one track, for the whole waybill asked, and every row must name it.
- * The goods and the phones beside the track are not read.
+ * The waybill's own record, in a second list, has the delivery address and the signatory in full, whom the
+ * track masks. The goods, their weights, the sender's address and the phones are not read.
  */
 export function parseFeibao(body: unknown, raw: string): CarrierResult {
   const number = normalizeFeibaoNumber(raw);
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new SchemaError(PROVIDER, 'Feibao returned an invalid reply');
-  const { track } = body as Record<string, unknown>;
+  const { track, consignList } = body as Record<string, unknown>;
   if (!Array.isArray(track)) throw new SchemaError(PROVIDER, 'Feibao returned an invalid reply');
   if (!track.length) throw new NotFoundError(PROVIDER);
   if (track.length !== 1 || !track[0] || typeof track[0] !== 'object') throw new SchemaError(PROVIDER, 'Feibao returned another waybill');
   const { ConsignID, ConsignerName, ConsigneeName, SignInName, GoodsTrackObject } = track[0] as Record<string, unknown>;
   if (typeof ConsignID !== 'string' || ConsignID.toUpperCase() !== number) throw new SchemaError(PROVIDER, 'Feibao returned another waybill');
   if (!Array.isArray(GoodsTrackObject) || GoodsTrackObject.length > 500) throw new SchemaError(PROVIDER, 'Feibao returned an invalid history');
+  const waybill = (Array.isArray(consignList) ? consignList as unknown[] : []).filter(isRecord)
+    .find((entry) => typeof entry.ConsignID === 'string' && entry.ConsignID.toUpperCase() === number);
   const rounds: { millis: number; name: string; phone: string }[] = [];
   const events: { millis: number; event: CarrierEvent }[] = [], seen = new Set<string>();
   for (const scan of GoodsTrackObject as unknown[]) {
     if (!scan || typeof scan !== 'object') throw new SchemaError(PROVIDER, 'Feibao returned an invalid history row');
-    const { ConsignID: waybill, BillType, Status, StationName, NextStationName, Remark, operTime } = scan as Record<string, unknown>;
-    if (typeof waybill !== 'string' || waybill.toUpperCase() !== number) throw new SchemaError(PROVIDER, 'Feibao returned a scan of another waybill');
+    const { ConsignID: scanned, BillType, Status, StationName, NextStationName, Remark, operTime } = scan as Record<string, unknown>;
+    if (typeof scanned !== 'string' || scanned.toUpperCase() !== number) throw new SchemaError(PROVIDER, 'Feibao returned a scan of another waybill');
     // The page shows only waybill rows (bill type 0).
     if (BillType !== 0) continue;
     const ms = millis(operTime);
@@ -102,10 +106,11 @@ export function parseFeibao(body: unknown, raw: string): CarrierResult {
   const sorted = events.reverse().sort((a, b) => b.millis - a.millis).map(({ event }) => event);
   const newest = sorted[0]!;
   const stage = newest.stage as ReturnType<typeof feibaoStage>;
-  const sender = text(ConsignerName, 100), receiver = text(ConsigneeName, 100), signer = stage === 'delivered' ? text(SignInName, 100) : '';
+  const sender = text(ConsignerName, 100), receiver = text(ConsigneeName, 100), address = text(waybill?.ConsigneeAddress, 300);
+  const signer = stage === 'delivered' ? text(waybill?.SignInName, 100) || text(SignInName, 100) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.location ? `${newest.description} · ${newest.location}` : newest.description,
     last_update: newest.time!, ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
-    ...(signer ? { signed_by: signer } : {}), ...courierFields(rounds.sort((a, b) => b.millis - a.millis)),
+    ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}), ...(signer ? { signed_by: signer } : {}), ...courierFields(rounds.sort((a, b) => b.millis - a.millis)),
     events: sorted.slice(0, 200) };
 }

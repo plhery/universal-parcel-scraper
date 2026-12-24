@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStages } from './status.js';
 
@@ -54,12 +54,18 @@ export function parseTracking(body: string, number: string): CarrierResult {
   if (!events.length && !currentStage) {
     throw new IndeterminateError(provider, 'EPEX listed the guide without a mapped status or dated movements', { reason: 'listed' });
   }
+  const receiver = clean(guide.DESTINATARIO, 200);
+  // "Oficina" in the street's place: the recipient collects at a branch.
+  const street = clean(guide.DOMICILIO_DESTINATARIO, 300).replace(/^oficina$/i, '');
+  const town = [cleanScalar(guide.CDP_DESTINATARIO, 20), clean(guide.POBLACION_DESTINATARIO, 120)].filter(Boolean).join(' ');
+  const address = [street, town].filter(Boolean).join('\n');
   events.reverse().sort((first, second) => (second.local_time ?? '').localeCompare(first.local_time ?? ''));
   return {
     status: currentStage ? languageStageStatus(currentStage) : 'unknown',
     ...(currentStage && { current_stage: currentStage, current_stage_source: 'carrier_map' }),
     ...(label && !holdsCollectionCode(label) && { last_status_text: label }),
     ...(currentTime && { last_update_local: currentTime }),
+    ...(receiver && { receiver_name: receiver }), ...(address && { receiver_address: address }),
     ...(events.length ? { events } : { summary_only: true }),
   };
 }

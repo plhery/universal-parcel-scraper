@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, COMONE_LOOKUP } from './adapter.js';
 import { normalizeComoneNumber, parseComone } from './parser.js';
 import { statusMap } from './status.js';
@@ -112,9 +113,23 @@ describe('ComOne Express replies', () => {
     expect(parseComone(reply(parcel()), ` ${SYNTHETIC.slice(0, 4)} ${SYNTHETIC.slice(4)}`)).toMatchObject({ current_stage: 'out_for_delivery' });
   });
 
-  it('never reads the merchant’s order number, the weight, the remarks or the delivery photos', () => {
+  it('never reads the merchant’s order number, the weight or the delivery photos', () => {
     const answer = JSON.stringify(parseComone(reply(parcel()), SYNTHETIC));
-    for (const hidden of ['SYNTHETIC', 'images.example', '1.5', 'SPRX']) expect(answer).not.toContain(hidden);
+    for (const hidden of ['SYNTHETIC-ORDER', 'images.example', '1.5', 'SPRX']) expect(answer).not.toContain(hidden);
+  });
+
+  it('names the driver from the remark of the newest round or loading, and reads no other remark', () => {
+    const [round, ...earlier] = parcel().traces;
+    const read = (...traces: Record<string, unknown>[]) => parseComone(reply(parcel({ traces: [...traces, ...earlier] })), SYNTHETIC);
+    expect(read(round!)).toMatchObject({ courier_name: 'SYNTHETIC DRIVER' });
+    expect(viewerText(read(round!))).not.toContain('SYNTHETIC DRIVER');
+    const loading = { ...round, podStatusCode: 'DLS', traceEventEn: 'Driver loading shipments', traceTime: '2030-01-13 08:00:00', remark: '派送员名字:Sample Courier' };
+    expect(read(loading, round!)).toMatchObject({ courier_name: 'Sample Courier' });
+    // Another round without a name is not the first one's driver's.
+    expect(read({ ...round, traceTime: '2030-01-13 10:15:00', remark: '' }, round!)).not.toHaveProperty('courier_name');
+    for (const other of [{ ...round, remark: '船期：2030-01-10' }, { ...round, remark: '派送员名字:' }, { ...round, podStatusCode: 'SD' }]) {
+      expect(read(other)).not.toHaveProperty('courier_name');
+    }
   });
 
   it('turns an oldest-first list round, and keeps a scan the map does not know visible', () => {

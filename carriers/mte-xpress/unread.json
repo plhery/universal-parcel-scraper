@@ -1,0 +1,3 @@
+{
+  "shipments[].collection_from": "Where the shipment was collected. At The Courier Guy, on the same platform, it is as often the courier's own locker or a house number as a shop."
+}

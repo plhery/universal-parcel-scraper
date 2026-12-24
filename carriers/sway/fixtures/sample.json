@@ -1,5 +1,10 @@
 {
   "trackingNumber": "cnwx77m23amg008jsc50",
+  "businessName": "Sample Shop",
+  "destinationStreet": "1 Example St",
+  "destinationCity": "Sampletown",
+  "destinationProvince": "CA",
+  "destinationPostalCode": "90000",
   "destinationCountry": "US",
   "trackingHistory": [
     {

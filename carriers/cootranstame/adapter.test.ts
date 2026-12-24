@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking, SEARCH_URL } from './parser.js';
 
@@ -31,6 +32,23 @@ describe('CootransTame guest guide tracking', () => {
       ['TRANSITO', '2025-07-08T23:12:37.110', 'in_transit', 'BOGOTA'],
       ['RECOGIDA', '2025-07-08T09:48:26.523', 'accepted', 'CPV-01 KUBOX LOGISTIC'],
     ]);
+  });
+
+  it('gives the parties, the delivery address with its town and the weight', () => {
+    const shipped = (fields: Record<string, unknown>) => {
+      const reply = JSON.parse(example);
+      Object.assign(reply.serverMemo.data.dataJson.Datos, fields);
+      return parseTracking(JSON.stringify(reply), number, '110');
+    };
+    const result = shipped({
+      Remitente: { Nombre: 'Firma Ejemplo' }, Destinatario: { Nombre: 'Ana Ejemplo', Direccion: 'Calle Ejemplo # 0 - 00' },
+      CiudadDestino: { Nombre: 'PUEBLO', Departamento: 'EJEMPLO' }, PesoKg: 12,
+    });
+    expect(result).toMatchObject({
+      sender_name: 'Firma Ejemplo', receiver_name: 'Ana Ejemplo', receiver_address: 'Calle Ejemplo # 0 - 00\nPUEBLO (EJEMPLO)', weight_kg: 12,
+    });
+    expect(viewerText(result)).not.toMatch(/Ana Ejemplo|Calle Ejemplo/);
+    expect(shipped({ PesoKg: 0 })).not.toHaveProperty('weight_kg');
   });
 
   it('distinguishes an explicit absence from a mismatched guide or service', () => {

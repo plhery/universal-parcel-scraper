@@ -10,7 +10,9 @@ U.S. import records sometimes put the forwarder's `ASQR` carrier code
 before its `SE` house bill. The adapter accepts that format by submitting
 the house bill without `ASQR`. Shipment events use the native UTC
 timestamps. The vessel itinerary can record an arrival ahead of the final
-delivery, so it supplies neither a delivery scan nor a parcel ETA.
+delivery, so it supplies neither a delivery scan nor a parcel ETA. The
+bill gives its weight in kilograms and the destination country; the cargo
+goes on from the port of destination, which is not read.
 A listed container can have no tracking scans of its own.
 
 Select **O.T.S. ASTRACON** explicitly. Run the live checks with the published numbers.

@@ -3,6 +3,7 @@ import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, Sche
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { stageForWording } from './status.js';
 
 export const provider = 'rayspeed';
@@ -10,6 +11,12 @@ export const isBlocked = (text: string): boolean => /cf-chl-|<title>\s*(?:Just a
 
 interface Reply {
   data?: unknown;
+}
+
+/** The country every row repeats as the destination. RaySpeed splits Malaysia in two, "MALAYSIA WEST" and "MALAYSIA EAST". */
+function destinationCountry(rows: readonly unknown[]): string | null {
+  const [row] = rows as readonly ({ destination?: unknown } | undefined)[];
+  return typeof row?.destination === 'string' ? countryCode(row.destination.trim().replace(/\s+(?:east|west)$/i, '')) : null;
 }
 
 export function parseTracking(body: string, number: string): CarrierResult {
@@ -44,9 +51,11 @@ export function parseTracking(body: string, number: string): CarrierResult {
   const latest = history[0]?.event;
   if (!latest) throw new NoHistoryError(provider);
   const stage = history.find(scan => scan.stage)?.stage;
+  const destination = destinationCountry(shipment.data);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: latest.description, last_update_local: latest.local_time, events: history.map(scan => scan.event),
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(destination ? { destination_country: destination } : {}), events: history.map(scan => scan.event),
   };
 }

@@ -60,7 +60,7 @@ describe('Obibox tracking adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package delivered to recipient (Hand delivery)', last_update: '2026-05-13T22:42:08Z', expected_delivery: null,
       sender_name: 'Darwynn', receiver_name: 'Recipient Name', receiver_address: '2 Example Street, Example Town, QC X0X 0X0, Canada',
-      delivery_note: 'Hand delivery', events: expect.any(Array),
+      delivery_note: 'Hand delivery', destination_country: 'CA', events: expect.any(Array),
     });
     expect(result.events).toEqual([
       { time: '2026-05-13T22:42:08Z', description: 'Package delivered to recipient (Hand delivery)', provider_code: 'delivered_recipient_here',
@@ -94,6 +94,14 @@ describe('Obibox tracking adapter', () => {
       ['Package has been picked up', undefined], ['Shipment ready for delivery with status: engaged', undefined],
       ['Package Ready for Shipping', 'RECIPIENT STREET'],
     ]);
+  });
+
+  it('reads the country the area names, and none from a province\'s code', () => {
+    const area = (destination_area: string | null) => parseObibox(edited((reply) => {
+      milestone(reply, 'delivered_recipient_here').shipment.destination_area = destination_area;
+    }), ITEM);
+    expect(area('ON, Canada').destination_country).toBe('CA');
+    for (const other of ['QC', 'Example Town, SK', 'Canada, QC', '', null]) expect(area(other), String(other)).not.toHaveProperty('destination_country');
   });
 
   it('reads the recipient\'s own instructions until the delivery, and not an order number in their place', () => {
@@ -174,7 +182,7 @@ describe('Obibox tracking adapter', () => {
     expect(parseObibox(edited((reply) => { reply.tracking_statuses = []; }), ITEM)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered_recipient_here',
       last_status_text: 'Delivered Recipient Here', last_update: null, expected_delivery: null, sender_name: 'Darwynn',
-      receiver_name: 'Recipient Name', receiver_address: '2 Example Street, Example Town, QC X0X 0X0, Canada',
+      receiver_name: 'Recipient Name', receiver_address: '2 Example Street, Example Town, QC X0X 0X0, Canada', destination_country: 'CA',
       summary_only: true, events: [] });
     expect(() => parseObibox(edited((reply) => { delete (reply as Record<string, unknown>).tracking_statuses; currently(reply, 'synthetic_state'); }), ITEM))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));

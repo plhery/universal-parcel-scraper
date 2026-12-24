@@ -1,0 +1,4 @@
+{
+  "currentStatus.id": "The key of the scan.",
+  "trackingHistory[].id": "The key of the scan."
+}

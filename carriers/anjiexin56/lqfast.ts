@@ -201,9 +201,9 @@ function lqfastPeople(record: Record<string, unknown>, delivered: boolean): Pick
     .find((value) => /[\p{L}\d]/u.test(value)) ?? '';
   const [sender, recipient, address, town] = [text('shipper', 'shippercompany'), text('consignee', 'consigneecompany'), text('address'), text('esite')];
   const collector = delivered ? text('fetchman') : '';
-  // The arrival town alone is the branch the freight goes to, not an address.
+  // The arrival town alone is the branch the freight goes to, not an address, and a digit alone in `address` is none.
   return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
-    ...(address ? { receiver_address: town && !address.includes(town) ? `${address}\n${town}` : address } : {}), ...(collector ? { signed_by: collector } : {}) };
+    ...(/\p{L}/u.test(address) ? { receiver_address: town && !address.includes(town) ? `${address}\n${town}` : address } : {}), ...(collector ? { signed_by: collector } : {}) };
 }
 
 /**

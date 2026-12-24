@@ -28,7 +28,10 @@
     "history",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name",
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://track.shipsway.com/{trackingNumber}",
@@ -59,11 +62,12 @@
       "history",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "sender_name",
       "recipient_address",
+      "destination_country"
+    ],
+    "discarded": [
       "proof_of_delivery"
     ],
     "unavailable": []

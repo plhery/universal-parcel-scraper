@@ -73,6 +73,22 @@ describe('GJS Express', () => {
     expect(JSON.stringify(result)).not.toMatch(/感谢|期待/u);
   });
 
+  it('gives the recipient with their address and the sender\'s name, and nothing else of the parcel record', () => {
+    const record = { packageNo: PARCEL.slice(3), name: '示例收', address: '示例路1号', province: '示例省', city: '样本市', district: '样本区', phoneNumber: '13900000001',
+      senderName: 'SAMPLE SENDER', senderAddress: '1-1, Sample-cho', senderPhoneNumber: '13900000002', idCard: '000000000000000000', userName: 'sample-account', weight: 1.25 };
+    const read = (fields: Record<string, unknown> = {}) => parse(withData({
+      trackInfoList: [{ trackingTime: '2026-03-28 16:17:21', trackingContent: '快件门店已经揽收' }], packageInfo: { ...record, ...fields } }));
+    const result = read();
+    expect(result).toMatchObject({ receiver_name: '示例收', receiver_address: '示例路1号\n示例省样本市样本区', sender_name: 'SAMPLE SENDER' });
+    expect(JSON.stringify(result)).not.toMatch(/1390000000|Sample-cho|0{18}|sample-account|1\.25/);
+    expect(viewerText(result)).not.toMatch(/示例收|示例路/);
+    // A municipality is its own province.
+    expect(read({ province: '示例市', city: '示例市' }).receiver_address).toBe('示例路1号\n示例市样本区');
+    for (const none of [parse(), read({ packageNo: '888260399001' }), read({ name: null, address: '', province: '', city: '', district: '', senderName: '' })]) {
+      for (const field of ['receiver_name', 'receiver_address', 'sender_name']) expect(none).not.toHaveProperty(field);
+    }
+  });
+
   it('answers only for the number asked, by its parcel number with or without GJS, or its domestic waybill', () => {
     expect(parse(json('delivered'), '888260301983').events).toHaveLength(23);
     expect(parse(json('delivered'), '77122354037513')).not.toHaveProperty('delivery_carrier');

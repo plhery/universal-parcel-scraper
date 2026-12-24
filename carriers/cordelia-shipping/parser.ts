@@ -1,10 +1,23 @@
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { containerMovements, scanMeaning } from './status.js';
 
 export const provider = 'cordelia-shipping';
+
+// The consignee's contact person, phones and e-mail follow the address, each on its own line.
+const CONTACT = /\b(?:contact|tel|phone|mobile|fax|e-?mail)\b|@/i;
+
+/** The consignee a bill prints: the name on its first line, then the address up to the contacts, which are not read. */
+function consigneeOf(details: unknown, number: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(details) || details.blId !== number || typeof details.consigneeAddr !== 'string') return {};
+  const lines = details.consigneeAddr.split(/<br\s*\/?>/i).map(line => clean(line, 200)).filter(Boolean);
+  const end = lines.findIndex(line => CONTACT.test(line));
+  const [name, ...address] = end < 0 ? lines : lines.slice(0, end);
+  return { ...(name && { receiver_name: name }), ...(address.length > 0 && { receiver_address: address.join('\n') }) };
+}
 
 export function parseTracking(body: string, number: string, container: boolean): CarrierResult {
   if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied|Security Check)/i.test(body)) {
@@ -62,6 +75,6 @@ export function parseTracking(body: string, number: string, container: boolean):
     last_status_text: description,
     ...(code && { provider_code: code }),
     ...(latest?.provider_code === code && { last_update_local: latest.local_time }),
-    ...(!latest && { summary_only: true }), events,
+    ...(!latest && { summary_only: true }), ...(!container && consigneeOf(reply.blPopUpDetails, number)), events,
   };
 }

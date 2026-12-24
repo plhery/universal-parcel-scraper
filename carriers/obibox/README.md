@@ -26,7 +26,7 @@ repeats the number, and the scans. The adapter keeps a reply only when every cop
 number asked. Each scan has a status code, an English description and an instant in UTC; the
 page words a scan from its code alone, and the adapter keeps the description.
 
-The adapter reads the recipient's name and address, the shop's name as the sender, and the
+The adapter reads the recipient's name, address and country, the shop's name as the sender, and the
 driver's `delivery_note`, such as "Hand delivery", which follows the delivery scan's words in
 brackets. A scan's place is its location; the page fills that slot with the recipient's address
 for a delivery's steps. That note is `delivery_note` once the parcel is delivered, and the

@@ -16,6 +16,8 @@
   },
   "details": {
     "delivery": {
+      "dropAddressLabel": "1 Example Street, Unit 2, Toronto, ON, A1A 1A1",
+      "recipientName": "Sample Recipient",
       "promisedWindow": {
         "startAtMs": 1795775400000,
         "endAtMs": 1795792500000

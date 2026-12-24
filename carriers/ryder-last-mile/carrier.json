@@ -31,7 +31,11 @@
     "provider_code",
     "delivered_at",
     "eta",
-    "eta_window"
+    "eta_window",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://mxd.dispatchtrack.com/track_order/6b8db72/{trackingNumber}",
@@ -62,12 +66,14 @@
       "location",
       "offset_timestamps",
       "eta",
-      "eta_window"
+      "eta_window",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [
       "order_contents",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
       "coordinates",
       "driver_name",

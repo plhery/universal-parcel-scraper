@@ -39,9 +39,9 @@ export const adapter: AdapterFactory = environment => ({
           return decodeText(bytes);
         };
         const bill = await read({ f_cmd: '121', search_type: 'B', search_name: number, cust_cd: '', page: '1', rows: '15' });
-        const { container, booking, movementId } = parseBill(bill, number);
+        const { container, booking, movementId, weight } = parseBill(bill, number);
         const movements = await read({ f_cmd: '125', cntr_no: container, bkg_no: booking, cop_no: movementId });
-        return parseMovements(movements, movementId);
+        return { ...parseMovements(movements, movementId), ...(weight === undefined ? {} : { weight_kg: weight }) };
       },
     }]);
   },

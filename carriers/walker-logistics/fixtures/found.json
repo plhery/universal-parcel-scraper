@@ -3,6 +3,8 @@
   "consignmentFound": true,
   "itemFound": false,
   "conNoteId": "BYDEZI502002",
+  "pickupLocationName": "SAMPLE REGION",
+  "deliverLocationName": "SAMPLE REGION",
   "eventResults": [
     {
       "eventTypeName": "Delivery",
@@ -10,6 +12,7 @@
       "eventOutcomeId": 0,
       "eventOutcome": "Succeeded",
       "reasonName": null,
+      "signatureName": "Sample Signer",
       "location": "Orewa, Orewa"
     },
     {

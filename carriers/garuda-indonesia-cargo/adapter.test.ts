@@ -42,6 +42,16 @@ it('preserves airport-clock order and keeps receipt from a flight in transit', (
   expect(history.some(event => event.time)).toBe(false);
 });
 
+it('gives the waybill’s gross weight in kilograms', () => {
+  const weighed = (gross: string) => {
+    const reply = structuredClone(delivered) as { Table0: Record<string, unknown>[] };
+    reply.Table0[0]!.GrossWeight = gross;
+    return parseTracking(reply, '90464441');
+  };
+  expect(weighed('12.500')).toMatchObject({ weight_kg: 12.5 });
+  expect(weighed('0.000')).not.toHaveProperty('weight_kg');
+});
+
 it('requires a matching waybill before reading any events', () => {
   expect(() => parseTracking(delivered, '87809422')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });

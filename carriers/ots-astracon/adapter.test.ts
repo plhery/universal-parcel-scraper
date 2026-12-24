@@ -27,6 +27,17 @@ describe('O.T.S. ASTRACON public tracking', () => {
     expect(result.events).toHaveLength(5);
   });
 
+  it('gives the bill\'s weight in kilograms and its destination country', () => {
+    const read = (data: Record<string, unknown>) => parseAstracon([{ ...onBoard[0]!, data: { ...onBoard[0]!.data, ...data } }], 'SE260401571');
+    const result = read({ WEIGHT: '1234.5 KG', DESTINATIONPORTCOUNTRY: 'US', DESTINATIONPORT: 'Sample Port' });
+    expect(result).toMatchObject({ weight_kg: 1234.5, destination_country: 'US' });
+    expect(JSON.stringify(result)).not.toContain('Sample Port');
+    for (const none of [read({}), read({ WEIGHT: '1234.5 LB', DESTINATIONPORTCOUNTRY: '' }), read({ WEIGHT: '0 KG', DESTINATIONPORTCOUNTRY: null }), read({ WEIGHT: '1234.5' })]) {
+      expect(none).not.toHaveProperty('weight_kg');
+      expect(none).not.toHaveProperty('destination_country');
+    }
+  });
+
   it('ignores estimates, collapses duplicate events and retains an unknown actual status', () => {
     const shipment = delivery[0]!;
     const result = parseAstracon([{

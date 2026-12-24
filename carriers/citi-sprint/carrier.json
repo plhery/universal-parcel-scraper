@@ -30,7 +30,10 @@
     "delivered_at",
     "service_name",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "eta",
+    "eta_window",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://portal.citisprint.co.za/track?ref={trackingNumber}",
@@ -50,7 +53,10 @@
       "delivered_at",
       "service_name",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "eta",
+      "eta_window",
+      "recipient_name"
     ],
     "discarded": [],
     "unavailable": []

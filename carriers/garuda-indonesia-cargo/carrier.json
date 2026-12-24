@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "url": "https://cargo.garuda-indonesia.com/Search",
@@ -53,13 +54,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule",
       "customer_reference"
     ],

@@ -16,8 +16,9 @@ Detail scans retain their local wall clocks. Booking midnight and delivery's
 end-of-day marker represent calendar days; the delivery wording gives the same
 day without a clock. The separate booking instant agrees with India's local
 day and does not establish an offset for the other scans. Only fixed operational
-labels and locations from facility templates are returned; recipient details,
-free-form messages, internal identifiers and proof-of-delivery data are omitted.
+labels, locations from facility templates and the town the waybill is addressed to
+are returned; free-form messages, internal identifiers and proof-of-delivery data
+are omitted.
 Milestones without dated details remain a partial answer so enabled providers
 can supply fuller history. A delivery of fewer than all packages stays open.
 

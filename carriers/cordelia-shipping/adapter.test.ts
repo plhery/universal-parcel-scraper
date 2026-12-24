@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -25,6 +26,23 @@ it.each([
   });
   expect(result.events?.map(event => event.provider_code)).toEqual(['RVC', 'STC', 'DHF']);
   expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
+});
+
+it('gives the consignee a bill prints, without the contacts after the address', () => {
+  const read = (consigneeAddr: string, blId = bill) => parseTracking(
+    JSON.stringify({ ...JSON.parse(fixture('bill')) as object, blPopUpDetails: { blId, consigneeAddr } }), bill, false);
+  const address = 'SAMPLE TRADING CO LLC <br>PLOT: 000-0, SAMPLE STREET<br>SAMPLE TOWN, PO BOX: 00000, SAMPLELAND';
+  const contacts = '<br>CONTACT PERSON: MR SAMPLE CONTACT<br>TEL: +000 0 000 0000<br>EMAIL: someone@sample.example';
+  const result = read(address + contacts);
+  expect(result).toMatchObject({ receiver_name: 'SAMPLE TRADING CO LLC',
+    receiver_address: 'PLOT: 000-0, SAMPLE STREET\nSAMPLE TOWN, PO BOX: 00000, SAMPLELAND' });
+  expect(JSON.stringify(result)).not.toMatch(/SAMPLE CONTACT|000 0000|sample\.example/);
+  expect(viewerText(result)).not.toMatch(/SAMPLE TRADING|SAMPLE STREET/);
+  expect(read(address).receiver_address).toBe(result.receiver_address);
+  for (const none of [read(address, 'ANOTHER-BILL'), read('')]) {
+    expect(none).not.toHaveProperty('receiver_name');
+    expect(none).not.toHaveProperty('receiver_address');
+  }
 });
 
 it('distinguishes a missing bill, a rejected container and a reference mismatch', () => {

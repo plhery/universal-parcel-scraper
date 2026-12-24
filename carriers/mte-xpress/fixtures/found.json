@@ -6,6 +6,10 @@
       "short_tracking_reference": "39L86C",
       "status": "delivered",
       "service_level_name": "Economy",
+      "collection_from": "Sample Shop (Pty) Ltd",
+      "delivery_to": "Sample Recipient",
+      "shipment_estimated_delivery_from": "2026-04-10T06:00:00Z",
+      "shipment_estimated_delivery_to": "2026-04-10T15:00:00Z",
       "tracking_events": [
         {
           "status": "delivered",

@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isJntCargoTrackingNumber } from '../../core/detection/jntCargo.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -43,8 +44,8 @@ function project(row: unknown, number: string): CarrierEvent {
   if (!isRecord(row) || row.billCode !== number) invalid('J&T Cargo returned a scan of a different waybill');
   const code = typeof row.code === 'number' && Number.isInteger(row.code) && row.code >= 0 && row.code <= 999999
     ? String(row.code) : typeof row.code === 'string' && /^\d{1,6}$/.test(row.code) ? row.code : invalid('J&T Cargo returned an invalid scan code');
-  // These are the feed's fixed labels. The customer sentence, remarks, staff
-  // and proof fields contain personal details and are never projected.
+  // These are the feed's fixed labels. The customer sentence names the courier
+  // or the signer with a phone, so it is never a scan's description.
   const description = optionalText(row.status, 100) || optionalText(row.scanTypeName, 100);
   if (!description) invalid('J&T Cargo returned an empty scan label');
   const location = [optionalText(row.scanNetworkCity, 100), optionalText(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
@@ -53,6 +54,29 @@ function project(row: unknown, number: string): CarrierEvent {
   return { description, local_time: localClock(row.scanTime), provider_code: code,
     ...(location ? { location } : {}),
     stage: mapped ?? wording!.stage, stage_source: mapped ? 'carrier_map' : wording!.source };
+}
+
+// The scan that hands the parcel to its courier, and the one that sends it back.
+const ROUND = '94';
+const RETURN = '172';
+
+/**
+ * The courier of the newest round and their mobile. The feed's sentences call a scan's staff "J&T courier" on this
+ * scan alone, not on the pickup's. A parcel on its way back is brought to its sender.
+ */
+function courierOf(scans: readonly Record<string, unknown>[]): NamedCourier | null {
+  const coded = (code: string) => scans.find(scan => String(scan.code) === code);
+  const round = coded(ROUND);
+  if (!round || coded(RETURN)) return null;
+  const name = clean(round.staffName, 120);
+  const phone = clean(round.staffContact, 40);
+  return { ...(/\p{L}/u.test(name) ? { name } : {}), ...(/\d/.test(phone) ? { phone } : {}) };
+}
+
+/** Who took the parcel, from the delivery's sentence "Received by【<name>】". The feed's own "Diterima Penerima" (taken by the recipient) names nobody. */
+function signerOf(scan: Record<string, unknown>): string {
+  const name = /\breceived by\s*【([^【】]{1,120})】/iu.exec(clean(scan.customerTracking))?.[1]?.trim() ?? '';
+  return /^(?:(?:diterima\s+)?penerima|recipient|consignee|customer)$/iu.test(name) ? '' : name;
 }
 
 /** Parse exactly the requested master or piece, never an aggregate of related waybills. */
@@ -90,10 +114,14 @@ export function parseJntCargo(payload: unknown, rawNumber: string): CarrierResul
   const latest = events[0]!;
   const stage = latest.stage_source === 'none' ? undefined : latest.stage as Stage | undefined;
   const service = optionalText(bill.expressTypeName, 80);
+  const scans = bill.details as Record<string, unknown>[];
+  const city = clean(bill.receiverCityName, 100);
+  const signer = stage === 'delivered' ? signerOf(scans[0]!) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
-    ...(service ? { service_name: service } : {}), ...(events.length > 100 ? { history_truncated: true } : {}),
+    ...(service ? { service_name: service } : {}), ...(city ? { receiver_address: city } : {}),
+    ...(signer ? { signed_by: signer } : {}), ...courierFields([courierOf(scans)]), ...(events.length > 100 ? { history_truncated: true } : {}),
     events: events.slice(0, 100) };
 }
 

@@ -9,8 +9,9 @@ The public page reads `/api/tracking/<number>`. The reply must name the same
 shipment. A JSON `null` with HTTP 404 is the tracker's not-found response.
 
 Scan times keep the offsets in the reply. The current status can carry a more
-recent update than the scan list. Addresses, delivery photos and actions that
-change a delivery are outside the history lookup.
+recent update than the scan list. The delivery address, its country and the
+shop's name are read. The shop's address, delivery photos and actions that
+change a delivery are not.
 
 ## Numbers
 

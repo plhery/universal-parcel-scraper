@@ -2,6 +2,7 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { safexpressStage } from './status.js';
 
@@ -24,6 +25,9 @@ function identity(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try { return normalizeSafexpressNumber(value); } catch { return null; }
 }
+
+// How the tracker writes a town or a branch: capitals, without a digit.
+const PLACE = /^[A-Z][A-Z .&()-]{1,79}$/;
 
 type Clock = { time?: string; local_time?: string; order: number };
 
@@ -65,7 +69,7 @@ function facility(value: unknown, code: string | undefined): string | undefined 
     ? 'Consignment Arrived at ' : null;
   if (!prefix || !value.startsWith(prefix)) return undefined;
   const name = value.slice(prefix.length).trim();
-  return /^[A-Z][A-Z .&()-]{1,79}$/.test(name) ? name : undefined;
+  return PLACE.test(name) ? name : undefined;
 }
 
 function count(value: unknown): number | null {
@@ -128,6 +132,8 @@ export function parseSafexpress(payload: unknown, rawNumber: string): CarrierRes
   if (!latest) throw new IndeterminateError(PROVIDER, 'Safexpress returned no tracking history');
   const stage = safexpressStage(latest.event.description ?? '');
   const timedDetails = unique.filter(scan => scan.detail && scan.clock);
+  // The town the waybill is addressed to, the same on every detail row.
+  const town = (item.details as Record<string, unknown>[]).map(row => clean(row.destination, 80)).find(name => PLACE.test(name));
   const summaryOnly = timedDetails.length === 0;
   const incomplete = unique.length > MAX_EVENTS || unique.some(scan => scan.event.description === 'Partially delivered'
     || !scan.code || (scan.detail && !scan.clock));
@@ -135,7 +141,7 @@ export function parseSafexpress(payload: unknown, rawNumber: string): CarrierRes
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.event.description!, last_update: latest.event.time ?? null,
     ...(latest.event.local_time ? { last_update_local: latest.event.local_time } : {}),
-    expected_delivery: null, timezone: 'Asia/Kolkata',
+    expected_delivery: null, timezone: 'Asia/Kolkata', ...(town ? { receiver_address: town } : {}),
     ...(stage === 'delivered' ? { delivered_at: latest.event.time ?? latest.event.local_time ?? null } : {}),
     ...(summaryOnly ? { summary_only: true } : {}), ...(incomplete ? { history_truncated: true } : {}),
     events: unique.slice(0, MAX_EVENTS).map(scan => scan.event) };

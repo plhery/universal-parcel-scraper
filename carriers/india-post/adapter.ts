@@ -365,10 +365,25 @@ function cardValue($: CheerioAPI, heading: string, label: string, max: number): 
   return '';
 }
 
-/** The country on the Destination card; only "Country" is read there. */
+/** The country on the Destination card. */
 function destinationOf($: CheerioAPI): Destination | null {
   const name = cardValue($, 'Destination', 'country', 80);
   return /^\p{L}[\p{L} .,'()&-]*$/u.test(name) ? { code: countryCode(name), name } : null;
+}
+
+/**
+ * Where the item goes. At home it is the card's district and state, as its office is the post office that delivers.
+ * Abroad the office is the recipient's own town, with its postcode when it has one and the country, which the result
+ * names apart, after it.
+ */
+function placeOf($: CheerioAPI, destination: Destination | null): string {
+  if (!destination) return '';
+  if (destination.code === 'IN') {
+    return ['city / district', 'state'].map((label) => cardValue($, 'Destination', label, 80)).filter((value) => /\p{L}/u.test(value)).join(', ');
+  }
+  const parts = cardValue($, 'Destination', 'destination office', 160).split(/\s*,\s*/).filter(Boolean);
+  if (parts.at(-1)?.toLowerCase() === destination.name.toLowerCase()) parts.pop();
+  return parts.join(', ');
 }
 
 /** The product India Post booked the item as, such as "Inland Speed Post". */
@@ -604,7 +619,9 @@ export function parseIndiaPostTrack91Result(value: unknown, trackingNumber: stri
   if (!Array.isArray(result.events)) throw new SchemaError('India Post', 'India Post returned invalid tracking events');
   const rows = track91Rows(result.events.slice(0, 500));
   if (rows.length === 0) throw new SchemaError('India Post', 'India Post returned no usable tracking events');
-  return indiaPostResult(rows, { destination: null, service: '', syncedAt: result.tracked_at, inputTruncated: result.events.length > 500, abroad: track91Abroad(rows) });
+  // The destination's PIN; the address beside it is the delivering post office's, as `delivered_postal_code` is.
+  const pin = isRecord(result.destination) ? clean(result.destination.postal_code, 16) : '';
+  return indiaPostResult(rows, { destination: null, place: /^[1-9]\d{5}$/.test(pin) ? pin : '', service: '', syncedAt: result.tracked_at, inputTruncated: result.events.length > 500, abroad: track91Abroad(rows) });
 }
 
 /** track91's tracker component on its page or in an update, for this number. */
@@ -652,6 +669,7 @@ export function parseIndiaPostTrackingHtml(
   const zone = destination ? countryTimeZone(destination.code) : null;
   return indiaPostResult(rows, {
     destination,
+    place: placeOf($, destination),
     service: articleTypeOf($),
     syncedAt: trackingRequest.synced_at,
     inputTruncated: events.length > 500,
@@ -698,6 +716,8 @@ function indiaPostReturn(events: readonly CarrierEvent[]): number {
 
 interface RowContext {
   destination: Destination | null;
+  /** The recipient's town or postcode, as far as the reply says it. */
+  place: string;
   service: string;
   syncedAt: unknown;
   inputTruncated: boolean;
@@ -748,7 +768,7 @@ const SCAN_CODES: ReadonlyMap<string, string> = new Map([
 const UNNAMED_EVENT = 'Unknown Event';
 
 /** The result from MySpeedPost's raw rows, as its page or track91 relays them. */
-function indiaPostResult(rows: readonly JsonObject[], { destination, service, syncedAt: synced, inputTruncated, abroad }: RowContext): CarrierResult {
+function indiaPostResult(rows: readonly JsonObject[], { destination, place, service, syncedAt: synced, inputTruncated, abroad }: RowContext): CarrierResult {
   const parsed: ParsedEvent[] = [];
   const seen = new Set<string>();
   const handedOver = destinationHandOverZones(rows);
@@ -849,8 +869,8 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
     ...(signer && classified.stage === 'delivered' ? { signed_by: signer } : {}),
     // When MySpeedPost last asked India Post; an old value means stale history.
     ...(syncedAt ? { source_synced_at: syncedAt.iso } : {}),
-    // Only the country: a S10 item goes on to that country's post, which the
-    // host may confirm with its own lookup.
+    ...(place ? { receiver_address: place } : {}),
+    // A S10 item goes on to that country's post, which the host may confirm with its own lookup.
     ...(destination?.code ? { destination_country: destination.code }
       : destination ? { destination_country_name: destination.name } : {}),
     ...(inputTruncated || parsed.length > 100 ? { history_truncated: true } : {}),

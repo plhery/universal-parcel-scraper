@@ -33,7 +33,8 @@
     "sender_name",
     "receiver_name",
     "receiver_address",
-    "delivery_note"
+    "delivery_note",
+    "destination_country"
   ],
   "portal": {
     "url": "https://tracking.obibox.io/{trackingNumber}",
@@ -66,7 +67,8 @@
       "location",
       "recipient_name",
       "recipient_address",
-      "delivery_instructions"
+      "delivery_instructions",
+      "destination_country"
     ],
     "discarded": [
       "customer_reference",

@@ -44,6 +44,7 @@ export function parseTracking(data: unknown, number: string): CarrierResult {
   if (data.resultCount === 0 && data.groups.length === 0) throw new NotFoundError(provider);
 
   const byContainer = new Map<string, Movement[]>();
+  let written = '';
   for (const group of data.groups) {
     if (!isRecord(group) || !Array.isArray(group.containers)) continue;
     const byBooking = wording(group.documentCode).toUpperCase() === number;
@@ -59,6 +60,7 @@ export function parseTracking(data: unknown, number: string): CarrierResult {
       const history = byContainer.get(equipment) ?? [];
       history.push(...events);
       byContainer.set(equipment, history);
+      written = wording(container.weightKG);
     }
   }
   if (!byContainer.size) {
@@ -76,10 +78,13 @@ export function parseTracking(data: unknown, number: string): CarrierResult {
   const stage = timelines.every(history => history[0]?.stage === latest.stage) ? latest.stage : undefined;
   const description = timelines.every(history => history[0]?.description === latest.description)
     ? latest.description : undefined;
+  // Each container has its own weight, "12,345": of a booking with several, none is the shipment's.
+  const weight = byContainer.size === 1 && /^\d{1,3}(?:,\d{3})*$/.test(written) ? Number(written.replaceAll(',', '')) : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     ...(description && { last_status_text: description, last_update_local: latest.local_time }),
+    ...(weight > 0 && { weight_kg: weight }),
     events,
   };
 }

@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HIGH_ENERGY_TRANSPORT } from './adapter.js';
 import { dispatchTrackNumber, dispatchTrackSnapshotUrl, dispatchTrackWidgetUrl, parseDispatchTrack } from './dispatchtrack.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-// The public sample's snapshot, with the recipient, the drop address, its map position, the driver and the live channel
-// left out. Its promised window holds a time unrelated to the delivery.
+// The public sample's snapshot, with the drop's map position, the driver and the live channel left out, and an invented
+// recipient and address. Its promised window holds a time unrelated to the delivery.
 const SAMPLE = '2341461';
 const OTHER = 'ZZ9000001';
 
@@ -87,7 +88,27 @@ describe('High Energy Transport replies', () => {
     expect(parseDispatchTrack(HIGH_ENERGY_TRANSPORT, snapshot(), SAMPLE)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       provider_code: 'completed', last_update: null, expected_delivery: null, summary_only: true, events: [],
+      receiver_name: 'Sample Recipient', receiver_address: '1 Example Street, Unit 2\nToronto, ON A1A 1A1',
     });
+  });
+
+  it('keeps the recipient and the street from anyone the parcel is shared with', () => {
+    const shared = viewerText(parseDispatchTrack(HIGH_ENERGY_TRANSPORT, snapshot(), SAMPLE));
+    expect(shared).not.toContain('Sample Recipient');
+    expect(shared).not.toContain('1 Example Street');
+  });
+
+  it('leaves out a recipient the tracker masks, and an address of another shape', () => {
+    const delivery = (changes: Record<string, unknown>, maskRecipient = false) => parseDispatchTrack(HIGH_ENERGY_TRANSPORT, snapshot({
+      details: { delivery: { recipientName: 'Sample Recipient', dropAddressLabel: '1 Example Street, Toronto, ON, A1A 1A1', ...changes } },
+      redaction: { guest: true, hidePayment: true, maskRecipient },
+    }), SAMPLE);
+    expect(delivery({})).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: '1 Example Street\nToronto, ON A1A 1A1' });
+    for (const result of [delivery({}, true), delivery({ recipientName: 'S***** R*****', dropAddressLabel: '1 E******, Toronto, ON, A1A 1A1' }),
+      delivery({ recipientName: '', dropAddressLabel: '' })]) {
+      expect(result).not.toHaveProperty('receiver_name');
+      expect(result).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads the delivery window in the zone the reply states', () => {
@@ -96,6 +117,7 @@ describe('High Energy Transport replies', () => {
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'Delivery Scheduled',
       provider_code: 'assigned', last_update: null,
       expected_delivery_from: '2024-06-05T12:30:00-04:00', expected_delivery: '2024-06-05T15:30:00-04:00', summary_only: true, events: [],
+      receiver_name: 'Sample Recipient', receiver_address: '1 Example Street, Unit 2\nToronto, ON A1A 1A1',
     });
     const eta = (changes: Record<string, unknown>) => parseDispatchTrack(HIGH_ENERGY_TRANSPORT,
       { ...scheduled, eta: { ...scheduled.eta, ...changes } }, SAMPLE);

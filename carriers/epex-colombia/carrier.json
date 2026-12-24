@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://epex.com.co/rastrea/?id={trackingNumber}",
@@ -44,12 +46,13 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
       "destination",
-      "recipient_address",
       "sender_address",
       "proof_of_delivery",
       "weight"

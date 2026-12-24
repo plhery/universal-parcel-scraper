@@ -34,7 +34,7 @@ describe('Yunda domestic history', () => {
     expect(JSON.stringify(result)).not.toMatch(/Private synthetic|13000000000|weight|qianshou/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
-      pickup_point: Boolean(result.pickup_point) };
+      pickup_point: Boolean(result.pickup_point), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone) };
     for (const capability of declared) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -74,6 +74,32 @@ describe('Yunda domestic history', () => {
       rows(value).at(-2).trackRecord = words;
       expect(parseYunda(value, NUMBER), words).not.toHaveProperty('courier_name');
     }
+  });
+
+  it('names the courier of the round while it is under way, and only that round\'s', () => {
+    const value = fixture();
+    rows(value).splice(-2);
+    const last = () => rows(value).at(-1);
+    const round = '【示例市】示例网点公司(0000-0000000) 快递员 示例员(13000000001) 正在为您派送【00000为韵达快递员外呼专属号码，请放心接听】';
+    last().trackRecord = round;
+    const result = normalizeCarrierResult(parseYunda(value, NUMBER));
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '示例员', courier_phone: '13000000001' });
+    expect(viewerText(result)).not.toMatch(/示例员|13000000001/);
+    // Words after the role that no phone follows are no name.
+    for (const words of ['【示例市】快递员 正在为您派送', '【示例市】快递员 正在为您派送，网点电话(0000-0000000)', '【00000为韵达快递员外呼专属号码】']) {
+      last().trackRecord = words;
+      expect(parseYunda(value, NUMBER), words).not.toHaveProperty('courier_name');
+    }
+    // Another round, which a shop does: the courier of the one before is not on it.
+    last().trackRecord = round;
+    rows(value).push({ ...last(), scanTm: '2026-01-04 09:00:00', trackRecord: '【示例市】您的包裹将提供送货上门服务，服务由 示例商店 提供。如有问题可致电：13000000002。' });
+    expect(parseYunda(value, NUMBER)).not.toHaveProperty('courier_name');
+    // The round back is its sender's.
+    rows(value).push({ ...last(), scanTm: '2026-01-05 09:00:00', status: '运输中', trackRecord: '【示例市】退回件扫描' });
+    rows(value).push({ ...last(), scanTm: '2026-01-06 09:00:00', status: '派送中', trackRecord: round });
+    const back = parseYunda(value, NUMBER);
+    expect(back.events?.[0]).toMatchObject({ provider_leg: 'return' });
+    expect(back).not.toHaveProperty('courier_name');
   });
 
   it('names the station or locker the parcel waits at, and the one it was collected from', () => {

@@ -5,6 +5,7 @@ import { adapter } from './adapter.js';
 import { parseParcel2Go } from './parser.js';
 
 const number = 'P2G118684634';
+// The public sample's reply, with an invented estimate and invented references of Landmark's shape.
 const delivered = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 const absent = JSON.parse(readFileSync(new URL('./fixtures/not-found.json', import.meta.url), 'utf8'));
 
@@ -20,6 +21,29 @@ describe('Parcel2Go guest tracking', () => {
     expect(result.events?.[6]).toMatchObject({ stage: 'customs', local_time: '2023-10-23T07:14:11' });
     expect(result.events?.every(event => !event.time)).toBe(true);
     expect(result.delivered_at).toBeUndefined();
+    expect(result).toMatchObject({ destination_country: 'BR', expected_delivery: null });
+    expect(result).not.toHaveProperty('unread_estimates');
+  });
+
+  it('hands a parcel Landmark Global carries over to it, and no other', () => {
+    expect(parseParcel2Go(delivered, number)).toMatchObject({ delivery_carrier: 'landmark-global', delivery_tracking_number: 'LTN000000001N1' });
+    const changed = (change: (result: typeof delivered.result) => void) => {
+      const reply = structuredClone(delivered);
+      change(reply.result);
+      return parseParcel2Go(reply, number);
+    };
+    const parcel = (result: typeof delivered.result) => result.parcels['H00MTA0007127809'];
+    for (const result of [
+      // Another courier, a reference of another shape, no reference, and a booking of two pieces.
+      changed((result) => { result.order.service.courierSlug = 'example'; }),
+      changed((result) => { parcel(result).parcel.parcelReferences[1].reference = 'H00MTA0000000000'; }),
+      changed((result) => { delete parcel(result).parcel; }),
+      changed((result) => { result.parcels['H00MTA0000000000'] = parcel(result); result.parcelCount = 2; }),
+    ]) {
+      expect(result).toMatchObject({ current_stage: 'delivered', destination_country: 'BR' });
+      expect(result).not.toHaveProperty('delivery_carrier');
+      expect(result).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('keeps an unfinished piece current when another piece is delivered', () => {
@@ -28,7 +52,8 @@ describe('Parcel2Go guest tracking', () => {
     reply.result.parcels.second = { delivered: false, events: [deliveredPiece.events[2]] };
     reply.result.parcelCount = 2;
     const result = parseParcel2Go(reply, number);
-    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Item has been sorted', history_truncated: true });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Item has been sorted', history_truncated: true,
+      expected_delivery: null, unread_estimates: ['result.order.estimatedDeliveryDate'] });
     expect(result.events).toHaveLength(1);
   });
 

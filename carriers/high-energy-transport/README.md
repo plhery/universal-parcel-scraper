@@ -31,8 +31,9 @@ to homes for retailers. Its orders are tracked on DispatchTrack, under the accou
   page converts to the visitor's own. The replies seen name `America/New_York`, the clock of the
   catalog's `America/Toronto`. A delivered order keeps no estimate.
 - `details.delivery.promisedWindow` has held a time unrelated to the delivery, so it is not read.
-- The recipient's name, the drop address and its map position, the items, the driver and the live
-  channel the page subscribes to are not kept.
+- The recipient's name and the drop address are read, unless the snapshot says they are masked. The
+  address's map position, the items, the driver and the live channel the page subscribes to are not
+  kept.
 
 ## Limitations
 

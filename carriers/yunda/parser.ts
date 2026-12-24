@@ -42,8 +42,9 @@ function identityMap(value: unknown): Record<string, unknown> {
 const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/gu;
 
 // The courier to call and their phone, with a station's, the branch's and the complaints' phones beside them:
-// "请电联快递员：<name>(<phone>)，网点电话：…，投诉电话：…".
-const COURIER = /快递员\s*[：:]\s*(\p{L}[^，,。；;：:()（）【】\d]{0,39})(?:[(（]\s*(\+?\d[\d-]{5,19})\s*[)）])?/u;
+// "请电联快递员：<name>(<phone>)，网点电话：…，投诉电话：…". On the round a space stands for the colon, and the phone always
+// follows: "<branch>(<phone>) 快递员 <name>(<phone>) 正在为您派送【95114为韵达快递员外呼专属号码，请放心接听】".
+const COURIER = /快递员(?:\s*[：:]\s*|\s+(?=[^\s，,。；;：:()（）【】\d]{1,40}[(（]\s*\+?\d))(\p{L}[^，,。；;：:()（）【】\d]{0,39})(?:[(（]\s*(\+?\d[\d-]{5,19})\s*[)）])?/u;
 
 // Where a parcel waits, in the sentence of that scan: "您的快件已暂存至<station>，地址：<address>，请及时领取签收".
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
@@ -121,7 +122,9 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const time = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso : null;
     if (stage === 'delivered') signer = signerOf(detail);
-    const [, name, phone] = COURIER.exec(detail) ?? [];
+    // Each round has its own courier, and the one back to the sender is nobody the recipient waits for.
+    if (returning || stage === 'out_for_delivery') courier = {};
+    const [, name, phone] = returning ? [] : COURIER.exec(detail) ?? [];
     if (name) courier = { courier_name: name.trim(), ...(phone ? { courier_phone: phone } : {}) };
     // The bracketed city is the scan's location. The sentence, which can name the courier and their phone, who signed
     // and where the parcel waits, is kept whole beside the short label, without a pickup code, which `pickup_code`

@@ -1,6 +1,7 @@
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -24,6 +25,9 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Req
 const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 // The scan's code, such as SD or OFD.
 const CODE = /^[A-Z][A-Z0-9_]{0,15}$/;
+// The driver's van being loaded, and the round. Both name the driver in their remark: "派送员名字:<name>".
+const ROUND_CODES: ReadonlySet<string> = new Set(['DLS', 'OFD']);
+const DRIVER = /^派送员名字\s*[:：]\s*(\p{L}.*)$/u;
 // A refusal that asks the visitor to slow down.
 const THROTTLED = /too many|too frequent|rate limit|频繁|稍后/i;
 const MAX_PARCELS = 20;
@@ -59,8 +63,7 @@ function wallClock(value: unknown): string {
 
 /**
  * One scan: its code, its English wording (the Chinese one when it has none), its place and
- * its wall clock. The remark, which can name the driver, and the delivery photos and signature
- * are never read.
+ * its wall clock. The delivery photos and signature are never read.
  */
 function scan(row: unknown): CarrierEvent {
   if (!isRecord(row)) return invalid('ComOne Express returned an invalid scan');
@@ -77,6 +80,12 @@ function scan(row: unknown): CarrierEvent {
     ...(code === null ? {} : { provider_code: code }),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
+}
+
+/** The driver a scan of the round names in its remark. Other scans' remarks, a sailing or a bag's number, are not read. */
+function driverOf(row: unknown): string {
+  if (!isRecord(row) || !ROUND_CODES.has(text(row.podStatusCode, 20, 'scan code').toUpperCase())) return '';
+  return DRIVER.exec(text(row.remark, 80, 'remark'))?.[1] ?? '';
 }
 
 /** Newest first, as the tracker lists them; an oldest-first list is turned round, ties kept in its order. */
@@ -113,8 +122,7 @@ function names(parcel: unknown, number: string): parcel is Record<string, unknow
  * a place and a wall clock. A number it holds no parcel under gets the same answer with an
  * empty list.
  *
- * The merchant's order number, the weights, the remarks, which can name the driver, and the
- * delivery photos and signature are never read.
+ * The merchant's order number, the weights and the delivery photos and signature are never read.
  */
 export function parseComone(payload: unknown, raw: string): CarrierResult {
   const number = normalizeComoneNumber(raw);
@@ -145,7 +153,12 @@ export function parseComone(payload: unknown, raw: string): CarrierResult {
     ...handoff(parcel, number),
   };
   const progress = typeof parcel.statusCode === 'number' ? comoneProgress(parcel.statusCode) : undefined;
-  const events = newestFirst(rows.map(scan));
+  const drivers = new Map<CarrierEvent, string>();
+  const events = newestFirst(rows.map((row) => {
+    const event = scan(row);
+    drivers.set(event, driverOf(row));
+    return event;
+  }));
   const newest = events[0];
   if (!newest) {
     // A parcel without scans stands on the step the page shows for its status, when it names one.
@@ -162,6 +175,7 @@ export function parseComone(payload: unknown, raw: string): CarrierResult {
   // The newest scan with a stage leads; the status stands in when none has one.
   const lead = leadingScan(events, statusMap);
   const stage = (lead?.stage ?? progress?.stage) as Stage | undefined;
+  const round = events.find((event) => ROUND_CODES.has(event.provider_code ?? ''));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage ? lead.stage_source ?? 'carrier_map' : 'carrier_map' } : {}),
@@ -170,6 +184,7 @@ export function parseComone(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...facts,
+    ...courierFields([{ name: round && drivers.get(round) }]),
     events,
   };
 }

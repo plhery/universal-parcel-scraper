@@ -28,7 +28,8 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://myspeedpost.com/track?n={trackingNumber}&sync=true",
@@ -51,11 +52,11 @@
       "location",
       "provider_code",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "recipient_name",
-      "recipient_address",
       "signature"
     ],
     "unavailable": []

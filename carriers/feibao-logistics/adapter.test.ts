@@ -63,6 +63,24 @@ describe('Feibao Logistics guest adapter', () => {
       ['2026-08-08T16:20:37+08:00', '已签收'], ['2026-08-08T16:20:06+08:00', '已签收']]);
   });
 
+  it('gives the delivery address and the full signatory of the waybill\'s own record', () => {
+    const record = (fields: Row, reply = fixture('delivered.json')) => parseFeibao({ ...reply, consignList: [{
+      ConsignID: DELIVERED, ConsigneeAddress: '示例省示例市示例路1号', SignInName: '示例员',
+      ConsigneeMPhone: '13900000001', ConsignerAddress: '寄件省寄件市寄件路2号', GoodsWeight: 0.1, ...fields }] }, DELIVERED);
+    const result = record({});
+    expect(result).toMatchObject({ receiver_address: '示例省示例市示例路1号', signed_by: '示例员' });
+    expect(viewerText(result)).not.toMatch(/示例/);
+    expect(JSON.stringify(result)).not.toMatch(/13900000001|寄件省/);
+    expect(result).not.toHaveProperty('weight_kg');
+    // Another waybill's record says nothing of this one, and one without a signatory leaves the track's.
+    expect(record({ ConsignID: OUT })).toMatchObject({ signed_by: '张**' });
+    expect(record({ ConsignID: OUT })).not.toHaveProperty('receiver_address');
+    expect(record({ SignInName: '', ConsigneeAddress: '' })).toMatchObject({ signed_by: '张**' });
+    expect(record({ SignInName: '', ConsigneeAddress: '' })).not.toHaveProperty('receiver_address');
+    // Nobody has signed while the newest scan is the round's.
+    expect(record({}, edited(reply => { rows(reply).pop(); }))).not.toHaveProperty('signed_by');
+  });
+
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(raw('not-found.json')));
     await expect(new FeibaoTracker({ fetcher }).fetch('F99999999990')).rejects.toMatchObject({ kind: 'not_found' });

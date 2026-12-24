@@ -116,7 +116,12 @@ interface Scan {
   readonly stored: number;
   readonly event: CarrierEvent;
   readonly agent: NamedCourier | null;
+  /** Who took the parcel, on the row of its delivery. */
+  readonly signer: string;
 }
+
+// A stock word in the signer's place. "Self" stays: it says that the recipient took the parcel in person.
+const NO_SIGNER = /^(?:consignee|customer|recipient|receiver)$/i;
 
 function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null {
   const code = shreeMarutiCode(cleanScalar(row.status, 80));
@@ -145,7 +150,9 @@ function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(returning || reading.wayBack ? { return_state: 'under_way' as const } : {}),
   };
-  return { key: JSON.stringify([when, code, description, location]), at, stored: stored ?? clock, event, agent: returning || reading.wayBack ? null : agentOf(row, staged?.stage) };
+  return { key: JSON.stringify([when, code, description, location]), at, stored: stored ?? clock, event,
+    agent: returning || reading.wayBack ? null : agentOf(row, staged?.stage),
+    signer: staged?.stage === 'delivered' ? clean(row.receiverName, 160).replace(NO_SIGNER, '') : '' };
 }
 
 /** The order's sender and recipient by name, and the destination's PIN code and town on one line. */
@@ -161,8 +168,8 @@ function partiesOf(order: Record<string, unknown> | null): Pick<CarrierResult, '
  * The reply of `tracking/v2/{number}`: the order and its rows, newest first.
  * An unknown number is an empty list, or no order and no rows. The order and
  * every row kept must name the number asked. The order gives the sender's and
- * the recipient's name and the destination's PIN code and town, and the rows of
- * a round its delivery agent.
+ * the recipient's name and the destination's PIN code and town, the rows of a
+ * round its delivery agent, and the row of the delivery who took the parcel.
  */
 export function parseShreeMaruti(payload: unknown, raw: string): CarrierResult {
   const number = normalizeShreeMarutiNumber(raw);
@@ -206,6 +213,8 @@ export function parseShreeMaruti(payload: unknown, raw: string): CarrierResult {
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? scanned!.time : undefined;
+  // A delivery can stand twice, live and copied in weeks later: the newest row with a name counts.
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.signer)?.signer : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
@@ -214,6 +223,7 @@ export function parseShreeMaruti(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...partiesOf(order),
+    ...(signer ? { signed_by: signer } : {}),
     // The round of a parcel that went back is its sender's.
     ...(stage === 'returned' ? {} : courierFields(scans.map(({ agent }) => agent))),
     events: events.slice(0, MAX_EVENTS),

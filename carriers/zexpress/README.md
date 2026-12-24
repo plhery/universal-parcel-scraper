@@ -21,6 +21,8 @@ when it names that guide. A refused request or a browser check is a failure, nev
 
 - The API host keeps the firm's earlier name, Envientrega, which its Facebook page also carries.
 - Scan clocks are Bogotá wall clocks to the second. The branch city becomes the location.
+- The guide gives the sender's and the recipient's names, the delivery address with its town, and a weight
+  above 1 kg, the tariff's lowest step.
 - Wordings are staged by the platform's map: only the delivery without a photo. The guide scan is left
   out. Other wordings carry no stage until a guide of this firm shows them.
 
@@ -28,7 +30,7 @@ when it names that guide. A refused request or a browser check is a failure, nev
 
 - No guide from ZExpress is public. The found layout is read from Transportes Chevalier's, and the live
   check covers the request and the not-found answer.
-- The sender and recipient details, images and observations in the reply are not read.
+- The phones, images and observations in the reply are not read.
 
 ## Numbers
 

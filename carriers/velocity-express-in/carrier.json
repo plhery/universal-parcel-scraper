@@ -22,7 +22,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://velexp.com/home-tracking/{trackingNumber}?type=awb",
@@ -37,7 +40,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": []

@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { milestones } from './status.js';
 
@@ -51,8 +52,14 @@ export function parseTracking(body: string, number: string): CarrierResult {
     ? events.find(event => event.provider_code === summary.field && event.local_time === latest.local_time)
     : undefined;
   const state = current ?? latest;
+  // The delivery town and province.
+  const town = clean(reply.to, 200);
+  // "SAMPLE, ANA - Consignee": the ending says that the recipient took the box.
+  const signer = state.stage === 'delivered' && isRecord(reply.receivedBy)
+    ? clean(reply.receivedBy.name, 160).replace(/(?:^|\s*-\s*)consignee$/i, '') : '';
   return {
     status: languageStageStatus(state.stage), current_stage: state.stage, current_stage_source: 'carrier_map',
-    last_status_text: state.description, last_update_local: state.local_time, events,
+    last_status_text: state.description, last_update_local: state.local_time,
+    ...(town && { receiver_address: town }), ...(signer && { signed_by: signer }), events,
   };
 }

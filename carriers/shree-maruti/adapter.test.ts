@@ -85,6 +85,23 @@ describe('Shree Maruti HTTP adapter', () => {
     expect(JSON.stringify(rest)).not.toMatch(/SAMPLE (?:AGENT|RECIPIENT|SENDER|ROAD|AREA|LANE|MARKET)|0000000000|example\.com|00000[12]|softdata|updated/i);
   });
 
+  it('names who took a delivered parcel, from the row of its delivery', () => {
+    const received = (receiverName: string, row = 2, status?: string) => parseShreeMaruti(changed('delivered', (body) => {
+      Object.assign(body.statuses[row]!, { receiverName });
+      if (status) body.statuses = body.statuses.slice(2);
+      if (status) Object.assign(body.statuses[0]!, { status, event: status, category: status.toUpperCase() });
+    }), DELIVERED);
+    // The copy stored weeks later, the newest by its clock's digits, has no name.
+    const result = received('SAMPLE NEIGHBOUR');
+    expect(result).toMatchObject({ signed_by: 'SAMPLE NEIGHBOUR' });
+    expect(viewerText(result)).not.toContain('SAMPLE NEIGHBOUR');
+    expect(received('Self')).toMatchObject({ signed_by: 'Self' });
+    expect(received('Consignee')).not.toHaveProperty('signed_by');
+    // Another row's name, or that of a parcel taken back by its sender, is no signer.
+    expect(received('SAMPLE NEIGHBOUR', 3)).not.toHaveProperty('signed_by');
+    expect(received('SAMPLE SENDER', 2, 'rto_delivered')).not.toHaveProperty('signed_by');
+  });
+
   it('names the agent of the round with their mobile, and nobody once the parcel went back', () => {
     const onRound = (status: string) => changed('delivered', (body) => {
       body.statuses = body.statuses.slice(3);

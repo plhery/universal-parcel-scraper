@@ -24,7 +24,9 @@
     "status",
     "provider_code",
     "eta",
-    "eta_window"
+    "eta_window",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://highenergytransport.dispatchtrack.com/track_order/f7ea831/{trackingNumber}",
@@ -47,12 +49,12 @@
       "status",
       "progress_rail",
       "eta",
-      "eta_window"
+      "eta_window",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "order_contents",
-      "recipient_name",
-      "recipient_address",
       "coordinates",
       "driver_name",
       "vehicle"

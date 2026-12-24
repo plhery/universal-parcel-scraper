@@ -5,7 +5,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { obiboxMappedStage, obiboxStage, statusMap } from './status.js';
@@ -28,6 +28,8 @@ const READY_STATUSES = new Set(['shipment_ready', 'shipment_ready_engaged', 'shi
 const DAY = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2})?)?$/;
 // A firewall's, CDN's or bot check's page in place of the tracker's JSON.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|challenge-platform|captcha|awswaf/i;
+// "QC, Canada": the country by its name, as a province's code can be another country's.
+const AREA_COUNTRY = /,\s*(\p{L}[\p{L} ]{2,})$/u;
 const MAX_SCANS = 300;
 
 /** A number for Obibox's tracker: letters, digits and underscores, in capitals. */
@@ -145,7 +147,7 @@ function noteOf(shipment: Record<string, unknown>, delivered: boolean): Pick<Car
  * its status code, an English description and an instant in UTC. The collection's milestone
  * gives the delivery window.
  *
- * The recipient's name and address are read, and the delivery note: the driver's once the parcel is
+ * The recipient's name, address and country are read, and the delivery note: the driver's once the parcel is
  * delivered, the recipient's own instructions before. The shop's address, the order number, the map
  * positions and the driver's position are not.
  */
@@ -173,10 +175,12 @@ export function parseObibox(payload: unknown, raw: string): CarrierResult {
   const sender = text(shipment.shipper_name, 120);
   const recipient = text(shipment.recipients_name, 160);
   const address = text(shipment.to_address, 400);
+  const country = countryCode(AREA_COUNTRY.exec(text(shipment.destination_area, 200))?.[1]);
   const people = {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
   };
   const newest = events[0];
   if (!newest) {

@@ -129,6 +129,16 @@ function rowsOf(list: unknown): unknown[] {
 }
 
 /**
+ * The courier the order is set up for, with the order's partner number: what the reply says of the partner without a
+ * hand-over scan. The phone beside it is the courier's hotline and is not read.
+ */
+function configured(config: unknown, info: Record<string, unknown>): Handover | undefined {
+  const name = isRecord(config) ? text(config, 'last_mile_carrer', 80) : '';
+  return isRecord(config) && name ? { name, number: normalizeTrackingNumber(text(info, 'tracking_number', 64)).toUpperCase(),
+    website: text(config, 'last_mile_website', 200) } : undefined;
+}
+
+/**
  * The courier the newest hand-over scan names, and its number, when the
  * order's own partner number agrees. The courier counts when the scan's
  * website or name points to one catalog carrier whose rules take the number.
@@ -188,7 +198,7 @@ export function parseSfc(payload: unknown, raw: string): CarrierResult {
   // Newest first, as the page lists them; an oldest-first reply is turned round.
   const oldestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string);
   const newestFirst = oldestFirst ? events.reverse() : events;
-  const handover = oldestFirst ? handovers.at(-1) : handovers[0];
+  const handover = (oldestFirst ? handovers.at(-1) : handovers[0]) ?? configured(payload.track_config, info);
 
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);

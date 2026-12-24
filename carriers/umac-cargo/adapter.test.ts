@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { parseTracking } from './parser.js';
@@ -34,6 +35,25 @@ it('removes forecasts and lets the carrier resolve the current milestone on the 
   const result = parseTracking(JSON.stringify(reply), number);
   expect(result).toMatchObject({ status: 'delivered', last_update_local: '2025-10-20' });
   expect(result.events).toHaveLength(11);
+});
+
+it('gives the delivery town and, once delivered, who took the box', () => {
+  const taken = (name: string, delivered = true) => {
+    const reply = JSON.parse(fixture('delivered'));
+    Object.assign(reply, { to: 'Sample Town, Sample Province', receivedBy: { name } });
+    if (!delivered) {
+      reply.events.shift();
+      delete reply.currentStatus;
+    }
+    return parseTracking(JSON.stringify(reply), number);
+  };
+  const result = taken('SAMPLE, ANA - Consignee');
+  expect(result).toMatchObject({ receiver_address: 'Sample Town, Sample Province', signed_by: 'SAMPLE, ANA' });
+  expect(viewerText(result)).not.toContain('SAMPLE, ANA');
+  expect(taken('Consignee')).not.toHaveProperty('signed_by');
+  const onRound = taken('SAMPLE, ANA - Consignee', false);
+  expect(onRound).toMatchObject({ status: 'out_for_delivery' });
+  expect(onRound).not.toHaveProperty('signed_by');
 });
 
 it('requires the exact box even on empty replies', () => {

@@ -7,7 +7,8 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-// Ship Logic is the portal Internet Express tracks on: the same status codes and wording for every courier on it.
+// Ship Logic is the portal Internet Express tracks on: the same status codes, wording and delivery window for every courier on it.
+import { shipLogicWindow } from '../internet-express/parser.js';
 import { HIDDEN_CODES, internetExpressStage, internetExpressWording, stageCollectionLegs } from '../internet-express/status.js';
 
 /** A courier's portal on Ship Logic: its API host and its provider id there. */
@@ -26,6 +27,9 @@ function status(tenant: ShipLogicTenant, code: unknown) {
   }
   return { code, description: internetExpressWording(code), stage: internetExpressStage(code) };
 }
+
+// Couriers write the two ends of a shipment as they like: a locker or a house number has a digit, and a stock word names nobody.
+const NO_NAME = /[\d*]|^(?:customer|client|consignee|recipient|receiver)$/i;
 
 export function parseShipLogic(payload: unknown, number: string, tenant: ShipLogicTenant): CarrierResult {
   const { provider } = tenant;
@@ -54,21 +58,24 @@ export function parseShipLogic(payload: unknown, number: string, tenant: ShipLog
     } }];
   });
   if (!history.length) throw new NoHistoryError(provider);
-  const events = history.sort((a, b) => b.timestamp - a.timestamp).map(scan => scan.event);
+  history.sort((a, b) => b.timestamp - a.timestamp);
+  const events = history.map(scan => scan.event);
   const summary = status(tenant, shipment.status);
   const current = HIDDEN_CODES.has(summary.code) ? status(tenant, events[0]!.provider_code) : summary;
   const stage = stageCollectionLegs(events, current.code);
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
   const service = clean(shipment.service_level_name, 80);
+  const recipient = clean(shipment.delivery_to, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     ...(current.code !== events[0]!.provider_code ? { provider_code: current.code } : {}),
     last_status_text: current.description,
     last_update: events[0]!.time,
-    expected_delivery: null,
+    ...shipLogicWindow(shipment, stage, history[0]!.timestamp),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(recipient && !NO_NAME.test(recipient) ? { receiver_name: recipient } : {}),
     events,
   };
 }

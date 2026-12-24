@@ -32,6 +32,8 @@ const ORDER = /^[A-Z0-9]{3,40}$/;
 const ETA_DAY = /^([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+([A-Za-z]+)\s+(\d{4})$/;
 // "10:00 AM - 01:00 PM", a window on that day.
 const ETA_WINDOW = /^(\d{1,2}:\d{2}\s*[AP]M)\s*-\s*(\d{1,2}:\d{2}\s*[AP]M)$/i;
+// "1 Example St, Unit 2, TOWN, ON, A1A 1A1": the street, then the town, the state or province and its code.
+const DROP_ADDRESS = /^([^*]+), *([^,*]+), *([A-Z]{2}), *(\d{5}(?:-\d{4})?|[A-Z]\d[A-Z] ?\d[A-Z]\d)$/;
 const NOT_FOUND = 'Order not found';
 const WIDGET_NOT_FOUND = 'No orders found';
 const MAX_ORDERS = 50;
@@ -94,6 +96,7 @@ export interface DispatchTrackSnapshot {
   /** The status the tracker shows. */
   readonly wording: string;
   readonly estimate: WindowEstimate;
+  readonly recipient: Pick<CarrierResult, 'receiver_name' | 'receiver_address'>;
 }
 
 /** The day of a stated date, kept only when its weekday agrees. */
@@ -124,12 +127,21 @@ function estimate(provider: string, value: unknown): WindowEstimate {
   return zone ? windowEstimate(from.iso, to.iso) : windowEstimate(from.iso.slice(0, 16), to.iso.slice(0, 16));
 }
 
+/** Whom the order goes to and where, unless the firm has the tracker mask them (`redaction.maskRecipient`). */
+function recipient(payload: Record<string, unknown>): DispatchTrackSnapshot['recipient'] {
+  const delivery = isRecord(payload.details) ? payload.details.delivery : null;
+  if (!isRecord(delivery) || (isRecord(payload.redaction) && payload.redaction.maskRecipient)) return {};
+  const name = clean(delivery.recipientName, 120);
+  const [, street, town, state, code] = DROP_ADDRESS.exec(clean(delivery.dropAddressLabel, 300)) ?? [];
+  return { ...(name && !name.includes('*') ? { receiver_name: name } : {}),
+    ...(street ? { receiver_address: `${street}\n${town}, ${state} ${code}` } : {}) };
+}
+
 /**
- * The tracker's snapshot of one order, which must be the tenant's. Only its
- * label, stage code, status and delivery window are read: the recipient, the
- * drop address and its map position, the items, the driver and the live
- * channel are not kept. `details.delivery.promisedWindow` has been seen
- * holding a time unrelated to the delivery, so it is not read either.
+ * The tracker's snapshot of one order, which must be the tenant's. The map
+ * position, the phone, the items, the driver and the live channel are not
+ * kept. `details.delivery.promisedWindow` has been seen holding a time
+ * unrelated to the delivery, so it is not read either.
  */
 export function readDispatchTrackSnapshot(tenant: DispatchTrackTenant, payload: unknown): DispatchTrackSnapshot {
   const { provider } = tenant;
@@ -144,6 +156,7 @@ export function readDispatchTrackSnapshot(tenant: DispatchTrackTenant, payload: 
     order, code,
     wording: text(provider, payload, 'displayStatus', 120) || text(provider, payload, 'statusLabel', 120),
     estimate: estimate(provider, payload.eta),
+    recipient: recipient(payload),
   };
 }
 
@@ -177,14 +190,20 @@ function projectEvent(tenant: DispatchTrackTenant, row: unknown, index: number):
   };
 }
 
+/** What the order widget adds to the snapshot: the events, newest first, the shop and the service. */
+export interface DispatchTrackWidget {
+  readonly events: readonly CarrierEvent[];
+  readonly order: Pick<CarrierResult, 'sender_name' | 'service_name'>;
+}
+
 /**
- * The events of the snapshot's order in the order widget's reply, newest
- * first. The widget finds orders by DispatchTrack's own order number, the
- * firm's reference or its tracking number: the order must be the one the
- * snapshot labels, and one of its numbers the whole number asked. Its
- * recipient, address, phones, driver, truck and items are not read.
+ * The snapshot's order in the order widget's reply. The widget finds orders by
+ * DispatchTrack's own order number, the firm's reference or its tracking
+ * number: the order must be the one the snapshot labels, and one of its
+ * numbers the whole number asked. Its phones, driver, truck and items are not
+ * read; the recipient and the address are the snapshot's.
  */
-export function readDispatchTrackWidget(tenant: DispatchTrackTenant, payload: unknown, raw: string, order: string): CarrierEvent[] {
+export function readDispatchTrackWidget(tenant: DispatchTrackTenant, payload: unknown, raw: string, order: string): DispatchTrackWidget {
   const { provider } = tenant;
   const number = dispatchTrackNumber(tenant, raw);
   if (!isRecord(payload)) throw new SchemaError(provider, `${provider} returned an invalid order widget`);
@@ -208,14 +227,19 @@ export function readDispatchTrackWidget(tenant: DispatchTrackTenant, payload: un
   if (!numbers(match).includes(number)) throw new IndeterminateError(provider, `${provider} answered for another order`);
   const rows = match.order_ship_events ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_EVENTS * 5) throw new SchemaError(provider, `${provider} returned invalid order events`);
-  return rows.map((row, index) => projectEvent(tenant, row, index))
+  const events = rows.map((row, index) => projectEvent(tenant, row, index))
     // Newest first; of two events at one instant, the earlier in the reply is newer, as the widget lists them.
     .sort((left, right) => right.at - left.at || left.index - right.index)
     .map((dated) => dated.event);
+  // The firm's own fields: the widget labels these two "Client Name" and "Service Type Description".
+  const own = isRecord(match.af) ? match.af : {};
+  const shop = clean(own.af_client_name, 120);
+  const service = clean(own.af_service_type_description, 120);
+  return { events, order: { ...(shop ? { sender_name: shop } : {}), ...(service ? { service_name: service } : {}) } };
 }
 
 /**
- * The snapshot's order, with the order widget's events when it was read. The
+ * The snapshot's order, with what the order widget adds when it was read. The
  * snapshot's stage is the current state, but a scheduled order's newest staged
  * event can be further along. Without events the result is a summary. A
  * delivered order keeps no estimate.
@@ -226,7 +250,7 @@ export function parseDispatchTrack(tenant: DispatchTrackTenant, snapshot: unknow
   const read = readDispatchTrackSnapshot(tenant, snapshot);
   const all = widget === undefined ? null : readDispatchTrackWidget(tenant, widget, number, read.order);
   if (!all && read.order !== number) throw new IndeterminateError(provider, `${provider} answered for another order`);
-  const events = (all ?? []).slice(0, MAX_EVENTS);
+  const events = (all?.events ?? []).slice(0, MAX_EVENTS);
   const coded = dispatchTrackStage(read.code);
   const staged = events.find((event) => event.stage);
   const decided: ClassifiedWording | null = coded && (coded.stage !== 'registered' || !staged) ? coded
@@ -241,9 +265,10 @@ export function parseDispatchTrack(tenant: DispatchTrackTenant, snapshot: unknow
     last_update: events[0]?.time ?? null,
     ...(stage === 'delivered' ? { expected_delivery: null } : read.estimate),
     ...(delivery ? { delivered_at: delivery.time } : {}),
+    ...read.recipient, ...all?.order,
     ...(events.length ? {} : { summary_only: true }),
     events,
-    ...(all && all.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    ...(all && all.events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
 }
 

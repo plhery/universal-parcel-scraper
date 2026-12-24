@@ -16,6 +16,8 @@ const stages = new Map<string, Stage>([
 ]);
 // The sender's side: a pickup or manifest that did not succeed is no attempt to deliver.
 const SENDER_STEPS = new Set(['Manifested', 'Pickup']);
+// A word for whoever took the parcel names nobody.
+const NO_NAME = /^(?:customer|consignee|recipient|receiver)$/i;
 
 /**
  * A scan's stage: the map for a successful step, else the shared wording rules on the whole
@@ -53,15 +55,17 @@ export function parseWalkerLogistics(payload: unknown, number: string): CarrierR
     const location = clean(row.location, 120);
     const description = [type, outcome, reason].filter(Boolean).join(' — ');
     const stage = scanStage(type, outcomeId, description);
-    return { timestamp: clock.timestamp, event: {
+    return { timestamp: clock.timestamp, signature: clean(row.signatureName, 120), event: {
       time: clock.iso, description,
       ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}),
     } };
   });
   if (!history.length) throw new NoHistoryError(PROVIDER);
-  const events = history.sort((a, b) => b.timestamp - a.timestamp).map(scan => scan.event);
+  history.sort((a, b) => b.timestamp - a.timestamp);
+  const events = history.map(scan => scan.event);
   const latest = events[0]!;
+  const signer = latest.stage === 'delivered' ? history[0]!.signature : '';
   return {
     status: latest.stage ? languageStageStatus(latest.stage) : 'unknown',
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
@@ -69,6 +73,7 @@ export function parseWalkerLogistics(payload: unknown, number: string): CarrierR
     last_update: latest.time,
     expected_delivery: null,
     ...(latest.stage === 'delivered' ? { delivered_at: latest.time } : {}),
+    ...(signer && !NO_NAME.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }

@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStage } from './status.js';
 
@@ -42,6 +43,9 @@ export function parseTracking(raw: string, number: string, httpStatus: number): 
   const wording = guide.estado.trim();
   const stage = scanStage(wording);
   const latest = events.find(event => event.provider_code.toLowerCase() === wording.toLowerCase());
+  const receiver = clean(guide.nombreDestinatario, 200);
+  const town = [clean(guide.ciudad, 120), clean(guide.departamento, 80)].filter(Boolean).join(', ');
+  const address = [clean(guide.direccionDestinatario, 300), town].filter(Boolean).join('\n');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
@@ -49,6 +53,7 @@ export function parseTracking(raw: string, number: string, httpStatus: number): 
     provider_code: wording,
     ...(latest && { last_update: latest.time }),
     ...(stage === 'delivered' && latest && { delivered_at: latest.time }),
+    ...(receiver && { receiver_name: receiver }), ...(address && { receiver_address: address }),
     ...(events.length && { events }),
   };
 }

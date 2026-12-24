@@ -79,7 +79,9 @@ Outcomes:
   Merchandise") becomes `service_name`.
 - The page's Destination card names the destination country. It becomes `destination_country`
   (or `destination_country_name` when the name has no ISO code), so the host can confirm the S10
-  number with that country's post.
+  number with that country's post. The card also gives `receiver_address`: the district and state at
+  home, whose office is the post office that delivers, and abroad the office, which is the recipient's
+  own town. track91 gives the destination's PIN alone.
 - Rows the destination's post scans carry its office's wall clock, labelled as India's: La Poste's
   scans read 3.5 h early in summer. They run from the first row marked `(Inb)`, or the first flight
   arrival whose route lands in the destination country, to an outbound mark, a transfer to the

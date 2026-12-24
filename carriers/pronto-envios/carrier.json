@@ -26,7 +26,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://prontoenvios.fivesoftcolombia.com/tag_detail_v1.html?d={trackingNumber}",
@@ -47,16 +51,16 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
-      "sender_name",
-      "recipient_name",
-      "recipient_address",
-      "proof_of_delivery",
-      "weight"
+      "proof_of_delivery"
     ],
     "unavailable": []
   },

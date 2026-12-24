@@ -3,14 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseDispatchTrack } from '../high-energy-transport/dispatchtrack.js';
 import { adapter, RYDER_LAST_MILE } from './adapter.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-// The public sample's snapshot and order widget, with the recipient, the address, the phones, the driver, the truck, the
-// items and the live channel left out. The snapshot labels the order with DispatchTrack's own number; the widget gives
-// the sample's number as the order's reference.
+// The public sample's snapshot and order widget, with the phones, the truck, the items and the live channel left out, and
+// invented values for the recipient, the address, the driver, the shop and the service. The snapshot labels the order with
+// DispatchTrack's own number; the widget gives the sample's number as the order's reference.
 const SAMPLE = '1000672514';
 const ORDER = '2470087001';
 const OTHER = 'ZZ9000001';
@@ -62,6 +63,8 @@ describe('Ryder Last Mile replies', () => {
     expect(parseDispatchTrack(RYDER_LAST_MILE, snapshot(), SAMPLE, widget())).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       provider_code: 'completed', last_update: '2022-12-30T17:23:32-05:00', expected_delivery: null, delivered_at: '2022-12-30T17:23:32-05:00',
+      receiver_name: 'Sample Recipient', receiver_address: '1 EXAMPLE ST\nSAMMAMISH, WA 98000',
+      sender_name: 'SAMPLE SHOP', service_name: 'DELIVERY AND INSTALLATION',
       events: [
         { time: '2022-12-30T17:23:32-05:00', location: 'SAMMAMISH, WA', description: 'Order Delivered-Shipment Delivered on 12/30/22 between 16:08 and 16:11', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2022-12-30T12:55:19-05:00', location: 'KENT, WA', description: 'Order enroute to customer-Shipped from SEA on 12/30/22 07:00 (PST) on 0003816402', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -74,6 +77,20 @@ describe('Ryder Last Mile replies', () => {
         { time: '2022-12-27T17:14:58-05:00', location: 'NORCROSS, GA', description: 'Order departed-ETA set for SEA on 12/30/22 17:00 (PST) on VT3807175', stage: 'in_transit', stage_source: 'carrier_map' },
       ],
     });
+  });
+
+  it('keeps the recipient and the street from anyone the parcel is shared with, and never reads the driver', () => {
+    const result = parseDispatchTrack(RYDER_LAST_MILE, snapshot(), SAMPLE, widget());
+    expect(viewerText(result)).not.toContain('Sample Recipient');
+    expect(viewerText(result)).not.toContain('1 EXAMPLE ST');
+    expect(JSON.stringify(result)).not.toContain('Sample Driver');
+  });
+
+  it('names no shop or service when the firm’s own fields are missing', () => {
+    const result = parseDispatchTrack(RYDER_LAST_MILE, snapshot(), SAMPLE, widget({ af: undefined }));
+    expect(result).toMatchObject({ current_stage: 'delivered', receiver_name: 'Sample Recipient' });
+    expect(result).not.toHaveProperty('sender_name');
+    expect(result).not.toHaveProperty('service_name');
   });
 
   it('takes a scheduled order’s stage from its newest staged event, and its window from the snapshot', () => {

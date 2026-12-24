@@ -52,8 +52,10 @@ samples' Singapore supplier, SPRX-SG, is no catalog carrier.
 ## Notes
 
 - The destination country is read; the origin is ComOne's Shenzhen hub.
-- The merchant's order number, the weights, internal ids, the remarks, which name the driver and the
-  sailing, and the delivery photos and signature are never read.
+- The remark of the newest round, or of the van's loading before it, names the driver, who is
+  `courier_name`. The other remarks, about the sailing and the bag, are not read.
+- The merchant's order number, the weights, internal ids and the delivery photos and signature are
+  never read.
 
 ## Limitations
 

@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { actions } from './status.js';
 
@@ -60,6 +61,9 @@ export function parseIcmsTracking(data: unknown, serial: string, carrier: IcmsCa
     seen.add(key);
     events.push(event);
   }
+  // The waybill's own gross weight, in kilograms: the volume weight beside it is the cubic metres times 166.67.
+  // `Table3` repeats a weight for the pieces of each movement.
+  const weight = Number(cleanScalar(summary.GrossWeight, 20));
   const current = latest ?? events[0];
   const code = current?.provider_code ?? (typeof summary.AWBStatus === 'string' ? summary.AWBStatus.trim().toUpperCase() : '');
   const status = actions.get(code);
@@ -72,6 +76,7 @@ export function parseIcmsTracking(data: unknown, serial: string, carrier: IcmsCa
     last_status_text: status?.description ?? code,
     provider_code: code,
     ...(current?.local_time && { last_update_local: current.local_time }),
+    ...(weight > 0 && { weight_kg: weight }),
     events,
   };
 }

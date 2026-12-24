@@ -30,7 +30,8 @@
     "history",
     "location",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.safexpress.com/",
@@ -47,10 +48,11 @@
       "history",
       "location",
       "delivered_at",
-      "provider_code"
+      "provider_code",
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
-      "destination",
       "parcel_count"
     ],
     "unavailable": [

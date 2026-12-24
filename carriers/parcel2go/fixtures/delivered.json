@@ -2,11 +2,28 @@
   "result": {
     "order": {
       "foundOrder": true,
-      "orderLineId": 118684634
+      "orderLineId": 118684634,
+      "estimatedDeliveryDate": "2023-11-08T12:00:00",
+      "deliveryCountryIso2Code": "BR",
+      "service": {
+        "courierSlug": "landmark"
+      }
     },
     "parcelCount": 1,
     "parcels": {
       "H00MTA0007127809": {
+        "parcel": {
+          "parcelReferences": [
+            {
+              "reference": "H00MTA0000000000",
+              "type": "ParcelNumber"
+            },
+            {
+              "reference": "LTN000000001N1",
+              "type": "OriginalParcelNumber"
+            }
+          ]
+        },
         "delivered": true,
         "events": [
           {

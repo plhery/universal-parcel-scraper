@@ -15,6 +15,17 @@ describe('RaySpeed Asia guest history', () => {
     expect(result.events?.[1]?.stage).toBeUndefined();
   });
 
+  it('gives the destination’s country, of which RaySpeed names two parts of Malaysia', () => {
+    const bound = (destination: string) => {
+      const reply = JSON.parse(found);
+      for (const row of reply.RAY8991695905349.data) row.destination = destination;
+      return parseTracking(JSON.stringify(reply), 'RAY8991695905349');
+    };
+    expect(bound('MALAYSIA WEST')).toMatchObject({ destination_country: 'MY' });
+    expect(bound('SINGAPORE')).toMatchObject({ destination_country: 'SG' });
+    expect(bound('SAMPLE TOWN')).not.toHaveProperty('destination_country');
+  });
+
   it('requires the exact waybill even on the empty answer', () => {
     expect(() => parseTracking(missing, 'RAY8999999991379')).toThrow(NotFoundError);
     expect(() => parseTracking(missing, 'RAY8991695905349')).toThrow(/another waybill/i);

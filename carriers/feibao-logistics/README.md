@@ -17,8 +17,10 @@ back with no track. Each row has a status number, its station, the next station 
 `/Date(ms)/`. The adapter words a row as the page's script does: arrived at, sent from one station to
 the next, out for delivery, signed for or refused. The station is the location, except on a
 signature row, whose station column holds the masked signatory. The sender, the recipient, the
-signatory and the driver of the round with their phone have their own fields; the recipient's phone
-and the goods are left out. Rows of other bill types, which the page hides, are skipped.
+signatory and the driver of the round with their phone have their own fields. The reply's second list,
+`consignList`, has the waybill's record, which gives the delivery address and the signatory in full.
+The recipient's phone, the sender's address, the goods and their weights are left out: 0.1 stands
+there for several crates. Rows of other bill types, which the page hides, are skipped.
 
 ## Limitations
 

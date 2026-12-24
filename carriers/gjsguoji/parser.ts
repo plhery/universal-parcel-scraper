@@ -177,11 +177,27 @@ function gjsScans(rows: readonly unknown[], packageNo: string, readAt: number): 
 }
 
 /**
+ * The people of the parcel record: its recipient (`name`) with their address, the street in `address` and the rest in
+ * `province`, `city` and `district`, and the sender's name. Their phones, the identity card and the sender's address are
+ * not read.
+ */
+function gjsPeople(record: unknown, packageNo: string): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(record) || textField(record, 'packageNo') !== packageNo) return {};
+  const text = (key: string) => {
+    const value = typeof record[key] === 'string' ? clean(record[key], 200) : '';
+    return /\p{L}/u.test(value) ? value : '';
+  };
+  const [sender, recipient, street] = [text('senderName'), text('name'), text('address')];
+  const place = [...new Set([text('province'), text('city'), text('district')])].join('');
+  const address = [street, place].filter(Boolean).join('\n');
+  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/**
  * A parcel's history from the service's `{code, msg, data}` reply. Code 500 with 未查询到对应包裹信息
  * is the answer for a number it holds no parcel under; any other refusal is inconclusive. The parcel
  * number (`packageNo`, the number without GJS) or the domestic waybill (`expressNo`) must be the number
- * asked. Only the rows (`trackInfoList`) and the two numbers are read: the parcel record beside them
- * carries the recipient's and sender's names, phones, addresses and identity card, and stays behind.
+ * asked. The rows are `trackInfoList`, and the parcel record beside them (`packageInfo`) names the people.
  */
 export function parseGjs(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeGjsNumber(raw);
@@ -215,6 +231,7 @@ export function parseGjs(payload: unknown, raw: string, readAt = Date.now()): Ca
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...onward,
+    ...gjsPeople(data.packageInfo, packageNo),
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     ...((stage === 'delivered' || stage === 'ready_for_pickup') && pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...roundCourierFields(events),

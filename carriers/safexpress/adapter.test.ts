@@ -40,6 +40,14 @@ describe('Safexpress history parsing', () => {
     ]);
   });
 
+  it('gives the town the waybill is addressed to, as written', () => {
+    const addressed = (destination: string) => parseSafexpress(payload(shipment({ status: [],
+      details: [detail('IN-TRANSIT', '2025-04-01 13:14:15', { destination })] })), NUMBER);
+    expect(addressed('SAMPLE TOWN')).toMatchObject({ receiver_address: 'SAMPLE TOWN' });
+    // Only a place's name: no sentence, phone or digit.
+    for (const other of ['', 'Sample Recipient, 00000', 'SAMPLE TOWN 00']) expect(addressed(other)).not.toHaveProperty('receiver_address');
+  });
+
   it('accepts the official form lengths without making them detector evidence', () => {
     for (const number of ['99999980', '876543210', NUMBER, '123456789012345']) expect(normalizeSafexpressNumber(number)).toBe(number);
     expect(normalizeSafexpressNumber('1000 7654-3210')).toBe(NUMBER);

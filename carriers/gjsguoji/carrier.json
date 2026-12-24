@@ -27,7 +27,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://h5.guojisuyunjapan.cn/#/pages/public/trackDetail?expressNo={trackingNumber}",
@@ -56,7 +59,10 @@
       "driver_phone",
       "pickup_point",
       "office_contact_details",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin_country",

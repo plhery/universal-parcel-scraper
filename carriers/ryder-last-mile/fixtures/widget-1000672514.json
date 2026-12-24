@@ -9,6 +9,10 @@
       "tracking_number": "",
       "status": "Finished",
       "order_status": "Finished",
+      "af": {
+        "af_client_name": "SAMPLE SHOP",
+        "af_service_type_description": "DELIVERY AND INSTALLATION"
+      },
       "expected_time": "Dec 30, 2022 04:08 PM - 04:11 PM",
       "original_time_zone": "America/Los_Angeles",
       "order_ship_events": [

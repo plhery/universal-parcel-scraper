@@ -25,7 +25,8 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "url": "https://walkerlogistics.tempo.delivery/tracker/#/{trackingNumber}",
@@ -41,7 +42,8 @@
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": []

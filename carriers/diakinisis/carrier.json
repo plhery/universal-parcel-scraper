@@ -24,7 +24,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://pod.diakinisis.gr/tnt.php",
@@ -41,11 +43,11 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
       "recipient_address",
       "proof_of_delivery",
       "coordinates"

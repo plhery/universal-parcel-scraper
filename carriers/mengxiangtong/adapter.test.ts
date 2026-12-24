@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { lqfastLookupUrl, parseLqfast } from '../anjiexin56/lqfast.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MENGXIANGTONG } from './adapter.js';
 import { mengxiangtongStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -44,6 +45,13 @@ describe('Mengxiangtong Logistics on Lanqiao\'s waybill portal', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
+  });
+
+  it('gives the delivery address with the arrival town, and none for a digit in its place', () => {
+    const result = parse(withRecord({ address: '示例路1号', esite: '样本市' }));
+    expect(result.receiver_address).toBe('示例路1号\n样本市');
+    expect(viewerText(result)).not.toContain('示例路');
+    for (const address of ['1', '', null]) expect(parse(withRecord({ address, esite: '样本市' }))).not.toHaveProperty('receiver_address');
   });
 
   it('answers only for the number asked and the firm\'s own waybill', () => {

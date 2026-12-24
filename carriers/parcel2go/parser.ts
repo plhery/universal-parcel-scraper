@@ -1,7 +1,9 @@
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { statusMap } from './status.js';
@@ -47,6 +49,20 @@ function scan(raw: unknown): CarrierEvent | null {
   };
 }
 
+/**
+ * Landmark Global's number, when Landmark carries a booking of one piece: the reference Parcel2Go's page opens
+ * Landmark's tracker with. The other couriers' references have not been seen.
+ */
+function handoff(order: Record<string, unknown>, parcels: readonly unknown[]): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const parcel = isRecord(parcels[0]) ? parcels[0].parcel : null;
+  if (parcels.length !== 1 || !isRecord(order.service) || order.service.courierSlug !== 'landmark'
+    || !isRecord(parcel) || !Array.isArray(parcel.parcelReferences)) return {};
+  const row = (parcel.parcelReferences as unknown[]).find(entry => isRecord(entry) && entry.type === 'OriginalParcelNumber');
+  const number = isRecord(row) ? normalizeTrackingNumber(clean(row.reference, 64)) : '';
+  return (detectCarrierMatch(number).candidates as string[]).includes('landmark-global')
+    ? { delivery_carrier: 'landmark-global', delivery_tracking_number: number } : {};
+}
+
 export function parseParcel2Go(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);
   if (payload.success === false && isRecord(payload.error) && payload.error.code === '404.1'
@@ -85,13 +101,18 @@ export function parseParcel2Go(payload: unknown, number: string): CarrierResult 
   if (stage === 'delivered' && !allDelivered) {
     throw new SchemaError(PROVIDER, 'Parcel2Go returned contradictory delivery status for a piece');
   }
+  const country = countryCode(order.deliveryCountryIso2Code);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     expected_delivery: null,
+    // A delivered parcel kept a day two weeks before its delivery: named until a parcel on its way shows what it promises.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ 'result.order.estimatedDeliveryDate': order.estimatedDeliveryDate })),
     ...(stage === 'delivered' && allDelivered && latest.time ? { delivered_at: latest.time } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...handoff(order, Object.values(parcels)),
     events: events.slice(0, 100),
     ...(pieces.length > 1 || events.length > 100 ? { history_truncated: true } : {}),
   };

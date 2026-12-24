@@ -46,15 +46,14 @@ function instant(value: unknown): { iso: string; timestamp: number } {
 }
 
 /**
- * The shipment's delivery window, `shipment_estimated_delivery_from` to `_to`, while it is on its
- * way; none once it ended before the newest scan.
+ * A Ship Logic shipment's delivery window, `shipment_estimated_delivery_from` to `_to`, while it is on its
+ * way; none once it ended before the newest scan. The platform's other couriers read it here too.
  */
-function estimate(shipment: Record<string, unknown>, stage: Stage | undefined, newest: number): WindowEstimate {
-  if (!stage || NO_ESTIMATE.has(stage)) return { expected_delivery: null };
+export function shipLogicWindow(shipment: Record<string, unknown>, stage: Stage | undefined, newest: number): WindowEstimate {
   const start = explicitOffsetTime(shipment.shipment_estimated_delivery_from);
   const end = explicitOffsetTime(shipment.shipment_estimated_delivery_to);
   const last = end ?? start;
-  if (last && last.timestamp < newest) return { expected_delivery: null };
+  if (!stage || NO_ESTIMATE.has(stage) || (last && last.timestamp < newest)) return { expected_delivery: null };
   return windowEstimate(start?.iso, end?.iso);
 }
 
@@ -125,7 +124,7 @@ export function parseInternetExpress(payload: unknown, raw: string): CarrierResu
     last_status_text: internetExpressWording(current),
     ...(current !== newest.provider_code ? { provider_code: current } : {}),
     last_update: newest.time ?? null,
-    ...estimate(shipment, stage, scans[0]!.timestamp),
+    ...shipLogicWindow(shipment, stage, scans[0]!.timestamp),
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(service ? { service_name: service } : {}),
     events: events.slice(0, MAX_EVENTS),

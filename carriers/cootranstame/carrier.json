@@ -24,7 +24,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.cootranstame.com/rastreo-envios",
@@ -34,15 +38,21 @@
     "shows": [
       "status",
       "history",
-      "delivery_details",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "weight",
       "documents"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
-      "delivery_details",
       "documents"
     ],
     "unavailable": [

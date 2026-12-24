@@ -11,6 +11,7 @@ message is the tracker's negative result.
 
 The scans keep the Greek wording and local clock times from the timeline. The
 adapter reads shipment history without requesting delivery documents or images.
+The order also names the consignor, given as the sender, and the recipient.
 
 The adapter supplies the DigiCert intermediate that the tracking host omits
 from its TLS handshake, over the default Node transport and through a host's
