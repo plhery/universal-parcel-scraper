@@ -1,0 +1,15 @@
+{
+  "id": "The number of the captcha page's error, whose words are read.",
+  "actionsMap": "Links to what the reader can do on Poste's own site, mostly none.",
+  "actionsMap.Prenota[]": "A link to book a turn at the post office's counter, on Poste's own site.",
+  "listaMovimenti[].idUfficio": "The post office's internal number; its name and address are read.",
+  "listaMovimenti[].orarioUfficio": "The post office's opening hours: a result has no field for them.",
+  "mittente": "The sender's name, which a guest's reply leaves out: only the invented fixture has it.",
+  "peso": "The weight, which a guest's reply leaves out: only the invented fixture has it, and without a unit.",
+  "sintesiStato": "Poste's summary of the state, which the newest scan tells in full.",
+  "ufficioGiacenza": "The office holding the parcel, read while the parcel waits there and its scan names no office.",
+  "timings[].tier": "How the browser service opened the page.",
+  "timings[].status": "How the browser service opened the page.",
+  "timings[].reason": "The browser service's own word on a page it could not open, not Poste's.",
+  "{}[].serviceCode": "Sengi Express's reply about the same parcel, in the hand-over's test."
+}

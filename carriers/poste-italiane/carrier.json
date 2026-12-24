@@ -63,11 +63,9 @@
       "location",
       "service_name",
       "import_charges",
-      "sender_name",
       "recipient_name",
       "recipient_address",
       "signature",
-      "weight",
       "pickup_point"
     ],
     "scraped": [
@@ -82,11 +80,11 @@
       "signature",
       "pickup_point"
     ],
-    "discarded": [
+    "discarded": [],
+    "unavailable": [
       "sender_name",
       "weight"
-    ],
-    "unavailable": []
+    ]
   },
   "links": [
     {

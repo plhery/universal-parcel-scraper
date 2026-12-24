@@ -223,8 +223,8 @@ it is its receipt from that post and reads as transit.
 - At most 20 events are returned, newest first. Movements come oldest first, so of two
   sharing an instant the later one is newer.
 - The envelope's addressee (`destinatario`) and their address (`indirizzoDestinatario`) are
-  read as Poste writes them, and on a delivery who signed (`firmaDestinatario`). Sender, weight
-  and dimensions are not read.
+  read as Poste writes them, and on a delivery who signed (`firmaDestinatario`). A guest's reply
+  leaves them out, as it does the sender (`mittente`) and the weight (`peso`).
 - Browser recovery captures the tracking API, without rendered recipient details or verification
   tokens. It needs the Poste Italiane helper in the optional TRAWL image.
 
