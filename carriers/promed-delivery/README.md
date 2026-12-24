@@ -31,8 +31,9 @@ Some couriers keep further accounts on the platform, a branch's or an older bran
 orders. The reader asks them in turn, and a number is not found only when none of them has it.
 
 The clocks carry the courier's wall clock, at most with a zone name such as PST, so they stay wall clocks.
-Each activity row's note names the driver, the manifest or how the proof was taken, and the order
-information names the signer, the service, the weight, the pieces and the delivery town. None is read.
+The order information gives the signer, the delivery town, the service and the weight, and the note of
+a proof taken without a signature says where the parcel was left. The driver's number, the manifest
+and the pieces are not read.
 
 The parser test reads a delivered order from an archived page of another e-Courier courier, its number
 and town replaced ([fixtures](fixtures/README.md)).

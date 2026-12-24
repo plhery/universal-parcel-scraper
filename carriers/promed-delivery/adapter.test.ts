@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TENANT } from './adapter.js';
 import { ecourierAdapter, ecourierUrl, ecourierWallClock, readEcourierPage } from './ecourier.js';
 
@@ -36,11 +37,21 @@ describe('ProMed Delivery on e-Courier', () => {
       ['2020-10-22T08:35:16', 'Dispatch', 'registered'],
       ['2020-10-19T21:33:06', 'Arrive Hub', 'in_transit'],
     ]);
-    // Notes name drivers, manifests and how the proof was taken; none is read.
-    expect(JSON.stringify(result)).not.toMatch(/Manifest|Driver|Left At Door|Sample City/);
+    expect(result).toMatchObject({ delivery_note: 'Left At Door Res.', receiver_address: 'Sample City, CA', service_name: 'Economy', weight_kg: 7.235 });
+    expect(viewerText(result)).not.toMatch(/Left At Door|Sample City/);
+    // The signer's cell counts the signature images; notes name drivers and manifests by number.
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/Manifest|Driver/);
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
       [`https://promeddel.e-courier.com/promeddel/home/Wizard_tracking.asp?UserGUID=&Tracking=${ORDER}`, 'GET'],
     ]);
+  });
+
+  it('names who signed when the signer\'s cell holds a name', () => {
+    const page = fixture('delivered.html').replace(/(<b>Signed By<\/b><\/td><td[^>]*>\s*)1/, '$1SAMPLE SIGNER');
+    const read = readEcourierPage(page, ORDER, TENANT);
+    expect(read).toMatchObject({ kind: 'order', result: { signed_by: 'SAMPLE SIGNER' } });
+    if (read.kind === 'order') expect(viewerText(read.result)).not.toMatch(/SAMPLE SIGNER/);
   });
 
   it('reads the milestones when the order lists no activity', () => {

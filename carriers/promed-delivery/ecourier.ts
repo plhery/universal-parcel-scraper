@@ -100,7 +100,7 @@ function section($: CheerioAPI, heading: string, provider: string): string[][] |
   return rows;
 }
 
-interface Row { readonly local_time: string; readonly wording: string }
+interface Row { readonly local_time: string; readonly wording: string; readonly note?: string }
 
 /** The activity rows, each a clock and the event's name, newest first. */
 function activity(rows: readonly string[][], provider: string): Row[] {
@@ -108,8 +108,8 @@ function activity(rows: readonly string[][], provider: string): Row[] {
   if (!header || header.join('|') !== 'Event Recorded Time|Event|Note') throw new SchemaError(provider, `${provider} returned an invalid activity`);
   return lines.map((cells) => {
     if (cells.length !== 3 || !cells[1]) throw new SchemaError(provider, `${provider} returned an invalid activity row`);
-    // The note holds the driver, manifest and proof-of-delivery details, which are not read.
-    return { local_time: ecourierWallClock(cells[0]!, provider), wording: cells[1].slice(0, 80) };
+    // The note holds staff numbers and manifests, and says where a proof of delivery was left.
+    return { local_time: ecourierWallClock(cells[0]!, provider), wording: cells[1].slice(0, 80), note: cells[2]! };
   });
 }
 
@@ -125,7 +125,26 @@ function milestones(rows: readonly string[][], provider: string): Row[] {
   });
 }
 
-function result(rows: readonly Row[]): CarrierResult {
+/** What the order's own table adds: who signed, where it goes, its service and weight in pounds. */
+function facts(order: readonly string[][], rows: readonly Row[], stage: Stage | undefined): Partial<CarrierResult> {
+  const value = (label: string, max: number) => clean(order.find((cells) => cells.length === 2 && cells[0] === label)?.[1], max);
+  const signer = value('Signed By', 80);
+  const town = [value('Delivery City', 80), value('Delivery State', 40)].filter(Boolean).join(', ');
+  const service = value('Service', 80);
+  const pounds = Number(/^(\d{1,5}(?:\.\d+)?) ?lbs?\.?$/i.exec(value('Weight', 40))?.[1] ?? 0);
+  // "Left At Door Res. (1)": a proof without a signature says where the parcel was left.
+  const left = rows.map((row) => row.note ?? '').find((note) => /^left\b/i.test(note))?.replace(/\s*\(\d+\)$/, '');
+  return {
+    // A signature kept as an image leaves a count, not a name.
+    ...(stage === 'delivered' && /\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(stage === 'delivered' && left ? { delivery_note: clean(left, 200) } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(pounds > 0 ? { weight_kg: Math.round(pounds * 453.59237) / 1000 } : {}),
+  };
+}
+
+function result(rows: readonly Row[], order: readonly string[][]): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [...rows]
     .sort((left, right) => right.local_time.localeCompare(left.local_time))
@@ -147,6 +166,7 @@ function result(rows: readonly Row[]): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...facts(order, rows, stage),
     events,
   };
 }
@@ -185,7 +205,7 @@ export function readEcourierPage(html: string, raw: string, tenant: EcourierTena
   const shipment = section($, 'Shipment Activity', provider);
   const rows = shipment && shipment.length > 1 ? activity(shipment, provider) : details ? milestones(details, provider) : [];
   if (!rows.length) throw new NoHistoryError(provider, `${provider} lists the order without a history`, { reason: 'listed' });
-  return { kind: 'order', result: result(rows) };
+  return { kind: 'order', result: result(rows, order) };
 }
 
 async function fetchPage(url: string, tenant: EcourierTenant, options: EcourierOptions, signal: AbortSignal, timeoutMs: number,
