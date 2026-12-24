@@ -131,8 +131,8 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   `GTMS_RE_DELIVERING`, "A new delivery attempt is ongoing", relays the courier's missed delivery
   without a failure scan of its own, so it is a failed attempt too.
 - Each scan is staged by its own action code, so pickup availability stays distinct from the
-  delivery round after collection. The destination's customs entry and import clearance start
-  remain customs until release. Export clearance runs at the departure hub before the parcel
+  delivery round after collection. The destination's customs entry, the import clearance's start and
+  a delay in it (`CC_IM_EXCEPTION`) remain customs until release. Export clearance runs at the departure hub before the parcel
   leaves the country, so it is in transit. Collection by the origin carrier is acceptance. A partner accepting the parcel after the
   hand-off (`GTMS_ACCEPT`, `SL_ACCEPT`, `LH_POST_COLLECTION`) stays in transit.
 - An empty module is not-found only when `mailNoSource` is `EXTERNAL`. Otherwise the seller has

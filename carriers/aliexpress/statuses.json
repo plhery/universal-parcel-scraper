@@ -1456,10 +1456,12 @@
     },
     {
       "code": "CC_IM_EXCEPTION",
-      "stage": "exception",
-      "confirmedBy": "prior-art",
+      "wording": "Import customs clearance delay",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Reclassified to exception 2026-09-12."
+      "note": "Customs still holds the parcel. A reason can follow, such as \"We're inspecting your order\", \"Recipient's information is incorrect/incomplete\" or \"Customs duties payment requested\"; most are released within two days."
     },
     {
       "code": "GTMS_ACCEPT",

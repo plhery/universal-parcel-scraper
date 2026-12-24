@@ -126,7 +126,7 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['CC_IM_SUCCESS', 'in_transit'],
   ['CC_HO_OUT_SUCCESS', 'in_transit'],
   ['CC_IM_FAILURE', 'exception'],
-  ['CC_IM_EXCEPTION', 'exception'],
+  ['CC_IM_EXCEPTION', 'in_transit'],
   ['GTMS_ACCEPT', 'in_transit'],
   // The local delivery company turning the hand-over down because the parcel has not reached the destination yet:
   // "Package not accepted by local delivery company.Package not yet arrived in local destination/destination
@@ -233,8 +233,8 @@ export function cainiaoStageByStatus(): Partial<Record<CarrierStatus, Stage>> {
 export function cainiaoActionStage(code: string): Stage | undefined {
   if (CAINIAO_PICKUP_ACTIONS.has(code)) return 'ready_for_pickup';
   // Export clearance starts at the departure hub and ends before the parcel leaves the country: the export step, in
-  // transit. The destination's customs taking the parcel in and its import clearance are customs.
-  if (['CC_IM_START', 'CC_HO_IN_SUCCESS'].includes(code)) return 'customs';
+  // transit. The destination's customs taking the parcel in, its import clearance and a delay in it are customs.
+  if (['CC_IM_START', 'CC_IM_EXCEPTION', 'CC_HO_IN_SUCCESS'].includes(code)) return 'customs';
   if (['PU_PICKUP_SUCCESS', 'PU_SIGN_IN_SUCCESS', 'PU_SD_PICKUP_SUCCESS'].includes(code)) return 'accepted';
   // Cainiao's last-mile gateway words it "Delivery Attempt Failure" in its
   // `delivery_failed` group (seen live through Ecoscooting, another client).
