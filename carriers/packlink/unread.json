@@ -1,0 +1,11 @@
+{
+  "*current_status*": "The parcel's state as Packlink sums it up: the scans are read.",
+  "parcels[].checkpoints[].status_info.category": "Packlink's own group of the scan: the carrier's words are read.",
+  "last_synchronization_succeeded": "When Packlink last asked the carrier.",
+  "parcels[].checkpoints[].location.*": "The place Packlink gives a scan: a parcel can carry the same town on every one.",
+  "parcels[].checkpoints[].raw_carrier_status.code": "The carrier's code beside its words, which are read.",
+  "parcels[].checkpoints[].raw_carrier_status.description[]": "A changed reply made up by a test.",
+  "*transit_duration": "How long the parcel has been under way.",
+  "*transit_start_time": "The first movement's time again.",
+  "public_tracking_id": "The key of the page in the link."
+}

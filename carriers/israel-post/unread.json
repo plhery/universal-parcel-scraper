@@ -1,0 +1,5 @@
+{
+  "CategoryCode": "The number of the newest scan's step: each scan has its own.",
+  "*CategoryName": "The name of the step, whose number is read on each scan.",
+  "CustomsPaymentLink": "The link to pay customs, filled only in a made-up reply."
+}

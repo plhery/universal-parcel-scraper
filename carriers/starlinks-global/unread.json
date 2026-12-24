@@ -1,0 +1,5 @@
+{
+  "additional_track_number": "The delivery company's number again.",
+  "carrier.title": "The page's own label of the line, not the delivery company's name.",
+  "status.title": "The parcel's state as Starlinks sums it up: the scans are read."
+}

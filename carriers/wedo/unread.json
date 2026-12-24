@@ -1,0 +1,4 @@
+{
+  "status[].address": "Made up by a test, to check that it stays out.",
+  "status[].recipient": "Made up by a test, to check that it stays out."
+}

@@ -1,0 +1,13 @@
+{
+  "*carrier": "The partners of the parcel, which can be several joined in one text.",
+  "*created_at": "When Shipter made the record: the scans carry their own times.",
+  "*updated_at": "When Shipter last changed the record: the scans carry their own times.",
+  "*delivered_at": "The delivery scan's time again.",
+  "*partner_api_id": "Shipter's key of the partner.",
+  "result[].out_track_no.number": "A changed reply made up by a test.",
+  "result[].recipient.address": "Made up by a test, to check that it stays out.",
+  "destination": "The record as a test opens it by itself: in the reply's list this value is read.",
+  "events[].*": "The record as a test opens it by itself: in the reply's list this value is read.",
+  "out_track_no": "The record as a test opens it by itself: in the reply's list this value is read.",
+  "status": "The record as a test opens it by itself: in the reply's list this value is read."
+}

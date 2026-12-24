@@ -1,0 +1,8 @@
+{
+  "main_status.*": "The parcel's state as Valmo sums it up, which can lag behind the newest step.",
+  "request_id": "The time of the adapter's own request, repeated in the reply.",
+  "shipment_type": "Whether the parcel goes to the buyer or back to the seller, which the steps tell.",
+  "timeline[].*": "The page's progress rail: the steps are read.",
+  "tracking[].display_name[]": "A changed reply made up by a test.",
+  "tracking[].movement_type": "Whether the step is on the way to the buyer or back, which its code tells."
+}

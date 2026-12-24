@@ -1,0 +1,18 @@
+{
+  "code": "The code of an error reply.",
+  "message": "The words of an error reply.",
+  "errors[].*": "The words or the code of an error reply.",
+  "data.trackParcelEvents[].events[].activity.text": "A changed reply made up by a test.",
+  "data.trackParcelEvents[].webSites.webSite": "A changed reply made up by a test.",
+  "data.trackParcelEvents[].events[].aggregator": "UBI's number of the system that sent the scan.",
+  "data.trackParcelEvents[].events[].party": "UBI's number of the company that sent the scan.",
+  "data.trackParcelEvents[].events[].level": "UBI's number of the scan's level, without a published meaning.",
+  "data.trackParcelEvents[].events[].uuid": "UBI's key of the scan.",
+  "data.trackParcelEvents[].events[].sourceEventCode": "The partner's own code of the scan, whose words are read.",
+  "data.trackParcelEvents[].events[].dateModified": "When UBI last changed the scan's record.",
+  "data.trackParcelEvents[].events[].originCountry": "The country the parcel comes from, for which a result has no field.",
+  "data.trackParcelEvents[].events[].timestamp": "The scan's time again, to the minute.",
+  "data.trackParcelEvents[].webSites[].channelId": "UBI's key of the delivery company.",
+  "data.trackParcelEvents[].webSites[].id": "UBI's key of the delivery company.",
+  "data.trackParcelEvents[].webSites[].description": "The opening hours of the delivery company's helpline."
+}
