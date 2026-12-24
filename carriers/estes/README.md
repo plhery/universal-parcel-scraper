@@ -44,13 +44,13 @@ not asked for them; Estes tracking runs when the caller names the carrier.
   state. The pickup and delivery movements stand for the shipper's and the consignee's premises.
   The terminal's address keeps fifteen characters of the town; when the terminal's name continues
   it, the name is used.
-- The weight is the shipment's total in pounds, given in kilograms. The estimate is a day or a
-  period of days and is dropped once the freight is delivered or returned. The delivery time is
-  the shipment's own.
+- The weight is the shipment's total in pounds, given in kilograms. The estimate is a
+  window when both its ends have a clock, each with its offset, else a day or a period of days. It
+  is dropped once the freight is delivered or returned. The delivery time is the shipment's own.
 - The consignee's name and address come from the delivery stop, or the consignee's town from the
-  shipment before there is one, `consigneeParty` names the destination country, and `receivedBy` is who signed. The shipper, the driver,
-  references, documents, the pieces and cube, the terminals' streets, phones and
-  emails, and coordinates from the drivers' handhelds are not read.
+  shipment before there is one. `consigneeParty` names the destination country, and `receivedBy` is
+  who signed. The shipper, the driver, references, documents, the pieces and cube, the terminals'
+  streets, phones and emails, and coordinates from the drivers' handhelds are not read.
 - The appointment has only been seen as one the customer requested, so it is no estimate: while the
   freight is on its way, the result names it as unread.
 

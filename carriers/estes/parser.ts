@@ -147,12 +147,18 @@ function rowOf(status: unknown, location: string, order: number): Row | null {
   };
 }
 
-/** The estimate's days: the last one, and the first when the period spans several. */
+/**
+ * The estimate: a window when both ends have a clock with its offset, else the
+ * last day, and the first when the period spans several.
+ */
 function estimate(shipment: Record<string, unknown>): { expected_delivery: string | null; expected_delivery_from?: string } {
   const period = record(shipment, 'estimatedDelivery');
   const from = period ? day(text(period, 'startDate', 16)) : null;
   const to = period ? day(text(period, 'endDate', 16)) ?? from : null;
   if (!to) return { expected_delivery: null };
+  const opens = period && from ? explicitOffsetTime(`${from}T${text(period, 'startTime', 32)}`) : null;
+  const closes = period ? explicitOffsetTime(`${to}T${text(period, 'endTime', 32)}`) : null;
+  if (opens && closes && opens.timestamp < closes.timestamp) return { expected_delivery: closes.iso, expected_delivery_from: opens.iso };
   return { expected_delivery: to, ...(from && from < to ? { expected_delivery_from: from } : {}) };
 }
 

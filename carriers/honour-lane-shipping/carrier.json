@@ -26,7 +26,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "eta",
+    "receiver_name",
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://tracking.cargolane.net/tracking/ShipmentInfo?paramType=ctn_no&paramNo={trackingNumber}",
@@ -39,17 +43,21 @@
       "vessel",
       "eta",
       "weight",
-      "future_milestones"
+      "future_milestones",
+      "recipient_name",
+      "destination"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "future_milestones"
+      "eta",
+      "future_milestones",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "vessel",
-      "eta",
       "weight"
     ],
     "unavailable": [],

@@ -6,7 +6,7 @@
   "data[].disclaimers[]": "The page's general sentence on its dates.",
   "data[].documentReference[].*": "The numbers of the shipper's own papers.",
   "data[].driverInfo.name": "The driver of the last leg, also between two terminals, so not proven to be the one who delivers.",
-  "data[].estimatedDelivery.startTime": "One clock without an end, so no window. The estimate is given as a day.",
+  "data[].estimatedDelivery.startTime": "One clock without an end, so no window: the estimate is given as a day. With an `endTime` both are read.",
   "data[].movementHistory[].contact.telephone": "The terminal's phone.",
   "data[].movementHistory[].description": "The movement's kind. Its statuses have the wording the page shows.",
   "data[].movementHistory[].transportEventTypeCode": "The movement's kind. Its statuses have the wording the page shows.",

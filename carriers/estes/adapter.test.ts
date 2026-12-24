@@ -212,6 +212,14 @@ describe('Estes tracking adapter', () => {
     };
     expect(shaped((payload) => { shipment(payload).estimatedDelivery = { startDate: '2026-03-06', endDate: '2026-03-09' }; }))
       .toMatchObject({ expected_delivery: '2026-03-09', expected_delivery_from: '2026-03-06' });
+    const hours = { startDate: '2026-03-06', startTime: '08:00:00-08:00', endDate: '2026-03-06', endTime: '16:30:00-08:00' };
+    expect(shaped((payload) => { shipment(payload).estimatedDelivery = hours; }))
+      .toMatchObject({ expected_delivery: '2026-03-06T16:30:00-08:00', expected_delivery_from: '2026-03-06T08:00:00-08:00' });
+    for (const change of [{ endTime: '' }, { startTime: '' }, { endTime: '16:30:00' }, { endTime: '08:00:00-08:00' }]) {
+      const result = shaped((payload) => { shipment(payload).estimatedDelivery = { ...hours, ...change }; });
+      expect(result.expected_delivery, JSON.stringify(change)).toBe('2026-03-06');
+      expect(result.expected_delivery_from).toBeUndefined();
+    }
     for (const period of [null, {}, { startDate: '2026-02-30' }, { startDate: '03/06/2026' }]) {
       const result = shaped((payload) => { shipment(payload).estimatedDelivery = period; });
       expect(result.expected_delivery, JSON.stringify(period)).toBeNull();

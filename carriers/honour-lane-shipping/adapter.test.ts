@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -46,6 +47,55 @@ it('keeps empty equipment return in the history without claiming cargo delivery'
   expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'EMPTY RETURN' });
   expect(result.events?.[0]).not.toHaveProperty('stage');
   expect(result.events?.find(event => event.provider_code === 'DS_RAIL_POD_DEPARTURE')).toMatchObject({ stage: 'in_transit' });
+});
+
+describe('a bill for one container', () => {
+  const invented = {
+    consignee: ' SAMPLE  IMPORTS INC. ', consigneeDescription: '1 EXAMPLE ROAD', placeOfDestName: 'SAMPLE CITY, ZZ',
+    allHblPlans: [{ placeOfDestName: 'USXYZ' }],
+    cargoTrackingVos: [{ estimatedDeliveryDate: '2026-11-15 20:44:00', deliveredDate: null as string | null }],
+  };
+  const reply = (change: (data: typeof invented & Record<string, unknown[]>) => void = () => undefined, name = 'container') => {
+    const body = JSON.parse(name === 'container' ? container : fixture(name)) as { data: Record<string, unknown> };
+    Object.assign(body.data, structuredClone(invented));
+    change(body.data as never);
+    return parseTracking(JSON.stringify(body), numbers.records[name === 'container' ? 0 : 1]!.number);
+  };
+
+  it('reads who receives the cargo, the town and its country, and the day it is expected', () => {
+    const result = reply();
+    expect(result).toMatchObject({ status: 'in_transit', expected_delivery: '2026-11-15', receiver_name: 'SAMPLE IMPORTS INC.',
+      receiver_address: 'SAMPLE CITY, ZZ', destination_country: 'US' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE|EXAMPLE/);
+    expect(JSON.stringify(result)).not.toContain('EXAMPLE ROAD');
+  });
+
+  it('takes the delivery from the bill, as the history has no time for it', () => {
+    const delivered = reply((data) => { data.cargoTrackingVos[0]!.deliveredDate = '2026-11-18 11:26:00'; });
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+      last_update_local: '2026-11-18T11:26:00' });
+    expect(delivered.events?.[0]).toEqual({ local_time: '2026-11-18T11:26:00', description: 'Delivered', provider_code: 'DS_DOOR_DELIVERY',
+      stage: 'delivered', stage_source: 'carrier_map' });
+    expect(delivered).not.toHaveProperty('expected_delivery');
+    const returned = reply((data) => { data.cargoTrackingVos[0]!.deliveredDate = '2026-11-17 00:00:00'; }, 'rail');
+    expect(returned).toMatchObject({ status: 'delivered', last_status_text: 'EMPTY RETURN' });
+    expect(returned.events?.[1]).toMatchObject({ local_time: '2026-11-17', description: 'Delivered' });
+    // An empty container that is back has no delivery ahead.
+    expect(reply(undefined, 'rail')).not.toHaveProperty('expected_delivery');
+  });
+
+  it('reads none of it from a shipment of several bills or containers, and no name from a bill "to order"', () => {
+    for (const change of [
+      (data: Record<string, unknown[]>) => { data.allHblPlans!.push({ placeOfDestName: 'USXYZ' }); },
+      (data: Record<string, unknown[]>) => { data.containerTabVos!.push({ ctnNo: 'ABCU0000000' }); },
+    ]) {
+      const result = reply(change);
+      for (const field of ['receiver_name', 'receiver_address', 'destination_country', 'expected_delivery']) expect(result).not.toHaveProperty(field);
+    }
+    const open = reply((data) => { data.consignee = 'TO THE ORDER OF SAMPLE BANK'; });
+    expect(open).not.toHaveProperty('receiver_name');
+    expect(open.receiver_address).toBe('SAMPLE CITY, ZZ');
+  });
 });
 
 it('distinguishes the empty lookup from an unbound history or a service error', () => {
