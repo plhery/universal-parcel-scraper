@@ -29,8 +29,8 @@ through the lookup its tracking page makes.
   Karachi time.
 - Scans have no code, so their wording stages them. A station scan ends with its city after a
   comma or a dash, which is its location; `Shipment is on route to` names where it is going.
-- A delivery reads `Delivered to` and who took the parcel. Only `Delivered` is kept. Phone
-  numbers are taken out of every wording.
+- A delivery reads `Delivered to` and who took the parcel. The scan keeps `Delivered`, and the name
+  is the result's `signed_by`. Phone numbers are taken out of every wording.
 - The progress steps above the scans are not read.
 - BlueEX's merchant APIs need an account and are not used.
 

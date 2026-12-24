@@ -25,7 +25,9 @@ const LABEL = /^BlueEX Shipping Label : (\S{1,40})/;
 // "Shipment reached blueEX Lahore Operations, Lahore".
 const STATION = /^Shipment (?:has )?reached\b.*(?:,|\s-)\s+([A-Za-z][A-Za-z .'()-]*?)\.?$/i;
 // A delivery names who took the parcel after "to".
-const DELIVERED_TO = /^((?:Shipment has been )?Delivered)\s+to\b.*$/i;
+const DELIVERED_TO = /^((?:Shipment has been )?Delivered)\s+to\b(?:\s+delivered\s+to\b)?\s*(.*)$/i;
+// Words for whoever the parcel was for, which name nobody.
+const NOBODY = /^(?:the\s+)?(?:customer|consignee|receiver|recipient|shipper)\b/i;
 // Pakistani phone numbers, as 0300-1234567, +92 300 1234567 or 021-111-000-000.
 const PHONE = /(?<![\dA-Z])(?:\+|00)?(?:92|0)(?:[\s-]?\d){9,11}(?!\d)/gi;
 // Bot checks and block pages a CDN or firewall could put in place of the reply.
@@ -44,6 +46,12 @@ export function normalizeBlueexNumber(raw: string): string {
 /** A scan's wording without who took the parcel or a phone number. */
 export function blueexWording(text: string): string {
   return clean(text.replace(PHONE, ''), 300).replace(DELIVERED_TO, '$1').replace(/[\s,;:-]+$/, '');
+}
+
+/** Who took a delivered parcel, as its scan names them. */
+function signerOf(text: string): string {
+  const name = clean(DELIVERED_TO.exec(clean(text.replace(PHONE, ''), 300))?.[2] ?? '', 120).replace(/[\s.,;:-]+$/, '');
+  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
 }
 
 function ordinal(day: number): string {
@@ -90,6 +98,7 @@ export function parseBlueex(html: string, raw: string): CarrierResult {
   const lines = inner.children('p').not('.blue').toArray();
   if (lines.length > MAX_EVENTS) throw new SchemaError(PROVIDER, 'BlueEX returned an oversized history');
   const seen = new Set<string>();
+  const signers = new Map<CarrierEvent, string>();
   const scans: Scan[] = [];
   lines.forEach((line, order) => {
     const match = SCAN.exec(clean($(line).text(), 400));
@@ -106,6 +115,7 @@ export function parseBlueex(html: string, raw: string): CarrierResult {
     const identity = JSON.stringify([event.time, description]);
     if (seen.has(identity)) return;
     seen.add(identity);
+    signers.set(event, signerOf(match[6]!));
     scans.push({ event, at: when.at, order });
   });
   // A number the tracker holds no scans for gets the same block without a notice.
@@ -116,6 +126,7 @@ export function parseBlueex(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? signers.get(current!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -123,6 +134,7 @@ export function parseBlueex(html: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

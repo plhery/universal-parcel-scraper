@@ -10,6 +10,7 @@ import { blueexWording, normalizeBlueexNumber, parseBlueex } from './parser.js';
 import { blueexStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '4000000001';
 const IN_TRANSIT = '4000000002';
@@ -38,11 +39,11 @@ describe('BlueEX HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered consignment newest first in Karachi time, once per scan, without who took it', () => {
+  it('reads a delivered consignment newest first in Karachi time, once per scan, with who took it in its own field', () => {
     expect(parseBlueex(fixture('delivered'), DELIVERED)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-04T13:05:00+05:00', expected_delivery: null,
-      delivered_at: '2026-03-04T13:05:00+05:00',
+      delivered_at: '2026-03-04T13:05:00+05:00', signed_by: 'Sana Synthetic',
       events: [
         // The delivery and the round before it share a minute: the later line on the page comes first.
         { time: '2026-03-04T13:05:00+05:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
@@ -60,7 +61,10 @@ describe('BlueEX HTTP adapter', () => {
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(parseBlueex(fixture('delivered'), DELIVERED))).not.toMatch(/Sana|Synthetic/);
+    expect(viewerText(parseBlueex(fixture('delivered'), DELIVERED))).not.toMatch(/Sana|Synthetic/);
+    for (const taker of ['delivered to customer', 'Consignee', '0300-1234567']) {
+      expect(parseBlueex(fixture('delivered').replace('Sana Synthetic', taker), DELIVERED), taker).not.toHaveProperty('signed_by');
+    }
     expect(parseBlueex(fixture('delivered').replaceAll('Mar 4th, 2026(01:05 PM)', 'Mar 4th, 2026(1:05 PM)'), DELIVERED).last_update)
       .toBe('2026-03-04T13:05:00+05:00');
   });

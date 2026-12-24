@@ -43,14 +43,16 @@
       "location",
       "progress_rail",
       "recipient_name",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
