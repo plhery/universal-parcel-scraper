@@ -8,7 +8,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The sender created the label and has not handed the parcel over. The first scan."
+      "note": "The sender created the label and has not handed the parcel over. The first scan.",
+      "template": "label_created"
     },
     {
       "code": "picked",

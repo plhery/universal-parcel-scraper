@@ -13,7 +13,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Accepted at the office the scan names. A facility abroad receiving an item that already moved on uses the same wording; the adapter reads that one as in transit."
+      "note": "Accepted at the office the scan names. A facility abroad receiving an item that already moved on uses the same wording; the adapter reads that one as in transit.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Item received at exchange office",

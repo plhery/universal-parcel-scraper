@@ -52,7 +52,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-18",
-      "note": "The origin office's receipt after the label: Aramex's first scan of the parcel."
+      "note": "The origin office's receipt after the label: Aramex's first scan of the parcel.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "The shipment has been received at our Aramex origin office and will continue its journey to the destination",
@@ -162,7 +163,7 @@
       "stage": "exception",
       "confirmedBy": "live"
     },
-    {"wording": "The shipment has been x-ray scanned at our Aramex origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The security scan at Aramex's origin facility after it received the shipment."},
+    {"wording": "The shipment has been x-ray scanned at our Aramex origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The security scan at Aramex's origin facility after it received the shipment.", "template": "processing_at_facility"},
     {"wording": "Shipment update: Out for delivery from local warehouse", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The round from the local warehouse, after the shipment reached Aramex's office at the destination."},
     {"wording": "Shipment update: Shipment forwarded by … under tracking number …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to another carrier, named with its number, between two of Aramex's transit offices. That carrier's scans follow in Aramex's words."},
     {"wording": "We've attempted to deliver the shipment, but unfortuantely we could not get in. Not to worry, the delivery has been rescheduled", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The driver found the door closed. The spelling is Aramex's."},

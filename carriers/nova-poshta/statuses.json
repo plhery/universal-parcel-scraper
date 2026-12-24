@@ -318,6 +318,53 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered"
+    },
+    {
+      "wording": "Cleared customs, in transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Preparing for customs handover",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
+    },
+    {
+      "wording": "Left depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Left the address depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Arrived at the branch …",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Accepted at branch …",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

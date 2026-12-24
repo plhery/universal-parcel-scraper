@@ -26,7 +26,8 @@
       "wording": "Shipping information received. Your parcel is on its way to UniUni for delivery to you",
       "language": "en",
       "confirmedBy": "live",
-      "note": "UniUni's notice that it expects the parcel, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it."
+      "note": "UniUni's notice that it expects the parcel, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "shipping information received. your parcel is on its way to NB for delivery to you",
@@ -38,7 +39,8 @@
       "wording": "shipment data generated in NB system",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Neighbour Express's record of the shipper's data, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it."
+      "note": "Neighbour Express's record of the shipper's data, copied into JiaYou's rows: it moves nothing and keeps the stage of the row before it.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "The package has been sorted and sent from the warehouse",

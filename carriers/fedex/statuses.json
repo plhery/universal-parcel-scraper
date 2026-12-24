@@ -7,7 +7,7 @@
     { "code": "AR", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "keyStatusCD; arrived at FedEx location.", "template": "arrived_facility" },
     { "code": "DP", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "keyStatusCD; departed FedEx location.", "template": "departed_facility" },
     { "code": "IT", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "keyStatusCD; in transit." },
-    { "code": "IT", "wording": "On the way — Package available for clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel waits for the import customs; the release, when FedEx writes one, comes hours later." },
+    { "code": "IT", "wording": "On the way — Package available for clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel waits for the import customs; the release, when FedEx writes one, comes hours later.", "template": "in_customs"},
     { "code": "OD", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle", "firstSeen": "2026-09-20", "note": "keyStatusCD; on FedEx vehicle for delivery.", "template": "out_for_delivery" },
     { "code": "RR", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-10-08", "note": "Delivery option requested. With exception code A12 the recipient asked to hold the parcel at a location." },
     { "code": "HA", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-10-08", "note": "Hold at location request accepted; the parcel still travels to the location." },
@@ -83,6 +83,7 @@
     { "code": "DE", "wording": "Delivery exception — Incorrect address", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "wrong_address" },
     { "code": "HP", "wording": "Ready for recipient pickup — Package available for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" },
     { "code": "DL", "wording": "Delivered — Left at front door. Signature Service not requested.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_door" },
-    { "code": "AF", "wording": "At local FedEx facility — Delivery scheduled via FedEx Ground, not US Postal Service", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot" }
+    { "code": "AF", "wording": "At local FedEx facility — Delivery scheduled via FedEx Ground, not US Postal Service", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot" },
+    {"wording": "Delivery exception — Customer not available or business closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "recipient_absent"}
   ]
 }

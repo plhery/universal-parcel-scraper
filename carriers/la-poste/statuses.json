@@ -752,6 +752,62 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Votre envoi est en cours d'acheminement dans son pays de destination.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Votre envoi est trié sur sa plateforme de départ.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "Votre colis a été déposé dans un point postal trop tardivement pour partir aujourd'hui. Il partira demain (hors dimanche et jours fériés).",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "dropped_off_shop"
+    },
+    {
+      "wording": "Votre colis est en cours d'acheminement.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Votre envoi est en cours d'acheminement.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Votre envoi est prêt à partir de son territoire d’expédition. Il va être remis au transporteur pour son acheminement.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "Votre envoi est pris en charge par La Poste.",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

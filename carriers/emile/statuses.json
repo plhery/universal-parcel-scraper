@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "code": "10"
+      "code": "10",
+      "template": "label_created"
     },
     {
       "wording": "PREALERT",
@@ -46,13 +47,15 @@
       "wording": "CUSTOMS RELEASED",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "customs_cleared"
     },
     {
       "wording": "CUSTOMS CLEARANCE COMPLETED",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "customs_cleared"
     },
     {
       "wording": "HANDED OVER",
@@ -65,7 +68,8 @@
       "wording": "PACKAGE ON THE WAY TO PARTNER SORTING FACILITY",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "to_next_facility"
     },
     {
       "wording": "IN TRANSIT TO EMIL. TRACKING WILL UPDATE ON ARRIVAL.",
@@ -84,13 +88,15 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "bundle",
-      "note": "Emile collecting the parcel after import. The sender's acceptance happened abroad."
+      "note": "Emile collecting the parcel after import. The sender's acceptance happened abroad.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "IN TRANSIT",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "on_the_way"
     },
     {
       "wording": "PRE_INBOUND",
@@ -111,20 +117,23 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "code": "20"
+      "code": "20",
+      "template": "arrived_facility"
     },
     {
       "wording": "ARRIVE AT THE WAREHOUSE",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "arrived_facility"
     },
     {
       "wording": "ORDER SORTED",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "code": "22"
+      "code": "22",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "TASK ASSIGNED",
@@ -132,14 +141,16 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "A delivery task is assigned; the parcel has not left the warehouse.",
-      "code": "21"
+      "code": "21",
+      "template": "driver_assigned"
     },
     {
       "wording": "ASSIGN DRIVER",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "bundle",
-      "note": "Emile's page files it as the start of delivery; the out-for-delivery scan follows."
+      "note": "Emile's page files it as the start of delivery; the out-for-delivery scan follows.",
+      "template": "driver_assigned"
     },
     {
       "wording": "TRANSFERRED TO DRIVER",
@@ -160,14 +171,16 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "The parcel leaves an Emile facility. Emile's page files it as in transit.",
-      "code": "30"
+      "code": "30",
+      "template": "departed_facility"
     },
     {
       "wording": "OUT FOR DELIVERY",
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "code": "31"
+      "code": "31",
+      "template": "out_for_delivery"
     },
     {
       "wording": "RE-DELIVERY ATTEMPT",
@@ -181,14 +194,16 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "code": "40"
+      "code": "40",
+      "template": "delivered"
     },
     {
       "wording": "RETURNED TO SENDER",
       "language": "en",
       "stage": "returned",
       "confirmedBy": "bundle",
-      "note": "Emile's page shows it with the delivered badge."
+      "note": "Emile's page shows it with the delivered badge.",
+      "template": "returned_to_sender"
     },
     {
       "wording": "LOST CONFIRMED",
@@ -289,7 +304,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The waybill, with the parcel's number."
+      "note": "The waybill, with the parcel's number.",
+      "template": "label_created"
     },
     {
       "code": "69",
@@ -299,6 +315,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "A delay on the way, its reason cut."
+    },
+    {
+      "wording": "ARRIVE TRANSITHUB (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "ORDER SORTED (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "TASK ASSIGNED (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "driver_assigned"
+    },
+    {
+      "wording": "OUTBOUND SCANNED (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "OUT FOR DELIVERY (…)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
     }
   ]
 }

@@ -90,6 +90,7 @@
     {"code": "05", "wording": "Kiszállítva", "language": "hu", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"code": "04", "wording": "Kézbesítésre átvéve", "language": "hu", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"code": "54", "wording": "CsomagAutomatában elhelyezve", "language": "hu", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_locker"},
-    {"wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"}
+    {"wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"},
+    {"wording": "Depó beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"}
   ]
 }

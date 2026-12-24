@@ -1,8 +1,8 @@
 {
   "carrier": "posta-slovenije",
   "entries": [
-    { "code": "NAJ", "wording": "The item information has been received in the Pošta Slovenije system", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender's data arrived; the detail line says the item is not handed over yet." },
-    { "code": "S", "wording": "The item has arrived at Pošta Slovenije", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Accepted at the post office or centre the scan names. Inbound items get it when they reach Slovenia." },
+    { "code": "NAJ", "wording": "The item information has been received in the Pošta Slovenije system", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender's data arrived; the detail line says the item is not handed over yet.", "template": "shipment_info_received" },
+    { "code": "S", "wording": "The item has arrived at Pošta Slovenije", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Accepted at the post office or centre the scan names. Inbound items get it when they reach Slovenia.", "template": "received_by_carrier"},
     { "code": "EMA", "wording": "Posting/collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "UPU EMA: the item posted for abroad.", "template": "received_by_carrier" },
     { "code": "EMB", "wording": "Arrival at outward OE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "UPU EMB: the item at the outward office of exchange." },
     { "code": "EMC", "wording": "Departure from outward OE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-02", "note": "UPU EMC: the item leaves the outward office of exchange for abroad." },
@@ -34,6 +34,7 @@
     { "code": "X", "wording": "The status has been updated", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "\"Status pošiljke je bil posodobljen\", with no detail line, seconds after a collection at the post office (VR) that the service then marked cancelled and before the collection recorded again: a record of the change, not a movement, so it keeps the stage of the scan before it." },
     { "code": "N", "wording": "The item is expected to be delivered today. The item is out for doorstep delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today" },
     { "code": "VR", "wording": "The item has been picked up. The item was delivered to the doorstep", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_door" },
-    { "code": "VR", "wording": "The item has been picked up. The item was picked up at the post office", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient" }
+    { "code": "VR", "wording": "The item has been picked up. The item was picked up at the post office", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient" },
+    {"code": "NAJ", "wording": "The item information has been received in the Pošta Slovenije system. The sender has not yet handed over the item to Pošta Slovenije", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
   ]
 }

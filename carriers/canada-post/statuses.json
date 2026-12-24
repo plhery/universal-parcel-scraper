@@ -120,7 +120,8 @@
       "wording": "Item accepted at the Post Office",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "1466",
@@ -180,7 +181,8 @@
       "wording": "Item accepted at the Post Office",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "3000",
@@ -232,7 +234,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The scan type is Attempted; the item then goes to a post office for pickup."
+      "note": "The scan type is Attempted; the item then goes to a post office for pickup.",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "1488",
@@ -240,7 +243,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The scan type is Attempted; the item then goes to a post office for pickup."
+      "note": "The scan type is Attempted; the item then goes to a post office for pickup.",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "1434",
@@ -307,7 +311,8 @@
       "wording": "International item processed in originating country",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "4202",
@@ -323,7 +328,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Arrival before the customs review."
+      "note": "Arrival before the customs review.",
+      "template": "in_customs"
     },
     {
       "code": "0800",
@@ -872,7 +878,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "in_customs"
     },
     {
       "code": "0710",
@@ -1160,7 +1167,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "1436",
@@ -1168,7 +1176,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "1437",
@@ -1176,7 +1185,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "1438",
@@ -1184,7 +1194,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "1443",

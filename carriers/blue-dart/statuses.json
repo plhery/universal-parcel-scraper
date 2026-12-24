@@ -14,7 +14,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "A pickup run to the shipper; the parcel is not with Blue Dart yet."
+      "note": "A pickup run to the shipper; the parcel is not with Blue Dart yet.",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "wording": "Shipment Picked Up",

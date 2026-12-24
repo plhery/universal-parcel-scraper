@@ -56,7 +56,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "on_the_way"
     },
     {
       "code": "FPX_M_CRSD",

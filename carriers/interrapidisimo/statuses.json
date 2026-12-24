@@ -1,9 +1,9 @@
 {
   "carrier": "interrapidisimo",
   "entries": [
-    {"wording": "Recibimos tu envío", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Admitted at the counter or collected from the sender."},
-    {"wording": "En bodega de origen", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
-    {"wording": "Viajando al destino", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
+    {"wording": "Recibimos tu envío", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Admitted at the counter or collected from the sender.", "template": "received_by_carrier"},
+    {"wording": "En bodega de origen", "stage": "in_transit", "language": "es", "confirmedBy": "live", "template": "arrived_facility"},
+    {"wording": "Viajando al destino", "stage": "in_transit", "language": "es", "confirmedBy": "live", "template": "on_the_way"},
     {"wording": "En bodega de destino", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
     {"wording": "En reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
     {"wording": "Recoge en oficina", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Kept at the destination office for the recipient to collect."},

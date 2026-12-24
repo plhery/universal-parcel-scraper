@@ -7,7 +7,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
-      "note": "The sorting centre's first scan of the parcel, in Shenzhen."
+      "note": "The sorting centre's first scan of the parcel, in Shenzhen.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "SZX, START SITE TRANSPORT SHIPMENT",
@@ -596,7 +597,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
-      "note": "Its flight's take-off, the day after the note naming that day, with the same Chinese echoed after it."
+      "note": "Its flight's take-off, the day after the note naming that day, with the same Chinese echoed after it.",
+      "template": "flight_departed"
     },
     {
       "wording": "预计…日起飞",
@@ -622,7 +624,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
-      "note": "The parcel handed to the post office that delivers it in the United States, after the flight, with the same Chinese echoed after it: on its way, not delivered."
+      "note": "The parcel handed to the post office that delivers it in the United States, after the flight, with the same Chinese echoed after it: on its way, not delivered.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "货物电子信息已经收到",

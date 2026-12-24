@@ -38,7 +38,8 @@
       "wording": "Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_at_shop"
     },
     {
       "code": "GTMS_PUDO_OVERDUE",
@@ -137,7 +138,8 @@
       "wording": "Shipment is in transit to Cainiao Express",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "Partner_outbound",
@@ -208,7 +210,8 @@
       "wording": "Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_at_shop"
     },
     {
       "code": "PUDO_OVERDUE",

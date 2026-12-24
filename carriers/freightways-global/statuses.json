@@ -11,13 +11,15 @@
       "wording": "On courier vehicle for delivery",
       "stage": "out_for_delivery",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Your parcel is in transit to delivery depot",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "to_next_facility"
     },
     {
       "wording": "Picked up",
@@ -35,13 +37,15 @@
       "wording": "Handed over to final mile carrier.",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Customs cleared in NZ",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Tracking number allocated & order ready",
@@ -81,6 +85,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "The delivery with who took the parcel, whose name follows. Handed to a carrier or left at a pickup point, it is no delivery to the recipient and stays unread."
+    },
+    {
+      "wording": "Customs Data processed– shipment on route to destination country",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Customs Data received – shipment on route to destination country",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

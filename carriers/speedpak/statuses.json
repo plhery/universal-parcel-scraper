@@ -36,7 +36,8 @@
       "wording": "Departed from Origin Country",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_origin_country"
     },
     {
       "wording": "Arrived at Destination Hub",

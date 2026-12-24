@@ -40,7 +40,8 @@
       "stage": "in_transit",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-20",
-      "note": ""
+      "note": "",
+      "template": "to_next_facility"
     },
     {
       "wording": "Item received",
@@ -90,7 +91,8 @@
       "stage": "returned",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-20",
-      "note": "Adapter result status: exception."
+      "note": "Adapter result status: exception.",
+      "template": "returned_to_sender"
     },
     {
       "code": "EVKOP",
@@ -171,7 +173,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "The sender's despatch notice, before Royal Mail has the item; also worded \"Sender preparing item\"."
+      "note": "The sender's despatch notice, before Royal Mail has the item; also worded \"Sender preparing item\".",
+      "template": "shipment_info_received"
     },
     {
       "code": "EVAIP",
@@ -246,7 +249,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The code places it; the shared wording \"received\" alone would read as acceptance."
+      "note": "The code places it; the shared wording \"received\" alone would read as acceptance.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "EVHAC",
@@ -255,7 +259,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen at an international hub after collection."
+      "note": "Seen at an international hub after collection.",
+      "template": "arrived_facility"
     },
     {
       "code": "EVHOE",
@@ -273,7 +278,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A sorting scan in the destination country."
+      "note": "A sorting scan in the destination country.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "EVGID",
@@ -319,7 +325,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Same notice as EVAIP."
+      "note": "Same notice as EVAIP.",
+      "template": "shipment_info_received"
     },
     {
       "code": "EVJOE",
@@ -387,7 +394,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "The morning after a missed delivery; the redelivery round comes as its own out-for-delivery scan."
+      "note": "The morning after a missed delivery; the redelivery round comes as its own out-for-delivery scan.",
+      "template": "delivery_failed_retry"
     },
     {
       "code": "EVNSR",
@@ -396,7 +404,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The delivery office readies the item for its next round, after a missed round or a customs fee paid; the round follows as its own scan."
+      "note": "The delivery office readies the item for its next round, after a missed round or a customs fee paid; the round follows as its own scan.",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "EVKAI",
@@ -432,7 +441,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The round could not attempt the delivery: a missed delivery, as EVKAI's."
+      "note": "The round could not attempt the delivery: a missed delivery, as EVKAI's.",
+      "template": "delivery_failed"
     },
     {
       "code": "EVNDA",
@@ -441,7 +451,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "Kept at a Customer Service Point after missed deliveries, for the recipient to collect or book a redelivery."
+      "note": "Kept at a Customer Service Point after missed deliveries, for the recipient to collect or book a redelivery.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "EVNAE",
@@ -450,7 +461,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "EVNDA's wording, minutes after the day's round with no scan of the attempt: the item kept for the recipient to collect or book a redelivery."
+      "note": "EVNDA's wording, minutes after the day's round with no scan of the attempt: the item kept for the recipient to collect or book a redelivery.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "EVNSC",
@@ -536,7 +548,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
-      "note": "The recipient's collection from the branch or locker that kept the item, after its Available for collection at the same place; the summary turns delivered with this scan as its last event. The bare wording alone would read as an acceptance."
+      "note": "The recipient's collection from the branch or locker that kept the item, after its Available for collection at the same place; the summary turns delivered with this scan as its last event. The bare wording alone would read as an acceptance.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "EVYCL",
@@ -545,7 +558,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "EVPLC's collection under another code, a minute after the branch's Available for collection; the summary turns delivered with this scan as its last event."
+      "note": "EVPLC's collection under another code, a minute after the branch's Available for collection; the summary turns delivered with this scan as its last event.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "PSPLA",
@@ -554,7 +568,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
-      "note": "A parcel shop keeping the item for its recipient, as EVPLA does at a branch or locker."
+      "note": "A parcel shop keeping the item for its recipient, as EVPLA does at a branch or locker.",
+      "template": "ready_at_shop"
     },
     {
       "code": "PSPLC",
@@ -580,7 +595,7 @@
     {"code": "ANRXS", "wording": "Item due for Redelivery to neighbour", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A redelivery to a neighbour booked during the delivery round, hours after the item was due for delivery that day: a notice, not a scan of the parcel."},
     {"wording": "Departure for domestic network of destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The origin post's word, as a universal provider relays it under Royal Mail, that an item it sent has reached the UK and gone on into Royal Mail's network, half an hour after its arrival in the country."},
     {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The round without its event code, in the minute of the item out for delivery, as EVKPD and EVGPD read the same wording.", "template": "out_for_delivery_today"},
-    {"code": "ECCRA", "wording": "Collection request for item amended", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A booked collection changed, after a collection the courier could not make: the item is not yet with Royal Mail."},
+    {"code": "ECCRA", "wording": "Collection request for item amended", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A booked collection changed, after a collection the courier could not make: the item is not yet with Royal Mail.", "template": "awaiting_carrier_pickup"},
     {"code": "EVGPD", "wording": "Due for delivery today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery_today"},
     {"code": "EVKNA", "wording": "Delivery Attempted - No Answer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
     {"code": "ASRXS", "wording": "Item due for Redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Hours after the round left with the item and before it was delivered that day: the round had missed its recipient, as EVNAR's wording says of the next working day."},
@@ -592,6 +607,12 @@
     {"wording": "Available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"},
     {"code": "EVHOE", "wording": "Item Leaving overseas", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_origin_country"},
     {"code": "ECCSB", "wording": "Collection Request Successfully booked for item", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"},
-    {"code": "LOPPA", "wording": "Sender dropped off an item at Parcel Locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_locker"}
+    {"code": "LOPPA", "wording": "Sender dropped off an item at Parcel Locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_locker"},
+    {"wording": "Item has left our International Processing Centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_sorting_center"},
+    {"wording": "Accepted at … MC", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"wording": "Accepted at … Super Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"wording": "Accepted at … Parcel Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"wording": "Accepted at PSC …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"wording": "Item Despatched to … DO", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"}
   ]
 }

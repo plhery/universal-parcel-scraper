@@ -9,7 +9,7 @@
     {"code": "In Transit", "wording": "Departure from Origin Processing Center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "邮件到达处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_sorting_center"},
     {"code": "In Transit", "wording": "邮件离开处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "template": "departed_sorting_center"},
-    {"code": "In Transit", "wording": "Received by Carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line carrier took the parcel; the Chinese wording adds 承运商接收."},
+    {"code": "In Transit", "wording": "Received by Carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line carrier took the parcel; the Chinese wording adds 承运商接收.", "template": "handed_to_carrier"},
     {"code": "In Transit", "wording": "承运商接收", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Departure from", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Departure from the place in brackets; the Chinese wording adds 启运."},
     {"code": "In Transit", "wording": "启运", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},

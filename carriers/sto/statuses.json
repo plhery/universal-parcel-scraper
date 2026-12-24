@@ -120,6 +120,24 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "Scan type of STO's push documentation, a changed delivery address; stored as \"Delivery address changed\"."
+    },
+    {
+      "wording": "Departed for …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The line the parser writes for 发件 when STO names the next facility.",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "Out for delivery (…)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The line the parser writes for 派件 when STO names the courier.",
+      "template": "out_for_delivery"
     }
   ]
 }

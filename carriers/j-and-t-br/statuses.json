@@ -116,7 +116,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Spelt 'Pedidos.problemáticos.na.transferência.运输问题件' on the page; a transfer usually follows within hours."
+      "note": "Spelt 'Pedidos.problemáticos.na.transferência.运输问题件' on the page; a transfer usually follows within hours.",
+      "template": "problem_on_the_way"
     },
     {
       "code": "110",

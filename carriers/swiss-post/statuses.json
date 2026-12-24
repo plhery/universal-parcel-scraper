@@ -70,7 +70,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "received_by_carrier"
     },
     {
       "code": "200",
@@ -78,7 +79,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "received_by_carrier"
     },
     {
       "code": "400",
@@ -87,7 +89,8 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "processed_sorting_center"
     },
     {
       "code": "500",
@@ -96,7 +99,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Collected from the sender."
+      "note": "Collected from the sender.",
+      "template": "picked_up"
     },
     {
       "code": "501",
@@ -105,7 +109,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Collected from the sender; Swiss Post words it as it does 500."
+      "note": "Collected from the sender; Swiss Post words it as it does 500.",
+      "template": "picked_up"
     },
     {
       "code": "502",
@@ -123,7 +128,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Also carries a hard-coded fallback wording."
+      "note": "Also carries a hard-coded fallback wording.",
+      "template": "shipment_info_received"
     },
     {
       "code": "620",
@@ -139,7 +145,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-10"
+      "firstSeen": "2026-09-10",
+      "template": "in_customs"
     },
     {
       "code": "804",
@@ -148,7 +155,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-10",
-      "note": "Completion, not active clearance."
+      "note": "Completion, not active clearance.",
+      "template": "customs_cleared"
     },
     {
       "code": "805",
@@ -157,7 +165,8 @@
       "stage": "in_transit",
       "confirmedBy": "fixture",
       "firstSeen": "2026-09-10",
-      "note": "Completion, not active clearance."
+      "note": "Completion, not active clearance.",
+      "template": "customs_cleared"
     },
     {
       "code": "813",
@@ -165,7 +174,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_facility"
     },
     {
       "code": "815",
@@ -173,7 +183,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "departed_origin_country"
     },
     {
       "code": "818",
@@ -181,7 +192,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-10"
+      "firstSeen": "2026-09-10",
+      "template": "arrived_destination_country"
     },
     {
       "code": "819",
@@ -189,7 +201,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "in_customs"
     },
     {
       "code": "820",
@@ -197,7 +210,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-12"
+      "firstSeen": "2026-09-12",
+      "template": "processed_sorting_center"
     },
     {
       "code": "842",
@@ -205,7 +219,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "in_customs"
     },
     {
       "code": "847",
@@ -214,7 +229,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Completion, not active clearance."
+      "note": "Completion, not active clearance.",
+      "template": "customs_cleared"
     },
     {
       "code": "854",
@@ -222,7 +238,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "shipment_info_received"
     },
     {
       "code": "859",
@@ -230,7 +247,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Can follow the posting it announces: a notice in the stage of the scan before it, registered when it comes first."
+      "note": "Can follow the posting it announces: a notice in the stage of the scan before it, registered when it comes first.",
+      "template": "shipment_info_received"
     },
     {
       "code": "901",
@@ -238,7 +256,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "The destination post's customs, worded as 902 is; on a letter abroad it comes days before 902."
+      "note": "The destination post's customs, worded as 902 is; on a letter abroad it comes days before 902.",
+      "template": "in_customs"
     },
     {
       "code": "902",
@@ -246,7 +265,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "in_customs"
     },
     {
       "code": "904",
@@ -255,7 +275,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Completion, not active clearance."
+      "note": "Completion, not active clearance.",
+      "template": "customs_cleared"
     },
     {
       "code": "906",
@@ -263,7 +284,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "processed_sorting_center"
     },
     {
       "code": "908",
@@ -271,7 +293,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_facility"
     },
     {
       "code": "909",
@@ -279,7 +302,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "processed_sorting_center"
     },
     {
       "code": "910",
@@ -288,7 +312,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A pickup notice: the item waits at a post office for collection. The German wording, Zur Abholung gemeldet (Abholungseinladung), says so; the English one reads like a registration."
+      "note": "A pickup notice: the item waits at a post office for collection. The German wording, Zur Abholung gemeldet (Abholungseinladung), says so; the English one reads like a registration.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "912",
@@ -296,7 +321,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-10"
+      "firstSeen": "2026-09-10",
+      "template": "received_by_carrier"
     },
     {
       "code": "913",
@@ -304,7 +330,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_facility"
     },
     {
       "code": "915",
@@ -312,7 +339,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-10"
+      "firstSeen": "2026-09-10",
+      "template": "departed_origin_country"
     },
     {
       "code": "918",
@@ -320,7 +348,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_destination_country"
     },
     {
       "code": "919",
@@ -328,7 +357,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "in_customs"
     },
     {
       "code": "920",
@@ -336,7 +366,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "processed_sorting_center"
     },
     {
       "code": "921",
@@ -344,7 +375,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_facility"
     },
     {
       "code": "923",
@@ -360,7 +392,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "recipient_absent"
     },
     {
       "code": "926",
@@ -385,7 +418,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "delivered"
     },
     {
       "code": "942",
@@ -412,7 +446,8 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "1001",
@@ -421,7 +456,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-10",
-      "note": "Arrival at the office, not a handover to the recipient."
+      "note": "Arrival at the office, not a handover to the recipient.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "1002",
@@ -429,7 +465,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "1003",
@@ -467,7 +504,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Arrival at the delivery office, not a handover to the recipient."
+      "note": "Arrival at the delivery office, not a handover to the recipient.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "1200",
@@ -476,7 +514,8 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "processed_sorting_center"
     },
     {
       "code": "1201",
@@ -485,7 +524,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Also carries a hard-coded fallback wording."
+      "note": "Also carries a hard-coded fallback wording.",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "1202",
@@ -494,7 +534,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Also carries a hard-coded fallback wording."
+      "note": "Also carries a hard-coded fallback wording.",
+      "template": "processed_sorting_center"
     },
     {
       "code": "1204",
@@ -503,7 +544,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-09",
-      "note": "Scanned at a parcel centre, before it sorts the parcel for delivery."
+      "note": "Scanned at a parcel centre, before it sorts the parcel for delivery.",
+      "template": "processing_at_facility"
     },
     {
       "code": "1213",
@@ -511,7 +553,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-10"
+      "firstSeen": "2026-09-10",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "1218",
@@ -519,7 +562,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-10"
+      "firstSeen": "2026-09-10",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "1300",
@@ -527,7 +571,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-22"
+      "firstSeen": "2026-10-22",
+      "template": "processed_sorting_center"
     },
     {
       "code": "1302",
@@ -536,7 +581,8 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "processed_sorting_center"
     },
     {
       "code": "1303",
@@ -545,7 +591,8 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "1304",
@@ -554,7 +601,8 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "processed_sorting_center"
     },
     {
       "code": "1400",
@@ -581,7 +629,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Handed to the recipient at a post office counter."
+      "note": "Handed to the recipient at a post office counter.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "2100",
@@ -590,7 +639,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "A pickup notice like 910. Its sub-event names the collection deadline."
+      "note": "A pickup notice like 910. Its sub-event names the collection deadline.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "2101",
@@ -608,7 +658,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "fixture",
       "firstSeen": "2026-09-12",
-      "note": "Arrival in a locker, not a delivery, even when the shipment summary says DELIVERED."
+      "note": "Arrival in a locker, not a delivery, even when the shipment summary says DELIVERED.",
+      "template": "ready_at_locker"
     },
     {
       "code": "3401",
@@ -704,7 +755,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Also the scan a returned shipment gets when it reaches its sender again; the shipment summary tells the two apart."
+      "note": "Also the scan a returned shipment gets when it reaches its sender again; the shipment summary tells the two apart.",
+      "template": "delivered"
     },
     {
       "code": "4001",
@@ -712,7 +764,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "delivered"
     },
     {
       "code": "4002",
@@ -721,7 +774,8 @@
       "stage": "delivered",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
-      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "template": "delivered_safe_place"
     },
     {
       "code": "4003",
@@ -747,7 +801,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "After the loading into the delivery vehicle, before another round."
+      "note": "After the loading into the delivery vehicle, before another round.",
+      "template": "delivery_failed"
     },
     {
       "code": "4200",
@@ -1102,6 +1157,222 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivery_in_preparation"
+    },
+    {
+      "wording": "Sendung wurde sortiert und weitergeleitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "Zeitpunkt der Aufgabe Ihrer Sendung",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Dati della spedizione trasmessi – Invio non ancora consegnato alla Posta",
+      "language": "it",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Sendungsdaten übermittelt – Sendung noch nicht an die Post übergeben",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Données d’envoi transmises – Envoi pas encore remis à la Poste",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Shipment data transmitted – Shipment not yet handed over to Swiss Post",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Verzollungsprozess",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Processus de dédouanement",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Verzollungsprozess abgeschlossen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Processo di sdoganamento terminato",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Ankunft Bestimmungsland",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Arrivée pays de destination",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Arrivo nel paese di destinazione",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Sendung wurde sortiert",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "L'invio è stato spartito e inoltrato",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "L’invio è stato spartito per il recapito",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_in_preparation"
+    },
+    {
+      "wording": "Ankunft an der Abhol-/Zustellstelle",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Arrivo al punto di ritiro / all’ufficio di recapito",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Ankunft an der Verarbeitungs-/Abholstelle",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Arrivée à l'office de traitement/retrait",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Sendung wird bearbeitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "Chargement dans le véhicule de livraison",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Moment du dépôt de l'envoi",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Data d'impostazione dell'invio",
+      "language": "it",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Abgang Grenzstelle Aufgabeland",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_origin_country"
+    },
+    {
+      "wording": "nicht erfolgreiche Zustellung: Empfänger abwesend",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "Recapitato — Depositato con autorizzazione di recapito",
+      "language": "it",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_safe_place"
     }
   ]
 }

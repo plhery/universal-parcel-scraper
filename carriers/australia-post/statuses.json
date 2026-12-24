@@ -50,7 +50,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "shipment_info_received"
     },
     {
       "code": "ADMIN-ER44",

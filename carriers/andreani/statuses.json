@@ -1,7 +1,7 @@
 {
   "carrier": "andreani",
   "entries": [
-    {"wording": "Tu envío se encuentra pendiente de ingreso.", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "Under the Pendiente de ingreso milestone: the sender announced the parcel; Andreani does not have it yet."},
+    {"wording": "Tu envío se encuentra pendiente de ingreso.", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "Under the Pendiente de ingreso milestone: the sender announced the parcel; Andreani does not have it yet.", "template": "shipment_info_received"},
     {"wording": "¡Ya tenemos tu envío! El circuito comienza en C.a.b.a., Buenos Aires. Pronto lo enviaremos a la sucursal encargada de la entrega.", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Under the Ingresado milestone. The town and province are where the journey starts."},
     {"wording": "Tu envío salió de la sucursal Monserrat (av Belgrano), en la localidad C.a.b.a. de la provincia Buenos Aires.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Under the En camino milestone."},
     {"wording": "Tu envío se encuentra en camino a la sucursal La Plata (calle 2).", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Under the En camino milestone. The branch named is the one that delivers."},

@@ -278,7 +278,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "The Italian version of the sender's booking, before the hand-over."
+      "note": "The Italian version of the sender's booking, before the hand-over.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Partita dalla sede mittente. In transito.",

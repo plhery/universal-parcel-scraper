@@ -16,7 +16,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "360Lion collecting the parcel from the shipper's warehouse: its acceptance, as the route rail's hub step reads."
+      "note": "360Lion collecting the parcel from the shipper's warehouse: its acceptance, as the route rail's hub step reads.",
+      "template": "picked_up"
     },
     {
       "code": "AF",
@@ -24,7 +25,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "360Lion's operation hub processing the parcel after the pickup, before it leaves for the flight."
+      "note": "360Lion's operation hub processing the parcel after the pickup, before it leaves for the flight.",
+      "template": "processing_at_facility"
     },
     {
       "code": "DF",
@@ -60,7 +62,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The destination's customs has the parcel."
+      "note": "The destination's customs has the parcel.",
+      "template": "in_customs"
     },
     {
       "code": "CD01",
@@ -259,6 +262,60 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered"
+    },
+    {
+      "code": "WSD051",
+      "wording": "Arribado DC(El paquete ha llegado a la estación.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "WSD05",
+      "wording": "Arribado DS(El paquete ha llegado a la estación.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "WSD021",
+      "wording": "Primer escaneo en estación (DS)(El paquete ha llegado a la estación de última milla porla primera vez.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "WSD050",
+      "wording": "Salida(El paquete ya está cargado al vehículo a la próxima estación.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "WSD02",
+      "wording": "Recibido(Ya recibió el paquete.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "WSD050",
+      "wording": "Cargado DS(El paquete ya está cargado en camino a la siguiente estación.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
     }
   ]
 }

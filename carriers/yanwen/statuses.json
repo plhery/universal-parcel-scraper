@@ -170,7 +170,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-17"
+      "firstSeen": "2026-10-17",
+      "template": "being_processed"
     },
     {
       "wording": "Shipment data received",
@@ -193,7 +194,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Written in the same second as Processing information input, after the pickup scan."
+      "note": "Written in the same second as Processing information input, after the pickup scan.",
+      "template": "being_processed"
     },
     {
       "wording": "Order processed by shipper",
@@ -386,7 +388,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Relayed from USPS after Yanwen hands the parcel over; Yanwen's pickup scan is the acceptance."
+      "note": "Relayed from USPS after Yanwen hands the parcel over; Yanwen's pickup scan is the acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "SHIPMENT ACCEPTED BY USPS",
@@ -453,7 +456,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "USPS's arrival at the regional sorting centre that serves the delivering office, beside its Arrived at USPS Facility."
+      "note": "USPS's arrival at the regional sorting centre that serves the delivering office, beside its Arrived at USPS Facility.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Processed Through USPS Regional Facility",
@@ -574,7 +578,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "USPS's day-only step between its facilities."
+      "note": "USPS's day-only step between its facilities.",
+      "template": "to_next_facility"
     },
     {
       "wording": "In Transit, Arriving On Time",
@@ -1053,7 +1058,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "The delivering carrier's terminal scans."
+      "note": "The delivering carrier's terminal scans.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrived at Terminal Location,Missed Delivery",
@@ -3063,7 +3069,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Swiss Post, relayed: its customs releasing the item."
+      "note": "Swiss Post, relayed: its customs releasing the item.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Item accepted from customs office",
@@ -3352,6 +3359,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "The same forwarder's air freight announced to the airline, after it packed the parcel and before the flight leaves."
+    },
+    {
+      "wording": "PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Parcel received by Destination Facility.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_depot"
     }
   ]
 }

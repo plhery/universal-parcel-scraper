@@ -64,7 +64,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "Collected after the destination's clearance and at JRT's warehouse there, before the hand-over to the delivering carrier. It is not the first acceptance."
+      "note": "Collected after the destination's clearance and at JRT's warehouse there, before the hand-over to the delivering carrier. It is not the first acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "It has been handed over to the service provider.",
@@ -72,7 +73,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "Handed to the delivering carrier, such as FedEx, after the clearance. It is not the first acceptance."
+      "note": "Handed to the delivering carrier, such as FedEx, after the clearance. It is not the first acceptance.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "It has been transferred to the provider",
@@ -462,7 +464,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "Copied from DHL: DHL collected the parcel after JRT's hand-over, so it is already on its way."
+      "note": "Copied from DHL: DHL collected the parcel after JRT's hand-over, so it is already on its way.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "sorted",
@@ -1398,7 +1401,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Copied from InPost on the line into Poland: its logistics centre taking the parcel in after the line's hand-over, a step on the way."
+      "note": "Copied from InPost on the line into Poland: its logistics centre taking the parcel in after the line's hand-over, a step on the way.",
+      "template": "arrived_facility"
     },
     {
       "wording": "On the road., Your parcel is on its way to the next intermediate hub.",
@@ -1406,7 +1410,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Copied from InPost: the parcel on its way between InPost's hubs."
+      "note": "Copied from InPost: the parcel on its way between InPost's hubs.",
+      "template": "to_next_facility"
     },
     {
       "wording": "In delivery., The parcel is already on the last stage of its journey - it has been handed over to a courier for delivery to the indicated address.",
@@ -2415,6 +2420,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "The parcel on its way out of China, days after the hand-over to the airline."
+    },
+    {
+      "wording": "The notice of arrival has been received",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "flight_landed"
+    },
+    {
+      "wording": "Prepared by the Sender. The parcel will soon be handed over to us to reach you as quickly as possible.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "sender_preparing"
     }
   ]
 }

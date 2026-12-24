@@ -912,7 +912,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen live after the linehaul office arrival, before the transit country scans."
+      "note": "Seen live after the linehaul office arrival, before the transit country scans.",
+      "template": "departed_facility"
     },
     {
       "code": "LH_POST_COLLECTION",
@@ -1252,7 +1253,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen live after customs or the transit country, before the local partner received the parcel."
+      "note": "Seen live after customs or the transit country, before the local partner received the parcel.",
+      "template": "ready_for_transport"
     },
     {
       "code": "CC_HO_IN_SUCCESS",
@@ -1261,7 +1263,8 @@
       "firstSeen": "2026-09-12",
       "note": "",
       "wording": "Arrived at customs",
-      "language": "en"
+      "language": "en",
+      "template": "in_customs"
     },
     {
       "code": "CC_IM_START",
@@ -1645,7 +1648,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Cainiao's advance notice of the parcel to the courier that delivers it, sent seconds after a scan and naming no delivery date: no planned step, it moves nothing and keeps the stage of the scan before it. Its standard wording is the placeholder \"Carrier update\"."
+      "note": "Cainiao's advance notice of the parcel to the courier that delivers it, sent seconds after a scan and naming no delivery date: no planned step, it moves nothing and keeps the stage of the scan before it. Its standard wording is the placeholder \"Carrier update\".",
+      "template": "local_carrier_notified"
     },
     {
       "code": "LAST_MILE_ASN_NOTIFY",
@@ -2723,6 +2727,114 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "recipient_absent"
+    },
+    {
+      "code": "CW_INBOUND",
+      "wording": "Received by warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "CC_HO_IN_SUCCESS",
+      "wording": "Arrivato alla dogana",
+      "language": "it",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "LH_HO_OUT_SUCCESS",
+      "wording": "Remis depuis le bureau de transport",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_DCP",
+      "wording": "En attente de transit vers le bureau de livraison finale",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "LH_HO_OUT_SUCCESS",
+      "wording": "Übergabe durch das Linienverkehr-Büro",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_DCP",
+      "wording": "Warten auf den Transit zur endgültigen Zustellungsstelle",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_DCP",
+      "wording": "In attesa del transito all'ufficio di consegna finale",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_DCP",
+      "wording": "Aguardando trânsito para o escritório de entrega final",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "CC_HO_IN_SUCCESS",
+      "wording": "Arrivé à la douane",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "CC_HO_IN_SUCCESS",
+      "wording": "Ankunft beim Zoll",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "CC_HO_IN_SUCCESS",
+      "wording": "Ha llegado a la aduana",
+      "language": "es",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "code": "CC_HO_IN_SUCCESS",
+      "wording": "Recebido na alfândega",
+      "language": "pt",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
     }
   ]
 }

@@ -639,6 +639,110 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered"
+    },
+    {
+      "wording": "您的快件已到达【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的快件已到达【…】，准备发往【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的快件已到达【…】，联系电话：…，请凭取件码及时取件。…",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "您的快件已到达",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "京东快递已取件…",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "京东快递已收取件…",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "您的快件已由【…】揽收完成",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "您的快件已揽收完成",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "您的快件将由快递员…上门取件…",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "wording": "您的快件将由司机…上门取件…",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "wording": "开始长途运输，…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "正在长途运输中，…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "您的快件已送达，…",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

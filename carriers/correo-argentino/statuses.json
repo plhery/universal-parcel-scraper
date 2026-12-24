@@ -5,7 +5,7 @@
     {"wording": "REPESAJE", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Weighed at the branch or depot, at the minute it was taken in."},
     {"wording": "INGRESO AL CORREO", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Posted at a branch."},
     {"wording": "EN PROCESO DE CLASIFICACIÓN", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Sorting at a branch or processing centre.", "template": "processing_at_facility"},
-    {"wording": "LLEGADA AL CENTRO DE PROCESAMIENTO", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
+    {"wording": "LLEGADA AL CENTRO DE PROCESAMIENTO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "template": "arrived_sorting_center"},
     {"wording": "LLEGADA DEL PAÍS", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "An item from abroad reached the international processing centre."},
     {"wording": "EN PROCESO DE IMPORTACIÓN (*)", "stage": "customs", "language": "es", "confirmedBy": "live", "note": "The tracker's footnote: the addressee is notified, declares the item to AFIP and pays its fees, then customs authorises the delivery."},
     {"wording": "EN PROCESO DE IMPORTACIÓN", "stage": "customs", "language": "es", "confirmedBy": "live", "note": "The same row as results show it, without the mark of the footnote."},

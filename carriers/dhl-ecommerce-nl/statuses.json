@@ -124,7 +124,7 @@
     {"code": "ID_CHECK_UNSUCCESSFUL", "wording": "Delivery unsuccessful, ID could not be verified", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle"},
     {"code": "IMAGE_AVAILABLE", "wording": "Image available at DHL", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "INCORRECT/UNKNOWN_PIN", "wording": "Pincode incorrect or unknown", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle"},
-    {"code": "INFORMATION_ON_DELIVERY_TRANSMITTED", "wording": "Delivery planned at the CityHub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "INFORMATION_ON_DELIVERY_TRANSMITTED", "wording": "Delivery planned at the CityHub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "delivery_in_preparation"},
     {"code": "INSUFFICIENT_DOCUMENTATION", "wording": "Incorrect or incomplete documentation", "language": "en", "stage": "customs", "confirmedBy": "bundle"},
     {"code": "INTERVENTION", "wording": "Delivery appointment changed", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "INTERVENTION_DELIVERY_ADDRESS_CHANGED_INTO_PARCELSHOP", "wording": "Delivery address changed to DHL ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

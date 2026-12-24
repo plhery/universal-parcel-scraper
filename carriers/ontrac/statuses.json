@@ -48,14 +48,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "code": "ORIG"
+      "code": "ORIG",
+      "template": "processing_at_facility"
     },
     {
       "wording": "On its way to OnTrac",
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "code": "EXRL"
+      "code": "EXRL",
+      "template": "shipment_info_received"
     },
     {
       "code": "ONHD",

@@ -1,10 +1,10 @@
 {
   "carrier": "cdek",
   "entries": [
-    { "code": "CREATED", "wording": "Создан", "language": "ru", "stage": "registered", "confirmedBy": "live", "note": "The first milestone, and a scan within it when a courier collects the order." },
+    { "code": "CREATED", "wording": "Создан", "language": "ru", "stage": "registered", "confirmedBy": "live", "note": "The first milestone, and a scan within it when a courier collects the order.", "template": "shipment_info_received"},
     { "code": "COURIER_APPOINTED", "wording": "Назначен курьер", "language": "ru", "stage": "registered", "confirmedBy": "live", "note": "A courier is on the way to collect the order from its sender." },
     { "code": "COURIER_DELIVERY_COMPLETED", "wording": "Курьер забрал заказ у отправителя", "language": "ru", "stage": "accepted", "confirmedBy": "live" },
-    { "code": "ACCEPTED_FOR_DELIVERY", "wording": "Принят на доставку", "language": "ru", "stage": "accepted", "confirmedBy": "live" },
+    { "code": "ACCEPTED_FOR_DELIVERY", "wording": "Принят на доставку", "language": "ru", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier"},
     { "code": "SENDER_COUNTRY_CUSTOM_CLEARANCE", "wording": "Таможенное оформление в стране отправления", "language": "ru", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "An international order's customs clearance in the sending country." },
     { "code": "SENT_TO_RECEIVER_COUNTRY", "wording": "Отправлен в страну назначения", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "An international order sent on to the destination country." },
     { "code": "RECEIVER_COUNTRY_CUSTOM_CLEARANCE", "wording": "Таможенное оформление в стране назначения", "language": "ru", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An international order's customs clearance in the destination country, as in the sending country." },

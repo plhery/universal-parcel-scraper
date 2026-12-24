@@ -6,7 +6,8 @@
       "wording": "Tracking number allocated to parcel",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "label_created"
     },
     {
       "code": "13",
@@ -348,7 +349,8 @@
       "wording": "Cleared for import",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_cleared"
     },
     {
       "code": "6049",
@@ -391,7 +393,8 @@
       "wording": "Handover for arrival processing",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "6908",

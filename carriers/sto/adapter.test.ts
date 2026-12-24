@@ -247,7 +247,12 @@ describe('STO trace parser', () => {
   });
 
   it('classifies every recorded STO wording', () => {
-    for (const entry of statuses.entries) expect(stoScan(entry.wording)?.stage, entry.wording).toBe(entry.stage);
+    // Two entries are the parser's own lines, which name the next facility or the courier after the scan type's wording.
+    const lines: Record<string, string> = { 'Departed for …': '发件', 'Out for delivery (…)': '派件' };
+    for (const entry of statuses.entries) {
+      const type = lines[entry.wording];
+      expect(type ? statusMap.stage(type, normalizeStatusWording(entry.wording)) : stoScan(entry.wording)?.stage, entry.wording).toBe(entry.stage);
+    }
   });
 
   it('backs the declared capabilities with synthetic history', () => {

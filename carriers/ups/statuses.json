@@ -600,6 +600,7 @@
     { "code": "YC", "wording": "Delivered (FRONT DOOR/PORCH)", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_door" },
     { "code": "KB", "wording": "ZUGESTELLT (Residential)", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered" },
     { "wording": "DELIVERED (Receiver)", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_to_recipient" },
-    { "code": "XD", "wording": "Drop-Off", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_shop" }
+    { "code": "XD", "wording": "Drop-Off", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_shop" },
+    {"wording": "DELIVERED (Inside Delivery)", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"}
   ]
 }

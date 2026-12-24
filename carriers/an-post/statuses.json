@@ -263,7 +263,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The app files it under in transit, beside codes 4 and 70; out-for-delivery or collection wording narrows it. Live, An Post breaks the line after \"tracking\"."
+      "note": "The app files it under in transit, beside codes 4 and 70; out-for-delivery or collection wording narrows it. Live, An Post breaks the line after \"tracking\".",
+      "template": "to_destination_country"
     },
     {
       "code": "40",

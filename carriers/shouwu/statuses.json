@@ -77,7 +77,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Written on schedule two hours after the order data, days before the first facility scan: no one has the parcel yet, though the page's status turns In Transit with it. The parser reads one written a day or more after the order data as the acceptance."
+      "note": "Written on schedule two hours after the order data, days before the first facility scan: no one has the parcel yet, though the page's status turns In Transit with it. The parser reads one written a day or more after the order data as the acceptance.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Arrival processing center",
@@ -92,13 +93,15 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The warehouse done with the parcel before its flight, which the page's Preparing status still covers."
+      "note": "The warehouse done with the parcel before its flight, which the page's Preparing status still covers.",
+      "template": "being_processed"
     },
     {
       "wording": "Arrived at Shanghai Pudong Airport",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "Departed from export airport",
@@ -167,7 +170,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Poste Italiane's first scan after the handover to it as the local courier; the parcel is already on its way."
+      "note": "Poste Italiane's first scan after the handover to it as the local courier; the parcel is already on its way.",
+      "template": "arrived_facility"
     },
     {
       "wording": "In transit along Poste Italiane’s logistic network",
@@ -1068,7 +1072,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "The destination agent's receipt of the flight's notice of arrival, after the landing and before clearance."
+      "note": "The destination agent's receipt of the flight's notice of arrival, after the landing and before clearance.",
+      "template": "flight_landed"
     },
     {
       "wording": "Customs clearance in progress",
@@ -1103,7 +1108,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
-      "note": "The parcel leaving a delivering partner's sort centre after the import clearance."
+      "note": "The parcel leaving a delivering partner's sort centre after the import clearance.",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "The shipment could not be delivered. Please find more information here.",
@@ -1136,7 +1142,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "The flying carrier's warehouse handling the parcel, days after it arrived there."
+      "note": "The flying carrier's warehouse handling the parcel, days after it arrived there.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "The shipment begins at the point of origin.",
@@ -1144,7 +1151,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "Leaving the warehouse at the origin, seconds after its processing."
+      "note": "Leaving the warehouse at the origin, seconds after its processing.",
+      "template": "departed_facility"
     },
     {
       "wording": "Estimated time of take-off",
@@ -1263,7 +1271,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",
-      "note": "At the departure airport after export clearance, being loaded before the flight."
+      "note": "At the departure airport after export clearance, being loaded before the flight.",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "Currently undergoing customs clearance in the destination country",
@@ -1518,7 +1527,7 @@
     {"wording": "Goods leaving the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "Arrive at the delivery location Picked up by Shipping Partner", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The partner collecting the parcel in China after the order data and before its operation centre: the first scan in its hands, though it names a delivery location."},
     {"wording": "Cargo leaving the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "Worded like \"Goods leaving the operation center\": the operation centre sending the parcel on towards its flight.", "template": "departed_facility"},
-    {"wording": "Flight departed, package in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The flight leaving with the parcel, after China's export clearance."},
+    {"wording": "Flight departed, package in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The flight leaving with the parcel, after China's export clearance.", "template": "flight_departed"},
     {"wording": "Processing at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22", "note": "On a line into the United States, two days after the destination's customs released the parcel: the last mile's first facility handling it, still on the way."},
     {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The delivering partner's first hub, a day after the destination's customs released the parcel: still on the way, not the acceptance."},
     {"wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The delivering partner's first hub sending the parcel on, after its arrival there."},
@@ -1640,9 +1649,9 @@
     {"wording": "The package has arrived at the airport and is waiting to be loaded for takeoff", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "At the airport of origin before the flight."},
     {"wording": "快件已从发件人处提取", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Collected from the sender, a row without a code."},
     {"wording": "The electronic cargo information has been received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "货物电子信息已经收到 in English: the goods' electronic data, beside the order's own data row."},
-    {"wording": "Arrival at the collection center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "到达收货点 in English: the forwarder's receiving point has the parcel, its first scan after the data rows."},
-    {"wording": "Package has left the operations center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Leaving the forwarder's operation centre in China, an hour after the collection centre's scan."},
-    {"wording": "Shipment in transit within the country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "On the road in China after leaving the operation centre."},
+    {"wording": "Arrival at the collection center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "到达收货点 in English: the forwarder's receiving point has the parcel, its first scan after the data rows.", "template": "received_by_carrier"},
+    {"wording": "Package has left the operations center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Leaving the forwarder's operation centre in China, an hour after the collection centre's scan.", "template": "departed_facility"},
+    {"wording": "Shipment in transit within the country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "On the road in China after leaving the operation centre.", "template": "on_the_way"},
     {"wording": "货物已收到", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Goods received: Shouwu's warehouse has the parcel, minutes after the order's data and label, before a partner collects it."},
     {"wording": "Yanwen Pickup Scan", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Yanwen, the partner carrying the line to the United States, collecting the parcel: its acceptance, or the hand-over after Shouwu's own receipt."},
     {"wording": "Processing information input", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Yanwen entering the parcel's data after its pickup, before the parcel leaves its facility, as Yanwen's own tracker reads it."},
@@ -1735,7 +1744,7 @@
     {"wording": "Departed GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO's regional hub sending the parcel on."},
     {"wording": "Loaded on Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "GOFO loading the parcel for its next leg, minutes before it leaves the hub: on the way, not the round."},
     {"wording": "Arrived at GOFO Delivery Station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "GOFO's delivery station receiving the parcel from its regional hub, minutes before the round: still on the way, as GOFO's own map reads it."},
-    {"wording": "Customs cleared to the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The export clearance done and the parcel sent on to the airport of departure."},
+    {"wording": "Customs cleared to the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The export clearance done and the parcel sent on to the airport of departure.", "template": "export_customs_cleared"},
     {"wording": "Arrived Export Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel at the airport of departure, before its flight."},
     {"wording": "The flight has arrived.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The flight's landing at destination, before the import clearance."},
     {"wording": "…,Your shipment has arrived at sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line into Mexico: the last mile's sorting center receiving the parcel, its town before the comma. Its pattern covers any town."},
@@ -1744,7 +1753,7 @@
     {"wording": "Your shipment has been accepted by delivery carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same take-over by the carrier that delivers, without a town, days after the international flight left: the parcel moves on, after the line's pickup long before."},
     {"wording": "Enviado, Te entregaremos tu envío lo antes posible.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Spanish last mile's first row after the flight: the parcel sent on, to be delivered as soon as possible."},
     {"wording": "Released From Import Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's import customs releasing the parcel, after the clearance row: it moves on."},
-    {"wording": "The shipment has been sent to the next station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner sending the parcel on after the import release."},
+    {"wording": "The shipment has been sent to the next station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner sending the parcel on after the import release.", "template": "to_next_facility"},
     {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's partner receiving the parcel at a facility on the way."},
     {"wording": "Arrived to HU HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The local courier's hub in Hungary taking the parcel in, after the hand-over to that courier."},
     {"wording": "Data Received Data transferred and received by carrier", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's data reaching the carrier, before it has the parcel."},
@@ -1892,6 +1901,9 @@
     {"wording": "已经在派送途中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's round (\"already on its way for delivery\").", "template": "out_for_delivery"},
     {"wording": "快件已经派送并签收", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same last mile's delivery, signed for, hours after that round.", "template": "delivered"},
     {"wording": "Processing at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "Relayed from Australia Post: one of its facilities at work on the parcel."},
-    {"wording": "Delivered - Left in a safe place", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from Australia Post: its delivery left at the address, as its own map reads it.", "template": "delivered_safe_place"}
+    {"wording": "Delivered - Left in a safe place", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from Australia Post: its delivery left at the address, as its own map reads it.", "template": "delivered_safe_place"},
+    {"wording": "Arrived at Guangzhou Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_origin_airport"},
+    {"wording": "Delivery Carrier Accepted, Your shipment has been accepted by delivery carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"wording": "Sorting Center Inbound, Your shipment has arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"}
   ]
 }

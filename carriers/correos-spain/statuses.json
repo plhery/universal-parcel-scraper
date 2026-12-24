@@ -49,7 +49,7 @@
     { "code": "B030000V", "wording": "En oficina de cambio", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "At the origin international exchange office." },
     { "code": "C230000V", "wording": "En oficina de cambio", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-04", "note": "Waiting at the origin international exchange office for its dispatch, a minute after B030000V on the origin post's clock." },
     { "code": "C010000V", "wording": "Leaving the Exchange Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "Left the origin international exchange office.", "template": "departed_sorting_center" },
-    { "code": "D050000V", "wording": "Llegada a oficina de cambio", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Arrived at the destination international exchange office." },
+    { "code": "D050000V", "wording": "Llegada a oficina de cambio", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Arrived at the destination international exchange office.", "template": "arrived_destination_country"},
     { "code": "F010000V", "wording": "Leaving the destination Exchange Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "Left the destination international exchange office." },
     { "code": "G200000V", "wording": "Registration in the delivery unit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "Same wording as G01L010V, on an international letter-post item.", "template": "arrived_facility" },
     { "code": "H250000V", "wording": "In delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "Same wording as H020000V, on an international letter-post item.", "template": "out_for_delivery" },
@@ -108,6 +108,7 @@
     { "code": "I010400V", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Shipment collected by the addressee at Citypaq locker\"." },
     { "code": "H01B240V", "wording": "In delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Delivery was not possible due to force majeure or extraordinary circumstances: there will be another attempt to deliver it on the next working day\"; the round of the next day follows." },
     { "code": "H06P050V", "wording": "En proceso de entrega", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivering office prepares the parcel in the morning, before it takes it in and hours before the round (\"En reparto\")." },
-    { "code": "A090000V", "wording": "Pré-enregistrement", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" }
+    { "code": "A090000V", "wording": "Pré-enregistrement", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" },
+    {"wording": "Transito autorizado", "language": "es", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "in_customs"}
   ]
 }

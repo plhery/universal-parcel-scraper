@@ -35,7 +35,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "Moves the result to in_transit; no milestone of its own, so the event stays unmapped for the sync to classify."
+      "note": "Moves the result to in_transit; no milestone of its own, so the event stays unmapped for the sync to classify.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "UNSUCCESSFUL_DELIVERY_ATTEMPT",
@@ -819,6 +820,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivery_in_preparation"
+    },
+    {
+      "wording": "Ihr Paket ist in unserem Netzwerk angekommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
     }
   ]
 }

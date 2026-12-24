@@ -94,7 +94,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Item returned from import Customs",
@@ -271,7 +272,8 @@
       "stage": "in_transit",
       "confirmedBy": "portal",
       "firstSeen": "2026-10-20",
-      "note": "Seen in an archived capture of Japan Post's tracker, between the customs rows abroad."
+      "note": "Seen in an archived capture of Japan Post's tracker, between the customs rows abroad.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Returned to Sender",

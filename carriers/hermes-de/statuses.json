@@ -60,7 +60,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-08",
-      "note": "Shipment collected by Hermes. After INTERNATIONAL_TRANSIT it is the hand-over from the line that carried the parcel from abroad, which the adapter reads in transit."
+      "note": "Shipment collected by Hermes. After INTERNATIONAL_TRANSIT it is the hand-over from the line that carried the parcel from abroad, which the adapter reads in transit.",
+      "template": "received_by_carrier"
     },
     {
       "code": "PICKED_UP",
@@ -170,7 +171,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "Delivered to an employee at the address, as at a business."
+      "note": "Delivered to an employee at the address, as at a business.",
+      "template": "delivered"
     },
     {
       "code": "DELIVERED_DROPOFF",
@@ -206,14 +208,16 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "Put into a Hermes Box by the driver, under the box's own code."
+      "note": "Put into a Hermes Box by the driver, under the box's own code.",
+      "template": "ready_at_locker"
     },
     {
       "code": "HBX_DEPOSITED_BY_DRIVER",
       "wording": "Die Sendung liegt in der Hermes Box max. 72 Stunden zur Abholung bereit.",
       "language": "de",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_at_locker"
     },
     {
       "code": "HBX_COLLECTED_BY_CUSTOMER",
@@ -221,7 +225,8 @@
       "language": "de",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Taken out of the Hermes Box by its recipient."
+      "note": "Taken out of the Hermes Box by its recipient.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "PICKED_UP_BY_RECIPIENT",
@@ -415,7 +420,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-06",
-      "note": "A parcel from abroad on its way to Hermes, at the instant its line's carrier reports it in international transit and days before Hermes takes it over"
+      "note": "A parcel from abroad on its way to Hermes, at the instant its line's carrier reports it in international transit and days before Hermes takes it over",
+      "template": "on_the_way"
     },
     {
       "code": "INTERNATIONAL_ARRIVED_IN_COUNTRY",
@@ -574,7 +580,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "After a round that did not meet the recipient: the parcel goes to a ParcelShop, which reports when it is ready."
+      "note": "After a round that did not meet the recipient: the parcel goes to a ParcelShop, which reports when it is ready.",
+      "template": "to_pickup_point"
     },
     {
       "code": "DELIVERY_TOUR_STARTED",
@@ -645,6 +652,166 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "The shipment was picked up by Hermes in the parcel shop.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "The shipment was prepared in … for further shipping.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "Die Sendung wurde von Hermes in … übernommen und wird für den weiteren Versand vorbereitet.",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Die Sendung wurde von Hermes aus dem PaketShop abgeholt.",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Empfänger*in wurde nicht angetroffen.",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "Die Sendung wurde ins Zustellfahrzeug geladen und wird voraussichtlich heute an den PaketShop zugestellt.",
+      "language": "de",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "The Shipment was loaded into the delivery vehicle and will be delivered to the parcel shop.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Die Sendung wurde vom Absender im PaketShop … abgegeben.",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "dropped_off_shop"
+    },
+    {
+      "wording": "The Shipment was dropped off by the sender at the parcel shop. …",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "dropped_off_shop"
+    },
+    {
+      "wording": "Die Sendung wurde in … für den Weiterversand vorbereitet.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "Die Sendung wurde für den Weiterversand vorbereitet.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "Die Sendung ist in der Zielregion … angekommen.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_region"
+    },
+    {
+      "wording": "The shipment has arrived in the destination region ….",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_region"
+    },
+    {
+      "wording": "The shipment has arrived in the destination region.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_delivery_region"
+    },
+    {
+      "wording": "Die Sendung wurde im Hermes PaketShop … erfolgreich abgeholt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_by_recipient"
+    },
+    {
+      "wording": "The shipment was successfully picked up in the Hermes parcel shop …",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_by_recipient"
+    },
+    {
+      "wording": "Die Sendung liegt im Hermes PaketShop … Werktage zur Abholung bereit.",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "The shipment is ready for pick up in the Hermes parcel shop …",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "The shipment was delivered to a neighbour.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_neighbor"
+    },
+    {
+      "wording": "The shipment has arrived in the destination country … and is prepared for the further shipping.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
     }
   ]
 }

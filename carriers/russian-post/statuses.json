@@ -14,14 +14,16 @@
       "wording": "Arrived at the Post office",
       "stage": "accepted",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "1.2",
       "wording": "Arrived at the Post office",
       "stage": "accepted",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "1.7",
@@ -30,7 +32,8 @@
       "english": "Simplified acceptance, pre-filled",
       "language": "ru",
       "confirmedBy": "source",
-      "note": "Label the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) gives this operation: acceptance (operation type 1), simplified, its form pre-filled. The English feed gives it in Russian, like 1.8."
+      "note": "Label the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) gives this operation: acceptance (operation type 1), simplified, its form pre-filled. The English feed gives it in Russian, like 1.8.",
+      "template": "received_by_carrier"
     },
     {
       "code": "1.8",
@@ -39,7 +42,8 @@
       "english": "Simplified acceptance, prepaid",
       "language": "ru",
       "confirmedBy": "live",
-      "note": "Acceptance (operation type 1), simplified and prepaid. Every type 1 attribute is an acceptance. The English feed gives this attribute's label in Russian."
+      "note": "Acceptance (operation type 1), simplified and prepaid. Every type 1 attribute is an acceptance. The English feed gives this attribute's label in Russian.",
+      "template": "received_by_carrier"
     },
     {
       "code": "20.0",

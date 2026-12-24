@@ -2,7 +2,7 @@
   "carrier": "valmo",
   "entries": [
     {"code": "ORDER_CONFIRMED", "wording": "Order Confirmed", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The seller's order is booked with Valmo."},
-    {"code": "ORDER_READY_FOR_PICKUP", "wording": "Ready for Pickup", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Ready for Valmo to collect from the seller, not waiting for the recipient."},
+    {"code": "ORDER_READY_FOR_PICKUP", "wording": "Ready for Pickup", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Ready for Valmo to collect from the seller, not waiting for the recipient.", "template": "awaiting_carrier_pickup"},
     {"code": "ORDER_SHIPPED", "wording": "Shipped", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Collected from the seller; the hub scans follow."},
     {"code": "ORDER_REACHED_HUB", "wording": "Reached Gurgaon hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The hub name changes from scan to scan."},
     {"code": "ORDER_LEFT_HUB", "wording": "Left Gurgaon hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The hub name changes from scan to scan."},

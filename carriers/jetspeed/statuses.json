@@ -220,7 +220,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The air freight taken off its pallet at the destination airport."
+      "note": "The air freight taken off its pallet at the destination airport.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "The panel has been removed and is awaiting customs inspection.",
@@ -690,6 +691,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "in_customs"
+    },
+    {
+      "wording": "The cargo is being unloaded from its pallets",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
     }
   ]
 }

@@ -25,7 +25,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Earlier wording \"Hub inbound\". The hub's place follows in brackets."
+      "note": "Earlier wording \"Hub inbound\". The hub's place follows in brackets.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "OUB",
@@ -34,7 +35,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Earlier wording \"Hub outbound\". The hub's place follows in brackets."
+      "note": "Earlier wording \"Hub outbound\". The hub's place follows in brackets.",
+      "template": "departed_sorting_center"
     },
     {
       "code": "DEP",

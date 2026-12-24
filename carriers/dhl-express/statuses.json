@@ -224,7 +224,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Waiting at a facility for its next linehaul or flight. The unified feed codes it SM; the mobile API sends the wording alone."
+      "note": "Waiting at a facility for its next linehaul or flight. The unified feed codes it SM; the mobile API sends the wording alone.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Shipment is scheduled for delivery",
@@ -264,7 +265,8 @@
       "stage": null,
       "confirmedBy": "live",
       "firstSeen": "2026-10-19",
-      "note": "Written at the destination's facilities from the pickup on, while the parcel can still be in the origin country: it keeps the stage of the scan before it."
+      "note": "Written at the destination's facilities from the pickup on, while the parcel can still be in the origin country: it keeps the stage of the scan before it.",
+      "template": "customs_status_updated"
     },
     {
       "code": "IC",
@@ -566,6 +568,34 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The hand-over to an agent that delivers for DHL, without a code: on the way, not delivered."
+    },
+    {
+      "wording": "Statut de dédouanement mis à jour. Remarque - Le processus de dédouanement peut commencer pendant que l'envoi est en transit vers la destination.",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
+    },
+    {
+      "wording": "Zollabfertigungsstatus aktualisiert. Hinweis - Der Zollabfertigungsprozess kann beginnen, während sich die Sendung auf dem Weg zum Zielort befindet.",
+      "language": "de",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
+    },
+    {
+      "wording": "Envío en tránsito e iniciando el proceso de aduana. Nota: El proceso de liberación aduanera puede iniciarse mientras el envío se encuentra en tránsito hacia su destino.",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
+    },
+    {
+      "wording": "Stato di sdoganamento aggiornato. Nota - Il processo di sdoganamento può iniziare mentre la spedizione è in transito",
+      "language": "it",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
     }
   ]
 }

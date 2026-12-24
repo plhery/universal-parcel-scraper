@@ -54,7 +54,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
       "note": "Relayed by ParcelsApp; stored as \"Unloaded at a sorting centre\".",
-      "code": "171"
+      "code": "171",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Get off scan",
@@ -71,7 +72,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
       "note": "Relayed by ParcelsApp; stored as \"In transit\".",
-      "code": "123"
+      "code": "123",
+      "template": "on_the_way"
     },
     {
       "wording": "Package city information",
@@ -157,7 +159,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
       "note": "Relayed by ParcelsApp; stored as \"Delivered\". After a return scan it is the sender signing: \"Returned to the sender\", stage returned.",
-      "code": "745"
+      "code": "745",
+      "template": "delivered"
     },
     {
       "wording": "PDA normal delivery scan",
@@ -341,6 +344,86 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "ready_for_pickup"
+    },
+    {
+      "wording": "您的快件离开【…】，已发往【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "您的快件离开【…】，已发往【…】。…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "您的快件已经到达【…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的快件在【…】已揽收",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "您的快件在【…】已揽收，揽收人…",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "【…】…正在为您派件…",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "您的快件已投递，收件人…",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "wording": "您的快件已领取",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_by_recipient"
+    },
+    {
+      "wording": "您好，快件已到达…，请及时取件…",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "Out for delivery (…)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
     }
   ]
 }

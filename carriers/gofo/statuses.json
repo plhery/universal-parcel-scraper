@@ -34,7 +34,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-24",
-      "note": "GOFO has started collecting the parcel from the sender; it does not hold it yet."
+      "note": "GOFO has started collecting the parcel from the sender; it does not hold it yet.",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "code": "801",

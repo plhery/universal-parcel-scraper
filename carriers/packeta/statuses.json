@@ -40,6 +40,7 @@
     {"wording": "The first delivery attempt was made", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Event sentence; substring match. The round that found nobody, hours before the delivery."},
     {"wording": "The parcel is with you. Thank you, and we look forward to next time.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "The parcel is ready for pickup.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"},
-    {"wording": "It’s almost there! Your parcel is on its way to you.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"}
+    {"wording": "It’s almost there! Your parcel is on its way to you.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
+    {"wording": "We are aware of your parcel and are waiting for the sender to hand it over to us.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
   ]
 }

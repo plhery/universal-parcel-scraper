@@ -867,6 +867,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Votre colis a été pris en charge par notre livreur",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
     }
   ]
 }

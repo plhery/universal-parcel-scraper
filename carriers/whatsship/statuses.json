@@ -570,6 +570,8 @@
     {"code": "DELIVERED", "wording": "The parcel has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GLS's delivery, under the code DELIVERED."},
     {"wording": "【Example Center】Parcel shipped to【EX DS】.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "An Australian last mile without codes: its centre sending the parcel to the delivery station. It names its places in brackets."},
     {"wording": "【EX DS】Dispatch task assigned to DA.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same last mile: the station giving the parcel to a driver the afternoon before the round, so not the round itself."},
-    {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same last mile's round."}
+    {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same last mile's round."},
+    {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"},
+    {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearence", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"}
   ]
 }

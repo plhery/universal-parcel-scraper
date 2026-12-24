@@ -55,6 +55,8 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   ['WSD022', { en: 'INGRESO A CEDI', stage: 'in_transit' }],
   ['WSD050', { en: 'package on the way to delivery office', stage: 'in_transit' }],
   ['WSD05', { en: 'package arrived at delivery office', stage: 'in_transit' }],
+  // The delivery office's first scan of the parcel, after which it can still be told as arrived there (WSD05).
+  ['WSD021', { en: 'Primer escaneo en estación (DS)', stage: 'in_transit' }],
   ['WSD06', { en: 'out for delivery', stage: 'out_for_delivery' }],
   // An incident marked on the way, its reason in brackets, as the parcel damaged with pieces missing; the parcel can go
   // on after it.

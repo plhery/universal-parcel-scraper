@@ -143,7 +143,8 @@
       "stage": "in_transit",
       "confirmedBy": "fixture",
       "firstSeen": "2026-10-04",
-      "note": "The Customs category includes release; this exact label ends the customs step."
+      "note": "The Customs category includes release; this exact label ends the customs step.",
+      "template": "customs_cleared"
     },
     {
       "wording": "The item has arrived at the domestic sorting centre",
@@ -193,7 +194,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "An item scan that can follow the acceptance centre scan by days; stays with the Transit category."
+      "note": "An item scan that can follow the acceptance centre scan by days; stays with the Transit category.",
+      "template": "arrived_facility"
     },
     {
       "wording": "The item is at the PostNL sorting center",
@@ -242,7 +244,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The Transit category also covers PostNL's acceptance scans; status 3116 reads as acceptance whatever its wording, since a universal provider relays it as \"Arrive at transit country or district\"."
+      "note": "The Transit category also covers PostNL's acceptance scans; status 3116 reads as acceptance whatever its wording, since a universal provider relays it as \"Arrive at transit country or district\".",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Driver is en route to the pickup location",
@@ -426,7 +429,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "A label of PostNL's domestic tracker, with observation code Q12, on a parcel it delivers abroad: after sorting in the Netherlands, before the destination's sorting centre."
+      "note": "A label of PostNL's domestic tracker, with observation code Q12, on a parcel it delivers abroad: after sorting in the Netherlands, before the destination's sorting centre.",
+      "template": "departed_origin_country"
     },
     {
       "code": "X09",
@@ -561,7 +565,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
-      "note": "Status 2024 in the Preparing category: Spring's hub readies the item to leave after processing it (3179), so it reads as in transit by its number, as a universal provider's copy of it does."
+      "note": "Status 2024 in the Preparing category: Spring's hub readies the item to leave after processing it (3179), so it reads as in transit by its number, as a universal provider's copy of it does.",
+      "template": "ready_for_transport"
     },
     {
       "code": "I01",
@@ -879,6 +884,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "sender_preparing"
+    },
+    {
+      "wording": "The item is ready for shipment",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "The freight handler collected the shipment at the airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_from_terminal"
     }
   ]
 }

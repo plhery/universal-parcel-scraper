@@ -37,7 +37,7 @@
     {"code": "Released _ for _ collection", "wording": "Coletado por Last Mile", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Collected from customs by the last-mile network.", "template": "handed_to_local_carrier"},
     {"code": "LM _has _collected", "wording": "Objeto coletado", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
     {"code": "TRANSIT_WAREHOUSE_ARRIVED", "wording": "O pacote chegou ao centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "arrived_facility"},
-    {"code": "Transit_warehouse_is_packed", "wording": "O pacote unitizada está finalizada", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
+    {"code": "Transit_warehouse_is_packed", "wording": "O pacote unitizada está finalizada", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "ready_for_transport"},
     {"code": "TRANSIT_WAREHOUSE_SENT", "wording": "O pacote saiu do centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "delivering", "wording": "O pacote está a caminho do centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "to_next_facility"},
     {"code": "delivering", "wording": "Objeto em transferência - por favor aguarde", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},

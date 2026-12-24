@@ -20,7 +20,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The bilingual wording of the order sent to E24, in the tracker's English and French link."
+      "note": "The bilingual wording of the order sent to E24, in the tracker's English and French link.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Shipment received at Facility after pickup",
@@ -41,7 +42,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The bilingual wording of the parcel scanned in at E24's facility."
+      "note": "The bilingual wording of the parcel scanned in at E24's facility.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Commande reçue à l’installation pour le ramassage",
@@ -76,7 +78,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The bilingual wording of the parcel put on a driver's route."
+      "note": "The bilingual wording of the parcel put on a driver's route.",
+      "template": "driver_assigned"
     },
     {
       "wording": "Driver Out For Delivery",

@@ -10,6 +10,8 @@
     { "code": "INCIDENCIA/ico_aduana", "wording": "Shipment held in warehouse for inspection", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "An incident: customs holds the parcel for inspection." },
     { "code": "INCIDENCIA/ico_aduanako", "wording": "Held by customs-documentary verification", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-19", "note": "An incident: customs holds the parcel until it has checked the shipment's documents." },
     { "code": "ERROR/ico_aduanako", "wording": "NON- CLEARED GOODS", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "\"MERCANCIA NO IMPORTABLE\" in Spanish: customs did not let the goods in." },
-    { "code": "ERROR/ico_abandonado", "wording": "Abandonment of imported goods in a customs bonded", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "\"Inicio proceso de abandono\" in Spanish, months after customs refused the goods: the parcel will not be delivered." }
+    { "code": "ERROR/ico_abandonado", "wording": "Abandonment of imported goods in a customs bonded", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "\"Inicio proceso de abandono\" in Spanish, months after customs refused the goods: the parcel will not be delivered." },
+    {"code": "EVENTO/ico_almacen", "wording": "Delivery in last mile facilities", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
+    {"code": "EVENTO/ico_almacen", "wording": "Shipment handed over to last-mile supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
   ]
 }
