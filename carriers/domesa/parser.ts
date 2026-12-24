@@ -60,9 +60,16 @@ function weightOf(value: unknown): number | null {
   return Number.isFinite(weight) && weight > 0 && weight < 100_000 ? weight : null;
 }
 
+/** Who took a delivered parcel, "Persona que Recibe" on the page. */
+function takenBy(row: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'signed_by'> {
+  const signer = stage === 'delivered' ? text(row.personaentrega, 120) : '';
+  return signer ? { signed_by: signer } : {};
+}
+
 /**
  * The row for one guía: its scans newest first, staged by their wording, its status and promised delivery day,
- * and its weight. The sender, the recipient, who took the parcel, the cities and the scans' addresses are not kept.
+ * its weight, its town of destination and who took the parcel. The sender and the recipient, which the page leaves
+ * out, the town of origin and the scans' addresses are not kept.
  */
 export function parseDomesaReply(body: string, raw: string): CarrierResult {
   const number = normalizeDomesaNumber(raw);
@@ -109,6 +116,7 @@ export function parseDomesaReply(body: string, raw: string): CarrierResult {
   const stated = worded && worded.source !== 'none' ? worded : null;
   const weight = weightOf(row.pesofisico);
   const promised = promisedDay(row.fechapromesa);
+  const town = text(row.ciudaddestino, 80);
   if (!events.length) {
     if (!status) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     return {
@@ -118,6 +126,8 @@ export function parseDomesaReply(body: string, raw: string): CarrierResult {
       last_update: null,
       expected_delivery: stated && SETTLED.has(stated.stage) ? null : promised,
       ...(weight !== null ? { weight_kg: weight } : {}),
+      ...(town ? { receiver_address: town } : {}),
+      ...takenBy(row, stated?.stage),
       summary_only: true,
       events: [],
     };
@@ -137,6 +147,8 @@ export function parseDomesaReply(body: string, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: stage && SETTLED.has(stage) ? null : promised,
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...takenBy(row, stage),
     events,
   };
 }

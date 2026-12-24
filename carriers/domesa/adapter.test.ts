@@ -24,17 +24,20 @@ describe('Domesa', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'ENTREGADO', last_update: null, last_update_local: '2026-03-16T11:05:12', expected_delivery: null, weight_kg: 1.25 });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRUEBA|EJEMPLO|:"VALENCIA"|:"CARACAS"/);
+    expect(result).toMatchObject({ receiver_address: 'CARACAS', signed_by: 'PERSONA DE PRUEBA' });
+    // The page leaves out the sender and the recipient.
+    expect(JSON.stringify(result)).not.toMatch(/REMITENTE|DESTINATARIO|EJEMPLO|:"VALENCIA"/);
   });
 
   it('keeps the promised day until delivery, and reads a status without scans as a summary', () => {
     const moving = parseDomesaReply(withRow({ estatus: 'EN TRANSITO', gestiones: row.gestiones.slice(0, 4) }), '999000000001');
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'EN TRANSITO', expected_delivery: '2026-03-17' });
+    expect(moving).not.toHaveProperty('signed_by');
     const unworded = parseDomesaReply(withRow({ estatus: 'EN PROCESO', gestiones: row.gestiones.slice(0, 5) }), '999000000001');
     expect(unworded).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'wording:language', last_status_text: 'EN PROCESO' });
     expect(parseDomesaReply(withRow({ estatus: 'EN TRANSITO', gestiones: [], pesofisico: '' }), '999000000001')).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language', last_status_text: 'EN TRANSITO',
-      last_update: null, expected_delivery: '2026-03-17', summary_only: true, events: [] });
+      last_update: null, expected_delivery: '2026-03-17', receiver_address: 'CARACAS', summary_only: true, events: [] });
   });
 
   it('reads the unknown row as not found, a guía without status or scans as no history, and another guía as inconclusive', () => {
