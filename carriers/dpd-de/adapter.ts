@@ -13,6 +13,7 @@ import { DPDFranceTracker } from '../dpd-fr/adapter.js';
 import { adapter as dpdIe, type DpdGroupLookup } from '../dpd-ie/adapter.js';
 import { adapter as dpdPl } from '../dpd-pl/adapter.js';
 import { DpdPtTracker } from '../dpd-pt/adapter.js';
+import { sharedDpdPtPoints } from '../dpd-pt/points.js';
 import { DpdUkTracker } from '../dpd-uk/adapter.js';
 import { adapter as seur } from '../seur/adapter.js';
 import { DpdDeAppClient } from './app.js';
@@ -58,7 +59,7 @@ const UNITS: Readonly<Record<string, Unit>> = {
   },
   // Keep the foreign-unit handoff HTTP-only even when Portugal's adapter can recover in a browser.
   PT: ({ fetcher, userAgent }) => {
-    const tracker = new DpdPtTracker({ fetcher, userAgent });
+    const tracker = new DpdPtTracker({ fetcher, userAgent, points: sharedDpdPtPoints({ fetcher, userAgent }) });
     return async (number, context) => dateLocalClocks('dpd-pt', await tracker.fetch(number, context), Date.now());
   },
   // DPD France's page by a direct request, without the browser service its adapter can use, and

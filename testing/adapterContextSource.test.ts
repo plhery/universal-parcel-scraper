@@ -41,6 +41,8 @@ const WITHOUT_SIGNAL: Readonly<Record<string, string>> = {
   'carriers/asendia/probe.ts requestJson': 'The same probe.',
   'carriers/mondial-relay/app.ts #renew': 'One token renewal serves every lookup waiting for it; each stops waiting on its own signal, '
     + 'and the request keeps its timeout.',
+  'carriers/dpd-pt/points.ts #load': 'One reading of the list of pickup points serves every lookup waiting for it; each stops waiting '
+    + 'on its own signal, and the request keeps its timeout.',
   'carriers/dpd-de/service.ts #retry': 'Opens again the DPD app session a long-lived host keeps open after a failed opening: no '
     + 'lookup waits on the timer, which does not keep the process alive.',
   'carriers/dpd-de/service.ts #load': 'Bounds the wait for a long-lived host\'s session store at start; a lookup waits for the '

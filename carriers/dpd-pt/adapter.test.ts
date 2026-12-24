@@ -12,6 +12,7 @@ import { createTracker } from '../../facade/index.js';
 import { IndeterminateError, NotFoundError } from '../../core/errors/index.js';
 import { adapter, DPD_PT_TRACKER, dpdPtLookupUrl, type DpdPtGroupLookup, DpdPtTracker } from './adapter.js';
 import { normalizeDpdPtNumber, parseDpdPt } from './parser.js';
+import { DPD_PT_POINTS, DpdPtPoints, readDpdPtPoints, sharedDpdPtPoints } from './points.js';
 import { dpdPtMappedStage, dpdPtStage, isDpdPtNotice, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -480,6 +481,78 @@ describe('DPD Portugal tracking adapter', () => {
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'dpd-pt' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'dpd-pt', source: 'dpd-pt', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.every(([url]) => String(url) === dpdPtLookupUrl(DELIVERED))).toBe(true);
+  });
+});
+
+describe('DPD Portugal pickup points', () => {
+  const point = (name: string, address: string, postalCode = '0000-001', postalCodeLocation = 'EXEMPLO') =>
+    ({ number: '00001', country: 'PT', name, address, postalCode, postalCodeLocation });
+  const LIST = { ProcessingMessage: 'OK', B2CPointsArr: [point('Papelaria  Exemplo', 'RUA EXEMPLO 1 '), point('LOJA EXEMPLO', 'RUA EXEMPLO 2'),
+    point('INTER EXEMPLO', 'RUA EXEMPLO 3'), point('INTER EXEMPLO', 'RUA EXEMPLO 4'), point('SEM MORADA', ' ')] };
+  /** The tracker's page and the list of points, which answers as `list` says each time it is asked. */
+  const service = (body: string, list: () => Promise<Response>) => vi.fn<typeof fetch>().mockImplementation((input) =>
+    String(input) === DPD_PT_POINTS ? list() : Promise.resolve(reply(body)));
+  const asked = (fetcher: ReturnType<typeof service>) => fetcher.mock.calls.filter(([url]) => String(url) === DPD_PT_POINTS).length;
+  const json = (value: unknown) => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
+
+  it('adds the address the list gives for the name on the page, for a parcel that waits there or was collected there', async () => {
+    const fetcher = service(page('at-pickup-point'), async () => json(LIST));
+    await expect(carrier(fetcher).track({ number: AT_POINT })).resolves
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PAPELARIA EXEMPLO\nRUA EXEMPLO 1\n0000-001 EXEMPLO' });
+    // The process reads the list once, for every adapter over the same transport.
+    await carrier(fetcher).track({ number: AT_POINT });
+    expect(asked(fetcher)).toBe(1);
+    expect(sharedDpdPtPoints({ fetcher })).toBe(sharedDpdPtPoints({ fetcher }));
+    await expect(carrier(service(page('redirected'), async () => json(LIST))).track({ number: REDIRECTED })).resolves
+      .toMatchObject({ current_stage: 'delivered', pickup_point: 'LOJA EXEMPLO\nRUA EXEMPLO 2\n0000-001 EXEMPLO' });
+  });
+
+  it('asks for no list for a parcel at no point, nor to recognize a number', async () => {
+    const elsewhere = service(delivered, async () => json(LIST));
+    await carrier(elsewhere).track({ number: DELIVERED });
+    const waiting = service(page('at-pickup-point'), async () => json(LIST));
+    await carrier(waiting).recognize!(AT_POINT, {});
+    expect([asked(elsewhere), asked(waiting)]).toEqual([0, 0]);
+  });
+
+  it('gives no address for a name several points share, one without an address or one the list lacks', () => {
+    const points = readDpdPtPoints(LIST);
+    expect([...points]).toEqual([['papelaria exemplo', 'RUA EXEMPLO 1\n0000-001 EXEMPLO'], ['loja exemplo', 'RUA EXEMPLO 2\n0000-001 EXEMPLO'],
+      ['inter exemplo', null], ['sem morada', null]]);
+    for (const reply of [null, [], {}, { B2CPointsArr: {} }, { B2CPointsArr: [null, 'x', { name: 1 }] }]) expect(readDpdPtPoints(reply).size).toBe(0);
+  });
+
+  it('keeps the name alone when the list fails, and asks it again only later', async () => {
+    for (const list of [async () => new Response('', { status: 404 }), async () => json({ B2CPointsArr: [] }), async () => reply(CHECK), () => Promise.reject(new TypeError('fetch failed'))]) {
+      await expect(carrier(service(page('at-pickup-point'), list)).track({ number: AT_POINT })).resolves.toMatchObject({ pickup_point: 'PAPELARIA EXEMPLO' });
+    }
+    let now = 0;
+    const fetcher = service('', async () => (asked(fetcher) === 1 ? new Response('', { status: 404 }) : json(LIST)));
+    const points = new DpdPtPoints({ fetcher, now: () => now });
+    const loja = () => points.address('Loja Exemplo', { timeoutMs: 1_000 });
+    await expect(loja()).resolves.toBeUndefined();
+    await expect(loja()).resolves.toBeUndefined();
+    expect(asked(fetcher)).toBe(1);
+    now = 11 * 60_000;
+    await expect(loja()).resolves.toBe('RUA EXEMPLO 2\n0000-001 EXEMPLO');
+    now += 23 * 60 * 60_000;
+    await loja();
+    expect(asked(fetcher)).toBe(2);
+    now += 2 * 60 * 60_000;
+    await loja();
+    expect(asked(fetcher)).toBe(3);
+  });
+
+  it('answers without the address when the list takes too long, and has it for the next lookup', async () => {
+    let give!: (response: Response) => void;
+    const fetcher = service('', () => new Promise(resolve => { give = resolve; }));
+    const points = new DpdPtPoints({ fetcher });
+    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 5 })).resolves.toBeUndefined();
+    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 1_000, signal: AbortSignal.abort() })).resolves.toBeUndefined();
+    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 0 })).resolves.toBeUndefined();
+    give(json(LIST));
+    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 1_000 })).resolves.toBe('RUA EXEMPLO 2\n0000-001 EXEMPLO');
+    expect(asked(fetcher)).toBe(1);
   });
 });
 

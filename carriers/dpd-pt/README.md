@@ -66,6 +66,16 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   day, a failed attempt or a request from the recipient ends it. The name on the
   proof of delivery that delivered the parcel is its signatory; a return's to the sender, or
   one that later scans take back, gives none.
+- The page only names the pickup point. Its address comes from the list of Pickup shops and lockers
+  that DPD Portugal's web service gives online shops without a key
+  (`GET https://webservices.chronopost.pt:7554/PUDOPoints/rest/PUDOPoints/Country/PT`,
+  [points.ts](points.ts)), under the same name. A name several points share gets no address. The
+  code on the courier's scan at the point is usually the courier's, not the point's, so it does not
+  find it. The list has the whole country and takes ten seconds: it is read when a parcel first
+  names a point, then kept a day for the process, and an answer that runs out of time goes without
+  the address while the list loads for the next one. A list that could not be read is not asked
+  again for ten minutes. The server leaves out its certificate's intermediate, which the adapter
+  trusts itself. Recognition does not ask for it.
 - The map links give coordinates, which for a delivery or a failed attempt point at the
   recipient's address; they are not kept, and the scans have no place. The proof of delivery
   image is not read.
