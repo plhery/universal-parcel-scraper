@@ -4,6 +4,7 @@ import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
+import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { expresswebCodeStage, expresswebWordingStage } from './status.js';
 
@@ -168,9 +169,9 @@ function handoffOf(header: Record<string, unknown>, number: string, provider: st
 }
 
 /** The shipper and the consignee the header names. */
-function partiesOf(header: Record<string, unknown>, provider: string): Pick<CarrierResult, 'sender_name' | 'receiver_name'> {
-  const sender = textOf(header.SHIPPERNAME, provider).slice(0, 160);
-  const receiver = textOf(header.CONSIGNEENAME, provider).slice(0, 160);
+function partiesOf(header: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name'> {
+  const sender = clean(header.SHIPPERNAME, 160);
+  const receiver = clean(header.CONSIGNEENAME, 160);
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}) };
 }
 
@@ -193,7 +194,7 @@ export function parseExpressweb(replies: ExpresswebReplies, raw: string, tenant:
   const { fields: header } = expresswebHeader(replies.header, number, tenant);
   const { rows, records } = rowsOf(replies.events, provider);
   const handoff = handoffOf(header, number, provider);
-  const destination = { ...(IMPORTS.has(bound) ? { destination_country: 'KR' } : {}), ...partiesOf(header, provider) };
+  const destination = { ...(IMPORTS.has(bound) ? { destination_country: 'KR' } : {}), ...partiesOf(header) };
 
   const seen = new Set<string>();
   const events = rows.map((row, index) => ({ index, scan: scanOf(row, provider) })).filter(({ scan }) => {

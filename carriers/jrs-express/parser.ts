@@ -94,7 +94,7 @@ export function parseJrs(payload: unknown, raw: string): CarrierResult {
     const location = text(row.branchLocation, 200);
     const { clock, order } = scanClock(row.dateReceived);
     const event: CarrierEvent = { ...clock, description, ...(location ? { location } : {}), ...jrsStage(description) };
-    return [{ event, order, index, receiver: text(row.receiver, 200) }];
+    return [{ event, order, index, receiver: clean(row.receiver, 200) }];
   });
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'JRS Express lists the shipment without a scan', { reason: 'listed' });
   // Newest first, as the page lists them; scans shown alike keep the reply's order.

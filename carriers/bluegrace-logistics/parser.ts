@@ -283,7 +283,7 @@ export function parseBluegrace(payload: unknown, raw: string, reference: Bluegra
   // The page reads the shipper first and the consignee second.
   const consigneeState = addresses.length >= 2 ? text(addresses[1]!, 'stateProvince', 8).toUpperCase() : '';
   const domestic = addresses.length >= 2 && addresses.every((address) => countryCode(text(address, 'country', 40)) === 'US');
-  const destination = addresses.length >= 2 ? countryCode(text(addresses[1]!, 'country', 40)) : null;
+  const destination = addresses.length >= 2 ? countryCode(clean(addresses[1]!.country, 40)) : null;
   const [sender, recipient, address] = addresses.length >= 2
     ? [partyText(addresses[0]!, 'name'), partyText(addresses[1]!, 'name'), addressOf(addresses[1]!)] : ['', '', ''];
   const info = record(shipment, 'trackingInfo');

@@ -121,7 +121,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
   const wording = text(data, 'statusName');
   const summary = /^\d{1,4}$/.test(code) && wording ? northlineStage(code, wording) : null;
 
-  const town = ['receiverSuburb', 'receiverState', 'receiverPostCode'].map((key) => text(data, key, 80)).filter(Boolean).join(' ');
+  const town = ['receiverSuburb', 'receiverState', 'receiverPostCode'].map((key) => cleanScalar(data[key], 80)).filter(Boolean).join(' ');
   const receiver = town ? { receiver_address: town } : {};
 
   const seen = new Set<string>();
@@ -152,7 +152,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
   const stage = (lead?.stage ?? staged?.stage) as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time ?? null : null;
   const expected = stage && FINAL.has(stage) ? null : estimate(data);
-  const signer = stage === 'delivered' ? text(data, 'signatureName') : '';
+  const signer = stage === 'delivered' ? clean(data.signatureName, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.source ?? staged!.stage_source! } : {}),

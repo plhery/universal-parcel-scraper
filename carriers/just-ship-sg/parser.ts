@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { justShipStage, justShipWording } from './status.js';
 
@@ -115,7 +115,7 @@ export function parseJustShip(payload: unknown, number: string): CarrierResult {
   const destination = countryCode(text(shipment, 'recipientCountry', 64));
   const service = SERVICES[text(shipment, 'shippingMethod', 32)];
   const partner = partnerOf(payload.trackingInfo, number);
-  const town = [text(shipment, 'recipientCity', 80), text(shipment, 'recipientState', 80)].filter(Boolean).join(', ');
+  const town = [clean(shipment.recipientCity, 80), cleanScalar(shipment.recipientState, 80)].filter(Boolean).join(', ');
   if (events.length === 0) {
     throw new NoHistoryError(PROVIDER, 'JustShip lists the shipment without a history', { reason: 'listed',
       deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number });

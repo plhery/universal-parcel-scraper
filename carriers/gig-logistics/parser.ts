@@ -130,7 +130,7 @@ export function parseGigLogistics(payload: unknown, raw: string): CarrierResult 
       provider_code: scanCode,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    const taker = staged?.stage === 'delivered' ? DELIVERED_TO.exec(text(status, 'Incident'))?.[1]?.trim() : undefined;
+    const taker = staged?.stage === 'delivered' ? DELIVERED_TO.exec(clean(status.Incident, 300))?.[1]?.trim() : undefined;
     if (taker && !NOT_A_NAME.test(taker)) signers.set(event, taker);
     scans.push({ clock, index: scans.length, event });
   }

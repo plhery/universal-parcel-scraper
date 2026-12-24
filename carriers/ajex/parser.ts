@@ -193,7 +193,7 @@ export function parseAjex(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? scanned!.time : undefined;
   const signer = stage === 'delivered' ? scans.find((scan) => scan.event === scanned)?.signer : undefined;
   const receiver = partyOf(shipment, 'receiverDetails');
-  const sender = text(partyOf(shipment, 'senderDetails'), 'name', 120);
+  const sender = clean(partyOf(shipment, 'senderDetails').name, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),

@@ -94,11 +94,11 @@ function projectRow(row: unknown, index: number): Scan | null {
 
 /** The consignor's name, and the consignee's name and address, in one line as the reply gives it. */
 function parties(payload: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
-  const consignor = record(payload, 'consignorDto');
-  const consignee = record(payload, 'consigneeDto');
-  const sender = consignor ? text(consignor, 'name', 120) : '';
-  const name = consignee ? text(consignee, 'name', 120) : '';
-  const address = consignee ? text(consignee, 'address', 300) : '';
+  const consignor = isRecord(payload.consignorDto) ? payload.consignorDto : undefined;
+  const consignee = isRecord(payload.consigneeDto) ? payload.consigneeDto : undefined;
+  const sender = consignor ? clean(consignor.name, 120) : '';
+  const name = consignee ? clean(consignee.name, 120) : '';
+  const address = consignee ? clean(consignee.address, 300) : '';
   return { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 

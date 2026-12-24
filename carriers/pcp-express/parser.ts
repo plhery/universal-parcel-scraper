@@ -104,7 +104,7 @@ function scanOf(row: Record<string, unknown>, number: string, order: number): Sc
   const signer = staged?.stage === 'delivered'
     ? clean(RECEIVED.exec(text(row, 'RelatioanName', 300))?.[1]) || text(row, 'ReceiverName', 120)
     : '';
-  const courier = staged && ON_ROUND.has(staged.stage) ? text(row, 'CourierName', 120) : '';
+  const courier = staged && ON_ROUND.has(staged.stage) ? clean(row.CourierName, 120) : '';
   return {
     event: {
       local_time: scanClock(row),
@@ -180,7 +180,7 @@ export function parsePcpExpress(payload: unknown, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const header = shipment.header as Record<string, unknown>;
   const service = text(header, 'ServiceName', 80);
-  const sender = text(header, 'ShipperName', 120);
+  const sender = clean(header.ShipperName, 120);
   const receiver = text(header, 'ReceiverName', 120);
   const address = text(header, 'ReceiverAddress', 300);
   const signer = stage === 'delivered' ? scans.find(({ event }) => event === current)?.signer : undefined;

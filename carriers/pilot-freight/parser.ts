@@ -145,7 +145,7 @@ function projectRow(row: unknown): CarrierEvent {
 
 /** A party's field, empty where the service masks it. */
 function unmasked(party: Record<string, unknown>, key: string, maxLength = 120): string {
-  const value = text(party, key, maxLength);
+  const value = clean(party[key], maxLength);
   return MASKED.test(value) ? '' : value;
 }
 
@@ -263,7 +263,7 @@ export function parsePilot(payload: unknown, raw: string): CarrierResult {
   const address = addressOf(consignee);
   const signer = delivery ? projected.find(({ event, signer }) => event.stage === 'delivered' && signer)?.signer : undefined;
   // The parties the reply masks are named by asterisks.
-  const sender = unmasked(record(info, 'PackageShipper'), 'Name');
+  const sender = unmasked(isRecord(info.PackageShipper) ? info.PackageShipper : {}, 'Name');
   const country = unmasked(consignee, 'CountryCode', 8).toUpperCase();
   const left = delivery ? projected.find(({ event, left }) => event.stage === 'delivered' && left)?.left : undefined;
   return {

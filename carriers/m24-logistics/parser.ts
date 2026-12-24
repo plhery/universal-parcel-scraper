@@ -4,7 +4,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, isoTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { m24Stage } from './status.js';
 
@@ -298,12 +298,12 @@ export function parseM24(reply: unknown, number: string): CarrierResult {
   const signee = delivered && parcels.length === 1 ? text(parcels[0]!, 'DeliverySignee', 120) : '';
   const service = text(order, 'ServiceName', 120);
   // The page's "Customer name" is the shop; its "Courier" is `ShipperName`, who is no sender.
-  const shop = text(order, 'PrimaryCustomerName', 120);
+  const shop = clean(order.PrimaryCustomerName, 120);
   // Its "Shipping Address", line by line, with the postcode under it.
-  const address = ['DeliveryAddress1', 'DeliveryAddress2', 'DeliveryAddress3', 'DeliveryAddress4'].map(key => text(order, key, 160))
+  const address = ['DeliveryAddress1', 'DeliveryAddress2', 'DeliveryAddress3', 'DeliveryAddress4'].map(key => cleanScalar(order[key], 160))
     .filter(Boolean).join(', ');
-  const place = [address, text(order, 'DeliveryPostalCode', 16)].filter(Boolean).join('\n');
-  const country = countryCode(text(order, 'DeliveryCountry', 60));
+  const place = [address, cleanScalar(order.DeliveryPostalCode, 16)].filter(Boolean).join('\n');
+  const country = countryCode(clean(order.DeliveryCountry, 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

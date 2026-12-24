@@ -97,7 +97,7 @@ function node(value: unknown): Node {
     waybill, order, local: wallClock(value.operationTime), code, name,
     description: chinastarStatusText(text(value.contentDescription, 300)) || name,
     location: text(value.operationPosition, 80),
-    signer: text(value.signMan, 80),
+    signer: clean(value.signMan, 80),
   };
 }
 

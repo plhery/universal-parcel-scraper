@@ -122,10 +122,10 @@ function pickupOffice(shipment: Record<string, unknown>): string | null {
 
 /** The recipient's town and, once the shipment is delivered, who took it; the reply writes a dash when it names nobody. */
 function recipientDetails(shipment: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'receiver_address' | 'signed_by'> {
-  const destination = record(shipment, 'destino');
-  const receipt = delivered ? record(shipment, 'recibidoPor') : undefined;
-  const town = destination ? text(destination, 'poblacion', 120) : '';
-  const signatory = receipt ? text(receipt, 'nombre', 120) : '';
+  const destination = isRecord(shipment.destino) ? shipment.destino : undefined;
+  const receipt = delivered && isRecord(shipment.recibidoPor) ? shipment.recibidoPor : undefined;
+  const town = destination ? clean(destination.poblacion, 120) : '';
+  const signatory = receipt ? clean(receipt.nombre, 120) : '';
   return { ...(town ? { receiver_address: town } : {}), ...(/\p{L}/u.test(signatory) ? { signed_by: signatory } : {}) };
 }
 

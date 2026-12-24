@@ -95,8 +95,8 @@ export function parseAqx(payload: unknown, raw: string): CarrierResult {
   const service = text(shipment.serviceTier, 80, 'service');
   const countryName = text(shipment.destinationCountry, 60, 'destination');
   const country = countryName ? countryCode(countryName) : null;
-  const recipient = text(shipment.recipientMasked, 100, 'recipient');
-  const town = text(shipment.destinationCity, 100, 'destination town');
+  const recipient = clean(shipment.recipientMasked, 100);
+  const town = clean(shipment.destinationCity, 100);
   const weight = shipment.totalWeightKg;
   if (weight !== null && weight !== undefined && (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0)) {
     return invalid('AQX Logistics returned an invalid weight');

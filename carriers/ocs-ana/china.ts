@@ -163,7 +163,7 @@ export function parseOcsChina(body: string, raw: string): CarrierResult {
     || (numbered ? b.id - a.id : a.index - b.index)).map(({ event }) => event);
 
   const newest = events[0]!;
-  const town = text(scans[0]!, 'dest', 100);
+  const town = clean(scans[0]!.dest, 100);
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
   return {

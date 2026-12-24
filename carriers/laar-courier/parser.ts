@@ -196,10 +196,10 @@ function summaryStage(state: string): ClassifiedWording | null {
  * parcel. A client code follows the sender's name and a dash with nothing after it can end the street.
  */
 function parties(label: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
-  const sender = text(label, 'remitente').replace(/\s+-\s*\d*$/, '');
-  const receiver = text(label, 'destinatario');
-  const address = [text(label, 'ddireccion', 300).replace(/[\s-]+$/, ''), text(label, 'ciudadd', 80)].filter(Boolean).join('\n');
-  const taker = delivered ? text(label, 'recibe') : '';
+  const sender = clean(label.remitente, 200).replace(/\s+-\s*\d*$/, '');
+  const receiver = clean(label.destinatario, 200);
+  const address = [clean(label.ddireccion, 300).replace(/[\s-]+$/, ''), clean(label.ciudadd, 80)].filter(Boolean).join('\n');
+  const taker = delivered ? clean(label.recibe, 200) : '';
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}), ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}) };
 }

@@ -19,7 +19,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
 export const PROVIDER = 'HUB Delivery';
@@ -61,14 +61,15 @@ function field(record: Record<string, unknown>, key: string, max: number): strin
 
 /** Who sent it, who receives it and where, its weight, and who took it once delivered. */
 function partiesOf(record: Record<string, unknown>, delivered: boolean): Partial<CarrierResult> {
-  const sender = field(record, 'SH_NAME', 160);
-  const receiver = field(record, 'CN_NAME', 160);
-  const region = [field(record, 'CN_STATE', 40), field(record, 'CN_ZIP', 20)].filter(Boolean).join(' ');
-  const town = [field(record, 'CN_CITY', 80), region].filter(Boolean).join(', ');
-  const address = [field(record, 'CN_ADDRESS', 200), town].filter(Boolean).join('\n');
-  const pounds = field(record, 'BOL_LBS', 20);
+  const shown = (key: string, max: number) => cleanScalar(record[`[${key}]`], max);
+  const sender = shown('SH_NAME', 160);
+  const receiver = shown('CN_NAME', 160);
+  const region = [shown('CN_STATE', 40), shown('CN_ZIP', 20)].filter(Boolean).join(' ');
+  const town = [shown('CN_CITY', 80), region].filter(Boolean).join(', ');
+  const address = [shown('CN_ADDRESS', 200), town].filter(Boolean).join('\n');
+  const pounds = shown('BOL_LBS', 20);
   const weight = /^\d{1,6}(?:\.\d{1,3})?$/.test(pounds) ? Math.round(Number(pounds) * 0.45359237 * 100) / 100 : 0;
-  const signer = delivered ? field(record, 'POD_RECBY', 160) : '';
+  const signer = delivered ? shown('POD_RECBY', 160) : '';
   return {
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),

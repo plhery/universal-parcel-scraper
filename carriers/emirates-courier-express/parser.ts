@@ -167,7 +167,7 @@ export function parseEmiratesCourier(payload: unknown, rawNumber: string): Carri
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
   // "Riyadh, SA": the town, then the country.
-  const destination = (text(payload.destination, 120) ?? '').split(',').map((part) => part.trim()).filter(Boolean);
+  const destination = clean(payload.destination, 120).split(',').map((part) => part.trim()).filter(Boolean);
   const country = destination.length ? countryCode(destination.at(-1)!) : null;
   const town = (country ? destination.slice(0, -1) : destination).join(', ');
   const delivered = stage === 'delivered' ? current?.time : undefined;

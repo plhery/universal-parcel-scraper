@@ -50,6 +50,12 @@ function text(node: XmlNode, name: string, maxLength = 200): string {
   return clean(found[0]?.text ?? '', maxLength);
 }
 
+/** A value that only adds to the result: a changed one is left out instead of failing the history. */
+function extra(node: XmlNode, name: string, maxLength: number): string {
+  const found = elements(node, name);
+  return found.length === 1 && !found[0]!.children.length ? clean(found[0]!.text, maxLength) : '';
+}
+
 /** A row's date and 24-hour time as a wall clock. The trace gives no zone; a time without digits leaves the day. */
 function wallClock(date: string, time: string): string {
   const parts = ISO_DAY.exec(date);
@@ -157,9 +163,9 @@ export function parsePurolatorFreight(xml: string, raw: string): CarrierResult {
     ?? (lead?.stage ? { stage: lead.stage as Stage, source: lead.stage_source ?? 'carrier_map' } : null);
   const newest = events[0];
   const weight = weightKg(text(root, 'weight', 16));
-  const signer = delivered ? text(root, 'receivedby', 120) : '';
-  const region = [text(root, 'deststate', 16), text(root, 'destzip', 16)].filter(Boolean).join(' ');
-  const town = [text(root, 'destcity', 80), region].filter(Boolean).join(', ');
+  const signer = delivered ? extra(root, 'receivedby', 120) : '';
+  const region = [extra(root, 'deststate', 16), extra(root, 'destzip', 16)].filter(Boolean).join(' ');
+  const town = [extra(root, 'destcity', 80), region].filter(Boolean).join(', ');
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),

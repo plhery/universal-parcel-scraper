@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
-import { cleanScalar } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { diamondLineStage, statusMap } from './status.js';
 
@@ -122,7 +122,7 @@ export function parseDiamondLine(payload: unknown, raw: string): CarrierResult {
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const signatory = text(shipment, 'received_by', 80);
-  const destination = text(shipment, 'destination', 120);
+  const destination = clean(shipment.destination, 120);
   const weight = weightKg(shipment);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

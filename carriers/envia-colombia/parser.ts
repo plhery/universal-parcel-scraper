@@ -126,7 +126,7 @@ export function readEnviaShipment(payload: unknown, raw: string): EnviaShipment 
     date,
     service: text(data, 'serviceType', 80),
     eta: estimate(data.eta),
-    sender: text(data, 'senderName', 160),
+    sender: clean(data.senderName, 160),
     receiver: text(data, 'receiverName', 160),
     address: [text(data, 'receiverAddress', 300), text(data, 'destination', 120)].filter(Boolean).join('\n'),
   };

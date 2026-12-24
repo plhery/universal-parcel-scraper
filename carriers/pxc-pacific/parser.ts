@@ -159,8 +159,8 @@ export function parsePxc(body: string, number: string, httpStatus: number): Carr
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const sender = text(shipment, 'Shipper_Name', 100), receiver = text(shipment, 'Consignee', 100);
-  const signer = stage === 'delivered' ? text(shipment, 'ReceiverName', 100) : '';
+  const sender = clean(shipment.Shipper_Name, 100), receiver = clean(shipment.Consignee, 100);
+  const signer = stage === 'delivered' ? clean(shipment.ReceiverName, 100) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

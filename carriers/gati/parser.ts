@@ -153,9 +153,9 @@ export function parseGati(payload: unknown, raw: string): CarrierResult {
   // A revised date replaces the one promised at booking.
   const expected = stage === 'delivered' ? null : day(text(detail, 'revisedAssuredDeliveryDate', 32)) ?? day(text(detail, 'assuredDlyDate', 32));
   const kilograms = weight(text(detail, 'actualWeight', 40));
-  const consignor = text(detail, 'consignorName', 160);
+  const consignor = clean(detail.consignorName, 160);
   // The reply spells the key this way.
-  const service = text(detail, 'seriveName', 80);
+  const service = clean(detail.seriveName, 80);
   const consignee = text(detail, 'consigneeName', 160);
   const receiver = stage === 'delivered' ? text(detail, 'ReceiversName', 160) : '';
   return {

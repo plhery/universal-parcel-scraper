@@ -131,8 +131,8 @@ export function parseLexship(reply: unknown, number: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const receiver = text(shipment, 'Consignee', 160);
-  const town = text(shipment, 'Destination_City', 120);
+  const receiver = clean(shipment.Consignee, 160);
+  const town = clean(shipment.Destination_City, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

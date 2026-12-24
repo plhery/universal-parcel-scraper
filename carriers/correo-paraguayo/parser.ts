@@ -88,7 +88,7 @@ function rowOf(value: unknown, number: string): Row {
   // when that comes after both steps.
   if (updated && !/^planillado$/i.test(status) && events.every((event) => Date.parse(event.time!) < Date.parse(updated))) events.push(stepOf(updated, status, office));
   const weight = Number(text(row, 'peso', 16));
-  return { events, status, updated, addressee: text(row, 'destinatario', 120),
+  return { events, status, updated, addressee: clean(row.destinatario, 120),
     kilograms: Number.isFinite(weight) && weight > 0 ? Math.round(weight * 1000) / 1000 : null };
 }
 

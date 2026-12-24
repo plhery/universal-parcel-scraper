@@ -136,13 +136,13 @@ export function parseHal(payload: unknown, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
-  const sender = text(info, 'sender_name', 160);
+  const sender = clean(info.sender_name, 160);
   const receiver = text(info, 'receiver_name', 160);
-  const weight = text(info, 'weight_unit', 8).toLowerCase() === 'kg' && typeof info.total_weight === 'number' && info.total_weight > 0
+  const weight = clean(info.weight_unit, 8).toLowerCase() === 'kg' && typeof info.total_weight === 'number' && info.total_weight > 0
     ? info.total_weight : undefined;
   // The recipient collects at the destination branch; a parcel sent back waits at the sender's.
   const collected = !returning && (stage === 'ready_for_pickup' || stage === 'delivered' && scanned?.provider_code === COLLECTED_STATE);
-  const branch = collected ? text(info, 'destination_branch', 160) : '';
+  const branch = collected ? clean(info.destination_branch, 160) : '';
   const due = stage === 'ready_for_pickup' && !returning ? COLLECT_BEFORE.exec(scanned!.description!) : null;
   const deadline = due ? calendarDay(Number(due[3]), Number(due[2]), Number(due[1])) : null;
   return {

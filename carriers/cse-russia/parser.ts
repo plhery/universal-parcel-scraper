@@ -219,7 +219,7 @@ export function parseCse(payload: unknown, raw: string): CarrierResult {
     ? sorted.slice(delivery + 1).find((row) => row.event.stage === 'ready_for_pickup' && row.pickup)?.pickup ?? '' : '';
   const expected = stage === 'delivered' || stage === 'returned' ? null : day(item, 'PlannedDeliveryDate');
   const weight = typeof item.Weight === 'number' && Number.isFinite(item.Weight) && item.Weight > 0 ? item.Weight : null;
-  const town = text(item, 'ToGeo', 120);
+  const town = clean(item.ToGeo, 120);
   // Found by its order, the shipment carries its waybill's number, kept when it reads back in CSE's layout.
   const own = clean(item.Number, 64).toUpperCase();
   const waybillNumber = normalizeTrackingNumber(own);

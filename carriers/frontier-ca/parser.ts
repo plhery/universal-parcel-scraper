@@ -43,7 +43,7 @@ export function parseFrontierCa(xml: string, raw: string): CarrierResult {
   if (elements(root, 'error').length || field(root, 'pronumb', 32) !== number) throw new SchemaError(PROVIDER, 'Frontier returned another shipment or a mixed error');
   const lifecycle = field(root, 'lifecycle', 100), code = field(root, 'lifecyclestatuscode', 16), delivered = field(root, 'prodelivered', 8);
   if (/quote/i.test(lifecycle)) throw new NoHistoryError(PROVIDER, 'A rate quote is not a shipment', { reason: 'unsupported_service' });
-  const signer = field(root, 'receivedby', 300);
+  const signer = clean(elements(root, 'receivedby')[0]?.text, 300);
   const groups = elements(root, 'shiphists');
   if (groups.length !== 1 || groups[0]!.children.some(child => child.name !== 'shiphist' || child.uri !== '')) throw new SchemaError(PROVIDER, 'Frontier changed its history envelope');
   const rows = groups[0]!.children;

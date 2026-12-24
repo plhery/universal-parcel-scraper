@@ -3,6 +3,7 @@ import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateL
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, isoTime, usStateTimeZone } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { containerCheckDigit } from '../zim/parser.js';
 import { goldStarLineStage } from './status.js';
@@ -221,8 +222,8 @@ export function goldStarLineResult(reply: unknown, query: GoldStarLineQuery): Ca
   const newest = events[0]!;
   const stage = currentStage(histories);
   // The last leg ends at the place of delivery, "DEL", whose UN/LOCODE opens with its country.
-  const last = rows(response, 'blRouteLegs', MAX_LEGS).at(-1);
-  const destination = last && text(last, 'portToType', 40) === 'DEL' ? countryCode(text(last, 'portCodeTo', 10).slice(0, 2)) : null;
+  const last: unknown = Array.isArray(response.blRouteLegs) ? response.blRouteLegs.at(-1) : undefined;
+  const destination = isRecord(last) && clean(last.portToType, 40) === 'DEL' ? countryCode(clean(last.portCodeTo, 10).slice(0, 2)) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),

@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { quicksilverMappedStage, quicksilverStage } from './status.js';
 
@@ -134,7 +134,7 @@ export function parseQuicksilver(payload: unknown, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   // The number is the delivery driver's; before the round it could be another driver's.
-  const driver = stage === 'out_for_delivery' || stage === 'delivered' ? text(payload, 'driver_mobile', 40) : '';
+  const driver = stage === 'out_for_delivery' || stage === 'delivered' ? cleanScalar(payload.driver_mobile, 40) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

@@ -155,8 +155,8 @@ export function parseCoship(payload: unknown, raw: string): CarrierResult {
   if (!newest) throw new NoHistoryError(PROVIDER, 'COSHIP lists the shipment without rows', { reason: 'listed' });
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const recipient = text(parcel.rcptnm, 120, 'recipient');
-  const address = text(parcel.rcptaddr, 300, 'address');
+  const recipient = clean(parcel.rcptnm, 120);
+  const address = clean(parcel.rcptaddr, 300);
   const taker = stage === 'delivered' ? read.find((row) => row.taker)?.taker : undefined;
   const courier = stage === 'returned' ? undefined : read.find((row) => row.courier)?.courier;
   return {

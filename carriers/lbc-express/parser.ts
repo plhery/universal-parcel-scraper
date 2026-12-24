@@ -134,5 +134,5 @@ export function parseLbcWebsite(payload: unknown, raw: string): CarrierResult {
     code: scalar(row, 'StatusId', true, 32), wording: scalar(row, 'StatusandLocation'),
     day: scalar(row, 'DatePosted', true, 64), time: scalar(row, 'DatePostedTime', false, 64),
     town: scalar(row, 'CityName', false, 120), province: scalar(row, 'ProvinceName', false, 120),
-  })), scalar(details[0]!, 'ConsigneeName', false, 120));
+  })), clean(details[0]!.ConsigneeName, 120));
 }

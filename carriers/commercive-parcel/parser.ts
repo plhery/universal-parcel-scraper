@@ -4,6 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { commerciveStage } from './status.js';
 
@@ -46,8 +47,8 @@ function stageOf(code: string | undefined, wording: string): { stage: Stage; sta
 /** Where the parcel goes, from the fields the reply fills: a street, then the town with its state and postcode. */
 function recipientAddress(shipping: unknown): string {
   const address = isRecord(shipping) && isRecord(shipping.recipient_address) ? shipping.recipient_address : {};
-  const area = [text(address.state, 60), text(address.postal_code, 20)].filter(Boolean).join(' ');
-  return [text(address.street, 200), [text(address.city, 120), area].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  const area = [clean(address.state, 60), cleanScalar(address.postal_code, 20)].filter(Boolean).join(' ');
+  return [clean(address.street, 200), [clean(address.city, 120), area].filter(Boolean).join(', ')].filter(Boolean).join('\n');
 }
 
 /**

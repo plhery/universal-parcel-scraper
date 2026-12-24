@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
-import { cleanScalar } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { estesStage } from './status.js';
 
@@ -121,9 +121,9 @@ function consignee(shipment: Record<string, unknown>, movements: unknown[]): { n
   const country = isRecord(party) && isRecord(party.address) ? countryCode(party.address.country) : null;
   if (!place) return { name: '', address: '', country };
   const lines = address ? list(address, 'line', 4).map((line) => (typeof line === 'string' ? cleanScalar(line, 120) : '')).filter(Boolean) : [];
-  const town = address ? [text(address, 'city', 100), [text(address, 'state', 8), text(address, 'postalCode', 16)].filter(Boolean).join(' ')]
+  const town = address ? [clean(address.city, 100), [cleanScalar(address.state, 8), cleanScalar(address.postalCode, 16)].filter(Boolean).join(' ')]
     .filter(Boolean).join(', ') : '';
-  return { name: text(place, 'name', 160), address: [...lines, town].filter(Boolean).join('\n'), country };
+  return { name: clean(place.name, 160), address: [...lines, town].filter(Boolean).join('\n'), country };
 }
 
 /** One status row: its clock, Estes's wording, the reason code and the terminal's place. */
@@ -156,8 +156,8 @@ function estimate(shipment: Record<string, unknown>): { expected_delivery: strin
   const from = period ? day(text(period, 'startDate', 16)) : null;
   const to = period ? day(text(period, 'endDate', 16)) ?? from : null;
   if (!to) return { expected_delivery: null };
-  const opens = period && from ? explicitOffsetTime(`${from}T${text(period, 'startTime', 32)}`) : null;
-  const closes = period ? explicitOffsetTime(`${to}T${text(period, 'endTime', 32)}`) : null;
+  const opens = period && from ? explicitOffsetTime(`${from}T${clean(period.startTime, 32)}`) : null;
+  const closes = period ? explicitOffsetTime(`${to}T${clean(period.endTime, 32)}`) : null;
   if (opens && closes && opens.timestamp < closes.timestamp) return { expected_delivery: closes.iso, expected_delivery_from: opens.iso };
   return { expected_delivery: to, ...(from && from < to ? { expected_delivery_from: from } : {}) };
 }

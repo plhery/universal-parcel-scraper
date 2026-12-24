@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { centralTransportStage } from './status.js';
 
@@ -185,10 +185,10 @@ function weightKg(shipment: Record<string, unknown>): number | null {
 
 /** The shipper, and the consignee with the street, then the town, state and postal code. */
 function parties(shipment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
-  const sender = text(shipment, 'From');
-  const receiver = text(shipment, 'To');
-  const region = clean(`${text(shipment, 'DestinationState', 20)} ${text(shipment, 'DestinationZipCode', 20)}`, 40);
-  const address = [text(shipment, 'DestinationAddress'), [text(shipment, 'DestinationCity', 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  const sender = clean(shipment.From, 200);
+  const receiver = clean(shipment.To, 200);
+  const region = clean(`${cleanScalar(shipment.DestinationState, 20)} ${cleanScalar(shipment.DestinationZipCode, 20)}`, 40);
+  const address = [clean(shipment.DestinationAddress, 200), [clean(shipment.DestinationCity, 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 

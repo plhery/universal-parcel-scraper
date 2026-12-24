@@ -139,8 +139,8 @@ export function parseShengfeng(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const signer = stage === 'delivered' ? text(matching[0]!, 'signName', 80) : '';
-  const town = text(matching[0]!, 'dstCity', 80);
+  const signer = stage === 'delivered' ? clean(matching[0]!.signName, 80) : '';
+  const town = clean(matching[0]!.dstCity, 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),

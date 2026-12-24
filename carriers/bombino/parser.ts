@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { clean, escapeRegExp } from '../../core/transport/text.js';
+import { clean, cleanScalar, escapeRegExp } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { bombinoStage, bombinoStateLabel } from './status.js';
 
@@ -133,8 +133,8 @@ function forwarding(payload: Record<string, unknown>, details: unknown[], number
 
 /** The air waybill and its pieces' own numbers, when it has several and the reply lists as many as it counts. */
 function pieces(payload: Record<string, unknown>, number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
-  const numbers = [...new Set(list(payload, 'parcels').map((row) => (isRecord(row) ? normalizeTrackingNumber(text(row, 'parcel_no', 64)) : '')))];
-  return numbers.length > 1 && !numbers.includes('') && text(payload, 'pcs', 10) === String(numbers.length)
+  const numbers = [...new Set(list(payload, 'parcels').map((row) => (isRecord(row) ? normalizeTrackingNumber(cleanScalar(row.parcel_no, 64)) : '')))];
+  return numbers.length > 1 && !numbers.includes('') && cleanScalar(payload.pcs, 10) === String(numbers.length)
     ? { shipment_number: number, piece_numbers: numbers } : {};
 }
 

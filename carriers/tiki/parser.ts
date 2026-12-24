@@ -205,7 +205,7 @@ export function parseTiki(payload: unknown, raw: string): CarrierResult {
   const service = serviceOf(first);
   const weight = weightOf(pieces);
   const expected = stage && FINAL.has(stage) ? null : estimate(first);
-  const sender = text(first, 'consignor_name', 100), receiver = text(first, 'consignee_name', 100), province = text(first, 'consignee_address', 200);
+  const sender = clean(first.consignor_name, 100), receiver = clean(first.consignee_name, 100), province = clean(first.consignee_address, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: deciding.stage_source } : {}),

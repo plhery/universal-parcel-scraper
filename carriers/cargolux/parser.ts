@@ -134,7 +134,7 @@ export function parseCargolux(payload: unknown, waybill: string): CarrierResult 
     const key = JSON.stringify([scan.at, scan.code, scan.event.location, scan.event.description]);
     return !seen.has(key) && Boolean(seen.add(key));
   });
-  const product = optionalText(summary.product, 80);
+  const product = clean(summary.product, 80);
   const kilograms = isRecord(tracking.unitOfMeasures) && tracking.unitOfMeasures.weight === 'kg';
   const weight = kilograms && typeof summary.statedWeight === 'number' ? summary.statedWeight : 0;
   const extra = {

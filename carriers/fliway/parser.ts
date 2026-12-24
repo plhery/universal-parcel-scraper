@@ -218,7 +218,7 @@ export function parseFliwayConsignment(payload: unknown, number: string): Carrie
   const pieces = PIECES.exec(text);
   const partly = pieces !== null && Number(pieces[1]) < Number(pieces[2]);
   // While pieces are still on their way, the newest scan of another stage leads.
-  const service = textOf(payload, 'service', 60);
+  const service = clean(payload.service, 60);
   const result = { ...summarized(events, text, (scanned) => leadingScan(partly ? scanned.filter((event) => event.stage !== 'delivered') : scanned, statusMap)),
     ...(service ? { service_name: service } : {}) };
   if (result.current_stage === 'delivered') return { ...result, ...(pod?.signer ? { signed_by: pod.signer } : {}) };
