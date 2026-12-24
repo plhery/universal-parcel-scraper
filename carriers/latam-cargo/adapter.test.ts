@@ -49,6 +49,10 @@ describe('LATAM Cargo replies', () => {
     });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2024-07-26T18:24', description: 'Shipment Received', location: 'SJK', stage: 'accepted' });
     expect(result.events!.some((event) => event.time)).toBe(false);
+    expect(result).toMatchObject({ weight_kg: 21.75, service_name: 'ESTANDAR 5 BASICO' });
+    // Brazil keeps several clocks; an airport whose clock is one country's alone gives the country of destination.
+    expect(result).not.toHaveProperty('destination_country');
+    expect(parseLatam(DELIVERED.replace('id="shipment_destination">MAO<', 'id="shipment_destination">BOG<'), SAMPLE)).toMatchObject({ destination_country: 'CO' });
     // The delivery row's last column names who received the goods.
     expect(result.signed_by).toBe('RECIPIENT NAME');
     const unnamed = DELIVERED.replace('> RECIPIENT NAME</td>', '></td>');

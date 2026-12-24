@@ -29,8 +29,10 @@ domestic courier and e-commerce shipments under service orders.
   destination stays the current status once its rows cover all of the shipment's pieces; until
   then delivery rows read as transit.
 - The delivery row's last column names who received the goods, kept as `signed_by` once the
-  delivery is complete. The route, pieces, weight, flight plan, delivery commitment and CT-e
-  downloads are not read.
+  delivery is complete. The product is the service and the weight is in kilograms, as the event rows
+  state. The country of destination is read from its airport when that airport's clock belongs to one
+  country. The commodity, the pieces, the flight plan, its arrival commitment and the CT-e downloads
+  are not read.
 
 ## Limitations
 

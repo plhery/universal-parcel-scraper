@@ -2,8 +2,9 @@ import { load } from '../../core/transport/html.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, timeZoneCountry } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { airportTimeZone } from '../../places/index.js';
 import { latamStage } from './status.js';
 
 export const PROVIDER = 'latam-cargo';
@@ -120,6 +121,13 @@ export function parseLatam(body: string, rawNumber: string): CarrierResult {
   const current = (complete ? events.find((event) => event.stage === 'delivered') : undefined) ?? events[0]!;
   const { stage } = current;
   const signer = complete ? deliveries.find((event) => event.receiver)?.receiver : undefined;
+  const summary = page('#shipment_destination').closest('table');
+  const weightColumn = summary.find('thead th').toArray().findIndex((cell) => clean(page(cell).text()) === 'Weight');
+  // The rows below give the same weight in kilograms ("1 / 21.75KGS").
+  const written = weightColumn >= 0 ? clean(page('#shipment_destination').closest('tr').children('td').eq(weightColumn).text(), 20) : '';
+  const weight = /^\d{1,7}(?:\.\d+)?$/.test(written) ? Number(written) : 0;
+  const service = clean(page('#ProductDesc').text(), 80);
+  const country = destination ? timeZoneCountry(airportTimeZone(destination) ?? '') : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && current.stage_source ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
@@ -127,6 +135,9 @@ export function parseLatam(body: string, rawNumber: string): CarrierResult {
     last_update: null,
     last_update_local: current.local_time,
     ...(signer ? { signed_by: signer } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(country ? { destination_country: country } : {}),
     events,
   };
 }
