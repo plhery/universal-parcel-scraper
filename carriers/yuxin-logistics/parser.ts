@@ -32,6 +32,8 @@ export function yuxinJson(text: string): unknown {
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? clean(value, 80) : '');
+/** A field of the order; the site writes 无, none, in an empty one. */
+const own = (value: unknown, max = 100): string => { const written = typeof value === 'string' ? clean(value, max) : ''; return written === '无' ? '' : written; };
 
 function clock(raw: unknown): string {
   const match = typeof raw === 'string' && /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)$/.exec(raw.trim());
@@ -94,6 +96,12 @@ export function parseYuxin(payload: unknown, raw: string): CarrierResult {
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof yuxinStage>;
+  const sender = own(order?.shipperName), receiver = own(order?.consigneeName), address = own(order?.consigneeAddr, 300);
+  const signer = signed && stage === 'delivered' ? own(order?.signMan) : '';
+  const kilograms = own(order?.totalGoodsKgs).replace(/,/g, ''), weight = /^\d{1,6}(?:\.\d{1,3})?$/.test(kilograms) ? Number(kilograms) : 0;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}), ...(weight > 0 ? { weight_kg: weight } : {}),
+    events: events.slice(0, 200) };
 }

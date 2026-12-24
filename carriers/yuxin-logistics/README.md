@@ -17,8 +17,8 @@ The reply holds the waybill's scans and its order. Scans keep `operateDate` as a
 clock and `operateTypeName` as their code, and are worded as the page words them from the
 branches they name. The page reads an unloading scan (落地) as an arrival at the next branch,
 and says whether every piece arrived on the newest one. The order names the shipper and the
-consignee with their phones and addresses; the adapter reads only its waybill number and
-whether it is signed for, and never the staff who scanned.
+consignee, the consignee's address, the weight and who signed; phones, the shipper's address,
+fees and the staff who scanned are left out.
 
 ## Limitations
 

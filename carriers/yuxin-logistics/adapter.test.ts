@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { YuxinTracker } from './adapter.js';
 import { normalizeYuxinNumber, parseYuxin, YUXIN_CAPTCHA, YUXIN_ENDPOINT, YUXIN_PAGE, yuxinJson } from './parser.js';
 import { statusMap } from './status.js';
@@ -68,7 +69,20 @@ describe('Yuxin Logistics guest adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-11-11T16:31:57', provider_code: '已揽收',
       description: '已揽收【昌乐济南转】下一站【济南分拣中心】', location: '昌乐济南转', stage: 'accepted' });
     expect(result.events!.find(event => event.provider_code === '已离开')).toMatchObject({ description: '已离开【成都分拣中心】发往【万州区】' });
-    expect(JSON.stringify(result)).not.toMatch(/\d{7,}|孟祥强|小丁|赵海良|高梁镇|亿丰/);
+    expect(JSON.stringify(result.events)).not.toMatch(/\d{7,}|孟祥强|小丁|赵海良/);
+  });
+
+  it('reads the shipper, the consignee with the address, who signed and the weight, without phones', () => {
+    const named = (edit: Record<string, unknown> = {}) => parseYuxin(edited(waybill => { Object.assign(waybill.orders!, {
+      shipperName: '样品商行', shipperMobile: '13900000001', shipperAddr: '样品发货路9号', consigneeName: '王样品', consigneeMobile: '13900000002',
+      consigneeAddr: '样品镇样品路1号', signMan: '李样品', signManIdcard: '500000190001010000', ...edit }); }), DELIVERED);
+    const result = named();
+    expect(result).toMatchObject({ sender_name: '样品商行', receiver_name: '王样品', receiver_address: '样品镇样品路1号', signed_by: '李样品', weight_kg: 10 });
+    expect(JSON.stringify(result)).not.toMatch(/1390000000|5000001900|样品发货路/);
+    expect(viewerText(result)).not.toMatch(/王样品|样品镇|李样品/);
+    // The site writes 无, none, in a field left empty.
+    const empty = named({ shipperName: '无', consigneeName: '无', consigneeAddr: '无', signMan: '无', totalGoodsKgs: '0.00' });
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'weight_kg']) expect(empty).not.toHaveProperty(field);
   });
 
   it('says whether every piece arrived on the newest arrival of an unsigned waybill', () => {
