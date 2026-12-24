@@ -1,0 +1,8 @@
+{
+  "type": "The name of the reply's envelope.",
+  "data.error.errorInfo": "The wording of the envelope's result code, which is read.",
+  "data.tracks[].error.errorInfo": "The wording of the parcel's result code: whether it was found is told by its entry.",
+  "data.tracks[].carrierCode": "TopYou's own line, not the carrier that delivers: a parcel USPS delivered came under \"DHL Paket\".",
+  "data.tracks[].trackInfo[].id": "The scan's number in TopYou's database.",
+  "data.tracks[].trackInfo[].trackNumber": "The waybill again; the entry's own number is checked."
+}
