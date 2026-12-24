@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
@@ -89,8 +90,9 @@ function handoffOf(item: Record<string, unknown>): Pick<CarrierResult, 'delivery
  * status: 1}`. The item must echo the whole number asked. Its list holds Yuema's own rows, from the US store to
  * Chinese customs, each with a code and the place in `state`, and the rows of the courier that delivers in China,
  * coded ZT and QS with no place. Every row keeps its wall clock in `local_time` and gains its instant on China's
- * clock (`YUEMA_ZONE`). The courier's name and phone number come out of its rows, and a row left with nothing is
- * dropped. The destination district, piece count and order code stay behind. A number the tracker does not know
+ * clock (`YUEMA_ZONE`). The courier's name and phone number come out of its rows into the result's fields, and a
+ * row left with nothing is dropped. The destination district is the recipient's address; the piece count and order
+ * code stay behind. A number the tracker does not know
  * gets an item with status 0, the topic `快递单号不存在!` and an empty list.
  */
 export function parseYuema(payload: unknown, number: string): CarrierResult {
@@ -119,7 +121,7 @@ export function parseYuema(payload: unknown, number: string): CarrierResult {
   }
 
   const seen = new Set<string>();
-  const rows: { index: number; event: CarrierEvent & { local_time: string } }[] = [];
+  const rows: { index: number; remark: string; event: CarrierEvent & { local_time: string } }[] = [];
   list.forEach((row, index) => {
     if (!isRecord(row)) return invalid('Yuema Express returned an invalid row');
     const code = textOf(row, 'code', 10);
@@ -135,7 +137,7 @@ export function parseYuema(payload: unknown, number: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const staged = yuemaStage(code, description);
-    rows.push({ index, event: { ...clock, local_time: clock.local_time!, description, provider_code: code,
+    rows.push({ index, remark, event: { ...clock, local_time: clock.local_time!, description, provider_code: code,
       ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) } });
   });
   if (rows.length === 0) return invalid('Yuema Express returned a list without a readable row');
@@ -143,6 +145,8 @@ export function parseYuema(payload: unknown, number: string): CarrierResult {
   // The list runs oldest first; the result runs newest first, rows of one minute in the reverse of their order.
   const events = rows.sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || b.index - a.index)
     .map(({ event }) => event);
+  const remarks = new Map<CarrierEvent, string>(rows.map(({ event, remark }) => [event, remark]));
+  const town = ['province', 'city', 'district'].map((part) => textOf(item, part, 40)).join('');
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {
@@ -151,6 +155,8 @@ export function parseYuema(payload: unknown, number: string): CarrierResult {
     last_status_text: events[0]!.description!,
     last_update: events[0]!.time!,
     expected_delivery: null,
+    ...(town ? { receiver_address: town } : {}),
+    ...relayedFields(events, stage, (event) => remarks.get(event)),
     ...handoff,
     events,
   };

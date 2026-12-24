@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, yuemaTraceUrl } from './adapter.js';
 import { normalizeYuemaNumber, parseYuema, yuemaPayload } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -108,8 +109,9 @@ describe('Yuema Express replies', () => {
     // Newest first, and every row on China's clock.
     expect(events.every((event, index) => index === 0 || event.local_time! <= events[index - 1]!.local_time!)).toBe(true);
     expect(events.every((event) => event.time === `${event.local_time}+08:00`)).toBe(true);
-    // The courier's name and phone number, and the destination district, stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/张三|13800138000|派件人|电话|广西省|quantity/);
+    // The courier's name and phone number and the destination district are fields, not words of a scan.
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: '13800138000', receiver_address: '广西省桂林市七星区' });
+    expect(viewerText(result)).not.toMatch(/张三|13800138000|派件人|电话|广西省|quantity/);
     expect(JSON.stringify(result)).not.toContain('发往广西');
   });
 
@@ -133,7 +135,7 @@ describe('Yuema Express replies', () => {
       { description: '快件正在派送途中（主单总件数：1件）', stage: 'out_for_delivery' },
       { description: '【San Diego】门店已收货', stage: 'accepted' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/李四|13900001111/);
+    expect(viewerText(result)).not.toMatch(/李四|13900001111/);
   });
 
   it('keeps the newest staged row ahead of a newer row the map does not know', () => {

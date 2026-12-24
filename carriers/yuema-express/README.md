@@ -29,6 +29,7 @@ lookup behind the tracking page on its site, yue777.com.
   place. The map reads ZT rows by their wording. SF's rows name the courier on the round and give their
   phone number: the adapter takes them out with the rules [UNICON Express USA's
   parser](../unicon-express-us/parser.ts) applies to the same wording, and drops a row left with nothing.
+  The courier, and a signer a row names, are result fields.
 - The item names the courier and its number in `delivery_co` and `delivery_no`. They become
   `delivery_carrier` and `delivery_tracking_number` when the courier is 顺丰 and SF Express's rules take
   the number.
@@ -38,11 +39,11 @@ lookup behind the tracking page on its site, yue777.com.
   between one and four at night. Each row keeps its wall clock in `local_time` and gains its instant on
   `Asia/Shanghai`, with `time_zone_basis` `carrier`.
 - The rows misspell Los Angeles as `Los Angele`; the location reads Los Angeles.
-- The item's destination district, piece count and order code stay behind.
+- The item's province, city and district are the recipient's address. Its piece count and order code stay behind.
 
 ## Limitations
 
-- No delivery estimate, weight, service, recipient or proof of delivery.
+- No delivery estimate, weight, service, recipient's name or proof of delivery.
 - Yuema has only been seen handing parcels to SF Express. Another courier gets no `delivery_carrier`,
   and its rows are left to the shared wording rules or unstaged.
 - The code list comes from one parcel; another code is staged by the shared wording rules or not at all.
