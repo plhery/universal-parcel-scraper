@@ -10,6 +10,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -48,6 +49,15 @@ export function suningWording(value: string): string {
   return clean(kept.join(''), 300).replace(/^[\s,，;；:：。]+|[\s,，;；:：]+$/gu, '');
 }
 
+// "预计2026-11-09送达您手中", "下次送货时间2026-11-04", "更改后的收货日期为2026-11-04".
+const DUE = /(?:预计|下次送货时间|更改后的收货日期为?)[:：]?\s*(\d{4})-(\d{2})-(\d{2})/u;
+
+/** The day a row says the parcel is to arrive, or undefined. */
+function dueDay(sentence: string): string | undefined {
+  const match = DUE.exec(sentence);
+  return (match && calendarDay(+match[1]!, +match[2]!, +match[3]!)) || undefined;
+}
+
 /** The scan a sentence stands for, from its words outside the brackets. */
 function codeOf(description: string): string | undefined {
   return CODES.exec(description.replace(/【[^】]*】/gu, ''))?.[0];
@@ -77,12 +87,14 @@ export function parseSuningReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const clock = CLOCK.exec(typeof row.time === 'string' ? clean(row.time, 40) : '');
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
-    const description = suningWording(typeof row.context === 'string' ? row.context.slice(0, 2000) : '');
+    const sentence = typeof row.context === 'string' ? row.context.slice(0, 2000) : '';
+    const description = suningWording(sentence);
     if (!description) continue;
     const code = codeOf(description);
     const staged = suningStage(code, description);
@@ -94,6 +106,7 @@ export function parseSuningReply(body: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
+    sentences.set(event, sentence);
   }
   if (!events.length) {
     if (!rows.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned an empty list of rows`);
@@ -106,6 +119,8 @@ export function parseSuningReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // The newest day given stands while the parcel is on its way.
+  const due = stage === 'delivered' || stage === 'returned' ? undefined : events.map((event) => dueDay(sentences.get(event)!)).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -113,7 +128,8 @@ export function parseSuningReply(body: string, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
-    expected_delivery: null,
+    expected_delivery: due ?? null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

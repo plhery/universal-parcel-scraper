@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeSuningNumber, parseSuningReply, SUNING_LOOKUP, SUNING_PAGE, suningStage, SuningTracker,
   suningWording } from './adapter.js';
 
@@ -19,7 +20,7 @@ const rows = (list: readonly (readonly [string, string])[]) => JSON.stringify({ 
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Suning Logistics replies', () => {
-  it("reads a public sample's rows newest first on their wall clocks, without the courier", () => {
+  it("reads a public sample's rows newest first on their wall clocks, with the courier as fields", () => {
     const result = parseSuningReply(delivered, NUMBER);
     expect(result.events!.map(({ local_time, description, provider_code, location, stage, stage_source }) =>
       [local_time, description, provider_code ?? null, location ?? null, stage ?? null, stage_source ?? null]).slice(0, 6)).toEqual([
@@ -35,8 +36,18 @@ describe('Suning Logistics replies', () => {
       description: '【广州物流中心】已发出，下一站【天津北辰物流中心】', provider_code: '发出', location: '广州物流中心', stage: 'in_transit' });
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', provider_code: '已签收',
       last_status_text: '已签收，感谢使用苏宁快递，期待再次为您服务', last_update: null, last_update_local: '2026-11-04T12:31:48',
-      expected_delivery: null, events: result.events });
-    expect(JSON.stringify(result)).not.toMatch(/王师傅|138\*/);
+      expected_delivery: null, courier_name: '王师傅', courier_phone: '138****0000', events: result.events });
+    expect(viewerText(result)).not.toMatch(/王师傅|138\*/);
+  });
+
+  it('reads who signed, and the newest day a row gives while the parcel is on its way', () => {
+    const signed = parseSuningReply(rows([['2026-11-01 08:00:00', '已签收，签收人【示例甲】，联系电话：025-88888888']]), NUMBER);
+    expect(signed.signed_by).toBe('示例甲');
+    expect(viewerText(signed)).not.toMatch(/示例甲|88888888/);
+    const list: [string, string][] = [['2026-11-01 08:00:00', '您的订单预计2026-11-09送达您手中，示例仓作业准备中']];
+    expect(parseSuningReply(rows(list), NUMBER).expected_delivery).toBe('2026-11-09');
+    list.push(['2026-11-02 08:00:00', '派送已改期，下次送货时间2026-11-04，如有疑问请联系在线客服']);
+    expect(parseSuningReply(rows(list), NUMBER).expected_delivery).toBe('2026-11-04');
   });
 
   it('reads a refused parcel back with its sender as returned, and a store order as taken in', () => {
@@ -48,7 +59,7 @@ describe('Suning Logistics replies', () => {
     ]);
   });
 
-  it('takes out couriers, signatories and phones, and an empty next stop', () => {
+  it('takes couriers, signatories and phones out of the wording, and an empty next stop', () => {
     expect(suningWording('已安排上门，快递人员【】')).toBe('已安排上门');
     expect(suningWording('已安排上门，快递人员【示例13800000000】')).toBe('已安排上门');
     expect(suningWording('订单待快递员提货配送，请您耐心等待保持电话通畅，快递员【示例166****0000】')).toBe('订单待快递员提货配送，请您耐心等待保持电话通畅');

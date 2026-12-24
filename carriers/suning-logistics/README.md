@@ -20,7 +20,8 @@ not know. The rows do not repeat the number, so only the not-found reply is chec
 
 The adapter keeps each row's sentence and the first centre it names, and stages the rows by their scan
 words (`statuses.json`), with the shared wording rules first. It takes out any clause that names a
-courier, the signatory or a phone: the delivery rows give the courier's name and part of a phone.
+courier, the signatory or a phone: the delivery rows give the courier's name and part of a phone. Those three are
+result fields, and so is the newest day a row says the parcel is to arrive.
 
 ## Links
 
