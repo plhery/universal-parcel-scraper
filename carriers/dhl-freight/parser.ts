@@ -137,6 +137,15 @@ function rowsOf($: CheerioAPI, service: string | undefined): CarrierEvent[] {
   });
 }
 
+/** The packages the page lists, when they are as many as the pallets and packages it counts. */
+function packagesOf($: CheerioAPI, fields: Map<string, string>): string[] {
+  const listed = [...(fields.get('package id') ?? '').split('|'), ...$('select[name="packageId"] option').toArray().map((option) => $(option).attr('value') ?? '')]
+    .map((value) => comparable(clean(value, 64)));
+  const packages = [...new Set(listed.filter((value) => LICENCE_PLATE.test(value) || SSCC.test(value)))];
+  const counted = [...fields].filter(([label]) => label.startsWith('number of ')).reduce((sum, [, value]) => sum + Number(value), 0);
+  return packages.length === counted ? packages : [];
+}
+
 /** The gross weight in kilograms, as the English page writes it. */
 function weightOf(fields: Map<string, string>): number | undefined {
   const value = fields.get('gross weight (kg)') ?? '';
@@ -172,9 +181,9 @@ function absence($: CheerioAPI, query: DhlFreightQuery): never {
  * with a status, the terminal and the terminal's date and time. The page must
  * list the number asked among the consignment's IDs, order code or packages.
  * An unknown number keeps the search page, with a notice under the field it
- * was typed in. The consignee's town is read as the recipient's address; the
- * volume and the package scans are not read, and the reference only to check a
- * search by it.
+ * was typed in. The consignee's town is read as the recipient's address, and
+ * the order code and the packages as the shipment's numbers; the volume and the
+ * package scans are not read, and the reference only to check a search by it.
  */
 export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierResult {
   const $ = load(html);
@@ -207,6 +216,9 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
   const weight = weightOf(fields);
   const destination = destinationOf(fields);
   const town = consigneeTown(fields);
+  // The order code names the whole consignment, whichever of its numbers was asked.
+  const order = normalizeTrackingNumber(fields.get('dhl order code') ?? '');
+  const packages = ORDER_CODE.test(order) ? packagesOf($, fields) : [];
   // The notice that a parcel waits names its Service Point, without a street or a town.
   const waited = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(events) === 'ready_for_pickup');
   const point = waited && events.find((event) => event.stage === 'ready_for_pickup' && RECEIVER_NOTIFIED.test(event.description!))
@@ -223,6 +235,8 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
     ...(destination ? { destination_country: destination } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(ORDER_CODE.test(order) ? { shipment_number: order } : {}),
+    ...(packages.length ? { piece_numbers: packages } : {}),
     events,
   };
 }

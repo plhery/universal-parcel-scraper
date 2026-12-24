@@ -86,15 +86,15 @@
       "weight",
       "destination_country",
       "destination",
-      "pickup_point"
+      "pickup_point",
+      "tracking_alias",
+      "parcel_count"
     ],
     "discarded": [
       "origin",
-      "parcel_count",
       "volume",
       "departure_date",
       "delivered_at",
-      "tracking_alias",
       "proof_of_delivery",
       "signature"
     ],

@@ -76,8 +76,17 @@ describe('DHL Freight HTTP adapter', () => {
       ['2026-03-02', 'Consignment created', 'MUSTERSTADT, DE', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The IDs, the volume and the package list stay out.
-    expect(JSON.stringify(result)).not.toMatch(/00012345678|900000001|SMP-DL|JND|1\.2|pallet|captcha/i);
+    // The consignment IDs and the volume stay out.
+    expect(JSON.stringify(result)).not.toMatch(/00012345678|900000001|1\.2|pallet|captcha/i);
+  });
+
+  it('names the shipment by its order code, with its packages when the page lists as many as it counts', () => {
+    expect(parse(fixture('delivered'), '900000001')).toMatchObject({ shipment_number: 'SMPDL0000001',
+      piece_numbers: ['JND00000000000000017', 'JND00000000000000024'] });
+    expect(parse(fixture('in-transit'), IN_TRANSIT)).toMatchObject({ shipment_number: 'SMPDL0000002', piece_numbers: [IN_TRANSIT] });
+    const some = parse(fixture('delivered').replace(/<option value="JND00000000000000024"[\s\S]*?<\/option>/, ''), DELIVERED);
+    expect(some.shipment_number).toBe('SMPDL0000001');
+    expect(some).not.toHaveProperty('piece_numbers');
   });
 
   it('reads a consignment between terminals, asked by one of its packages', () => {

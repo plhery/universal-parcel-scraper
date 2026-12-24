@@ -42,8 +42,10 @@ Tracked through ActiveTracing's own search.
 - The consignee's postcode and an image security code unlock the proof of delivery and more
   details. The history does not need them, and the adapter does not ask for them.
 - The weight, the product, the consignee's country and the consignee's town, as the recipient's
-  address, are kept. The shipper's town, the volume, the pallet count, the pickup and delivery
-  dates and the package list are not. Packages' own scans, on a separate tab, are not read.
+  address, are kept. The order code is the shipment's number, and its packages are the ones the
+  page lists when they are as many as the pallets and packages it counts. The shipper's town, the
+  volume, the pallet count and the pickup and delivery dates, which the history gives too, are not
+  kept. Packages' own scans, on a separate tab, are not read.
 - dhl.com's tracking page also answers these consignments through `/utapi`, with status codes
   and seconds, but Akamai's challenge turns plain HTTP clients away with HTTP 428 or a reset
   stream, so only a browser reads it. DHL's Shipment Tracking API needs a key from a developer
