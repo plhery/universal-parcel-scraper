@@ -265,6 +265,21 @@ describe('DPD Poland direct tracking', () => {
       .toMatchObject({ current_stage: 'exception' });
   });
 
+  it('keeps the point its intake links to while later scans count the parcel there or ask for its collection', () => {
+    const intake = (day: string, name: string): [string, string, string, string] => [day, '16:33:34',
+      `Parcel collected by pickup point<br>Pickup Point: <a href="#" title="Example Street 1, Example Town">${name}</a>`, 'ZZ1/PL99001'];
+    const later: [string, string, string, string][] = [['2026-07-04', '09:00:00', 'To be collected personally', 'ZZ1/PL99001'],
+      ['2026-07-04', '06:54:41', 'Parcel stored in pickup point', '']];
+    const point = 'Example Shop\nExample Street 1, Example Town';
+    expect(parseDpdPl(history(...later, intake('2026-07-03', 'Example Shop')), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(parseDpdPl(history(['2026-07-05', '12:00:00', 'Parcel delivered', 'ZZ1/PL99001'], ...later, intake('2026-07-03', 'Example Shop')), NUMBER))
+      .toMatchObject({ current_stage: 'delivered', pickup_point: point });
+    // The point of an earlier wait is not the one the parcel waits at now, and an intake can name none.
+    const moved: [string, string, string, string] = ['2026-07-03', '18:00:00', 'Parcel dispatched to be collected by pickup point', 'ZZ1'];
+    expect(parseDpdPl(history(...later, moved, intake('2026-07-03', 'Example Shop')), NUMBER)).not.toHaveProperty('pickup_point');
+    expect(parseDpdPl(history(['2026-07-03', '13:23:14', 'Parcel collected by pickup point', '']), NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
   it("gives the destination and the number a parcel sent abroad goes on under, and names the DPD network that delivers there", () => {
     const renamed = (country: string, number: string): [string, string, string, string] => ['2026-07-04', '06:26:32',
       `Sent outside Poland with new tracking number<br>Destination country:&nbsp;${country}<br>New parcel number:&nbsp;${number}`, 'ZZ2'];

@@ -96,6 +96,17 @@ function described(html: string): Described {
 const RETURN_LEG_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 
 /**
+ * The point of a parcel's last wait: its intake links to it, and the scans that count the parcel there afterwards, or
+ * that ask for its collection, name none.
+ */
+function waitingPoint(scans: readonly { point: string; event: CarrierEvent }[]): string {
+  const moves = scans.filter(({ event }) => event.stage && event.stage_source === 'carrier_map');
+  const wait = moves.slice(Math.max(0, moves.findIndex(({ event }) => event.stage === 'ready_for_pickup')));
+  const before = wait.findIndex(({ event }) => event.stage !== 'ready_for_pickup');
+  return wait.slice(0, before < 0 ? undefined : before).find(({ point }) => point)?.point ?? '';
+}
+
+/**
  * The page's parcel reply: the requested package's scans, newest first. A
  * parcel of several packages lists them all, and each has its own history.
  */
@@ -199,8 +210,7 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   // The delivery names who took the parcel; the scan that put it at a pickup point links to the point.
   const signer = stage === 'delivered' ? decider.takenBy : '';
-  const point = stage === 'ready_for_pickup' || stage === 'delivered'
-    ? scans.find(scan => scan.event.stage === 'ready_for_pickup' && scan.event.stage_source === 'carrier_map')?.point : '';
+  const point = stage === 'ready_for_pickup' || stage === 'delivered' ? waitingPoint(scans) : '';
   // A parcel sent on to a new address goes on in this tracker under a new number, and its history here ends with that
   // scan. One sent abroad under a new number is the destination's DPD network's from there.
   const readdressed = isDpdPlReaddress(decider.wording) ? decider.renamed : '';

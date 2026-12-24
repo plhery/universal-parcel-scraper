@@ -93,7 +93,9 @@ asked; `delivery_tracking_number` holds the number the parcel now has.
   for every country, so it names no destination.
 - A description is the scan's first line. The line under a delivery names who
   took the parcel (`signed_by`), and the scan that puts a parcel at a pickup
-  point links to the point, whose name and address give `pickup_point`. Other
+  point links to the point, whose name and address give `pickup_point` for as
+  long as the parcel waits there and once it is collected. Some intakes have
+  no link and no depot: nothing on the page then tells which point it is. Other
   lines, such as a return's number, are not kept. A row without wording, or
   whose first line reads as an email or markup, is left out.
 - Rows have a date and a time without an offset. A row scanned by a Polish
