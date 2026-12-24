@@ -91,6 +91,12 @@ parcel.
 The public lookup drops a shipment about 15 days after its first scan, delivered or not, and then
 gives that same answer: a parcel still under way by then goes on through the universal providers.
 
+The lookup says that a parcel goes to a Pickup shop (`tipo_entrega` `SHOP`), never which one, so a
+waiting parcel names no pickup point. The shop's name and address are in the shipment's detail
+(`POST /miseur/backend/consultarEnvioLT`), which wants the delivery postcode
+(`ERR_CNSPLI_005` without it, `ERR_CNSPLI_000` for another one). SEUR's form for it also asks for the
+recipient's phone or e-mail, and the links in SEUR's messages hold all three encrypted.
+
 Links to seur.com's home page, its `miseur/mis-envios` pages, in Spanish or
 English, and its `livetracking` page name SEUR; its other pages name none.
 
