@@ -237,7 +237,7 @@ export function scanWords(description: string, stage?: string | null, place?: st
   return LEADS_TO_PLACE.test(rest) ? `${rest} ${name}` : rest;
 }
 
-const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point', 'service_name'];
+const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'courier_name', 'delivery_note', 'pickup_point', 'service_name'];
 const SCAN_WORDS = ['original_description', 'location'];
 
 function read<T extends object>(value: T, fields: readonly string[]): T {

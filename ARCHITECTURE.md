@@ -459,8 +459,12 @@ sender has the parcel. A carrier leaves that list in the change that splits its 
 
 A result's `receiver_name`, `receiver_address`, `signed_by` and `pickup_code` hold what the
 carrier shows about the recipient: the name the parcel is addressed to, the delivery address,
-who signed for or took the parcel, and the code that releases it at a locker or point. Adapters
-read them as the carrier gives them, masked or not. Adapters and universal providers keep a
+who signed for or took the parcel, and the code that releases it at a locker or point.
+`courier_name` and `courier_phone` are the person who brings it, `delivery_note` the safe place, the
+neighbour or the instruction for its delivery. Adapters read them as the carrier gives them, masked
+or not, and read a detail that stands only in a scan's words into its field as well, by the carrier's
+own fixed wording: a host hides a scan that holds one of these values from people other than the
+parcel's owner, and does not know a name it was not given. Adapters and universal providers keep a
 scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetails` tells
 whether they name a code, a door number or a signature, for a host that shows the history to
 people other than the parcel's owner: it shows such a scan only to the owner.

@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../core/result/index.js';
 
 /** The fields only a parcel's owner reads: Peek's `src/server/privateDetails.ts` keeps them from anyone the parcel is shared with. */
-const OWNER_FIELDS = ['signed_by', 'receiver_name', 'receiver_address', 'pickup_code'] as const;
+const OWNER_FIELDS = ['signed_by', 'receiver_name', 'receiver_address', 'pickup_code', 'courier_name', 'courier_phone', 'delivery_note'] as const;
 
 /**
  * What someone a parcel is shared with can read of a result, as one text: without the owner's fields, the words of a

@@ -525,3 +525,13 @@ describe('the last day to collect a waiting parcel', () => {
     expect(resolveResult(scan('delivered'))).not.toHaveProperty('pickup_deadline');
   });
 });
+
+describe('who brings the parcel and where it is left', () => {
+  it('keeps the courier, their telephone and the note as plain words, and none that says nothing', () => {
+    expect(normalizeCarrierResult({ status: 'out_for_delivery', courier_name: 'Ann&nbsp;Example', courier_phone: '000 000 001', delivery_note: 'Behind the <b>shed</b>' }))
+      .toMatchObject({ courier_name: 'Ann Example', courier_phone: '000 000 001', delivery_note: 'Behind the shed' });
+    const nothing = normalizeCarrierResult({ status: 'out_for_delivery', courier_name: '***', courier_phone: '-', delivery_note: '.' });
+    for (const field of ['courier_name', 'courier_phone', 'delivery_note'] as const) expect(nothing[field]).toBeUndefined();
+    expect(() => normalizeCarrierResult({ courier_phone: 1 })).toThrow('invalid courier phone');
+  });
+});

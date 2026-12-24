@@ -160,6 +160,15 @@ export interface CarrierResult extends JsonObject {
   signed_by?: string | null;
   /** The code that releases the parcel at a locker or pickup point, as the carrier gives it to the recipient. */
   pickup_code?: string | null;
+  /** The person on the round with the parcel, as the carrier names them: on the newest scan that names one, never a company. */
+  courier_name?: string | null;
+  /** The telephone the carrier gives to reach that person, as it writes it. */
+  courier_phone?: string | null;
+  /**
+   * Where the parcel was left or shall be left, or what the recipient asked for its delivery, in the
+   * carrier's words: a safe place, a neighbour, an instruction to the courier. Who took it is `signed_by`.
+   */
+  delivery_note?: string | null;
   /**
    * The point the parcel waits at for collection: its name, then its address on
    * the following lines. On a delivered parcel, the point it was collected from;
@@ -252,6 +261,9 @@ const OPTIONAL_TEXT_FIELDS = [
   'receiver_address',
   'signed_by',
   'pickup_code',
+  'courier_name',
+  'courier_phone',
+  'delivery_note',
   'pickup_point',
   'delivered_at',
   'dimensions_text',
@@ -260,7 +272,7 @@ const OPTIONAL_TEXT_FIELDS = [
   'timezone',
 ] as const;
 const EVENT_TEXT_FIELDS = ['time', 'location', 'description', 'original_description', 'stage', 'stage_source'] as const;
-const NAMING_FIELDS = ['sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point'] as const;
+const NAMING_FIELDS = ['sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'courier_name', 'courier_phone', 'delivery_note', 'pickup_point'] as const;
 const NUMBER_FIELDS = ['delivery_tracking_number', 'canonical_tracking_number', 'international_tracking_number'] as const;
 
 /** A carrier's coordinates for a scan, or null when they are not a usable point. */

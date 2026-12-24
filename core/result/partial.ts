@@ -144,7 +144,7 @@ const CARRIER_FACTS = [
   ['expected_delivery', 'expected_delivery_from', 'expected_delivery_withdrawn'], ['delivery_carrier', 'delivery_tracking_number'],
   ['destination_country', 'destination_country_name'], ['canonical_tracking_number'], ['international_tracking_number'],
   ['shipment_number', 'piece_numbers'],
-  ['sender_name'], ['receiver_name'], ['receiver_address'], ['signed_by'], ['pickup_point'], ['pickup_deadline'], ['pickup_code'], ['delivered_at'], ['weight_kg'], ['dimensions_text'], ['service_name'], ['import_charges'],
+  ['sender_name'], ['receiver_name'], ['receiver_address'], ['signed_by'], ['courier_name', 'courier_phone'], ['delivery_note'], ['pickup_point'], ['pickup_deadline'], ['pickup_code'], ['delivered_at'], ['weight_kg'], ['dimensions_text'], ['service_name'], ['import_charges'],
   ['planned_events'],
 ] as const;
 
