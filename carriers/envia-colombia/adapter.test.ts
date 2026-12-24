@@ -53,7 +53,7 @@ describe('Envía HTTP adapter', () => {
     const result = parse('delivered', DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: '2026-05-14T15:42:00-05:00', delivered_at: '2026-05-14T15:42:00-05:00',
-      expected_delivery: null, service_name: 'PAQUETE EXPRESS', receiver_name: 'SAMPLE RECIPIENT',
+      expected_delivery: null, service_name: 'PAQUETE EXPRESS', sender_name: 'SAMPLE SENDER SAS', receiver_name: 'SAMPLE RECIPIENT',
       receiver_address: 'KR 4 5 6 SAMPLE\nPUEBLO MUESTRA-ANTIOQUIA' });
     // The record's current state shares the delivery's clock, so the milestone tells it.
     expect(result.events).toEqual([
@@ -64,7 +64,7 @@ describe('Envía HTTP adapter', () => {
       // Midnight is a date without its time of day.
       { local_time: '2026-05-12', description: 'Tu guía fue generada', location: 'MEDELLIN', stage: 'registered', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|300000000|CL 1 2 3|\.jpg|0\.0000|recorriendo/);
+    expect(JSON.stringify(result)).not.toMatch(/300000000|CL 1 2 3|\.jpg|0\.0000|recorriendo/);
   });
 
   it('adds a later current state to the milestones, with its code, and keeps the estimate of a guía on its way', () => {
@@ -103,7 +103,7 @@ describe('Envía HTTP adapter', () => {
     const undated = changed('in-transit-record', (body) => { body.data.date = ''; });
     expect(parse('in-transit', IN_TRANSIT, empty, undated)).toEqual({ status: 'in_transit', current_stage: 'in_transit',
       current_stage_source: expect.stringMatching(/^wording:/), last_status_text: 'EN TRANSITO A VILLA MUESTRA', provider_code: '5',
-      last_update: null, expected_delivery: '2026-10-09', service_name: 'PAQUETE EXPRESS', receiver_name: 'SAMPLE PERSON',
+      last_update: null, expected_delivery: '2026-10-09', service_name: 'PAQUETE EXPRESS', sender_name: 'SAMPLE STORE', receiver_name: 'SAMPLE PERSON',
       receiver_address: 'CL 10 11 12\nVILLA MUESTRA-VALLE', summary_only: true, events: [] });
     // A dated record without milestones is one scan.
     expect(parse('in-transit', IN_TRANSIT, empty).events).toHaveLength(1);

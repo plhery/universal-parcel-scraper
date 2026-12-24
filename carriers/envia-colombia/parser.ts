@@ -79,6 +79,7 @@ export interface EnviaShipment {
   service: string;
   /** The estimated delivery day. */
   eta: string | null;
+  sender: string;
   /** The recipient's name, and their street with the destination town on the next line. */
   receiver: string;
   address: string;
@@ -100,8 +101,8 @@ export function isEnviaNotFound(payload: unknown): boolean {
 /**
  * The reply of `/tracking/individual`, which the tracking page posts first.
  * A guía the service does not know is HTTP 404 with `success` false and its
- * own message. The recipient's name and address are read; the sender, the
- * phone numbers, the proof-of-delivery image and payment details are not.
+ * own message. The sender's name and the recipient's name and address are read; the
+ * sender's address, the phone numbers, the proof-of-delivery image and payment details are not.
  */
 export function readEnviaShipment(payload: unknown, raw: string): EnviaShipment {
   const number = normalizeEnviaNumber(raw);
@@ -125,6 +126,7 @@ export function readEnviaShipment(payload: unknown, raw: string): EnviaShipment 
     date,
     service: text(data, 'serviceType', 80),
     eta: estimate(data.eta),
+    sender: text(data, 'senderName', 160),
     receiver: text(data, 'receiverName', 160),
     address: [text(data, 'receiverAddress', 300), text(data, 'destination', 120)].filter(Boolean).join('\n'),
   };
@@ -191,6 +193,7 @@ export function parseEnvia(shipment: EnviaShipment, history: unknown, raw: strin
   const events = scans.sort((a, b) => b.at - a.at || a.order - b.order).map((item) => item.event);
   const service = {
     ...(shipment.service ? { service_name: shipment.service } : {}),
+    ...(shipment.sender ? { sender_name: shipment.sender } : {}),
     ...(shipment.receiver ? { receiver_name: shipment.receiver } : {}),
     ...(shipment.address ? { receiver_address: shipment.address } : {}),
   };
