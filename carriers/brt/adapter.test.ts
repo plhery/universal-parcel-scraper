@@ -1262,7 +1262,20 @@ describe('BRT through the DPD group while its tracker is down', () => {
       expect(parseBrt(onTheWay('Consegna stimata', day), NUMBER), day).not.toHaveProperty('expected_delivery');
     }
     expect(parseBrt(edit($ => $('body').append(box('Consegna stimata', 'il 16.01.2026'))), NUMBER)).not.toHaveProperty('expected_delivery');
+    // The day the delivery was asked for stands in without its hour, but never a day it was asked for before or after.
+    for (const day of ['on 15.01.2026 09.00', 'on 15.01.2026', 'il 15.01.2026']) {
+      expect(parseBrt(onTheWay('Consegna richiesta', day), NUMBER), day).toHaveProperty('expected_delivery', '2026-01-15');
+    }
+    for (const day of ['15.01.2026', 'dal 15.01.2026', 'before 15.01.2026', 'on 12.01.2026']) {
+      expect(parseBrt(onTheWay('Consegna richiesta', day), NUMBER), day).not.toHaveProperty('expected_delivery');
+    }
+    expect(parseBrt(onTheWay('Consegna stimata', 'il 15.01.2026').replace('</body>', `${box('Consegna richiesta', 'on 16.01.2026')}</body>`), NUMBER))
+      .toHaveProperty('expected_delivery', '2026-01-15');
     const own = parseBrt(onTheWay('Consegna stimata', 'il 15.01.2026'), NUMBER);
+    // A delivery missed on the day leaves the next one open.
+    const missed: CarrierResult = { status: 'in_transit', current_stage: 'failed_attempt', events: [{ description: 'Sample', stage: 'failed_attempt', local_time: '2026-01-15T17:12:00' }] };
+    expect(withEstimate(missed, { expected_delivery: '2026-01-15' })).toEqual(missed);
+    expect(withEstimate(missed, { expected_delivery: '2026-01-16' })).toHaveProperty('expected_delivery', '2026-01-16');
     const hours = { expected_delivery: '2026-01-15T13:00:00+01:00', expected_delivery_from: '2026-01-15T11:00:00+01:00' };
     expect(withEstimate(own, hours)).toEqual({ ...own, ...hours });
     expect(withEstimate(own, { expected_delivery: '2026-01-16' })).toEqual(own);

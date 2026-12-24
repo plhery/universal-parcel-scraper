@@ -56,8 +56,9 @@ that BRTcode also asks the partner, with what is left of the budget:
 Chronopost's own tracking service, or DPD's guest service, which answers for
 the whole group with each milestone once, at its newest date and without a
 place. Without its answer BRT's stands; recognition reads BRT alone. BRT's page
-prints the day it expects some deliveries on ("Consegna stimata"), without hours. That day,
-or without it the partner's estimate, stands until BRT delivers the parcel, holds it for
+prints the day it expects some deliveries on ("Consegna stimata"), without hours, or the day a
+delivery was asked for ("Consegna richiesta"). That day,
+or without it the partner's estimate, stands until BRT delivers the parcel, misses the delivery that day, holds it for
 collection or scans it on a later day; a partner that expects the same day adds its hours. DPD's
 map leaves its hand-over, depot intake and transit scans unstaged, because an
 origin depot can follow an import's customs. Before BRT's hand-over they are the

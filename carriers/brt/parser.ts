@@ -67,11 +67,19 @@ function collectionEnd($: CheerioAPI): string {
   return new Set(days).size === 1 ? days[0]! : '';
 }
 
-/** The day BRT's page expects the delivery on, in a box of its own: "il 23.12.2026", or the day alone on the English page. */
+/**
+ * The day BRT's page expects the delivery on, in a box of its own: "il 23.12.2026", or the day alone on the English page.
+ * Without that box, the day the delivery was asked for, which BRT keeps to: "on 21.12.2026 09.00", among the shipment's
+ * data. Its hour is the one asked for, not the courier's.
+ */
 function expectedDay($: CheerioAPI): string {
-  const rows = $('table.table_dati_spedizione tr').filter((_, row) => ['Consegna stimata', 'Expected delivery date'].includes(rowLabel($, row)));
-  const day = rows.length === 1 ? /^(?:il )?(\d{2})\.(\d{2})\.(\d{4})$/.exec(clean(rows.children('td').last().text(), 40)) : null;
-  return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) ?? '' : '';
+  const dayIn = (labels: readonly string[], form: RegExp): string => {
+    const rows = $('table.table_dati_spedizione tr').filter((_, row) => labels.includes(rowLabel($, row)));
+    const day = rows.length === 1 ? form.exec(clean(rows.children('td').last().text(), 40)) : null;
+    return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) ?? '' : '';
+  };
+  return dayIn(['Consegna stimata', 'Expected delivery date'], /^(?:il )?(\d{2})\.(\d{2})\.(\d{4})$/)
+    || dayIn(['Consegna richiesta'], /^(?:il|on) (\d{2})\.(\d{2})\.(\d{4})(?: \d{2}\.\d{2})?$/);
 }
 
 // BRT's reply for a shipment number it has not found, which also answers a
@@ -454,16 +462,17 @@ function dayOf(value: unknown): string {
 
 /**
  * An estimate, BRT's own or another tracker's, stands for a shipment BRT has not delivered,
- * turned back or left at a pickup point, until BRT scans the parcel on a later day. Beside a day
- * BRT's page gives, another tracker's adds only its hours on that day.
+ * turned back or left at a pickup point, until BRT misses the delivery that day or scans the parcel on
+ * a later one. Beside a day BRT's page gives, another tracker's adds only its hours on that day.
  */
 export function withEstimate(result: CarrierResult, estimate: CarrierResult): CarrierResult {
   const expected = dayOf(estimate.expected_delivery);
   const own = dayOf(result.expected_delivery);
   const newest = result.events?.[0];
+  const scanned = dayOf(newest?.time ?? newest?.local_time);
   if (!expected || (own && own !== expected) || result.status === 'delivered'
     || ['delivered', 'returned', 'ready_for_pickup'].includes(String(result.current_stage)) || newest?.return_state
-    || expected < dayOf(newest?.time ?? newest?.local_time)) return result;
+    || expected < scanned || (expected === scanned && newest?.stage === 'failed_attempt')) return result;
   return { ...result, ...picked(estimate, ESTIMATE_FIELDS) };
 }
 
