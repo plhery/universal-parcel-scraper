@@ -81,8 +81,8 @@ function handedOut(events: readonly (CarrierEvent & { time: string })[], row: Ca
 
 /**
  * The history table of TIPSA's shipment page, with the sender, recipient and
- * weight of its general data, and who took the parcel and the note of its
- * delivery data. The destination agency is where a parcel waits for its
+ * weight of its general data, its remark for the courier, and who took the parcel
+ * and the note of its delivery data. The destination agency is where a parcel waits for its
  * recipient. The clock is Madrid's for every agency, Portuguese ones included.
  * The references are not read.
  */
@@ -178,8 +178,12 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   // The delivery data is the newest delivery's: who took the parcel, and the note it was recorded with.
   const delivery = current?.stage === 'delivered' ? events.find((event) => comparable(event.description!) === 'ENTREGADO') : undefined;
   const signedBy = delivery ? field('DATOS DE LA ENTREGA', 'Receptor') : '';
-  const note = delivery ? field('DATOS DE LA ENTREGA', 'Observaciones') : '';
-  if (delivery && /\p{L}/u.test(note) && comparable(note) !== 'ENTREGADO') delivery.description = `${delivery.description} (${note})`;
+  const said = delivery ? field('DATOS DE LA ENTREGA', 'Observaciones') : '';
+  const left = /\p{L}/u.test(said) && comparable(said) !== 'ENTREGADO' ? said : '';
+  if (delivery && left) delivery.description = `${delivery.description} (${left})`;
+  // The remark the parcel was sent with is for the courier. One with a telephone number would give the recipient's.
+  const remark = general('Observaciones');
+  const note = left || (/\p{L}/u.test(remark) && !/(?:\d[ .-]?){9}/.test(remark) ? remark : '');
   // The destination agency holds a parcel its recipient collects. TIPSA names it by its number in the town, "EJEMPLO 01".
   const held = current?.stage === 'ready_for_pickup' || (current?.stage === 'delivered' && lastMovement(events) === 'ready_for_pickup');
   const name = held ? agency('Nombre') : '';
@@ -196,6 +200,8 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(note ? { delivery_note: note } : {}),
+    ...(delivery ? { delivered_at: delivery.time } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     events,

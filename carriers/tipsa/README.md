@@ -23,7 +23,9 @@ not ask.
   street, postcode and town are read. The page masks names and streets with asterisks, and the
   recipient's stay as it shows them; a masked sender is skipped.
 - Once the parcel is delivered, the page's delivery data names who took it (`Receptor`,
-  `signed_by`), and its note (`Observaciones`) follows `ENTREGADO` in brackets.
+  `signed_by`), and its note (`Observaciones`) follows `ENTREGADO` in brackets and is the
+  `delivery_note`. Until then the note is the remark the parcel was sent with, under the same
+  label in the general data, unless it holds a telephone number.
 - The page names the destination agency with its street, postcode and town: the `pickup_point` of a
   parcel that waits there or was collected there. Its postcode and the recipient's have the same
   label, so each is read under its own heading.

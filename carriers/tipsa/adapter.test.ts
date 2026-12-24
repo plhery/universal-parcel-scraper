@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { normalizeTipsaNumber, parseTipsaDetail, tipsaDetailUrl, tipsaLookupNotFound } from './parser.js';
 import { tipsaStatus } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { InvalidInputError } from '../../core/errors/index.js';
 
@@ -56,7 +57,9 @@ describe('TIPSA shipment page', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO (Dejado en portería)',
       last_update: '2026-03-30T18:40:00+02:00', timezone: 'Europe/Madrid', sender_name: 'EJEMPLO ENVIOS S.L.', weight_kg: 3,
       // Masked as the page shows them.
-      receiver_name: 'JANE EX*****', receiver_address: 'CALLE EJ*****\n99999 VILLA EJEMPLO', signed_by: 'CONSERJE EJ*****' });
+      receiver_name: 'JANE EX*****', receiver_address: 'CALLE EJ*****\n99999 VILLA EJEMPLO', signed_by: 'CONSERJE EJ*****',
+      delivery_note: 'Dejado en portería', delivered_at: '2026-03-30T18:40:00+02:00' });
+    expect(viewerText(result)).not.toMatch(/portería|EX\*|EJ\*/);
     expect(result.events?.map(({ time, description, location, stage }) => [time, description, location, stage])).toEqual([
       ['2026-03-30T18:40:00+02:00', 'ENTREGADO (Dejado en portería)', undefined, 'delivered'],
       ['2026-03-30T09:05:00+02:00', 'REPARTO', undefined, 'out_for_delivery'],
@@ -83,8 +86,19 @@ describe('TIPSA shipment page', () => {
     }
     const waiting = parseTipsaDetail(DETAIL.replace(/<tr><td class="mdl-data-table__cell--non-numeric">30\/03\/26 18:40<\/td>.*?<\/tr>/, ''), NUMBER);
     expect(waiting).toMatchObject({ current_stage: 'out_for_delivery', receiver_name: 'JANE EX*****' });
-    expect(waiting).not.toHaveProperty('signed_by');
+    for (const key of ['signed_by', 'delivered_at', 'delivery_note']) expect(waiting).not.toHaveProperty(key);
     expect(JSON.stringify(waiting)).not.toContain('portería');
+  });
+
+  it('gives the remark the parcel was sent with as the delivery note, until the delivery has its own', () => {
+    const page = (remark: string, left: string) => parseTipsaDetail(DETAIL.replace("<div class='mdl-cell mdl-cell--3-col'>0.01</div>",
+      `$&<div class='mdl-cell mdl-cell--6-col color-accent'>Observaciones</div><div class='mdl-cell mdl-cell--6-col'>${remark}</div>`)
+      .replace('Dejado en portería', left), NUMBER);
+    const remarked = page('Casa del fondo, tocar el timbre', ' ');
+    expect(remarked).toMatchObject({ delivery_note: 'Casa del fondo, tocar el timbre', last_status_text: 'ENTREGADO' });
+    expect(viewerText(remarked)).not.toContain('timbre');
+    expect(page('Casa del fondo, tocar el timbre', 'Dejado en portería').delivery_note).toBe('Dejado en portería');
+    for (const remark of ['', '.', '123', 'Llamar al 000 000 000']) expect(page(remark, ' ')).not.toHaveProperty('delivery_note');
   });
 
   it('declares the destination agency read as a gap, since its stage comes from the scans before it', () => {
