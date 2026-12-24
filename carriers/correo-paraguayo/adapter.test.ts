@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CORREO_PARAGUAYO_API, CorreoParaguayoTracker } from './adapter.js';
 import { correoParaguayoUrl, normalizeCorreoParaguayoNumber, parseCorreoParaguayo } from './parser.js';
 import { correoParaguayoStage } from './status.js';
@@ -35,15 +36,17 @@ describe('Correo Paraguayo tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the entry and the dispatch sheet newest first, on Paraguay\'s clock, without the addressee', () => {
+  it('reads the entry and the dispatch sheet newest first, on Paraguay\'s clock, with the addressee', () => {
     const result = parseCorreoParaguayo(fixture('planillado'), ITEM);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'PLANILLADO', last_update: '2025-01-14T07:22:41-03:00', expected_delivery: null, weight_kg: 0.05, events: [
+      last_status_text: 'PLANILLADO', last_update: '2025-01-14T07:22:41-03:00', expected_delivery: null, receiver_name: 'SAMPLE PERSON', weight_kg: 0.05, events: [
         { time: '2025-01-14T07:22:41-03:00', location: 'CTPN', description: 'Planillado: SALTOS DEL GUAIRA', stage: 'in_transit',
           stage_source: 'carrier_map' },
         { time: '2025-01-09T12:48:47-03:00', description: 'Ingreso', stage: 'in_transit', stage_source: 'carrier_map' },
       ] });
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON|298334/);
+    expect(JSON.stringify(result)).not.toMatch(/298334/);
+    expect(viewerText(result)).not.toMatch(/SAMPLE PERSON/);
+    expect(parseCorreoParaguayo(record({ destinatario: null }), ITEM)).not.toHaveProperty('receiver_name');
   });
 
   it('dates a later status by the record\'s update and keeps one it cannot map visible', () => {

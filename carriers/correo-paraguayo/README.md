@@ -17,9 +17,9 @@ captcha. It answers with the item's records, or with a message that it holds no 
 found. Each record must name the code asked.
 
 A record is a summary, not a scan history: when the item entered the network, when it went on a dispatch sheet,
-the office that holds it and the one in charge of it, its status and its weight. The adapter turns the entry and
-the dispatch sheet into dated steps, and a later status into a step dated by the record's update. It drops the
-addressee's name and the sheet's number.
+the office that holds it and the one in charge of it, its status, its weight and its addressee's name. The adapter
+turns the entry and the dispatch sheet into dated steps, and a later status into a step dated by the record's
+update. It drops the sheet's number.
 
 ## Clocks
 

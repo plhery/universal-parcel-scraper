@@ -57,7 +57,7 @@ function text(row: Record<string, unknown>, field: string, length: number): stri
   return clean(value, length);
 }
 
-interface Row { events: CarrierEvent[]; status: string; updated: string | null; kilograms: number | null }
+interface Row { events: CarrierEvent[]; status: string; updated: string | null; kilograms: number | null; addressee: string }
 
 function stepOf(time: string, description: string, location: string): CarrierEvent {
   const stage = correoParaguayoStage(description.split(': ')[0]!);
@@ -66,8 +66,8 @@ function stepOf(time: string, description: string, location: string): CarrierEve
 
 /**
  * One record of the item: when it entered the network, when it went on a
- * dispatch sheet to the office in charge of it, and its status now. The
- * addressee's name and the sheet's number are not read.
+ * dispatch sheet to the office in charge of it, its status now and its
+ * addressee. The sheet's number is not read.
  */
 function rowOf(value: unknown, number: string): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SchemaError(PROVIDER, 'Correo Paraguayo returned an invalid record');
@@ -88,7 +88,8 @@ function rowOf(value: unknown, number: string): Row {
   // when that comes after both steps.
   if (updated && !/^planillado$/i.test(status) && events.every((event) => Date.parse(event.time!) < Date.parse(updated))) events.push(stepOf(updated, status, office));
   const weight = Number(text(row, 'peso', 16));
-  return { events, status, updated, kilograms: Number.isFinite(weight) && weight > 0 ? Math.round(weight * 1000) / 1000 : null };
+  return { events, status, updated, addressee: text(row, 'destinatario', 120),
+    kilograms: Number.isFinite(weight) && weight > 0 ? Math.round(weight * 1000) / 1000 : null };
 }
 
 /**
@@ -127,6 +128,7 @@ export function parseCorreoParaguayo(body: string, rawNumber: string): CarrierRe
   const named = correoParaguayoStage(current.status);
   const stepped = events.find((event) => event.stage)?.stage as Stage | undefined;
   const stage = named ?? stepped;
+  const addressee = current.addressee || rows.map((row) => row.addressee).find(Boolean);
   const kilograms = rows.map((row) => row.kilograms).find((weight) => weight !== null);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -134,6 +136,7 @@ export function parseCorreoParaguayo(body: string, rawNumber: string): CarrierRe
     last_status_text: current.status,
     last_update: events[0]!.time!,
     expected_delivery: null,
+    ...(addressee ? { receiver_name: addressee } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     events,
   };

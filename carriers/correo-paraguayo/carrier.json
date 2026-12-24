@@ -49,11 +49,10 @@
       "location",
       "scan_times",
       "weight",
-      "destination"
-    ],
-    "discarded": [
+      "destination",
       "recipient_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "service_name",
