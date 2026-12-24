@@ -40,10 +40,13 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   map does not name falls to the shared wording rules, and a route transfer has no stage.
 - The estimate is the calendar day of `edd`, dropped after a delivery.
 - Every scan repeats the recipient's and shipper's names, addresses, phones and email. The
-  recipient's name and address are read. A delivered scan names who signed, `signed_by`, and the
-  driver's note, such as where the parcel was left, which follows the scan's wording in brackets.
-  The shipper, phones and email, the driver's name, signature and delivery images, coordinates,
-  route, hub, account, weight and piece count are not kept.
+  recipient's name and address, the shipper's name and the weight, in pounds, are read. A delivered
+  scan names who signed, `signed_by`, and carries the driver's note, such as where the parcel was
+  left: it follows the scan's wording in brackets and is the `delivery_note`. The driver's name comes
+  from the out-for-delivery and delivered scans; the others name a scanner or an account.
+  The shipper's address, phones and email, signature and delivery images, coordinates, which end
+  at the recipient's door, route, hub, account, service code, which the page does not show, and
+  piece count are not kept.
 - `tracknum` is the shipper's own reference, such as a shipping platform's number or an Amazon
   reference, not another carrier's tracking number, so it is not a hand-off. The page fetches
   the proof of delivery of some parcels from GLS by Precision's parcel id; the reply names no

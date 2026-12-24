@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { precisionStage, TERMINAL_RECEIPTS } from './status.js';
 
@@ -18,6 +19,7 @@ const DAY = /^(\d{4}-\d{2}-\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,7})?)?)?$/
 // Canada's offsets, from Pacific standard time to Newfoundland summer time.
 const MIN_OFFSET = -8 * 60;
 const MAX_OFFSET = -150;
+const KILOGRAMS: Readonly<Record<string, number>> = { L: 0.45359237, K: 1 };
 const MAX_ITEMS = 20;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -86,7 +88,20 @@ function recipientAddress(row: Record<string, unknown>): string {
   return [street, [text(row, 'shiptopostcode'), town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
 }
 
-interface Scan { key: string; order: string; event: CarrierEvent; signer: string }
+/** The driver of an out-for-delivery or delivery scan, without what stands beside the name in brackets. Other scans name a scanner or an account. */
+function courier(row: Record<string, unknown>, stage: Stage | undefined): string {
+  const name = stage === 'out_for_delivery' || stage === 'delivered' ? text(row, 'deldriver', 120).replace(/\s*\(.*$/, '') : '';
+  return /^\p{L}[\p{L}\p{M}'’. -]+$/u.test(name) && !/^driver$|\b(?:scanner|api|login|dispatch|precision)\b/i.test(name) ? name : '';
+}
+
+/** The parcel's weight in kilograms, which the manifest gives in pounds (`L`). */
+function kilograms(row: Record<string, unknown>): number | null {
+  const factor = KILOGRAMS[cleanScalar(row.wghtunit, 8).toUpperCase()];
+  const weight = Number(cleanScalar(row.wght, 20) || Number.NaN);
+  return factor && weight > 0 && weight <= 2000 ? Math.round(weight * factor * 1000) / 1000 : null;
+}
+
+interface Scan { key: string; order: string; event: CarrierEvent; signer: string; courier: string; note: string }
 
 function projectRow(row: Record<string, unknown>): Scan {
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string' && typeof row.status !== 'number') {
@@ -108,7 +123,7 @@ function projectRow(row: Record<string, unknown>): Scan {
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([clock, code, description]), order, event, signer: text(row, 'signedby', 120) };
+  return { key: JSON.stringify([clock, code, description]), order, event, signer: text(row, 'signedby', 120), courier: courier(row, staged?.stage), note };
 }
 
 /** The estimate's calendar day; the page shows it as the day the parcel arrives. */
@@ -135,9 +150,9 @@ export function precisionMissing(payload: unknown, raw: string): never {
 /**
  * The reply of `/api/shipment-itemId/{number}`: the parcel with its scans,
  * oldest first. The page also reads a list of parcels; the one whose `itemid`
- * is the number asked is the answer. The recipient, who signed and the
- * driver's note are read; shipper, driver's name, route, coordinates and
- * proof of delivery images are not.
+ * is the number asked is the answer. The recipient, who signed, the driver's
+ * name and note, the weight and the shipper's name are read; the shipper's
+ * address, contacts, route, coordinates and proof of delivery images are not.
  */
 export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   const number = normalizePrecisionNumber(raw);
@@ -177,10 +192,17 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
-  const signer = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered' && scan.signer)?.signer : undefined;
+  // `scans` is newest first by now, as the events are.
+  const delivery = stage === 'delivered' ? scans.filter((scan) => scan.event.stage === 'delivered') : [];
+  const signer = delivery.find((scan) => scan.signer)?.signer;
+  const note = delivery.find((scan) => scan.note)?.note;
+  const driver = scans.find((scan) => scan.courier)?.courier;
   const recipient = (rows as Record<string, unknown>[]).at(-1)!;
   const name = text(recipient, 'shiptonm', 120);
   const address = recipientAddress(recipient);
+  const country = countryCode(text(recipient, 'shiptocntry', 60));
+  const sender = text(recipient, 'shipfromnm', 120);
+  const weight = kilograms(recipient);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source } : {}),
@@ -190,8 +212,13 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(item),
     ...(stage === 'delivered' && decider!.time ? { delivered_at: decider!.time } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(driver ? { courier_name: driver } : {}),
+    ...(note ? { delivery_note: note } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(name ? { receiver_name: name } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

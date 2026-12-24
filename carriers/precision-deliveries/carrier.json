@@ -65,18 +65,20 @@
       "delivered_at",
       "offset_timestamps",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "courier_name",
+      "sender_name",
+      "destination",
+      "weight"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "coordinates",
       "proof_of_delivery"
     ],
     "unavailable": [
       "location",
-      "weight",
       "service_name",
       "delivery_tracking_number"
     ]
