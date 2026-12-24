@@ -1,11 +1,16 @@
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStage } from './status.js';
 
 export const provider = 'honour-lane-shipping';
+
+const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+/** A time without an offset as its wall clock, or its day alone at midnight. */
+const wallClock = (time: string) => time.endsWith(' 00:00:00') ? time.slice(0, 10) : time.replace(' ', 'T');
 
 export function parseTracking(body: string, container: string): CarrierResult {
   if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied|Security Check)/i.test(body)) {
@@ -31,11 +36,19 @@ export function parseTracking(body: string, container: string): CarrierResult {
     throw new IndeterminateError(provider, 'Honour Lane omitted a unique history for the requested container');
   }
 
+  const planned: PlannedEvent[] = [];
   const events = (rows as unknown[]).flatMap(row => {
     if (!isRecord(row)) throw new SchemaError(provider, 'Honour Lane returned an invalid container milestone');
-    const { statusTime, statusName, statusCode, locationName } = row;
-    if (statusTime === null) return [];
-    if (typeof statusTime !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(statusTime)
+    const { statusTime, estStatusTime, statusName, statusCode, locationName } = row;
+    if (statusTime === null) {
+      // A milestone still ahead, with the time it is expected at.
+      if (typeof estStatusTime === 'string' && CLOCK.test(estStatusTime) && typeof statusName === 'string') {
+        planned.push({ local_time: wallClock(estStatusTime), description: statusName.trim(),
+          ...(typeof locationName === 'string' && { location: locationName.trim() }) });
+      }
+      return [];
+    }
+    if (typeof statusTime !== 'string' || !CLOCK.test(statusTime)
         || !DateTime.fromSQL(statusTime, { zone: 'utc' }).isValid || typeof statusName !== 'string'
         || !statusName.trim() || typeof statusCode !== 'string' || !statusCode.trim()) {
       throw new SchemaError(provider, 'Honour Lane returned an invalid actual movement');
@@ -44,7 +57,7 @@ export function parseTracking(body: string, container: string): CarrierResult {
     const location = typeof locationName === 'string' ? locationName.trim() : '';
     const stage = scanStage(statusCode);
     return [{
-      local_time: statusTime.endsWith(' 00:00:00') ? statusTime.slice(0, 10) : statusTime.replace(' ', 'T'), description, provider_code: statusCode,
+      local_time: wallClock(statusTime), description, provider_code: statusCode,
       ...(location && { location }), ...(stage && { stage, stage_source: 'carrier_map' }),
     }];
   }).sort((left, right) => right.local_time.localeCompare(left.local_time));
@@ -52,9 +65,11 @@ export function parseTracking(body: string, container: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Honour Lane listed the container without actual movements', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage;
+  const steps = plannedEvents(planned);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(steps.length > 0 && { planned_events: steps }), events,
   };
 }

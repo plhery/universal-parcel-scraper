@@ -26,6 +26,19 @@ it('uses the guest container search and keeps only its actual milestones', async
   expect(result.events?.[1]).toMatchObject({ provider_code: 'MF_PLD_ARRIVAL', local_time: '2026-11-12T09:58:00' });
   expect(result.events?.[5]).toMatchObject({ provider_code: 'TM_TK_FCTN_IN_PORT', stage: 'accepted' });
   expect(result.events?.[6]).not.toHaveProperty('stage');
+  // Its estimates all stand beside milestones that happened.
+  expect(result).not.toHaveProperty('planned_events');
+});
+
+it('keeps the expected time of a milestone still ahead as a planned step', () => {
+  const reply = JSON.parse(container) as { data: { containerStatusDetail: Record<string, Record<string, unknown>[]> } };
+  const ahead = ['MF_POD_ARRIVAL', 'MF_POD_DISCHARGE', 'MF_PLD_ARRIVAL'];
+  for (const row of reply.data.containerStatusDetail[number]!) if (ahead.includes(String(row.statusCode))) row.statusTime = null;
+  const result = parseTracking(JSON.stringify(reply), number);
+  expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'DEPART AT LOADING PORT', last_update_local: '2026-10-01T18:00:00' });
+  expect(result.events).toHaveLength(4);
+  expect(result.planned_events).toEqual(['PLACE OF DELIVERY ARRIVAL', 'Arrive At POD'].map(description => (
+    { local_time: '2026-11-12T14:00:00', description, location: 'HOUSTON, BAY PORT CONTAINER TERMINAL' })));
 });
 
 it('keeps empty equipment return in the history without claiming cargo delivery', () => {

@@ -38,12 +38,14 @@
       "location",
       "vessel",
       "eta",
-      "weight"
+      "weight",
+      "future_milestones"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "future_milestones"
     ],
     "discarded": [
       "vessel",
