@@ -109,7 +109,7 @@ export async function runNeighbourBrowser({ url, capture, handle, tier, maxTimeo
         try { handle.noteTemporaryContext?.(); return context; }
         catch (error) { await context.close().catch(() => {}); throw error; }
       },
-      cleanupMs: Math.min(1500, reserve), check: () => left(), closeOnAbort: true, replaceOpening: true,
+      cleanupMs: Math.min(1500, reserve), check: () => left(), closeOnAbort: true,
       onExpire: () => { expired = true; },
       onFailure: () => {
         if (signal?.aborted) signal.throwIfAborted();

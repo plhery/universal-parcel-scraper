@@ -128,7 +128,7 @@ export async function runGintracomBrowser({ url, capture, handle, tier, maxTimeo
   try {
     if (!Number.isFinite(maxTimeout) || maxTimeout < 1 || deadline <= start) { runtimeFailed = true; return result(); }
     return await withHelperContext({ handle, label: 'Gintracom', timeoutMs: Math.max(1, deadline - Date.now()), signal, installPolicy,
-      cleanupMs: Math.min(1500, reserve), check: () => left(), closeOnAbort: true, replaceOpening: true,
+      cleanupMs: Math.min(1500, reserve), check: () => left(), closeOnAbort: true,
       onExpire: () => { expired = true; },
       onFailure: () => {
         if (signal?.aborted) signal.throwIfAborted();

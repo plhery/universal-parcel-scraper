@@ -108,7 +108,7 @@ test('a failed page creation still closes the context', async () => {
 
 test('a context arriving after the deadline is closed on arrival', async () => {
   const { log, handle } = fakeBrowser({ contextDelay: 40 });
-  const result = await withHelperContext({ handle, label: 'Test', timeoutMs: 10, replaceOpening: true,
+  const result = await withHelperContext({ handle, label: 'Test', timeoutMs: 10,
     onFailure: () => 'late' }, async () => 'unreachable');
   assert.equal(result, 'late');
   assert.deepEqual(log, [['context', 0], ['replace', 'Test context arrived after its deadline']]);

@@ -3,8 +3,9 @@
  * request's proxy when `openContext` is given), count it, create a page, install the outbound
  * policy, then run the carrier's steps against a deadline and an optional abort signal.
  * Whatever happens, the context closes within `cleanupMs`; a close that does not finish asks
- * for the browser's replacement. A context that arrives after the deadline is closed on
- * arrival.
+ * for the browser's replacement, and so does a context that never opened: the next lookup
+ * would wait on the same stopped browser. A context that arrives after the deadline is closed
+ * on arrival.
  *
  * The caller validates its budget before calling, and keeps its own capture state. Hooks run
  * in the order of a hand-written helper: `onExpire` when the deadline or the signal stops the
@@ -13,7 +14,7 @@
  */
 export async function withHelperContext({
   handle, label, timeoutMs, signal, openContext, installPolicy, cleanupMs = 1500,
-  check, closeOnAbort = false, replaceOpening = false, onExpire, onFailure, onStop,
+  check, closeOnAbort = false, onExpire, onFailure, onStop,
 }, steps) {
   const run = { context: undefined, page: undefined, expired: false };
   const closing = new WeakMap();
@@ -81,7 +82,7 @@ export async function withHelperContext({
     try {
       onStop?.(run);
     } finally {
-      if (opening && replaceOpening) handle.requestBrowserReplacement?.(`${label} context arrived after its deadline`);
+      if (opening) handle.requestBrowserReplacement?.(`${label} context arrived after its deadline`);
       if (run.context) await close(run.context);
     }
   }
