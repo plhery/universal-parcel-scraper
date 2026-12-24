@@ -1,13 +1,14 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError, type CarrierError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
-import { chinaPostPickupPoint, chinaPostSigner } from './details.js';
+import { chinaPostPickupPoint, chinaPostReceiverTown, chinaPostSigner } from './details.js';
 import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
@@ -237,8 +238,9 @@ function acceptanceScan(collector: unknown, oldest: CarrierEvent): CarrierEvent 
 /**
  * Project the trace answer: each scan's time, code, text, state label, office
  * and office code, the collector's time and office, the scan count, the
- * destination country label, and who took the parcel or where it waits as the
- * scans' texts name them.
+ * product, the destination country label, the recipient's town, and the
+ * courier of the round, who took the parcel or where it waits as the scans'
+ * texts name them.
  */
 export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResult {
   const number = normalizeChinaPostNumber(raw);
@@ -263,7 +265,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   const destination = country ? chinaPostCountry(country) : undefined;
   const kept: Scan[] = [];
   const seen = new Set<string>();
-  let signer: string | undefined, pickup: string | undefined;
+  let signer: string | undefined, pickup: string | undefined, town: string | undefined;
   const landings = chinaPostLandings(scans.map((scan) => ({
     wording: isRecord(scan) ? chinaPostDescription(scan.operation, scan.stateDesc) : '',
     wall: isRecord(scan) ? Date.parse(`${wallClock(scan.time)}Z`) : Number.NaN,
@@ -294,6 +296,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
       : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
     const text = clean(scan.operation, 1000);
+    town ??= chinaPostReceiverTown(clean(scan.arrivalCity, 100), destination);
     if (status?.stage === 'delivered') signer ??= chinaPostSigner(text);
     if (status?.stage === 'ready_for_pickup') pickup ??= chinaPostPickupPoint(text);
     const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),
@@ -316,6 +319,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   const acceptance = count !== undefined && count > scans.length ? acceptanceScan(mail.collector, events.at(-1)!) : undefined;
   const newest = events.slice(0, acceptance ? MAX_EVENTS - 1 : MAX_EVENTS);
   const truncated = hidden || newest.length < events.length;
+  const service = clean(mail.productName, 80);
   return {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
@@ -323,8 +327,12 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     last_update: latest.time ?? null,
     last_update_local: latest.local_time,
     ...(destination ? { destination_country: destination } : country ? { destination_country_name: country } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    // The round of an item on its way back is its sender's.
+    ...(returnedAt < 0 ? roundCourierFields(events) : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(truncated ? { history_truncated: true } : {}),
     events: acceptance ? [...newest, acceptance] : newest,
   };

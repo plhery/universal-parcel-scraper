@@ -66,6 +66,8 @@ describe('China Post public web preview', () => {
       .toMatchObject({ pickup_point: '示例超市(东门)', current_stage: 'ready_for_pickup' });
     const round = domestic('702', '派送中', `武汉市，快件正在派送中，${contact}`);
     expect(round).not.toHaveProperty('signed_by');
+    expect(domestic('702', '派送中', '武汉市，快件正在派送中，如有疑问请电联快递员【张示例，电话:13800000000】'))
+      .toMatchObject({ courier_name: '张示例', courier_phone: '13800000000' });
     expect(round).not.toHaveProperty('pickup_point');
     expect(round).not.toHaveProperty('destination_country');
   });

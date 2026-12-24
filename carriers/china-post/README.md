@@ -191,13 +191,19 @@ courier, a signer or an unrecognised bracketed value: a return to sender (711) r
 shown as "Returned". A country alone in front ("波兰，到达口岸") gives way to the clause behind it, and
 a text of two clauses the label table holds whole stays whole. A text naming a courier, a signer or a hotline is kept whole as the event's
 `original_description`. The preview gives every scan's text, kept the same way.
-[details.ts](details.ts) reads the rest from the texts:
+[details.ts](details.ts) reads more from the texts:
 
 - who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…");
+- the courier of the round and their phone, unless the item goes back to its sender;
 - the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】");
 - each preview scan's place. Lines word it their own way: a town or an office ("Example Town DO"),
   one in brackets after the event ("Delivered【Example Town】"), or the postcode of the delivery
   ("SW1A 1AA DELIVERED"). A place that only repeats the event leaves the country the text names.
+
+The app masks the recipient's town in the item's record, but each scan abroad holds it beside its own
+place (`arrivalCity`), with the region written right before it without a space. It is the
+`receiver_address`; a value in Chinese or in capitals alone is not read. The item's product, such as
+"e邮宝", is the `service_name`.
 
 A delivery logged after a return to sender, as at an office in China for an item bound abroad, is
 the return delivered to its sender and reads returned.

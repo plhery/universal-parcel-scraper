@@ -17,6 +17,21 @@ export function chinaPostPickupPoint(text: string): string | undefined {
   return /已(?:派送|投递|送达?)至【([^【】]{1,100})】(?=.*(?:自提|取件|领取))/u.exec(text)?.[1]?.trim() || undefined;
 }
 
+// A region written right before its town, without a space: "Example RegionExample Town".
+const REGION_AND_TOWN = /^(\p{Lu}[\p{Script=Latin} .'’-]{2,}?\p{Ll})(\p{Lu}.*)$/u;
+const TOWN = /^\p{Lu}(?=.*\p{Ll})[\p{Script=Latin} .,'’()-]{1,99}$/u;
+
+/**
+ * The recipient's town abroad, which the app's scans hold: a town alone or behind its region or country. Chinese and
+ * all-capital values are not read: the first may be a town on the way, and the second does not show where a region ends.
+ */
+export function chinaPostReceiverTown(value: string, destination: string | undefined): string | undefined {
+  if (!TOWN.test(value)) return undefined;
+  const [, region, town] = REGION_AND_TOWN.exec(value) ?? [];
+  if (!region || !town) return value;
+  return destination && region === REGION_NAMES.of(destination) ? town : `${town}, ${region}`;
+}
+
 // The guest preview gives a line's own words where a scan's place belongs, at times with the place in 【】 or before
 // "DELIVERED": "Out For Delivery", "Departure from Airport", "Delivered【Example Town】", "SW1A 1AA DELIVERED".
 const EVENT_WORDS = String.raw`(?:arriv(?:al|ed)|depart(?:ure|ed)|dispatch(?:ing|ed)|delivered|out for delivery|in transit|received|(?:export |import )?customs clearance|shipment|picked up|handed over|flight|held|processed)`;

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { chinaPostDescription, checkChinaPostGate, normalizeChinaPostNumber, parseChinaPostTraces } from './parser.js';
 import { chinaPostCountry, statusMap } from './status.js';
 
@@ -78,6 +79,32 @@ describe('China Post trace projection', () => {
     }), NUMBER);
     expect(newest('704', '已签收', '您的邮件已签收，签收人：示例，投递员：示例，电话：10000000000')).toMatchObject({ signed_by: '示例', last_status_text: 'Delivered' });
     expect(newest('747', '待取件', '您的邮件已投递至【示例超市】，请凭取件码领取')).toMatchObject({ pickup_point: '示例超市' });
+  });
+
+  it("names the product, the recipient's town and the courier of the round", () => {
+    expect(parseChinaPostTraces(fixture('delivered'), NUMBER)).toMatchObject({ service_name: 'e邮宝' });
+    const reply = (arrivalCity: string, country = '丹麦') => parseChinaPostTraces(edit('delivered', (mail) => {
+      mail.receiverCountryName = country;
+      scan(mail, 0).arrivalCity = 'Older Town';
+      scan(mail, 1).arrivalCity = arrivalCity;
+      scan(mail, 2).arrivalCity = '';
+    }), NUMBER);
+    const town = (...of: Parameters<typeof reply>) => reply(...of).receiver_address;
+    expect(town('Example RegionExample Town')).toBe('Example Town, Example Region');
+    expect(town('SerbiaExample Town', '塞尔维亚')).toBe('Example Town');
+    expect(town('Exampleton')).toBe('Exampleton');
+    for (const unread of ['示例市', 'EXAMPLE REGIONEXAMPLE TOWN', '']) expect(town(unread)).toBe('Older Town');
+    expect(viewerText(reply('Example RegionExample Town'))).not.toMatch(/Example (?:Region|Town)/);
+    const round = (codes: readonly string[]) => parseChinaPostTraces(edit('returned', (mail) => {
+      const base = scan(mail, 1);
+      mail.mailInfos = codes.map((operationCode, index) => ({ ...base, operationCode, time: `2026-09-0${1 + index} 09:00:00`,
+        operation: '邮件正在派送中，如有疑问请电联快递员【张示例，电话:13800000000】或揽投部【电话:10000000000】，服务热线11183。' }));
+    }), NUMBER);
+    const courier = round(['702']);
+    expect(courier).toMatchObject({ courier_name: '张示例', courier_phone: '13800000000' });
+    expect(viewerText(courier)).not.toMatch(/张示例|13800000000/);
+    // On the way back to its sender the round is not the recipient's.
+    expect(round(['711', '702'])).not.toHaveProperty('courier_name');
   });
 
   it('reads no map, photo or staff field', () => {

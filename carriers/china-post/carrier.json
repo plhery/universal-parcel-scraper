@@ -63,11 +63,11 @@
       "location",
       "provider_code",
       "destination_country",
+      "service_name",
       "contact_details",
       "recipient_details"
     ],
     "discarded": [
-      "service_name",
       "sender_details",
       "coordinates"
     ],
