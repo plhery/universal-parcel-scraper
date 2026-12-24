@@ -1887,6 +1887,7 @@
     {"wording": "Information that the parcel is delivered successfully - Letter Box", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "The last mile's delivery into the letterbox in Sweden."},
     {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A Dutch last mile's row after it received and processed the parcel."},
     {"wording": "Out for Delivery, Your shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
-    {"wording": "Delivery Successful, Your shipment has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"}
+    {"wording": "Delivery Successful, Your shipment has been delivered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"wording": "已经在派送途中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's round (\"already on its way for delivery\").", "template": "out_for_delivery"}
   ]
 }

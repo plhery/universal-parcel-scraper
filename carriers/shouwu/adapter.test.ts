@@ -1374,6 +1374,24 @@ describe('Shouwu International status vocabulary', () => {
     expect(shouwuStage('Shipment sent directly from parcel center to business customer')).toEqual({ stage: 'delivered', source: 'carrier_map' });
   });
 
+  it("reads the moves after La Poste's announced return as the way back, with the apostrophes its feed drops or not", () => {
+    for (const sender of ['lexpéditeur', "l'expéditeur"]) {
+      const parsed = parseShouwu(changed((rows, order) => {
+        order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+        rows.splice(0, rows.length, trace(1776900000, 'FR, Votre envoi est en cours de traitement sur le site de tri local.,运输中'),
+          trace(1776800000, `Votre envoi na pas été retiré par son destinataire en point de retrait dans les délais impartis. Il va être retourné à ${sender}.`),
+          trace(1776100000, 'Votre envoi est disponible en point de retrait. Il y sera conservé pendant 15 jours calendaires et sera remis au destinataire sur présentation dune pièce didentité originale.'));
+      }), DELIVERED);
+      expect(parsed, sender).toMatchObject({ current_stage: 'exception',
+        events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'exception' }, { stage: 'ready_for_pickup' }] });
+    }
+  });
+
+  it("reads the last mile's round in Chinese", () => {
+    expect(shouwuStage('已经在派送途中')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: '已经在派送途中' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  });
+
   it("reads the line's own return to sender after DPD's delivered return as that same return", () => {
     const result = parseShouwu(changed((rows, order) => {
       order.traceStatus = 'TRACE_STATUS_FAILED';

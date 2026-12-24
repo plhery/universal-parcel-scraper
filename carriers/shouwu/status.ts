@@ -218,9 +218,9 @@ function relayedSentence(wording: string): Stage | undefined {
 }
 
 // Rows that send the parcel back to its sender: DHL's "Shipment will be returned to origin-Bad address", DPD's
-// "Shipment will be returned to sender.", the Italian last mile's "Back to Sender for reason: …" and the line's own
-// "Return to sender".
-const SENDS_BACK = /^shipment will be returned to (?:origin|sender)\b|^back to sender for reason: \S|^return to sender$/;
+// "Shipment will be returned to sender.", the Italian last mile's "Back to Sender for reason: …", La Poste's "… Il va être
+// retourné à lexpéditeur.", whose apostrophe the feed drops, and the line's own "Return to sender".
+const SENDS_BACK = /^shipment will be returned to (?:origin|sender)\b|^back to sender for reason: \S|\bil va être retourné à l['’]?expéditeur\b|^return to sender$/;
 
 /** Whether a scan's wording sends the parcel back to its sender. */
 export const shouwuSendsBack = (wording: string): boolean => SENDS_BACK.test(normalizeStatusWording(wording));
