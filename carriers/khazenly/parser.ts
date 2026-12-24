@@ -115,12 +115,16 @@ export function parseKhazenlyReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  // A return goes to the shop: its sender is the customer.
+  const account = isRecord(order) && isRecord(order.Account__r) ? order.Account__r : {};
+  const shop = events.some((event) => /\breturn/i.test(event.description!)) ? '' : text(account.Account_Business_Name__c, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(shop ? { sender_name: shop } : {}),
     events,
   };
 }

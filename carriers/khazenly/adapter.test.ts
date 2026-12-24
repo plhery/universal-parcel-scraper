@@ -32,7 +32,7 @@ describe('Khazenly replies', () => {
     ]);
     expect(result).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Return Completed',
       last_update: '2026-11-08T14:49:00Z', expected_delivery: null });
-    // Neither the rows' notes nor the shop or its order number are read.
+    // Neither the rows' notes nor the shop's order number are read, nor the shop of a return, which goes to it.
     expect(JSON.stringify(result)).not.toMatch(/Delivered-|HBA"|31876/);
   });
 
@@ -42,6 +42,8 @@ describe('Khazenly replies', () => {
       row('Order Collected from Fulfilment Center', '2026-03-10T08:00:00.000+0200')]), NUMBER);
     expect(result.events!.map(({ description }) => description)).toEqual(['Order In Progress', 'Out for Delivery', 'Order Collected from Fulfilment Center']);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Order In Progress' });
+    expect(parseKhazenlyReply(answer([row('Order Delivered', '2026-03-11T10:00:00Z')],
+      { Name: NUMBER, Account__r: { Account_Business_Name__c: 'Example Shop' } }), NUMBER).sender_name).toBe('Example Shop');
     expect(parseKhazenlyReply(answer([row('Shipment delivered to the customer', '2026-03-11T10:00:00Z')]), NUMBER))
       .toMatchObject({ status: 'delivered' });
     expect([khazenlyStage('order delivered'), khazenlyStage('Order Rescheduled'), khazenlyStage('Anything else')]).toEqual(['delivered', null, undefined]);

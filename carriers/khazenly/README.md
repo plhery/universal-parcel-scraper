@@ -22,8 +22,9 @@ own tracking page, track.khazenly.com.
 
 ## Limitations
 
-- No place, delivery estimate or weight. The shop, its order number and the courier's name and phone, which the page
-  shows, are not read, nor the rows' notes, which it does not show.
+- No place, delivery estimate or weight. The shop of an order that is no return is its sender. The shop's order
+  number and the rows' notes are not read, nor the courier's name and phone, which the page can show and no reply
+  seen holds.
 
 ## Numbers
 
