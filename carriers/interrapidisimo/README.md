@@ -41,7 +41,8 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
 - Milestones name no place. The reply names the origin and destination warehouses, so the
   warehouse milestones take that warehouse's town and department.
 - The estimate is the summary's last day of delivery, dropped once the journey ends or when it
-  is older than the newest milestone.
+  is older than the newest milestone. The hours the page writes behind it (`franjaHoraria`) make it
+  that day's window, but for a guide that waits at an office or was scanned after them.
 - A guide made ahead of handover (`preenvio`) and without milestones is reported as not started,
   as the page shows it.
 - The summary's destination, the recipient's town and department, is returned as
@@ -49,8 +50,9 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
 - The office a guide waits at, by its name or address and its town, is the `pickup_point`. The
   service no longer names it once the parcel is collected. The date beside it is the first day to
   collect the parcel, not the last, so there is no `pickup_deadline`; the office's hours are not kept.
-- Warehouse addresses, the delivery window, the next milestone, the route map and the summary's
-  origin, service and client codes are not kept.
+- Warehouse addresses, the next milestone, the route map and the summary's origin, service and
+  client codes are not kept. A returned guide's page asks one more request for the number the parcel
+  goes back under, which the adapter doesn't make.
 
 ## Limitations
 

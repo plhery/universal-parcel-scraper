@@ -86,7 +86,7 @@ describe('Inter Rapidísimo HTTP adapter', () => {
       ['2026-03-02T19:40:12-05:00', 'En bodega de origen', 'in_transit', 'VILLA MUESTRA, DEPARTAMENTO UNO'],
       ['2026-03-02T09:14:05-05:00', 'Recibimos tu envío', 'accepted', null],
     ]);
-    // Warehouse addresses, the delivery window and the next milestone are not kept.
+    // Warehouse addresses, a delivered guide's window and the next milestone are not kept.
     expect(JSON.stringify(result)).not.toMatch(/CALLE|CARRERA|8 a\.m|Entrega Estimada|#B37700/);
   });
 
@@ -95,7 +95,7 @@ describe('Inter Rapidísimo HTTP adapter', () => {
       (body.tracking as Row[]).reverse();
     }), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Viajando al destino',
-      last_update: '2026-05-11T21:30:00-05:00', expected_delivery: '2026-05-14' });
+      last_update: '2026-05-11T21:30:00-05:00', expected_delivery: '2026-05-14 08:00–18:00' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => event.description)).toEqual(
       ['Viajando al destino', 'En bodega de origen', 'Viajando al destino', 'Recibimos tu envío']);
@@ -104,6 +104,18 @@ describe('Inter Rapidísimo HTTP adapter', () => {
       guideOf({ resultado: body }).fechaEstimadaEntrega = '2026-05-10T18:00:00';
     }), fixture('in-transit-milestones'), IN_TRANSIT);
     expect(stale.expected_delivery).toBeNull();
+  });
+
+  it('gives the estimated day the hours the page writes behind it', () => {
+    const expected = (hours: unknown, last = '05/13/2026 09:00:00') => parseInterrapidisimo(fixture('in-transit-summary'), changed('in-transit-milestones', (body) => {
+      body.franjaHoraria = hours;
+      (body.tracking as Row[]).push({ etapa: 5, nombreEtapa: 'En reparto', fechaEtapa: last });
+    }), IN_TRANSIT).expected_delivery;
+    expect(expected('8 a.m - 6 p.m')).toBe('2026-05-14 08:00–18:00');
+    expect(expected('7:30 a.m. - 12 p.m.')).toBe('2026-05-14 07:30–12:00');
+    // Hours that are missing, are none, or are past at the newest milestone leave the day alone.
+    for (const hours of [null, '', 'Por definir', '6 p.m - 8 a.m', '0 a.m - 6 p.m', '8 a.m']) expect(expected(hours)).toBe('2026-05-14');
+    expect(expected('8 a.m - 6 p.m', '05/14/2026 19:10:00')).toBe('2026-05-14');
   });
 
   it('reads a guide waiting at an office, a return and a milestone the map does not know', () => {

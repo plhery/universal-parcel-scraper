@@ -3,6 +3,7 @@ import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { openSlot, windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -20,6 +21,8 @@ const NUMBER = /^\d{12,13}$/;
 const SESSION = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const SCAN_CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2}:\d{2})$/;
 const ESTIMATE = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}$/;
+// The hours the page writes behind the estimated day: "8 a.m - 6 p.m".
+const HOURS = /^(\d{1,2})(?::([0-5]\d))? ?([ap])\.? ?m\.? ?[-–] ?(\d{1,2})(?::([0-5]\d))? ?([ap])\.? ?m\.?$/i;
 const MAX_ROWS = 200;
 
 // The answers of the search and of the milestones, grouped as the tracker's script groups them.
@@ -138,6 +141,20 @@ export function interrapidisimoOffice(payload: unknown): string {
   return office ? [office, text(result, 'ciudadOficina', 80)].filter(Boolean).join('\n') : '';
 }
 
+/** A 12-hour clock as "08:00", or none. */
+function clock24(hour: string | undefined, minute: string | undefined, half: string | undefined): string {
+  const value = Number(hour);
+  if (!half || value < 1 || value > 12) return '';
+  return `${String(value % 12 + (half.toLowerCase() === 'p' ? 12 : 0)).padStart(2, '0')}:${minute ?? '00'}`;
+}
+
+/** The estimated day with the hours the page writes behind it, or the day alone. */
+function estimate(day: string, hours: string): string {
+  const [, fromHour, fromMinute, fromHalf, toHour, toMinute, toHalf] = HOURS.exec(hours) ?? [];
+  const [from, to] = [clock24(fromHour, fromMinute, fromHalf), clock24(toHour, toMinute, toHalf)];
+  return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`).expected_delivery ?? day : day;
+}
+
 /** The recipient's town and department, from the summary. */
 function destination(guide: Record<string, unknown>): string {
   return [clean(guide.descripcionCiudadDestino, 80), clean(guide.departamentoDestino, 80)].filter(Boolean).join(', ');
@@ -216,7 +233,10 @@ export function parseInterrapidisimo(summary: unknown, milestones: unknown, raw:
   const delivered = stage === 'delivered' ? staged!.time! : null;
   // The estimate is the last day of the delivery window; one already past the newest milestone is stale.
   const estimated = ESTIMATE.exec(text(guide, 'fechaEstimadaEntrega', 32))?.[1];
-  const expected = estimated && stage !== 'delivered' && stage !== 'returned' && estimated >= newest.time!.slice(0, 10) ? estimated : null;
+  const due = estimated && stage !== 'delivered' && stage !== 'returned' && estimated >= newest.time!.slice(0, 10) ? estimated : null;
+  // The hours are a round's: a parcel waiting at an office has the day alone, and so has one scanned after them.
+  const expected = due && stage !== 'ready_for_pickup' && isRecord(result)
+    ? openSlot(estimate(due, text(result, 'franjaHoraria', 40)), newest.time!.slice(0, 16).replace('T', ' ')) : due;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),

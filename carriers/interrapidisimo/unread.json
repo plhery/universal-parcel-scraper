@@ -1,0 +1,22 @@
+{
+  "StatusCode": "The HTTP status again.",
+  "statusCode": "The HTTP status again.",
+  "resultado.ciudadDestino": "The parcel's town, which the summary gives.",
+  "resultado.direccionBodegaDestino": "The street of the warehouse, whose town the scan names. The office a parcel waits at is asked for.",
+  "resultado.direccionBodegaOrigen": "The street of the warehouse the parcel left from, whose town the scan names.",
+  "resultado.fechaEstimadaEntrega": "The first day the office hands the parcel over, not the last.",
+  "resultado.guias[].departamentoOrigen": "Where the parcel comes from, which the origin warehouse's scan names.",
+  "resultado.guias[].descripcionCiudadOrigen": "Where the parcel comes from, which the origin warehouse's scan names.",
+  "resultado.guias[].estadoGuia": "The newest milestone's name.",
+  "resultado.guias[].fechaCreacion": "The first milestone's clock.",
+  "resultado.guias[].idEstadoGuia": "The carrier's number for the newest milestone's name.",
+  "resultado.guias[].idServicio": "The carrier's number for the service, which nothing on the page names.",
+  "resultado.guias[].idTipoEntrega": "A code for a delivery to the door or to an office. A parcel that waits at an office says so in its scan.",
+  "resultado.guias[].tipoCliente": "A code for the kind of customer that sent the parcel.",
+  "resultado.horario": "The office's hours, for which a result has no field.",
+  "resultado.idConsulta": "The lookup's own session.",
+  "resultado.tracking[].color": "The colour the page draws the milestone in.",
+  "resultado.tracking[].fechaEstimadaEntrega": "The estimate of the summary again.",
+  "resultado.tracking[].nombreEtapa[]": "A changed reply made up by a test.",
+  "resultado.tracking[].nombreProximaEtapa": "The step that comes next, without a time."
+}

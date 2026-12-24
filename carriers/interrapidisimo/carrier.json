@@ -32,7 +32,9 @@
     "eta",
     "delivered_at",
     "offset_timestamps",
-    "pickup_point"
+    "pickup_point",
+    "eta_window",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://siguetuenvio.interrapidisimo.com/{trackingNumber}",
@@ -61,11 +63,11 @@
       "delivered_at",
       "offset_timestamps",
       "destination",
-      "pickup_point"
+      "pickup_point",
+      "eta_window"
     ],
     "discarded": [
       "progress_rail",
-      "eta_window",
       "origin",
       "office_addresses",
       "coordinates",
