@@ -1,9 +1,13 @@
 {
   "companyPhone": "The phone of the carrier's office.",
   "deliveredBy": "A sentence on Canada Post's delivery, which the mark for PuroPost tells.",
+  "destination.cityCode": "The airport's code.",
+  "destination.name": "The airport's code again.",
   "quickTrackLastKnownStatus": "The newest scan again.",
   "quickTrackShipmentStatusTitle": "The heading over the day the page shows.",
+  "serviceType": "The service in other words than the product the page shows.",
   "shipmentStatusDisplayDay": "The words the page shows in place of a day.",
   "statuses[].hwb": "The number of the scan's waybill again.",
-  "statuses[].shipDate": "The day the shipment was booked."
+  "statuses[].shipDate": "The day the shipment was booked.",
+  "weight": "No unit is given."
 }

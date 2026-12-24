@@ -31,9 +31,10 @@ PRO number, and lists the carrier's X12 214 status rows.
   is a hand-over to another carrier, not a delivery.
 - When the booked carrier's SCAC names a carrier in the catalog and the shipment has one PRO number
   of its own, the result hands over to that carrier under its PRO number.
-- The parties' names, streets, contacts and postcodes, the goods and the comments are not read;
-  only the parties' countries and the consignee's state are, for the clocks, the `X6` rule and the
-  destination country.
+- The page heads the second of the shipment's addresses "RECIPIENT ADDRESS": its name, street and
+  town are the recipient's, and the first one's name is the sender. The sender's address, the
+  contacts, the goods and the comments are not read. The parties' countries and the consignee's
+  state also serve the clocks, the `X6` rule and the destination country.
 
 ## Limitations
 

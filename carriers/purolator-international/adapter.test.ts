@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { parseTrackingInput } from '../../core/detection/parse.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizePurolatorInternationalNumber, parsePurolatorInternational, PUROLATOR_INTERNATIONAL_LOOKUP,
   PUROLATOR_INTERNATIONAL_PAGE, purolatorInternationalSearch } from './adapter.js';
 
@@ -23,7 +24,7 @@ const scan = (status: string, day: string, clock: string | null, zone: string | 
 // A courier shipment of a house waybill, delivered, with no PuroPost leg.
 const delivered = () => ({ ...found(), hwb: WAYBILL, quickTrackShipmentTitle: WAYBILL, isCanadaPost: false, externalUrl: null,
   productCategoryName: 'Courier', deliveredBy: '', shipmentTrackingStatus: 'delivered', status: 'Shipment delivered',
-  podName: 'J SYNTHETIC', shipmentDeliveryPostalCode: 'A1A1A1', dueDate: '2026-01-09T00:00:00', statuses: [
+  podName: 'J SYNTHETIC', shipmentDeliveryPostalCode: 'A1A1A1', destination: { name: 'YYC', cityCode: 'YYC', city: 'CALGARY', state: 'AB', zip: 'A1A 1A1' }, dueDate: '2026-01-09T00:00:00', statuses: [
     scan('Shipment picked up', '2026-01-05', '14:02', 'EST', 'JAMESTOWN, NY'),
     scan('Arrived at facility', '2026-01-06', '08:15', 'EST', 'BUFFALO, NY'),
     scan('Shipment delivered', '2026-01-08', '11:40', 'MST', 'CALGARY, AB'),
@@ -78,7 +79,7 @@ describe('Purolator International', () => {
     expect(parsePurolatorInternational(elsewhere, NUMBER)).toMatchObject({ delivery_tracking_number: NUMBER });
   });
 
-  it('reads a delivered shipment newest first, keeping a clock without a zone as a wall clock, and leaves the consignee behind', () => {
+  it('reads a delivered shipment newest first, keeping a clock without a zone as a wall clock, with the consignee and their town', () => {
     const result = parsePurolatorInternational(delivered(), WAYBILL);
     expect(result.events!.map(({ time, local_time: local, location, description, stage }) => [time ?? local, location, description, stage])).toEqual([
       ['2026-01-08T11:40:00-07:00', 'CALGARY, AB', 'Shipment delivered', 'delivered'],
@@ -90,7 +91,11 @@ describe('Purolator International', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'delivered', signed_by: 'J SYNTHETIC', service_name: 'Courier',
       last_update: '2026-01-08T11:40:00-07:00', expected_delivery: null });
     expect(result).not.toHaveProperty('delivery_carrier');
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC CONSIGNEE|A1A1A1/);
+    expect(result).toMatchObject({ receiver_name: 'SYNTHETIC CONSIGNEE', receiver_address: 'CALGARY, AB A1A 1A1' });
+    // A scan's place names the town; the postcode and the names are the owner's alone.
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC|A1A/);
+    const nameless = { ...delivered(), destination: { city: '', state: 'AB', zip: 'A1A 1A1' }, statuses: delivered().statuses.map((row) => ({ ...row, consigneeName: null })) };
+    for (const field of ['receiver_name', 'receiver_address']) expect(parsePurolatorInternational(nameless, WAYBILL)).not.toHaveProperty(field);
   });
 
   it('keeps the seconds a scan date carries, and its clock when the scan has none of its own', () => {

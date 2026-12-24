@@ -34,8 +34,10 @@ rules already offer. It is filed by its name, as universal providers give it, or
 - A courier shipment links Purolator's tracker under the same PIN. Purolator International's
   history already has Purolator's scans, so no partner is named for it.
 - The product the tracker files the shipment under, such as PuroPost, is the service.
-- The consignee, the delivery postcode, charges, references, weights and the proof-of-delivery
-  image are not read. The name on a delivered shipment's proof of delivery becomes `signed_by`.
+- Every scan repeats the consignee's name, which is the recipient, and `destination` gives their
+  town, province and postcode. The name on a delivered shipment's proof of delivery becomes
+  `signed_by`. Charges, references, weights, which come without a unit, and the proof-of-delivery
+  image are not read.
 
 ## Limitations
 

@@ -54,11 +54,11 @@
       "estimated_delivery",
       "destination",
       "signatory",
-      "service_name"
+      "service_name",
+      "receiver",
+      "receiver_address"
     ],
     "discarded": [
-      "receiver",
-      "receiver_address",
       "parcel_count",
       "weight",
       "proof_of_delivery"

@@ -73,6 +73,13 @@ const instantOrWall = (event: CarrierEvent) => {
   return Number.isFinite(at) ? new Date(at).toISOString() : event.local_time ?? '';
 };
 
+/** The town the shipment goes to, as "TOWN, ON A1A 1A1". */
+function destinationOf(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const town = text(value.city, 80);
+  return town ? [[town, text(value.state, 8)].filter(Boolean).join(', '), text(value.zip, 12)].filter(Boolean).join(' ') : '';
+}
+
 /** The PuroPost parcel's Canada Post number, from the link the tracker gives to Canada Post's page. */
 function canadaPostNumber(payload: Record<string, unknown>, number: string): string {
   const match = CANADA_POST_LINK.exec(text(payload.externalUrl, 300));
@@ -82,8 +89,8 @@ function canadaPostNumber(payload: Record<string, unknown>, number: string): str
 /**
  * Reads the quick-track service's answer for one shipment. `hasResult: false`, with no waybill and
  * no scans, is its only not-found; any other answer is read only when its waybill is the whole number
- * asked. The consignee, the delivery postcode, charges, references and the proof-of-delivery image stay
- * behind. A PuroPost parcel (`isCanadaPost`) names Canada Post as its delivery partner, under the number
+ * asked. Every scan repeats the consignee's name, and `destination` is their town. Charges, references and
+ * the proof-of-delivery image stay behind. A PuroPost parcel (`isCanadaPost`) names Canada Post as its delivery partner, under the number
  * the tracker's link to Canada Post's page carries.
  */
 export function parsePurolatorInternational(payload: unknown, number: string): CarrierResult {
@@ -130,6 +137,8 @@ export function parsePurolatorInternational(payload: unknown, number: string): C
   const due = dayOf(payload.dueDate);
   const latest = ordered[0];
   const service = text(payload.productCategoryName, 80);
+  const consignee = rows.map((row) => (isRecord(row) ? text(row.consigneeName, 120) : '')).find((name) => /\p{L}/u.test(name));
+  const destination = destinationOf(payload.destination);
   const puroPost = payload.isCanadaPost === true;
   return {
     status: languageStageStatus(stage),
@@ -141,6 +150,8 @@ export function parsePurolatorInternational(payload: unknown, number: string): C
     ...(latest && !latest.time && latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: !delivered && due ? due : null,
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(consignee ? { receiver_name: consignee } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     ...(service ? { service_name: service } : {}),
     ...(puroPost ? { destination_country: 'CA', delivery_carrier: 'canada-post', delivery_tracking_number: canadaPostNumber(payload, number) } : {}),
     ...(ordered.length ? {} : { summary_only: true }),

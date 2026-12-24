@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, BLUEGRACE_ACTION, BLUEGRACE_API, BLUEGRACE_PAGE, BluegraceTracker } from './adapter.js';
 import { normalizeBluegraceNumber, parseBluegrace, parseBluegraceNonce } from './parser.js';
@@ -118,6 +119,23 @@ describe('BlueGrace Logistics HTTP adapter', () => {
     expect(events.at(-2)).toMatchObject({ provider_code: 'AF', stage: 'accepted' });
     // The late reason of a row that is no delay is not kept.
     expect(JSON.stringify(result)).not.toMatch(/NORMAL STATUS|SHIPPER RELATED/);
+  });
+
+  it('tells the sender’s name, and the recipient’s name and address, which people it is shared with don’t see', () => {
+    const result = parseBluegrace(fixture('delivered-ltl'), LTL, 'BOL');
+    expect(result).toMatchObject({ sender_name: 'Sample Lamps Inc.', receiver_name: 'EXAMPLE HARDWARE',
+      receiver_address: '200 Specimen Street\nDOCK 4\nMount Vernon, WA 00001' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE HARDWARE|Specimen|DOCK 4|00001/);
+    // The sender's address and the contacts of both stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Example Way|Casey|Robin|55501/);
+    // One address alone is nobody's, and a value that is no text is left out.
+    const altered = (change: (addresses: Record<string, unknown>[]) => unknown) => {
+      const shipments = fixture('delivered-ltl');
+      shipments[0]!.addresses = change(shipments[0]!.addresses) as Row[];
+      return parseBluegrace(shipments, LTL, 'BOL');
+    };
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(altered((addresses) => addresses.slice(0, 1))).not.toHaveProperty(field);
+    expect(altered(([from, to]) => [from, { ...to, name: null, postalCode: 98273 }])).toMatchObject({ receiver_address: '200 Specimen Street\nDOCK 4\nMount Vernon, WA' });
   });
 
   it('dates no row after the read', () => {

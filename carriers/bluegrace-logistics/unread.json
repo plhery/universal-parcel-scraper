@@ -1,3 +1,6 @@
 {
+  "[].addresses[].contactName": "A person at the sender's or the recipient's firm, whose own names are read.",
+  "[].addresses[].contactPhone": "The phone of that person, the sender's or the recipient's own.",
+  "[].specialInstructions": "The customer's terms for the carrier, such as a fee for late freight, not a note for the delivery.",
   "ajax_url": "The address of the site's requests, in the page's own script."
 }
