@@ -129,6 +129,8 @@ function stationRows(value: unknown, total: number | null, trucks: ReadonlySet<s
     .sort((a, b) => at(a.row) - at(b.row) || a.index - b.index).map(({ row }) => row) : rows;
 }
 
+const WEIGHT_UNITS: Readonly<Partial<Record<string, number>>> = { K: 1, L: 0.45359237 };
+
 /**
  * Reads `GET /tracking/<prefix>-<serial>`, the tracker's reply: the waybill, its stations along
  * the route with their milestones, and the shipment's status. Milestones not reached yet are
@@ -177,7 +179,11 @@ export function parseIagCargo(data: unknown, waybill: string): CarrierResult {
     const key = JSON.stringify([row.event.provider_code, row.event.description, row.event.time, row.event.local_time, row.event.location]);
     return !seen.has(key) && Boolean(seen.add(key));
   });
+  // The waybill's weight unit is IATA's code: K for kilograms, L for pounds.
+  const unit = WEIGHT_UNITS[clean(data.awb.unitOfTotalWeight, 4).toUpperCase()];
+  const weight = unit && typeof data.awb.totalWeight === 'number' && data.awb.totalWeight > 0 ? Math.round(data.awb.totalWeight * unit * 1000) / 1000 : null;
   const extra = {
+    ...(weight && { weight_kg: weight }),
     ...(destinationCountry && { destination_country: destinationCountry }),
     ...(planned.length && { planned_events: planned }),
   };

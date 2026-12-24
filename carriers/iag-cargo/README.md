@@ -32,7 +32,7 @@ prefixes 125, 075 and 053. Enter the whole waybill, with or without its dash.
 
 - The fixtures for tracked waybills are synthetic, shaped as the tracker's page reads the reply: every public
   waybill found had already left the tracker.
-- Origin and destination names, pieces, weights and the journey map are not kept.
+- Origin and destination names, pieces and the journey map are not kept.
 - The tracker opens a waybill only with the dash the number may be typed without, so the catalog links to the
   track page.
 

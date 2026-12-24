@@ -37,9 +37,14 @@ describe('IAG Cargo air waybills', () => {
     expect(headers.has('authorization')).toBe(false);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', provider_code: 'DLV', last_status_text: 'Delivered',
-      last_update: '2026-11-19T14:02:00Z', destination_country: 'ZA',
+      last_update: '2026-11-19T14:02:00Z', destination_country: 'ZA', weight_kg: 120.5,
     });
     expect(result).not.toHaveProperty('planned_events');
+    const pounds = copy(delivered);
+    Object.assign(pounds.awb, { totalWeight: 100, unitOfTotalWeight: 'L' });
+    expect(parseIagCargo(pounds, '125-12345675').weight_kg).toBe(45.359);
+    pounds.awb.unitOfTotalWeight = null;
+    expect(parseIagCargo(pounds, '125-12345675')).not.toHaveProperty('weight_kg');
   });
 
   it('keeps the route’s stations, the flights, the truck and the offload, and leaves out duplicated entries', () => {
