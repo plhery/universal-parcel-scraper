@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -21,6 +22,9 @@ const DAY = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 // The order a waybill was issued for, as its creation event names it:
 // "По документу: Заказ 000-000000000 от …, зарегистрирована накладная: …".
 const ORDER = /(?:^|\s)Заказ\s+([\p{L}\d-]+)\s+от\s/u;
+// The courier on the parcel's round, as the info of "Ожидайте курьера сегодня" gives them: "Курьер: <name>, телефон: <+7…>",
+// each in its own angle brackets.
+const COURIER = /^Курьер:\s*<([^<>]{2,80})>(?:,\s*телефон:\s*<(\+?\d[\d\s()-]{5,20})>)?/u;
 const MAX_ITEMS = 20;
 const MAX_ROWS = 200;
 // Events that name only their kind. The reason they carry is their info up to
@@ -69,7 +73,7 @@ function list(value: unknown, what: string): unknown[] {
  * supplementary waybill the reason its info gives before the colon:
  * "Информация по отправлению. Получатель/ компания на адресе не найдены".
  * Info without such a reason is dropped, as is every other event's: it names
- * couriers, documents and addresses.
+ * documents, addresses and couriers, of whom only the one on the round is read.
  */
 export function cseWording(name: string, info = ''): string {
   if (!REASONED.has(normalizeStatusWording(name))) return name;
@@ -108,13 +112,16 @@ interface Row {
   index: number;
   /** The address of the pickup point the event happened at. */
   pickup: string;
+  /** The courier a round's event names. */
+  courier: NamedCourier | null;
 }
 
 function projectRow(row: unknown, index: number, waybill: boolean): Row {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'CSE returned an invalid event');
   const name = text(row, 'EventName', 160);
   if (!name) throw new SchemaError(PROVIDER, 'CSE returned an event without wording');
-  const description = cseWording(name, text(row, 'EventInfo', 500));
+  const info = text(row, 'EventInfo', 500);
+  const description = cseWording(name, info);
   const local = scanClock(row);
   const point = isRecord(row.EventPvzInfo) ? row.EventPvzInfo : null;
   const pickup = point ? text(point, 'Address', 200) : '';
@@ -123,7 +130,9 @@ function projectRow(row: unknown, index: number, waybill: boolean): Row {
   const location = !waybill || PLACELESS.has(normalizeStatusWording(name)) ? ''
     : point ? pickupTown(pickup) : text(row, 'EventGeography', 120);
   const staged = cseStage(description, text(row, 'EventNameEn', 160));
-  return { index, pickup, event: {
+  const named = staged?.stage === 'out_for_delivery' ? COURIER.exec(info) : null;
+  const courier = named ? { name: clean(named[1]), ...(named[2] ? { phone: clean(named[2]) } : {}) } : null;
+  return { index, pickup, courier, event: {
     local_time: local,
     ...(location ? { location } : {}),
     description,
@@ -152,8 +161,9 @@ function answers(item: Record<string, unknown>, query: string): boolean {
  * waybill or a reference echoes the query as its number; one found for its
  * order carries its waybill's number, and its creation event names the order.
  * A number the tracker does not know comes back in `notfound`. The waybill's
- * and the order's events are the history; couriers, documents and the pickup
- * point's contacts in their info are never kept.
+ * and the order's events are the history. The courier on the round is read
+ * from its event's info; the courier who collected the parcel, documents and
+ * the pickup point's contacts are never kept.
  */
 export function parseCse(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCseNumber(raw);
@@ -209,6 +219,7 @@ export function parseCse(payload: unknown, raw: string): CarrierResult {
     ? sorted.slice(delivery + 1).find((row) => row.event.stage === 'ready_for_pickup' && row.pickup)?.pickup ?? '' : '';
   const expected = stage === 'delivered' || stage === 'returned' ? null : day(item, 'PlannedDeliveryDate');
   const weight = typeof item.Weight === 'number' && Number.isFinite(item.Weight) && item.Weight > 0 ? item.Weight : null;
+  const town = text(item, 'ToGeo', 120);
   // Found by its order, the shipment carries its waybill's number, kept when it reads back in CSE's layout.
   const own = clean(item.Number, 64).toUpperCase();
   const waybillNumber = normalizeTrackingNumber(own);
@@ -224,6 +235,8 @@ export function parseCse(payload: unknown, raw: string): CarrierResult {
     expected_delivery: expected,
     ...(pickup ? { pickup_point: pickup } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...courierFields(sorted.map((row) => row.courier)),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     events,
   };

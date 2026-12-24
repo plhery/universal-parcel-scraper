@@ -66,7 +66,8 @@ describe('CSE HTTP adapter', () => {
     const result = parseCse(fixture('delivered'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Доставка завершена', last_update: null, last_update_local: '2026-03-04T16:02:00', expected_delivery: null,
-      weight_kg: 3.4, events: expect.any(Array) });
+      weight_kg: 3.4, receiver_address: 'Тестовск г', courier_name: 'Доставкин Пётр Сергеевич', courier_phone: '+70000000000',
+      events: expect.any(Array) });
     expect(rows(result)).toEqual([
       ['2026-03-04T16:02:00', 'Доставка завершена', null, 'delivered'],
       ['2026-03-04T09:26:00', 'Ожидайте курьера сегодня', 'Тестовск г', 'out_for_delivery'],
@@ -83,8 +84,15 @@ describe('CSE HTTP adapter', () => {
       ['2026-02-27T14:51:00', 'Принят. Идет обработка', null, 'registered'],
     ]);
     expect(result.events!.every((scan) => scan.time === undefined && scan.stage_source === 'carrier_map')).toBe(true);
-    // Couriers, phones, documents and what went wrong at the door are never kept.
-    expect(JSON.stringify(result)).not.toMatch(/Курьеров|Доставкин|\+7000|Регистрово|100-000000066|Телефон не отвечает/);
+    // The courier of the round stays out of the scans; the one who collected the parcel, documents and what went wrong at
+    // the door are never kept.
+    expect(JSON.stringify(result.events)).not.toMatch(/Доставкин|\+7000/);
+    expect(JSON.stringify(result)).not.toMatch(/Курьеров|Регистрово|100-000000066|Телефон не отвечает/);
+    // A courier without a phone, and an info that names none.
+    const nameless = (info: string) => parseCse(changed('delivered', (item) => { item.History.waybill_info[1]!.EventInfo = info; }), DELIVERED);
+    expect(nameless('Курьер: <Доставкин Пётр Сергеевич>')).toMatchObject({ courier_name: 'Доставкин Пётр Сергеевич' });
+    expect(nameless('Курьер: <Доставкин Пётр Сергеевич>')).not.toHaveProperty('courier_phone');
+    expect(nameless('Курьер: <>, телефон: <>')).not.toHaveProperty('courier_name');
     expect(result).not.toHaveProperty('pickup_point');
   });
 
@@ -196,7 +204,7 @@ describe('CSE HTTP adapter', () => {
       });
       expect(parseCse(waiting, WAYBILL)).toEqual({ status: 'pending', current_stage: 'registered',
         current_stage_source: 'carrier_map', last_status_text: 'Накладная сохранена, но ещё не была обработана', summary_only: true,
-        last_update: null, expected_delivery: '2026-06-18', weight_kg: 0.5, events: [] });
+        last_update: null, expected_delivery: '2026-06-18', weight_kg: 0.5, receiver_address: 'Тестовск г', events: [] });
     }
     const empty = changed('delivered', (item) => { Object.assign(item, { History: null, State: '' }); });
     expect(() => parseCse(empty, DELIVERED)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));

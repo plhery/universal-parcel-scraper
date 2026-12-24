@@ -29,7 +29,9 @@ for marketplaces. Tracked through the lookup its tracking page makes.
 - `EventDate` is the recording office's wall clock to the minute, with no zone. Offices across
   Russia's eleven zones record events, so the clocks stay `local_time`.
 - The history merges the order's events, from the request to the pickup, with the waybill's.
-- The info of an event names couriers, documents, phone numbers and addresses, and is dropped.
+- The info of "Ожидайте курьера сегодня" names the courier on the round and their phone, which are
+  read. Any other info names the courier who collected the parcel, documents and addresses, and is
+  dropped.
   "Информация по отправлению" and "Оформлена добавочная накладная" name only a kind of event,
   so they keep the reason before the colon of their info, as in "Информация по отправлению.
   Получатель/ компания на адресе не найдены", when it has no digits.
@@ -46,11 +48,12 @@ for marketplaces. Tracked through the lookup its tracking page makes.
 - Wording the map does not know is staged from the English name the reply sends beside it.
   Notes on the shipment, redirections and changes to the order move nothing.
 - `PlannedDeliveryDate` is the expected delivery day until the shipment is delivered or
-  returned. `Weight` is the weight in kilograms.
+  returned. `Weight` is the weight in kilograms, and `ToGeo` the town of destination, the only
+  part of the recipient's address the reply gives.
 
 ## Limitations
 
-- No delivery time as an instant, no recipient, and no return waybill history.
+- No delivery time as an instant, no recipient's name, and no return waybill history.
 - The sender, the recipient and the shipment's agent link in the reply were empty in every
   reply seen, and are not read.
 
