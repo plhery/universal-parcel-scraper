@@ -503,6 +503,17 @@ describe('An Post guest history', () => {
     expect((await read(() => reply(list), eventRows(), eventRows()[0])).asked).toBe(0);
   });
 
+  it('keeps the history when the locator is still silent as the lookup\'s time runs out', async () => {
+    const office = scan(52, 'Your delivery is in SYNTHETIC TOWN, POST OFFICE', '2026-03-13T08:53:14');
+    const api = service(() => reply(summaryOf([{ ...summaryItem(), status: office.activity, reason: '', date: office.date }])),
+      () => reply(eventsOf([office, ...eventRows().slice(1)])));
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => (String(input) !== AN_POST_OFFICES_URL ? api(input, init)
+      : new Promise((_, reject) => { init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason); }); })));
+    await expect(instance(fetcher).track({ number: NUMBER }, { budgetMs: 1_200 }))
+      .resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'SYNTHETIC TOWN, POST OFFICE' });
+    expect(fetcher).toHaveBeenLastCalledWith(AN_POST_OFFICES_URL, expect.anything());
+  });
+
   it('gives no pickup point for an office that is no post office, a collection notice or a delivery to the door', () => {
     const sorting = scan(52, 'Your delivery is in SYNTHETIC MAIL CENTRE', '2026-03-13T08:53:14');
     const elsewhere = parseAnPostEvents(eventsOf([sorting, ...eventRows().slice(1)]), summaryFor(sorting));

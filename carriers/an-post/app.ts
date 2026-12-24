@@ -11,6 +11,8 @@ export const AN_POST_APP_API = 'https://apim-anpost-anpostmobileapp.anpost.com/T
 const MAX_BYTES = 256_000;
 /** The most time the post office's address may take, out of the lookup's own. */
 const OFFICES_TIMEOUT_MS = 4_000;
+/** What the address leaves of the lookup's time, so that its end never becomes the lookup's. */
+const OFFICES_RESERVE_MS = 500;
 // Shared guest-tracking application key, distributed with the maintainer's approval.
 const APPLICATION_KEY = '71cb89d5d5c74cf49942cee3447f30f9';
 
@@ -51,7 +53,7 @@ export async function readAnPostApp(raw: string, options: {
   };
   // The history stands without the address, so a locator that does not answer leaves the office's name.
   const located = async (result: CarrierResult): Promise<CarrierResult> => {
-    const timeoutMs = Math.min(OFFICES_TIMEOUT_MS, Math.floor(deadline - performance.now()));
+    const timeoutMs = Math.min(OFFICES_TIMEOUT_MS, Math.floor(deadline - performance.now()) - OFFICES_RESERVE_MS);
     if (!result.pickup_point || timeoutMs < 500) return result;
     try {
       const { bytes } = await fetchBounded(AN_POST_OFFICES_URL, { signal: options.signal, headers: { Accept: 'application/json',
