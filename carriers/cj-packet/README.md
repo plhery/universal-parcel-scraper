@@ -52,12 +52,13 @@ Tracked through the lookup its tracking page makes.
   knows and its rules fit that number. A USPS routing barcode gives its package identifier.
   While the field reads "Updating", the sixteen digits that JiaYou's row "New tracking number
   assigned" gives stand in for it. That row names no courier.
-- The merchant, the order's numbers, the forwarder's number, the origin country and the
-  courier company's own phone field are not kept.
+- CJ sends for the shops that sell its goods, and the reply names the shop: it is the sender.
+- The order's numbers, the forwarder's number, the origin country and the courier company's own
+  phone field are not kept.
 
 ## Limitations
 
-- No delivery estimate, weight, sender or recipient's name or address. The page's day count is
+- No delivery estimate, weight, or recipient's name or address. The page's day count is
   the time in transit, not an estimate.
 - Older parcels drop out of the tracker, which then answers as for an unknown number.
 

@@ -20,13 +20,16 @@ steps of their own, so the logs show which one waited.
 The response must repeat the complete ECMS identifier in its shipment summary
 and every scan. The parser keeps the full event sequence, status codes, locations
 and the delivering carrier. The sender's manifest (`EVENT_101`, `EVENT_104`) is data
-reaching ECMS's station before the parcel, so it names no place. Merchant references and
-payment links are discarded.
+reaching ECMS's station before the parcel, so it names no place. Its Chinese wording can name the
+shop ("Amazon的发货预报已收到"), which is the sender. Merchant references and payment links are
+discarded. ECMS's page adds seven days to the first scan at its station and shows that as the
+estimated date; no carrier promises it, so it is left out.
 
 ECMS's page shows the delivering carrier's number beside one scan, the one `ytoTracking` repeats,
 and its name when `vendorConfig` has one. Lotte's and DPD Switzerland's parcels have no such name,
-so the feed's (`source`) gives it. Taiwan's "ACS" is not the Greek carrier of that name and is
-left out, as are Maersk's B2C Europe and the Australian feeds, whose numbers no adapter reads.
+so the feed's (`source`) gives it. "UPS MI" is UPS Mail Innovations, whose barcode comes with the
+recipient's ZIP code in front; the code is left out. Taiwan's "ACS" is not the Greek carrier of that
+name and is left out, as are Maersk's B2C Europe and Hong Kong's feed, whose numbers no adapter reads.
 
 ECMS names a country in full. A partner's relayed scan gives the destination's
 two-letter code instead, also after a town it passes abroad ("Almere, BG" on a parcel
@@ -46,7 +49,9 @@ clock there, as Canada Post's, DPD Switzerland's, Lotte's and Poste Italiane's o
 their scans keep the wall clock and their place dates them. The API's ingestion clock is not a scan timestamp.
 
 ECMS words a partner's scan by its own event. DPD Switzerland's arrivals at its depot come under
-the event for the delivery round, so those keep DPD's wording.
+the event for the delivery round, so those keep DPD's wording. SpeedX's words say where the parcel
+was left ("Delivered. Position: Front door"), so they stand in place of ECMS's and the place is the
+delivery note. Taiwan's partner names the courier in its words for the round (派件人), which ECMS's own do not.
 
 A flight row can give the flight's day alone at midnight sharp, recorded hours later; it keeps
 that day. Most flight rows carry a clock, so the catalog does not mark ECMS as giving day-only

@@ -63,6 +63,8 @@ const AT_THE_DOOR: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_at
 
 interface Scan {
   event: CarrierEvent;
+  /** The place field of a scan at the door, which can be the recipient's address. */
+  door: string;
   at: number;
   local: boolean;
   index: number;
@@ -93,13 +95,22 @@ function scan(row: Record<string, unknown>, index: number): Scan {
   const current = scanStatus(code, description);
   const place = [...new Set(['ProcessCity', 'ProcessProvince', 'ProcessCountry'].map(key => text(row, key, 120)).filter(Boolean))].join(', ');
   // The relayed feeds name a scan's place in one field; on a delivery it can be the recipient's address.
-  const location = place || (typeof row.ProcessLocation !== 'string' || AT_THE_DOOR.has(current?.stage ?? 'delivered') ? '' : clean(row.ProcessLocation, 120));
+  const field = place || typeof row.ProcessLocation !== 'string' ? '' : clean(row.ProcessLocation, 120);
+  const door = AT_THE_DOOR.has(current?.stage ?? 'delivered') ? field : '';
+  const location = place || (door ? '' : field);
   return {
     event: { ...(parsed ? { time: parsed.iso } : { local_time: raw }), description, ...(code ? { provider_code: code } : {}),
       ...(location ? { location } : {}), ...(current ? { stage: current.stage, stage_source: current.source } : {}) },
     // A local clock is read in UTC here only to compare its digits with other local clocks.
-    at: parsed?.timestamp ?? Date.parse(`${raw}Z`), local: !parsed, index,
+    at: parsed?.timestamp ?? Date.parse(`${raw}Z`), local: !parsed, index, door,
   };
+}
+
+/** The place field of a scan at the door is a town, and kept, when a scan on the way names the same place. */
+function withKnownDoors(scans: Scan[]): Scan[] {
+  const named = new Set(scans.map(({ event }) => event.location?.toLowerCase()));
+  for (const { event, door } of scans) if (door && named.has(door.toLowerCase())) event.location = door;
+  return scans;
 }
 
 /** The nodes of the airport a parcel leaves from, up to the flight. */
@@ -229,6 +240,9 @@ function lastMile(item: Record<string, unknown>, number: string): Pick<CarrierRe
   return { ...(carrier && carrier !== 'whatsship' ? { delivery_carrier: carrier } : {}), delivery_tracking_number: reference };
 }
 
+// DPD's delivery names who took the parcel.
+const TAKEN_BY = /^delivered consignee:\s*(\S.*)$/i;
+
 /** The official guest read binds WhatsShip's order reference, not a partner's alias. */
 export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeWhatsShipNumber(rawNumber);
@@ -253,7 +267,7 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   }
   if (!item.OrderTrackingDetails.length) throw new NoHistoryError(PROVIDER, 'WhatsShip lists the order without scans', { reason: 'listed' });
   const seen = new Set<string>();
-  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(item.OrderTrackingDetails.map(scan)))).map(({ event }) => event).filter(event => {
+  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(withKnownDoors(item.OrderTrackingDetails.map(scan))))).map(({ event }) => event).filter(event => {
     const key = JSON.stringify(event);
     if (seen.has(key)) return false;
     seen.add(key);
@@ -265,9 +279,11 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   const stage = latest.stage as Stage | undefined;
   const current = stage ? { stage, status: languageStageStatus(stage), source: latest.stage_source } : undefined;
   const destination = countryCode(item.CountryCode);
+  const taker = stage === 'delivered' ? clean(TAKEN_BY.exec(latest.description!)?.[1], 120) : '';
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     ...(latest.provider_code ? { provider_code: latest.provider_code } : {}), last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: null, ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
     ...(destination ? { destination_country: destination } : {}), ...lastMile(item, number),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS) };
 }

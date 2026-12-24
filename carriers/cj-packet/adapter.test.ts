@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CJ_PACKET_API, CjPacketTracker } from './adapter.js';
 import { cjPacketWording, normalizeCjPacketNumber, parseCjPacket } from './parser.js';
 import { cjPacketStage, cjPacketStageWording, statusMap } from './status.js';
@@ -50,7 +51,7 @@ describe('CJ Packet HTTP adapter', () => {
     const result = parseCjPacket(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Package delivered, signed by Sample Person',
       last_update: '2026-05-12T13:05:10-04:00', expected_delivery: null, delivered_at: '2026-05-12T13:05:10-04:00',
-      service_name: 'CJPacket Ordinary B', destination_country: 'US',
+      service_name: 'CJPacket Ordinary B', sender_name: 'Sample Shop', destination_country: 'US',
       // A routing barcode gives its package identifier, without the recipient's ZIP code.
       delivery_carrier: 'usps', delivery_tracking_number: '9400111000001234567804' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.stage ?? null, event.location ?? null])).toEqual([
@@ -74,7 +75,8 @@ describe('CJ Packet HTTP adapter', () => {
     expect(result.events!.slice(0, 3).map((event) => event.description))
       .toEqual(['Package delivered, signed by Sample Person', 'Out for delivery', 'Arrived at local delivery center']);
     expect(result.signed_by).toBe('Sample Person');
-    expect(JSON.stringify(result)).not.toMatch(/Sample Shop|SAMPLE2|DP0000|LP0000|000-000-0000|42000000/);
+    expect(viewerText(result)).not.toContain('Sample Person');
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE2|DP0000|LP0000|000-000-0000|42000000/);
   });
 
   it('lets the scans say whether customs still holds a parcel at the destination, in the reply’s order', () => {
@@ -193,6 +195,12 @@ describe('CJ Packet HTTP adapter', () => {
     // A line left empty says nothing and is skipped.
     const empty = parseCjPacket(changed('delivered', (shipment) => { shipment.trackEvent[1]!.activity = '<br>'; }), DELIVERED);
     expect(empty.events).toHaveLength(11);
+  });
+
+  it('reads the shop CJ sends for as the sender, and nothing from a field without a name', () => {
+    const shop = (shopName: unknown) => parseCjPacket(changed('in-transit', (shipment) => { Object.assign(shipment, { shopName }); }), IN_TRANSIT).sender_name;
+    expect(shop('  Sample & Daughters ')).toBe('Sample & Daughters');
+    for (const none of [null, '', '-', '0', 12, {}]) expect(shop(none)).toBeUndefined();
   });
 
   it('names the courier only when the reply does and the number fits it', () => {

@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { withReturnStates } from '../../core/status/returnState.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeWhatsShipNumber, parseWhatsShip } from './parser.js';
 import { statusMap, whatsShipStage, whatsShipStatus } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -304,11 +305,21 @@ describe('WhatsShip public order-reference parser', () => {
     const raw = (ProcessDate: string, ProcessContent: string) => ({ ProcessDate, ProcessContent, TrackingStatus: 20, ProcessLocation: 'Synthetic Hub' });
     const result = parseWhatsShip(reply([raw('2026-01-10 01:27:00 8', 'Shipment information received'),
       raw('2026-01-12 06:30:00 11', 'Arrived at airport'), raw('2026-01-12 07:30:00 -5', 'Delivered')]), NUMBER);
-    expect(result.events!.map(event => [event.time, event.location])).toEqual([['2026-01-12T07:30:00-05:00', undefined],
+    expect(result.events!.map(event => [event.time, event.location])).toEqual([['2026-01-12T07:30:00-05:00', 'Synthetic Hub'],
       ['2026-01-12T06:30:00+11:00', 'Synthetic Hub'], ['2026-01-10T01:27:00+08:00', 'Synthetic Hub']]);
     for (const ProcessDate of ['2026-01-10 09:00:00 15', '2026-01-10 09:00:00 800', '2026-01-10 09:00:00 x']) {
       expect(() => parseWhatsShip(reply([scan({ ProcessDate })]), NUMBER), ProcessDate).toThrow(SchemaError);
     }
+  });
+
+  it('keeps the place of a round and a delivery only when a scan on the way names it', () => {
+    const raw = (ProcessDate: string, TrackNodeCode: string, ProcessContent: string, ProcessLocation: string) =>
+      scan({ ProcessDate, TrackNodeCode, ProcessContent, ProcessCity: '', ProcessProvince: '', ProcessCountry: '', ProcessLocation });
+    const places = (door: string) => parseWhatsShip(reply([raw('2026-01-10T09:00:00', 'IN_TRANSIT_CARRIER', 'Arrived at GOFO Delivery Station', 'Los Angeles'),
+      raw('2026-01-10T10:00:00', 'DELIVERY_ATTEMPT', 'Out for Delivery', door), raw('2026-01-10T11:00:00', 'DELIVERED', 'Delivered, Door/Yard', door)]), NUMBER)
+      .events!.map(({ stage, location }) => [stage, location]);
+    expect(places('LOS ANGELES')).toEqual([['delivered', 'LOS ANGELES'], ['out_for_delivery', 'LOS ANGELES'], ['in_transit', 'Los Angeles']]);
+    expect(places('12 Synthetic Street, Los Angeles')).toEqual([['delivered', undefined], ['out_for_delivery', undefined], ['in_transit', 'Los Angeles']]);
   });
 
   it('uses comparable source order for a mixed local and explicit-offset feed', () => {
@@ -466,6 +477,14 @@ describe('WhatsShip public order-reference parser', () => {
     expect(signed).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', delivered_at: '2026-01-14T15:00:00+01:00' });
     expect(signed.events!.map(event => [event.provider_code, event.stage])).toEqual([
       ['80', 'delivered'], ['204', 'out_for_delivery'], ['204', 'out_for_delivery'], ['649', 'in_transit']]);
+  });
+
+  it("reads who took the parcel from DPD's delivery, for its owner alone", () => {
+    const words = (ProcessContent: string) => parseWhatsShip(reply([scan({ ProcessDate: '2026-01-14T15:00:00', TrackNodeCode: 'DELIVERED', ProcessContent }), scan()]), NUMBER);
+    const taken = words('Delivered consignee: Example Person');
+    expect(taken).toMatchObject({ current_stage: 'delivered', signed_by: 'Example Person', last_status_text: 'Delivered consignee: Example Person' });
+    expect(viewerText(taken)).not.toContain('Example Person');
+    expect(words('Delivered.')).not.toHaveProperty('signed_by');
   });
 
   it('reads the export clearance done at origin as transit, not customs', () => {

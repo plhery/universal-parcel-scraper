@@ -1,5 +1,6 @@
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
@@ -45,7 +46,7 @@ function identity(row: Record<string, unknown>, number: string): void {
 const INSTANT_FEED = /^dc_(?:pn_)?(?:speedx|micom|mbs)\b/i;
 
 // The partners `vendorConfig` names in their own way, and those only a scan's `source` names.
-const VENDORS: Readonly<Record<string, CarrierId>> = { cpc: 'canada-post' };
+const VENDORS: Readonly<Record<string, CarrierId>> = { cpc: 'canada-post', 'ups mi': 'ups' };
 const FEEDS: Readonly<Record<string, CarrierId>> = { 'dc_pn_lotte delivery': 'lotte-global', 'dc_pn_dpd-ch': 'dpd' };
 
 /**
@@ -60,20 +61,28 @@ function lastMile(shipment: Record<string, unknown>, scans: readonly unknown[], 
     ?? (vendor && !(destination === 'TW' && /^acs$/i.test(vendor)) ? carrierIdFromPartner(vendor) : undefined);
   if (!partner || partner === 'ecms-express') return {};
   const references = [...new Set(marked.map(row => row.orderCode))];
-  const reference = references.length === 1 && typeof references[0] === 'string' ? references[0].trim() : '';
+  const written = references.length === 1 && typeof references[0] === 'string' ? references[0].trim() : '';
+  // UPS Mail Innovations's barcode comes with the recipient's ZIP code in front.
+  const reference = USPS_ROUTING_BARCODE.test(written) ? uspsPackageIdentifier(written) ?? '' : written;
   return { delivery_carrier: partner,
     ...(/^[A-Z0-9]{4,40}$/.test(reference) && reference !== number ? { delivery_tracking_number: reference } : {}) };
 }
 
 // DPD Switzerland's "At parcel delivery centre." reaches ECMS's page as "Shipment is out for delivery.", hours before the round.
 const AT_DEPOT = /^At parcel delivery centre\.?$/i;
+// SpeedX's own words name where the parcel was left, "Delivered. Position: Front door"; ECMS's event does not.
+const LEFT_AT = /^Delivered\. Position: (\S.*)$/i;
+// The partner's words for a round in Taiwan name the person on it: "派件中 派件人:<name>".
+const COURIER = /^派件中\s*派件人\s*[:：]\s*([^\d，,；;：:()（）]{1,40})$/u;
+// The manifest names the shop whose parcel ECMS expects: "Amazon的发货预报已收到，正在等待货物到达我们的始发站仓库".
+const ANNOUNCED_BY = /^(\S(?:.{0,58}\S)?)的发货预报已收到/;
 
 function scan(row: unknown, number: string, destination: string): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ECMS returned an invalid scan');
   identity(row, number);
   const code = text(row, 'eventCode', 40), own = row.customDescription;
-  const atDepot = code === 'EVENT_302' && typeof own === 'string' && AT_DEPOT.test(own.trim());
-  const description = (atDepot ? '' : text(row, 'eventDescription')) || text(row, 'customDescription');
+  const told = typeof own === 'string' && ((code === 'EVENT_302' && AT_DEPOT.test(own.trim())) || (code === 'EVENT_301' && LEFT_AT.test(own.trim())));
+  const description = (told ? '' : text(row, 'eventDescription')) || text(row, 'customDescription');
   if (!code || !description) throw new SchemaError(PROVIDER, 'ECMS returned no scan status');
   const clock = row.operatorTime;
   if (typeof clock !== 'number' || !Number.isSafeInteger(clock) || clock < 946684800000 || clock > 4102444800000) {
@@ -111,6 +120,19 @@ function scan(row: unknown, number: string, destination: string): CarrierEvent {
     ...(location ? { location } : {}), ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
 }
 
+/** The shop the manifest names, when it names one. */
+function shop(scans: readonly unknown[]): string {
+  return scans.map((row) => isRecord(row) && MANIFESTS.has(clean(row.eventCode, 40)) ? ANNOUNCED_BY.exec(clean(row.customDescription, 300))?.[1] : undefined).find(Boolean) ?? '';
+}
+
+/** What the partners' own words say of the round: who is on it, from the newest scan that names them, and where the parcel was left. */
+function round(scans: readonly unknown[], delivered: boolean): Pick<CarrierResult, 'courier_name' | 'delivery_note'> {
+  const told = (code: string, pattern: RegExp) => scans
+    .map((row) => isRecord(row) && row.eventCode === code ? pattern.exec(clean(row.customDescription, 300))?.[1]?.trim() : undefined).find(Boolean);
+  const courier = told('EVENT_302', COURIER), place = delivered ? told('EVENT_301', LEFT_AT) : undefined;
+  return { ...(courier ? { courier_name: courier } : {}), ...(place ? { delivery_note: place } : {}) };
+}
+
 export function parseEcmsExpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEcmsExpressNumber(raw);
   if (!isRecord(payload) || typeof payload.status !== 'number') throw new SchemaError(PROVIDER, 'ECMS returned an invalid envelope');
@@ -132,11 +154,12 @@ export function parseEcmsExpress(payload: unknown, raw: string): CarrierResult {
   const events = shipment.infoList.map(row => scan(row, number, destination));
   const newest = scan(shipment.baseInfo, number, destination);
   const classified = ecmsExpressStage(newest.provider_code!, newest.description!);
+  const sender = shop(shipment.infoList);
   return { status: classified ? languageStageStatus(classified.stage) : 'unknown',
     ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null, events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
-    ...lastMile(shipment, shipment.infoList, number, destination) };
+    ...(sender ? { sender_name: sender } : {}), ...round(shipment.infoList, classified?.stage === 'delivered'), ...lastMile(shipment, shipment.infoList, number, destination) };
 }

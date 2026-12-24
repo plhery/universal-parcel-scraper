@@ -28,9 +28,12 @@ waybill, which its text names and which ends this one even after a signature.
 A scan's place is the branch or hub in `orgName`, less a line's internal name, or the town a
 `快件途经` sentence passes. A sentence that ends on another carrier's waybill (承运物流单号), such as JD's
 for the round in Hong Kong, names who delivers and under which number.
-Clocks without offsets stay local. Scans keep Deppon's whole sentence, with the courier, the phone
-and where the parcel was left, less a phone's label that has no number; the person a signature names is `signed_by`. The shipment's
-`receiverName` and `receiverAddress` are the recipient. Transport diagnostics retain no
+Clocks without offsets stay local. Scans keep Deppon's whole sentence, less a phone's label that has
+no number. The person a signature names is `signed_by`, and where a delivery left the parcel is
+`delivery_note`. The courier and their phone come from the newest sentence that names one in Deppon's
+fixed wording (快件交给, 派件员：, 快递员：); a phone without a name, the branch's, its manager's and the
+staff number are not the courier's. The shipment's `receiverName` and `receiverAddress` are the
+recipient. Transport diagnostics retain no
 verification material.
 
 The carrier-linked [Android app](https://sj.qq.com/appdetail/com.deppon.dpapp) bundles the

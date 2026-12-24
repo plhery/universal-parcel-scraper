@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -32,7 +33,7 @@ const CLOCK = /^\d{2}:\d{2}(?::\d{2})?$/;
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // Who signed for or received the parcel, after a delivery's wording. It stays in the wording, as a
 // phone number does, and the scan is staged without either.
-const SIGNATORY = /\s*[,;:.\-–(]?\s*\b(?:signed|received)\s+by\b[\s\S]*$/i;
+const SIGNATORY = /\s*[,;:.\-–(]?\s*\b(?:signed|received)\s+by\b[\s:]*([\s\S]*)$/i;
 const ARRIVAL = 'arrive destination';
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
@@ -134,7 +135,7 @@ function projectRow(row: unknown): { key: string; event: CarrierEvent; country: 
  * number asked, each with `found`, a summary and its scans oldest first. An
  * unknown number is a result with `found: false`, which the page reports as
  * not found. The result must name the number asked. The signatory is read; the
- * origin, reference, weight, pieces and estimate are not.
+ * origin, reference, weight and pieces are not.
  */
 export function parseMorningGlobal(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMorningGlobalNumber(raw);
@@ -174,7 +175,9 @@ export function parseMorningGlobal(payload: unknown, raw: string): CarrierResult
   const stage = current?.stage as Stage | undefined;
   const service = text(own, 'service', 80);
   const country = countryCode(text(own, 'destination', 80)) ?? scans.find((scan) => scan.arrival && scan.country)?.country ?? null;
-  const signatory = text(own, 'signed_by', 200);
+  // Who signed, from the summary, else from the delivery's own words.
+  const worded = stage === 'delivered' ? SIGNATORY.exec(current!.description!)?.[1]?.replace(PHONE, '') : '';
+  const signatory = text(own, 'signed_by', 200) || clean(worded, 200).replace(/^[\s,;:.()\-–]+|[\s,;:.()\-–]+$/g, '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -182,6 +185,8 @@ export function parseMorningGlobal(payload: unknown, raw: string): CarrierResult
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    // No reply seen fills the estimate, so its format is not known.
+    ...(stage === 'delivered' || stage === 'returned' ? {} : unreadEstimates({ estimated_delivery: own.estimated_delivery })),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(service ? { service_name: service } : {}),
     ...(country ? { destination_country: country } : {}),

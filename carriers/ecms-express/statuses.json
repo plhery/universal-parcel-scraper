@@ -36,6 +36,7 @@
     {"wording": "At parcel delivery centre.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DPD Switzerland's arrival at its delivery depot, relayed by ECMS under its own out-for-delivery event, hours before the round.", "template": "arrived_delivery_depot"},
     {"code": "EVENT_308", "wording": "Available for pickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The local carrier holds the parcel for the recipient to collect."},
     {"code": "EVENT_301", "wording": "Shipment delivered to customer", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "EVENT_301", "wording": "Delivered. Position: Front door", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "SpeedX's own words for the delivery, which ECMS relays beside its event.", "template": "delivered_door"},
     {"wording": "发货预报已收到，正在等待货物到达我们的始发站仓库", "stage": "registered", "language": "zh", "confirmedBy": "portal", "note": "Chinese text of the manifest event; Amazon shipments prefix it with the seller name Amazon."},
     {"wording": "Routing successfully created", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The origin facility routing the parcel a minute after it took it in."},
     {"wording": "货物已进入清关流程", "stage": "customs", "language": "zh", "confirmedBy": "portal"},

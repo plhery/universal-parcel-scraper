@@ -39,7 +39,11 @@ function identityMap(value: unknown): Record<string, unknown> {
 }
 
 // The code that releases a parcel at a station or locker: "取件码：0-0-0000".
-const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*[0-9A-Za-z][0-9A-Za-z-]{0,31}/gu;
+const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/gu;
+
+// The courier to call and their phone, with a station's, the branch's and the complaints' phones beside them:
+// "请电联快递员：<name>(<phone>)，网点电话：…，投诉电话：…".
+const COURIER = /快递员\s*[：:]\s*(\p{L}[^，,。；;：:()（）【】\d]{0,39})(?:[(（]\s*(\+?\d[\d-]{5,19})\s*[)）])?/u;
 
 // Where a parcel waits, in the sentence of that scan: "您的快件已暂存至<station>，地址：<address>，请及时领取签收".
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
@@ -95,7 +99,8 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
   // among dated events or borrowing another event's time.
   const events: CarrierEvent[] = [];
   let returning = false;
-  let signer = '', point = '';
+  let signer = '', point = '', code = '';
+  let courier: Pick<CarrierResult, 'courier_name' | 'courier_phone'> = {};
   for (const raw of history.gn) {
     if (!isRecord(raw) || returnedTrackingNumber(raw.mailNo) !== number) {
       throw new SchemaError(PROVIDER, 'Yunda returned mixed or incomplete scan identities');
@@ -116,9 +121,13 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const time = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso : null;
     if (stage === 'delivered') signer = signerOf(detail);
+    const [, name, phone] = COURIER.exec(detail) ?? [];
+    if (name) courier = { courier_name: name.trim(), ...(phone ? { courier_phone: phone } : {}) };
     // The bracketed city is the scan's location. The sentence, which can name the courier and their phone, who signed
-    // and where the parcel waits, is kept whole beside the short label, without a pickup code.
+    // and where the parcel waits, is kept whole beside the short label, without a pickup code, which `pickup_code`
+    // gives while the parcel waits.
     const sentence = detail.replace(PICKUP_CODE, '').trim();
+    code = stage === 'ready_for_pickup' && !returning ? [...detail.matchAll(PICKUP_CODE)][0]?.[1] ?? '' : '';
     // On the way back the point holds the parcel for its sender.
     if (returning) point = '';
     else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT, WAITING_WITHIN);
@@ -153,6 +162,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     ...(mapped?.stage === 'delivered' && !back && latest.time ? { delivered_at: latest.time } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
+    ...(code && latest.stage === 'ready_for_pickup' ? { pickup_code: code } : {}), ...courier,
     ...(point && (latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') ? { pickup_point: point } : {}),
     events: unique.slice(0, 100) };
 }

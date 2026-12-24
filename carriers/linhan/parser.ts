@@ -114,6 +114,7 @@ export function parseLinhan(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time!,
     expected_delivery: null,
+    ...(scanned?.stage === 'delivered' ? { delivered_at: scanned.time! } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
     events: events.slice(0, MAX_EVENTS),

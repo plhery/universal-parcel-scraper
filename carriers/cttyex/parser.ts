@@ -7,7 +7,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { linhanScan, linhanWords } from '../linhan/scan.js';
+import { linhanScan, linhanSignatory, linhanWords } from '../linhan/scan.js';
 import { CTTYEX_NOT_FOUND, cttyexMappedStage, cttyexStage } from './status.js';
 
 export const PROVIDER = 'CTTYEX';
@@ -149,6 +149,7 @@ export function parseTrackingByNos(payload: unknown, raw: string, carrier: Track
   const undone = (summary === 'delivered' || summary === 'returned') && events.some((event) => event.stage === summary);
   const stage = (scanned?.stage ?? (undone ? undefined : summary)) as Stage | undefined;
   const source = scanned?.stage_source ?? 'carrier_map';
+  const signatory = stage === 'delivered' && scanned ? linhanSignatory(scanned.description!) : '';
   const destination = text(provider, item, 'toCountry', 40);
   const country = COUNTRY_BY_NAME.get(destination) ?? countryCode(destination);
   return {
@@ -157,8 +158,10 @@ export function parseTrackingByNos(payload: unknown, raw: string, carrier: Track
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
+    ...(stage === 'delivered' && scanned?.time ? { delivered_at: scanned.time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
+    ...(signatory ? { signed_by: signatory } : {}),
     events,
   };
 }

@@ -6,6 +6,7 @@ import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant,
 } from './hualei.js';
@@ -300,7 +301,8 @@ describe('Hualei track interface', () => {
       record.trackDetails.unshift({ ...record.trackDetails[0], track_content: 'Delivered Sampletown', track_date: '2026-03-07 10:00:00',
         track_createdate: '2026-03-07 22:20:00' });
     });
-    expect(parseHualeiTrack(live, NUMBER, GZYL, after)).toMatchObject({ current_stage: 'delivered', last_update: '2026-03-07T10:00:00+08:00' });
+    expect(parseHualeiTrack(live, NUMBER, GZYL, after)).toMatchObject({ current_stage: 'delivered', last_update: '2026-03-07T10:00:00+08:00',
+      delivered_at: '2026-03-07T10:00:00+08:00' });
     expect(parseHualeiTrack(live, NUMBER, GZYL, after)).not.toHaveProperty('written_ahead');
   });
 
@@ -327,6 +329,7 @@ describe('Hualei track interface', () => {
     // The map reads the wording without the signatory; the scan shows it.
     const worded = signed('Delivered, signed by Jane Example', '');
     expect(worded).toMatchObject({ signed_by: 'Jane Example', last_status_text: 'Delivered, signed by Jane Example' });
+    expect(viewerText(worded)).not.toContain('Jane Example');
     expect(worded.events![0]).toMatchObject({ description: 'Delivered, signed by Jane Example', location: 'EXAMPLETOWN, 99999', stage: 'delivered' });
     // A word or a number names nobody, and nobody signs before the delivery.
     for (const mark of ['OK', 'OK.', '.OK', '已签收', '1234', '']) expect(signed('Delivered', mark), mark).not.toHaveProperty('signed_by');

@@ -42,8 +42,9 @@ through the lookup its tracker page makes.
 - The summary's `reference` is another number of the parcel's, which the tracker shows as
   Reference. The former tracking API called it the foreign courier's waybill, but the archived
   reply of the public sample holds an AliExpress logistics reference there, and no field names
-  whose number it is, so there is no hand-off. The summary's signatory is read; the origin,
-  weight, pieces and estimate are not kept.
+  whose number it is, so there is no hand-off. The signatory is the summary's, else the one the
+  delivery's words name. The public replies leave the origin, weight, pieces and estimate empty, so
+  their formats are not known: an estimate is named as unread, the others are not kept.
 
 ## Limitations
 

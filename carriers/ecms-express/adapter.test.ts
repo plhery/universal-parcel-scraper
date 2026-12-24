@@ -4,6 +4,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { carrierAdapter } from '../../core/catalog/definitions.js';
 import { isPartialAnswer } from '../../core/result/partial.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'ECTST00000000001';
 const PARTNER = 'SPXTEST000000000001';
@@ -90,6 +91,7 @@ describe('ECMS history', () => {
     for (const [vendor, source, code, carrier] of [
       [{ name: 'IMILE', url: '' }, 'dc_pn_imile-mx', '6000000000001', 'imile'], [{ name: '中通', url: '' }, 'dc_zto', '70000000000001', 'zto'],
       [{ name: 'Poste Italiane', url: '' }, 'dc_pn_sengi', '5A0000B000001', 'poste-italiane'],
+      [{ name: 'UPS MI', url: '' }, 'dc_US_UPS_MI', '92612999985431100000000011', 'ups'],
       [null, 'dc_PN_LOTTE Delivery', '300000000001', 'lotte-global'], [null, 'dc_PN_DPD-CH', '06080000000001', 'dpd'],
     ] as const) {
       const [order] = fixture().orderInfo, marked = { ...row(), source, orderCode: code };
@@ -100,6 +102,50 @@ describe('ECMS history', () => {
     }
     const unnamed = { ...fixture().orderInfo[0]!, vendorConfig: null, infoList: [{ ...row(), source: 'dc_PN_B2C_Maersk' }] };
     expect(parseEcmsExpress({ ...fixture(), orderInfo: [unnamed] }, NUMBER)).not.toHaveProperty('delivery_carrier');
+  });
+
+  it("leaves the recipient's ZIP code out of a UPS Mail Innovations barcode", () => {
+    const [order] = fixture().orderInfo;
+    const result = parseEcmsExpress({ ...fixture(), orderInfo: [{ ...order, vendorConfig: { name: 'UPS MI' },
+      infoList: [{ ...row(), source: 'dc_US_UPS_MI', orderCode: '4201234592612999985431100000000011' }] }] }, NUMBER);
+    expect(result).toMatchObject({ delivery_carrier: 'ups', delivery_tracking_number: '92612999985431100000000011' });
+    expect(JSON.stringify(result)).not.toContain('12345');
+  });
+
+  it("keeps SpeedX's words for where the parcel was left, and no other partner's words", () => {
+    const data = fixture();
+    data.orderInfo[0]!.baseInfo.customDescription = data.orderInfo[0]!.infoList[0]!.customDescription = 'Delivered. Position: Front door';
+    const result = parseEcmsExpress(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered. Position: Front door' });
+    expect(result.events![0]).toMatchObject({ description: 'Delivered. Position: Front door', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ delivery_note: 'Front door' });
+    expect(viewerText(result)).not.toContain('Front door');
+    data.orderInfo[0]!.infoList[0]!.customDescription = 'PRIVATE. Position: Front door';
+    expect(parseEcmsExpress(data, NUMBER).events![0]!.description).toBe('Shipment delivered to customer');
+  });
+
+  it("names the courier of the newest round from the partner's words, and no branch's phone or other words", () => {
+    const data = fixture();
+    const read = (...words: string[]) => {
+      data.orderInfo[0]!.infoList = words.map(customDescription => ({ ...row(), eventCode: 'EVENT_302', eventDescription: 'Shipment is out for delivery.', customDescription }));
+      return parseEcmsExpress(data, NUMBER);
+    };
+    const result = read('派件中 派件人:示例員', '派件中 派件人:另一員');
+    expect(result).toMatchObject({ courier_name: '示例員' });
+    expect(viewerText(result)).not.toMatch(/示例員|另一員/);
+    for (const words of ['派件中', '派件中 派件人:', '派件中 派件人:0200000000', '已到達派件人:示例員']) expect(read(words), words).not.toHaveProperty('courier_name');
+  });
+
+  it('names the shop the manifest announces the parcel from, and none when it names none', () => {
+    const data = fixture();
+    const manifest = { ...row(), eventCode: 'EVENT_104', eventDescription: 'Virtual Manifest has been received' };
+    const sender = (customDescription: string) => {
+      data.orderInfo[0]!.infoList[2] = { ...manifest, customDescription };
+      return parseEcmsExpress(data, NUMBER).sender_name;
+    };
+    expect(sender('Amazon的发货预报已收到，正在等待货物到达我们的始发站仓库')).toBe('Amazon');
+    expect(sender('发货预报已收到，正在等待货物到达我们的始发站仓库')).toBeUndefined();
+    expect(sender('PRIVATE')).toBeUndefined();
   });
 
   it("reads DPD Switzerland's arrival at its depot as such, not as ECMS's round", () => {

@@ -156,6 +156,7 @@ export function parseXlcourier(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
+    ...(stage === 'delivered' && scanned!.time ? { delivered_at: scanned!.time } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),

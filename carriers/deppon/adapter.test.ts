@@ -1,5 +1,6 @@
 import { createDecipheriv } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DEPPON_TRACKING_API, DepponTracker, normalizeDepponNumber, parseDeppon } from './adapter.js';
 import { depponPuzzleOffset } from './challenge.js';
 import { depponStage, statusMap } from './status.js';
@@ -29,6 +30,7 @@ describe('Deppon history', () => {
     ]);
     expect(result.events?.map(event => event.description)).toEqual(['已签收，签收人：示例前台', '正在派送 联系电话：13900000000', '到达转运中心']);
     expect(result).toMatchObject({ signed_by: '示例前台', receiver_name: 'Jane Example', receiver_address: '示例市示例路1号' });
+    expect(viewerText(result)).not.toMatch(/示例前台|Jane Example|示例路1号/);
     const wrong = shipment(); wrong.result.billNo += '0';
     expect(() => parseDeppon(wrong, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
@@ -42,11 +44,41 @@ describe('Deppon history', () => {
     const door = scan('SIGNED', '正常签收，经收货人同意，此件放置在家门口');
     expect(door).toMatchObject({ current_stage: 'delivered', last_status_text: '正常签收，经收货人同意，此件放置在家门口' });
     for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(door).not.toHaveProperty(field);
+    expect(door).toMatchObject({ delivery_note: '家门口' });
+    expect(viewerText(door)).not.toContain('家门口');
     expect(scan('SIGNED', '已签收，签收人：已签收')).not.toHaveProperty('signed_by');
     // A scan without a known code is staged by its words, not by the people it names.
     const failed = scan('NEW_TYPE', '新状态，收件人：Jane Example，联系电话：13900000000');
     expect(failed).toMatchObject({ status: 'unknown', receiver_name: 'Jane Example', last_status_text: '新状态，收件人：Jane Example，联系电话：13900000000' });
     expect(failed).not.toHaveProperty('signed_by');
+  });
+
+  it('names the courier and their phone from the sentences of a round, and not the branch or a phone alone', () => {
+    const read = (...sentences: string[]) => {
+      const value = shipment();
+      value.result.tracks = sentences.map((contentNoLinkLabel, index) => ({ operateTime: `2026-03-12 1${9 - index}:30:00`, opreateType: 'SENT_SCAN', contentNoLinkLabel }));
+      return parseDeppon(value, NUMBER);
+    };
+    const BRANCH = '也可联系网点（电话：13000000002）或网点负责人（电话:13000000003）';
+    for (const [sentence, courier_phone] of [
+      [`快件交给示例员（电话:16600000001），稍后为您派送，166号段为德邦快递员专属号码，请放心接听。${BRANCH}`, '16600000001'],
+      ['快递员000000+示例员已电话联系收货人确认派送事宜，如有其他需求可呼叫快递员（电话:16600000001）。', '16600000001'],
+      ['准备派送，快递小哥正在网点理货装车，准备派件，派件员：示例员，电话：16600000001', '16600000001'],
+      ['您的快件正在派送中，请您准备签收（快递员：示例员，联系电话：+8616600000001，营业部电话：13000000002）。', '+8616600000001'],
+      ['收方客户拒收：示例原因,快递员:示例员,电话:16600000001', '16600000001'],
+    ] as const) {
+      // An older round had another courier.
+      const result = read(sentence, '准备派件，派件员：另一员，电话：16600000009');
+      expect(result, sentence).toMatchObject({ courier_name: '示例员', courier_phone });
+      expect(viewerText(result), sentence).not.toMatch(/示例员|16600000001/);
+    }
+    const unphoned = read('准备派件，派件员：示例员，电话：');
+    expect(unphoned).toMatchObject({ courier_name: '示例员' });
+    expect(unphoned).not.toHaveProperty('courier_phone');
+    for (const sentence of ['正在派送 联系电话：13900000000', `请放心接听。${BRANCH}`, '可联系快递员将包裹放置指定地点']) {
+      expect(read(sentence), sentence).not.toHaveProperty('courier_name');
+      expect(read(sentence), sentence).not.toHaveProperty('courier_phone');
+    }
   });
 
   it('gives the site or the town of a scan, and the carrier that goes on under its own waybill', () => {
@@ -153,6 +185,15 @@ describe('Deppon history', () => {
     expect(read(track('2026-03-13 09:00:00', 'OPERATETRACK', '此单换新单号退回新网点中，请耐心等待。新单号为：DPK000000000002'),
       track('2026-03-12 09:00:00', 'SIGNED', '正常签收'), arrival)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(read(track('2026-03-12 09:00:00', 'NEW_TYPE', '新状态'), arrival)).toMatchObject({ current_stage: 'in_transit', last_status_text: '新状态' });
+  });
+
+  it('dates the delivery by its scan, when the scan is an instant', () => {
+    const value = shipment(); const { tracks } = value.result as { tracks: Record<string, unknown>[] };
+    expect(parseDeppon(value, NUMBER)).not.toHaveProperty('delivered_at');
+    Object.assign(tracks[0]!, { operateTime: Date.UTC(2026, 2, 12, 7, 30) });
+    expect(parseDeppon(value, NUMBER)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-12T07:30:00Z' });
+    tracks.shift(); tracks[0]!.operateTime = Date.UTC(2026, 2, 12, 1, 20);
+    expect(parseDeppon(value, NUMBER)).not.toHaveProperty('delivered_at');
   });
 
   it("reads the tracker's delivery forecast as the parcel's estimate, not a scan", () => {

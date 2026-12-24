@@ -29,6 +29,8 @@ const UTC_PARTNERS: ReadonlyMap<string, RegExp> = new Map([
 const PLACE = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’()&/#-]{0,79}$/u;
 // Scans where the partner's own words say who took the parcel, or why nobody did.
 const AT_ADDRESS: readonly Stage[] = ['delivered', 'failed_attempt', 'returned'];
+// Who took the parcel, in the partner's words on its delivery.
+const TAKEN_BY = [/\b(?:signed(?: for)?|received|accepted|collected) by\b[\s:]*(\p{L}[^,;()]*)/iu, /\bdelivered to (\p{L}[^,;()]*), signed\b/iu];
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -164,6 +166,7 @@ export function parseApcPostalLogistics(payload: unknown, raw: string): CarrierR
   const newest = events[0]!;
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const taker = clean(TAKEN_BY.map((words) => words.exec(delivered?.original_description ?? '')?.[1]).find(Boolean), 120).replace(/[\s.]+$/, '');
   // The page shows the estimate until the parcel arrives.
   const settled = (stage && FINAL.includes(stage)) || payload.hasArrived === true;
   const from = settled ? null : estimatedDay(payload.estimatingDeliveryTimeFrom);
@@ -182,6 +185,7 @@ export function parseApcPostalLogistics(payload: unknown, raw: string): CarrierR
     ...(from && to && from < to ? { expected_delivery_from: from } : {}),
     ...(service ? { service_name: service } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(partner && partner !== CARRIER ? { delivery_carrier: partner } : {}),
     ...(delivery ? { delivery_tracking_number: delivery } : {}),

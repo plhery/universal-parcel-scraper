@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, XLCOURIER_API, XlcourierTracker, xlcourierLookupUrl } from './adapter.js';
 import { normalizeXlcourierNumber, parseXlcourier, xlcourierLocation, xlcourierWording } from './parser.js';
 import { statusMap, xlcourierStage } from './status.js';
@@ -64,7 +65,7 @@ describe('XLCourier HTTP adapter', () => {
     // The failed attempt keeps its reason and the phone to call.
     expect(result.events![3]).toMatchObject({ description: 'Unfortunately, we were unable to deliver your parcel. Reason: No answer at the address, call 07000 000000 to rearrange' });
     expect(result.receiver_address).toBe('1 Sample Street\nSampleton\nSAMPLE COUNTY England SA1 1AA GB');
-    expect(JSON.stringify({ ...result, receiver_address: null })).not.toMatch(/Sample (?:Street|Road)|Sampleton|SA1 1AA/);
+    expect(viewerText(result)).not.toMatch(/Sample (?:Street|Road)|Sampleton|SA1 1AA/);
   });
 
   it('reads a parcel that left the hub as in transit, the later of two scans on one clock first', () => {
@@ -84,6 +85,7 @@ describe('XLCourier HTTP adapter', () => {
       expect(german.events!.at(-1)).toMatchObject({ local_time: '2026-05-11T22:03:17', time: '2026-05-11T22:03:17+02:00',
         time_zone: 'Europe/Berlin', time_zone_basis: 'destination' });
     }
+    expect(parseXlcourier(changed('delivered', (data) => { data.postcode = '10115'; }), DELIVERED).delivered_at).toBe('2026-03-09T13:26:45+01:00');
     for (const postcode of ['AB12CD', 'AB1 2CD']) {
       const british = parseXlcourier(changed('in-transit', (data) => { data.postcode = postcode; }), IN_TRANSIT);
       expect(british).toMatchObject({ destination_country: 'GB', last_update: null, last_update_local: '2026-05-13T06:12:00' });

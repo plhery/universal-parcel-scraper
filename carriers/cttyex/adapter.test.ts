@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CTTYEX_API, CttyexTracker } from './adapter.js';
 import { normalizeCttyexNumber, parseCttyex } from './parser.js';
 import { cttyexStage, statusMap } from './status.js';
@@ -67,12 +68,20 @@ describe('CTTYEX HTTP adapter', () => {
       current_stage_source: 'carrier_map', last_update: '2026-04-02T14:20:10+08:00', destination_country: 'FR' });
   });
 
+  it('reads who took the parcel from its delivery, for its owner alone', () => {
+    const result = parseCttyex(changed('in-transit', (item) => {
+      item.details.unshift({ create_time: '2026-03-23 09:45:00', content: 'Sample Town, 00000, Delivered, signed by A SAMPLE PERSON' });
+    }), IN_TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'A SAMPLE PERSON' });
+    expect(viewerText(result)).not.toContain('A SAMPLE PERSON');
+  });
+
   it('reads a wording the map does not list on Beijing time too', () => {
     const result = parseCttyex(changed('in-transit', (item) => {
       item.details.unshift({ create_time: '2026-03-23 09:45:00', content: 'Package delivered to the recipient' }, { create_time: '2026-03-22 18:00:00', content: 'Synthetic note' });
     }), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_update: '2026-03-23T09:45:00+08:00' });
+      last_update: '2026-03-23T09:45:00+08:00', delivered_at: '2026-03-23T09:45:00+08:00' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events!.slice(0, 3)).toEqual([
       { time: '2026-03-23T09:45:00+08:00', description: 'Package delivered to the recipient', stage: 'delivered', stage_source: 'wording:language' },

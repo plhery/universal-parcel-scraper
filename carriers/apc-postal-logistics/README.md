@@ -45,7 +45,8 @@ post. Tracked through the lookup its tracker page makes.
 - Places are kept as the tracker gives them, a street or a postcode included, except the label's,
   which can be the sender's.
 - The partner's free text on a scan (`carrierMetaDescription`) is its `original_description`. On a
-  delivery, an attempt or a return it also follows APC's wording in brackets.
+  delivery, an attempt or a return it also follows APC's wording in brackets, and whoever the
+  delivery's text names is `signed_by`.
 - The estimate window is kept as calendar days in UTC, as the page shows it, until the parcel
   arrives.
 - The reply's recipient address ends with a country code, read as the destination country;
@@ -55,7 +56,7 @@ post. Tracked through the lookup its tracker page makes.
 ## Limitations
 
 - No delivery time, except from Hermes and DAI Post: the other partners' deliveries have no instant.
-- No weight or sender. Who took the parcel is only in the partner's words.
+- No weight or sender.
 
 ## Numbers
 

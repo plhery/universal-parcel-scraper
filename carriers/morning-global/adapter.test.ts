@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MORNING_GLOBAL_ACTION, MORNING_GLOBAL_API, MORNING_GLOBAL_PAGE, MorningGlobalTracker } from './adapter.js';
 import { morningGlobalWording, normalizeMorningGlobalNumber, parseMorningGlobal, parseMorningGlobalNonce } from './parser.js';
 import { morningGlobalMappedStage, morningGlobalStage, statusMap } from './status.js';
@@ -94,9 +95,17 @@ describe('Morning Global HTTP adapter', () => {
       ['2026-05-08T16:05:00+08:00', 'HK', 'Order Created', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !(event.time && event.local_time))).toBe(true);
-    // The signatory is read; the origin, reference, weight, pieces and estimate stay out.
+    // The signatory is read; the origin, reference, weight, pieces and a delivered parcel's estimate stay out.
     expect(result).toMatchObject({ signed_by: 'Sample Person' });
     expect(JSON.stringify(result)).not.toMatch(/Sample Origin|SAMPLEREF|1\.25|2026-05-20/i);
+  });
+
+  it('names an estimate it cannot read yet, until the parcel is delivered', () => {
+    expect(parseMorningGlobal(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('unread_estimates');
+    const estimated = changed('in-transit', (result) => Object.assign(result, { estimated_delivery: '12-14 Jul' }));
+    expect(parseMorningGlobal(estimated, IN_TRANSIT)).toMatchObject({ expected_delivery: null,
+      unread_estimates: ['estimated_delivery'], unread_estimate_values: { estimated_delivery: '12-14 Jul' } });
+    expect(parseMorningGlobal(fixture('delivered'), DELIVERED)).not.toHaveProperty('unread_estimates');
   });
 
   it('keeps a wall clock whose named offset the country’s own clock did not have then', () => {
@@ -135,6 +144,17 @@ describe('Morning Global HTTP adapter', () => {
     ]);
     // The destination is not a country, so the arrival scan's country stands.
     expect(result).toMatchObject({ destination_country: 'US' });
+  });
+
+  it('reads who signed from the delivery’s words when the summary leaves it empty, for the owner alone', () => {
+    const worded = (description: string) => parseMorningGlobal(changed('delivered', (shipment) => {
+      Object.assign(shipment, { signed_by: '' });
+      Object.assign(shipment.events.at(-1)!, { description });
+    }), DELIVERED);
+    const signed = worded('Delivered, signed by: Sample Person, 07000 000000');
+    expect(signed).toMatchObject({ signed_by: 'Sample Person', last_status_text: 'Delivered, signed by: Sample Person, 07000 000000' });
+    expect(viewerText(signed)).not.toContain('Sample Person');
+    expect(worded('Delivered')).not.toHaveProperty('signed_by');
   });
 
   it('reads a history listed newest first in that order', () => {

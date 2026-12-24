@@ -59,11 +59,26 @@ const EMPTY_PHONE = /[（(](?:联系|部门)?电话\s*[:：]\s*[）)]|[，,]\s*(
 // Who signed for the parcel: "签收人：<name>", "此件已由本人签收" (the recipient in person).
 const SIGNER = [/签收人[：:]\s*([^，,。；;（()）【】]{1,60})/u, /此件已由([^，,。；;]{1,40}?)签收/u];
 const RECIPIENT = /收件人[：:]\s*([^，,。；;（()）【】]{1,60})/u;
+// Who is on the round and their phone, in the tracker's own sentences: "快件交给<name>（电话:<phone>），…为您派送",
+// "快递员<staff number>+<name>已电话联系收货人…呼叫快递员（电话:<phone>）" and "派件员：<name>，电话：<phone>". The phones of
+// the branch and of its manager come after them, under labels of their own.
+const COURIER = [
+  /快件交给([^，,。；;（()）【】\d]{1,40})(?:[（(]电话\s*[:：]\s*(\+?\d[\d-]{5,19})[）)])?[，,][^，,。]{0,20}为您派送/u,
+  /快递员\d+\+([^，,。；;（()）【】\d]{1,40}?)已电话联系(?:.*?呼叫快递员[（(]电话\s*[:：]\s*(\+?\d[\d-]{5,19})[）)])?/u,
+  /(?:快递员|派件员)\s*[:：]\s*([^，,。；;（()）【】\d]{1,40})(?:[，,]\s*(?:联系)?电话\s*[:：]\s*(\+?\d[\d-]{5,19}))?/u,
+];
+// Where a delivery left the parcel: "经收货人同意，此件放置在<place>".
+const LEFT_AT = /经收货人同意[，,]\s*此件放置在\s*([^，,。；;（()）【】]{1,60})/u;
 /** A name with a letter in it; a signature mark alone ("已签收") names nobody. */
 const named = (value: unknown): string => {
   const name = clean(value, 120);
   return /\p{L}/u.test(name) && !/^(?:已|正常)?签收$/u.test(name) ? name : '';
 };
+/** The person on the round a sentence names, and the phone it gives for them. */
+function courierIn(sentence: string): Pick<CarrierResult, 'courier_name' | 'courier_phone'> | undefined {
+  const [, name, phone] = COURIER.map(pattern => pattern.exec(sentence)).find(found => named(found?.[1])) ?? [];
+  return name ? { courier_name: named(name), ...(phone ? { courier_phone: phone } : {}) } : undefined;
+}
 /** The recipient's name or address on the shipment, left out unless it is text. */
 const recipientField = (value: unknown, max: number): string => (typeof value === 'string' ? clean(value, max) : '');
 
@@ -118,16 +133,19 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? SIGNER.map(pattern => named(pattern.exec(current!.description!)?.[1])).find(Boolean) : undefined;
+  const leftAt = stage === 'delivered' ? LEFT_AT.exec(current!.description!)?.[1]?.trim() : undefined;
   const receiver = recipientField(shipment.receiverName, 120) || events.map(event => named(RECIPIENT.exec(event.description!)?.[1])).find(Boolean);
   const address = recipientField(shipment.receiverAddress, 300);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
+    ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     // The tracker keeps its forecast on a cancelled order.
     expected_delivery: forecast && !['delivered', 'returned'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
       ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
     ...handoff(events.map(event => event.description!), number),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...events.map(event => courierIn(event.description!)).find(Boolean), ...(leftAt ? { delivery_note: leftAt } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LINHAN_API, LINHAN_PAGE, LinhanTracker } from './adapter.js';
 import { normalizeLinhanNumber, parseLinhan } from './parser.js';
 import { linhanActivity, linhanScan, linhanSignatory, linhanWords } from './scan.js';
@@ -51,9 +52,8 @@ describe('LinHan International HTTP adapter', () => {
   it('reads a parcel delivered abroad in the tracker’s order, with the towns as locations and every row on Beijing time', () => {
     const result = parseLinhan(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-05-14T13:42:10+08:00', expected_delivery: null, destination_country: 'DE' });
+      last_status_text: 'Delivered', last_update: '2026-05-14T13:42:10+08:00', delivered_at: '2026-05-14T13:42:10+08:00', expected_delivery: null, destination_country: 'DE' });
     expect(result).not.toHaveProperty('last_update_local');
-    expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.location, event.description, event.stage])).toEqual([
       // The rows abroad are on Beijing time too.
       ['2026-05-14T13:42:10+08:00', 'Sample Town, 00000', 'Delivered', 'delivered'],
@@ -98,7 +98,7 @@ describe('LinHan International HTTP adapter', () => {
       expect(result, content).toMatchObject({ last_update: '2026-06-04T06:20:00+08:00' });
       expect(result.events!.map((event) => event.time), content).toEqual(['2026-06-04T06:20:00+08:00', '2026-06-03T01:10:20+08:00']);
       expect(result, content).not.toHaveProperty('last_update_local');
-      expect(result, content).not.toHaveProperty('delivered_at');
+      expect(result.delivered_at, content).toBe(result.current_stage === 'delivered' ? '2026-06-04T06:20:00+08:00' : undefined);
     }
   });
 
@@ -109,6 +109,7 @@ describe('LinHan International HTTP adapter', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, signed by A SAMPLE PERSON', signed_by: 'A SAMPLE PERSON' });
     expect(result.events![0]).toMatchObject({ location: 'Sample Town, 00000', description: 'Delivered, signed by A SAMPLE PERSON', stage: 'delivered' });
+    expect(viewerText(result)).not.toContain('A SAMPLE PERSON');
     expect(parseLinhan(fixture('delivered'), DELIVERED)).not.toHaveProperty('signed_by');
     expect(linhanActivity('Delivered, received by A SAMPLE PERSON')).toBe('Delivered');
     expect(linhanSignatory('Delivered, signatory: A SAMPLE PERSON')).toBe('A SAMPLE PERSON');

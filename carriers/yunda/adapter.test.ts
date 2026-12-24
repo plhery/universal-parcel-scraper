@@ -8,6 +8,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { askedOnlyWhenNamed, outsideCountryLast } from '../../core/testing/recognition.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, YundaTracker } from './adapter.js';
 import { solveYundaSlider } from './challenge.js';
 import { normalizeYundaNumber, parseYunda } from './parser.js';
@@ -42,6 +43,9 @@ describe('Yunda domestic history', () => {
     rows(value).at(-2).trackRecord = '【示例市】快件已到达示例驿站，取件码：0-0-0000，请及时领取';
     const result = parseYunda(value, NUMBER);
     expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '示例人' });
+    expect(viewerText(result)).not.toContain('示例人');
+    // The code is of no use once the parcel is collected.
+    expect(result).not.toHaveProperty('pickup_code');
     expect(result.events?.slice(0, 2).map(event => event.original_description)).toEqual([
       '【示例市】您的快件已签收，签收人：示例人，如有疑问请联系派件员', '【示例市】快件已到达示例驿站，请及时领取']);
     for (const mark of ['签收人：已签收', '签收人是寄件人', '签收人：123']) {
@@ -53,6 +57,22 @@ describe('Yunda domestic history', () => {
       ['13000000000', undefined], ['130****0000', undefined], ['退回', undefined]] as const) {
       rows(value).at(-1).trackRecord = `【示例市】您的快件已投递，收件人：${taken}，如有疑问请电联快递员：示例员(13000000001)`;
       expect(parseYunda(value, NUMBER).signed_by, taken).toBe(name);
+    }
+  });
+
+  it('names the courier to call and their phone, and no phone of a station, the branch or complaints', () => {
+    const value = fixture();
+    const others = '网点电话：0000-00000000，投诉电话：13000000003';
+    rows(value).at(-1).trackRecord = `【代收点】您的快件已投递，如有疑问请电联代收点：13000000002，快递员：另一员(13000000004)，${others}`;
+    const result = parseYunda(value, NUMBER);
+    expect(result).toMatchObject({ courier_name: '另一员', courier_phone: '13000000004' });
+    expect(viewerText(result)).not.toMatch(/另一员|13000000004/);
+    // The newest scan that names one.
+    rows(value).at(-1).trackRecord = `您的快件已投递，${others}`;
+    expect(parseYunda(value, NUMBER)).toMatchObject({ courier_name: '示例员', courier_phone: '13000000001' });
+    for (const words of ['请联系派件员', '【代收点】快递员取出，提货点：示例花园1号柜', '请电联快递员：13000000001', others]) {
+      rows(value).at(-2).trackRecord = words;
+      expect(parseYunda(value, NUMBER), words).not.toHaveProperty('courier_name');
     }
   });
 
@@ -80,11 +100,15 @@ describe('Yunda domestic history', () => {
     // The code that releases it is no part of the address.
     last().trackRecord = '【代收点】您的快件已暂存至示例花园1号柜，地址：示例路1号 取件码：0-0-0000，请及时领取签收';
     expect(point()).toBe('示例花园1号柜\n示例路1号');
+    const waiting = normalizeCarrierResult(parseYunda(value, NUMBER));
+    expect(waiting.pickup_code).toBe('0-0-0000');
+    expect(viewerText(waiting)).not.toContain('0-0-0000');
     // A station's own notice in place of its address, and one that gives its hours and its address in brackets.
     last().trackRecord = '【代收点】您的快件已暂存至示例花园1号店，地址：快件已暂存至示例花园1号店示例驿站如有疑问请联系13000000000，请及时领取签收';
     expect(point()).toBe('示例花园1号店示例驿站');
     last().trackRecord = '【代收点】您的快件已暂存至示例小区服务站(08点00-19点00)(快件已暂存至示例小区示例店对面如有疑问请联系13000000000)，请及时领取签收，如有取件码问题';
     expect(point()).toBe('示例小区服务站\n示例小区示例店对面');
+    expect(parseYunda(value, NUMBER)).not.toHaveProperty('pickup_code');
     last().trackRecord = '【代收点】您的快件已暂存至示例小区服务站(示例路1号)，请及时领取签收';
     expect(point()).toBe('示例小区服务站\n示例路1号');
     last().trackRecord = '【代收点】您的快件已暂存至示例花园1号柜，地址：示例路1号，请及时领取签收';

@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, APC_API, ApcPostalLogisticsTracker } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { normalizeApcNumber, parseApcPostalLogistics } from './parser.js';
@@ -59,7 +60,7 @@ describe('APC Postal Logistics HTTP adapter', () => {
     const result = parseApcPostalLogistics(parcel('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered. (Delivered to Dana Sample, signed)', last_update: null, last_update_local: '2026-03-12T13:30:43', expected_delivery: null,
-      service_name: 'APC Priority DDU w/ DC', receiver_address: 'XX0 0XX', destination_country: 'GB', delivery_carrier: 'royal-mail',
+      service_name: 'APC Priority DDU w/ DC', receiver_address: 'XX0 0XX', signed_by: 'Dana Sample', destination_country: 'GB', delivery_carrier: 'royal-mail',
       delivery_tracking_number: PARTNER });
     // The partner's delivery clock is no instant.
     expect(result).not.toHaveProperty('delivered_at');
@@ -89,6 +90,17 @@ describe('APC Postal Logistics HTTP adapter', () => {
     expect(result.events!.filter((event) => event.original_description).map((event) => event.original_description))
       .toEqual(['Delivered to Dana Sample, signed', 'Item received at Example Parcel Hub']);
     expect(result.events!.every((event) => !('time' in event && 'local_time' in event))).toBe(true);
+  });
+
+  it('reads who took the parcel from the partner’s words on its delivery, for the owner alone', () => {
+    const words = (carrierMetaDescription: string | null) => {
+      const reply = parcel('delivered');
+      Object.assign(reply.events[0]!, { carrierMetaDescription });
+      return parseApcPostalLogistics(reply, DELIVERED);
+    };
+    expect(viewerText(words('Delivered to Dana Sample, signed'))).not.toMatch(/Dana Sample|XX0 0XX/);
+    expect(words('Parcel signed for by: Dana Sample (front desk).').signed_by).toBe('Dana Sample');
+    for (const none of [null, 'Delivered to the letterbox', 'Signed by: 1234']) expect(words(none), String(none)).not.toHaveProperty('signed_by');
   });
 
   it('keeps no sender’s place, reference, link or flag', () => {

@@ -146,8 +146,8 @@ function summaryCode(shipment: Record<string, unknown>): number | undefined {
  * The reply of the tracking page's `POST /cj-logistics-api/refactoring/cjpacket/track`
  * for one number. An unknown number is an empty list. The tracker also finds a
  * shipment by its forwarder's or its courier's number, so a shipment counts
- * only when its own CJ Packet number is the one asked. The merchant, the
- * order's references and the courier company's phone are never read.
+ * only when its own CJ Packet number is the one asked. The order's references
+ * and the courier company's phone are never read.
  */
 export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCjPacketNumber(raw);
@@ -188,9 +188,12 @@ export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   const code = summaryCode(shipment);
   const summary = code === undefined ? undefined : cjPacketSummary(code);
   const service = text(shipment, 'logisticsName', 80);
+  // The shop CJ sends the order for.
+  const shop = typeof shipment.shopName === 'string' ? clean(shipment.shopName, 80) : '';
   const country = text(shipment, 'destCountryCode', 8).toUpperCase();
   const facts = {
     ...(service ? { service_name: service } : {}),
+    ...(/\p{L}/u.test(shop) ? { sender_name: shop } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...handoff(shipment, events, number),
   };
