@@ -78,8 +78,8 @@ function placeOf(text: string): string {
 
 /**
  * The values of the shipment's summary by their labels. It also gives the
- * shipper's bill of lading number, the day the order came in and the delivery
- * address's town and ZIP code; they are read only to bind the reply.
+ * shipper's bill of lading number and the day the order came in, which are read
+ * only to bind the reply, and the delivery address's town, state and ZIP code.
  */
 function summary($: CheerioAPI): Map<string, string> {
   const values = new Map<string, string>();
@@ -206,6 +206,8 @@ export function parseAmHomeDelivery(html: string, raw: string): CarrierResult {
   // A summary ahead of every row is the current state, without a clock.
   const current = fromSummary ? undefined : events[0];
   const stage = decided?.stage;
+  // The page gives the delivery's town, state and ZIP code, never its street.
+  const address = values.get('Delivery Order Address') ?? '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
@@ -214,6 +216,7 @@ export function parseAmHomeDelivery(html: string, raw: string): CarrierResult {
     ...(current ? { last_update_local: current.local_time } : {}),
     ...(stage && FINAL.has(stage) ? { expected_delivery: null }
       : estimate(clean($('#info-delivery .info-data').first().text(), 120))),
+    ...(PLACE.test(address) ? { receiver_address: address } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

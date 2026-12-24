@@ -12,6 +12,7 @@ import { adapter, AM_HOME_DELIVERY_LOOKUP, AmHomeDeliveryTracker, amHomeDelivery
 import { normalizeAmHomeDeliveryNumber, parseAmHomeDelivery } from './parser.js';
 import { amHomeDeliveryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '30000017';
 const DELIVERED_BOL = '7999980';
@@ -67,7 +68,7 @@ describe('AM Home Delivery HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'am-home-delivery', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivered history newest first as wall clocks, at towns, without the products, the address or the bill of lading', () => {
+  it('reads a delivered history newest first as wall clocks, at towns, with the delivery’s town and without the products or the bill of lading', () => {
     const result = parseAmHomeDelivery(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -86,7 +87,9 @@ describe('AM Home Delivery HTTP adapter', () => {
       ['2026-03-03T00:05:00', 'Received in Consolidation Center', 'accepted', 'Sample Township, New Jersey'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/80999|80998|08999|7999980|SOFA|Sofa|LIFTGATE|example\.com|555|2026-03-02/);
+    expect(result.receiver_address).toBe('Sampleford, Colorado 80999');
+    expect(viewerText(result)).not.toMatch(/80999/);
+    expect(JSON.stringify(result)).not.toMatch(/80998|08999|7999980|SOFA|Sofa|LIFTGATE|example\.com|555|2026-03-02/);
   });
 
   it('reads an in-transit history, its range of days as the estimate, and a row without a place', () => {
@@ -101,7 +104,9 @@ describe('AM Home Delivery HTTP adapter', () => {
       ['2026-03-14T12:04:00', 'Received in Consolidation Center', 'accepted', 'Sample Junction, New Jersey'],
       ['2026-03-13T16:32:00', 'Pickup Notification Received', 'registered', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Harbor|02999|08998|70022|Fridge/);
+    expect(result.receiver_address).toBe('Sample Harbor, Massachusetts 02999');
+    expect(viewerText(result)).not.toMatch(/Sample Harbor|02999/);
+    expect(JSON.stringify(result)).not.toMatch(/08998|70022|Fridge/);
     // An appointment's window is read as its day; a list oldest first is turned round.
     const appointment = parseAmHomeDelivery(edit('in-transit', (page) => page
       .replace('17-Mar-2026 to 24-Mar-2026', '18-Mar-2026 at 11:30:00 - 18-Mar-2026 at 15:30:00')), IN_TRANSIT);
@@ -155,7 +160,10 @@ describe('AM Home Delivery HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'Order Received Pending Pickup', last_update: null, expected_delivery: null, summary_only: true, events: [] });
     expect(result).not.toHaveProperty('last_update_local');
-    expect(JSON.stringify(result)).not.toMatch(/30000999|Sample Hills|30999|Washer|Washing/);
+    expect(result.receiver_address).toBe('Sample Hills, Georgia 30999');
+    // An address of another shape is left out.
+    expect(parseAmHomeDelivery(edit('pending', (page) => page.replace('Sample Hills, Georgia 30999', ',')), PENDING)).not.toHaveProperty('receiver_address');
+    expect(JSON.stringify(result)).not.toMatch(/30000999|Washer|Washing/);
     // Wording no map or rule stages is kept as the status, without a stage.
     const other = parseAmHomeDelivery(edit('pending', (page) => page.replace('Order Received Pending Pickup', 'Sample Note')
       .replace('<li class="actual">', '<li>')), PENDING);

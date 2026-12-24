@@ -41,12 +41,13 @@ delivery estimate and the scan history. Tracked through the page its tracking fo
 - Until the delivery, the estimate is the appointment's day, or the range of days the page
   shows before one. The appointment's hours name no zone and are not kept.
 - A row's place keeps its town and state without the ZIP code; a place reading `In Transit`
-  names none. The delivery address's town and ZIP code, the bill of lading number, the products
-  and the day the order came in are not kept. The page's issue form is never used.
+  names none. The delivery's town, state and ZIP code are the recipient's address; the page gives
+  no street. The bill of lading number, the products and the day the order came in are not kept.
+  The page's issue form is never used.
 
 ## Limitations
 
-- No sender, recipient, signature, proof of delivery or weight: the page shows none.
+- No sender, recipient's name, signature, proof of delivery or weight: the page shows none.
 - A number reaches the adapter when it is filed under AM Home Delivery or opened from its link:
   no rule claims its numbers, so preflight does not ask it.
 - The current page does not hold the older tracker's seven-digit PRO numbers and reads such a
