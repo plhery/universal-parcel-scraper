@@ -50,15 +50,15 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "sender_name",
+      "recipient_address",
+      "signatory",
+      "weight"
     ],
     "discarded": [
       "pieces",
-      "weight",
-      "sender_name",
-      "recipient_address",
       "office_contact_details",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

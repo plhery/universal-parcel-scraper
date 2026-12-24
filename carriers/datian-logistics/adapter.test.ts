@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { DatianTracker } from './adapter.js';
 import { DATIAN_FORM, DATIAN_PAGE, normalizeDatianNumber, parseDatian } from './parser.js';
 import { statusMap } from './status.js';
@@ -24,7 +25,17 @@ describe('DTW Logistics guest adapter', () => {
       last_update_local: '2026-11-17T13:59:53', last_status_text: '派送完成 · 昆明' });
   });
 
-  it('keeps steps, stations and local clocks without the sender, recipient, agent, signatory or landmarks', () => {
+  it('reads the sender’s company, the recipient’s address, the weight and who signed', () => {
+    const filled = (signer: string) => page('delivered.html')
+      .replace(/(<\/a>\s*<\/td>\s*<td>)[^<]+/, '$1示例公司').replace(/(收货人地址：<\/td>\s*<td[^>]*>)[^<]+/, '$1示例省示例市示例路1号')
+      .replace(/(<td>派送完成<\/td>\s*<td>)[^<]*/, `$1${signer}`);
+    const result = parseDatian(filled('示例人'), DELIVERED);
+    expect(result).toMatchObject({ sender_name: '示例公司', receiver_address: '示例省示例市示例路1号', weight_kg: 300, signed_by: '示例人' });
+    expect(viewerText(result)).not.toMatch(/示例人|示例路/);
+    expect(parseDatian(filled(''), DELIVERED)).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps steps, stations and local clocks without the agent or landmarks', () => {
     const result = parseDatian(page('delivered.html'), DELIVERED);
     expect(result.events).toHaveLength(40);
     expect(result.events!.slice(0, 3).map(event => [event.local_time, event.provider_code, event.location, event.stage])).toEqual([
@@ -36,7 +47,7 @@ describe('DTW Logistics guest adapter', () => {
     // Single-digit hours are padded.
     expect(result.events!.find(event => event.location === '杭州市')).toMatchObject({ local_time: '2026-11-12T08:56:38', provider_code: '货物在途' });
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/张新浩|马慧萍|明月|工会|方向|\d{7,}/);
+    expect(JSON.stringify(result)).not.toMatch(/大田客服|方向|\d{7,}/);
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {

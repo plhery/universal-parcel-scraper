@@ -12,7 +12,11 @@ export const DATIAN_FORM = 'https://owtrack.dtw.com.cn/';
 /** The page the form redirects a waybill to. */
 export const DATIAN_PAGE = `${DATIAN_FORM}CustomerScanQuery2023.aspx`;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
-const ROW = /<tr>\s*<td>([^<]{1,40})<\/td>\s*<td>(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):([0-5]\d):([0-5]\d)<\/td>\s*<td>([^<]{0,80})<\/td>\s*<td>([^<]{0,80})<\/td>\s*<td>[^<]{0,80}<\/td>\s*<td class="TextLeft">[^<]{0,400}<\/td>\s*<\/tr>/g;
+const ROW = /<tr>\s*<td>([^<]{1,40})<\/td>\s*<td>(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):([0-5]\d):([0-5]\d)<\/td>\s*<td>([^<]{0,80})<\/td>\s*<td>([^<]{0,80})<\/td>\s*<td>([^<]{0,80})<\/td>\s*<td class="TextLeft">[^<]{0,400}<\/td>\s*<\/tr>/g;
+
+// The summary row after its waybill: the sender's company, the pickup time, the pieces and the weight.
+const SUMMARY = /id="rWaybill_LinkButton1_\d+"[^>]*>[^<]*<\/a>\s*<\/td>\s*<td>([^<]{0,120})<\/td>\s*<td>[^<]{0,40}<\/td>\s*<td>[^<]{0,20}<\/td>\s*<td>\s*(?:(\d{1,6}(?:\.\d{1,3})?)KG)?/i;
+const ADDRESS = /<td>收货人地址：<\/td>\s*<td[^>]*>([^<]{1,200})<\/td>/;
 
 /** DTW and twelve digits, as Datian's waybills and the ones kuaidi.com lists are. */
 export function normalizeDatianNumber(raw: string): string {
@@ -28,8 +32,8 @@ export function datianLookupUrl(number: string): string {
 /**
  * The tracker's page for one waybill: a summary table naming it, then its scans, newest first,
  * on China wall clocks. The summary must name the whole waybill asked. A row's step, such as
- * 货物进站, is its code and the station its location. The sender, the recipient's address, the
- * customer service agent, the signatory and the truck positions in the remarks are left out.
+ * 货物进站, is its code and the station its location. The customer service agent, the pieces and
+ * the truck positions in the remarks are left out.
  */
 export function parseDatian(html: string, raw: string): CarrierResult {
   const number = normalizeDatianNumber(raw);
@@ -45,13 +49,15 @@ export function parseDatian(html: string, raw: string): CarrierResult {
   const rows = [...table.matchAll(ROW)];
   if (rows.length > 1000 || rows.length !== (table.match(/<tr>/g)?.length ?? 0) - 1) throw new SchemaError(PROVIDER, 'DTW returned an invalid scan row');
   const events: CarrierEvent[] = [], seen = new Set<string>();
-  for (const [, waybill, year, month, day, hour, minute, second, station, step] of rows) {
+  let signer = '';
+  for (const [, waybill, year, month, day, hour, minute, second, station, step, signatory] of rows) {
     if (waybill!.trim().toUpperCase() !== number) throw new SchemaError(PROVIDER, 'DTW returned a scan of another waybill');
     const date = calendarDay(+year!, +month!, +day!);
     if (!date || +hour! > 23) throw new SchemaError(PROVIDER, 'DTW returned an invalid scan time');
     const description = textFromHtml(step, 80), location = textFromHtml(station, 80);
     if (!description) continue;
     const stage = datianStage(description);
+    if (stage === 'delivered') signer ||= textFromHtml(signatory, 80);
     const event: CarrierEvent = { local_time: `${date}T${hour!.padStart(2, '0')}:${minute}:${second}`, description, provider_code: description,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
@@ -62,7 +68,11 @@ export function parseDatian(html: string, raw: string): CarrierResult {
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof datianStage>;
+  const [, company, kilos] = SUMMARY.exec(html) ?? [];
+  const sender = textFromHtml(company ?? '', 120), address = textFromHtml(ADDRESS.exec(html)?.[1] ?? '', 200), weight = Number(kilos);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.location ? `${newest.description} · ${newest.location}` : newest.description,
-    last_update: null, last_update_local: newest.local_time, events: events.slice(0, 300) };
+    last_update: null, last_update_local: newest.local_time,
+    ...(sender ? { sender_name: sender } : {}), ...(address ? { receiver_address: address } : {}), ...(weight ? { weight_kg: weight } : {}),
+    ...(stage === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}), events: events.slice(0, 300) };
 }

@@ -18,8 +18,8 @@ landmark as a remark.
 
 ## Limitations
 
-The sender, the recipient's address, the customer service agent, pieces, weight, the signatory,
-the delivery images and the truck's landmarks are left out.
+The page names the sender's company, the recipient's address and who signed, but not the recipient.
+The customer service agent, the pieces, the delivery images and the truck's landmarks are left out.
 
 ## Testing
 
