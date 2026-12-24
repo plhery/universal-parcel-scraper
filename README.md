@@ -13,7 +13,7 @@ The engine behind [Peek](https://peektracker.com) ([GitHub](https://github.com/p
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 <!-- GENERATED:summary -->
-**5,500+ carriers** through **3339 dedicated adapters** and **5 universal fallbacks**
+**5,500+ carriers** through **3338 dedicated adapters** and **5 universal fallbacks**
 
 <sub>5545 catalog entries · 224 countries represented</sub>
 <!-- /GENERATED:summary -->

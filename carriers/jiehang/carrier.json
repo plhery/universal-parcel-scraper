@@ -34,8 +34,7 @@
   ],
   "portal": {
     "searchUrl": "https://xt.jiehang.net/WebTrack",
-    "helpUrl": "https://www.jiehang.net/index.php/about/11",
-    "canaryUrl": "https://www.jiehang.net/",
+    "canaryUrl": "https://xt.jiehang.net/WebTrack",
     "shows": [
       "status",
       "history",

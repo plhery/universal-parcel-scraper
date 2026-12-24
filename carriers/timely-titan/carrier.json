@@ -24,51 +24,16 @@
   "timezone": "Europe/Amsterdam",
   "tracking": {
     "mode": "automatic",
-    "adapter": "timely-titan",
-    "steps": [
-      "direct",
-      "retry"
-    ],
-    "localClocks": true
+    "adapter": "universal",
+    "steps": []
   },
-  "capabilities": [
-    "history",
-    "location",
-    "delivery_tracking_number"
-  ],
+  "capabilities": [],
   "portal": {
-    "url": "https://timelytitan.com/tracking.html?number={trackingNumber}",
-    "searchUrl": "https://timelytitan.com/tracking.html",
-    "helpUrl": "https://timelytitan.com/contact.html",
-    "canaryUrl": "https://timelytitan.com/tracking.html",
-    "shows": [
-      "history",
-      "location",
-      "signatory",
-      "driver_name",
-      "contact_details",
-      "delivery_tracking_number"
-    ],
-    "scraped": [
-      "history",
-      "location",
-      "delivery_tracking_number",
-      "signatory"
-    ],
-    "discarded": [
-      "driver_name",
-      "contact_details"
-    ],
-    "unavailable": [
-      "eta",
-      "provider_code",
-      "offset_timestamps",
-      "weight",
-      "service_name",
-      "destination_country",
-      "proof_of_delivery",
-      "delivery_partner"
-    ]
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
   },
   "links": [
     {

@@ -3530,10 +3530,6 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'suto-logistics', number: '8000000000000',
     route: /^https:\/\/www\.sut56\.com\/service-query\?no=8000000000000$/,
     marker: /我要查询|未查到信息/ },
-  // The page fills its form with `?number=` and says when it has no such parcel.
-  { carrier: 'timely-titan', number: 'TT2600000000017CN',
-    route: /^https:\/\/timelytitan\.com\/tracking\.html\?number=TT2600000000017CN$/,
-    marker: /tracking not found|TimelyTitan All rights reserved/ },
   // The tracking page serves the parcel at its number's address and says when it has none.
   { carrier: 'starlinks-global', number: 'ASO1004GB04198255001',
     route: /^https:\/\/starlinks\.app\/track\/ASO1004GB04198255001$/,

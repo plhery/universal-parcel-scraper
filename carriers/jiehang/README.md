@@ -2,11 +2,12 @@
 
 Jiehang International Logistics (杰航国际物流), based in Shenzhen since 2005, ships online
 sellers' orders from China to their buyers on its own lines, takes stock to Amazon's warehouses,
-resells international express and runs overseas warehouses. Its site is jiehang.net.
+resells international express and runs overseas warehouses. Its site was jiehang.net, which opens
+its host's page for expired sites now, so the catalog gives no help page. The tracker still answers.
 
 ## How it works
 
-Its tracker at xt.jiehang.net, the only one the site links, is a tenant of the Kingtrans (金创)
+Its tracker at xt.jiehang.net, the only one the site linked, is a tenant of the Kingtrans (金创)
 forwarder platform, read by the shared client in [kingtrans.ts](../yinghui/kingtrans.ts) with
 Jiehang's host:
 

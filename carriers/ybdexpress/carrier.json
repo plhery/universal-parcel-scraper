@@ -35,7 +35,7 @@
     "offset_timestamps"
   ],
   "portal": {
-    "canaryUrl": "https://www.ybdexpress.com/",
+    "noOfficialPage": "down",
     "shows": [
       "status",
       "history",

@@ -21,8 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://jupitercourier.co.in/track",
-    "canaryUrl": "https://jupitercourier.co.in/",
+    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

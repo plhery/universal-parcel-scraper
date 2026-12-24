@@ -2,7 +2,7 @@
 
 Welight parcels use enabled universal providers. There is no dedicated adapter.
 
-Welight (威来特) is a Shenzhen forwarder in Longhua with a Tokyo branch, running a Japan line for Amazon FBA first-leg freight, small parcels across Japan and a Japanese overseas warehouse. Track123 lists it as Welight, with its site, www.welight-exp.com.
+Welight (威来特) is a Shenzhen forwarder in Longhua with a Tokyo branch, running a Japan line for Amazon FBA first-leg freight, small parcels across Japan and a Japanese overseas warehouse. Track123 lists it as Welight, with its site, www.welight-exp.com, which is suspended, so the catalog gives no help page.
 
 ## Numbers
 

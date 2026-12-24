@@ -77775,9 +77775,8 @@
       "adapter": "jiehang",
       "localClocks": true
     },
-    "canaryUrl": "https://www.jiehang.net/",
+    "canaryUrl": "https://xt.jiehang.net/WebTrack",
     "trackingSearchUrl": "https://xt.jiehang.net/WebTrack",
-    "helpUrl": "https://www.jiehang.net/index.php/about/11",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80953,8 +80952,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://jupitercourier.co.in/",
-    "trackingSearchUrl": "https://jupitercourier.co.in/track",
+    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },
@@ -138050,13 +138048,9 @@
     "timezone": "Europe/Amsterdam",
     "tracking": {
       "mode": "automatic",
-      "adapter": "timely-titan",
-      "localClocks": true
+      "adapter": "universal"
     },
-    "canaryUrl": "https://timelytitan.com/tracking.html",
-    "trackingUrlTemplate": "https://timelytitan.com/tracking.html?number={trackingNumber}",
-    "trackingSearchUrl": "https://timelytitan.com/tracking.html",
-    "helpUrl": "https://timelytitan.com/contact.html",
+    "noOfficialPage": "down",
     "linkRules": [
       {
         "domains": [
@@ -149986,7 +149980,6 @@
       "adapter": "universal"
     },
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=681891c381cc222490786c3a",
-    "helpUrl": "http://www.welight-exp.com/?pages_5/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -156280,7 +156273,7 @@
       "mode": "automatic",
       "adapter": "ybdexpress"
     },
-    "canaryUrl": "https://www.ybdexpress.com/",
+    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },

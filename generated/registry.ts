@@ -2735,7 +2735,6 @@ import { adapter as tigFreight } from '../carriers/tig-freight/adapter.js';
 import { adapter as tiki } from '../carriers/tiki/adapter.js';
 import { adapter as timeDefiniteLogistics } from '../carriers/time-definite-logistics/adapter.js';
 import { adapter as timeMatters } from '../carriers/time-matters/adapter.js';
-import { adapter as timelyTitan } from '../carriers/timely-titan/adapter.js';
 import { adapter as tinikaa } from '../carriers/tinikaa/adapter.js';
 import { adapter as tinypack } from '../carriers/tinypack/adapter.js';
 import { adapter as tipsa } from '../carriers/tipsa/adapter.js';
@@ -6077,7 +6076,6 @@ export const REGISTRY: RegistryDefinition = {
     "tiki": tiki,
     "time-definite-logistics": timeDefiniteLogistics,
     "time-matters": timeMatters,
-    "timely-titan": timelyTitan,
     "tinikaa": tinikaa,
     "tinypack": tinypack,
     "tipsa": tipsa,
@@ -11224,7 +11222,7 @@ export const REGISTRY: RegistryDefinition = {
     "time-definite-logistics": "time-definite-logistics",
     "time-matters": "time-matters",
     "timebound": "universal",
-    "timely-titan": "timely-titan",
+    "timely-titan": "universal",
     "timisc": "universal",
     "timor-leste-post": "universal",
     "tinghao": "universal",

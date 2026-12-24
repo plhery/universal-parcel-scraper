@@ -10,7 +10,8 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its tracker posts the AWB to /track, but no public page shows one of its numbers, so no reply has been seen.
+Its domain points at no server (its address is 127.0.0.1), so the catalog marks it as having no official page. When it
+answered, its tracker posted the AWB to /track; no public page shows one of its numbers.
 
 ## Testing
 
