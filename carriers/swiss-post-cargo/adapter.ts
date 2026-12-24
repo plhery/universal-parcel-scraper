@@ -15,7 +15,7 @@ import { statusFor } from './status.js';
 // treats a null Data property as a clean not-found result.
 // https://apv.swisspost-cargo.com/static/js/907.9a0b939a.chunk.js.map
 const TRACKING_API = 'https://eosapi.swisspost-cargo.com/api/trackandtrace/public';
-const TRACKING_PAGE = 'https://apv.swisspost-cargo.com/public/trackandtrace';
+const TRACKING_PAGE = 'https://tt.swisspost-cargo.com/public/trackandtrace';
 const PROVIDER = 'Swiss Post Cargo';
 const ZONE = 'Europe/Zurich';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -219,7 +219,7 @@ export class SwissPostCargoTracker {
           Accept: 'application/json',
           'Accept-Language': 'en-CH,en;q=0.9',
           'Content-Type': 'application/json',
-          Origin: 'https://apv.swisspost-cargo.com',
+          Origin: 'https://tt.swisspost-cargo.com',
           Referer: `${TRACKING_PAGE}/`,
           'User-Agent': this.#userAgent,
         },

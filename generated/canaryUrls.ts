@@ -6,14 +6,14 @@ import type { CarrierId } from './catalog.browser.js';
 /** The public page the canary opens for each carrier that has one. */
 export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__PURE__ */ JSON.parse('{' + [
   '"swiss-post":"https://mys.post.ch/my-consignments/"',
-  '"swiss-post-cargo":"https://apv.swisspost-cargo.com/public/trackandtrace"',
+  '"swiss-post-cargo":"https://tt.swisspost-cargo.com/public/trackandtrace"',
   '"quickpac":"https://tracking.app.planzer.ch/"',
   '"planzer":"https://tracking.app.planzer.ch/"',
   '"aliexpress":"https://global.cainiao.com/"',
   '"sunyou":"https://sypost.net/"',
   '"hermes":"https://myhes.de/"',
   '"spring-gds":"https://postnl.post/"',
-  '"postlogistics":"https://apv.swisspost-cargo.com/public/trackandtrace"',
+  '"postlogistics":"https://tt.swisspost-cargo.com/public/trackandtrace"',
   '"dachser":"https://customeriberia.dachser.com/customerarea/"',
   '"dhl":"https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html"',
   '"dhl-ecommerce":"https://www.dhl.com/ch-en/home/tracking.html"',

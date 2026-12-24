@@ -1742,8 +1742,10 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('https://tracking.postlogistics.ch/public/trackandtrace/19999980-001'))
       .toMatchObject({ trackingNumber: '19999980-001', carrier: 'postlogistics', source: 'link' });
     // Its tracking page moved to Swiss Post Cargo's tracker, whose links keep the reference with it.
-    expect(parseTrackingInput('https://apv.swisspost-cargo.com/public/trackandtrace/19999980-001'))
-      .toMatchObject({ trackingNumber: '19999980-001', carrier: 'postlogistics', source: 'link' });
+    for (const host of ['tt', 'apv']) {
+      expect(parseTrackingInput(`https://${host}.swisspost-cargo.com/public/trackandtrace/19999980-001`))
+        .toMatchObject({ trackingNumber: '19999980-001', carrier: 'postlogistics', source: 'link' });
+    }
     expect(formatTrackingNumber('19999980001', 'postlogistics')).toBe('19999980-001');
     expect(formatTrackingNumber('19999980001')).toBe('19999980001');
   });

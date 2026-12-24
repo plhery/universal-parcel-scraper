@@ -26,7 +26,7 @@ describe('Swiss Post Cargo tracking', () => {
   it('normalizes public barcodes and builds the official result URL', () => {
     expect(normalizeSwissPostCargoTrackingNumber(' 12.34-abc789 ')).toBe('1234ABC789');
     expect(swissPostCargoTrackingUrl('12.34-abc789'))
-      .toBe('https://apv.swisspost-cargo.com/public/trackandtrace/1234ABC789');
+      .toBe('https://tt.swisspost-cargo.com/public/trackandtrace/1234ABC789');
     expect(() => normalizeSwissPostCargoTrackingNumber('letters-only'))
       .toThrow('Swiss Post Cargo tracking requires a 6- to 40-character barcode or reference');
     expect(() => normalizeSwissPostCargoTrackingNumber('letters-only')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
@@ -59,7 +59,7 @@ describe('Swiss Post Cargo tracking', () => {
           provider_code: 'RFS',
         },
       ],
-      tracking_url: 'https://apv.swisspost-cargo.com/public/trackandtrace/1234ABC789',
+      tracking_url: 'https://tt.swisspost-cargo.com/public/trackandtrace/1234ABC789',
     });
     expect(() => parseSwissPostCargoResponse({
       ...delivered(),
@@ -323,7 +323,7 @@ describe('Swiss Post Cargo customer references', () => {
       status: 'delivered',
       current_stage: 'delivered',
       last_status_text: 'Delivered',
-      tracking_url: 'https://apv.swisspost-cargo.com/public/trackandtrace/12345678',
+      tracking_url: 'https://tt.swisspost-cargo.com/public/trackandtrace/12345678',
     });
     // The consignment can be somebody else's.
     expect(result).not.toHaveProperty('receiver_address');
@@ -365,14 +365,14 @@ describe('Swiss Post Cargo customer references', () => {
     ]);
     expect(result).toMatchObject({
       status: 'delivered',
-      tracking_url: 'https://apv.swisspost-cargo.com/public/trackandtrace/AB-12345678',
+      tracking_url: 'https://tt.swisspost-cargo.com/public/trackandtrace/AB-12345678',
     });
   });
 
   it('keeps a compact reference eos knows, and the 404 of one it never knew', async () => {
     const known = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(sharedReference()), { status: 200 }));
     await expect(new SwissPostCargoTracker({ fetcher: known, now: () => NOW }).fetch('AB12345678'))
-      .resolves.toMatchObject({ tracking_url: 'https://apv.swisspost-cargo.com/public/trackandtrace/AB12345678' });
+      .resolves.toMatchObject({ tracking_url: 'https://tt.swisspost-cargo.com/public/trackandtrace/AB12345678' });
     expect(known).toHaveBeenCalledTimes(1);
 
     const unknown = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ Data: null }), { status: 200 }));

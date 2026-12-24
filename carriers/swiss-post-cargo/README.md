@@ -8,7 +8,7 @@ carrier, so detection only suggests Swiss Post Cargo and carrier recognition
 asks eos. Customer references printed as `PL-` and eight digits are suggested
 and confirmed the same way. Other identifiers are too generic to detect and
 arrive by manual carrier choice or a tracking link from either tracker host,
-`tt.` or `apv.`.
+`tt.`, which the carrier's site links to, or `apv.`.
 
 ## How it works
 

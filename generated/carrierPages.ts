@@ -7,14 +7,14 @@ import type { CarrierId } from './catalog.browser.js';
 /** Each carrier's search and help pages, for the carriers that have one. */
 export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> = /* @__PURE__ */ JSON.parse('{' + [
   '"swiss-post":{"trackingSearchUrl":"https://www.post.ch/de/empfangen/sendung-verfolgen","helpUrl":"https://www.post.ch/de/hilfe-und-kontakt/empfangen"}',
-  '"swiss-post-cargo":{"trackingSearchUrl":"https://apv.swisspost-cargo.com/public/trackandtrace/","helpUrl":"https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt"}',
+  '"swiss-post-cargo":{"trackingSearchUrl":"https://tt.swisspost-cargo.com/public/trackandtrace/","helpUrl":"https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt"}',
   '"quickpac":{"trackingSearchUrl":"https://www.planzer-paket.ch/de/","helpUrl":"https://www.planzer-paket.ch/de/kontakt/"}',
   '"planzer":{"trackingSearchUrl":"https://www.planzer-paket.ch/de/","helpUrl":"https://www.planzer-paket.ch/de/kontakt/"}',
   '"aliexpress":{"trackingSearchUrl":"https://global.cainiao.com/detail.htm","helpUrl":"https://www.cainiao.com/en/about-us-contact-us.html"}',
   '"sunyou":{"trackingSearchUrl":"https://sypost.net/search","helpUrl":"https://www.sypost.com/views/contact.html"}',
   '"hermes":{"trackingSearchUrl":"https://myhes.de/","helpUrl":"https://www.myhes.de/de/faq"}',
   '"spring-gds":{"trackingSearchUrl":"https://postnl.post/track","helpUrl":"https://www.postnl.nl/en/customer-service/"}',
-  '"postlogistics":{"trackingSearchUrl":"https://apv.swisspost-cargo.com/public/trackandtrace/","helpUrl":"https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt"}',
+  '"postlogistics":{"trackingSearchUrl":"https://tt.swisspost-cargo.com/public/trackandtrace/","helpUrl":"https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt"}',
   '"dachser":{"helpUrl":"https://www.dachser.es/es/contacto-275"}',
   '"dhl":{"trackingSearchUrl":"https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html","helpUrl":"https://www.dhl.de/de/privatkunden/hilfe-kundenservice/sendungsverfolgung/probleme-loesungen.html"}',
   '"dhl-ecommerce":{"trackingSearchUrl":"https://www.dhl.com/ch-en/home/tracking.html","helpUrl":"https://webtrack.dhlecs.com/support/customer-service"}',

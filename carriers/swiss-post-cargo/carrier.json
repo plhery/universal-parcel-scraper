@@ -31,10 +31,10 @@
     "delivered_at"
   ],
   "portal": {
-    "url": "https://apv.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
-    "searchUrl": "https://apv.swisspost-cargo.com/public/trackandtrace/",
+    "url": "https://tt.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
+    "searchUrl": "https://tt.swisspost-cargo.com/public/trackandtrace/",
     "helpUrl": "https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt",
-    "canaryUrl": "https://apv.swisspost-cargo.com/public/trackandtrace",
+    "canaryUrl": "https://tt.swisspost-cargo.com/public/trackandtrace",
     "shows": [
       "status",
       "history",

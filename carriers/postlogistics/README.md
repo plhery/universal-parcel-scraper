@@ -1,7 +1,7 @@
 # PostLogistics
 
 Swiss Post's logistics arm, now trading as Swiss Post Cargo. Its tracker moved
-from `tracking.postlogistics.ch` to `apv.swisspost-cargo.com`, and it is tracked
+from `tracking.postlogistics.ch` to `tt.swisspost-cargo.com`, and it is tracked
 through the keyless endpoint behind it. The old hosts answer 404; their links
 still identify this carrier, as does a printed reference in a link to the new
 tracker. It accepts barcodes and customer references. A

@@ -159,7 +159,7 @@ describe('the derived CARRIERS record', () => {
     expect(trackingNumberForLink('ecoscooting', 'CNPRT00000001234000000001')).toBe('CNPRT00000001234000000001');
     expect(trackingNumberForLink('ecoscooting', '000000000000000001')).toBe('000000000000000001');
     expect(CARRIERS.postlogistics.trackingUrl?.('19999980001'))
-      .toBe('https://apv.swisspost-cargo.com/public/trackandtrace/19999980-001');
+      .toBe('https://tt.swisspost-cargo.com/public/trackandtrace/19999980-001');
     expect(trackingNumberForLink('gofo-fr', 'PK00000000000000000001'))
       .toBe('PK-0000000000000000000-1');
     expect(CARRIERS['gofo-fr'].trackingUrl?.('PK00000000000000000001'))

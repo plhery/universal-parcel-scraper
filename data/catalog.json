@@ -72,9 +72,9 @@
       "adapter": "swiss-post-cargo",
       "recognitionRank": 550
     },
-    "canaryUrl": "https://apv.swisspost-cargo.com/public/trackandtrace",
-    "trackingUrlTemplate": "https://apv.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
-    "trackingSearchUrl": "https://apv.swisspost-cargo.com/public/trackandtrace/",
+    "canaryUrl": "https://tt.swisspost-cargo.com/public/trackandtrace",
+    "trackingUrlTemplate": "https://tt.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
+    "trackingSearchUrl": "https://tt.swisspost-cargo.com/public/trackandtrace/",
     "helpUrl": "https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt",
     "linkRules": [
       {
@@ -664,9 +664,9 @@
       "adapter": "postlogistics",
       "recognitionRank": 700
     },
-    "canaryUrl": "https://apv.swisspost-cargo.com/public/trackandtrace",
-    "trackingUrlTemplate": "https://apv.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
-    "trackingSearchUrl": "https://apv.swisspost-cargo.com/public/trackandtrace/",
+    "canaryUrl": "https://tt.swisspost-cargo.com/public/trackandtrace",
+    "trackingUrlTemplate": "https://tt.swisspost-cargo.com/public/trackandtrace/{trackingNumber}",
+    "trackingSearchUrl": "https://tt.swisspost-cargo.com/public/trackandtrace/",
     "helpUrl": "https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt",
     "linkRules": [
       {

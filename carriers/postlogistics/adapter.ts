@@ -3,7 +3,7 @@
  * PostLogistics tracking.
  *
  * PostLogistics now trades as Swiss Post Cargo, and its tracker moved to
- * `apv.swisspost-cargo.com`, which posts the identifier to
+ * `tt.swisspost-cargo.com`, which posts the identifier to
  * `eosapi.swisspost-cargo.com/api/trackandtrace/public`. The former
  * `postlogistics.ch` hosts answer 404. The response says what the identifier
  * was:
@@ -175,8 +175,8 @@ export class PostlogisticsTracker {
             ...BASE_HEADERS,
             'User-Agent': this.userAgent,
             'Content-Type': 'application/json',
-            Origin: 'https://apv.swisspost-cargo.com',
-            Referer: 'https://apv.swisspost-cargo.com/',
+            Origin: 'https://tt.swisspost-cargo.com',
+            Referer: 'https://tt.swisspost-cargo.com/',
           },
           body: JSON.stringify({ Identifier: identifier }),
           signal: budget.signal,
