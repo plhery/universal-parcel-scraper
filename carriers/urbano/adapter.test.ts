@@ -7,6 +7,7 @@ import { adapter, URBANO_API, UrbanoTracker, urbanoLookupBody } from './adapter.
 import { normalizeUrbanoNumber, parseUrbano, urbanoWording } from './parser.js';
 import { statusMap, urbanoMappedStage, urbanoStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The delivered shipment's tracking code and the in-transit one's guía barcode.
 const DELIVERED = '10000001';
@@ -69,10 +70,15 @@ describe('Urbano HTTP adapter', () => {
       .toBe(true);
   });
 
-  it('reads the recipient, their address and who took the parcel, and keeps no contact, courier, vehicle, visit point, contents or sender', () => {
+  it('reads the recipient, their address, who took the parcel, the sender and the service, and keeps no contact, courier, vehicle, visit point or contents', () => {
     const result = parseUrbano(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ receiver_name: 'Persona Ejemplo', receiver_address: 'Calle Ejemplo 123\nCAYMA - AREQUIPA', signed_by: 'Persona Ejemplo' });
-    const json = JSON.stringify({ ...result, receiver_name: null, receiver_address: null, signed_by: null });
+    expect(result).toMatchObject({ sender_name: 'Tienda Ejemplo', service_name: 'Paqueteria' });
+    const seller = parseUrbano(changed('delivered', (shipment) => { shipment.remite = null; shipment.contrato = 5; }), DELIVERED);
+    expect(seller.sender_name).toBe('TIENDA EJEMPLO');
+    expect(seller).not.toHaveProperty('service_name');
+    expect(viewerText(result)).not.toMatch(/Persona|Calle Ejemplo/);
+    const json = JSON.stringify({ ...result, receiver_name: null, receiver_address: null, signed_by: null, sender_name: null });
     expect(json).not.toMatch(/Persona|Per\*|00000000|900000000|example\.com|Calle Ejemplo|CAYMA|\*\*\*|ABC|XYZ|Visita|llamar|-16\.|-71\.|Articulo|Tienda|TIENDA|PCK|3000001|400001|WYB|10000001/);
   });
 

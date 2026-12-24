@@ -178,6 +178,9 @@ function project(shipment: Record<string, unknown>): CarrierResult {
   const recipient = text(shipment, 'nombre_cliente', 120) || text(shipment, 'cliente', 120);
   const address = [text(shipment, 'direccion', 200), text(shipment, 'localidad', 120)].filter(Boolean).join('\n');
   const taker = stage === 'delivered' ? text(shipment, 'recibe_pedido', 120) : '';
+  // The seller comes as "001 - TIENDA EJEMPLO", with the service's name beside it in `servicio`.
+  const sender = clean(shipment.remite, 120) || clean(shipment.seller, 120).replace(/^\d+\s*-\s*/, '');
+  const service = clean(shipment.contrato, 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -189,6 +192,8 @@ function project(shipment: Record<string, unknown>): CarrierResult {
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(taker ? { signed_by: taker } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(service ? { service_name: service } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

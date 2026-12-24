@@ -37,16 +37,18 @@ through the lookup its tracking page makes.
 - The recipient's name and address become `receiver_name` and `receiver_address`, and once the
   parcel is delivered, who took it (`recibe_pedido`) becomes `signed_by`. A movement that names
   who signed keeps the name and is staged without it.
-- The reply also carries the recipient's phone, e-mail and ID document, the contents, the
-  sender, the courier and vehicle of each run, the photos and GPS points of each visit and
-  internal manifest numbers. None of them is kept, and an ID document is taken out of a
-  movement's wording.
+- The sender (`remite`, else `seller`) becomes `sender_name` and the contract, such as
+  Paqueteria, `service_name`.
+- The reply also carries the recipient's phone, e-mail and ID document, the contents, the pieces'
+  sizes without a unit, the masked courier and vehicle of each run, the photos and GPS points of
+  each visit and internal manifest numbers. None of them is kept, and an ID document is taken out
+  of a movement's wording.
 - No recognition: the tracker never says a number is unknown, and eight digits or a letter and
   eight digits are shapes many carriers print.
 
 ## Limitations
 
-- No instants, delivery time, service or pickup point.
+- No instants, delivery time or pickup point.
 - Urbano Ecuador has its own tracker on `urbano.com.ec`, which the adapter does not read.
 - Seller references (`flag_seller` 1) are not asked; the adapter looks numbers up as guías and
   tracking codes, as the page does by default.
