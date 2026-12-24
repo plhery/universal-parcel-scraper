@@ -12,9 +12,9 @@ const WORDS = new Map<string, Stage>([
   // The same depot's next scan, which says no more than that.
   ['scan activity', 'in_transit'],
 ]);
-// "Delivered to <name>": the courier's note of who took the parcel. Handed to a carrier or left at a point, the
-// recipient does not have it.
-const DELIVERED_TO = /^delivered to (?!.*\b(?:agent|carrier|courier|depot|branch|warehouse|partner|locker|store|shop|collection|delivery|point|post)\b)([\p{L}…][\p{L}\p{M}'’. -]{0,60})$/iu;
+// "Delivered to <name>": the courier's note of who took the parcel. Handed to a carrier, left at a point or brought back
+// to its sender, the recipient does not have it.
+const DELIVERED_TO = /^delivered to (?!.*\b(?:agents?|carriers?|couriers?|parcels|depot|branch|warehouse|hub|facility|terminal|airport|airline|customs|partner|locker|store|shop|collection|delivery|point|post|sender|shipper|consignor|seller|merchant)\b)([\p{L}…][\p{L}\p{M}'’. -]{0,60})$/iu;
 // A spot at the address, which is no one's name.
 const SPOT = /^(?:(?:the|your) )?(?:letter ?box|mail ?box|(?:front |back |side )?door|door ?step|porch|garage|reception|front desk|mail ?room|safe place|address|recipient|neighbou?r)$/i;
 /** Who took the parcel, by a delivery's wording: "Delivered to <name>". */

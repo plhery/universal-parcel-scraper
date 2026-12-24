@@ -60,6 +60,11 @@ describe('Freightways Global inbound history', () => {
     expect(received('Delivered to letterbox')).toMatchObject({ status: 'delivered' });
     expect(received('Delivered to letterbox').signed_by).toBeUndefined();
     expect(received('Delivered to rural depot').current_stage).toBeUndefined();
+    // Another courier has it, or its sender again: no delivery to the recipient, and no one's name.
+    for (const words of ['Delivered to Sample Couriers', 'Delivered to sender']) {
+      expect(received(words).current_stage, words).toBeUndefined();
+      expect(received(words).signed_by, words).toBeUndefined();
+    }
     const called = parseFreightwaysGlobal(fixture().replace('On courier vehicle for delivery', 'On courier vehicle for delivery Phone: 0000000000'), NUMBER);
     expect(called.events![1]).toMatchObject({ description: 'On courier vehicle for delivery Phone: 0000000000', stage: 'out_for_delivery' });
     expect(parseFreightwaysGlobal(fixture().replace('Blenheim', '1 Sample Road, Blenheim'), NUMBER).events![0]!.location).toBe('1 Sample Road, Blenheim');
