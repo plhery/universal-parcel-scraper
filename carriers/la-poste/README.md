@@ -60,7 +60,8 @@ same limits. The feed gives those charges as one amount (`customTax`) with La Po
 inside; that page splits them into duty and VAT, the fee at the door and what paying online
 takes off it, and they become `import_charges` when they add up to its total. The recipient's
 name and address it shows beside them are read too. It refuses a parcel whose duties are paid
-(`customPaid`): those are only marked paid.
+(`customPaid`): those are only marked paid. While the page still takes the payment, its link in the
+feed (`customsURL`) is their `payment_url`.
 
 The feed answers with an array; only the entry whose `shipment.idShip` equals
 the requested number is read. `returnCode` 104 is the only positive not-found;

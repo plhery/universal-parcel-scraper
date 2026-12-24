@@ -89,6 +89,13 @@ describe('the import charges', () => {
   it('keeps the charges a carrier lists, without the members that are not valid', () => {
     const import_charges = { currency: 'EUR', customs: 12.34, carrier_fee: 21, carrier_fee_online: 18, paid: true, status_code: 'PAID' };
     expect(normalizeCarrierResult({ import_charges }).import_charges).toEqual(import_charges);
+    const owed = { currency: 'EUR', customs: 12.34, paid: false, payment_url: 'https://www.example.com/pay?code=TEST' };
+    expect(normalizeCarrierResult({ import_charges: owed }).import_charges).toEqual(owed);
+    // Nothing is left to pay, and no page but the web's.
+    expect(normalizeCarrierResult({ import_charges: { ...owed, paid: true } }).import_charges).not.toHaveProperty('payment_url');
+    for (const payment_url of ['http://www.example.com/pay', 'https://user:key@www.example.com/pay', 'javascript:alert(1)', 'pay', 12]) {
+      expect(normalizeCarrierResult({ import_charges: { ...owed, payment_url } }).import_charges).not.toHaveProperty('payment_url');
+    }
     expect(normalizeCarrierResult({ import_charges: { currency: 'EUR', customs: -1, carrier_fee: '21', paid: 'yes', status_code: '', carrier_fee_online: 18 } })
       .import_charges).toEqual({ currency: 'EUR', carrier_fee_online: 18 });
   });

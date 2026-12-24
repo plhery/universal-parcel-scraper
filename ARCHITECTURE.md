@@ -405,7 +405,9 @@ parcel, in the currency's major unit: customs duty and import VAT in `customs`, 
 own clearance fee in `carrier_fee`, and its lower price for paying online first in
 `carrier_fee_online`, only while the carrier still takes payment online. A carrier that names one
 sum only, its fee inside, gives it as `customs`. `paid` is set only when the carrier says;
-`status_code` keeps its code.
+`status_code` keeps its code. `payment_url` is the carrier's page for paying what is still owed, on
+its own domain and only as its answer links it, never built from the number: it can name the
+parcel, so a consumer that hides the number hides it too.
 A provider's answer that lacks them takes the carrier's. The carriers whose `capabilities` list
 `import_charges` fill it.
 

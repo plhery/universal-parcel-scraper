@@ -114,6 +114,8 @@ export interface ImportCharges extends JsonObject {
   paid?: boolean;
   /** The carrier's own code for where the payment stands. */
   status_code?: string;
+  /** The carrier's page where the recipient pays the charges still owed, as its answer links it. It can name the parcel. */
+  payment_url?: string;
 }
 
 export interface CarrierResult extends JsonObject {
@@ -278,6 +280,8 @@ function importCharges(value: unknown): ImportCharges | undefined {
   }
   if (typeof value.paid === 'boolean') charges.paid = value.paid;
   if (typeof value.status_code === 'string' && value.status_code.trim() && value.status_code.length <= 60) charges.status_code = value.status_code;
+  if (charges.paid !== true && typeof value.payment_url === 'string' && value.payment_url.length <= 500
+    && /^https:\/\/[a-z0-9.-]+\/[^\s<>"]*$/i.test(value.payment_url)) charges.payment_url = value.payment_url;
   return Object.keys(charges).length > 1 ? charges : undefined;
 }
 

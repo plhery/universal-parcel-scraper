@@ -287,8 +287,9 @@ describe('La Poste import charges', () => {
     ],
     ...changes,
   });
-  const lookup = (context: Record<string, unknown>, page: () => Response = () => Response.json(duties()), delivered = false) => {
+  const lookup = (context: Record<string, unknown>, page: () => Response = () => Response.json(duties()), delivered = false, customsURL?: string) => {
     const data = deliveredFixture();
+    if (customsURL) Object.assign(data[0]!.shipment, { servicesManager: { customsURL } });
     Object.assign(data[0]!.shipment, { isFinal: delivered, contextData: { checkCustoms: true, customTax: 25.4, customPaid: false, ...context } });
     if (!delivered) {
       data[0]!.shipment.event[1] = { ...data[0]!.shipment.event[1]!, group: 'AARTAXDOU', code: 'DO2',
@@ -307,6 +308,15 @@ describe('La Poste import charges', () => {
     // Once the page no longer takes the payment, the fee at the door is the one left.
     const atTheDoor = lookup({}, () => Response.json(duties({ customsPaymentEligibility: 'PAYMENT_NOT_ALLOWED', onlinePayment: null, totalFees: amount(25.4) })));
     expect((await atTheDoor.result).import_charges).toEqual({ currency: 'EUR', customs: 17.4, carrier_fee: 8, paid: false });
+  });
+
+  it('links the page where they are paid, only as the feed does for this parcel and while it takes the payment', async () => {
+    const link = `https://www.laposte.fr/frais-droits-douane?code=${TRACKING_NUMBER}`;
+    const linked = async (url: string, page?: () => Response) => (await lookup({}, page, false, url).result).import_charges?.payment_url;
+    expect(await linked(link)).toBe(link);
+    expect(await linked(link, () => Response.json(duties({ customsPaymentEligibility: 'PAYMENT_NOT_ALLOWED', onlinePayment: null, totalFees: amount(25.4) })))).toBeUndefined();
+    for (const other of [`https://www.laposte.fr.example.com/frais-droits-douane?code=${TRACKING_NUMBER}`, 'https://www.laposte.fr/frais-droits-douane?code=OTHER',
+      `https://www.laposte.fr/outils?code=${TRACKING_NUMBER}`]) expect(await linked(other)).toBeUndefined();
   });
 
   it('says the charges are paid, without asking what they were made of', async () => {
