@@ -34,7 +34,7 @@ describe('EURODIS direct tracking', () => {
     const result = normalizeCarrierResult(parseEurodis(delivered, BARCODE));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'delivered', last_update: '2026-03-17T10:42:00+01:00', delivered_at: '2026-03-17T10:42:00+01:00',
-      expected_delivery: null, destination_country: 'HU' });
+      expected_delivery: null, destination_country: 'HU', shipment_number: SHIPMENT, piece_numbers: [BARCODE] });
     // The shipment's "delivered completely" and data record are the collo's own scans at the same minute and place.
     expect(result.events?.map(event => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-03-17T10:42:00+01:00', 'delivered', 'Mintaváros, HU', 'delivered'],
@@ -102,7 +102,7 @@ describe('EURODIS direct tracking', () => {
   it('reads one collo of a larger shipment on its own, and the whole shipment by its number', () => {
     const first = parseEurodis(transit, FIRST);
     expect(first).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'in transit',
-      last_update: '2026-03-10T02:20:00+01:00', destination_country: 'DE' });
+      last_update: '2026-03-10T02:20:00+01:00', destination_country: 'DE', shipment_number: '7000000000002', piece_numbers: [FIRST, SECOND] });
     expect(first).not.toHaveProperty('delivered_at');
     expect(first.events).toEqual([
       { time: '2026-03-10T02:20:00+01:00', description: 'in transit', location: 'Musterdorf, DE', stage: 'in_transit', stage_source: 'carrier_map' },

@@ -51,7 +51,8 @@ select the tracking method there to see its fields.
   members have no adapter here.
 - The page asks for the recipient's ZIP code before it shows the sender, the receiver and who
   took the parcel. The adapter never asks and reads only what the page shows without it. The
-  shipper's reference, the number of colli and the members' contact details are not kept.
+  shipment's number and its colli's, when the page lists as many as it counts, tell one parcel's two
+  numbers from two parcels. The shipper's reference and the members' contact details are not kept.
 - The tracker also searches by the dispatching member's number with its country and by the
   shipper's reference with the destination postcode. The adapter uses neither.
 

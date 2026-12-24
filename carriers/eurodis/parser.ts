@@ -251,8 +251,14 @@ export function parseEurodis(html: string, raw: string): CarrierResult {
   const single = colli.length === 1 ? colli[0]! : null;
   const partner = kind === 'collo' ? own[0]!.partner || (single ? reference(overview, 'shipment number delivery partner', false) : '')
     : reference(overview, 'shipment number delivery partner', false) || single?.partner || '';
+  // The page lists every collo of the shipment; a count above the ones listed would leave some out.
+  const pieces = colli.map((collo) => collo.number);
+  const amount = overview.get('amount of parcel(s)/pallet(s)') ?? '';
+  const complete = new Set(pieces).size === pieces.length && (!amount || Number(amount) === pieces.length);
   const common = {
     expected_delivery: null,
+    shipment_number: shipment,
+    ...(complete ? { piece_numbers: pieces } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     ...handoff(deliveringMember($), partner),
   };
