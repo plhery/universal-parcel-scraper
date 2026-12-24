@@ -93,6 +93,8 @@ interface State {
   stage?: Stage;
   source?: string;
   place: Warehouse | null;
+  /** Who collected the cargo. */
+  collector: string;
   event: CarrierEvent;
 }
 
@@ -100,7 +102,6 @@ interface State {
  * One of the receipt's current states, worded as the tracker lists it: its
  * label and sub-state, the places it covers when the cargo is split, and a
  * trip's route. The warehouse it is at, or was handed out at, is its location.
- * The name of whoever collected the cargo is never read.
  */
 function state(row: Record<string, unknown>, index: number, split: boolean): State {
   const id = code(row.idState, 'state');
@@ -118,7 +119,7 @@ function state(row: Record<string, unknown>, index: number, split: boolean): Sta
   const providerCode = `${id}-${sub}`;
   // The tracker reads a state by its sub-state's label, else its own.
   const staged = energiaStage(providerCode, subTitle || title, description);
-  return { index, place, ...(staged ? { stage: staged.stage, source: staged.source } : {}), event: {
+  return { index, place, collector: clean(issued?.to, 120), ...(staged ? { stage: staged.stage, source: staged.source } : {}), event: {
     ...(time ? { time } : {}),
     ...(place ? { location: place.title } : {}),
     description,
@@ -200,6 +201,7 @@ export function parseEnergia(payload: unknown, raw: string): CarrierResult {
     expected_delivery: expected,
     ...(window.from && expected && window.from < expected ? { expected_delivery_from: window.from } : {}),
     ...(delivered ? { delivered_at: delivered.event.time } : {}),
+    ...(delivered?.collector ? { signed_by: delivered.collector } : {}),
     ...(point ? { pickup_point: [point.title, point.address].filter(Boolean).join('\n') } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     summary_only: true,

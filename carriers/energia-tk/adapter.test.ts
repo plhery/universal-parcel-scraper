@@ -9,6 +9,7 @@ import { adapter, ENERGIA_API, EnergiaTracker } from './adapter.js';
 import { energiaDocumentNumber, parseEnergia } from './parser.js';
 import { energiaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '9901-0000001';
 const IN_TRANSIT = '9902-0000002';
@@ -43,16 +44,17 @@ describe('TK Energia HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'energia-tk', step: 'direct', outcome: 'ok' }));
   });
 
-  it('dates the handing out as an instant and keeps its warehouse, without who collected it or the issue clock', () => {
+  it('dates the handing out as an instant and keeps its warehouse and who collected it, without the issue clock', () => {
     const result = parseEnergia(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Выдана',
       last_update: '2026-03-12T11:20:05Z', expected_delivery: null, delivered_at: '2026-03-12T11:20:05Z',
-      pickup_point: 'Образцово Северная\nг. Образцово, ул. Образцовая, 1', weight_kg: 12.5, summary_only: true,
+      pickup_point: 'Образцово Северная\nг. Образцово, ул. Образцовая, 1', weight_kg: 12.5, summary_only: true, signed_by: 'Образцов Образец Образцович',
       events: [{ time: '2026-03-12T11:20:05Z', location: 'Образцово Северная', description: 'Выдана',
         point: { latitude: 50.1234, longitude: 40.5678 }, provider_code: '20-0', stage: 'delivered', stage_source: 'carrier_map' }],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Образцов Образец|2026-03-12T18|example\.invalid|000-0000|09:00|Примерск|1000/);
+    expect(viewerText(result)).not.toMatch(/Образцов Образец/);
+    expect(JSON.stringify(result)).not.toMatch(/2026-03-12T18|example\.invalid|000-0000|09:00|Примерск|1000/);
   });
 
   it('lists each group of a split consignment, its route and its arrival window', () => {

@@ -36,12 +36,12 @@ delivery as options. Tracked through the lookup its tracking page makes.
   `Выдана` and `Готов к выдаче` and words states 0 and 3 as cargo still with the sender.
 - The pickup point is the warehouse holding or handing out the cargo, else the destination
   warehouse. Door delivery has none. The delivery window is kept until the cargo arrives.
-- The name of whoever collected the cargo, the warehouses' phones, emails and timetables, the
+- Whoever collected the cargo is `signed_by`. The warehouses' phones, emails and timetables, the
   prices and the payer are not kept.
 
 ## Limitations
 
-- No history, sender, recipient or proof of delivery.
+- No history, sender or recipient.
 
 ## Numbers
 
