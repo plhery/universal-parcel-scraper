@@ -659,6 +659,20 @@ describe('JCEX HTTP adapter', () => {
     ]);
   });
 
+  it('keeps a scan JCEX lists again with places before its words once, in the row without them', () => {
+    const words = '深圳市, 邮件到达处理中心【深圳市】';
+    const row = (content: Content, eventDetailEn: string, location: string, eventTime = '2026-04-11 07:15:00') =>
+      ({ ...content.trackDetails[12]!, eventTime, eventDetailCn: eventDetailEn, eventDetailEn, location, countryCode: '', platformEventCode: 'InTransit_PickedUp' });
+    const read = (...listed: [string, string, string?][]) => parseJcex(changed('delivered', (content) => {
+      content.trackDetails = listed.map(([wording, location, time]) => row(content, wording, location, time));
+    }), NUMBER, READ).events!.map((event) => [event.description, event.location]);
+    expect(read([`【,SHEN ZHE】, 【SHEN ZHEN】, ${words}`, 'SHEN ZHE'], [`【SHEN ZHEN】, ${words}`, 'CA, SAMPLEVILLE'], [words, 'SHEN ZHEN']))
+      .toEqual([[words, 'SHEN ZHEN']]);
+    // A row at another clock, or whose words stand nowhere without the places, is no copy.
+    expect(read([`【SHEN ZHEN】, ${words}`, 'SHEN ZHEN', '2026-04-11 08:15:00'], [words, 'SHEN ZHEN'])).toHaveLength(2);
+    expect(read(['【SHEN ZHEN】, 深圳市, 邮件离开处理中心【深圳市】', 'SHEN ZHEN'], [words, 'SHEN ZHEN'])).toHaveLength(2);
+  });
+
   it("shows the ship's schedule without a stage, and the sailing and the arrival as movements", () => {
     const parsed = parseJcex(changed('delivered', (content) => {
       const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, countryCode: string) => ({

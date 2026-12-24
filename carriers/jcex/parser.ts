@@ -17,6 +17,7 @@ import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { jcexPlace, OFFSET_PLACE, readerPlace, shownPlace } from './place.js';
 import { isJcexGap, jcexEnglish, jcexStage } from './status.js';
 import { subStatusWords, withoutPartnerMark } from './wording.js';
+import { writtenRows } from './written.js';
 
 export const PROVIDER = 'JCEX';
 // A long history is a few dozen kilobytes.
@@ -453,6 +454,16 @@ function withoutCountryCopies<T extends { row: Row }>(scans: readonly T[]): T[] 
   return scans.filter((scan) => !alone(scan) || !placed.has(key(scan)));
 }
 
+// The places JCEX puts before a wording it lists again: "【,SHEN ZHE】, 【SHEN ZHEN】, 深圳市, 邮件到达处理中心【深圳市】".
+const COPIED_PLACES = /^(?:【[^】]*】, ?)+/u;
+
+/** A scan JCEX lists again, up to five times, with places before the same words, often under a wrong place: the row without them stays. */
+function withoutPlacedCopies(rows: readonly Row[]): Row[] {
+  const key = (row: Row, description: string) => JSON.stringify([row.local, row.code, description]);
+  const listed = new Set(rows.map((row) => key(row, row.description)));
+  return rows.filter((row) => !COPIED_PLACES.test(row.description) || !listed.has(key(row, row.description.replace(COPIED_PLACES, ''))));
+}
+
 /** The stages that show the parcel has moved. */
 const MOVED = new Set<Stage>(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 
@@ -484,7 +495,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   // "The order information has been sent"): one notice, of which the first listed stays.
   const notices = new Set<string>();
   const destination = text(shipment, 'recipientCountryCode', 8).toUpperCase();
-  const filed = withWrittenOffsets(rows.map(rowOf).filter((row): row is Row => {
+  const filed = withoutPlacedCopies(withWrittenOffsets(rows.map(rowOf).filter((row): row is Row => {
     const key = row && JSON.stringify([row.local, row.label, row.code, row.description, row.location, row.written?.offset]);
     if (!key || seen.has(key)) return false;
     seen.add(key);
@@ -493,7 +504,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
     if (notices.has(notice)) return false;
     notices.add(notice);
     return true;
-  }));
+  })));
   // Read before `inTheUs` files a row of another country in the US, but for a row it files there from a country
   // whose clock China's offset is not, as Canada's for California's code: that offset is Beijing's as well.
   const listed = inTheUs(filed, destination);
@@ -505,9 +516,10 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const scans = listed.filter((row) => !copies.has(row) && !reworded.has(row));
   const partner = partnerClockRows(scans);
   const projected = scans.map((row) => projectRow(row, offsets, clocks, partner, home, destination));
-  // Neither a row dated after the read nor a row of the timeline JCEX writes is a scan.
+  // Neither a row dated after the read nor a row JCEX writes, of its timeline or by a formula, is a scan.
   const written = timeline(projected.map(({ at }) => at));
-  const ahead = projected.filter(({ at }) => at > readAt || written.has(at));
+  const formula = writtenRows(scans);
+  const ahead = projected.filter(({ at, row }) => at > readAt || written.has(at) || formula.has(row));
   const planned = plannedEvents(ahead.map(({ event }) => plannedEvent(event)));
   // Rows come newest first, but JCEX puts its own milestone, such as the
   // handover to the delivering partner, on top: the rows are ordered by their

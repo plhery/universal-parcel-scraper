@@ -41,8 +41,10 @@ Tracked through the lookup its tracking page makes.
   pick-up on the first scan, before anything moved the parcel, is its receipt in China and reads as
   the acceptance; any receipt read as an acceptance after the first scan that moved the parcel is
   a hub's, in transit. Rows seen under a code too broad for them, such as
-  Colissimo's failed visit under `Exception_Other`, are mapped one by one. The ship's schedule
-  ("SCHEDULE DEPARTURE TIME", "SCHEDULE ARRIVAL TIME") is a plan and has no stage.
+  Colissimo's failed visit under `Exception_Other`, are mapped one by one. So is the courier who
+  holds the parcel and has yet to set a time: in transit, although JCEX files the row as out for
+  delivery. The ship's schedule ("SCHEDULE DEPARTURE TIME", "SCHEDULE ARRIVAL TIME") is a plan and
+  has no stage.
 - Rows come newest first, but JCEX puts its own milestone, such as that handover, on top. The
   rows are ordered by their clocks, and rows at one time keep the reply's order.
 - JCEX writes its own rows on Beijing's clock, under China's offset or the destination's. It
@@ -62,7 +64,9 @@ Tracked through the lookup its tracking page makes.
   again with its sentence after " -> ", at one clock and place, each under the code JCEX gives
   its words: the fuller row stays. It lists the partner's scan again to the minute too, at the
   place with or without its postcode or country: the row to the second stays. A scan listed at a town
-  and again at the country alone, at one clock in the same words, stays at the town.
+  and again at the country alone, at one clock in the same words, stays at the town. JCEX can also
+  list a scan again with places before its words ("【SHEN ZHEN】, 深圳市, …"), several times over and
+  under another place: such a row is dropped when the same words stand at its clock without them.
 - Other rows are read on the clock their place keeps: its country's when the country has one,
   and in the United States its state's when the place names one, as USPS writes it or as JCEX
   writes the delivering partner's scans: the state and the country alone ("ST, US"), or the town,
@@ -112,6 +116,20 @@ Tracked through the lookup its tracking page makes.
   it. Their clocks are named in `written_ahead`, or, for an order with nothing else, in its
   error, so that a provider's copies of them are set aside as well, and the rows are kept as
   planned steps.
+- Other rows it writes are held the same way ([`written.ts`](written.ts)), on proof only, as people
+  also enter real rows to the minute:
+  - After "邮件离开处理中心【深圳市】", a post office, the flight, the landing and the import
+    clearance follow at the same minutes for every parcel. Two or more of these steps, each in its
+    words and at its exact distance from that departure, are held.
+  - Some histories follow the route template of [XYL-Ships](../xyl-ships/README.md). The wordings
+    that only the template has are held whatever their clocks, with its last two steps beside them.
+    Its first steps are also real parcels' wordings and stay, and so does a delivery at its end.
+  - A second sequence runs from "Processing at Facility" to "Parcel currently being arrived" and
+    "Delivered". Its words alone prove nothing. It is held when the delivery comes a whole number of
+    hours after the arrival, to the second, or when its steps follow one another every hour and a
+    half: the first holds the delivery too, the second leaves it.
+  - Six or more rows in a row, each a whole number of 4 hours 48 minutes after the one before, are
+    held whatever their words.
 - The recipient's city, province and postcode are the result's `receiver_address`. A partner's
   field after a delivery's wording, "-track_signperson:", is left out of it and names who signed,
   unless it only says "OK". The shipment's reference and the delivery estimate are never read.
@@ -128,6 +146,8 @@ Tracked through the lookup its tracking page makes.
   destination's on Beijing's wall clock. The app's scan-identity policy lets that scan take the
   copy's row over once JCEX lists it. It also reads a partner's place stored as JCEX writes it,
   `TOWN;ST;;-05:00`, as the same place as `TOWN, ST, US`.
+- A written sequence whose clocks prove nothing reads as scans, its delivery included. One that its
+  delivery proves reads as scans until JCEX lists the delivery.
 - Other JCEX number layouts are not looked up until one is seen.
 - The origin address can change; the CDN answers then, when it connects. A custom fetch
   transport must support the request's `dispatcher` option to reach the origin; one that ignores
