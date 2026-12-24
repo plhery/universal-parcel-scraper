@@ -4,6 +4,7 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ApdTracker } from './adapter.js';
 import { apdItem, normalizeApdNumber, parseApdPage, parseApdTracking } from './parser.js';
 import { apdStage, statusMap } from './status.js';
@@ -38,11 +39,11 @@ describe('APD guest adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'apd-parcel', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the public reply newest first on Adelaide\'s clock, without drivers, coordinates or the signature image', () => {
+  it('reads the public reply newest first on Adelaide\'s clock, with the driver of its round, without coordinates or the signature image', () => {
     const result = parseApdTracking(fixture(), NUMBER);
     expect(result).toEqual({ status: languageStageStatus('delivered'), current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2025-04-23T16:09:28+09:30', last_update_local: '2025-04-23T16:09:28', expected_delivery: null,
-      delivered_at: '2025-04-23T16:09:28+09:30', signed_by: 'Received',
+      delivered_at: '2025-04-23T16:09:28+09:30', signed_by: 'Received', courier_name: 'SAMPLE DRIVER',
       events: [
         { local_time: '2025-04-23T16:09:28', time: '2025-04-23T16:09:28+09:30', time_zone: 'Australia/Adelaide', time_zone_basis: 'carrier', description: 'Delivered', provider_code: 'deliver', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2025-04-23T12:20:34', time: '2025-04-23T12:20:34+09:30', time_zone: 'Australia/Adelaide', time_zone_basis: 'carrier', description: 'Loaded for Delivery', provider_code: 'accept', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -50,7 +51,10 @@ describe('APD guest adapter', () => {
         { local_time: '2025-04-23T11:18:20', time: '2025-04-23T11:18:20+09:30', time_zone: 'Australia/Adelaide', time_zone_basis: 'carrier', description: 'Picked Up', provider_code: 'pickup', stage: 'accepted', stage_source: 'carrier_map' },
       ] });
     const text = JSON.stringify(result);
-    for (const left of ['PATEL', 'ARORA', '138.63', '-34.81', 'iVBOR', '15157080']) expect(text).not.toContain(left);
+    for (const left of ['PICKUP DRIVER', '138.63', '-34.81', 'iVBOR', '15157080']) expect(text).not.toContain(left);
+    expect(viewerText(result)).not.toContain('SAMPLE DRIVER');
+    // The driver who collected the parcel from its sender is nobody the recipient waits for.
+    expect(parseApdTracking(changed(query => { query.track.length = 2; }), NUMBER)).not.toHaveProperty('courier_name');
     // Summer scans read on Adelaide's daylight saving clock.
     const summer = parseApdTracking(changed(query => { for (const row of query.track) row['@attributes'].stamp = row['@attributes'].stamp!.replace(/^202504/, '202501'); }), NUMBER);
     expect(summer.events!.at(-1)!.time).toBe('2025-01-23T11:18:20+10:30');

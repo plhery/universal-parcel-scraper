@@ -23,8 +23,8 @@
             "id": "572",
             "type": "driver",
             "data": "442",
-            "firstname": "RAVI",
-            "surname": "PATEL",
+            "firstname": "PICKUP",
+            "surname": "DRIVER",
             "business": ""
           }
         }
@@ -45,8 +45,8 @@
             "id": "572",
             "type": "driver",
             "data": "442",
-            "firstname": "RAVI",
-            "surname": "PATEL",
+            "firstname": "PICKUP",
+            "surname": "DRIVER",
             "business": ""
           }
         }
@@ -66,9 +66,9 @@
             "id": "408",
             "type": "driver",
             "data": "504",
-            "firstname": "SAKSHAM",
-            "surname": "ARORA",
-            "business": "SAKSHAM ARORA"
+            "firstname": "SAMPLE",
+            "surname": "DRIVER",
+            "business": "SAMPLE DRIVER"
           }
         }
       },
@@ -97,9 +97,9 @@
             "id": "408",
             "type": "driver",
             "data": "504",
-            "firstname": "SAKSHAM",
-            "surname": "ARORA",
-            "business": "SAKSHAM ARORA"
+            "firstname": "SAMPLE",
+            "surname": "DRIVER",
+            "business": "SAMPLE DRIVER"
           }
         }
       }

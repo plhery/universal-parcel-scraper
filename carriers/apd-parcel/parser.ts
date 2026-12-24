@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -65,7 +66,17 @@ export function parseApdPage(html: string, number: string): CarrierResult {
   return parseApdTracking(data, number);
 }
 
-interface Scan { event: CarrierEvent; at: number; index: number }
+interface Scan { event: CarrierEvent; at: number; index: number; driver: NamedCourier | null }
+
+// The actions of the driver on the round: taking the parcel out, an attempt and the delivery. Another driver collects it.
+const ROUND: ReadonlySet<string> = new Set(['accept', 'failed', 'deliver']);
+
+/** The driver beside a scan, by first name and surname. */
+function driverOf(row: Record<string, unknown>): NamedCourier | null {
+  const agent = isRecord(row.agent) && isRecord(row.agent['@attributes']) ? row.agent['@attributes'] : {};
+  const name = agent.type === 'driver' ? [agent.firstname, agent.surname].map(part => clean(part, 60)).filter(Boolean).join(' ') : '';
+  return name ? { name } : null;
+}
 
 /** One label's `trackingData`: its scans, newest first, bound to the label asked. */
 export function parseApdTracking(data: unknown, raw: string): CarrierResult {
@@ -91,7 +102,7 @@ export function parseApdTracking(data: unknown, raw: string): CarrierResult {
   let signedBy = '';
   for (const [index, row] of rows.entries()) {
     const scan = isRecord(row) && isRecord(row['@attributes']) ? row['@attributes'] : undefined;
-    if (!scan) return invalid('APD returned an unreadable scan');
+    if (!isRecord(row) || !scan) return invalid('APD returned an unreadable scan');
     if (scan.item !== item) invalid('APD returned a scan of another label');
     const action = clean(scan.action, 40);
     const description = apdWording(action, clean(scan.actionDescription, 120));
@@ -99,7 +110,7 @@ export function parseApdTracking(data: unknown, raw: string): CarrierResult {
     const times = clock(scan.stamp);
     const stage = apdStage(action);
     if (action === 'deliver') signedBy = clean(scan.signatureName, 120) || signedBy;
-    scans.push({ at: Date.parse(times.time!), index, event: {
+    scans.push({ at: Date.parse(times.time!), index, driver: ROUND.has(action) ? driverOf(row) : null, event: {
       ...times, description, provider_code: action,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     } });
@@ -120,6 +131,7 @@ export function parseApdTracking(data: unknown, raw: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered.time } : {}),
     // The name the driver took with the signature, which the page shows beside the delivery.
     ...(delivered && signedBy ? { signed_by: signedBy } : {}),
+    ...courierFields(scans.map(({ driver }) => driver)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
