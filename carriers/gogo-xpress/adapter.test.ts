@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, GOGO_XPRESS_API, GogoXpressTracker } from './adapter.js';
 import { gogoXpressRemark, normalizeGogoXpressNumber, parseGogoXpress } from './parser.js';
@@ -76,9 +77,18 @@ describe('GoGo Xpress HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
   });
 
-  it('keeps no rider, phone, proof of delivery, item or cash to collect', () => {
+  it('names who took the parcel and the rider of the round with a phone, not the one who collected it', () => {
+    const result = parseGogoXpress(fixture('delivered'), DELIVERED);
+    expect(result).toMatchObject({ signed_by: 'Sample Person', courier_name: 'Sample Courier', courier_phone: '09000000001', service_name: 'Next day' });
+    expect(viewerText(result)).not.toMatch(/Sample Courier|0900000000/);
+    const collected = parseGogoXpress(fixture('in-transit'), IN_TRANSIT);
+    expect(collected).not.toHaveProperty('courier_name');
+    expect(collected).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps no collecting rider, proof of delivery, item or cash to collect', () => {
     const result = JSON.stringify([parseGogoXpress(fixture('delivered'), DELIVERED), parseGogoXpress(fixture('in-transit'), IN_TRANSIT)]);
-    expect(result).not.toMatch(/Sample (?:Rider|Courier|Item|Gadget)|0900000000|0917|example\.invalid|450|1299|New pickup date|<br/i);
+    expect(result).not.toMatch(/Sample (?:Rider|Item|Gadget)|0900000000[02]|0917|example\.invalid|450|1299|New pickup date|<br/i);
   });
 
   it('reads a parcel on its way with its estimate, once per repeated scan, with the carrier’s masked remark', async () => {

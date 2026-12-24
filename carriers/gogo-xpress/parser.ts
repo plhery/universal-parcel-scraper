@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
@@ -27,6 +28,10 @@ const RELAY = /^posted status\b/i;
 const HUB_RECEIPT = /^received by [a-z0-9][a-z0-9 .'()-]*\b(?:hub|center|centre|warehouse)$/i;
 // Who took, signed for or reported something, and the rest of the line.
 const PERSON = /\s*[,;:.\-–/]?\s*\b(?:(?:received|signed|accepted|claimed)\s+by|as\s?per)\b[\s\S]*$/i;
+// "Parcel received by Consignee Sample Person": who took a delivery, after what they are to the recipient.
+const SIGNER = /\b(?:received|signed|accepted|claimed)\s+by\s*:?\s+(?:the\s+)?(?:(?:consignee|authorized\s+(?:receiver|representative)|recipient|buyer|customer)\b\s*[:\-–]?\s*)?(\p{L}[\p{L} .'’-]{1,78})/iu;
+// The scans of the parcel's round; another names the rider who collects it from the shipper.
+const ROUND = new Set(['out_for_delivery', 'delivered', 'failed_delivery']);
 // A run of nine or more digits, with the separators phone numbers are written with.
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 const MAX_ROWS = 500;
@@ -94,7 +99,15 @@ function hub(row: Record<string, unknown>): string {
   return clean(raw(hubs, 'origin'), 120);
 }
 
-interface Scan { millis: number; index: number; event: CarrierEvent }
+/** The rider a scan of the round names, with the mobile number the reply gives. */
+function rider(code: string, row: Record<string, unknown>): NamedCourier | null {
+  if (!ROUND.has(code) || !isRecord(row.agent)) return null;
+  const name = clean(raw(row.agent, 'name'), 80);
+  const phone = clean(raw(row.agent, 'mobile_number'), 40);
+  return name ? { name, ...(phone ? { phone } : {}) } : null;
+}
+
+interface Scan { millis: number; index: number; event: CarrierEvent; rider: NamedCourier | null }
 
 function projectRow(row: unknown, index: number): Scan | null {
   if (!isRecord(row) || typeof row.status !== 'string') throw new SchemaError(PROVIDER, 'GoGo Xpress returned an invalid scan');
@@ -109,7 +122,7 @@ function projectRow(row: unknown, index: number): Scan | null {
   const { time, millis } = scanTime(row.status_updated_at ?? row.created_at);
   const location = hub(row);
   const staged = gogoXpressStage(code, name);
-  return { millis, index, event: {
+  return { millis, index, rider: rider(code, row), event: {
     time, ...(location ? { location } : {}), description, provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(GOGO_XPRESS_WAY_BACK.has(code) ? { return_state: 'under_way' as const } : {}),
@@ -164,13 +177,17 @@ export function parseGogoXpress(payload: unknown, requested: string): CarrierRes
   if (!scans.length) throw new NoHistoryError(PROVIDER);
 
   // Newest first; scans of the same second take the later row first.
-  const events = scans.sort((left, right) => right.millis - left.millis || right.index - left.index).map(({ event }) => event);
+  scans.sort((left, right) => right.millis - left.millis || right.index - left.index);
+  const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const summary = gogoXpressSummaryStage(clean(raw(shipment, 'status'), 64));
   const stage = (summary ?? current?.stage) as Stage | undefined;
   const source = summary && summary !== current?.stage ? 'carrier_map' : current?.stage_source;
-  const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
+  const handover = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const delivered = handover?.time;
+  const signer = clean(SIGNER.exec(handover?.description ?? '')?.[1], 80);
+  const service = clean(raw(shipment, 'service_type'), 40).toLowerCase();
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -179,6 +196,10 @@ export function parseGogoXpress(payload: unknown, requested: string): CarrierRes
     // A shipment that ended or failed has no delivery to expect.
     expected_delivery: summary ? null : estimate(shipment),
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(scans.map((scan) => scan.rider)),
+    // "next_day" is a next-day delivery.
+    ...(CODE.test(service) ? { service_name: `${service[0]!.toUpperCase()}${service.slice(1).replace(/_/g, ' ')}` } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

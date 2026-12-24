@@ -41,13 +41,14 @@ to a partner courier. Tracked through the lookup its tracker on `app.gogoxpress.
   remark loses phone numbers.
 - A scan's location is the hub that made it, as the reply names it, in lower case. A partner's
   scans name none.
-- The rider's name and phone, the item, the cash to collect, the proof-of-delivery photo and
-  signature, the delay notice and the next pickup day are not kept, nor is the rider map the
+- The rider of the round is named, with the phone the reply gives, and so is who took the parcel,
+  from the delivery's remark. The rider who collected it, the item, the cash to collect, the
+  proof-of-delivery photo and signature, the delay notice and the next pickup day are not kept, nor is the rider map the
   tracker opens at `/track/{number}/map`.
 
 ## Limitations
 
-- No weight, service, sender or recipient. A partner that delivers the last leg is named only
+- No weight, sender or recipient. A partner that delivers the last leg is named only
   in a scan's wording, without its own number, so there is no hand-off.
 
 ## Numbers
