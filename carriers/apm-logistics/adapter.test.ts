@@ -56,7 +56,8 @@ describe('APM Logistics tracker', () => {
 
   it('reads the destination, the weight and who took the parcel, as the page shows them', () => {
     const reply = copy() as unknown as { shipment: Record<string, unknown>; delivery: Record<string, unknown> };
-    expect(parseApmLogistics(reply, NUMBER)).toMatchObject({ receiver_address: sample.destination.city });
+    // The hub's town is not the recipient's.
+    expect(parseApmLogistics(reply, NUMBER)).not.toHaveProperty('receiver_address');
     Object.assign(reply.shipment, { dest: 'Sample District', weight: '12,5' });
     Object.assign(reply.delivery, { name: 'Sample Taker', relation: 'Sample Relation' });
     expect(parseApmLogistics(reply, NUMBER)).not.toHaveProperty('signed_by');
@@ -66,7 +67,7 @@ describe('APM Logistics tracker', () => {
     expect(viewerText(delivered)).not.toMatch(/Sample/);
     Object.assign(reply.shipment, { dest: '-', weight: '-' });
     Object.assign(reply.delivery, { name: '-', relation: '-' });
-    for (const field of ['weight_kg', 'signed_by']) expect(parseApmLogistics(reply, NUMBER)).not.toHaveProperty(field);
+    for (const field of ['receiver_address', 'weight_kg', 'signed_by']) expect(parseApmLogistics(reply, NUMBER)).not.toHaveProperty(field);
   });
 
   it('keeps a checkpoint it cannot stage, once, in the order the tracker gives', () => {

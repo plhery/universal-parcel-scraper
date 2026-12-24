@@ -1,7 +1,7 @@
 import { isZheldorReference } from '../../core/detection/zheldor.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
-import { windowEstimate } from '../../core/result/window.js';
+import { isDayAhead, windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -40,12 +40,13 @@ function day(value: unknown): string | null {
 
 /**
  * The page's approximate arrival (Ориентировочная дата прибытия), one day or two, at the destination's terminal, which the
- * reply's own `MST_NAME` names. It stands until a scan there or a stage past the transport.
+ * reply's own `MST_NAME` names. It stands until a scan there, a stage past the transport or a scan after its last day.
  */
 function arrival(data: Record<string, unknown>, events: readonly CarrierEvent[], stage: Stage | undefined): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   const to = day(data.SROK_MAX), terminal = clean(data.MST_NAME, 200);
   const under = stage === 'registered' || stage === 'in_transit';
-  if (!to || !terminal || !under || events.some(event => event.location === terminal)) return { expected_delivery: null };
+  if (!to || !terminal || !under || events.some(event => event.location === terminal)
+    || !isDayAhead(to, events, event => event.local_time)) return { expected_delivery: null };
   return windowEstimate(day(data.SROK_MIN), to);
 }
 

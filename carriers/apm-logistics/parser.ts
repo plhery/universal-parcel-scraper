@@ -67,8 +67,8 @@ const filled = (value: unknown, max: number): string => {
 };
 
 /** Where the shipment goes, its weight and who took it, as the page shows them. */
-function details(shipment: Record<string, unknown>, handover: unknown, town: string, delivered: boolean): Partial<CarrierResult> {
-  const place = filled(shipment.dest, 160) || town;
+function details(shipment: Record<string, unknown>, handover: unknown, delivered: boolean): Partial<CarrierResult> {
+  const place = filled(shipment.dest, 160);
   const weight = Number(WEIGHT.exec(filled(shipment.weight, 20))?.[1]?.replace(',', '.') ?? 0);
   const taker = delivered && isRecord(handover) ? filled(handover.name, 120) : '';
   const relation = taker && isRecord(handover) ? filled(handover.relation, 60) : '';
@@ -107,7 +107,7 @@ export function parseApmLogistics(body: unknown, number: string): CarrierResult 
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
-    ...details(body.shipment, body.delivery, destination, stage === 'delivered'),
+    ...details(body.shipment, body.delivery, stage === 'delivered'),
     events,
   };
 }

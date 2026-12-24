@@ -79,7 +79,8 @@ export function parseTranspressPage(html: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  // The courier of the newest delivery round: a step's note, which the page shows in place of the depot.
+  // The courier of the newest delivery round, from a step's note, which the page shows in place of the depot. A new round
+  // whose note names nobody has none.
   let courier: string | undefined;
   // The page's last step is the delivery when the shipment is delivered.
   let last: CarrierEvent | undefined;
@@ -99,6 +100,7 @@ export function parseTranspressPage(html: string, raw: string): CarrierResult {
       ...(coded ? { stage: coded, stage_source: 'carrier_map' as const }
         : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
     events.push(event);
+    if (event.stage === 'out_for_delivery') courier = undefined;
     courier = COURIER.exec(text(step.description, 200))?.[1]?.trim() ?? courier;
     if (index === steps.length - 1) last = event;
   }

@@ -50,6 +50,10 @@ describe('Transpress', () => {
     expect(parseTranspressPage(withTrack({ delivered: false, steps: back }), '14173543').courier_name).toBeUndefined();
     const unnamed = track.steps.map((step: Record<string, unknown>) => ({ ...step, description: step.description ? 'Delivery courier: 0000' : '' }));
     expect(parseTranspressPage(withTrack({ steps: unnamed }), '14173543').courier_name).toBeUndefined();
+    // The first round's courier is not the second's.
+    const again = [...track.steps.slice(0, 4), { ...track.steps[3], ts: 1780465826000, description: '' }];
+    expect(parseTranspressPage(withTrack({ delivered: false, steps: again }), '14173543')).toMatchObject({ current_stage: 'out_for_delivery', events: { length: 5 } });
+    expect(parseTranspressPage(withTrack({ delivered: false, steps: again }), '14173543').courier_name).toBeUndefined();
     const pending = parseTranspressPage(withTrack({ delivered: false, steps: [steps[1]] }), '14173543');
     expect(pending.events![0]!.stage).toBeUndefined();
     expect(pending.status).toBe('unknown');

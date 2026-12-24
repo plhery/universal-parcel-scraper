@@ -41,7 +41,9 @@ describe('Zheldorexpeditsia receipt history', () => {
     const oneDay = underway({ SROK_MIN: '24.01.2026' });
     expect(oneDay.expected_delivery).toBe('2026-01-24');
     expect(oneDay).not.toHaveProperty('expected_delivery_from');
-    for (const change of [{ SROK_MAX: '' }, { SROK_MAX: '30.02.2026' }, { MST_NAME: null }]) expect(underway(change).expected_delivery).toBeNull();
+    for (const change of [{ SROK_MAX: '' }, { SROK_MAX: '30.02.2026' }, { MST_NAME: null },
+      // The day before the newest scan's.
+      { SROK_MIN: '18.01.2026', SROK_MAX: '19.01.2026' }]) expect(underway(change).expected_delivery).toBeNull();
     for (const kept of [1, 3]) { const data = history(); expect(parse({ ...data, result: data.result.slice(kept) }).expected_delivery).toBeNull(); }
   });
 
