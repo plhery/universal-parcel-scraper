@@ -12,7 +12,7 @@ const UNKNOWN = '172-12345675';
 
 type Event = Record<string, unknown>;
 type Airport = { airportCode: string; cityName: string; countryIso: string; events: Event[] };
-type Tracking = { awbNumber: string; shipmentSummary: Record<string, unknown> | null; airportEvents: Airport[] | null };
+type Tracking = { awbNumber: string; shipmentSummary: Record<string, unknown> | null; airportEvents: Airport[] | null; unitOfMeasures?: unknown };
 type Reply = { trackings: Tracking[]; invalidAwbNumbers: string[] };
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')) as Reply;
