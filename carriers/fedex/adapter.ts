@@ -61,7 +61,7 @@ import { fedexDateRequest, fedexScanStage, fedexStage, fedexStartsReturn, fedexS
  * `date`/`time`/`gmtOffset`/`scanLocation`/`status`/`statusCD`/`scanDetails`,
  * the hold location's `halCmpnyName`/`halAddress`, the delivery window's
  * `estDelTimeWindow` `estDelTmWindowStart`/`estDelTmWindowEnd`, and the "shipment facts"
- * `serviceDesc`, `pkgKgsWgt`/`totalKgsWgt`, `totalPieces`, `dimensions`, `delToDesc` and `shipperCmpnyName`).
+ * `serviceDesc`, `pkgKgsWgt`/`totalKgsWgt`, `totalPieces`, `dimensions`, `delToDesc`, `driverName` and `shipperCmpnyName`).
  */
 const TRACKING_BASE = 'https://www.fedex.com/fedextrack/';
 const TRACK_API = 'https://api.fedex.com/track/v2/shipments';
@@ -495,6 +495,7 @@ interface FedExShipment {
   signedBy: string;
   /** Where the parcel was handed over, as FedEx words it: "Receptionist/Front Desk". */
   handedAt: string;
+  courier: string;
   /** The company that sent the parcel. */
   sender: string;
   service: string;
@@ -653,6 +654,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     ...(shipment.destination ? { destination_country: shipment.destination } : {}),
     ...(delivered && shipment.signedBy ? { signed_by: shipment.signedBy } : {}),
     ...(delivered && shipment.handedAt ? { delivery_note: shipment.handedAt } : {}),
+    ...(stage === 'out_for_delivery' && shipment.courier ? { courier_name: shipment.courier } : {}),
     ...(shipment.sender ? { sender_name: shipment.sender } : {}),
     ...(shipment.service ? { service_name: shipment.service } : {}),
     ...(shipment.weightKg ? { weight_kg: shipment.weightKg } : {}),
@@ -687,9 +689,9 @@ function pageWeight(shipment: JsonObject): number | null {
   return kilograms(shipment.pkgKgsWgt) ?? (alone ? kilograms(shipment.totalKgsWgt) : null);
 }
 
-/** The page's "20x14x14 in.". */
+/** The page's "20x14x14 in." or "29x30x19 cms". */
 function pageDimensions(value: unknown): string | null {
-  const [, sides = '', unit = ''] = /^([\d.]+(?:\s*x\s*[\d.]+){2})\s*(in|cm)\b\.?$/i.exec(clean(value, 60)) ?? [];
+  const [, sides = '', unit = ''] = /^([\d.]+(?:\s*x\s*[\d.]+){2})\s*(in|cm)s?\.?$/i.exec(clean(value, 60)) ?? [];
   return measured(sides.split(/\s*x\s*/i), unit.toLowerCase());
 }
 
@@ -762,6 +764,7 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     destination: countryCode(shipment.recipientCntryCD) ?? countryCode(isRecord(shipment.recipientAddress) ? shipment.recipientAddress.countryCode : null),
     signedBy: clean(shipment.receivedByNm, 160),
     handedAt: handedAt(shipment.delToDesc),
+    courier: clean(shipment.driverName, 80),
     // A shipper can ask FedEx to hide its name.
     sender: shipment.maskShipper === true ? '' : clean(shipment.shipperCmpnyName, 160),
     service: clean(shipment.serviceDesc, 80),
@@ -880,6 +883,8 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
     destination: countryCode(isRecord(recipient.address) ? recipient.address.countryCode : null),
     signedBy: clean(delivery.signedByName, 160) || clean(delivery.receivedByName, 160),
     handedAt: handedAt(delivery.locationDescription),
+    // FedEx's published schema has no field for the driver.
+    courier: '',
     sender: clean(shipper.companyName, 160),
     service: clean(isRecord(result.serviceDetail) ? result.serviceDetail.description : undefined, 80),
     weightKg: apiWeight(size.weight),

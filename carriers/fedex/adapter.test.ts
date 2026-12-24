@@ -591,6 +591,7 @@ describe('FedEx structured response', () => {
     const piece = read((shipment) => Object.assign(shipment, { totalPieces: '3', dimensions: '0x0x0 in.', maskShipper: true }));
     for (const field of ['weight_kg', 'dimensions_text', 'sender_name']) expect(piece).not.toHaveProperty(field);
     expect(read((shipment) => Object.assign(shipment, { totalPieces: '3', pkgKgsWgt: '1.17' })).weight_kg).toBe(1.17);
+    expect(read((shipment) => Object.assign(shipment, { dimensions: '29x30x19 cms' })).dimensions_text).toBe('29 × 30 × 19 cm');
   });
 
   it('tells where a delivered parcel was handed over, and hides it from people it is shared with', () => {
@@ -602,6 +603,18 @@ describe('FedEx structured response', () => {
     expect(viewerText(read('Receptionist/Front Desk'))).not.toContain('Receptionist');
     expect(read('Other')).not.toHaveProperty('delivery_note');
     expect(read('Residence', inTransitFixture(), IN_TRANSIT_NUMBER)).not.toHaveProperty('delivery_note');
+  });
+
+  it('names the courier while the parcel is on its round, and hides them from people it is shared with', () => {
+    const read = (fixture: unknown, number: string) => {
+      Object.assign((fixture as { output: { packages: Record<string, unknown>[] } }).output.packages[0]!, { driverName: 'Robin' });
+      return parseFedExTrackingResponse(fixture, number);
+    };
+    const round = read(inTransitFixture(), IN_TRANSIT_NUMBER);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Robin' });
+    expect(viewerText(round)).not.toContain('Robin');
+    expect(read(heldFixture(), HELD_NUMBER)).not.toHaveProperty('courier_name');
+    expect(read(deliveredFixture(), DELIVERED_NUMBER)).not.toHaveProperty('courier_name');
   });
 
   it('keeps phone numbers and the service code out of the result', () => {

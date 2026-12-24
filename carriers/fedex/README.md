@@ -188,6 +188,7 @@ fallback')`.
   country: `recipientCntryCD` on the page, the address's `countryCode` in the API.
 - Where a delivered parcel was handed over ("Receptionist/Front Desk") is `delivery_note`: `delToDesc` on
   the page, `locationDescription` in the API.
+- While a parcel is out for delivery, the page's `driverName` is `courier_name`: FedEx gives the first name alone.
 - The sender is the shipping company alone, `shipperCmpnyName` or `companyName`: people a parcel is shared
   with see it, so the person FedEx names beside it, their telephone and their address stay out. The service,
   weight and size are the page's "shipment facts". The weight of a shipment of several parcels
@@ -257,7 +258,9 @@ application identifiers and issued tokens stay outside the repository.
 
 - Cold browser sessions often get 403, and a retained session can lose acceptance at any
   time.
-- No recorded guest reply shows how often FedEx fills the shipper's company and the shipment facts.
+- A guest's reply gives the service, the weight and mostly the size, but leaves the shipper's company empty.
+- `exceptionAction`, what FedEx asks the shipper or importer to do about a customs delay, has no field in a result; the scan
+  gives the reason.
 - The API parser and its fixture follow FedEx's published Track API schema.
 - The anonymous reply carries the hold-location fields, but no held parcel's reply has been
   captured, so their parsing follows the page bundle. For a hold arranged after shipping
