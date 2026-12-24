@@ -1,0 +1,20 @@
+{
+  "created_at": "When InPost made the record: the scans carry their own times.",
+  "events[].point.*": "The position the adapter itself puts on a scan, in a result a test builds.",
+  "updated_at": "When InPost last changed the record: the scans carry their own times.",
+  "updatedAt": "When InPost last changed the record: the scans carry their own times.",
+  "custom_attributes.dropoff_machine_detail.*": "The locker the sender used.",
+  "custom_attributes.size": "The class of the locker's compartment.",
+  "custom_attributes.target_machine_detail.location_description": "How to find the locker, in free words that are no part of its address.",
+  "custom_attributes.target_machine_detail.opening_hours": "The locker's opening hours, for which a result has no field.",
+  "data[].destination.locationType": "Whether the parcel goes to an address or to a point: the point itself is read.",
+  "expected_flow[].datetime": "A changed reply made up by a test.",
+  "expected_flow[].status": "A step still planned, without its day.",
+  "origin.countryCode": "The country the parcel comes from, for which a result has no field.",
+  "receiver.*": "Made up by a test, to check that ShipX's reply names no recipient in a result.",
+  "receiverPhone": "The recipient's own phone.",
+  "statusDescription": "The sentence under the status's title, used only when the title is missing.",
+  "tracking_details[].agency": "Made up by a test, to check that it stays out.",
+  "tracking_details[].location": "Made up by a test, to check that it stays out.",
+  "tracking_details[].origin_status": "The depot system's code of the scan, whose ShipX status is read."
+}

@@ -130,7 +130,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   milliseconds. It must identify a locker or
   public pickup service. Delivered parcels require actual collection evidence;
   planned destinations, door deliveries and returns have no point. A reminder of a waiting parcel
-  (`pickup_reminder_sent`) is still the wait. ShipX history
+  (`pickup_reminder_sent`) is still the wait. The locker's position goes on the scans of that wait and
+  on the collection, whose place names the town alone. ShipX history
   never replaces hub history: its wording, places and clocks can differ and create
   duplicate scans. The status-only fallback uses the actual scan clock, never
   `updated_at` or the forecast. A delivery reminder at an address means an unsuccessful

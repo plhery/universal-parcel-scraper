@@ -12,7 +12,7 @@ import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/tra
 import { isRecord } from '../../core/types.js';
 import { classifyInpostStatus, keepsInpostStage, startsInpostReturn } from './status.js';
 import { awaitsInpostDelivery, INPOST_UK_SUMMARY, inpostUkSummaryBody, parseInpostUkExpectedDay } from './expected.js';
-import { inpostDeadline, needsInpostPickup, parseInpostPickup } from './pickup.js';
+import { inpostDeadline, needsInpostPickup, parseInpostPickup, placeInpostWait } from './pickup.js';
 import { inpostClock } from './clock.js';
 import { INPOST_UK_NUMBER } from './number.js';
 import { parseInpostShipxSummary } from './shipx.js';
@@ -414,8 +414,12 @@ export class InpostTracker {
         const { bytes: pointBytes } = await fetchBounded(`${endpoint}/${trackingNumber}`, {
           signal: budget.signal, headers: { Accept: 'application/json', 'User-Agent': this.userAgent },
         }, { provider: 'InPost pickup', timeoutMs: Math.floor(allowance), maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
-        const point = parseInpostPickup(parseJsonBytes(pointBytes, 'InPost pickup'), trackingNumber, result);
-        if (point) result.pickup_point = point;
+        const details: unknown = parseJsonBytes(pointBytes, 'InPost pickup');
+        const point = parseInpostPickup(details, trackingNumber, result);
+        if (point) {
+          result.pickup_point = point;
+          placeInpostWait(details, result);
+        }
       } catch { /* ShipX absence or failure leaves the hub's verified history usable. */ }
     }
     context.signal?.throwIfAborted();

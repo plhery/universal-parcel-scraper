@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { SchemaError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierResult } from '../../core/result/index.js';
 import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -84,4 +84,20 @@ export function parseInpostPickup(payload: unknown, number: string, history: Car
   if (!name || (attributes.target_machine_id != null && attributes.target_machine_id !== point.name)) return undefined;
   const address = isRecord(point.address) ? point.address : {};
   return [name, clean(address.line1, 200), clean(address.line2, 200)].filter(Boolean).join('\n');
+}
+
+/**
+ * Puts the point's own position, from the ShipX reply `parseInpostPickup` took it from, on the scans of the wait there and
+ * on the collection. An earlier wait, before a scan that moved the parcel, may have been at another locker.
+ */
+export function placeInpostWait(payload: unknown, history: CarrierResult): void {
+  const attributes = isRecord(payload) && isRecord(payload.custom_attributes) ? payload.custom_attributes : {};
+  const location = isRecord(attributes.target_machine_detail) ? attributes.target_machine_detail.location : undefined;
+  const point = isRecord(location) ? eventPoint(location.latitude, location.longitude) : null;
+  if (!point) return;
+  for (const event of history.events ?? []) {
+    if (!event.stage || event.stage_source === 'none') continue;
+    if (event.stage !== 'ready_for_pickup' && event.stage !== 'delivered') return;
+    event.point = point;
+  }
 }

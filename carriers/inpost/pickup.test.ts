@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, InpostTracker, parseInpostTrackingResponse } from './adapter.js';
-import { needsInpostPickup, parseInpostPickup } from './pickup.js';
+import { needsInpostPickup, parseInpostPickup, placeInpostWait } from './pickup.js';
 
 const NUMBER = '649999999999999999999980';
 const hub = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -134,11 +134,29 @@ describe('InPost ShipX pickup enrichment', () => {
   it('retains all hub scans while adding the optional point through the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => Response.json(String(input) === HUB_URL ? hub() : shipx()));
     const result = await new InpostTracker({ fetcher, userAgent: 'Synthetic host' }).fetch(NUMBER);
-    expect(result).toEqual({ ...parseInpostTrackingResponse(hub(), NUMBER), pickup_point: POINT });
+    // The wait and the collection stand where the locker does; the scans before them keep their place alone.
+    const history = parseInpostTrackingResponse(hub(), NUMBER);
+    expect(result).toEqual({ ...history, pickup_point: POINT, events: history.events!.map((event) => (
+      event.stage === 'ready_for_pickup' || event.stage === 'delivered' ? { ...event, point: { latitude: 50, longitude: 20 } } : event)) });
+    expect(result.events!.filter((event) => event.point)).toHaveLength(2);
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([HUB_URL, SHIPX_URL]);
     for (const [, init] of fetcher.mock.calls) {
       expect(init?.signal).toBeInstanceOf(AbortSignal);
       expect(new Headers(init?.headers).get('User-Agent')).toBe('Synthetic host');
+    }
+  });
+
+  it('places only the newest wait, and only with a usable position', () => {
+    const scan = (stage: string, stage_source = 'carrier_map') => ({ stage, stage_source, description: stage });
+    const history = { events: [scan('ready_for_pickup'), scan('in_transit', 'none'), scan('ready_for_pickup'), scan('in_transit'), scan('ready_for_pickup')] };
+    const placed = structuredClone(history);
+    placeInpostWait(shipx(), placed);
+    expect(placed.events.map((event) => 'point' in event)).toEqual([true, false, true, false, false]);
+    for (const location of [undefined, null, {}, { latitude: 0, longitude: 0 }, { latitude: 'north', longitude: 20 }]) {
+      const reply = shipx(); reply.custom_attributes.target_machine_detail.location = location;
+      const same = structuredClone(history);
+      placeInpostWait(reply, same);
+      expect(same).toEqual(history);
     }
   });
 
