@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { JOBS, carrierDown, clearedQuarantine, main, nextState, parseFailures, plan, readQuarantine, readState, redChecks, renderBody, sections } from './canary-issue.mjs';
+import { JOBS, carrierDown, clearedQuarantine, main, nextState, parseFailures, plan as planRun, readQuarantine, readState, renderBody, sections, verdict } from './canary-issue.mjs';
 
 const runUrl = 'https://github.com/example/carriers/actions/runs/100';
 const link = check => `UI tracking links (rendered public pages) > ${check} opens a tracking page`;
@@ -12,7 +12,10 @@ const needsWith = (jobs = {}) => ({
   'tracking-links': { result: 'success' }, 'search-pages': { result: 'skipped' }, ...jobs,
 });
 const linksFailing = (...failures) => needsWith({ 'tracking-links': { result: 'failure', outputs: { failures: lines(failures) } } });
-const empty = { checks: {}, notified: [] };
+const empty = { checks: {}, asked: {} };
+const plan = options => planRun(options).actions;
+const redChecks = (...args) => verdict(...args).red;
+const notRed = ({ red }) => assert.deepEqual(red, []);
 
 test('tells a carrier that does not answer from a check that changed', () => {
   for (const reason of [
@@ -99,22 +102,22 @@ test('leaves quarantined checks out of the count of failures at once', () => {
   assert.doesNotMatch(actions[0].body, /checks failed at once/);
 });
 
-test('asks for a look at a check failing two days running, and at a carrier down for two weeks', () => {
-  const state = { notified: [], checks: { 'tracking-links': {
-    [link('seur')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },
-    [link('spx-br')]: { reason: changed, down: false, since: '2026-11-04', last: '2026-11-04', days: 1 },
+test('asks for a look at a daily check failing three days running, and at a carrier down for two weeks', () => {
+  const state = { asked: {}, checks: { 'tracking-links': {
+    [link('seur')]: { reason: changed, down: false, since: '2026-11-02', last: '2026-11-04', days: 3 },
+    [link('spx-br')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },
     [link('jcex')]: { reason: timeout, down: true, since: '2026-10-30', last: '2026-11-04', days: 6 },
     [link('algerie-poste')]: { reason: timeout, down: true, since: '2026-10-21', last: '2026-11-04', days: 15 },
   } } };
   const groups = sections(state, '2026-11-04');
   assert.deepEqual(Object.fromEntries(Object.entries(groups).map(([group, items]) => [group, items.map(item => item.check)])), {
-    look: [link('seur')], longDown: [link('algerie-poste')], down: [link('jcex')], once: [link('spx-br')], region: [], quarantined: [],
+    look: [link('seur')], longDown: [link('algerie-poste')], down: [link('jcex')], recent: [link('spx-br')], region: [], quarantined: [],
   });
   const body = renderBody(state, '2026-11-04', runUrl);
   assert.match(body, /^### Needs a look\n/);
   assert.match(body, /### Carrier down for two weeks\n[\s\S]*algerie-poste opens a tracking page`: `TimeoutError[^`\n]*` \(failing since 2026-10-21, on 15 days\)/);
   assert.match(body, /<details><summary>Carrier down \(1\)<\/summary>/);
-  assert.match(body, /<details><summary>Failed once \(1\)<\/summary>[\s\S]*spx-br[^\n]*\(failed 2026-11-04\)/);
+  assert.match(body, /<details><summary>Failed lately \(1\)<\/summary>[\s\S]*spx-br[^\n]*\(failing since 2026-11-03, on 2 days\)/);
   assert.ok(body.indexOf('#### Rendered UI tracking links') > 0);
 });
 
@@ -129,20 +132,21 @@ test('asks about a help page that fails two weekly runs in a row, dead or sent t
   const tuesday = nextState(monday, needsWith({ 'help-pages': { result: 'skipped' } }), '2026-12-22');
   assert.deepEqual(tuesday.checks['help-pages'], monday.checks['help-pages']);
   const waiting = sections(tuesday, '2026-12-22');
-  assert.deepEqual([waiting.once, waiting.down].map(items => items.map(item => item.check)), [[help('roadrunner')], [help('anteraja')]]);
-  const next = nextState(tuesday, helpFailing([help('roadrunner'), moved], [help('anteraja'), refused]), '2026-12-28');
+  assert.deepEqual([waiting.recent, waiting.down].map(items => items.map(item => item.check)), [[help('roadrunner')], [help('anteraja')]]);
+  const { state: next } = planRun({ issue: { state: 'CLOSED', body: renderBody(tuesday, '2026-12-22', runUrl) },
+    needs: helpFailing([help('roadrunner'), moved], [help('anteraja'), refused]), today: '2026-12-28', runUrl });
   const groups = sections(next, '2026-12-28');
   assert.deepEqual([groups.look, groups.longDown, groups.down].map(items => items.map(item => item.check)),
     [[help('roadrunner')], [help('anteraja')], []]);
   assert.deepEqual(redChecks(next, '2026-12-28').map(item => item.check), [help('roadrunner'), help('anteraja')]);
   // A tracking link down for a week is still only down.
-  const links = { notified: [], checks: { 'tracking-links': { [link('jcex')]: { reason: timeout, down: true, since: '2026-12-21', last: '2026-12-28', days: 8 } } } };
+  const links = { asked: {}, checks: { 'tracking-links': { [link('jcex')]: { reason: timeout, down: true, since: '2026-12-21', last: '2026-12-28', days: 8 } } } };
   assert.deepEqual(sections(links, '2026-12-28').down.map(item => item.check), [link('jcex')]);
   assert.match(renderBody(next, '2026-12-28', runUrl), /#### Carrier help pages\n\n- `carrier help pages[^`]*roadrunner links a help page that answers`/);
 });
 
 test('keeps the record in the body, whatever the reasons hold', () => {
-  const state = { notified: ['tracking-links\nx'], checks: { adapters: { 'A > b': { reason: 'expected a --> b <!-- c', down: false, since: '2026-11-01', last: '2026-11-02', days: 2 } } } };
+  const state = { asked: { 'adapters\nA > b': '2026-11-02' }, checks: { adapters: { 'A > b': { reason: 'expected a --> b <!-- c', down: false, since: '2026-11-01', last: '2026-11-02', days: 2 } } } };
   const body = renderBody(state, '2026-11-02', runUrl);
   // The reason sits in a code span, where a comment cannot open; the record is the only comment.
   assert.match(body, /: `expected a --> b <!-- c` \(/);
@@ -174,19 +178,23 @@ test('closes the issue when nothing needs a look, keeping the record', () => {
 });
 
 test('comments when a check starts needing a look, once', () => {
-  const day1 = plan({ issue: { number: '12', state: 'CLOSED', body: '' }, needs: linksFailing([link('seur'), changed], [link('spx-br'), changed]), today: '2026-11-04', runUrl });
-  assert.deepEqual(day1.map(action => action.type), ['edit']);
-  const day2 = plan({ issue: { number: '12', state: 'CLOSED', body: day1[0].body }, needs: linksFailing([link('seur'), changed]), today: '2026-11-05', runUrl });
-  assert.deepEqual(day2.map(action => action.type), ['edit', 'reopen', 'comment']);
-  assert.match(day2[2].body, /^### Needs a look\n[\s\S]*seur opens a tracking page/);
-  assert.doesNotMatch(day2[2].body, /spx-br/);
-  assert.ok(day2[2].body.endsWith(`Run: ${runUrl}`));
-  const day3 = plan({ issue: { number: '12', state: 'OPEN', body: day2[0].body }, needs: linksFailing([link('seur'), changed], [link('ocs'), changed]), today: '2026-11-06', runUrl });
-  assert.deepEqual(day3.map(action => action.type), ['edit']);
-  const day4 = plan({ issue: { number: '12', state: 'OPEN', body: day3[0].body }, needs: linksFailing([link('seur'), changed], [link('ocs'), changed]), today: '2026-11-07', runUrl });
-  assert.deepEqual(day4.map(action => action.type), ['edit', 'comment']);
-  assert.match(day4[1].body, /ocs opens/);
-  assert.doesNotMatch(day4[1].body, /seur opens/);
+  const run = (day, state, body, ...failing) => plan({ issue: { number: '12', state, body },
+    needs: linksFailing(...failing.map(carrier => [link(carrier), changed])), today: `2026-11-0${day}`, runUrl });
+  const day1 = run(4, 'CLOSED', '', 'seur', 'spx-br');
+  const day2 = run(5, 'CLOSED', day1[0].body, 'seur');
+  assert.deepEqual([day1, day2].map(actions => actions.map(action => action.type)), [['edit'], ['edit']]);
+  const day3 = run(6, 'CLOSED', day2[0].body, 'seur', 'ocs');
+  assert.deepEqual(day3.map(action => action.type), ['edit', 'reopen', 'comment']);
+  assert.match(day3[2].body, /^### Needs a look\n[\s\S]*seur opens a tracking page/);
+  assert.doesNotMatch(day3[2].body, /spx-br|ocs/);
+  assert.ok(day3[2].body.endsWith(`Run: ${runUrl}`));
+  const day4 = run(7, 'OPEN', day3[0].body, 'seur', 'ocs');
+  assert.deepEqual(day4.map(action => action.type), ['edit']);
+  const day5 = run(8, 'OPEN', day4[0].body, 'seur', 'ocs');
+  assert.deepEqual(day5.map(action => action.type), ['edit', 'comment']);
+  assert.match(day5[1].body, /ocs opens/);
+  assert.doesNotMatch(day5[1].body, /seur opens/);
+  assert.match(day5[0].body, /seur opens a tracking page`: [^\n]*, on 5 days; asked about 2026-11-06\)/);
 });
 
 test('waits two weeks before asking about a carrier that does not answer', () => {
@@ -231,7 +239,7 @@ test('updates the open issue on the second page', () => {
   const issues = [closed, ...Array.from({ length: 99 }, () => ({ title: 'Other issue' })),
     { ...closed, number: 12, state: 'open' }];
   const { gh, writes } = fakeGh({ issues });
-  main({ env: env(linksFailing([link('spx-br'), changed])), gh, today: '2026-11-04', quarantine: {}, fail: () => assert.fail('not red') });
+  main({ env: env(linksFailing([link('spx-br'), changed])), gh, today: '2026-11-04', quarantine: {}, report: notRed });
   assert.deepEqual(writes(), [['edit', '12'], ['close', '12']]);
 });
 
@@ -242,7 +250,7 @@ test('writes to the open issue before a closed one', () => {
     { number: 6, title: 'Daily carrier canary failures', state: 'closed', body: '' },
   ];
   const { gh, writes, calls } = fakeGh({ issues });
-  main({ env: env(linksFailing([link('spx-br'), changed])), gh, today: '2026-11-04', quarantine: {}, fail: () => assert.fail('not red') });
+  main({ env: env(linksFailing([link('spx-br'), changed])), gh, today: '2026-11-04', quarantine: {}, report: notRed });
   assert.deepEqual(writes(), [['edit', '12'], ['close', '12']]);
   assert.match(calls.find(call => call.args[1] === 'edit').input, /spx-br/);
 });
@@ -252,18 +260,18 @@ test('leaves the issue alone after a superseded run, and reads a job that ran ou
   const needs = needsWith({ 'search-pages': { result: 'cancelled' } });
   const jobs = '1 success Rendered UI tracking links\n2 cancelled Carrier search pages at phone size\n';
   const superseded = fakeGh({ issues, jobs, annotations: 'The operation was canceled.' });
-  assert.deepEqual(main({ env: env(needs), gh: superseded.gh, today: '2026-11-04', quarantine: {}, fail: () => assert.fail('not red') }), []);
+  assert.deepEqual(main({ env: env(needs), gh: superseded.gh, today: '2026-11-04', quarantine: {}, report: notRed }), []);
   assert.deepEqual(superseded.writes(), []);
   const late = fakeGh({ issues, jobs, annotations: 'The job running on runner X has exceeded the maximum execution time of 40 minutes.' });
   const red = [];
-  main({ env: env(needs), gh: late.gh, today: '2026-11-04', quarantine: {}, fail: checks => red.push(...checks) });
+  main({ env: env(needs), gh: late.gh, today: '2026-11-04', quarantine: {}, report: run => red.push(...run.red) });
   assert.match(late.calls.find(call => call.args[1] === 'edit').input, /Ran out of time/);
   assert.deepEqual(red.map(item => [item.job, item.check]), [['search-pages', 'The job']]);
 });
 
 test('creates the first issue and closes it by the number it was given', () => {
   const { gh, writes } = fakeGh({ issues: [] });
-  main({ env: env(linksFailing([link('spx-br'), changed])), gh, today: '2026-11-04', quarantine: {}, fail: () => assert.fail('not red') });
+  main({ env: env(linksFailing([link('spx-br'), changed])), gh, today: '2026-11-04', quarantine: {}, report: notRed });
   assert.deepEqual(writes(), [['create', '--title'], ['close', '13']]);
 });
 
@@ -274,7 +282,8 @@ test('fits a broad outage into an issue while retaining check history', () => {
   const body = renderBody(state, '2026-11-15', runUrl);
   assert.ok(body.length <= 65_536);
   assert.deepEqual(readState(body), state);
-  const actions = plan({ issue: { state: 'CLOSED', body }, needs: jobs, today: '2026-11-16', runUrl });
+  const second = plan({ issue: { state: 'CLOSED', body }, needs: jobs, today: '2026-11-16', runUrl });
+  const actions = plan({ issue: { state: 'CLOSED', body: second[0].body }, needs: jobs, today: '2026-11-17', runUrl });
   assert.ok(actions.some(action => action.type === 'comment'));
   assert.ok(actions.every(action => !action.body || action.body.length <= 65_536));
 });
@@ -294,40 +303,83 @@ test('reads a job whose checks exited with a failure but reported none as broken
   assert.deepEqual(nextState(empty, needsWith({ adapters: { result: 'success', outputs: { status: '0' } } }), '2026-11-04').checks, {});
 });
 
-test('turns the run red only for its own checks that need a look and its broken jobs', () => {
-  const state = { notified: [], checks: {
-    'tracking-links': {
-      [link('seur')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },
-      [link('spx-br')]: { reason: changed, down: false, since: '2026-11-04', last: '2026-11-04', days: 1 },
-      [link('jcex')]: { reason: timeout, down: true, since: '2026-10-30', last: '2026-11-04', days: 6 },
-      [link('algerie-poste')]: { reason: timeout, down: true, since: '2026-10-21', last: '2026-11-04', days: 15 },
+test('turns red for a check asked about today or left for a week, and for a broken job, and stays green for the others', () => {
+  const page = 'pages > a shows a field for the number';
+  const state = {
+    asked: { [`tracking-links\n${link('seur')}`]: '2026-11-04', [`tracking-links\n${link('ocs')}`]: '2026-11-01', [`tracking-links\n${link('gls')}`]: '2026-10-28',
+      [`tracking-links\n${link('algerie-poste')}`]: '2026-11-04', [`search-pages\n${page}`]: '2026-10-26' },
+    checks: {
+      'tracking-links': {
+        [link('seur')]: { reason: changed, down: false, since: '2026-11-02', last: '2026-11-04', days: 3 },
+        [link('ocs')]: { reason: changed, down: false, since: '2026-10-30', last: '2026-11-04', days: 6 },
+        [link('gls')]: { reason: changed, down: false, since: '2026-10-26', last: '2026-11-04', days: 10 },
+        [link('spx-br')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },
+        [link('jcex')]: { reason: timeout, down: true, since: '2026-10-30', last: '2026-11-04', days: 6 },
+        [link('algerie-poste')]: { reason: timeout, down: true, since: '2026-10-21', last: '2026-11-04', days: 15 },
+      },
+      // Monday's search pages, kept through the week while the weekly job is skipped.
+      'search-pages': { [page]: { reason: changed, down: false, since: '2026-10-19', last: '2026-11-02', days: 3 } },
+      adapters: { 'The job': { reason: 'Failed before reporting checks; see the run log.', down: false, since: '2026-11-04', last: '2026-11-04', days: 1 } },
     },
-    // Monday's search pages, kept through the week while the weekly job is skipped.
-    'search-pages': { 'pages > a shows a field for the number': { reason: changed, down: false, since: '2026-10-26', last: '2026-11-02', days: 2 } },
-    adapters: { 'The job': { reason: 'Failed before reporting checks; see the run log.', down: false, since: '2026-11-04', last: '2026-11-04', days: 1 } },
-  } };
-  assert.deepEqual(redChecks(state, '2026-11-04').map(item => item.check), [link('seur'), link('algerie-poste'), 'The job']);
-  const quarantine = { 'tracking-links': { [link('seur')]: 'The tracker asks for a CAPTCHA.', [link('algerie-poste')]: 'Down.' }, adapters: { 'A > gone': 'Down.' } };
-  assert.deepEqual(redChecks(state, '2026-11-04', quarantine).map(item => item.check), ['The job']);
+  };
+  const names = ({ red, waiting }) => [red, waiting].map(items => items.map(item => item.check));
+  assert.deepEqual(names(verdict(state, '2026-11-04')), [[link('gls'), link('seur'), link('algerie-poste'), 'The job'], [link('ocs')]]);
+  const quarantine = { 'tracking-links': { [link('seur')]: 'The tracker asks for a CAPTCHA.', [link('gls')]: 'Down.', [link('algerie-poste')]: 'Down.' }, adapters: { 'A > gone': 'Down.' } };
+  assert.deepEqual(names(verdict(state, '2026-11-04', quarantine)), [['The job'], [link('ocs')]]);
   assert.deepEqual(clearedQuarantine(state, quarantine).map(item => item.check), ['A > gone']);
+});
+
+test('is red the day a check starts to need a look, green while it is known, red again after a week or a new failure', () => {
+  let body = '';
+  const run = (today, failing = true, reason = changed) => {
+    const { state, actions } = planRun({ issue: { number: '12', state: 'OPEN', body }, needs: failing ? linksFailing([link('seur'), reason]) : needsWith(), today, runUrl });
+    body = actions[0].body;
+    const { red, waiting } = verdict(state, today);
+    return red.length ? 'red' : waiting.length ? 'waiting' : 'green';
+  };
+  const days = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => `2026-11-${String(from + index).padStart(2, '0')}`);
+  assert.deepEqual(days(1, 11).map(today => run(today)), ['green', 'green', 'red', ...Array(6).fill('waiting'), 'red', 'red']);
+  // A second run on the day a check was asked about does not hide it.
+  assert.equal(run('2026-11-12', false), 'green');
+  assert.deepEqual(days(13, 15).map(today => run(today)), ['green', 'green', 'red']);
+  assert.equal(run('2026-11-15'), 'red');
+});
+
+test('is red every day a job breaks', () => {
+  let body = '';
+  for (const today of ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']) {
+    const { state, actions } = planRun({ issue: { number: '12', state: 'OPEN', body }, needs: needsWith({ 'tracking-links': { result: 'cancelled' } }), today, runUrl, timedOut: new Set(['tracking-links']) });
+    body = actions[0].body;
+    assert.deepEqual(verdict(state, today).red.map(item => [item.job, item.check]), [['tracking-links', 'The job']]);
+  }
+});
+
+test('takes what an older record had asked about as known since its last failure', () => {
+  const checks = { 'tracking-links': { [link('seur')]: { reason: changed, down: false, since: '2026-12-21', last: '2026-12-24', days: 4 } } };
+  const old = `<!-- canary-state\n${JSON.stringify({ checks, notified: [`tracking-links\n${link('seur')}`] })}\n-->`;
+  assert.deepEqual(readState(old), { checks, asked: { [`tracking-links\n${link('seur')}`]: '2026-12-24' } });
+  const { state, actions } = planRun({ issue: { number: '12', state: 'OPEN', body: old }, needs: linksFailing([link('seur'), changed]), today: '2026-12-25', runUrl });
+  assert.deepEqual(actions.map(action => action.type), ['edit']);
+  assert.deepEqual([verdict(state, '2026-12-25').red.length, verdict(state, '2026-12-31').red.length], [0, 0]);
 });
 
 test('keeps a quarantined check in the record, out of what needs a look, with its reason', () => {
   const quarantine = { 'tracking-links': { [link('seur')]: 'The tracker asks for a CAPTCHA before each lookup.' }, adapters: { 'A > passes': 'Down.' } };
   const day1 = plan({ issue: { number: '12', state: 'CLOSED', body: '' }, needs: linksFailing([link('seur'), changed]), today: '2026-11-04', runUrl, quarantine });
   const day2 = plan({ issue: { number: '12', state: 'CLOSED', body: day1[0].body }, needs: linksFailing([link('seur'), changed]), today: '2026-11-05', runUrl, quarantine });
-  assert.deepEqual(day2.map(action => action.type), ['edit']);
-  const body = day2[0].body;
+  const day3 = plan({ issue: { number: '12', state: 'CLOSED', body: day2[0].body }, needs: linksFailing([link('seur'), changed]), today: '2026-11-06', runUrl, quarantine });
+  assert.deepEqual(day3.map(action => action.type), ['edit']);
+  const body = day3[0].body;
   assert.match(body, /^Nothing needs a look\./);
-  assert.equal(readState(body).checks['tracking-links'][link('seur')].days, 2);
-  assert.match(body, /<details><summary>Quarantined \(1\)<\/summary>[\s\S]*seur opens a tracking page`: `[^`]*` \(failing since 2026-11-04, on 2 days; quarantined: The tracker asks for a CAPTCHA before each lookup\.\)/);
+  assert.equal(readState(body).checks['tracking-links'][link('seur')].days, 3);
+  assert.match(body, /<details><summary>Quarantined \(1\)<\/summary>[\s\S]*seur opens a tracking page`: `[^`]*` \(failing since 2026-11-04, on 3 days; quarantined: The tracker asks for a CAPTCHA before each lookup\.\)/);
   assert.match(body, /<details><summary>Quarantined checks that pass \(1\)<\/summary>[\s\S]*- `A > passes`\n/);
 });
 
 test('never counts a region-only check with no answer as a carrier down, and still asks about a changed page', () => {
-  const state = { notified: [], checks: { 'tracking-links': {
+  const state = { asked: { [`tracking-links\n${link('seur')}`]: '2026-11-04' }, checks: { 'tracking-links': {
     [link('algerie-poste')]: { reason: timeout, down: true, since: '2026-10-21', last: '2026-11-04', days: 15 },
-    [link('seur')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },
+    [link('seur')]: { reason: changed, down: false, since: '2026-11-02', last: '2026-11-04', days: 3 },
   } } };
   const region = { 'tracking-links': { [link('algerie-poste')]: 'Answers from Europe; GitHub\'s US runners get no answer.',
     [link('seur')]: 'Answers from Europe; GitHub\'s US runners get no answer.', [link('jcex')]: 'Answers from Europe; GitHub\'s US runners get no answer.' } };

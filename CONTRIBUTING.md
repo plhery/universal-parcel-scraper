@@ -46,15 +46,17 @@ or inconclusive response into a passing test.
 
 A daily canary run looks up wrong numbers through every public adapter and provider, and on
 Mondays also opens the search pages at phone size and requests every help page. Its issue, a good
-place to find work, is open while a check fails two days running on a page that answers, or a
-carrier has not answered for two weeks, and lists every failing check with the day it started. A
-help link counts as broken when a plain request and a browser both find it dead or sent to another
-site; one behind a bot wall is asked about after two failed Mondays in a row. The Mondays'
-look at the carriers' front doors also reads the start of a page: a server's error page or a stranger's
-page on a lapsed domain fails, whatever its HTTP status.
+place to find work, is open while a check needs a look: it failed three days running, or two Mondays
+running, on a page that answers, or its carrier has not answered for two weeks. It lists every
+failing check with the day it started. A help link counts as broken when a plain request and a
+browser both find it dead or sent to another site; one behind a bot wall is asked about after two
+failed Mondays in a row. The Mondays' look at the carriers' front doors also reads the start of a
+page: a server's error page or a stranger's page on a lapsed domain fails, whatever its HTTP status.
 
-The run fails while one of its own checks needs a look or one of its jobs broke. Two lists keep
-known failures from doing that:
+The issue is the list of what is left to do; the run's colour says whether something calls for
+someone today. It is red the day a check starts to need a look, again when a check has waited a week
+for one, and whenever a job broke. It is green while the issue's checks were all asked about in the
+last week, and then its summary names them. Two lists keep known failures out of both:
 
 - [canary-quarantine.json](scripts/canary-quarantine.json): the check fails on the carrier's side
   for a known reason, such as a CAPTCHA before every lookup. Give the reason. It still runs, and
