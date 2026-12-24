@@ -48,7 +48,8 @@ describe('Bussgods tracking adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Utbetald',
       last_update: '2026-10-28T08:00:05+01:00', expected_delivery: null, delivered_at: '2026-10-27T14:48:31+01:00',
-      pickup_point: 'Sample Agent Sampleby', service_name: 'Sample Freight', events: expect.any(Array),
+      pickup_point: 'Sample Agent Sampleby', service_name: 'Sample Freight', receiver_address: 'SAMPLEBY',
+      shipment_number: 'BG9000000018', piece_numbers: ['90000000180001', '90000000180002'], events: expect.any(Array),
     });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location])).toEqual([
       // The cash-on-delivery payout moves nothing.
@@ -63,16 +64,15 @@ describe('Bussgods tracking adapter', () => {
     ]);
     expect(result.events![1]).toEqual({ time: '2026-10-27T14:48:31+01:00', location: 'SAMPLEBY', description: 'Utlämnad',
       provider_code: '13', stage: 'delivered', stage_source: 'carrier_map' });
-    // The parcel numbers stay out.
-    expect(JSON.stringify(result)).not.toMatch(/9000000018000/);
+    // The scans of one parcel do not name it.
+    expect(JSON.stringify(result.events)).not.toMatch(/9000000018000/);
   });
 
   it('reads a fraktsedel on its way, without a product or an agent, and leaves an agent drop unstaged', async () => {
     const result = await carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(text('in-transit')))).track({ number: IN_TRANSIT });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'På väg till ombud/kund',
       last_update: '2026-03-30T11:45:00+02:00', expected_delivery: null });
-    expect(result).not.toHaveProperty('service_name');
-    expect(result).not.toHaveProperty('pickup_point');
+    for (const field of ['service_name', 'pickup_point', 'receiver_address', 'shipment_number', 'piece_numbers']) expect(result).not.toHaveProperty(field);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null])).toEqual([
       ['2026-03-30T11:45:00+02:00', '18', 'in_transit'],

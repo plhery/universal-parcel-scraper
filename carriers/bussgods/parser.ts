@@ -5,7 +5,7 @@ import { lastMovement } from '../../core/result/pickup.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { bussgodsStage } from './status.js';
 
@@ -112,13 +112,17 @@ export function parseBussgods(payload: unknown, raw: string): CarrierResult {
   if (named && digits(named) !== digits(number)) throw new IndeterminateError(PROVIDER, 'Bussgods answered for another shipment');
   const product = integer(information, 'ProductCode');
   const service = product ? text(information, 'ProductName', 80) : '';
+  // The page's "Leveransort".
+  const town = text(information, 'ToCityName', 120);
   const parcels = information.ParcelNumbers ?? [];
   if (!Array.isArray(parcels)) throw new SchemaError(PROVIDER, 'Bussgods returned invalid parcel numbers');
+  // The page's "Kollinummer", every parcel of the fraktsedel.
+  const pieces = parcels.map((parcel) => cleanScalar(parcel, 64)).filter(Boolean);
   const rows: unknown[] = payload.Statuses;
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Bussgods returned an oversized history');
   if (!rows.length) {
     // A fraktsedel the reply describes exists, but has no scan yet.
-    if (product || parcels.length || text(information, 'ToCityName', 120)) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
+    if (product || parcels.length || town) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     throw new NotFoundError(PROVIDER);
   }
   if (!named && !rows.some((row) => isRecord(row) && typeof row.ShipmentNumber === 'string' && row.ShipmentNumber.trim())) {
@@ -157,6 +161,8 @@ export function parseBussgods(payload: unknown, raw: string): CarrierResult {
     ...(stage === 'delivered' ? { delivered_at: current!.event.time! } : {}),
     ...(waiting?.agent ? { pickup_point: waiting.agent } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(named && pieces.length ? { shipment_number: named, piece_numbers: pieces } : {}),
     events,
   };
 }

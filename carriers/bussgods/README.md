@@ -32,9 +32,9 @@ bussgods.se makes.
   cash-on-delivery payout and a new number move nothing.
 - The pickup point is the agent the page names for the arrival scan. A parcel handed out right
   after arriving keeps it; a door delivery does not. The page names no agent for station 5399.
-- The service name is the product of a fraktsedel booked online. A parcel's scans repeat once
-  for each of its parcels and are kept once. The parcel numbers and the delivery town are not
-  kept.
+- The service name is the product of a fraktsedel booked online. The delivery town ("Leveransort")
+  and the numbers of the fraktsedel's parcels ("Kollinummer") are read as the page shows them. A
+  scan repeats once for each parcel and is kept once.
 
 ## Limitations
 
