@@ -34,11 +34,12 @@ fails to reach the tracker or hangs gets one more try.
   clock, as the page shows it.
 - Envíopack's own steps (at the seller's, ready to leave, taken by the courier, delivered) are
   staged by the wordings in the tracking page's texts; the couriers' messages fall to the shared
-  wording rules. Who received the parcel, phone numbers and e-mail addresses are cut from them.
+  wording rules. Phone numbers, e-mail addresses and who received the parcel are cut from
+  them; the person is `signed_by` on a delivery, without the identity document beside the name.
 - The courier is named as the delivery carrier when the catalog knows its name in Argentina and the
   number fits that courier's own formats: the shipment then travels under the courier's number.
-- The destination town and province, the courier's phone, the delivery mode and the delivery
-  estimate, which neither of Envíopack's trackers shows, are not read.
+- The destination town and province are `receiver_address`. The courier company's phone, the
+  delivery mode and the delivery estimate, which neither of Envíopack's trackers shows, are not read.
 - No public number is known, so the found reply is synthetic, in the layout the tracking pages'
   scripts read.
 

@@ -4,8 +4,8 @@
  * and `GET api-mx.enviopack.com/tracking/<number>`. A number either holds answers HTTP 200 and a list of
  * shipments, which the script reads the first of: the number (`tracking_number`), the courier that delivers
  * (`correo`: `id`, `nombre`, `telefono`), and the scans oldest first (`tracking`: `fecha`, `mensaje`).
- * The shipment also names its destination town and province, its delivery mode and a delivery estimate,
- * which are not read. A number it does not hold answers HTTP 404 with the message
+ * The shipment also names its destination town and province (`localidad`, `provincia`); its delivery mode and a
+ * delivery estimate, which neither tracker shows, are not read. A number it does not hold answers HTTP 404 with the message
  * "No existe un envío con el nº de tracking informado".
  *
  * A scan's `fecha` is a day, a Spanish month and a minute without a year ("14 de marzo 10:32"); the page
@@ -71,6 +71,8 @@ const NOT_FOUND = /^No existe un env[ií]o con el n[º°o]?\.? de tracking infor
 const OWN_COURIERS = /^(?:enviopack|rayo_entregas(?:_ftl|_ltl)?)$/i;
 // A clause naming who received or signed, or an identity document, to the end of the wording.
 const RECEIVER = /\s*[,;:\-–]?\s*(?<![\p{L}])(?:recibi[óo]|recibid[oa] por|firm[óo]|firmad[oa] por|D\.?N\.?I\.?|documento)(?![\p{L}])[\s\S]*$/iu;
+// "Recibió: ANA PEREZ DNI 00000000": the person who received or signed, up to their identity document or phone.
+const SIGNER = /(?<![\p{L}])(?:recibi[óo]|recibid[oa] por|firm[óo]|firmad[oa] por)\s*:?\s*(?!(?:D\.?N\.?I\.?|documento)(?![\p{L}]))(\p{L}[\p{L} .'’-]{1,78}?)(?=\s*(?:[,;:\-–.]?\s*(?:D\.?N\.?I\.?|documento|tel|cel)(?![\p{L}])|[,;:.(]|\d|$))/iu;
 // What is left at the end once a phone number or an address is cut: the words that led to it.
 const LEFT_OVER = /(?:[\s,;:\-–]+|\s+(?:al|a|o|u|y|e|en|por|con|del|de)(?![\p{L}]))+$/iu;
 // A phone number and the word that introduces it.
@@ -154,6 +156,18 @@ function wording(value: unknown): string {
   return clean(text.replace(/\s+([,;:.])/g, '$1').replace(LEFT_OVER, ''), 300);
 }
 
+/** The person a delivery's own wording says received or signed for the parcel, without their identity document. */
+function signer(value: unknown): Pick<CarrierResult, 'signed_by'> {
+  const name = clean(SIGNER.exec(withoutEmail(clean(value, 400)).replace(PHONE, ''))?.[1], 80);
+  return name ? { signed_by: name } : {};
+}
+
+/** The destination's town and province, the recipient's. */
+function destination(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_address'> {
+  const place = [...new Set([text(shipment.localidad, 80), text(shipment.provincia, 80)].filter((part) => /\p{L}{2}/u.test(part)))].join(', ');
+  return place ? { receiver_address: place } : {};
+}
+
 /**
  * The courier the shipment names, when the catalog knows it in the site's country and its rules fit the
  * number: the tracker then follows the parcel under that courier's own number, the one asked.
@@ -200,6 +214,7 @@ export function parseEnviopackReply(body: string, raw: string, site: EnviopackSi
   let bound = DateTime.fromMillis(now, { zone: site.zone }).plus({ days: 1 }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const raws = new Map<CarrierEvent, unknown>();
   for (const scan of [...(scans as unknown[])].reverse()) {
     if (!isRecord(scan)) throw new SchemaError(site.provider, `${site.provider} returned an invalid scan`);
     const local = wallClock(scan.fecha, bound, site);
@@ -211,7 +226,9 @@ export function parseEnviopackReply(body: string, raw: string, site: EnviopackSi
     seen.add(key);
     const own = statusMap.stage(null, description);
     const worded = own ? { stage: own, source: 'carrier_map' } : classifyWording(description, 'in_transit');
-    events.push({ local_time: local, description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+    const event: CarrierEvent = { local_time: local, description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
+    raws.set(event, scan.mensaje);
+    events.push(event);
   }
   // Newest first, as the page shows them; the reply's order breaks ties.
   events.sort((a, b) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
@@ -229,6 +246,8 @@ export function parseEnviopackReply(body: string, raw: string, site: EnviopackSi
     expected_delivery: null,
     ...(partner ? { delivery_carrier: partner } : {}),
     destination_country: site.country,
+    ...destination(shipment),
+    ...(stage === 'delivered' ? signer(raws.get(events.find((event) => event.stage === 'delivered')!)) : {}),
     events,
   };
 }

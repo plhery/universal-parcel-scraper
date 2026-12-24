@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ENVIOPACK_MX, enviopackRefusal, parseEnviopackReply } from '../enviopack-ar/parser.js';
 import { adapter } from './adapter.js';
 
@@ -25,7 +26,9 @@ describe('Envíopack México', () => {
     expect(result).toEqual(expect.objectContaining({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update: null,
       last_update_local: '2026-02-04T16:45:00', destination_country: 'MX' }));
     expect(result).not.toHaveProperty('delivery_carrier');
-    expect(JSON.stringify(result)).not.toMatch(/Ejemplo|Jalisco|800-000/);
+    expect(result.receiver_address).toBe('Ciudad Ejemplo, Jalisco');
+    expect(viewerText(result)).not.toMatch(/Ejemplo|Jalisco/);
+    expect(JSON.stringify(result)).not.toMatch(/800-000/);
   });
 
   it('names a courier by its Mexican network when the number is one of its own', () => {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { ENVIOPACK_AR, enviopackRefusal, parseEnviopackReply } from './parser.js';
 
@@ -28,9 +29,11 @@ describe('Envíopack Argentina', () => {
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'El envío ha sido entregado exitosamente', last_update: null, last_update_local: '2026-03-13T10:32:00',
       expected_delivery: null, destination_country: 'AR' }));
-    // The number is not one of Andreani's, so the courier is not named; the town, the courier's phone and the estimate are not read.
+    // The number is not one of Andreani's, so the courier is not named; the courier's phone and the estimate are not read.
     expect(result).not.toHaveProperty('delivery_carrier');
-    expect(JSON.stringify(result)).not.toMatch(/Ejemplo|0800|16\/03/);
+    expect(result.receiver_address).toBe('Ciudad Ejemplo, Buenos Aires');
+    expect(viewerText(result)).not.toMatch(/Ejemplo/);
+    expect(JSON.stringify(result)).not.toMatch(/0800|16\/03/);
     expect(result.events!.every((event) => !event.time)).toBe(true);
   });
 
@@ -58,13 +61,19 @@ describe('Envíopack Argentina', () => {
     expect(() => parse(waiting, andreani)).toThrow(expect.objectContaining({ name: 'NoHistoryError', deliveryCarrier: 'andreani' }));
   });
 
-  it('leaves out who received the parcel, phone numbers and e-mail addresses', () => {
+  it('names who received the parcel, and cuts the name, identity document, phone numbers and e-mail addresses from the scans', () => {
     const result = parse(withScans([
       { fecha: '12 de marzo 10:00', mensaje: 'Visita fallida, comunicarse al tel. 011 0000-0000 o a ejemplo@example.com' },
       { fecha: '13 de marzo 10:32', mensaje: 'Entregado. Recibió: PERSONA EJEMPLO DNI 00000000' },
     ]));
     expect(result.events!.map((event) => event.description)).toEqual(['Entregado.', 'Visita fallida, comunicarse']);
-    expect(result).toMatchObject({ status: 'delivered', current_stage_source: 'wording:language' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage_source: 'wording:language', signed_by: 'PERSONA EJEMPLO' });
+    expect(JSON.stringify(result)).not.toMatch(/00000000|0000-0000|@/);
+    expect(viewerText(result)).not.toMatch(/PERSONA/);
+    const signer = (mensaje: string) => parse(withScans([{ fecha: '13 de marzo 10:32', mensaje }])).signed_by;
+    expect(signer('Entregado, firmado por Persona Ejemplo, documento 00000000')).toBe('Persona Ejemplo');
+    expect(signer('Entregado. Recibió: DNI 00000000')).toBeUndefined();
+    expect(signer('Visita fallida. Recibió: Persona Ejemplo')).toBeUndefined();
   });
 
   it('reads the not-found reply as not found, a shipment without scans as no history, and another or several shipments as inconclusive', () => {
