@@ -30,6 +30,7 @@ import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
+import { linePaketPlace } from '../dhl/paket-rows.js';
 import { hualeiLastMileClock } from './europe-rows.js';
 import { HualeiOcr } from './ocr.js';
 import { hualeiServiceName } from './service.js';
@@ -573,13 +574,13 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   const clocks = rows.map((row) => wallClock(row.clock, tenant.provider));
   const read = rows.map((row) => {
     const parts = tenant.split?.(row.content, row.location) ?? row;
-    const place = hualeiPlace(parts.location, tenant);
+    const place = linePaketPlace(parts.content, hualeiPlace(parts.location, tenant));
     // A line's row can hold a lone digit or full stop: no words, as an empty one. Question marks stand for words GBK lost.
     const written = hualeiWording(parts.content, parts.location, tenant);
     const wording = /^[\d\s.,;:。-]*$/.test(written) ? '' : written;
     const description = wording || place;
     const notice = description !== '' && tenant.notice?.(row.code || null, normalizeStatusWording(description)) === true;
-    const shownPlace = hualeiShownPlace(parts.location, tenant);
+    const shownPlace = linePaketPlace(parts.content, hualeiShownPlace(parts.location, tenant));
     return { wording, description, location: wording ? place : '', notice,
       shown: { description: wording ? hualeiShownWording(parts.content, parts.location, tenant) : shownPlace, location: wording ? shownPlace : '' },
       staged: description && !notice ? stageOf(tenant, row.code, description) : undefined };

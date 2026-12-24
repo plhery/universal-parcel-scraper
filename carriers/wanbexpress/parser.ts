@@ -10,6 +10,7 @@ import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { linePaketPlace } from '../dhl/paket-rows.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuMappedStage } from '../j-and-t-au/status.js';
 import { RETURN_CODES, wanbStage } from './status.js';
@@ -147,7 +148,7 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
     if (!time) throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid scan clock');
     const mapped = wanbStage(code || null, content);
     const wording = mapped === undefined ? classifyWording(content) : null;
-    const location = row.Location ? wanbPlace(row.Location, mapped ?? wording?.stage) : undefined;
+    const location = row.Location ? linePaketPlace(content, wanbPlace(row.Location, mapped ?? wording?.stage) ?? '') : '';
     return { description: clean(content, 1000), time,
       ...(location ? { location } : {}),
       ...(code ? { provider_code: code.slice(0, 100) } : {}),

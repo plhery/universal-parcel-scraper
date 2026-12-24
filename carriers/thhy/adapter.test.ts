@@ -72,6 +72,18 @@ describe('Tianhui Hengyuan tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'thhy', providerCode: null, description: '签收' })).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 
+  it("gives DHL's record of a parcel still on its way to it no place, since Germany is where DHL is", () => {
+    const track = fixture('track') as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+    const rows = track[0].data[0].trackDetails.filter((row) => row.track_kind !== 'CO_C_CR');
+    const dhl = (content: string, clock: string) => ({ ...rows[0]!, track_content: content, track_kind: '', track_location: 'Germany',
+      track_date: clock, track_createdate: '2026-03-05 23:00:00' });
+    track[0].data[0].trackDetails = [dhl('The shipment has been processed in the parcel center of origin', '2026-03-05 20:00:00'),
+      dhl('The shipment is in transit to DHL', '2026-03-03 10:00:00'), ...rows];
+    const result = parseThhyTrack(track, NUMBER, Date.parse('2026-03-06T00:00:00Z'))!;
+    expect(result.events?.slice(0, 2).map(({ description, location }) => [description, location])).toEqual([
+      ['The shipment has been processed in the parcel center of origin', 'Germany'], ['The shipment is in transit to DHL', undefined]]);
+  });
+
   it("keeps a partner line's landing at the destination's wall clock, after its take-off on Beijing's", () => {
     const track = fixture('track') as [{ data: [{ trackDetails: Record<string, string>[] }] }];
     const rows = track[0].data[0].trackDetails.filter((row) => row.track_kind !== 'CO_C_CR');
