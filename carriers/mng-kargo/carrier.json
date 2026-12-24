@@ -62,11 +62,12 @@
       "history",
       "location",
       "eta",
-      "recipient_name"
+      "recipient_name",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
       "milestones",
-      "sender_name",
       "parcel_count",
       "dimensions",
       "payment_details",

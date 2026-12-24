@@ -40,8 +40,10 @@ through its public tracking page.
   page shows them, masked. When a failed delivery's sentence sends the recipient to a branch,
   that branch and the address its arrival scan gives are the `pickup_point`. At a pick-up point
   ("Gel Al Noktası") it is the address the arrival gives.
-- The sender's details, branch phones, the order number, payment details, parcel count and size,
-  and the origin province are not read.
+- The number the courier may call from is `courier_phone`. The sender is the firm the page names, or
+  the sender's masked name without one.
+- Branch phones, the order number, payment details, parcel count and size, and the origin province
+  are not read.
 
 ## Numbers
 

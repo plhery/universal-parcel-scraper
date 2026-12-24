@@ -8,14 +8,15 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, MngKargoTracker } from './adapter.js';
 import { normalizeMngKargoNumber, parseMngKargo, parseMngKargoForm } from './parser.js';
 import { mngKargoStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '900000000017';
 const TOKEN = 'CfDJ8SYNTHETICTOKENaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_bbbbbbbbbbbb-cccc';
 const ANTIFORGERY = '.AspNetCore.Antiforgery.SyntheticKey';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const environment = (fetcher: typeof fetch) => ({ fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
-// The sender's details, links, the order number, the parcel's size and the payment.
-const PRIVATE = /GÖ\*\*|tel:|maps\.example|ORNEKSIPARIS|ÖRNEK TİCARET|900000000099|Desi|Peşin/;
+// The masked sender of a shop's parcel, links, the order number, the parcel's size and the payment.
+const PRIVATE = /GÖ\*\*|tel:|maps\.example|ORNEKSIPARIS|900000000099|Desi|Peşin/;
 
 /** The page with its rows changed: `edit` gets each scan row and the page. */
 function edited(name: string, edit: ($: ReturnType<typeof load>) => void): string {
@@ -32,7 +33,11 @@ describe('DHL eCommerce Türkiye shipment page', () => {
     const result = normalizeCarrierResult(parseMngKargo(fixture('delivered'), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Teslim Edildi', last_update: null, last_update_local: '2026-01-08', expected_delivery: null,
-      receiver_name: 'ÖR** AL**', signed_by: 'ÖR** AL**' });
+      sender_name: 'ÖRNEK TİCARET A.Ş.', receiver_name: 'ÖR** AL**', signed_by: 'ÖR** AL**', courier_phone: '0000 000 00 00' });
+    expect(viewerText(result)).not.toMatch(/ÖR\*\*|0000 000 00 00/);
+    // Without the firm, the sender is the page's masked name.
+    const unnamed = edited('delivered', $ => { $('.title').filter((_, node) => $(node).text() === 'Gönderici Firma').next('.desc').text('-'); });
+    expect(parseMngKargo(unnamed, NUMBER).sender_name).toBe('GÖ** ÖR** **** ****');
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events?.map(event => [event.local_time, event.stage, event.location ?? null, event.description?.slice(0, 45)])).toEqual([
       ['2026-01-08', 'delivered', 'ÖRNEKKÖY', 'Teslim Edildi'],

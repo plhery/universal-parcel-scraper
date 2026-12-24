@@ -1,6 +1,7 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -116,8 +117,8 @@ function takerOf($: CheerioAPI): string {
 /**
  * The tracker's page for one shipment, bound to the number it shows. The scans
  * carry a date, a status label and a sentence. The recipient and who took the
- * parcel are read as the page shows them, masked. The sender's details are not
- * read.
+ * parcel are read as the page shows them, masked. The sender is the firm the
+ * page names, else its masked name.
  */
 export function parseMngKargo(html: string, raw: string): CarrierResult {
   const number = normalizeMngKargoNumber(raw);
@@ -143,7 +144,7 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DHL eCommerce Türkiye returned too many scans');
 
-  const scans: { event: CarrierEvent; day: string; index: number; text: string; point: string }[] = [];
+  const scans: { event: CarrierEvent; day: string; index: number; text: string; courier: string; point: string }[] = [];
   const addresses = new Map<string, string>();
   const seen = new Set<string>();
   rows.each((index, row) => {
@@ -166,7 +167,7 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
     seen.add(identity);
     const stage = mngKargoStage(description);
     scans.push({ event: { description, ...(courier ? { original_description: text } : {}), local_time: day, ...(location ? { location } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, day, index, text, point: text === PICKUP_POINT ? address : '' });
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, day, index, text, courier, point: text === PICKUP_POINT ? address : '' });
   });
   // Newest first, as the page lists them; scans of one day keep the page's order.
   scans.sort((left, right) => right.day > left.day ? 1 : right.day < left.day ? -1 : left.index - right.index);
@@ -181,6 +182,7 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   const newestDay = scans[0]!.day;
   const active = stage !== 'ready_for_pickup' && ['pending', 'in_transit', 'out_for_delivery'].includes(status);
   const recipient = fieldValues($, 'Alıcı Adı')[0] ?? '';
+  const sender = [...fieldValues($, 'Gönderici Firma'), ...fieldValues($, 'Gönderici Adı')].find(name => /\p{L}/u.test(name));
   const taker = stage === 'delivered' ? takerOf($) || clean(TAKER.exec(scans[0]!.text)?.[1], 120) : '';
   // After a failed delivery the parcel can wait at the branch its sentence names.
   const branch = stage === 'failed_attempt' && COLLECT.test(scans[0]!.text) ? newest.location ?? '' : '';
@@ -194,8 +196,10 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newestDay,
     expected_delivery: active && estimate && estimate >= newestDay ? estimate : null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
+    ...courierFields(scans.map(({ courier }) => ({ phone: courier }))),
     ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
