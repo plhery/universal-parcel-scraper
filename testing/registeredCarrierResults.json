@@ -952,6 +952,7 @@
           "time": "2026-01-01T12:00:00Z",
           "description": "We have received a notification from your shipper that they are preparing an item for you. The tracking information will be updated when the parcel is handed over to PostNord.",
           "provider_code": "INFORMED",
+          "location": "Sweden",
           "stage": "registered"
         }
       ]
@@ -2222,6 +2223,7 @@
       "last_update_local": "2026-01-16",
       "service_name": "TEST SERVICE",
       "signed_by": "JANE EXAMPLE",
+      "delivery_note": "LLAMAR ANTES DE ENTREGAR",
       "events": [
         {
           "description": "Delivered",
