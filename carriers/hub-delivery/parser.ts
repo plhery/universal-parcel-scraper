@@ -5,8 +5,10 @@
  * shipment's record. The record's fields are named as the page's cells, in brackets: the ship date
  * (`[DATE_SHIPPED]`), the scheduled day and window (`[DATE_SCHEDULED]`, `[DATE_SCHEDULED_TIME]`), the
  * status (`[Status_Service]`), the completion's day and time (`[DATE_DELIVERED]`, `[POD_RECTIME]`) and
- * when the record changed (`[MODIFICATION_TIMESTAMP]`). Shipper and consignee names and addresses,
- * references, notes, the signer and the signature are left out.
+ * when the record changed (`[MODIFICATION_TIMESTAMP]`). The page draws `[SH_NAME]` under "Shipped From",
+ * `[CN_NAME]`, `[CN_ADDRESS]`, `[CN_CITY]`, `[CN_STATE]` and `[CN_ZIP]` under "Ship To", `[POD_RECBY]` as the
+ * receipt and `[BOL_LBS]` as the bill's pounds. The shipper's address, references, notes and the signature
+ * are left out.
  *
  * The record has no scan history and its times carry no zone: each is kept as a wall clock, a day alone
  * when it has no time. The tracker's image route reads a ship date as month, day and year.
@@ -55,6 +57,25 @@ function field(record: Record<string, unknown>, key: string, max: number): strin
   if (typeof value === 'string') return clean(value, max);
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid ${key}`);
+}
+
+/** Who sent it, who receives it and where, its weight, and who took it once delivered. */
+function partiesOf(record: Record<string, unknown>, delivered: boolean): Partial<CarrierResult> {
+  const sender = field(record, 'SH_NAME', 160);
+  const receiver = field(record, 'CN_NAME', 160);
+  const region = [field(record, 'CN_STATE', 40), field(record, 'CN_ZIP', 20)].filter(Boolean).join(' ');
+  const town = [field(record, 'CN_CITY', 80), region].filter(Boolean).join(', ');
+  const address = [field(record, 'CN_ADDRESS', 200), town].filter(Boolean).join('\n');
+  const pounds = field(record, 'BOL_LBS', 20);
+  const weight = /^\d{1,6}(?:\.\d{1,3})?$/.test(pounds) ? Math.round(Number(pounds) * 0.45359237 * 100) / 100 : 0;
+  const signer = delivered ? field(record, 'POD_RECBY', 160) : '';
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+  };
 }
 
 const year = (text: string) => (text.length === 2 ? 2000 + Number(text) : Number(text));
@@ -158,6 +179,7 @@ export function parseHubReply(body: string, raw: string, now = Date.now()): Carr
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...partiesOf(record, stage === 'delivered'),
     ...(planned.length ? { planned_events: planned } : {}),
     events: order,
   };

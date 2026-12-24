@@ -3,6 +3,7 @@ import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fetchTrusting } from '../../core/transport/https.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { DIGICERT_GLOBAL_G2_CA1 } from '../diakinisis/certificate.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseHubReply } from './parser.js';
@@ -23,8 +24,9 @@ const NUMBER = 'HUB2026031000001';
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('HUB Delivery', () => {
-  it('reads the completion at its wall clock and the ship date by its day, newest first, and leaves the parties out', () => {
-    const parsed = parseHubReply(withRecord({ '[CN_NAME]': 'Example Consignee', '[SH_ADDRESS]': '1 Example Street', '[POD_RECBY]': 'Example Signer',
+  it('reads the completion at its wall clock and the ship date by its day, newest first, with the parties and who took it', () => {
+    const parsed = parseHubReply(withRecord({ '[SH_NAME]': 'Example Shipper', '[CN_NAME]': 'Example Consignee', '[SH_ADDRESS]': '1 Example Street',
+      '[CN_ADDRESS]': '2 Sample Road', '[CN_CITY]': 'Exampleton', '[CN_STATE]': 'MA', '[CN_ZIP]': '00000', '[POD_RECBY]': 'Example Signer',
       '[NOTES_COMBINED]': 'Example note', '[REF_NUMBER]': ['EXAMPLE-REF'] }), ' hub2026031000001 ', NOW);
     expect(parsed.events).toEqual([
       { local_time: '2026-03-12T10:42:00', description: 'DELIVERED', stage: 'delivered', stage_source: 'wording:language' },
@@ -33,12 +35,16 @@ describe('HUB Delivery', () => {
     expect(parsed).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'DELIVERED', last_update: null,
       last_update_local: '2026-03-12T10:42:00', expected_delivery: null });
     expect(parsed).not.toHaveProperty('planned_events');
-    expect(JSON.stringify(parsed)).not.toMatch(/Example (Consignee|Street|Signer|note)|EXAMPLE-REF/);
+    expect(parsed).toMatchObject({ sender_name: 'Example Shipper', receiver_name: 'Example Consignee', receiver_address: '2 Sample Road\nExampleton, MA 00000',
+      signed_by: 'Example Signer', weight_kg: 96.16 });
+    expect(JSON.stringify(parsed)).not.toMatch(/Example (Street|note)|EXAMPLE-REF/);
+    expect(viewerText(parsed)).not.toMatch(/Example (Consignee|Signer)|Sample Road/);
   });
 
   it('reads an open status at the record’s last change, with the scheduled delivery as a planned step', () => {
     const open = parseHubReply(withRecord({ '[Status_Service]': 'OUT FOR DELIVERY', '[DATE_DELIVERED]': '', '[POD_RECTIME]': '',
       '[MODIFICATION_TIMESTAMP]': '3/12/2026 7:05:00 AM' }), NUMBER, NOW);
+    expect(parseHubReply(withRecord({ '[Status_Service]': 'REFUSED', '[POD_RECBY]': 'Example Signer' }), NUMBER, NOW)).not.toHaveProperty('signed_by');
     expect(open.events![0]).toEqual({ local_time: '2026-03-12T07:05:00', description: 'OUT FOR DELIVERY', stage: 'out_for_delivery', stage_source: 'wording:language' });
     expect(open).toMatchObject({ status: 'out_for_delivery', planned_events: [
       { local_time: '2026-03-12', description: 'Delivery scheduled, 8:00 AM - 12:00 PM', stage: 'delivered' }] });

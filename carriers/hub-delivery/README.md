@@ -31,6 +31,8 @@ lookup that fails to reach the tracker or hangs gets one more try.
 - The status is free text without codes, so the shared wording rules stage it. No status has been
   seen live, so `statuses.json` is empty.
 - The scheduled day and window are a planned step until the completion.
+- The shipper's name, the consignee's name and address, the bill's weight in pounds and, once
+  delivered, the receipt's name are read, as the page labels them.
 - Times carry no zone and are kept as wall clocks; a date without a time keeps its day alone. The
   tracker's own image route reads a ship date as month, day and year.
 - The tracking server sends its certificate without DigiCert's intermediate, which Node does not
@@ -40,9 +42,8 @@ lookup that fails to reach the tracker or hangs gets one more try.
 
 ## Limitations
 
-- The shipper's and consignee's names and addresses, references, piece ids, notes, the signer, the
-  signature and over, short and damaged counts are not read. Neither is the status comment, which
-  is free text.
+- The shipper's address, the consignee's contact, references, piece ids, notes, the signature and
+  over, short and damaged counts are not read. Neither is the status comment, which is free text.
 - A search that finds several records shows the first, and so does the adapter.
 
 ## Links
