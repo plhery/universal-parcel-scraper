@@ -34,7 +34,9 @@ sender's phone that its tracker asks for.
 ## Notes
 
 - A scan's description is the page's sentence for its `operationType`, without the couriers and
-  signers it names; its location is the scanning branch. The page leaves other operation types
+  signers it names: the round's courier, with the phone written after the name, and who signed for
+  a delivery have their own fields. The sender's name and the recipient's name, district and city
+  are read too. The scan's location is the scanning branch. The page leaves other operation types
   without a label, and the adapter leaves them out. `statuses.json` maps the types.
 - The page sends its visitor's zone in a `Timezone` header and shows `recordTime` as it comes;
   the app reads `recordTime` as UTC and shows it in western Indonesian time. The adapter sends
@@ -44,7 +46,7 @@ sender's phone that its tracker asks for.
 
 - The reply's shape comes from the page's code and its sample reply, and the clock zone from
   the page and the app, until a lookup with a reader's digits confirms them.
-- No ETA or weight. Sender and recipient names and towns are not read.
+- No ETA or weight.
 - A finished waybill past the tracking window has no history here.
 - A history longer than 100 scans keeps the newest 100.
 

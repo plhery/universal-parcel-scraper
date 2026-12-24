@@ -8,6 +8,7 @@ import { IndeterminateError, InputRequiredError, NoHistoryError } from '../../co
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { UniversalTracker } from '../../providers/universal.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, IDEXPRESS_ATTEST_API, IDEXPRESS_CHECK_API, IdExpressTracker } from './adapter.js';
 import { normalizeIdExpressNumber, parseIdExpress, parseIdExpressCheck } from './parser.js';
 
@@ -92,11 +93,12 @@ describe('ID Express HTTP adapter', () => {
     await expect(carrier(failing).track({ number: DELIVERED, phoneDigits: DIGITS })).rejects.toMatchObject({ reason: 'phone_digits_mismatch' });
   });
 
-  it('reads each scan’s clock as UTC at Jakarta’s offset, the page’s sentence and the scanning branch, once, without the people or phones', () => {
+  it('reads each scan’s clock as UTC at Jakarta’s offset, the page’s sentence and the scanning branch, once, with the people beside the scans', () => {
     const result = parseIdExpress(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paket sudah diterima', last_update: '2026-05-14T16:42:10+07:00', delivered_at: '2026-05-14T16:42:10+07:00',
-      expected_delivery: null });
+      expected_delivery: null, sender_name: 'Sample Shop', receiver_name: 'Sample Recipient', receiver_address: 'SAMPLE DISTRICT, SAMPLE TOWN',
+      signed_by: 'Sample Recipient', courier_name: 'Sample Courier' });
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.provider_code, event.stage])).toEqual([
       ['2026-05-14T16:42:10+07:00', 'Paket sudah diterima', 'SAMPLE TOWN DC', '10', 'delivered'],
       ['2026-05-14T09:05:33+07:00', 'Dalam pengiriman', 'SAMPLE TOWN DC', '09', 'out_for_delivery'],
@@ -108,7 +110,12 @@ describe('ID Express HTTP adapter', () => {
       ['2026-05-12T10:15:00+07:00', 'Paket belum diserahkan ke pihak IDexpress', 'SAMPLE CITY DC', '67', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Courier|Recipient|Picker|Shop)|081200000000|SAMPLE (?:CITY|TOWN|DISTRICT)"/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Picker|SAMPLE CITY"/);
+    expect(viewerText(result)).not.toMatch(/Sample (?:Courier|Recipient)|0812|SAMPLE DISTRICT/);
+    // Before the delivery the round's own courier is named, with the phone written after the name.
+    const moving = parseIdExpress(changed('delivered', (reply) => { reply.data[0]!.scanLineVOS.splice(0, 1); }), DELIVERED);
+    expect(moving).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Courier', courier_phone: '081200000000' });
+    expect(moving).not.toHaveProperty('signed_by');
   });
 
   it('leaves a place holding a phone out of its sentence, and stages a delivery problem as an exception', () => {
@@ -122,7 +129,7 @@ describe('ID Express HTTP adapter', () => {
       ['Paket telah di dropoff ke SAMPLE MALL DROP POINT', 'SAMPLE MALL DROP POINT'],
       ['Paket belum diserahkan ke pihak IDexpress', 'SAMPLE MALL DROP POINT'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/0812|Sample (?:Agent|Sender|Buyer)|Alamat/);
+    expect(JSON.stringify(result)).not.toMatch(/0812|Sample Agent|Alamat/);
   });
 
   it('orders the scans by their instants, newest first, and lets no newer scan keep an older delivery', () => {

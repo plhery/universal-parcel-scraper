@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError,
 } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -28,6 +29,7 @@ const NOT_SHOWN = /waybill yang tidak ditampilkan/i;
 const THROTTLED = /too many|too frequent|rate limit|terlalu (?:banyak|sering)/i;
 // Seven digits in a row are a phone, not a place or a reason.
 const PHONE = /\d(?:[\s().-]?\d){6}/u;
+const PHONE_NUMBER = /\+?\d(?:[\s().-]?\d){6,14}/u;
 const MAX_RECORDS = 10;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -148,12 +150,20 @@ const SENTENCES: Readonly<Record<string, (row: Record<string, unknown>) => strin
   '54': (row) => joined('Batal karena', named(row.registerReasonBahasa)),
 };
 
+/** The person a scan's `courierName` or `signer` names, and the phone written after the name. */
+function person(value: unknown): { name?: string; phone?: string } {
+  const text = clean(value, 160);
+  const phone = PHONE_NUMBER.exec(text)?.[0].trim();
+  const name = clean((phone ? text.replace(phone, ' ') : text).replace(/[()]/g, ' '));
+  return { ...(/\p{L}/u.test(name) ? { name } : {}), ...(phone ? { phone } : {}) };
+}
+
 /**
  * One scan: its instant, the page's sentence for its operation type, the branch that scanned it
  * and the type as its code. A type the page does not label is shown without a sentence, and is
  * no scan here either.
  */
-function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent } | null {
+function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent; row: Record<string, unknown> } | null {
   checkIdentity(row, number);
   const code = row.operationType;
   if (code === null || code === undefined || code === '') return null;
@@ -172,7 +182,7 @@ function projectRow(row: Record<string, unknown>, number: string): { key: string
     stage,
     stage_source: 'carrier_map',
   };
-  return { key: JSON.stringify([timestamp, code.trim(), description, location]), timestamp, event };
+  return { key: JSON.stringify([timestamp, code.trim(), description, location]), timestamp, event, row };
 }
 
 /**
@@ -199,23 +209,30 @@ export function parseIdExpress(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'ID Express returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; index: number; event: CarrierEvent }[] = [];
+  const scans: { timestamp: number; index: number; event: CarrierEvent; row: Record<string, unknown> }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ID Express returned an invalid scan');
     const scan = projectRow(row, number);
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
-    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event });
+    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, row: scan.row });
   }
   // The digits matched and ID Express lists the waybill, without a scan its page labels.
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'ID Express lists the waybill without a scan to show', { reason: 'listed' });
   // Newest first, as the page lists them; scans at one instant keep the reply's order.
-  const newestFirst = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index).map(({ event }) => event);
+  scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
+  const newestFirst = scans.map(({ event }) => event);
   const newest = newestFirst[0]!;
   // A delivery stands only while no newer scan may have undone it, unless that scan moves nothing (`leadingScan`).
   const staged = leadingScan(newestFirst, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged!.time as string : null;
+  // The page names the courier in the sentence of the round and who signed in the delivery's; a pickup's courier went to the sender.
+  const courier = courierFields(scans.map(({ event, row }) => (event.stage === 'out_for_delivery' || event.stage === 'delivered' ? person(row.courierName) : null)));
+  const signer = delivered ? person(scans.find(({ event }) => event.stage === 'delivered')!.row.signer).name : undefined;
+  const sender = person(record.senderName).name;
+  const receiver = person(record.recipientName).name;
+  const town = [named(record.recipientDistrictName), named(record.recipientCityName)].filter(Boolean).join(', ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -223,6 +240,11 @@ export function parseIdExpress(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...courier,
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
