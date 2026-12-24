@@ -163,7 +163,8 @@ function weightOf(detail: Record<string, unknown>): number | null {
 function sizeOf(payload: Record<string, unknown>): string | null {
   const boxes: unknown = payload.packageDetails;
   const box: unknown = Array.isArray(boxes) && boxes.length === 1 ? boxes[0] : null;
-  const match = isRecord(box) && typeof box.dimension === 'string' ? BOX.exec(box.dimension.trim()) : null;
+  // One line can stand for several boxes: "2 BOX(ES)".
+  const match = isRecord(box) && /^1\b/.test(clean(box.description, 80)) && typeof box.dimension === 'string' ? BOX.exec(box.dimension.trim()) : null;
   const sides = match ? match.slice(1, 4).map(Number) : [];
   if (!sides.length || sides.some((side) => !side) || sides.every((side) => side === 1)) return null;
   return `${sides.map((side) => Math.round(side * INCHES_TO_CM * 10) / 10).join(' × ')} cm`;
@@ -233,7 +234,7 @@ export function parseAbCourier(payload: unknown, raw: string): CarrierResult {
   const service = text(detail, 'serviceType', 80);
   const kilograms = weightOf(detail);
   const country = COUNTRIES[text(detail, 'deliveryCountry', 4).toUpperCase()];
-  const signer = decided?.stage === 'delivered' && /\p{L}{2}/u.test(text(detail, 'pod', 120)) ? text(detail, 'pod', 120) : '';
+  const signer = decided?.stage === 'delivered' && /\p{L}{2}/u.test(clean(detail.pod, 120)) ? clean(detail.pod, 120) : '';
   const size = sizeOf(payload);
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',

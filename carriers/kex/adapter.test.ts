@@ -69,7 +69,8 @@ describe('KEX Express HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Successfully delivered', last_update: '2026-03-06T14:21:04+07:00', expected_delivery: null,
       delivered_at: '2026-03-06T14:21:04+07:00', sender_name: 'Sample S*****', receiver_name: 'Sample R*****', receiver_address: '10000 SAMPLE PROVINCE',
-      courier_name: 'Sample Courier', courier_phone: '0999999997' });
+      courier_name: 'Sample Courier' });
+    expect(result).not.toHaveProperty('courier_phone');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
       .toEqual([
         ['2026-03-06T14:21:04+07:00', 'POD', 'delivered', 'Sample District, Sample Province', 'Successfully delivered'],

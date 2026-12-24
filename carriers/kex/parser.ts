@@ -83,7 +83,7 @@ function projectRow(row: Record<string, unknown>, order: number): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   // The courier on the round; one who collects the parcel is the sender's.
-  const courier = staged?.stage === 'out_for_delivery' ? { name: text(row, 'courier_name', 120), phone: text(row, 'courier_mobile', 40) } : null;
+  const courier = staged?.stage === 'out_for_delivery' ? { name: clean(row.courier_name, 120) } : null;
   return { event, at: when.at, order, courier };
 }
 
@@ -182,7 +182,8 @@ export function parseKex(payload: unknown, raw: string): CarrierResult {
     expected_delivery: ended ? null : dueDate(shipment),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...parties(shipment),
-    ...courierFields(ordered.map(({ courier }) => courier)),
+    // A parcel that went back has no courier on its round any more.
+    ...(stage === 'returned' ? {} : courierFields(ordered.map(({ courier }) => courier))),
     events,
   };
 }

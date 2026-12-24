@@ -58,7 +58,6 @@ describe('Mark Express HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED ON 26/06/26 BY THANE-HUB (MUMBAI)', last_update: null, last_update_local: '2026-06-26T14:57:00',
       expected_delivery: null, timezone: 'Asia/Kolkata', receiver_name: 'HARESH VIVIANA MALL MUMBAI',
-      signed_by: 'HARESH VIVIANA MALL MUMBAI',
       events: [
         { local_time: '2026-06-26T14:57:00', location: 'THANE-HUB (MUMBAI)', description: 'DELIVERED', stage: 'delivered',
           stage_source: 'carrier_map' },

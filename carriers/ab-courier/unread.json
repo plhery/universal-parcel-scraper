@@ -4,6 +4,7 @@
   "trackingDtl.deliverBefore": "The hour of the service's own limit: the service's name and the estimate are read.",
   "trackingDtl.orderDate": "When the order was booked, which the page doesn't show.",
   "trackingDtl.pickupCity.name": "A changed reply made up by a test.",
+  "trackingDtl.pod.name": "A changed reply made up by a test.",
   "trackingDtl.scheduledforPickup": "When the driver should collect the order from its sender.",
   "trackingDtl.status[]": "A changed reply made up by a test."
 }

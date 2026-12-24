@@ -141,10 +141,10 @@ export function parsePcs(payload: unknown, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const service = text(info, 'TOS', 80);
-  const destination = text(info, 'RECEIVER_LOCATION', 120);
+  const destination = clean(info.RECEIVER_LOCATION, 120).normalize('NFC');
   const country = placeCountry(destination);
   const town = country ? destination.replace(/,[^,]*$/, '').trim() : destination;
-  const receiver = text(info, 'CONSIGNEE_NAME', 120);
+  const receiver = clean(info.CONSIGNEE_NAME, 120).normalize('NFC');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

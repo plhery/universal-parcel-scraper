@@ -21,6 +21,7 @@
   "[].ref.shipment_status[].loc[]": "A changed reply made up by a test.",
   "[].ref.shipment_status[].call_number*": "The courier's telephone call to the recipient.",
   "[].ref.shipment_status[].talk_time": "The courier's telephone call to the recipient.",
+  "[].ref.shipment_status[].courier_mobile": "The courier's phone, masked in every recorded reply.",
   "[].ref.shipment_status[].courier_id": "The courier's staff number.",
   "[].ref.shipment_status[].indx": "The row's order and its group on the page.",
   "[].ref.shipment_status[].s_group": "The row's order and its group on the page.",

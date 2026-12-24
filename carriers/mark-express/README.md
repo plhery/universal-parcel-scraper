@@ -27,7 +27,8 @@ number from the open tracker its home page's form opens, over plain HTTP.
   "Online Booking Of Specified A.W.B. Is Not Found..." and both tables with their headers alone; that page is
   not found. Any other page without those fields, a bot check or a redirect to the site's blank error page is
   never read as not found.
-- The consignee is kept as `receiver_name`, and the receiver of the delivery row as `signed_by`. The
+- The consignee is kept as `receiver_name`, and the receiver of the delivery row as `signed_by` unless it repeats
+  the consignee word for word, as a copied booking does. The
   destination center, the delivery's scan, and the offices' addresses and phone numbers in the names' tooltips
   are not kept.
 

@@ -14,7 +14,7 @@
   "info.mail.mailInfos[].logo": "Which of the post's two brands the app shows.",
   "info.mail.mailInfos[].mailStateDesc": "The item's present state, the same on every scan. `stateDesc` holds the scan's own.",
   "info.mail.mailInfos[].mailStateSign": "The state, encrypted. `stateDesc` holds it in words.",
-  "info.mail.mailInfos[].notes": "The scan's text again; `operation` holds it on every scan.",
+  "info.mail.mailInfos[].notes": "The scan's text again, or a label beside it, as for a returned item, a customs notice or a bare code: `operation` is read.",
   "info.mail.mailInfos[].operator*": "The employee at the scan, with their staff number and phone.",
   "info.mail.mailInfos[].productName": "The product, which is read once from the item.",
   "info.mail.mailInfos[].receiverCity": "The recipient's town, which the app hides from a guest. `arrivalCity` holds it abroad.",

@@ -15,7 +15,7 @@
         "pickupDate": null,
         "accountNo": "SYNTHETIC ACCOUNT",
         "customerCash": "815.25",
-        "consigneeDetails": "SYNTHETIC RECIPIENT,100 Example Road   ",
+        "consigneeDetails": "SYNTHETIC RECIPIENT,100 Example Road   0100000000001000000001",
         "receiver": "SYNTHETIC RECIPIENT",
         "sender": "SYNTHETIC SENDER",
         "shipperDetails": "SYNTHETIC MERCHANT",

@@ -213,7 +213,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 
 /**
  * A scan of Anjun Express's lookup in Brazil. Its place is kept only as a town and a state; the
- * sender's note (`content`), coordinates, the site, signatures and photos are never read.
+ * scan's text again (`content`), coordinates, the site, signatures and photos are never read.
  * Of a place after a street, the sender's at a collection, the town and state are kept, and it dates the scan as
  * another place in Brazil does.
  */

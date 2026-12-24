@@ -44,8 +44,8 @@ lookup its tracking page makes.
 - Station and distribution-centre scans keep the facility's coordinates as their point. The
   coordinates on delivery-round scans are the courier's or the recipient's and are not kept.
 - The sender's and the recipient's names as the page masks them, the destination's postcode and
-  province, and the courier of the delivery round with their phone are read. The reply's unmasked
-  names, which the page never shows, the parties' phone numbers, the reference, the booking, the
+  province, and the name of the delivery round's courier are read. The reply's unmasked names,
+  which the page never shows, the courier's phone, which it masks, the parties' phone numbers, the reference, the booking, the
   call, the signature, the delivery photos and the cash-on-delivery details are not kept, nor are
   the origin province and the parcel type. Phone numbers are taken out of wording.
 

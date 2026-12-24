@@ -49,11 +49,11 @@ describe('EGXPRESS domestic HTTP adapter', () => {
   it('keeps the whole dated history, local clocks, sender, recipient and weight while dropping commercial fields', () => {
     const result = parseEgxpress(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered To :SYNTHETIC RECIPIENT ID:98765012345678', last_update: null,
+      last_status_text: 'Delivered To :SYNTHETIC RECIPIENT', last_update: null,
       last_update_local: '2026-04-04T15:21:00', expected_delivery: null, receiver_name: 'SYNTHETIC RECIPIENT',
       receiver_address: '100 Example Road', signed_by: 'SYNTHETIC RECIPIENT', sender_name: 'SYNTHETIC SENDER', weight_kg: 1 });
     expect(events(result)).toEqual([
-      ['2026-04-04T15:21:00', 'Delivered To :SYNTHETIC RECIPIENT ID:98765012345678', 'POD', 'delivered', 'Sample Destination'],
+      ['2026-04-04T15:21:00', 'Delivered To :SYNTHETIC RECIPIENT', 'POD', 'delivered', 'Sample Destination'],
       ['2026-04-04T08:42:00', 'With Delivery Courier', 'OFD', 'out_for_delivery', 'Sample Destination'],
       ['2026-04-03T07:02:00', 'Arrived at Hub', 'AH', 'in_transit', 'Sample Destination'],
       ['2026-04-03T01:13:00', 'Sent to Sample Destination', 'DF', 'in_transit', 'Sample Hub'],
@@ -63,6 +63,9 @@ describe('EGXPRESS domestic HTTP adapter', () => {
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('history_truncated');
     expect(JSON.stringify(result)).not.toMatch(COMMERCIAL);
+    // The recipient's identity number and phones stay out, and an unread sender costs nothing.
+    expect(JSON.stringify(result)).not.toMatch(/ID:|98765012345678|01000000000/);
+    expect(parseEgxpress(changed((body) => { Object.assign(body.trackInfo[0]!.shipmentInformation, { sender: { name: 'X' } }); }), NUMBER)).not.toHaveProperty('sender_name');
   });
 
   it('reads the stage of a named receipt from its label and leaves an address without its name unread', () => {

@@ -52,8 +52,7 @@ describe('Veloces HTTP adapter', () => {
     const result = parseVeloces(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: '2026-05-13T19:42:07Z', delivered_at: '2026-05-13T19:42:07Z',
-      sender_name: 'Sample Shop', receiver_name: 'Sample Recipient', receiver_address: 'Calle 0 # 0-00, Sample building\n000000 SAMPLE CITY',
-      courier_name: 'Sample Driver', courier_phone: '300 000 0000' });
+      sender_name: 'Sample Shop', receiver_name: 'Sample Recipient', receiver_address: 'Calle 0 # 0-00, Sample building\n000000 SAMPLE CITY' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.description])).toEqual([
       ['2026-05-13T19:42:07Z', '4', 'delivered', 'Entregado'],
       ['2026-05-13T15:00:00Z', '8', 'out_for_delivery', 'En Camino'],
@@ -69,8 +68,8 @@ describe('Veloces HTTP adapter', () => {
       ['2026-05-11T14:00:05Z', '1', 'registered', 'Guía Generada'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined)).toBe(true);
-    expect(viewerText(result)).not.toMatch(/Sample (?:Recipient|Driver|building)|300 000|Calle|SAMPLE/);
-    expect(JSON.stringify(result)).not.toMatch(/did not answer|Sample delivery note|ID-SAMPLE|example\.invalid|\.jpg|Flete|AAA000|Veloces|aaaaaaaa/);
+    expect(viewerText(result)).not.toMatch(/Sample (?:Recipient|building)|Calle|SAMPLE/);
+    expect(JSON.stringify(result)).not.toMatch(/did not answer|Sample (?:delivery note|Driver)|300 000|ID-SAMPLE|example\.invalid|\.jpg|Flete|AAA000|Veloces|aaaaaaaa/);
   });
 
   it('reads a parcel on its way, and takes the summary’s status over the newest row', () => {

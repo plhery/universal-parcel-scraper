@@ -61,7 +61,7 @@ describe('A&B Courier HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Finalized', last_update: '2026-03-09T14:41:00-04:00', expected_delivery: null,
       delivered_at: '2026-03-09T14:41:00-04:00', service_name: '3:00 PM', weight_kg: 5.443, destination_country: 'CA',
-      dimensions_text: '25.4 × 25.4 × 25.4 cm', signed_by: 'J Sample', summary_only: true,
+      signed_by: 'J Sample', summary_only: true,
       events: [
         { time: '2026-03-09T14:41:00-04:00', location: 'Exampleville, ON', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-03-09T09:05:00-04:00', location: 'Sampleton, ON', description: 'Picked Up', stage: 'accepted', stage_source: 'carrier_map' },
@@ -70,10 +70,14 @@ describe('A&B Courier HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/4321|BOX|10"|2026-03-08/);
     expect(viewerText(result)).not.toContain('J Sample');
     const unsigned = fixture('delivered');
-    (unsigned.trackingDtl as Record<string, unknown>).pod = '-';
-    expect(parseAbCourier(unsigned, DELIVERED)).not.toHaveProperty('signed_by');
+    for (const pod of ['-', 7, { name: 'J Sample' }]) {
+      (unsigned.trackingDtl as Record<string, unknown>).pod = pod;
+      expect(parseAbCourier(unsigned, DELIVERED)).not.toHaveProperty('signed_by');
+    }
     const several = fixture('delivered');
     const boxes = several.packageDetails as unknown[];
+    (boxes[0] as Record<string, unknown>).description = '1 BOX(ES)';
+    expect(parseAbCourier(several, DELIVERED)).toMatchObject({ dimensions_text: '25.4 × 25.4 × 25.4 cm' });
     boxes.push(boxes[0]);
     expect(parseAbCourier(several, DELIVERED)).not.toHaveProperty('dimensions_text');
     expect(parseAbCourier(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('dimensions_text');

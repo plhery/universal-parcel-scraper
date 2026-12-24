@@ -80,3 +80,6 @@ function regionOf(closing: string, city: string): string {
 export function chinaPostPreviewDestination(receiver: string): string | undefined {
   return chinaPostCountry(receiver.split(/[\s，,]/u, 1)[0]!);
 }
+
+/** An item sent abroad has a round in China only on its way back, and that courier is its sender's. */
+export const sentAbroad = (number: string) => /^[A-Z]{2}\d{9}CN$/.test(number);

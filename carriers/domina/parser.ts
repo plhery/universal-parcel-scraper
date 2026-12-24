@@ -117,7 +117,9 @@ export function parseDominaReply(body: string, raw: string): CarrierResult {
   if (!events.length && !status) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const worded = status ? classifyWording(status, 'in_transit') : null;
   const stated = worded && worded.source !== 'none' ? worded : null;
-  const [sender, recipient, destination] = [text(shipment.sender, 160), text(shipment.recipient, 160), text(shipment.destination, 160)];
+  const [sender, recipient, written] = [text(shipment.sender, 160), text(shipment.recipient, 160), text(shipment.destination, 160)];
+  // A town by its name, not by its number.
+  const destination = /\p{L}{3}/u.test(written) && !/\d/.test(written) ? written : '';
   const parties = {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),

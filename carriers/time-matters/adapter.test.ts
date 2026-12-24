@@ -78,6 +78,13 @@ describe('time:matters guest adapter', () => {
     const result = parseTimeMatters(data, NUMBER);
     expect(result.events).toHaveLength(3);
     expect(result).toMatchObject({ receiver_address: '1 Example Way\nXX1 0XX Example Town', destination_country: 'GB' });
+    // A route that has only its collection yet names no destination.
+    const collected = parseTimeMatters(changed(d => {
+      Object.assign(d.routing[0], { address: { street: '2 Sender Way', city: 'Sender Town', countryCode: 'DE' } });
+      d.routing = d.routing.slice(0, 2);
+    }), NUMBER);
+    expect(collected).not.toHaveProperty('receiver_address');
+    expect(collected).not.toHaveProperty('destination_country');
     expect(result).not.toHaveProperty('signed_by');
     expect(viewerText(result)).not.toMatch(/Example Way/);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|4242|EUR/);

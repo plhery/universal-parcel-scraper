@@ -92,6 +92,17 @@ describe('Messenger tracking adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Sample (?:Stop|note)|\+421|example\.com/);
   });
 
+  it('names who took it from the state or the newest delivery, and nobody without a name or after a return', () => {
+    const taken = (state: string, notes: readonly string[]) => parseMessenger(edited('in-transit', (payload) => {
+      notes.forEach((note, index) => payload.trackingEvents.push({ date: `2026-10-27T1${index}:40:00`, note }));
+      payload.state = state;
+    }), WAITING).signed_by;
+    expect(taken('doručena', ['doručena (Older Example)', 'doručena (Newer Example)'])).toBe('Newer Example');
+    expect(taken('doručena (Newest Example)', ['doručena (Older Example)'])).toBe('Newest Example');
+    for (const nobody of ['--', '0000']) expect(taken('doručena', [`doručena (${nobody})`])).toBeUndefined();
+    expect(taken('doručena (Sample Sender)', ['vrací se zpět', 'doručena (Sample Sender)'])).toBeUndefined();
+  });
+
   it('keeps an offset the reply gives, and names a pickup point only while the parcel waits there or was collected from it', () => {
     const offset = parseMessenger(edited('in-transit', (payload) => {
       payload.trackingEvents[3]!.date = '2026-10-26T08:15:00Z';

@@ -29,5 +29,7 @@
   "result.data.cargo.*Department.ScheduleWeekdays[].*": "The terminal's opening hours and how to find its door.",
   "result.data.cargo.*Department.pointerDescription": "The terminal's opening hours and how to find its door.",
   "result.data.cargo.*Department.*": "The keys, branch, kind and time zone of a terminal; its name, town, address and position are read.",
-  "result.data.cargo.togiveDate": "When PEC accepted the cargo; the status of the acceptance has its own clock."
+  "result.data.cargo.togiveDate": "When PEC accepted the cargo; the status of the acceptance has its own clock.",
+  "result.data.cargo.counterparts.*.documents[].*": "The parties' identity papers.",
+  "result.data.cargo.counterparts.*.isPreCounterpart": "PEC's own mark on the party."
 }

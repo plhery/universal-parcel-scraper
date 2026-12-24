@@ -106,8 +106,8 @@ describe('Saia tracking adapter', () => {
   it('takes the delivery from the shipment’s status, reads the consignee, the shipper’s name and the signature, and nothing about the shipper’s address or references', () => {
     const result = parseSaia(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      // The history ends with the delivery run; the status the page shows is newer.
-      last_status_text: 'Delivered', last_update_local: '2031-11-04T07:48:00', expected_delivery: null, weight_kg: 206.611,
+      // The history ends with the delivery run; the delivery has its own day and hour.
+      last_status_text: 'Delivered', last_update_local: '2031-11-04T13:40:00', expected_delivery: null, weight_kg: 206.611,
       receiver_name: 'Example Consignee Inc', receiver_address: '2 Sample Avenue, Suite 9\nConsignee Town, TX 00012', signed_by: 'SYNTHETIC SIGNER',
       sender_name: 'Example Shipper Co' });
     expect(result).not.toHaveProperty('delivered_at');
@@ -115,7 +115,13 @@ describe('Saia tracking adapter', () => {
     const early = fixture('delivered');
     early.shipmentInformation.status = 'In Transit';
     expect(parseSaia(early, DELIVERED)).not.toHaveProperty('signed_by');
-    expect(result.events![0]).toMatchObject({ provider_code: 'Dispatched for Delivery', location: 'Example City, TX', stage: 'out_for_delivery' });
+    expect(result.events![0]).toEqual({ local_time: '2031-11-04T13:40:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(result.events![1]).toMatchObject({ provider_code: 'Dispatched for Delivery', location: 'Example City, TX', stage: 'out_for_delivery' });
+    const undated = fixture('delivered');
+    Object.assign(undated, { shipper: { name: 7 } });
+    undated.deliveryInformation.deliveryDate = '';
+    expect(parseSaia(undated, DELIVERED)).toMatchObject({ current_stage: 'delivered', last_update_local: '2031-11-04T07:48:00' });
+    expect(parseSaia(undated, DELIVERED)).not.toHaveProperty('sender_name');
     for (const name of ['in-transit', 'delivered', 'interline']) {
       const rest = Object.entries(parseSaia(fixture(name), fixture(name).proNumber))
         .filter(([key]) => !key.startsWith('receiver_') && key !== 'signed_by' && key !== 'sender_name');

@@ -7,7 +7,7 @@
   "data[].nodeDataList[].codeNumber": "A number for the scan's code, which is read.",
   "data[].nodeDataList[].localTrackCode": "A number for the scan's code, which is read.",
   "data[].nodeDataList[].collectType": "How the parcel was collected from the sender.",
-  "data[].nodeDataList[].content": "The sender's note for the collection.",
+  "data[].nodeDataList[].content": "The scan's own text again.",
   "data[].nodeDataList[].latitude": "The position of the scan, which can be the sender's or the recipient's door.",
   "data[].nodeDataList[].longitude": "The position of the scan, which can be the sender's or the recipient's door.",
   "data[].nodeDataList[].nextSiteName": "The name of the site the parcel goes to next: the scan's own place is read.",

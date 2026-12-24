@@ -46,6 +46,7 @@ describe('Domina', () => {
     expect(parseDominaReply(withShipment({ tracking: [], sender: null, recipient: '', destination: {} }), '99000000123')).toEqual({ status: 'delivered', current_stage: 'delivered',
       current_stage_source: 'wording:language', last_status_text: 'TU ENVIO FUE ENTREGADO', last_update: null, expected_delivery: null,
       summary_only: true, events: [] });
+    for (const destination of [11001, '11001', 'CO-11']) expect(parseDominaReply(withShipment({ destination }), '99000000123')).not.toHaveProperty('receiver_address');
     expect(() => parseDominaReply(withShipment({ tracking: [], status: '' }), '99000000123')).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     for (const message of ['CAPTCHA incorrecto. Intente de nuevo.', 'CAPTCHA expirado. Solicita uno nuevo.']) {
       expect(() => parseDominaReply(JSON.stringify({ success: false, message }), '99000000123')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

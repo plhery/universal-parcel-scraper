@@ -8,7 +8,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
-import { chinaPostPickupPoint, chinaPostReceiverTown, chinaPostSigner } from './details.js';
+import { chinaPostPickupPoint, chinaPostReceiverTown, chinaPostSigner, sentAbroad } from './details.js';
 import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
@@ -329,8 +329,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     ...(destination ? { destination_country: destination } : country ? { destination_country_name: country } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signer ? { signed_by: signer } : {}),
-    // The round of an item on its way back is its sender's.
-    ...(returnedAt < 0 ? roundCourierFields(events) : {}),
+    ...(returnedAt < 0 && !sentAbroad(number) ? roundCourierFields(events) : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...(service ? { service_name: service } : {}),
     ...(truncated ? { history_truncated: true } : {}),

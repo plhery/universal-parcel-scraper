@@ -46,9 +46,7 @@
       "recipient_address",
       "contact_details",
       "coordinates",
-      "payment_details",
-      "driver_name",
-      "driver_phone"
+      "payment_details"
     ],
     "scraped": [
       "status",
@@ -59,9 +57,7 @@
       "failed_delivery_reason",
       "sender_name",
       "recipient_name",
-      "recipient_address",
-      "driver_name",
-      "driver_phone"
+      "recipient_address"
     ],
     "discarded": [
       "proof_of_delivery",

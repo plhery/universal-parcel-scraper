@@ -70,7 +70,7 @@ export function messengerWording(note: string): string {
   return clean(note.replace(BRACKETS, '').replace(PHONE, '')).replace(/\s+([,;:.])/g, '$1').replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
-interface Scan { event: CarrierEvent; at: number }
+interface Scan { event: CarrierEvent; at: number; note: string }
 
 function scanOf(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Messenger returned an invalid scan');
@@ -84,14 +84,15 @@ function scanOf(row: unknown): Scan {
   const staged = messengerStage(description);
   return {
     at: time.toMillis(),
+    note,
     event: { time: iso(time), description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) },
   };
 }
 
 /** The scans newest first; a reply listed oldest first is turned round before sorting, so equal clocks keep their order. */
-function newestFirst(scans: Scan[]): CarrierEvent[] {
+function newestFirst(scans: Scan[]): Scan[] {
   const ordered = scans.length > 1 && scans[0]!.at < scans.at(-1)!.at ? [...scans].reverse() : scans;
-  return [...ordered].sort((left, right) => right.at - left.at).map(({ event }) => event);
+  return [...ordered].sort((left, right) => right.at - left.at);
 }
 
 /** The pickup point or AlzaBox the page names: its name, then its street and town. */
@@ -104,8 +105,22 @@ function pickupPoint(details: unknown): string {
   return [label, street, clean(details.city, 80)].filter(Boolean).join('\n');
 }
 
-/** Who sent it, who receives it and where, and once delivered who took it, whom the delivery's text names in brackets. */
-function partiesOf(data: Record<string, unknown>, notes: readonly unknown[], delivered: boolean): Partial<CarrierResult> {
+/** Whom a delivery's text names in brackets. */
+function takerOf(note: unknown): string {
+  const state = messengerState(clean(note, 300));
+  const name = state && messengerMappedStage(state.name) === 'delivered' ? /^\s*\(([^()]{2,120})\)\s*$/.exec(state.rest)?.[1]?.trim() : '';
+  return name && /\p{L}{2}/u.test(name) ? name : '';
+}
+
+/** Who took a delivered parcel: the state's name, else the newest delivery's; nobody after a return, which its sender takes. */
+function signerOf(state: unknown, ordered: readonly Scan[]): string {
+  const delivery = ordered.findIndex(({ event }) => event.stage === 'delivered');
+  if (delivery >= 0 && ordered.slice(delivery).some(({ event }) => event.stage === 'returned')) return '';
+  return takerOf(state) || takerOf(ordered[delivery]?.note);
+}
+
+/** Who sent it, who receives it and where. */
+function partiesOf(data: Record<string, unknown>): Partial<CarrierResult> {
   const sender = clean(data.initialFirm, 160);
   // The page names a recipient ("Příjemce") only for a parcel without a delivery point, whose place it shows instead.
   const toPoint = isRecord(data.deliveryPointDetails);
@@ -113,15 +128,10 @@ function partiesOf(data: Record<string, unknown>, notes: readonly unknown[], del
   const street = [clean(data.terminalStreet, 120), cleanScalar(data.terminalHouseNumber, 20)].filter(Boolean).join(' ');
   const town = [cleanScalar(data.terminalPostcode, 20), clean(data.terminalCity, 80)].filter(Boolean).join(' ');
   const address = [street, town].filter(Boolean).join('\n');
-  const signer = delivered ? notes.map((note) => {
-    const state = messengerState(clean(note, 300));
-    return state && messengerMappedStage(state.name) === 'delivered' ? /^\s*\(([^()]{2,120})\)\s*$/.exec(state.rest)?.[1]?.trim() : undefined;
-  }).find(Boolean) : undefined;
   return {
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver && !toPoint ? { receiver_name: receiver } : {}),
     ...(address && !toPoint ? { receiver_address: address } : {}),
-    ...(signer ? { signed_by: signer } : {}),
   };
 }
 
@@ -164,7 +174,8 @@ export function parseMessenger(payload: unknown, raw: string): CarrierResult {
     seen.add(key);
     scans.push(scan);
   }
-  const events = newestFirst(scans);
+  const ordered = newestFirst(scans);
+  const events = ordered.map(({ event }) => event);
 
   // The state the page heads the history with, without the "()" of an empty detail.
   const state = messengerState(clean(String(payload.state ?? '').replace('()', '')));
@@ -186,6 +197,7 @@ export function parseMessenger(payload: unknown, raw: string): CarrierResult {
   const point = stage === 'ready_for_pickup' || collected ? pickupPoint(payload.deliveryPointDetails) : '';
   const service = clean(payload.productName, 80);
   const settled = stage === 'delivered' || stage === 'returned';
+  const signer = stage === 'delivered' ? signerOf(payload.state, ordered) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -193,7 +205,8 @@ export function parseMessenger(payload: unknown, raw: string): CarrierResult {
     last_update: updated ?? null,
     ...(settled ? { expected_delivery: null } : deliveryWindow(payload)),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
-    ...partiesOf(payload, [payload.state, ...rows.map((row) => (isRecord(row) ? row.note : undefined))], stage === 'delivered'),
+    ...partiesOf(payload),
+    ...(signer ? { signed_by: signer } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, payload.latestDayPersonalDelivery),
     ...(service ? { service_name: service } : {}),

@@ -203,7 +203,7 @@ export function parseMark(html: string, raw: string): CarrierResult {
   }
   if (scans.length + deliveries.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Mark Express returned an oversized history');
 
-  // Who took the consignment, as its last delivery row names them.
+  // Who took the consignment, as its last delivery row names them. The consignee's name word for word is the booking's, copied.
   const receiver = [...deliveries].reverse().filter((row) => projectDelivery($, row).stage === 'delivered')
     .map((row) => clean($(row).children('td').eq(2).text().replace(PHONE, ''), 200)).find((name) => /\p{L}/u.test(name)) ?? '';
   const fromOffice = office(from);
@@ -251,7 +251,7 @@ export function parseMark(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     timezone: ZONE,
     ...(/\p{L}/u.test(consignee) ? { receiver_name: consignee } : {}),
-    ...(stage === 'delivered' && receiver ? { signed_by: receiver } : {}),
+    ...(stage === 'delivered' && receiver && receiver !== consignee ? { signed_by: receiver } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

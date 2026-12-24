@@ -10,7 +10,8 @@
   "trackInfo[].shipmentInformation.lastStatus": "The newest scan again.",
   "trackInfo[].shipmentInformation.origin": "The station the shipment comes from.",
   "trackInfo[].shipmentInformation.pcs": "The number of pieces, for which a result has no field.",
-  "trackInfo[].shipmentInformation.shipperDetails": "The sender's name with the address: the name alone is read.",
+  "trackInfo[].shipmentInformation.sender.name": "A changed reply made up by a test.",
+  "trackInfo[].shipmentInformation.shipperDetails": "The sender's name with the address, which a result does not keep; `sender` is read for the name.",
   "trackInfo[].shipmentInformation.specialInstruct": "Instructions without a word on whose they are, the sender's or the recipient's.",
   "trackInfo[].trackList[].remarks[]": "A changed reply made up by a test."
 }

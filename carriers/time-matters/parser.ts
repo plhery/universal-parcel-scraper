@@ -32,6 +32,7 @@ const CHALLENGE_PAGE = /<title>\s*(?:Just a moment|Attention Required)|_cf_chl_o
 const POINT_TYPE = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
 const CANCELLATIONS = new Set(['NONE', 'REQUESTED', 'PROCESSED', 'REJECTED']);
 // The stops an order starts and ends at; a transport, customs or handling entry lies between two of them.
+const COLLECTION = new Set(['PICKUP', 'COURIER_COLLECTION']);
 const STOPS = new Set(['LOCATION', 'AIRPORT', 'TRAIN_STATION', 'SECURITY_PARTNER']);
 
 /** Read one reply of the status service: an order, a missing one, or a failure of its own kind. */
@@ -55,7 +56,8 @@ type Row = Record<string, unknown>;
 
 /** The delivery address and country of the stop the order ends at, as the page shows them under that stop. */
 function destinationOf(stop: Row | undefined): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
-  const address = stop && isRecord(stop.address) ? stop.address : {};
+  // A route that ends where it is collected gives the sender's address.
+  const address = stop && !COLLECTION.has(String(stop.type)) && isRecord(stop.address) ? stop.address : {};
   const country = countryCode(clean(address.countryCode, 8));
   const written = clean(address.formattedAddress, 300)
     || [clean(address.street, 160), [clean(address.zipCode, 16), clean(address.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');

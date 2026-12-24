@@ -115,6 +115,16 @@ function estimate(delivery: Record<string, unknown>, newestDay: string | null): 
   return WINDOW_CLOCK.test(to) && from < to ? `${day} ${from}–${to}` : `${day} ${from}`;
 }
 
+/** The delivery itself, which the history leaves out: its day and the hour it ended, in the status's words. */
+function deliveryOf(delivery: Record<string, unknown>, summary: string, newest: CarrierEvent | undefined): CarrierEvent | null {
+  const day = dayOf(clean(delivery.deliveryDate, 32));
+  if (!day) return null;
+  const hour = isRecord(delivery.deliveryTime) ? clean(delivery.deliveryTime.to, 16) : '';
+  const local_time = WINDOW_CLOCK.test(hour) ? `${day}T${hour}:00` : day;
+  if (newest?.local_time && local_time < newest.local_time.slice(0, local_time.length)) return null;
+  return { local_time, description: summary, stage: 'delivered', stage_source: 'carrier_map' };
+}
+
 /** The shipment's weight in pounds, as kilograms. */
 function weightKg(shipment: Record<string, unknown>): number | null {
   const pounds = Number(text(shipment, 'totalWeight', 16).replace(/,/g, ''));
@@ -140,7 +150,7 @@ function consigneeOf(payload: Record<string, unknown>): Pick<CarrierResult, 'rec
  * The reply of `find-full-details` on Saia's tracking service: the shipment
  * named by its PRO, its status and estimate, and its history newest first,
  * kept in the service's order since the clocks are each terminal's own. The
- * consignee, the shipper's name and, once the freight is delivered, the
+ * consignee, the shipper's name and, once the freight is delivered, its day and hour and the
  * signature are read. The shipper's address, the line items, references, the driver and trailer, the terminals'
  * addresses and contacts and the partner carriers' details are not.
  */
@@ -167,6 +177,8 @@ export function parseSaia(payload: unknown, raw: string): CarrierResult {
   });
   const summary = text(shipment, 'status', 80);
   const summaryStage = saiaShipmentStage(summary);
+  const delivered = summaryStage === 'delivered' && !events.some((event) => event.stage === 'delivered') ? deliveryOf(delivery, summary, events[0]) : null;
+  if (delivered) events.unshift(delivered);
   const newest = events[0];
   if (!newest && !summaryStage) throw new NoHistoryError(PROVIDER);
   // The status the page shows decides; without one it knows, the newest scan the map or wording rules stage.
@@ -175,8 +187,8 @@ export function parseSaia(payload: unknown, raw: string): CarrierResult {
   const source = summaryStage ? 'carrier_map' : scanned?.stage_source;
   const newestDay = typeof newest?.local_time === 'string' ? newest.local_time.slice(0, 10) : null;
   const weight = weightKg(shipment);
-  const sender = isRecord(payload.shipper) ? text(payload.shipper, 'name', 160) : '';
-  const signer = stage === 'delivered' ? text(delivery, 'signature', 120) : '';
+  const sender = isRecord(payload.shipper) ? clean(payload.shipper.name, 160) : '';
+  const signer = stage === 'delivered' ? clean(delivery.signature, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),

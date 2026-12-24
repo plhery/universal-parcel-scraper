@@ -1,5 +1,5 @@
 {
-  "deliveryInformation.*": "The day and hours of the delivery stop; the delivery's scan has its own clock.",
+  "deliveryInformation.*": "The hour the driver arrived, the appointment and the page's own switches; the delivery's day and the hour it ended are read.",
   "history[].activity[]": "A changed reply made up by a test.",
   "history[].city.name": "A changed reply made up by a test.",
   "shipmentInformation.status.text": "A changed reply made up by a test.",

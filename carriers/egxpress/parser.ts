@@ -22,6 +22,9 @@ const RECIPIENT = /\b(?:delivered\s+to|signed\s+(?:for\s+)?by|received\s+by)\b.*
 // "Delivered To :NAME ID:12345678901234", the person who took the parcel.
 const DELIVERED_TO = /^delivered\s+to\s*:\s*(.+?)(?:\s+ID\s*:\s*\S*)?$/i;
 
+// The national identity number after that name.
+const IDENTITY = /\s*\bID\s*:\s*\d*/gi;
+
 export function normalizeEgxpressNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'EGXPRESS domestic waybills use FED, a date and eight digits');
@@ -61,7 +64,7 @@ function scan(value: unknown): CarrierEvent {
   const rawCode = typeof value.status === 'number' && Number.isSafeInteger(value.status) && value.status >= 0
     ? String(value.status) : text(value.status, 'scan code', 40).toUpperCase();
   if (!CODE.test(rawCode)) invalid('EGXPRESS returned a scan without its status code');
-  const remarks = text(value.remarks, 'scan description');
+  const remarks = text(value.remarks, 'scan description').replace(IDENTITY, '');
   const description = remarks || (rawCode === 'POD' ? 'Delivered' : '');
   if (!description) invalid('EGXPRESS returned a scan without its description');
   const location = text(value.location, 'scan location', 160);
@@ -85,10 +88,10 @@ function signatory(rows: readonly unknown[]): string {
   return '';
 }
 
-/** The consignee's address, which the reply writes after their name and a comma. */
+/** The consignee's address, which the reply writes after their name and a comma, without the phones at its end. */
 function addressOf(details: string, receiver: string): string {
   if (!receiver || !details.toUpperCase().startsWith(receiver.toUpperCase())) return '';
-  return clean(details.slice(receiver.length).replace(/^\s*,/, ''), 300);
+  return clean(details.slice(receiver.length).replace(/^\s*,/, '').replace(/(?:[\s,;/-]*\+?\d{10,})+[\s,;/-]*$/, ''), 300);
 }
 
 /**
@@ -123,7 +126,7 @@ export function parseEgxpress(payload: unknown, raw: string): CarrierResult {
   const receiver = text(shipment.receiver, 'recipient', 160);
   const address = addressOf(text(shipment.consigneeDetails, 'recipient address'), receiver);
   const signedBy = signatory(track.trackList);
-  const sender = text(shipment.sender, 'sender', 160);
+  const sender = clean(shipment.sender, 160);
   // The page writes "kg" after it.
   const weight = Number(cleanScalar(shipment.weight, 20) || Number.NaN);
   return {

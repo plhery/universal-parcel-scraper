@@ -95,15 +95,17 @@ describe('China Post trace projection', () => {
     expect(town('Exampleton')).toBe('Exampleton');
     for (const unread of ['示例市', 'EXAMPLE REGIONEXAMPLE TOWN', '']) expect(town(unread)).toBe('Older Town');
     expect(viewerText(reply('Example RegionExample Town'))).not.toMatch(/Example (?:Region|Town)/);
-    const round = (codes: readonly string[]) => parseChinaPostTraces(edit('returned', (mail) => {
+    const round = (codes: readonly string[], number = 'ZS00000000001') => parseChinaPostTraces(edit('returned', (mail) => {
+      mail.mailNo = number;
       const base = scan(mail, 1);
       mail.mailInfos = codes.map((operationCode, index) => ({ ...base, operationCode, time: `2026-09-0${1 + index} 09:00:00`,
         operation: '邮件正在派送中，如有疑问请电联快递员【张示例，电话:13800000000】或揽投部【电话:10000000000】，服务热线11183。' }));
-    }), NUMBER);
+    }), number);
     const courier = round(['702']);
     expect(courier).toMatchObject({ courier_name: '张示例', courier_phone: '13800000000' });
     expect(viewerText(courier)).not.toMatch(/张示例|13800000000/);
-    // On the way back to its sender the round is not the recipient's.
+    // An item sent abroad has a round in China only on its way back to its sender.
+    expect(round(['702'], NUMBER)).not.toHaveProperty('courier_name');
     expect(round(['711', '702'])).not.toHaveProperty('courier_name');
   });
 
