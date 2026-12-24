@@ -49,11 +49,11 @@
       "status",
       "history",
       "location",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
       "order_contents",
       "customer_reference"
     ],

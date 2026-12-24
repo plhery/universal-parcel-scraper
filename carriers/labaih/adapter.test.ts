@@ -13,8 +13,8 @@ import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '12345078901235';
 const OTHER = '00000000000000';
-// The shop, its reference and address, which the result must not keep.
-const PRIVATE = /Sample Shop|Sample Item|REF0|Sample Street|whatsapp/i;
+// The shop's reference and address and the product line, which the result must not keep.
+const PRIVATE = /Sample Item|REF0|Sample Street|whatsapp/i;
 const CHALLENGE = '<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head><body>'
   + '<script>(function(){window._cf_chl_opt={cvId:"3",cType:"managed"};})();</script></body></html>';
 const NOT_FOUND_LOCATION = 'https://track.mylabaih.com/error/404';
@@ -50,10 +50,11 @@ describe('LaBaih tracking page', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps each scan\'s wall clock and city and the recipient\'s district, and drops the shop and its reference', () => {
+  it('keeps each scan\'s wall clock and city the recipient\'s district and the shop, and drops its reference', () => {
     const result = parseLabaih(fixture('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Shipment Delivered', last_update: null, last_update_local: '2026-10-14T21:05:10', expected_delivery: null });
+      last_status_text: 'Shipment Delivered', last_update: null, last_update_local: '2026-10-14T21:05:10', expected_delivery: null,
+      sender_name: 'Sample Shop' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-10-14T21:05:10', 'Shipment Delivered', undefined, 'delivered'],

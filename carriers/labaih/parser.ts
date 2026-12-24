@@ -67,7 +67,8 @@ interface Scan { event: CarrierEvent; clock: string; index: number }
  * reference, the shop, a progress rail, then the history, newest first. Each
  * scan has a wording, a wall clock without a zone and, for an arrival at a
  * distribution centre, its city. An unknown number is a redirect the adapter
- * reads before this. The shop, its reference and the rail are not kept.
+ * reads before this. The shop's reference, the product line beside its name and
+ * the rail are not kept.
  */
 export function parseLabaih(html: string, raw: string): CarrierResult {
   const number = normalizeLabaihNumber(raw);
@@ -116,6 +117,8 @@ export function parseLabaih(html: string, raw: string): CarrierResult {
   const events = scans.sort((left, right) => (left.clock < right.clock ? 1 : left.clock > right.clock ? -1 : left.index - right.index))
     .map(({ event }) => event);
   const newest = events[0]!;
+  // "<shop> - <product line>".
+  const shop = clean($('.shipper-details #from_name').first().text(), 200).split(/\s+-\s+/)[0]!.replace(/^-|-$/g, '').trim();
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   return {
@@ -125,6 +128,7 @@ export function parseLabaih(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(shop ? { sender_name: shop } : {}),
     events,
   };
 }

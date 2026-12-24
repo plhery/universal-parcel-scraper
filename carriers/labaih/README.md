@@ -31,8 +31,8 @@ tracking page.
 - The tracker shows no codes; [`status.ts`](status.ts) stages the wordings. A return to the
   facility after an attempt stays in transit, as the parcel goes out again from there. The
   messages asking for and giving the delivery location move nothing.
-- The shop, the product line beside it, the shop's reference in the heading and the progress
-  rail are not kept. The page names no other carrier, so there is no hand-off.
+- The shop is the sender. The product line beside its name, its reference in the heading and the
+  progress rail are not kept. The page names no other carrier, so there is no hand-off.
 
 ## Limitations
 
