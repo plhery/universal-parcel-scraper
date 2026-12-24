@@ -98,8 +98,7 @@ carrier.
   updating a stored scan. Its `relabelledFrom: 'UTC'` lets a scan on its own clock take over
   the row stored under CTT's `Z`, by wall clock, provider code and location, and its
   `matchWallClock` lets a scan read on another zone take over the row showing its wall clock.
-- Event `Local` mixes depot codes and point names. It is kept as a coarse location and never
-  refined into an address. The number and kind CTT writes before a site's name
+- Event `Local` mixes depot codes and point names. It is kept as a coarse location. The number and kind CTT writes before a site's name
   (`009999 - (PL) `, `9999999 - (CO) `) go, in providers' copies too, and so does the UPU code
   before an office of exchange's (`PTLISA - (OUTRO) `), which clocks read first. A bare
   number, such as the Spanish post office code on the acceptance CTT relays from Correos, is no
@@ -113,7 +112,15 @@ carrier.
   recipient and no destination.
 - A parcel waits at the place of the scan that makes it available ("disponível para
   levantamento", or its arrival in a locker), until that scan's `WithdrawalDate`, as the
-  tracker shows it ("Local até 5 Janeiro"); `1900-01-01` is an empty date. "Chegou ao ponto de
+  tracker shows it ("Local até 5 Janeiro"); `1900-01-01` is an empty date. The scan only names
+  that place. For one of CTT's offices (`Loja CTT`) or partner shops (`Ponto CTT`), a second read
+  asks the directory behind CTT's network locator (`POST https://locations.ctt.pt/points/search`)
+  for its address ([points.ts](points.ts)). That directory searches addresses, towns and
+  postcodes, not names, 100 points at most, so the postcode or the town in the scan's name finds
+  the point, else the name itself or its longest word, in two requests at most. The address is
+  given only when one point has the scan's name; otherwise, or if the read fails, the name stands
+  alone. Payshops and lockers keep their name: their scans give neither postcode nor town, and
+  several share a name. "Chegou ao ponto de
   entrega." at one of CTT's own centres is the parcel leaving for the shop, which receives it up
   to a day later: it is in transit.
 - A scan's `Reason` and `Situation`, why a delivery failed, follow its wording as on the

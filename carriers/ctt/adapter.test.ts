@@ -8,6 +8,7 @@ import {
   CttTracker,
   CttMaintenanceError,
 } from './adapter.js';
+import { CTT_POINTS, cttPointSearch } from './points.js';
 import { classifyCttStatus, statusMap } from './status.js';
 
 // All identifiers and timestamps below are synthetic. Portuguese status labels
@@ -545,6 +546,57 @@ describe('CttTracker fetch', () => {
     expect(await run(unknown, 60_000)).toBe('not_found');
     expect(asks(unknown)).toBe(3);
     expect(unknown.calls!.filter((call) => call.includes('DataActionCheckIPLocked'))).toHaveLength(1);
+  });
+
+  describe('the address of the point a parcel waits at', () => {
+    const point = (pointName: string, address: string, postalCode: string, locality: string, extra: Record<string, unknown> = {}) =>
+      ({ pointCode: '0000000', active: true, pointName, pointTypeDescription: 'Loja CTT', address, postalCode, locality, ...extra });
+    const EXAMPLE = point('PRAÇA EXEMPLO ( SETÚBAL )', 'RUA EXEMPLO, 1', '0000-999', 'Setúbal');
+    const OTHER = point('OUTRA PRAÇA (SETÚBAL)', 'RUA EXEMPLO, 2', '0000-998', 'Setúbal');
+
+    /** The point a parcel waiting at `Local` is given when the directory answers `replies`, and what it was asked. */
+    async function waitingAt(Local: string, replies: (() => Response)[]) {
+      mockCttFlow({ record: record({ Events: { List: [{ DateTime: '2026-12-10T14:01:03Z', State: 'x', StateId: 14, EventCode: 'EMW', Local,
+        Event: 'O envio está disponível para levantamento no Ponto de Entrega.' }] } }) });
+      const tracker = globalThis.fetch;
+      const asked: unknown[] = [];
+      const result = await new CttTracker({ fetcher: async (input, init) => {
+        if (!String(input).startsWith(CTT_POINTS)) return tracker(input, init);
+        asked.push(JSON.parse(String(init?.body)));
+        return replies[asked.length - 1]!();
+      } }).fetch(TRACKING_NUMBER);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+      return { point: result.pickup_point, asked };
+    }
+    const listing = (data: unknown[], total = data.length) => () => jsonResponse({ data }, 200, { 'x-total-count': String(total) });
+
+    it("adds the address CTT's directory lists for the office's name", async () => {
+      expect(await waitingAt('Loja CTT Praça Exemplo (Setúbal)', [listing([OTHER, EXAMPLE])])).toEqual({
+        point: 'Loja CTT Praça Exemplo (Setúbal)\nRUA EXEMPLO, 1\n0000-999 Setúbal',
+        asked: [{ address: 'Setúbal', pointTypesDescription: ['Loja CTT'] }] });
+      // The postcode that ends a partner shop's name finds it, and the address gives it whole.
+      const shop = point('LIVRARIA EXEMPLO', 'RUA EXEMPLO, 3', '1000-001', 'Exemplo', { pointTypeDescription: 'Ponto CTT' });
+      expect(await waitingAt('Ponto CTT Livraria Exemplo 1000', [listing([{ ...shop, postalCode: '2000-100' }, shop])])).toEqual({
+        point: 'Ponto CTT Livraria Exemplo\nRUA EXEMPLO, 3\n1000-001 Exemplo',
+        asked: [{ address: '1000', pointTypesDescription: ['Ponto CTT'] }] });
+      // A name found in no address is looked for by its longest word.
+      const square = point('LARGO DE EXEMPLOVILA', 'EXEMPLOVILA, 4', '0000-997', 'Setúbal');
+      expect(await waitingAt('Loja CTT Largo de Exemplovila', [listing([]), listing([square])])).toEqual({
+        point: 'Loja CTT Largo de Exemplovila\nEXEMPLOVILA, 4\n0000-997 Setúbal',
+        asked: ['Largo de Exemplovila', 'Exemplovila'].map((address) => ({ address, pointTypesDescription: ['Loja CTT'] })) });
+    });
+
+    it('keeps the name alone when the directory lists it never, twice or in part, or fails', async () => {
+      const place = 'Loja CTT Praça Exemplo (Setúbal)';
+      const twin = { ...EXAMPLE, address: 'RUA EXEMPLO, 5' };
+      for (const reply of [listing([OTHER]), listing([EXAMPLE, twin]), listing([EXAMPLE], 101), listing([{ ...EXAMPLE, active: false }]),
+        listing([{ ...EXAMPLE, pointTypeDescription: 'Ponto CTT' }]), listing([{ ...EXAMPLE, address: '' }]),
+        () => jsonResponse({ data: [EXAMPLE] }), () => new Response('<html>', { status: 200 }), () => new Response('', { status: 403 })]) {
+        expect((await waitingAt(place, [reply, reply])).point).toBe(place);
+      }
+      for (const other of ['Payshop Exemplo', 'Cacifo Locky Exemplo']) expect(await waitingAt(other, [])).toEqual({ point: other, asked: [] });
+      expect(cttPointSearch('Centro operacional 2580 Exemplo')).toBeNull();
+    });
   });
 
   it('turns a maintenance outage into a retryable error instead of not-found', async () => {

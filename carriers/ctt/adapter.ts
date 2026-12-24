@@ -16,10 +16,12 @@ import {
   escapeRegExp,
   fetchBounded,
   parseJsonBytes,
+  userAgentOf,
 } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { agencyIntake, cttSiteZone, agencyZone, officeCountry, portugalZone } from './clock.js';
 import { withoutSiteNumber } from './place.js';
+import { readCttPoint } from './points.js';
 import { classifyCttStatus } from './status.js';
 
 // Protocol provenance:
@@ -56,6 +58,10 @@ const MAX_EVENTS_TO_RETURN = 20;
 const RECHECK_PAUSES_MS = [1_000, 2_000];
 /** What a recheck needs left of the budget once its pause is over. */
 const RECHECK_MIN_MS = 2_000;
+/** The most a waiting parcel's answer waits for its point's address. */
+const POINT_TIMEOUT_MS = 3_000;
+/** What is left of the budget to give the answer once that wait is over. */
+const POINT_RESERVE_MS = 500;
 
 interface CttSession {
   cookie: string;
@@ -338,12 +344,14 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
 export class CttTracker {
   readonly timeoutMs: number;
   readonly fetcher: typeof fetch | undefined;
+  private readonly userAgent: string;
   private readonly recorder: StepRecorder;
   private moduleVersion: string | null = null;
   private apiVersions = new Map<string, string>();
   private screenScript: string | null = null;
 
-  constructor(options: { timeoutMs?: number; fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {
+  constructor(options: { timeoutMs?: number; fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
+    this.userAgent = userAgentOf(options.userAgent);
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.fetcher = options.fetcher;
     this.recorder = options.recorder ?? NOOP_RECORDER;
@@ -393,7 +401,15 @@ export class CttTracker {
       if (verified && await this.isMaintenance(budget)) throw new CttMaintenanceError();
       throw new NotFoundError('CTT');
     }
-    return parseCttTrackingResponse(payload, trackingNumber);
+    return this.withAddress(parseCttTrackingResponse(payload, trackingNumber), budget);
+  }
+
+  /** The answer with the address of the point it waits at, which the tracker only names; without one the name stands. */
+  private async withAddress(result: CarrierResult, budget: LookupBudget): Promise<CarrierResult> {
+    if (!result.pickup_point) return result;
+    const named = await readCttPoint(result.pickup_point, { signal: budget.signal, userAgent: this.userAgent, fetcher: this.fetcher,
+      timeoutMs: Math.min(POINT_TIMEOUT_MS, budget.remainingMs() - POINT_RESERVE_MS) }).catch(() => undefined);
+    return named ? { ...result, pickup_point: named } : result;
   }
 
   private async isMaintenance(budget: LookupBudget): Promise<boolean> {
@@ -529,7 +545,7 @@ export class CttTracker {
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new CttTracker({ fetcher: environment.fetcher, recorder: environment.recorder });
+  const tracker = new CttTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
     id: 'ctt', recordsSteps: true, steps: ['direct', 'recheck'],
     track: (input, context) => tracker.fetch(input.number, context),
