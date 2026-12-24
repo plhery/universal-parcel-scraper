@@ -32,8 +32,23 @@ add(['RETD', 'RETN', 'RS', 'EMAR', 'EMOH'], 'exception', 'returned');
 // LC has LOST's words, HW and AI ONHD's. The shipper cancelled (CCLP) or had the parcel discarded (EMAD, EMOD), or it is damaged.
 add(['LOST', 'LC', 'MSPK', 'UD', 'DC', 'DMRT', 'DWDD', 'ONHD', 'HW', 'AI', 'CCLP', 'EMAD', 'EMOD'], 'exception', 'exception');
 
-/** The codes of a parcel OnTrac could not find or deliver: the day it was expected no longer holds. */
-export const ONTRAC_LOST: ReadonlySet<string> = new Set(['LOST', 'LC']);
+/**
+ * The codes whose day the tracking page doesn't call an arrival, as its script
+ * (https://www.ontrac.com/wp-content/themes/ontrac/assets/js/ontrac-package-status.js) lists them, under the
+ * page's label. The script has none for the damaged parcels, which the code list calls undeliverable.
+ */
+export const ONTRAC_NO_ARRIVAL: ReadonlySet<string> = new Set([
+  // Held as of
+  'HP', 'HW', 'AFPR', 'ONHD',
+  // Return Pending
+  'RTNG', 'CCLP', 'RFDM', 'WA', 'ER',
+  // Returned
+  'UM', 'CTRF', 'DR', 'CR', 'EMAR', 'EMOH', 'RETN', 'RETD', 'RS',
+  // Undeliverable as of
+  'EMAD', 'EMOD', 'LOST', 'LC', 'UD', 'MSPK', 'PUKT', 'PURU', 'DC', 'DMRT', 'DWDD',
+  // Delivered
+  'DN', 'DLVD', 'CL', 'DW', 'OK', 'FOTO', 'DD', 'NFRP',
+]);
 
 export function classifyOntracStatus(code: string): ClassifiedStatus | undefined {
   return stages[code];

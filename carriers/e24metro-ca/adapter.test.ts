@@ -138,7 +138,9 @@ describe('E24 replies', () => {
     const result = taken(' Ann  Example ');
     expect(result.signed_by).toBe('Ann Example');
     expect(viewerText(result)).not.toContain('Ann Example');
-    for (const nobody of [taken(''), taken(null), taken('A** E******'), taken('Ann Example', logsOf(reply).slice(0, 4)),
+    // A masked name stays as the page gives it; stars alone are none.
+    expect(taken('A** E******').signed_by).toBe('A** E******');
+    for (const nobody of [taken(''), taken(null), taken('*** *****'), taken('Ann Example', logsOf(reply).slice(0, 4)),
       parseE24({ ...reply, feedback: '{' }, DELIVERED)]) expect(nobody).not.toHaveProperty('signed_by');
   });
 

@@ -178,6 +178,7 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     ? events.slice(0, ended < 0 ? undefined : ended).reverse().find((event) => event.stage === 'delivered') : undefined;
   const lastMile = isRecord(payload.ultimaMilla) ? payload.ultimaMilla : {};
   const address = typeof lastMile.domicilioDestino === 'string' ? clean(lastMile.domicilioDestino, 200) : '';
+  const driver = typeof lastMile.nombreChofer === 'string' ? clean(lastMile.nombreChofer, 120) : '';
   const sender = typeof payload.nombreRemitente === 'string' ? clean(payload.nombreRemitente, 160) : '';
   // The service of the contract the parcel travels under; the rest of the merchant's account is not kept.
   const contract = isRecord(payload.cliente) && isRecord(payload.cliente.contrato) ? payload.cliente.contrato : {};
@@ -191,6 +192,7 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     ...(delivery ? { delivered_at: delivery.time! } : {}),
     ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(driver) ? { courier_name: driver } : {}),
     ...(/\p{L}/u.test(service) ? { service_name: service } : {}),
     // An estimate of the round itself, in a layout not known yet.
     ...(stage && ON_ITS_WAY.has(stage) ? unreadEstimates({ 'ultimaMilla.fechaEta': lastMile.fechaEta }) : {}),

@@ -156,7 +156,7 @@ function receivedBy(payload: Record<string, unknown>): string {
   try {
     const feedback: unknown = typeof payload.feedback === 'string' ? JSON.parse(payload.feedback) : null;
     const name = isRecord(feedback) && typeof feedback.deliverTo === 'string' ? clean(feedback.deliverTo, 120) : '';
-    return /\p{L}/u.test(name) && !name.includes('*') ? name : '';
+    return /\p{L}/u.test(name) ? name : '';
   } catch {
     return '';
   }

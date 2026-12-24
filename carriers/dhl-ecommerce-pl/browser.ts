@@ -16,6 +16,8 @@ const MAX_BODY = 300_000;
 /** The languages the history page words its scans in, as its `lang` names them. */
 const PAGE_LANGUAGES = { en: 'en-gb', pl: 'pl-pl' } as const;
 export type DhlPolandLanguage = keyof typeof PAGE_LANGUAGES;
+// Where the recipient asked the parcel to be left, in the notice's English and Polish.
+const SAFE_PLACE = /^(?:According to consignee request the parcel will be delivered to the (safe place)|Odbiorca złożył dyspozycję dot\. doręczenia przesyłki do (bezpiecznego miejsca doręczenia))\.$/i;
 
 /**
  * The planned time of a return's end the page lists before it happens, or null for a scan. The sender is
@@ -72,9 +74,13 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
   const events = listed.filter((event) => !ahead.some((plan) => plan.event === event));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no scan history');
   const point = pickupPoint(events);
+  const asked = events.map((event) => SAFE_PLACE.exec(event.description!)).find(Boolean);
+  // A parcel at a locker or point was not left where the recipient asked.
+  const note = point ? undefined : asked?.[1] ?? asked?.[2];
   return { summary_only: false, events: events.slice(0, 100), last_update_local: events[0]!.local_time,
     ...(signer ? { signed_by: signer } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...(ahead.length ? { written_ahead: ahead.map(({ time }) => time),
       planned_events: plannedEvents(ahead.map(({ event, time }) => plannedEvent({ ...event, time }))) } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}) };

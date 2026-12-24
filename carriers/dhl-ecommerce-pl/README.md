@@ -36,14 +36,16 @@ HTTP-only path.
 The API supplies the current status, sender and delivery estimate. Its receipt
 time is an instant; posting dates are calendar days. The estimate is the
 delivery hours the portal shows, as instants on the Polish clock, else the
-planned day. History rows retain facility-local clocks without an invented
-offset, including international scans. Unknown history wording remains
-unclassified. A delivery's sentence names who took the parcel ("The shipment
-received by …"): it stays in the scan's words and gives `signed_by`. Without the
-history, the API's description of a delivery can name the signer too. The scan of
-a parcel waiting at a DHL BOX locker or DHL POP point gives its name and address
-as `pickup_point`, without the opening hours, kept once the parcel is collected
-there and not once it goes back.
+planned day. A redirected parcel, and one in the five other statuses the portal
+shows no delivery day for (`isHiddenStatus` in its script), has no estimate: the
+day the reply still gives is not one DHL promises. History rows retain
+facility-local clocks without an invented offset, including international scans.
+Unknown history wording remains unclassified. A delivery's sentence names who
+took the parcel ("The shipment received by …"): it stays in the scan's words and
+gives `signed_by`. Without the history, the API's description of a delivery can
+name the signer too. The scan of a parcel waiting at a DHL BOX locker or DHL POP
+point gives its name and address as `pickup_point`, without the opening hours,
+kept once the parcel is collected there and not once it goes back.
 
 The API's status takes the stage of its code, else of its timeline step. A
 parcel a DHL BOX locker or DHL POP point holds stays on the step "For

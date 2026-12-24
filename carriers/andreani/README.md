@@ -39,14 +39,15 @@ lookup its tracking page makes.
 - The line of a parcel held at a branch names it and the last day to collect: `pickup_point` and,
   while the parcel waits, `pickup_deadline`.
 - A line keeps the names and phone numbers it gives; identity-card numbers are stripped. The
-  delivery address the reply gives for the round (`domicilioDestino`) is `receiver_address`.
+  delivery address the reply gives for the round (`domicilioDestino`) is `receiver_address`, and its
+  driver `courier_name`.
 - `fechaEstimadaDeEntrega` is a sentence. While the parcel is on its way it can promise a last day
   without a year ("Lo recibirás, a más tardar, el 28/12"), the expected delivery: the year is the one
   nearest the newest scan. A round that says it comes today ("Hoy te visitaremos") gives its own day
   instead. Once delivered the sentence tells the delivery's clock.
 - The sender is the shop the reply names, and the service the one of the shop's contract. The rest of
-  the merchant's account, the round's driver and coordinates, the help texts and the remarks in the
-  reply are not kept.
+  the merchant's account, the driver's identity number, the coordinates, the help texts and the remarks
+  in the reply are not kept.
 
 ## Limitations
 

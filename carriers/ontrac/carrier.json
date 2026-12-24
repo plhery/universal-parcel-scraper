@@ -30,7 +30,11 @@
     "estimated_delivery",
     "weight",
     "dimensions",
+    "service_name",
     "canonical_tracking_number",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
     "destination_country"
   ],
   "portal": {
@@ -43,7 +47,11 @@
       "history",
       "estimated_delivery",
       "weight",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "recipient_address",
+      "signatory",
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
@@ -51,11 +59,15 @@
       "estimated_delivery",
       "weight",
       "dimensions",
-      "recipient",
-      "signature",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
-    "discarded": [],
+    "discarded": [
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [

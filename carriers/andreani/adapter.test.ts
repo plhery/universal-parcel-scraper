@@ -189,15 +189,17 @@ describe('Andreani HTTP adapter', () => {
     expect(result.events).toHaveLength(4);
   });
 
-  it('reads the delivery address of the round, without its driver and coordinates', () => {
+  it('reads the delivery address of the round and its driver, without the identity number and the coordinates', () => {
     const result = parseAndreani(changed('in-transit', (body) => {
       Object.assign((body as unknown as { ultimaMilla: Record<string, unknown> }).ultimaMilla, { domicilioDestino: ' Calle Ejemplo 123,  Ciudad Destino ',
-        nombreChofer: 'CHOFER EJEMPLO', dniChofer: '30000000', coordenadaDestino: '-34.000000,-58.000000' });
+        nombreChofer: ' CHOFER  EJEMPLO', dniChofer: '30000000', coordenadaDestino: '-34.000000,-58.000000' });
     }), IN_TRANSIT);
     expect(result.receiver_address).toBe('Calle Ejemplo 123, Ciudad Destino');
-    expect(viewerText(result)).not.toContain('Calle Ejemplo');
-    expect(JSON.stringify(result)).not.toMatch(/CHOFER|30000000|-34\./);
-    expect(parseAndreani(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('receiver_address');
+    expect(result.courier_name).toBe('CHOFER EJEMPLO');
+    expect(viewerText(result)).not.toMatch(/Calle Ejemplo|CHOFER/);
+    expect(JSON.stringify(result)).not.toMatch(/30000000|-34\./);
+    const plain = parseAndreani(fixture('in-transit'), IN_TRANSIT);
+    for (const field of ['receiver_address', 'courier_name']) expect(plain).not.toHaveProperty(field);
   });
 
   it('names the branch that holds the parcel and until when, and keeps the branch once it was collected there', () => {

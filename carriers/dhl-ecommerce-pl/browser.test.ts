@@ -37,6 +37,22 @@ describe('DHL Poland browser history', () => {
     expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.description).toBe('Przesyłka doręczona do Odbiorcy.');
     expect(parseDhlPolandHistory(polish, WAYBILL)).not.toHaveProperty('signed_by');
   });
+  it('notes the safe place the recipient asked for, unless the parcel waits at a point', () => {
+    const asked = (words: string, newest = 'With delivery courier') => {
+      const payload = history();
+      payload.events[0]!.description = newest;
+      payload.events[1]!.description = words;
+      return parseDhlPolandHistory(payload, WAYBILL);
+    };
+    const english = 'According to consignee request the parcel will be delivered to the safe place.';
+    expect(asked(english)).toMatchObject({ delivery_note: 'safe place', events: [{}, { description: english }, {}] });
+    expect(viewerText(asked(english))).not.toContain('safe place');
+    expect(asked('Odbiorca złożył dyspozycję dot. doręczenia przesyłki do bezpiecznego miejsca doręczenia.').delivery_note)
+      .toBe('bezpiecznego miejsca doręczenia');
+    expect(asked(english, 'Shipment is waiting in Automat DHL BOX 24/7:Przykładowa 1 00-001 Miasto Opening hours: Mon.00:00 - 23:59'))
+      .not.toHaveProperty('delivery_note');
+    expect(parseDhlPolandHistory(history(), WAYBILL)).not.toHaveProperty('delivery_note');
+  });
   it('names the locker or point where the parcel waits, and keeps it once collected there', () => {
     const at = (...descriptions: string[]) => parseDhlPolandHistory({ number: WAYBILL, events: descriptions.map((description, index) =>
       ({ date: '04.03.2026', time: `${String(20 - index)}:15`, location: '', description })) }, WAYBILL).pickup_point;

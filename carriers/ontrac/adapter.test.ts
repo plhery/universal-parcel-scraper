@@ -49,7 +49,7 @@ describe('OnTrac direct tracking', () => {
       expect(parseOntrac(value, NUMBER)).not.toHaveProperty('dimensions_text');
     }
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(declared.capabilities).toEqual(['history', 'estimated_delivery', 'weight', 'dimensions', 'canonical_tracking_number', 'destination_country']);
+    expect(declared.capabilities).toEqual(['history', 'estimated_delivery', 'weight', 'dimensions', 'service_name', 'canonical_tracking_number', 'receiver_name', 'receiver_address', 'signed_by', 'destination_country']);
     const inTransit = payload(); inTransit.Packages[0].Events.shift();
     expect(parseOntrac(inTransit, NUMBER).expected_delivery).toBe('2026-01-03T20:00:00-08:00');
   });
@@ -150,7 +150,6 @@ describe('OnTrac direct tracking', () => {
     expect(result).toMatchObject({ status, current_stage: stage, last_status_text: description });
     expect(result.events?.[0]).toMatchObject({ stage });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.expected_delivery).toBe('2026-01-03T20:00:00-08:00');
   });
   it('stages every code statuses.json records as the map does', () => {
     expect(statuses.entries.length).toBeGreaterThan(10);
@@ -175,17 +174,20 @@ describe('OnTrac direct tracking', () => {
     expect(result.events?.[0]).not.toHaveProperty('stage');
     expect(result.last_status_text).toBe('Provider request wording');
   });
-  it('drops the expected day of a parcel OnTrac could not find or deliver', () => {
-    for (const code of ['LOST', 'LC']) {
+  it('gives no expected day where the page calls it no arrival, and keeps it for a parcel on its way or delayed', () => {
+    const after = (code: string, before = 'OFDL') => {
       const value = payload();
-      Object.assign(value.Packages[0].Events[0], { EventCode: code, EventShortDescription: 'Unable to Locate' });
-      expect(parseOntrac(value, NUMBER), code).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
-    }
+      Object.assign(value.Packages[0].Events[1], { EventCode: before });
+      Object.assign(value.Packages[0].Events[0], { EventCode: code, EventShortDescription: 'Provider wording' });
+      return parseOntrac(value, NUMBER);
+    };
+    const held = ['HP', 'HW', 'AFPR', 'ONHD'];
+    const goingBack = ['RTNG', 'CCLP', 'RFDM', 'WA', 'ER', 'UM', 'CTRF', 'DR', 'CR', 'EMAR', 'EMOH', 'RETN', 'RETD', 'RS'];
+    const undeliverable = ['EMAD', 'EMOD', 'LOST', 'LC', 'UD', 'MSPK', 'PUKT', 'PURU', 'DC', 'DMRT', 'DWDD'];
+    for (const code of [...held, ...goingBack, ...undeliverable, 'NFRP', 'FOTO']) expect(after(code).expected_delivery, code).toBeNull();
+    for (const code of ['OE', 'PU', 'RL', 'ALPK', 'XX', 'SFCT', 'FWDG', 'SD', 'OD', 'DLAY', 'LODK', 'NH', 'CO', 'NEW']) expect(after(code).expected_delivery, code).toBe('2026-01-03T20:00:00-08:00');
     // Found again, it has its day back.
-    const value = payload();
-    Object.assign(value.Packages[0].Events[1], { EventCode: 'LOST', EventShortDescription: 'Unable to Locate' });
-    Object.assign(value.Packages[0].Events[0], { EventCode: 'SFCT', EventShortDescription: 'Arrived at Final Servicing Facility' });
-    expect(parseOntrac(value, NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-03T20:00:00-08:00' });
+    expect(after('SFCT', 'LOST')).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-03T20:00:00-08:00' });
   });
   it('drops duplicate rows and keeps the recipient, the signer and the scan postcode, without references or images', () => {
     const value = payload(); value.Packages[0].Events.push(value.Packages[0].Events[0]);

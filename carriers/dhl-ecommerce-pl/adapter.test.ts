@@ -160,6 +160,16 @@ describe('DHL eCommerce Poland parser', () => {
     }
   });
 
+  it('gives no delivery day for the statuses the portal hides it for', () => {
+    const day = (status: string) => {
+      const payload = clone();
+      Object.assign(shipment(payload), { status, timelineStep: 'Route', receiptDateUtc: null, deliveryDateUtc: '2026-03-04T23:00:00Z' });
+      return parseDhlEcommercePl(payload, NUMBER).expected_delivery;
+    };
+    for (const status of ['TT_DWP', 'TT_DWP_INT', 'TT_MAG', 'TT_MAG_INT', 'TT_DWP_PUNKT', 'TT_PRZEKIERUJ']) expect(day(status), status).toBeNull();
+    for (const status of ['TT_LK', 'TT_NEW_CODE']) expect(day(status), status).toBe('2026-03-05');
+  });
+
   it('plans the delivery by the portal’s hours on the Polish clock, else by its day', () => {
     const planned = (plan: Record<string, unknown>) => {
       const payload = clone();

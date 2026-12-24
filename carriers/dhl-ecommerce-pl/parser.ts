@@ -15,6 +15,8 @@ const ZONE = 'Europe/Warsaw';
 const MAX_NUMBER = 1_000_000;
 /** The status of a parcel its recipient sent to another address or point. */
 const REDIRECT = 'TT_PRZEKIERUJ';
+/** The statuses the portal shows no delivery day for (`isHiddenStatus` in its script), though the reply can still give one. */
+const DAY_HIDDEN: readonly string[] = ['TT_DWP', 'TT_DWP_INT', 'TT_MAG', 'TT_MAG_INT', 'TT_DWP_PUNKT', REDIRECT];
 /** Stages that end a parcel's journey; no delivery is planned after them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
 // Who signed for a delivery, in the sentence before DHL's thanks.
@@ -124,7 +126,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: description,
     last_update: received ?? null,
-    ...(goesBack || (stage && FINAL.includes(stage)) ? { expected_delivery: null } : planned(shipment)),
+    ...(goesBack || (stage && FINAL.includes(stage)) || DAY_HIDDEN.includes(shipment.status) ? { expected_delivery: null } : planned(shipment)),
     ...(received && stage === 'delivered' ? { delivered_at: received } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(signer ? { signed_by: signer } : {}),

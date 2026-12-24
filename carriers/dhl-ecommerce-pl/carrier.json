@@ -42,7 +42,10 @@
     "sender_name",
     "history",
     "location",
-    "pickup_point"
+    "pickup_point",
+    "eta_window",
+    "canonical_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://mojdhl.pl/tracking?paczki={trackingNumber}",
@@ -54,12 +57,14 @@
       "eta",
       "delivered_at",
       "sender_name",
-      "tracking_alias",
       "history",
       "location",
       "pickup_point",
       "pickup_point_address",
-      "recipient_name"
+      "canonical_tracking_number",
+      "eta_window",
+      "signatory",
+      "delivery_detail"
     ],
     "scraped": [
       "status",
@@ -70,11 +75,12 @@
       "location",
       "pickup_point",
       "pickup_point_address",
-      "signatory"
+      "signatory",
+      "canonical_tracking_number",
+      "eta_window",
+      "delivery_detail"
     ],
-    "discarded": [
-      "tracking_alias"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [
