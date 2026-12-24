@@ -39,8 +39,9 @@ alias of Dohrn's. Tracked by PRO through the XML trace its API page documents.
 - The lifecycle settles a delivery, a return or a problem, and a shipment without a staged row.
   Otherwise the newest staged row is ahead of it. Replies without a lifecycle fall back to the
   delivery flag.
-- The estimate is the trace's estimated delivery day, else the day of the newest "Appointment
-  Set" row. It is dropped once it is behind the history or the freight is delivered.
+- The estimate is the trace's estimated delivery day with the hours beside it, else the day of
+  the newest "Appointment Set" row. It is dropped once it is behind the history or the freight is
+  delivered.
 - The weight is given in pounds and kept in kilograms.
 - The consignee's town, state and ZIP code are read as the recipient's address, and a delivery's
   signer as who signed for it. The shipper's town, the terminals, the bill of lading, purchase

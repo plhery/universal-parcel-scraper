@@ -80,7 +80,12 @@ describe('Dohrn Transfer tracking adapter', () => {
     const result = parseDohrn(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Trailer Departed For Sample Falls, Mn', last_update_local: '2026-11-03T02:10:00',
-      expected_delivery: '2026-11-05', weight_kg: 113.398, receiver_address: 'Sample Falls, MN' });
+      expected_delivery: '2026-11-05 08:00–17:00', weight_kg: 113.398, receiver_address: 'Sample Falls, MN' });
+    // Without both its hours the estimate is its day.
+    for (const hour of ['', '  :  ', '25:00']) {
+      expect(parseDohrn(fixture('in-transit').replace('<estdeliverytimeend>17:00<', `<estdeliverytimeend>${hour}<`), IN_TRANSIT).expected_delivery)
+        .toBe('2026-11-05');
+    }
     // Only a delivery names who took the freight.
     expect(result).not.toHaveProperty('signed_by');
     expect(parseDohrn(fixture('in-transit').replace('<receivedby></receivedby>', '<receivedby>SAMPLE SIGNER</receivedby>'), IN_TRANSIT))
