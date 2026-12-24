@@ -73,8 +73,10 @@ export function parseFezDelivery(payload: unknown, raw: string): CarrierResult {
   }
   if (normalizeStatusWording(summary) !== normalizeStatusWording(firstAlias)) throw new SchemaError(PROVIDER, 'Fez Delivery returned a contradictory current status');
   const newest = events[0]!, stage = fezDeliveryStage(newest.provider_code!);
+  // The state is all the reply says of the address.
+  const state = typeof payload.order.recipientState === 'string' ? clean(payload.order.recipientState, 100) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
+    expected_delivery: null, ...(state ? { receiver_address: state } : {}), ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

@@ -6,6 +6,7 @@
     "orderStatusAlias": "Delivered",
     "proofOfDelivery": "https://example.invalid/private-proof",
     "recipientName": "PRIVATE RECIPIENT",
+    "recipientState": "Example State",
     "createdAt": "2026-07-01 09:10:11"
   },
   "history": [

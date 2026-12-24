@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { isFezDeliveryReference } from '../../core/detection/fezDelivery.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeFezDeliveryNumber, parseFezDelivery } from './parser.js';
 import { fezDeliveryStage } from './status.js';
 
@@ -8,7 +9,7 @@ const NUMBER = 'TZ7K04072612';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/tracking.json', import.meta.url), 'utf8'));
 
 describe('Fez Delivery history', () => {
-  it('binds the whole order, preserving dated attempts and local clocks without recipient or POD data', () => {
+  it('binds the whole order, preserving dated attempts and local clocks without the recipient’s name or POD data', () => {
     const result = parseFezDelivery(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'Delivered',
       last_update: null, last_update_local: '2026-07-04T10:20:30', expected_delivery: null });
@@ -17,6 +18,14 @@ describe('Fez Delivery history', () => {
     expect(result.events!.every(event => event.local_time && !event.time && !event.location)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private-proof|Reason/);
     expect(fezDeliveryStage('Returned To Last Mile Hub')).toBe('exception');
+  });
+
+  it('reads the recipient’s state as the address, and keeps it from viewers', () => {
+    const result = parseFezDelivery(fixture(), NUMBER);
+    expect(result.receiver_address).toBe('Example State');
+    expect(viewerText(result)).not.toContain('Example State');
+    const data = fixture(); data.order.recipientState = null;
+    expect(parseFezDelivery(data, NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('accepts only the separate explicit absence envelope as not-found', () => {
