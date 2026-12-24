@@ -1,0 +1,6 @@
+{
+  "currentDeliveryChannel": "How the item is to be handed over, by courier or at a parcel machine; no field holds it.",
+  "events[].eventId": "The key of the scan.",
+  "events[].location.countryCode": "The country of a site that the scan names with its postcode.",
+  "events[].location.translations.*": "The site's name in the other languages."
+}

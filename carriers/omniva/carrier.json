@@ -37,7 +37,8 @@
     "provider_code",
     "delivered_at",
     "pickup_point",
-    "destination_country"
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://minu.omniva.ee/track/{trackingNumber}",
