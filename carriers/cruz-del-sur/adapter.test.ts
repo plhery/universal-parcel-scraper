@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CRUZ_DEL_SUR_ENDPOINT, CruzDelSurTracker } from './adapter.js';
 import { normalizeCruzDelSurNumber, parseCruzDelSur } from './parser.js';
@@ -22,7 +23,7 @@ const rows = (result: ReturnType<typeof parseCruzDelSur>) => result.events!.map(
 const FORM = '<html><head><title>Cruz del Sur</title></head><body><form id="formulario-seguimiento" method="POST"><input type="text" name="nic" />'
   + '<div class="g-recaptcha" data-sitekey="synthetic"></div></form></body></html>';
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType: \'interactive\'};</script></body></html>';
-const PRIVATE = ['Juana', 'Perez', 'TIENDA', 'Carlos', 'Gomez', 'MERCADO', 'PUEBLO PRIVADO', 'BARRIO OCULTO', 'VIN', 'Fecha de carga'];
+const PRIVATE = ['Juana', 'Perez', 'Carlos', 'Gomez', 'PUEBLO PRIVADO', 'BARRIO OCULTO', 'VIN', 'Fecha de carga'];
 
 describe('Cruz del Sur tracking adapter', () => {
   it('asks the result page once for the whole NIC through the supplied transport and records the step', async () => {
@@ -40,11 +41,12 @@ describe('Cruz del Sur tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery newest first as wall clocks with each branch, without the general panel', () => {
+  it('reads a delivery newest first as wall clocks with each branch, and the panel\'s sender, recipient and town', () => {
     const result = parseCruzDelSur(page('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-05T15:45:00', expected_delivery: null,
+      sender_name: 'TIENDA DE PRUEBA S.A.', receiver_name: 'Juana Perez', receiver_address: 'PUEBLO PRIVADO',
       events: [
         { local_time: '2026-03-05T15:45:00', description: 'Entregado', location: 'Puerto Ficticio', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-03-05T09:20:00', description: 'En reparto', location: 'Puerto Ficticio', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -58,7 +60,7 @@ describe('Cruz del Sur tracking adapter', () => {
         { local_time: '2026-03-03T09:12:00', description: 'Despacho creado', location: 'Villa Inventada', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    for (const kept of PRIVATE) expect(viewerText(result), kept).not.toContain(kept);
     expect(result.delivered_at).toBeUndefined();
   });
 
@@ -73,7 +75,7 @@ describe('Cruz del Sur tracking adapter', () => {
       ['2025-12-30T17:05:00', 'Recibido en depósito sin procesar', 'Villa Inventada', 'accepted'],
       ['2025-12-30', 'Despacho creado', 'Villa Inventada', 'registered'],
     ]);
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    for (const kept of PRIVATE) expect(viewerText(result), kept).not.toContain(kept);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
@@ -201,8 +203,6 @@ describe('Cruz del Sur tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(page('delivered')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'cruz-del-sur' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'cruz-del-sur', source: 'cruz-del-sur', result: { current_stage: 'delivered' } });
-    expect(answer.result.receiver_name).toBeUndefined();
-    expect(answer.result.sender_name).toBeUndefined();
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(`${CRUZ_DEL_SUR_ENDPOINT}?`))).toBe(true);
   });
 });

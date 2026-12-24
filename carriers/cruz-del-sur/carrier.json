@@ -49,14 +49,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "sender_name",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "departure_date",
-      "sender_name",
-      "recipient_name",
-      "origin",
-      "destination"
+      "origin"
     ],
     "unavailable": [
       "eta",

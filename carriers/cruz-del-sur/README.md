@@ -32,8 +32,8 @@ page.
   an event without a clock keeps its day.
 - The headings are fixed wordings, staged through [status.ts](status.ts); wording the map does
   not know goes to the shared wording rules.
-- The panel's loading date, the sender's and recipient's names and their branches and town are
-  not kept.
+- The panel gives the sender's and recipient's names and the recipient's town, which is their
+  address. The loading date and both branches are not kept.
 
 ## Limitations
 

@@ -71,6 +71,12 @@ function eventOf($: CheerioAPI, heading: Cheerio<AnyNode>): CarrierEvent {
   return event;
 }
 
+/** A value of the general panel, which writes it in the input after its label, "Destinatario / Nombre". */
+function panelValue($: CheerioAPI, panel: Cheerio<AnyNode> | undefined, label: RegExp): string {
+  const labels = panel?.find('label').filter((_, node) => label.test(clean($(node).text(), 80)));
+  return labels?.length === 1 ? clean(labels.next('input').attr('value'), 120) : '';
+}
+
 /**
  * The page `herramientas_seguimiento_resultado.php` renders for one NIC: a
  * title with the NIC, a panel with the loading date, the sender, the
@@ -117,6 +123,10 @@ export function parseCruzDelSur(html: string, raw: string): CarrierResult {
   // The line runs oldest first, numbered in that order.
   events.reverse();
 
+  const panel = section($, /^Datos generales$/i);
+  const sender = panelValue($, panel, /^Remitente\s*\/\s*Nombre$/i);
+  const recipient = panelValue($, panel, /^Destinatario\s*\/\s*Nombre$/i);
+  const town = panelValue($, panel, /^Destinatario\s*\/\s*Localidad$/i);
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
@@ -127,6 +137,9 @@ export function parseCruzDelSur(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
