@@ -12,7 +12,7 @@ export const TOCINDA_API = 'http://120.78.152.35/api/re-toms/v1';
  * the key its script gives every visitor, leaving the login key out. Its scans
  * are staged by the platform's codes, else by their wording. The shipment may
  * name the number asked as Tocinda's or the line's, and the line's number is kept
- * only for a carrier that claims it. The recipient's name and town are not kept.
+ * only for a carrier that claims it.
  */
 export const TOCINDA: RetomsTenant = {
   carrier: 'tocinda', provider: PROVIDER, api: TOCINDA_API, page: 'http://120.78.152.35/#/baseData/TrackQuery',
@@ -23,7 +23,7 @@ export const TOCINDA: RetomsTenant = {
   // The answer for a number the tracker has nothing for, in English and in Chinese.
   notFound: /^(?:Trajectory Information does not exist|轨迹信息不存在)$/i,
   stage: retomsStage, statusMap: retomsStatusMap, place: { maxLength: 160, officeTown: true },
-  identity: ['shipper_hawbcode', 'server_hawbcode'],
+  identity: ['shipper_hawbcode', 'server_hawbcode'], recipient: true,
 };
 
 /** A Tocinda number in upper case, as the tracker reads it. */

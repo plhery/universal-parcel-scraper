@@ -45,8 +45,10 @@ through the TM4Web trace of its customer portal.
 - Clocks are wall clocks with no zone, so they stay `local_time`.
 - The estimate is the scheduled delivery, `DELIVER_BY` to `DELIVER_BY_END`, as days, dropped
   after the delivery.
-- The reply also holds the zones, the bill of lading and purchase orders, the service, the
-  user who entered the order and the freight's pallets, weight and volume. None is kept. The
+- The destination is the town the bill's delivery zone is described by, and the weight is that of
+  the freight's lines together, from the unit each states.
+- The reply also holds the other zones, the bill of lading and purchase orders, the service's code,
+  the user who entered the order and the freight's pallets and volume. None is kept. The
   trace hides the parties, the images and the carriers section, so there is no proof of
   delivery or hand-off.
 - The track page on `m-o.com` asks `api2.m-o.com/external/public/trackandtrace` for a

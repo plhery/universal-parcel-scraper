@@ -1,0 +1,21 @@
+{
+  "Kendo*": "The layout of the page's table.",
+  "ODRSTAT[].ORDER_ID": "The order's key in the database.",
+  "ODRSTAT[].OS_LEG_ID": "The leg's key in the database.",
+  "TLDTL[].CUBE*": "The freight's volume.",
+  "TLDTL[].ORDER_ID": "The order's key in the database.",
+  "TLDTL[].SEQUENCE": "The line's key in the database.",
+  "TLDTL[].PALLETS": "The count of pallets.",
+  "TLORDER.ACTUAL_*": "The time of the pickup's or the delivery's status, which the history has.",
+  "TLORDER.COMMODITY": "A code for the contents.",
+  "TLORDER.CREATED_*": "Who entered the order, and when.",
+  "TLORDER.CURRENCY_CODE": "The currency of the invoice.",
+  "TLORDER.CURRENT_ZONE": "The code of the zone the freight is in.",
+  "TLORDER.CURR_ZONE_DESC": "The zone the freight is in now, without a time: the history's rows don't say where they happened.",
+  "TLORDER.DETAIL_LINE_ID": "The order's key in the database.",
+  "TLORDER.ORIG_zone_desc": "Where the freight left from.",
+  "TLORDER.PICK_UP_BY*": "When the freight was to be picked up.",
+  "TLORDER.SERVICE_LEVEL": "The service's code, which has no name in the reply.",
+  "TRACE[].*": "The shipper's own references.",
+  "traceResults[].DELIVER_BY*": "The scheduled delivery of each match: the bill's own details have it."
+}

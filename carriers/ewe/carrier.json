@@ -30,7 +30,9 @@
     "location",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.ewe.com.au/pages/tracking-order?cno={trackingNumber}#track-results",
@@ -62,11 +64,11 @@
       "signatory",
       "driver_name",
       "driver_phone",
-      "recipient_address"
+      "recipient_address",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "related_tracking_numbers"
     ],

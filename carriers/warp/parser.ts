@@ -16,6 +16,8 @@ export const WARP_MAX_BYTES = 1024 * 1024;
 const NUMBER = /^([SP])(?:-(\d{3,9})-|(\d{3,9}))(\d{4})$/;
 const CODE = /^[A-Za-z]{2,40}$/;
 const STATE = /^[A-Z]{2}$/;
+const ZIP = /^\d{5}(?:-\d{4})?$/;
+const POUNDS_TO_KG = 0.45359237;
 const MAX_SHIPMENTS = 200;
 const MAX_EVENTS = 500;
 // The shipment statuses the tracking page headlines whatever the events say: the shipment's end.
@@ -33,14 +35,17 @@ export function normalizeWarpNumber(raw: string): string {
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 const same = (value: unknown, number: string) => typeof value === 'string' && normalizeTrackingNumber(value) === normalizeTrackingNumber(number);
 
-interface Shipment { id: string; proNumber: string; status: string; etas: unknown[] }
+interface Shipment { id: string; proNumber: string; status: string; etas: unknown[]; destination?: string; weightKg?: number }
 
 function shipmentOf(value: unknown): Shipment {
   if (!isRecord(value)) return invalid('WARP returned an invalid shipment');
   const id = clean(value.id, 80);
   const status = clean(value.status, 40);
   if (!id || typeof value.proNumber !== 'string' || (status && !CODE.test(status))) return invalid('WARP returned a shipment without its id or status');
-  return { id, proNumber: value.proNumber, status, etas: Array.isArray(value.etas) ? value.etas : [] };
+  const destination = isRecord(value.dropoff) ? townOf(value.dropoff.addr) : undefined;
+  const weightKg = weightOf(value.weight);
+  return { id, proNumber: value.proNumber, status, etas: Array.isArray(value.etas) ? value.etas : [],
+    ...(destination ? { destination } : {}), ...(weightKg ? { weightKg } : {}) };
 }
 
 /** "Haverhill, MA": the town and state an event's address names. */
@@ -50,6 +55,19 @@ function placeOf(address: unknown): string | undefined {
   const state = clean(address.state, 4);
   if (!city) return undefined;
   return STATE.test(state) ? `${city}, ${state}` : city;
+}
+
+/** "Haverhill, MA 01835": the town the drop-off is in; its street stays behind. */
+function townOf(address: unknown): string | undefined {
+  const town = placeOf(address);
+  const zip = isRecord(address) ? clean(address.zipcode, 12) : '';
+  return town && ZIP.test(zip) ? `${town} ${zip}` : town;
+}
+
+/** The shipment's weight, which WARP states in pounds. */
+function weightOf(weight: unknown): number | undefined {
+  if (!isRecord(weight) || weight.unit !== 'lbs' || typeof weight.value !== 'number' || !(weight.value > 0) || weight.value > 1_000_000) return undefined;
+  return Math.round(weight.value * POUNDS_TO_KG * 1000) / 1000;
 }
 
 /** The delivery window WARP gives the drop-off, as instants. */
@@ -79,7 +97,7 @@ function currentStage(status: string, event: Stage | undefined): Stage | undefin
 /**
  * Reads WARP's tracking reply for one shipment, or for an order holding one. Who ordered,
  * the stops' names, streets, references, coordinates and proofs of delivery stay behind; an
- * event keeps its town. Event times are instants.
+ * event keeps its town and the drop-off its town and ZIP code. Event times are instants.
  */
 export function parseWarp(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload) || !Array.isArray(payload.shipments) || !Array.isArray(payload.events) || !isRecord(payload.order)) {
@@ -131,6 +149,8 @@ export function parseWarp(payload: unknown, number: string): CarrierResult {
     last_update: newest?.time ?? null,
     expected_delivery: window?.to ?? null,
     ...(window ? { expected_delivery_from: window.from } : {}),
+    ...(shipment.destination ? { receiver_address: shipment.destination } : {}),
+    ...(shipment.weightKg ? { weight_kg: shipment.weightKg } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

@@ -35,15 +35,15 @@
       "status",
       "history",
       "progress_rail",
-      "eta"
+      "future_milestones"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "future_milestones"
     ],
     "discarded": [
-      "progress_rail",
-      "eta"
+      "progress_rail"
     ],
     "unavailable": [
       "location",

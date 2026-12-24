@@ -1,0 +1,12 @@
+{
+  "timestamp": "When the reply was made.",
+  "data[].anntoOrderNo": "ANNTO's own number for the order: the customer's order number and the waybill's are read.",
+  "data[].waybills[].anntoOrderNo": "ANNTO's own number for the order: the customer's order number and the waybill's are read.",
+  "data[].waybills[].trackings[].anntoOrderNo": "ANNTO's own number for the order: the customer's order number and the waybill's are read.",
+  "data[].waybills[].acceptTime": "When the newest row happened, which the rows have.",
+  "data[].waybills[].dotList[].*": "The truck's positions on the page's map.",
+  "data[].waybills[].expressCode": "The courier's code: its name is read.",
+  "data[].waybills[].trackings[].expressCode": "The courier's code: its name is read.",
+  "data[].waybills[].trackings[].nodeAction": "The row's code in ANNTO's system: its stage is read.",
+  "data[].waybills[].trackings[].nodeMeta": "The goods, the customer's code and the township it was sent from."
+}

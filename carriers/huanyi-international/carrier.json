@@ -33,7 +33,9 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "http://39.108.229.155/#/baseData/TrackQuery",
@@ -55,13 +57,13 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin_country",
-      "related_tracking_numbers",
-      "recipient_name",
-      "recipient_address"
+      "related_tracking_numbers"
     ],
     "unavailable": [
       "eta",

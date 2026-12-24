@@ -12,7 +12,7 @@ export const WLD_API = 'https://wld-exp.com/api/re-toms/v1';
  * page signs each request with. Its scans under `ND` include the line's
  * delivery attempts, so `wldStage` reads them by their wording. The line's
  * place is written `office|town`, and the page shows the line's number as the
- * tracking number. The recipient's name and town are not kept.
+ * tracking number.
  */
 export const WLD: RetomsTenant = {
   carrier: 'wld-express', provider: PROVIDER, api: WLD_API, page: 'https://wld-exp.com/',
@@ -22,7 +22,7 @@ export const WLD: RetomsTenant = {
   auth: { signingKey: 'EYOU7RF4' }, // gitleaks:allow
   // The answer for a number the tracker does not hold, in English and in Chinese.
   notFound: /^(?:Code does not exist|单号不存在)$/i,
-  stage: wldStage, statusMap, place: { maxLength: 160, officeTown: true }, identity: ['shipper_hawbcode'], keepsLine: true,
+  stage: wldStage, statusMap, place: { maxLength: 160, officeTown: true }, identity: ['shipper_hawbcode'], keepsLine: true, recipient: true,
 };
 
 /** A WLD number in upper case, as the tracker reads it; anything else is not one WLD issues. */

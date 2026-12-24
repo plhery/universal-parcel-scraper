@@ -19,9 +19,9 @@ name the number asked and the tenant's company.
 ## Notes
 
 - Scans keep the instant the platform wrote them, in UTC.
-- The branch a scan names becomes its place; the staff's names and phones, the map's coordinates,
-  the origin and destination towns and the courier's own notes stay behind. The destination gives
-  the country.
+- The branch a scan names becomes its place; the map's coordinates, the origin and the courier's own
+  notes stay behind. The destination gives the town and the country.
+- The staff the tracker names are read as the courier once the parcel is on its round.
 - The tracker link is the tenant's page with `trackingNo` in its query, which it looks up on
   opening.
 

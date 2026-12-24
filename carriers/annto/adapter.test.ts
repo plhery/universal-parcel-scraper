@@ -43,10 +43,20 @@ describe('ANNTO replies', () => {
   it('reads the public customer order number as the order of its one waybill', () => {
     const result = parseAnntoReply(fixture('public-order.json').toString('utf8'), '15024859');
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '签收',
-      last_update: null, last_update_local: '2026-11-01T18:55:43' });
+      last_update: null, last_update_local: '2026-11-01T18:55:43', delivery_carrier: 'yto', delivery_tracking_number: 'YT0722091818199' });
     expect(result.events!.map(({ local_time, provider_code, stage }) => [local_time, provider_code, stage]))
       .toEqual([['2026-11-01T18:55:43', 'SIGN', 'delivered']]);
     expect(result.events![0]!.description).toMatch(/^您的快件已领取/);
+  });
+
+  it('names the courier of the only waybill, when it is another one with a number of its own', () => {
+    const waybill = (expressNo: string, expressName: string) => ({ expressNo, expressName, orderStatus: '运输中', trackings: [{ stage: 'TRANSPORT', acceptTime: '2026-03-03 10:00:00', remark: '运输中' }] });
+    const order = (...waybills: unknown[]) => parseAnntoReply(reply({ customerOrderNo: ORDER, waybills }), ORDER);
+    const parcel = waybill('YT0000000000001', '圆通速递');
+    expect(order(parcel)).toMatchObject({ delivery_carrier: 'yto', delivery_tracking_number: 'YT0000000000001' });
+    for (const waybills of [[parcel, waybill('AN1000000002', '')], [waybill('AN1000000001', '安得智联')], [waybill('X1', '圆通速递')]]) {
+      expect(order(...waybills)).not.toHaveProperty('delivery_carrier');
+    }
   });
 
   it('reads the unknown answer, a request for a picture code and errors as the page does', () => {

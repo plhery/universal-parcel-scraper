@@ -30,7 +30,9 @@
     "location",
     "provider_code",
     "delivered_at",
-    "signed_by"
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.best-inc.my/track?bills={trackingNumber}",
@@ -43,7 +45,8 @@
       "location",
       "driver_name",
       "contact_details",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -51,12 +54,11 @@
       "location",
       "provider_code",
       "delivered_at",
-      "signatory"
-    ],
-    "discarded": [
+      "signatory",
       "driver_name",
-      "contact_details"
+      "driver_phone"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight"

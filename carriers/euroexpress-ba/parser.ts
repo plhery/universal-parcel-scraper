@@ -91,8 +91,8 @@ function weight(payload: Record<string, unknown>): Pick<CarrierResult, 'weight_k
 /**
  * The reply of the lookup EuroExpress's tracking page makes for one code
  * (HTTP 200): the shipment's summary and its scans. The shipment must carry
- * the whole code asked. Neither the person who took the parcel, its
- * description and value nor its dates of sending and receipt are kept.
+ * the whole code asked. The person who took the parcel is read; its
+ * description and value and its dates of sending and receipt are not.
  */
 export function parseEuroexpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEuroexpressNumber(raw);
@@ -118,7 +118,8 @@ export function parseEuroexpress(payload: unknown, raw: string): CarrierResult {
   const code = statusCode(payload);
   const wording = text(payload, 'statusOpis', 120);
   const summary = code || wording ? euroexpressStage(code || null, wording) : null;
-  const facts = weight(payload);
+  const taker = typeof payload.posiljkuPreuzeo === 'string' ? clean(payload.posiljkuPreuzeo, 120) : '';
+  const facts: Pick<CarrierResult, 'weight_kg' | 'signed_by'> = { ...weight(payload), ...(taker ? { signed_by: taker } : {}) };
   if (!events.length) {
     // The tracker can keep a shipment's status without its scans: the summary stands alone.
     if (!code && !wording) throw new NoHistoryError(PROVIDER);

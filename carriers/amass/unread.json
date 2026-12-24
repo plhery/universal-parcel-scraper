@@ -1,0 +1,11 @@
+{
+  "data.orderStatusList[].*": "The steps of the page's order rail, which the history has.",
+  "data.cdStatusList[].*": "The steps of the page's customs rail, which the history has.",
+  "data.blStatusList[].*": "The steps of the page's bill of lading rail, which the history has.",
+  "data.cargoStatusList[].id": "The step's place on the page's cargo rail.",
+  "data.cargoStatusList[].name*": "The name of a step on the page's cargo rail, which the history has: only a step still ahead with a day is read.",
+  "data.cargoStatusList[].statusTim": "When a step on the page's cargo rail happened, which the history has.",
+  "data.traceInfo.orderType": "The kind of order, as a number whose names aren't known.",
+  "data.traceLocation[].description": "The step in Chinese: the English wording is read.",
+  "message": "The answer's words, whose code is read."
+}

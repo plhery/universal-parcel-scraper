@@ -32,7 +32,8 @@
     "history",
     "provider_code",
     "location",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.euroexpress.ba/pracenje-posiljke/{trackingNumber}",
@@ -53,12 +54,12 @@
       "history",
       "provider_code",
       "location",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",
-      "departure_date",
-      "signatory"
+      "departure_date"
     ],
     "unavailable": [
       "eta",

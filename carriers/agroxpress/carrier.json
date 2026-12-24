@@ -28,7 +28,10 @@
     "provider_code",
     "delivered_at",
     "destination_country",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://agroxpress.delyva.app/customer/track?trackingNo={trackingNumber}",
@@ -51,14 +54,14 @@
       "provider_code",
       "delivered_at",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "coordinates",
-      "driver_name",
-      "driver_phone"
+      "coordinates"
     ],
     "unavailable": [
       "eta",

@@ -27,8 +27,9 @@ number of the order holding it (P-).
 - The headline follows the page: a delivered, canceled or returned shipment by its status,
   otherwise the further along of its status and its newest event.
 - The delivery window is the drop-off's, given only while the shipment is under way.
-- The customer, the stops' names, streets, references, coordinates, weight and proofs of delivery
-  are left out.
+- The destination is the drop-off's town with its ZIP code, and the weight comes from the pounds
+  WARP states. The customer, the stops' names, streets, references, coordinates and proofs of
+  delivery are left out.
 
 ## Limitations
 

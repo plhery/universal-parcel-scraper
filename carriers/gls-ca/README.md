@@ -11,7 +11,8 @@ for that number means the carrier found no shipment.
 
 A single parcel supplies its scan history in the carrier's order, with local terminal clocks.
 For a shipment with several parcels, the adapter uses the shipment summary because the site
-shows each parcel's history separately. The guest lookup gives service and scan locations.
+shows each parcel's history separately. The guest lookup gives the service, the scan locations,
+the town the shipment goes to, and its weight and one parcel's sides in the units it states.
 The separate postal-code lookup for proof of delivery is outside its scope.
 
 ## Testing

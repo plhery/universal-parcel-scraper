@@ -1,0 +1,17 @@
+{
+  "data[].deliveredTime": "When the delivery scan was made, which the history has.",
+  "data[].shippedTime": "When the parcel was booked out, which the history has.",
+  "data[].desCountryName": "The destination's name: its code is read.",
+  "data[].startCountry*": "The country it left from.",
+  "data[].lastTrace": "The newest scan again, which the history has.",
+  "data[].lastTrackTime": "The newest scan again, which the history has.",
+  "data[].traceEvent*": "The newest scan again, which the history has.",
+  "data[].traceLocation": "The newest scan again, which the history has.",
+  "data[].traceTime": "The newest scan again, which the history has.",
+  "data[].productCode": "ComOne's code for the service, without its name.",
+  "data[].statusName": "The status's name: its code is read.",
+  "data[].traces[].deliveryStatus": "The parcel's status at the scan: the scan's own code is read.",
+  "data[].traces[].orderStatus": "The parcel's status at the scan: the scan's own code is read.",
+  "data[].traces[].traceEventCn": "The scan in Chinese: the English wording is read.",
+  "data[].traces[].traceTimeFormat": "The scan's clock again."
+}

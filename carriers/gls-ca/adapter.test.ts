@@ -12,6 +12,7 @@ describe('GLS Canada guest tracking', () => {
   it('reads the canonical parcel timeline and keeps its terminal clocks local', () => {
     const result = parseGlsCanada(text('delivered'), number);
     expect(result).toMatchObject({ current_stage: 'delivered', service_name: 'Ground', destination_country: 'CA',
+      receiver_address: 'Aurora, ON', weight_kg: 0.816, dimensions_text: '129.5 × 17.8 × 12.7 cm',
       last_update: null, last_update_local: '2026-10-13T15:21:01' });
     expect(result.events?.map(scan => [scan.provider_code, scan.stage])).toEqual([
       ['69D', 'delivered'], ['68', 'out_for_delivery'], ['34', 'in_transit'], ['33', 'in_transit'], ['NU', 'registered'],
@@ -19,12 +20,23 @@ describe('GLS Canada guest tracking', () => {
     expect(result.events?.[0]).toMatchObject({ location: 'Toronto', local_time: '2026-10-13T15:21:01' });
   });
 
+  it('keeps no weight or sides without the units they are in, and the town without its province', () => {
+    const data = structuredClone(delivered) as { shipments: Record<string, unknown>[] };
+    Object.assign(data.shipments[0]!, { unitOfMeasurement: 'kg', consignee: { city: 'Exampleton', provinceCode: 7 } });
+    const result = parseGlsCanada(JSON.stringify(data), number);
+    expect(result).toMatchObject({ current_stage: 'delivered', receiver_address: 'Exampleton' });
+    for (const field of ['weight_kg', 'dimensions_text', 'destination_country']) expect(result).not.toHaveProperty(field);
+    Object.assign(data.shipments[0]!, { unitOfMeasurement: 'lb | inch', totalWeight: 'heavy', consignee: [] });
+    expect(parseGlsCanada(JSON.stringify(data), number)).not.toHaveProperty('weight_kg');
+  });
+
   it('uses the shipment summary when a shipment has more than one parcel', () => {
     const data = structuredClone(delivered);
     const shipment = data.shipments[0]!;
     shipment.currentStatus.name = 'In Transit';
     shipment.parcels.push({ ...shipment.parcels[0]!, parcelId: 2, activities: [] });
-    expect(parseGlsCanada(JSON.stringify(data), number)).toMatchObject({ current_stage: 'in_transit', summary_only: true, events: [] });
+    expect(parseGlsCanada(JSON.stringify(data), number)).toMatchObject({ current_stage: 'in_transit', summary_only: true, weight_kg: 0.816, events: [] });
+    expect(parseGlsCanada(JSON.stringify(data), number)).not.toHaveProperty('dimensions_text');
   });
 
   it('distinguishes a matching no-record reply from the wrong number and invalid data', () => {

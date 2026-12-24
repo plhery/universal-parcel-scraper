@@ -1,0 +1,19 @@
+{
+  "data.customer.address.timezone": "The time zone of the customer's address.",
+  "data.customer.email": "The recipient's own contact details.",
+  "data.delivery.end_time": "The end of the window: whether its clock is local or UTC isn't known, and no real order has shown one.",
+  "data.delivery.start_time": "The start of the window: whether its clock is local or UTC isn't known, and no real order has shown one.",
+  "data.delivery.pod.*": "The pictures of the signature and of the delivery.",
+  "data.line_items[].description": "The contents.",
+  "data.line_items[].item_id": "The item's key.",
+  "data.line_items[].weight": "A weight without a unit.",
+  "data.manifest_details.driver_photo.url": "The driver's picture.",
+  "data.manifest_details.status": "The state of the delivery round, as a number whose names aren't known.",
+  "data.order_id": "The order's key in Deliveright's system.",
+  "data.ref_order_number": "The shop's own order number.",
+  "data.retailer.address.*": "The shop's address.",
+  "data.timezone.*": "The zone of the page's clocks.",
+  "data.tracking[].line_item_id": "The item an event is about: the events of all items are read once.",
+  "data.type": "The kind of order, as a number whose names aren't known.",
+  "url": "The request's own address."
+}

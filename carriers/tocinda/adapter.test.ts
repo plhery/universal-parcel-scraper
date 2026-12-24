@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TOCINDA_API, TocindaTracker, tocindaToken } from './adapter.js';
 import { parseTocinda } from './parser.js';
 
@@ -52,11 +53,12 @@ describe('Tocinda HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('keeps neither the recipient nor the customer’s reference, and the line’s number only for a carrier that claims it', () => {
+  it('names the recipient and their town, not the customer’s reference, and the line’s number only for a carrier that claims it', () => {
     const result = parseTocinda(fixture('found'), SAMPLE);
     const text = JSON.stringify(result);
-    for (const field of ['Example Recipient', 'REF000001', '9400100000000000000001']) expect(text).not.toContain(field);
-    expect(result).not.toHaveProperty('receiver_name');
+    for (const field of ['REF000001', '9400100000000000000001']) expect(text).not.toContain(field);
+    expect(result).toMatchObject({ receiver_name: 'Example Recipient', receiver_address: 'Example City' });
+    expect(viewerText(result)).not.toContain('Example Recipient');
     expect(parseTocinda(changed((shipment) => { shipment.server_hawbcode = 'ZS00000000501'; }), SAMPLE))
       .toMatchObject({ delivery_carrier: 'china-post', delivery_tracking_number: 'ZS00000000501' });
     // The line's number, asked and echoed by the tracker, names the shipment too.

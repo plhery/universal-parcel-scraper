@@ -26,7 +26,9 @@
     "provider_code",
     "eta",
     "eta_window",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://tracking.wearewarp.com/{trackingNumber}",
@@ -53,14 +55,14 @@
       "location",
       "eta_window",
       "offset_timestamps",
-      "provider_code"
+      "provider_code",
+      "destination",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "coordinates",
-      "weight",
       "parcel_count",
       "proof_of_delivery",
       "sender_name"

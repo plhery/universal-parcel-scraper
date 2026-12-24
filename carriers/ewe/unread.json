@@ -1,0 +1,7 @@
+{
+  "Payload[].ArticleCount": "The count of pieces.",
+  "Payload[].Departure": "The suburb it left from.",
+  "Payload[].Details[].Message[]": "Only a made-up reply of the tests has a list here.",
+  "Payload[].Details[].PositionCode": "A number for the scan's step: its wording is read.",
+  "Total": "The count of consignments in the answer."
+}

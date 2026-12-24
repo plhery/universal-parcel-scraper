@@ -32,7 +32,9 @@
     "provider_code",
     "delivered_at",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.best-inc.co.th/track?bills={trackingNumber}",
@@ -50,7 +52,8 @@
       "recipient_address",
       "driver_name",
       "contact_details",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -59,13 +62,13 @@
       "provider_code",
       "delivered_at",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "coordinates",
-      "origin",
-      "driver_name",
-      "contact_details"
+      "origin"
     ],
     "unavailable": [
       "eta",

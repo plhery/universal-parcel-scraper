@@ -25,7 +25,12 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "service_name",
+    "destination_country",
+    "weight",
+    "dimensions"
   ],
   "portal": {
     "url": "https://gls-group.com/CA/en/send-and-receive/track-a-shipment/?match={trackingNumber}",
@@ -43,11 +48,10 @@
       "status",
       "history",
       "location",
-      "service_name"
-    ],
-    "discarded": [
+      "service_name",
       "weight_kg"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

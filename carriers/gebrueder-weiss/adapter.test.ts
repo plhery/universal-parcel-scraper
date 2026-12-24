@@ -72,7 +72,7 @@ describe('Gebrüder Weiss public search', () => {
       // A Romanian branch's wall clock, read by the service as Vienna time: an hour earlier, just before its record.
       ['2030-03-28T19:18:11+02:00', 'Sampleni, RO', 'RDGW/180/004', 'in_transit'],
     ]);
-    expect(result.receiver_address).toBe('9997 Példafalva');
+    expect(result).toMatchObject({ receiver_address: '9997 Példafalva', destination_country: 'HU' });
     expect(JSON.stringify(result)).not.toMatch(/internal change|RDGW\/641|8000000002|SMH7000000002/);
   });
 

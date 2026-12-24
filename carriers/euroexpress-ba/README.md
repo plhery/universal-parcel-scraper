@@ -29,8 +29,8 @@ tracking page makes.
 - The tracker can keep a shipment's summary without its scans. The adapter then returns the
   summary alone.
 - A repeated scan is kept once, and scans listed oldest first are turned round.
-- The reply names the person who took the parcel and gives its contents, value, parcel count
-  and dates of sending and receipt. None of these is kept.
+- The person the reply names as having taken the parcel is `signed_by`. The parcel's contents,
+  value and count and its dates of sending and receipt are not kept.
 
 ## Limitations
 

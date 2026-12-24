@@ -1,0 +1,11 @@
+{
+  "package.collect*_amount": "The cash the rider collects and has collected.",
+  "package.merchant_order_ref[]": "Only a made-up reply of the tests has a list here.",
+  "package.merchant_provide_weight": "The weight the shop stated, without a unit.",
+  "package.package_description": "What the shop says is inside.",
+  "package.package_option": "The kind of delivery the shop chose, as the service's own word.",
+  "receiver.phone_number": "The recipient's phone.",
+  "sender.district": "Where the shop is.",
+  "sender.thana_name": "Where the shop is.",
+  "timeline[].message.text": "Only a made-up reply of the tests has an object here."
+}

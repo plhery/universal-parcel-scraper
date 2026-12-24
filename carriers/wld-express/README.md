@@ -37,8 +37,8 @@ Tracked through the track query of its order system on wld-exp.com.
 - The line's number becomes `delivery_tracking_number`; the page shows it as the tracking number. The
   reply does not name the line, so `delivery_carrier` is set only when one carrier's high-confidence
   rule claims that number.
-- The reply also carries the recipient's name and town, which the page does not show, and the
-  customer's reference. None of them is kept. Child parcels of a multi-piece shipment are not read.
+- The recipient's name and town, which the page does not show, become `receiver_name` and
+  `receiver_address`. The customer's reference and the child parcels of a multi-piece shipment are not read.
 
 ## Numbers
 

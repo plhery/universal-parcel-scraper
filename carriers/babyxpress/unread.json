@@ -1,0 +1,12 @@
+{
+  "data.description": "The newest scan's description again.",
+  "data.etaDuration": "A number without a unit, which stays set on delivered parcels.",
+  "data.histories[].companyId": "The courier's account on Delyva again.",
+  "data.histories[].id": "The scan's key in Delyva's system.",
+  "data.origin": "The town the parcel left from.",
+  "data.scheduledAt": "When the order was made, which the first scan has.",
+  "data.service.code": "The service's code.",
+  "data.service.name": "Another code for the service, not a name the tracker shows.",
+  "data.service.logo": "The service's logo.",
+  "error.message": "The error of a request that named no courier."
+}

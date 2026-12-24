@@ -34,7 +34,10 @@
     "eta",
     "service_name",
     "weight",
-    "dimensions"
+    "dimensions",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.redpack.com.mx/es/inicio/",

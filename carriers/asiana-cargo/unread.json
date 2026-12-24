@@ -1,0 +1,21 @@
+{
+  "data[].arrivalDate": "When the booked flight lands, which its own scan says once it has.",
+  "data[].bookingsVoList[].*": "The booked flights, which are plans and not scans.",
+  "data[].departureDate": "When the booked flight leaves, which its own scan says once it has.",
+  "data[].latestEvent*": "The newest history row again.",
+  "data[].shipmentSummaryVo.*Status": "The colour of a step on the page's milestone diagram.",
+  "data[].shipmentSummaryVo.documentNumber": "The waybill's number again.",
+  "data[].shipmentSummaryVo.duplicateNumber": "An internal count of the airline's records.",
+  "data[].shipmentSummaryVo.natureOfGoods": "What the freight holds.",
+  "data[].shipmentSummaryVo.ownerId": "The airline's internal key.",
+  "data[].shipmentSummaryVo.sequenceNumber": "An internal count of the airline's records.",
+  "data[].shipmentSummaryVo.statedWeight": "A weight without a unit.",
+  "data[].sortedAirportList[]": "The airports of the page's diagram in their order.",
+  "data[].trackingHistoryVoList[].destination": "Where the row's flight goes: its own row names the airport it is made at.",
+  "data[].trackingHistoryVoList[].eventDate": "The row's time on the station's clock, in a layout no real reply has shown: the UTC time is read.",
+  "data[].trackingHistoryVoList[].flightDate": "The day of the row's flight, whose number is read.",
+  "data[].trackingHistoryVoList[].origin": "Where the row's flight comes from: its own row names the airport it is made at.",
+  "data[].trackingHistoryVoList[].weight": "A weight without a unit.",
+  "data[].trackingNodeList[].*": "The points of the page's route diagram.",
+  "message": "The site's own words about an error, made up by a test."
+}

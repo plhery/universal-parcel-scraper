@@ -31,7 +31,7 @@ The site's own search form, which posts to `zxdexpress.com/logistic.html`, is no
 - Scan times carry no zone and are kept as wall clocks in `local_time`. A place written `office|town` reads
   "office, town".
 - The line's number becomes `delivery_tracking_number` only when one carrier's high-confidence rule claims it.
-  The recipient's name and town and the customer's reference are not read.
+  The customer's reference is not read.
 - No public number is known, so the shipment reply is checked against a synthetic reply in the reader's shape;
   the numbers' layout is unknown and no rule offers this carrier.
 - [Huanyi International](../huanyi-international/README.md), [Kuayuan Express](../kuayuan-express/README.md) and

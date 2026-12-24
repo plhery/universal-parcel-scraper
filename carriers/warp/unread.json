@@ -1,0 +1,16 @@
+{
+  "events[].address.timezone": "The zone of the event's town: event times are instants.",
+  "events[].address.zipcode": "The ZIP code of the event's town, which is read.",
+  "events[].id": "The event's key in WARP's system.",
+  "events[].timeline": "The part of the page the event is shown in.",
+  "shipments[].dropoff.addr.timezone": "The zone of the drop-off's town: the window's times are instants.",
+  "shipments[].dropoff.type": "Says that this stop is the drop-off.",
+  "shipments[].dropoff.windows[].*": "The hours asked for the drop-off: the window WARP plans for it is read instead.",
+  "shipments[].etas[].destinationType": "The stop a planned window is for: only the drop-off's is read.",
+  "shipments[].etas[].timezone": "The zone of a planned window, whose times are instants.",
+  "shipments[].etas[].type": "Says that the window is planned.",
+  "shipments[].etas[].window.*": "The pickup's planned window, and the one of a canceled shipment.",
+  "shipments[].pickup.*": "Where and when the freight was picked up.",
+  "shipments[].pods[].uploadedTs": "When a picture of the delivery was added.",
+  "shipments[].quantities[].*": "The count of pallets."
+}

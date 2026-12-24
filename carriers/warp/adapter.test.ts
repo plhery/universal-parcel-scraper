@@ -83,6 +83,7 @@ describe('WARP replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'complete',
       last_status_text: 'Delivered', last_update: '2026-09-25T16:19:56.461Z', expected_delivery: null,
+      receiver_address: 'Haverhill, MA 01835', weight_kg: 58.967,
       events: [
         { time: '2026-09-25T16:19:56.461Z', description: 'Delivered', provider_code: 'delivered', location: 'Haverhill, MA', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-09-25T16:13:07.274Z', description: 'Arrived at Dropoff Location', provider_code: 'arrivedAtDropoff', location: 'Haverhill, MA', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -95,7 +96,17 @@ describe('WARP replies', () => {
     });
     // The same shipment by its own number; the customer, stops, streets and references stay behind.
     expect(parseWarp(delivered(), SHIPMENT)).toEqual(result);
-    expect(JSON.stringify(result)).not.toMatch(/0386|0183|PALLET|lbs|SHIPMENT_|ORDER_|pod/i);
+    expect(JSON.stringify(result)).not.toMatch(/0386|PALLET|lbs|SHIPMENT_|ORDER_|pod/i);
+  });
+
+  it('reads the weight in pounds alone, and the drop-off’s town with or without its ZIP code', () => {
+    const base = delivered();
+    const parsed = (changes: Record<string, unknown>) => parseWarp({ ...base, shipments: [{ ...base.shipments[0]!, ...changes }] }, SHIPMENT);
+    for (const weight of [undefined, 130, { value: 130, unit: 'st' }, { value: '130', unit: 'lbs' }, { value: 0, unit: 'lbs' }]) {
+      expect(parsed({ weight }), JSON.stringify(weight)).not.toHaveProperty('weight_kg');
+    }
+    expect(parsed({ dropoff: { addr: { city: 'Exampleton', state: 'NC', zipcode: 'n/a' } } })).toMatchObject({ receiver_address: 'Exampleton, NC' });
+    for (const dropoff of [undefined, 'x', { addr: { zipcode: '01835' } }]) expect(parsed({ dropoff })).not.toHaveProperty('receiver_address');
   });
 
   it('reads the canceled sample without the delivery window it no longer has', () => {

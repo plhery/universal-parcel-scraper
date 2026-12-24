@@ -49,7 +49,7 @@ describe('AgroXpress replies', () => {
     expect(parseAgroXpress(fixture('found'), NUMBER)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: '700',
       last_status_text: 'Delivered', last_update: '2026-10-06T04:15:09Z', expected_delivery: null,
-      delivered_at: '2026-10-06T04:15:09Z', destination_country: 'MY',
+      delivered_at: '2026-10-06T04:15:09Z', receiver_address: 'Kuching, Sarawak', destination_country: 'MY',
       events: [
         { time: '2026-10-06T04:15:09Z', description: 'Delivery success', provider_code: '700', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-10-06T01:30:44Z', description: 'Out for delivery', provider_code: '600', stage: 'out_for_delivery', stage_source: 'carrier_map' },

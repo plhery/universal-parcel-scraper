@@ -1,0 +1,14 @@
+{
+  "shipments[].*_hub": "The names of the first and the last hub: each scan's place is read.",
+  "shipments[].parcel_count": "The count of pieces.",
+  "shipments[].parcel_tracking_references[]": "The pieces' own references, which can't be looked up on their own.",
+  "shipments[].service_level_code": "The service's code: its name is read.",
+  "shipments[].shipment_collected_date": "When the parcel was collected, which the scans have.",
+  "shipments[].shipment_delivered_date": "When the parcel was delivered, which the scans have.",
+  "shipments[].shipment_id": "The shipment's key in Ship Logic.",
+  "shipments[].shipment_time_*": "When the shipment was entered and last changed: the scans have their own clocks.",
+  "shipments[].tracking_events[].id": "The scan's key in Ship Logic.",
+  "shipments[].tracking_events[].location[]": "Only a made-up reply of the tests has a list here.",
+  "shipments[].tracking_events[].message": "Notices of the driver's texts and remarks of the staff: the scan's code gives its wording.",
+  "tracking_steps[].*": "The steps of the portal's progress bar, which the scans have."
+}

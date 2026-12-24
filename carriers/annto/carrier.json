@@ -26,7 +26,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.annto.com/order?orderNoFormMain={trackingNumber}",
@@ -40,7 +42,9 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [],
     "unavailable": []

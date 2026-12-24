@@ -33,7 +33,9 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://wld-exp.com/#/baseData/TrackQuery",
@@ -54,7 +56,9 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin_country",

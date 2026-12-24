@@ -1,5 +1,6 @@
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, PlannedEvent } from '../../core/result/index.js';
+import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochMillisTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
@@ -33,6 +34,19 @@ export function amassQuery(raw: string): AmassQuery {
 
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+
+/** The steps the page's cargo rail still waits for that AMASS gives a day, such as the ship's arrival. */
+function stepsAhead(rail: unknown): PlannedEvent[] {
+  if (!Array.isArray(rail) || rail.length > 100) return [];
+  return plannedEvents(rail.flatMap((step): PlannedEvent[] => {
+    if (!isRecord(step) || step.on === true) return [];
+    const description = text(step.nameEn, 200) || text(step.name, 200);
+    const day = text(step.eta, 20);
+    if (!description || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+    const stage = amassStage(description);
+    return [{ local_time: day, description, ...(stage ? { stage } : {}) }];
+  }));
+}
 
 /** The order's steps from the tracker's reply, the newest first. */
 export function parseAmass(body: string, query: AmassQuery): CarrierResult {
@@ -75,10 +89,12 @@ export function parseAmass(body: string, query: AmassQuery): CarrierResult {
   const newest = events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const ahead = stage === 'delivered' ? [] : stepsAhead(data.cargoStatusList);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: newest.description, last_update: newest.time, expected_delivery: null,
+    ...(ahead.length ? { planned_events: ahead } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
   };
 }

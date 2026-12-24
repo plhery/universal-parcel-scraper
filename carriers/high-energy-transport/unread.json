@@ -1,0 +1,13 @@
+{
+  "branding.*": "The carrier's logo.",
+  "business.name": "The carrier's own name.",
+  "details.items[].*": "The contents.",
+  "panel.blocks[].*": "The page's layout.",
+  "revision": "The version of the page's data.",
+  "version": "The version of the page's data.",
+  "statusLabel": "The status again: read only when the reply has no other name for it.",
+  "total_orders": "Counts the orders of the reply.",
+  "widget.*": "The widget's settings, its message to the driver among them.",
+  "details.delivery.promisedWindow.*": "The window agreed with the shop. It has held a time that had nothing to do with the delivery, so the estimate of the round is read instead.",
+  "error.message": "The error's words: its code is read."
+}

@@ -1,0 +1,18 @@
+{
+  "currentPage": "The page of the search.",
+  "pageSize": "The page of the search.",
+  "totalPages": "The page of the search.",
+  "payload[].customer_id": "The sender's account number.",
+  "payload[].customer_reference_numbers[].*": "The sender's other references.",
+  "payload[].detail_status_transport[].creationDateTime": "When the service recorded the scan: the scan's own clock is read.",
+  "payload[].detail_status_transport[].gwDescription": "The event's internal wording, in German: the page's wording is read.",
+  "payload[].detail_status_transport[].location.code": "The branch's letters: its name is read.",
+  "payload[].detail_status_transport[].progress": "How full the page's progress bar is.",
+  "payload[].detail_status_transport[].rate": "The step of the page's progress bar.",
+  "payload[].eta_order_id": "The order's number in the system that plans its arrival.",
+  "payload[].order_creation_date": "When the order was entered.",
+  "payload[].partner_references[]": "A partner's reference, without the partner's name.",
+  "payload[].qty_packages": "The count of packages.",
+  "payload[].shipper.*": "Where the shipment left from.",
+  "payload[].{}": "The CO2 of the transport."
+}

@@ -74,6 +74,7 @@ describe('Maritime-Ontario TM4Web adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'COMPLETE', last_update: null, last_update_local: '2026-03-05T13:50:01', expected_delivery: null,
+      receiver_address: 'EXAMPLE COVE, NB', weight_kg: 544.311,
       events: [
         { local_time: '2026-03-05T13:50:01', description: 'COMPLETE', provider_code: 'COMPLETE', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-03-05T13:50:00', description: 'DEPART CONSIGNEE', provider_code: 'DEPCONS', stage: 'delivered', stage_source: 'carrier_map' },
@@ -84,15 +85,28 @@ describe('Maritime-Ontario TM4Web adapter', () => {
         { local_time: '2026-03-02T14:55:00', description: 'ARRIVE SHIPPER', provider_code: 'ARRSHIP', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // The zones, the trace numbers, the freight, the service and the user who entered the order are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|SAMPLE|EXCOV|BOL|FAK|SVC-EX|1200|WEBUSER|CAD/);
+    // The other zones, the trace numbers, the contents, the service and the user who entered the order are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|EXCOV|BOL|FAK|SVC-EX|WEBUSER|CAD/);
+  });
+
+  it('adds the weights of the freight’s lines in the unit each states, and takes a zone for a destination only when it names a town', () => {
+    const bill = reply('bill-delivered') as { TLORDER: object };
+    const line = { WEIGHT: '1200', WEIGHT_UNITS: 'LB' };
+    const weight = (lines: unknown) => parseMaritimeOntarioBill({ ...bill, TLDTL: lines }, DELIVERED).weight_kg;
+    expect(weight([line, { WEIGHT: '100.5', WEIGHT_UNITS: 'KG' }])).toBe(644.811);
+    for (const lines of [undefined, 'x', [], [line, { WEIGHT: '100', WEIGHT_UNITS: '' }], [line, null], [{ WEIGHT: 'heavy', WEIGHT_UNITS: 'LB' }], [{ WEIGHT: '0', WEIGHT_UNITS: 'LB' }]]) {
+      expect(weight(lines), JSON.stringify(lines)).toBeUndefined();
+    }
+    for (const zone of ['', 'EXAMPLE TERMINAL 2', 'EAST', null, {}]) {
+      expect(parseMaritimeOntarioBill({ ...bill, TLORDER: { ...bill.TLORDER, DEST_zone_desc: zone } }, DELIVERED)).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads a bill on its way with its scheduled delivery as an estimate over two days', () => {
     expect(parseMaritimeOntarioBill(reply('bill-in-transit'), IN_TRANSIT)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'INTRANSIT', last_update: null, last_update_local: '2026-03-10T02:31:00',
-      expected_delivery: '2026-03-12', expected_delivery_from: '2026-03-11',
+      expected_delivery: '2026-03-12', expected_delivery_from: '2026-03-11', weight_kg: 181.437,
       events: [
         { local_time: '2026-03-10T02:31:00', description: 'INTRANSIT', provider_code: 'INTRANSIT', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-03-09T18:02:00', description: 'DEPART SHIPPER', provider_code: 'DEPSHIP', stage: 'accepted', stage_source: 'carrier_map' },

@@ -31,7 +31,7 @@ order number and sends the bill of lading empty, as the form does. No account, k
 ## Limitations
 
 - No number shape is known, so the adapter takes up to ten letters and digits with a digit.
-- Parties, addresses, signatures and freight details are not kept.
+- Parties, addresses, signatures and the freight's details other than its weight are not kept.
 
 ## Numbers
 

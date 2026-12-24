@@ -32,7 +32,7 @@ adapter fills the bill number and sends the other two empty, as the form does. N
 ## Limitations
 
 - No number shape is known, so the adapter takes up to ten letters and digits with a digit.
-- Parties, addresses, signatures and freight details are not kept.
+- Parties, addresses, signatures and the freight's details other than its weight are not kept.
 
 ## Numbers
 

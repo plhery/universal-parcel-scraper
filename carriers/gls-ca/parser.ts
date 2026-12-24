@@ -2,12 +2,14 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { glsCanadaNameStage, glsCanadaStage } from './status.js';
 
 export const PROVIDER = 'GLS Canada';
 
+const POUNDS_TO_KG = 0.45359237;
+const INCHES_TO_CM = 2.54;
 const CLOCK = 'yyyy-MM-dd HH:mm:ss';
 
 export function glsCanadaNumber(raw: string): string {
@@ -55,6 +57,17 @@ function readScans(parcel: unknown): Scan[] {
   });
 }
 
+const measure = (value: unknown): number => (typeof value === 'number' && value > 0 && value < 100_000 ? value : 0);
+
+/** The shipment's weight, and one parcel's sides, when the reply says that they are in pounds and inches. */
+function measuresOf(shipment: Record<string, unknown>, parcels: readonly Record<string, unknown>[]): Pick<CarrierResult, 'weight_kg' | 'dimensions_text'> {
+  if (shipment.unitOfMeasurement !== 'lb | inch') return {};
+  const weight = measure(shipment.totalWeight);
+  const sides = parcels.length === 1 ? [parcels[0]!.length, parcels[0]!.width, parcels[0]!.height].map(measure) : [];
+  return { ...(weight ? { weight_kg: Math.round(weight * POUNDS_TO_KG * 1000) / 1000 } : {}),
+    ...(sides.length && sides.every(Boolean) ? { dimensions_text: `${sides.map((side) => Math.round(side * INCHES_TO_CM * 10) / 10).join(' × ')} cm` } : {}) };
+}
+
 export function parseGlsCanada(body: string, number: string): CarrierResult {
   const data = readJson(body);
   if (!isRecord(data) || !Array.isArray(data.shipments) || data.shipments.length > 50 || !data.shipments.every(isRecord)) {
@@ -84,7 +97,10 @@ export function parseGlsCanada(body: string, number: string): CarrierResult {
   const sameStatus = !!newest && stage === newest.stage;
   const local = wallTime(current.date) ?? (sameStatus ? newest.local_time : undefined);
   const service = clean(shipment.deliveryType, 120);
-  const country = isRecord(shipment.consignee) ? shipment.consignee.countryCode : undefined;
+  const consignee = isRecord(shipment.consignee) ? shipment.consignee : {};
+  const country = consignee.countryCode;
+  const town = cleanScalar(consignee.city, 120);
+  const province = cleanScalar(consignee.provinceCode, 4);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -93,6 +109,8 @@ export function parseGlsCanada(body: string, number: string): CarrierResult {
     ...(local ? { last_update_local: local } : {}),
     ...(service ? { service_name: service } : {}),
     ...(typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...(town ? { receiver_address: /^[A-Z]{2}$/.test(province) ? `${town}, ${province}` : town } : {}),
+    ...measuresOf(shipment, parcels),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

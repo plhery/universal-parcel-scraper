@@ -1,0 +1,9 @@
+{
+  "data.expressList[].currentScanType*": "The type of the newest scan, which the scans have.",
+  "data.expressList[].expressUser.senderProvName": "The province the parcel left from.",
+  "data.expressList[].traceDetails[].acceptSiteId": "The site's key in BEST's system.",
+  "data.expressList[].traceDetails[].scanGuid": "The scan's key in BEST's system.",
+  "data.expressList[].traceDetails[].scanTypeNameCn": "The type of the scan again, in Chinese.",
+  "data.expressList[].traceDetails[].seqNum": "The place of the scan in the list.",
+  "data.servicePhone": "BEST's own telephone."
+}

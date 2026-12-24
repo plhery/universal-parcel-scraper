@@ -21,13 +21,15 @@ tracker, which takes the consignment number.
 
 - Scans keep the instant the platform wrote them, in UTC.
 - A scan's description is the platform's wording, a dash, then the branch that scanned the parcel
-  or the staff who delivered it. The branch becomes the place; the staff stay behind. A
-  description in any other shape is a note that can name people, so the scan keeps its status
+  or the staff who delivered it. The branch becomes the place; the staff are read as the courier,
+  outside the scan. A description in any other shape is a note that can name people, so the scan keeps its status
   text instead.
 - The status codes come from the legend in the customer tracker's code. The current status
   keeps the reply's own status text, which is shorter than the legend's.
-- The staff's names and phones, the map's coordinates, the origin and destination towns and the
-  service codes stay behind; the destination gives the country.
+- `personnel`, whose name and phone the tracker shows, is the courier once the parcel is on its
+  round. BabyXpress's own consignments name the delivering branch there, which is not read.
+- The destination gives the town and the country. The map's coordinates, the origin and the
+  service codes stay behind.
 - The tracker link is the tenant's page with `trackingNo` in its query, which it looks up on
   opening.
 

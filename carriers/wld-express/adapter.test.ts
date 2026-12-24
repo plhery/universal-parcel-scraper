@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, WLD_API, WldTracker, wldToken } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -88,12 +89,13 @@ describe('WLD Express HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps neither the recipient nor the customer’s reference', () => {
+  it('names the recipient and their town, not the customer’s reference', () => {
     const result = parseWld(changed((shipment) => { shipment.consignee_name = 'Sample Recipient'; shipment.shipp_to_location = 'Sample Town'; }), RETURNED);
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('receiver_address');
-    const text = JSON.stringify(result);
-    for (const field of ['Sample Recipient', 'Sample Town', 'SN260718001796']) expect(text).not.toContain(field);
+    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: 'Sample Town' });
+    expect(viewerText(result)).not.toContain('Sample Recipient');
+    expect(JSON.stringify(result)).not.toContain('SN260718001796');
+    // The public sample's reply names neither.
+    expect(parseWld(fixture('returned'), RETURNED)).not.toHaveProperty('receiver_name');
   });
 
   it('keeps a scan listed twice once, and sorts scans listed oldest first', () => {

@@ -1,0 +1,13 @@
+{
+  "data[].consigneeCountryId": "The destination's key on the platform.",
+  "data[].senderCountryId": "The key of the country it left from.",
+  "data[].destCarrier": "Only a made-up reply fills it: no parcel of this platform has been seen, so how it writes a courier isn't known.",
+  "data[].destCountry": "Only a made-up reply fills it: no parcel of this platform has been seen, so how it writes a country isn't known.",
+  "data[].originCountry": "The country it left from.",
+  "data[].goodsNum": "The count of pieces.",
+  "data[].id": "The waybill's key on the platform.",
+  "data[].wayBillId": "The waybill's key on the platform.",
+  "data[].latestTrack.*": "The clocks of the newest row, which the history has.",
+  "data[].transportTime": "When it left, which the history has.",
+  "message": "The answer's words, whose code is read."
+}

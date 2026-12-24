@@ -30,7 +30,13 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "eta",
+    "eta_window",
+    "sender_name",
+    "receiver_address",
+    "service_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://ancdelivers.com.au/track/{trackingNumber}",
@@ -46,20 +52,22 @@
       "customer_reference",
       "recipient_address",
       "service_name",
-      "remarks"
+      "remarks",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
-      "recipient_address"
+      "recipient_address",
+      "eta_window",
+      "sender_name",
+      "service_name",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",
-      "eta_window",
-      "sender_name",
       "customer_reference",
-      "service_name",
       "remarks"
     ],
     "unavailable": [

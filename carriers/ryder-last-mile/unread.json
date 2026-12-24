@@ -1,0 +1,23 @@
+{
+  "branding.*": "The carrier's logo.",
+  "business.name": "The carrier's own name.",
+  "details.items[].*": "The contents.",
+  "revision": "The version of the page's data.",
+  "version": "The version of the page's data.",
+  "statusLabel": "The status again: read only when the reply has no other name for it.",
+  "total_orders": "Counts the orders of the reply.",
+  "widget.*": "The widget's settings, its message to the driver among them.",
+  "business.country": "The carrier's own country.",
+  "error.status": "The HTTP status again.",
+  "service_orders[].business_name": "The carrier's own name.",
+  "service_orders[].expected_time": "On a delivered order it holds the minutes of the delivery, not the window; the snapshot's window is read.",
+  "service_orders[].grouped_order_*": "The orders delivered together: their count and numbers, this one among them.",
+  "service_orders[].order_ship_events[].event_date": "The day of the event's own clock, which is read whole.",
+  "service_orders[].order_ship_events[].event_time": "The hour of the event's own clock, which is read whole.",
+  "service_orders[].order_status": "The status again.",
+  "service_orders[].status": "The status again.",
+  "service_orders[].original_time_zone": "The zone of the clocks, which each time states with its offset.",
+  "service_orders[].track_widget_statuses_and_index[]*": "The steps of the page's progress bar.",
+  "template_language": "The page's language.",
+  "text_direction": "The page's layout."
+}

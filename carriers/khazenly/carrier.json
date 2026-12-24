@@ -21,7 +21,8 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name"
   ],
   "portal": {
     "url": "https://track.khazenly.com/?referenceNumber={trackingNumber}",
@@ -43,10 +44,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "merchant_reference",
       "driver_name",
       "driver_phone"

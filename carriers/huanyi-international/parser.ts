@@ -12,7 +12,7 @@ export const HUANYI_API = 'http://39.108.229.155/api/re-toms/v1';
  * the key its script gives every visitor, leaving the login key out. Its scans
  * are staged by the platform's codes, else by their wording. The shipment may
  * name the number asked as Huanyi's or the line's, and the line's number is kept
- * only for a carrier that claims it. The recipient's name and town are not kept.
+ * only for a carrier that claims it.
  */
 export const HUANYI: RetomsTenant = {
   carrier: 'huanyi-international', provider: PROVIDER, api: HUANYI_API, page: 'http://39.108.229.155/#/baseData/TrackQuery',
@@ -23,7 +23,7 @@ export const HUANYI: RetomsTenant = {
   // The answer for a number the tracker has nothing for, in English and in Chinese.
   notFound: /^(?:Trajectory Information does not exist|轨迹信息不存在)$/i,
   stage: retomsStage, statusMap: retomsStatusMap, place: { maxLength: 160, officeTown: true },
-  identity: ['shipper_hawbcode', 'server_hawbcode'],
+  identity: ['shipper_hawbcode', 'server_hawbcode'], recipient: true,
 };
 
 /** A Huanyi number in upper case, as the tracker reads it. */

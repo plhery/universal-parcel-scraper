@@ -29,7 +29,9 @@
     "history",
     "provider_code",
     "eta",
-    "eta_window"
+    "eta_window",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.m-o.com/track/?t={trackingNumber}",
@@ -60,20 +62,20 @@
       "history",
       "provider_code",
       "eta",
-      "eta_window"
+      "eta_window",
+      "destination",
+      "weight"
     ],
     "discarded": [
       "location",
       "departure_date",
       "delivered_at",
       "origin",
-      "destination",
       "service_name",
       "customer_reference",
       "staff_details",
       "parcel_count",
       "order_contents",
-      "weight",
       "volume"
     ],
     "unavailable": [

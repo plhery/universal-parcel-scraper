@@ -6,7 +6,10 @@
  * time, and a remark it shows under it. An unknown number gets code `"0"` and an empty `data`. After frequent
  * lookups the query answers code `"2"`, asking for a picture code, and an error code `"010000"` with a message.
  *
- * The reader keeps the rows' stage, time and remark. It reads nothing else, such as the map's positions.
+ * A waybill of another courier names it (`expressName`, `expressNo`), as the parcels ANNTO hands to YTO do.
+ *
+ * The reader keeps the rows' stage, time and remark and that courier. It reads nothing else, such as the map's
+ * positions.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -14,6 +17,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { handoffOf } from '../jdxexpress/flowlink.js';
 import { anntoStageName, statusMap } from './status.js';
 
 export const PROVIDER = 'ANNTO';
@@ -75,25 +79,25 @@ const waybillsOf = (order: Record<string, unknown>): unknown[] => (Array.isArray
  * The waybills the number names, as row lists: the waybill it names; otherwise every waybill of the order it
  * names, or of every related order when it names none of them, as the page lists them all.
  */
-function pickRows(orders: Record<string, unknown>[], number: string): { rows: unknown[][]; status: string } {
+function pickRows(orders: Record<string, unknown>[], number: string): { rows: unknown[][]; status: string; waybills: Record<string, unknown>[] } {
   for (const order of orders) {
     const waybill = waybillsOf(order).find((candidate) => isRecord(candidate) && same(candidate.expressNo, number));
-    if (isRecord(waybill)) return { rows: [listOf(waybill.trackings)], status: text(waybill.orderStatus, 80) };
+    if (isRecord(waybill)) return { rows: [listOf(waybill.trackings)], status: text(waybill.orderStatus, 80), waybills: [waybill] };
   }
   const named = orders.filter((order) => same(order.customerOrderNo, number));
   const chosen = named.length ? named : orders;
   const rows: unknown[][] = [];
-  const statuses: string[] = [];
+  const picked: Record<string, unknown>[] = [];
   for (const order of chosen) {
     const waybills = waybillsOf(order);
     if (!waybills.length) rows.push(listOf(order.trackings));
     for (const waybill of waybills) {
       if (!isRecord(waybill)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid waybill`);
       rows.push(listOf(waybill.trackings));
-      statuses.push(text(waybill.orderStatus, 80));
+      picked.push(waybill);
     }
   }
-  return { rows, status: statuses.length === 1 ? statuses[0]! : '' };
+  return { rows, status: picked.length === 1 ? text(picked[0]!.orderStatus, 80) : '', waybills: picked };
 }
 
 function listOf(value: unknown): unknown[] {
@@ -119,7 +123,7 @@ export function parseAnntoReply(body: string, raw: string): CarrierResult {
   }
   if (!reply.data.length) throw new NotFoundError(PROVIDER);
   if (!reply.data.every(isRecord)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid order`);
-  const { rows, status } = pickRows(reply.data, number);
+  const { rows, status, waybills } = pickRows(reply.data, number);
   if (rows.reduce((sum, list) => sum + list.length, 0) > MAX_EVENTS) throw new SchemaError(PROVIDER, `${PROVIDER} returned too many rows`);
 
   const seen = new Set<string>();
@@ -149,6 +153,8 @@ export function parseAnntoReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // Several waybills can have a courier each, so only one alone names the parcel's.
+  const courier = waybills.length === 1 ? handoffOf({ OtherName: waybills[0]!.expressName, OtherNum: waybills[0]!.expressNo }, number) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -156,6 +162,7 @@ export function parseAnntoReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(courier ? { delivery_carrier: courier.carrier, delivery_tracking_number: courier.number } : {}),
     events,
   };
 }

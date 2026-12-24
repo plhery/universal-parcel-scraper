@@ -49,7 +49,7 @@ describe('Kawan Hantar replies', () => {
     expect(parseKawanHantar(fixture('found'), NUMBER)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: '700',
       last_status_text: 'Delivered', last_update: '2026-10-07T06:20:41Z', expected_delivery: null,
-      delivered_at: '2026-10-07T06:20:41Z', destination_country: 'MY',
+      delivered_at: '2026-10-07T06:20:41Z', receiver_address: 'Shah Alam, Selangor', destination_country: 'MY',
       events: [
         { time: '2026-10-07T06:20:41Z', description: 'Delivery success', provider_code: '700', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-10-07T05:05:12Z', description: 'Re-attend delivery', provider_code: '672', stage: 'out_for_delivery', stage_source: 'carrier_map' },

@@ -1,0 +1,20 @@
+{
+  "[].api_label.shipment_id": "The shipment's key in Direx's system.",
+  "[].cod_method_text": "Only a made-up reply of the tests fills it.",
+  "[].country.id": "The country's key: its code is read.",
+  "[].country_id": "The country's key: its code is read.",
+  "[].id": "The shipment's key in Direx's system.",
+  "[].main_statuses[].id": "The status's key: its code is read.",
+  "[].main_statuses[].is_delivery": "Says that the status is the delivery, which its code says.",
+  "[].main_statuses[].key": "The status's key: its code is read.",
+  "[].main_statuses[].pivot.main_status_id": "The status's key: its code is read.",
+  "[].main_statuses[].pivot.shipment_id": "The shipment's key in Direx's system.",
+  "[].partner_service.code": "Direx's code for the partner's service: the partner's name is read.",
+  "[].partner_service.id": "The partner's key: its name is read.",
+  "[].partners_service_id": "The partner's key: its name is read.",
+  "[].product.id": "The product's key: its name is read.",
+  "[].product_id": "The product's key: its name is read.",
+  "[].receiver.*": "Only a made-up reply of the tests has a recipient: the tracker's own replies have shown none.",
+  "[].transformed_tracking_link": "The partner's page with the number in it: the partner and the number are read apart.",
+  "[].tracking_code.value": "Only a made-up reply of the tests has an object here."
+}

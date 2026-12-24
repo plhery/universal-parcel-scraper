@@ -1,0 +1,11 @@
+{
+  "data.groupList[].*": "The counts on the page's tabs.",
+  "data.trackList[].deliveredDay": "How many days the delivery took.",
+  "data.trackList[].departureCountry*": "The country it left from.",
+  "data.trackList[].destinationCountry": "The destination in Chinese: its English name is read.",
+  "data.trackList[].lastTrackStatus*": "The status again: the record's group is read.",
+  "data.trackList[].podUrl": "The proof of delivery's picture.",
+  "data.trackList[].trackItemList[].oriDescription": "The carrier's own words for a row, under its description on the page: read when the row has no description.",
+  "data.trackList[].trackSub.*": "The steps of the page's progress bar, which the rows have.",
+  "msg": "The answer's words, whose code is read."
+}

@@ -1,0 +1,15 @@
+{
+  "brojPaketa": "The count of parcels.",
+  "centar": "A centre and a town beside the summary, without saying whose they are: each scan's centre is read.",
+  "mjesto": "A centre and a town beside the summary, without saying whose they are: each scan's centre is read.",
+  "datumPrijema": "When the parcel was received, which the delivery's scan has.",
+  "datumSlanja": "When the parcel was sent, which its first scan has.",
+  "events[].centar.name": "Only a made-up reply of the tests has an object here.",
+  "exception.error": "The service's own error report, whose sentence is read.",
+  "message": "The name of the HTTP error.",
+  "opisPosiljke": "What the sender says is inside.",
+  "path": "The address the lookup was asked at.",
+  "sifra[]": "Only a made-up reply of the tests has a list here.",
+  "tezina.kg": "Only a made-up reply of the tests has an object here.",
+  "timestamp": "When the reply was made."
+}

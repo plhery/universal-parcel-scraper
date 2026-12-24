@@ -51,7 +51,9 @@
     "eta",
     "weight",
     "service_name",
-    "delivered_at"
+    "delivered_at",
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://my.gw-world.com/trackntrace/-/search/",
@@ -74,7 +76,8 @@
       "internal_events",
       "proof_of_delivery",
       "delivery_options",
-      "recipient_address"
+      "recipient_address",
+      "destination"
     ],
     "scraped": [
       "status",
@@ -86,7 +89,8 @@
       "service_name",
       "offset_timestamps",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "destination"
     ],
     "discarded": [
       "addresses",

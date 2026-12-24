@@ -1,0 +1,13 @@
+{
+  "data.order.*.attributes.*": "The record's type and address in Khazenly's system.",
+  "data.order.attributes.*": "The record's type and address in Khazenly's system.",
+  "data.timeline[].attributes.*": "The record's type and address in Khazenly's system.",
+  "data.order.Account__c": "The shop's key in Khazenly's system: its name is read.",
+  "data.order.Account__r.Id": "The shop's key in Khazenly's system: its name is read.",
+  "data.order.Id": "The order's key in Khazenly's system.",
+  "data.order.PO_Number__c": "The shop's own order number.",
+  "data.order.Subscription__*": "The key of the shop's contract.",
+  "data.timeline[].Id": "The row's key in Khazenly's system.",
+  "data.timeline[].Name": "The row's number in Khazenly's system.",
+  "data.timeline[].Note__c": "A note of Khazenly's staff, which its page doesn't show."
+}

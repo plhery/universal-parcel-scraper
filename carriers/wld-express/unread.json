@@ -1,0 +1,14 @@
+{
+  "data.detail.[].data.country_name": "The destination's name, whose code is read.",
+  "data.detail.[].data.create_date": "When the order was entered in the system, which is no scan.",
+  "data.detail.[].data.newest_track_content": "The newest scan's wording again.",
+  "data.detail.[].data.newest_track_date": "The newest scan's time again.",
+  "data.detail.[].data.newest_track_location": "The newest scan's place again.",
+  "data.detail.[].data.refer_hawbcode": "The sender's own reference of the order.",
+  "data.detail.[].data.shipping_country_code*": "The country of origin, for which a result has no field.",
+  "data.detail.[].data.shipping_location": "The town the parcel is sent from, for which a result has no field.",
+  "data.detail.[].data.track_sign.*": "The label and picture of the state, which the scans give.",
+  "data.status.*": "The page's tabs, one for each state, with how many shipments each holds.",
+  "cost": "How long the service took to answer.",
+  "message": "The service's words about the query, whose code is read."
+}

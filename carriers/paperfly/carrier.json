@@ -30,7 +30,12 @@
     "history",
     "offset_timestamps",
     "delivered_at",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://go.paperfly.com.bd/track/order/{trackingNumber}",
@@ -62,25 +67,27 @@
       "weight",
       "payment_details",
       "order_contents",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "offset_timestamps",
       "delivered_at",
-      "canonical_tracking_number"
-    ],
-    "discarded": [
-      "sender_name",
+      "canonical_tracking_number",
       "recipient_name",
       "recipient_address",
+      "sender_name",
+      "driver_name",
+      "driver_phone"
+    ],
+    "discarded": [
       "contact_details",
       "customer_reference",
       "weight",
       "payment_details",
-      "order_contents",
-      "driver_name"
+      "order_contents"
     ],
     "unavailable": [
       "location",

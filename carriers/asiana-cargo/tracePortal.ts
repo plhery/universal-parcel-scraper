@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import type { TrackingContext } from '../../core/adapter/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { tracePortalStage, tracePortalWording } from './status.js';
 
@@ -77,7 +77,7 @@ function utcInstant(value: string): { at: number; iso: string } | undefined {
   return { at, iso: date.toISOString().replace(/\.000Z$/, 'Z') };
 }
 
-interface Row { at: number; index: number; code: string; pieces: number | null; airport: string; event: CarrierEvent & { time: string; description: string } }
+interface Row { at: number; index: number; code: string; pieces: number | null; airport: string; consignee: string; event: CarrierEvent & { time: string; description: string } }
 
 function rowOf(portal: TracePortal, value: unknown, places: ReadonlyMap<string, string>, total: number | null, index: number): Row {
   if (!isRecord(value)) return invalid(portal, 'returned an invalid history row');
@@ -92,7 +92,7 @@ function rowOf(portal: TracePortal, value: unknown, places: ReadonlyMap<string, 
   const description = `${message || tracePortalWording(code) || code}${flight ? ` on ${flight}` : ''}${part}`;
   const stage = tracePortalStage(code);
   return {
-    at: clock.at, index, code, pieces, airport,
+    at: clock.at, index, code, pieces, airport, consignee: cleanScalar(value.consigneeName, 120),
     event: { time: clock.iso, description, location: places.get(airport) ?? airport, provider_code: code,
       ...(stage ? { stage, stage_source: 'carrier_map' as const } : {}) },
   };
@@ -115,8 +115,9 @@ function itemOf(portal: TracePortal, payload: unknown, waybill: string): Record<
 /**
  * Reads the reply of `POST /tracking/searchTraceAirWaybillResult.do` for one waybill. A waybill the
  * airline does not hold comes back without an item. The history's rows carry an event code, the
- * station and a UTC clock; the station's own clock is left out, its format unpublished. Shipper,
- * consignee, goods, weights and the planned flights stay behind.
+ * station and a UTC clock; the station's own clock is left out, its format unpublished. The newest
+ * row that names the consignee gives the recipient. Shipper, goods, weights and the planned flights
+ * stay behind.
  */
 export function parseTracePortal(portal: TracePortal, payload: unknown, waybill: string): CarrierResult {
   const item = itemOf(portal, payload, waybill);
@@ -154,12 +155,14 @@ export function parseTracePortal(portal: TracePortal, payload: unknown, waybill:
   const staged = done.filter((row) => row.event.stage);
   const current = (whole ? staged[0] : staged.find((row) => row.event.stage !== 'delivered') ?? staged[0])?.event.stage as Stage | undefined;
   const newest = done[0]!.event;
+  const consignee = done.find((row) => row.consignee)?.consignee;
   return {
     status: current ? languageStageStatus(current) : 'unknown',
     ...(current ? { current_stage: current, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description,
     last_update: newest.time,
     expected_delivery: null,
+    ...(consignee ? { receiver_name: consignee } : {}),
     events: done.map((row) => row.event),
   };
 }

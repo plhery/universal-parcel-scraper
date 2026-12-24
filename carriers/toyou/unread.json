@@ -1,0 +1,16 @@
+{
+  "body.{}": "The bytes of a compressed page, which are unpacked first.",
+  "payload[].clientID": "The shop's code.",
+  "payload[].contactCenterDetails.*": "Only a made-up reply fills it, so what it says isn't known.",
+  "payload[].currentStatusDetails.description": "The newest row of the history again.",
+  "payload[].currentStatusDetails.status": "Whether the parcel keeps its time, as a code.",
+  "payload[].currentStatusDetails.stepNo": "The step of the page's progress bar.",
+  "payload[].customerPersonalDetail.address": "Only a made-up reply fills it, and a customer is the sender of a return and the recipient of another parcel.",
+  "payload[].customerPersonalDetail.name": "Only a made-up reply fills it, and a customer is the sender of a return and the recipient of another parcel.",
+  "payload[].customerPersonalDetail.email": "The customer's e-mail.",
+  "payload[].encOrderId": "The key that opens the customer's order.",
+  "payload[].orderNumber": "The shop's own order number.",
+  "payload[].orderType": "The kind of order, as a code.",
+  "payload[].storeDetail.*": "Only a made-up reply fills it, so what it says isn't known.",
+  "payload[].visualLegStatuses[].*": "The steps of the page's progress bar, which have no dates."
+}

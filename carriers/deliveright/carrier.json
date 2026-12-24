@@ -26,7 +26,12 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "courier_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://app.deliveright.com/gh-lite/tracking/{trackingNumber}",
@@ -53,19 +58,19 @@
       "status",
       "history",
       "scan_times",
-      "eta"
+      "eta",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "driver_name",
+      "service_name"
     ],
     "discarded": [
       "eta_window",
-      "service_name",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
-      "sender_name",
       "sender_address",
       "customer_reference",
-      "order_contents",
-      "driver_name"
+      "order_contents"
     ],
     "unavailable": []
   },

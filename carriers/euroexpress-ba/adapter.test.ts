@@ -9,6 +9,7 @@ import { isEuroexpressMissing, normalizeEuroexpressNumber, parseEuroexpress } fr
 import { euroexpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // The synthetic code every fixture is for, and the address the lookup redirects it to.
 const CODE = '123456780';
@@ -51,10 +52,12 @@ describe('EuroExpress HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered shipment\'s scans as instants, staged by its summary, without the person who took it', () => {
+  it('reads a delivered shipment\'s scans as instants, staged by its summary, with the person who took it', () => {
     const result = parseEuroexpress(reply('delivered'), CODE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Pošiljka je dostavljena', last_update: '2026-01-13T13:42:51+01:00', expected_delivery: null, weight_kg: 2.5 });
+      last_status_text: 'Pošiljka je dostavljena', last_update: '2026-01-13T13:42:51+01:00', expected_delivery: null, weight_kg: 2.5,
+      signed_by: 'SYNTHETIC RECEIVER' });
+    expect(viewerText(result)).not.toContain('SYNTHETIC RECEIVER');
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('provider_code');
     expect(summary(result)).toEqual([
@@ -65,8 +68,8 @@ describe('EuroExpress HTTP adapter', () => {
       ['2026-01-12T08:14:03+01:00', 'Pošiljka je preuzeta od pošiljaoca', 'DC Primjerovo', null],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    // The person who took the parcel, its contents and its dates of sending and receipt are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC RECEIVER|Synthetic contents|08:14:03\.120|13:42:51\.006|"Testgrad"/);
+    // The parcel's contents and its dates of sending and receipt are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic contents|08:14:03\.120|13:42:51\.006|"Testgrad"/);
   });
 
   it('reads wall clocks without an offset as they are, oldest first turned round, once per scan', () => {
@@ -86,7 +89,7 @@ describe('EuroExpress HTTP adapter', () => {
   it('reads a shipment kept without its scans as its summary alone', async () => {
     const result = await carrier(answering(reply('summary-only'))).track({ number: CODE });
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'DOSTAVLJENA', provider_code: '30', last_update: null, expected_delivery: null, weight_kg: 1,
+      last_status_text: 'DOSTAVLJENA', provider_code: '30', signed_by: 'SYNTHETIC RECEIVER', last_update: null, expected_delivery: null, weight_kg: 1,
       summary_only: true, events: [] });
     // A code the map does not know keeps the summary without a stage.
     const unknown = changed('summary-only', (payload) => { payload.status = 7; payload.statusOpis = 'SINTETIČKI STATUS'; });
