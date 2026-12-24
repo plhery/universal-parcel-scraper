@@ -229,6 +229,17 @@ describe('Packeta response parsing', () => {
     expect(JSON.stringify(result)).not.toContain('branchAddress');
   });
 
+  it('names the point with its street and town when the reply gives them', () => {
+    // https://tracking.packeta.com/en/3418884888, a public sample.
+    const box = { branchAddress: 'Z-BOX Bratislava, Švantnerova 2', branchAddressFull: 'Z-BOX\nŠvantnerova 2\nBratislava ' };
+    const point = (change: Record<string, unknown>) => parsePacketaTrackingResponse({ item: packet({ ...box, ...change }) }, TRACKING_NUMBER).pickup_point;
+    for (const packetStatusId of ['2', '31', '3']) expect(point({ packetStatusId })).toBe('Z-BOX\nŠvantnerova 2\nBratislava');
+    // The one-line name stands without them, and a partner's or a returned parcel's branch is still no point.
+    for (const branchAddressFull of [null, '', 'Z-BOX']) expect(point({ branchAddressFull })).toBe(box.branchAddress);
+    expect(point({ packetStatusId: '2', courierId: '1' })).toBeUndefined();
+    expect(point({ packetStatusId: '5' })).toBeUndefined();
+  });
+
   it('names no pickup point on a parcel a courier brought to the door', () => {
     const atDoor = (handOver: string) => parsePacketaTrackingResponse({ item: packet({
       branchAddress: 'XX Home Delivery HD',

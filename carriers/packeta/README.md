@@ -51,8 +51,9 @@ after nine digits is CDL's order number.
 - Times are naive and read as `Europe/Prague`, the zone the backend stamps. The result
   carries `timezone: Europe/Prague` so clients render them correctly. Stamping UTC would
   shift every event by one or two hours.
-- `sender` (merchant) and `branchAddress` (Z-BOX or partner shop) are the sender name and the
-  pickup point, `recipientName` and `recipientAddress` the receiver's name and address, when the
+- `sender` (merchant) is the sender name and the branch (Z-BOX or partner shop) the pickup point:
+  `branchAddressFull` gives its name, street and town on three lines, and `branchAddress`, one line, is
+  read where that is missing. `recipientName` and `recipientAddress` are the receiver's name and address, when the
   reply has them. The recipient's phone number and the signature are not read.
 - For a parcel another carrier delivers, `courierId` is `"1"` and `branchAddress` names that
   carrier's branch, such as "PL Home Delivery HD" or "HU Fox Post Box", which Packeta's page does
