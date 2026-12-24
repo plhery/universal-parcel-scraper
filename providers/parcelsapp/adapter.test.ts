@@ -4516,6 +4516,21 @@ describe('ParcelsApp result parsing', () => {
       ?.map((event) => event.time ?? event.local_time);
     expect(lastMile('FR')).toEqual(['2026-12-21T08:18:00.000Z', '2026-12-20T19:54:00.000Z']);
     expect(lastMile('US')).toEqual(['2026-12-21T09:18:00.000', '2026-12-20T20:54:00.000']);
+    // So are the short labels of the last mile's own feed, which Yanwen never states at China's offset: read on China's
+    // clock, a round in Sydney came three hours after the delivering carrier's own row of it, where the two are one scan. A
+    // place that names no state keeps its wall clock, and one in another country is read as any other scan's.
+    const delivering = (destinationCode: string) => parseParcelsAppResponse({ carriers: ['Yanwen Logistics', 'YTO Express'], destinationCode,
+      states: [{ date: '2026-12-11T18:37:00Z', status: 'Delivered', carrier: 0, location: 'Example Bay' },
+        { date: '2026-12-10T22:52:00Z', status: 'Out for delivery', carrier: 0, location: 'SYDNEY FACILITY' },
+        { date: '2026-12-10T19:52:00Z', status: 'Out for delivery', carrier: 1, location: 'SYDNEY Station' },
+        { date: '2026-12-09T07:10:00Z', status: 'Inbound', carrier: 0 },
+        { date: '2026-12-08T09:30:00Z', status: 'Received', carrier: 0, location: 'Hong Kong' },
+        { date: '2026-12-01T10:00:00Z', status: 'Yanwen Pickup Scan', carrier: 0 }] }, number, identity()).events
+      ?.map((event) => event.time ?? event.local_time);
+    expect(delivering('AU')).toEqual(['2026-12-11T18:37:00.000', '2026-12-10T11:52:00.000Z', '2026-12-09T07:10:00.000',
+      '2026-12-08T01:30:00.000Z', '2026-12-01T02:00:00.000Z']);
+    expect(delivering('GB')).toEqual(['2026-12-11T18:37:00.000Z', '2026-12-10T22:52:00.000Z', '2026-12-10T11:52:00.000Z', '2026-12-09T07:10:00.000Z',
+      '2026-12-08T01:30:00.000Z', '2026-12-01T02:00:00.000Z']);
     // So are WanbExpress's relays of them, Cainiao's step before the sentence, at Cainiao's digits +01:00.
     expect(parseParcelsAppResponse({ carriers: ['WANBExpress'], destinationCode: 'FR', states: [
       { date: '2026-12-21T03:25:00Z', status: 'Sorting Center Inbound, Your shipment has arrived at sorting center', carrier: 0, location: 'Metz' },

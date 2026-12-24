@@ -23,7 +23,8 @@ times all SEUR lists, reads as in transit. Only observed code, group and wording
 so planned delivery or unfamiliar codes do not inherit an older terminal state.
 Once SEUR has set the return, its origin facility receiving the parcel (SX001) starts the way back: SEUR words that trip
 as it words the one to the recipient, so its scans are the return under way and its delivery the parcel returned. A day
-agreed again before that, with a recipient who still collects the parcel, ends the return.
+agreed again before that, with a recipient who still collects the parcel, ends the return. SEUR can then list the
+scans of that trip alone: such an answer tells of no return, and only a consumer that kept the earlier scans knows of it.
 At a SEUR Pickup shop, LI569 says the parcel can soon be collected, with the details still to
 come, so it reads as transit; LI574 or LI530 then makes it ready for pickup. Filed after the
 arrival, the notice keeps the parcel ready. A Citibox locker

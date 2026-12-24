@@ -1922,6 +1922,8 @@ describe("universal providers' answers", () => {
   it('let a 17TRACK sub-status outrank the wording where the sync does', () => {
     expect(answer('unknown', 'Exception_Cancel', 'Estado interno 99')).toEqual(mapped('exception'));
     expect(answer('unknown', 'Exception_Returned', 'Delivered')).toEqual(mapped('returned'));
+    // A station asking the sender to collect the parcel: the return isn't over.
+    expect(answer('unknown', 'Exception_Returned', '您的快件已到达[示例驿站]，请您及时取件')).toEqual(mapped('exception'));
     expect(answer('unknown', 'InfoReceived', 'Shipping label created')).toEqual(mapped('registered'));
     expect(answer('unknown', 'InTransit_PickedUp', 'Processed at EXAMPLE HUB')).toEqual(mapped('accepted'));
     // Generic transit yields to any reading of the wording, and a delivery code

@@ -543,6 +543,14 @@ describe('17TRACK result parsing', () => {
     expect(result.events?.[0]?.description).toBe(shown);
   });
 
+  it('reads a parcel that waits at a station for its sender as a return under way, not as returned', () => {
+    const waiting = '您的快件已到达[示例驿站]示例超市，请您及时取件，如有取件码问题，请联系站点';
+    const result = parse17TrackResponse(postalHistory([postalScan('Exception_Returned', waiting),
+      { ...postalScan('Exception_Returning', '您的快件已被【示例市】安排退回，退回原因：发件人要求退回'), time_iso: '2026-09-19T12:22:00+08:00', time_utc: '2026-09-19T04:22:00Z' }]), number);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'exception', stage_source: 'carrier_map', provider_code: 'Exception_Returned' });
+  });
+
   it('credits the stage a code gives to the map, beside a stage name the wording rules do not read', () => {
     const result = parse17TrackResponse(postalHistory([{ ...postalScan('InTransit_PickedUp', '中国邮政已收取邮件'), stage: 'PickedUp' }]), number);
     expect(result.events?.[0]).toMatchObject({ stage: 'accepted', stage_source: 'carrier_map' });

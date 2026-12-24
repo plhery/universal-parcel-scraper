@@ -257,6 +257,7 @@ describe('Sending tracking adapter', () => {
     expect(sendingScan('OUT IN NATIONAL ROUTE')).toEqual({ stage: 'in_transit', wording: 'Salida en ruta nacional' });
     expect(sendingScan('Mercancia recogida')).toEqual({ stage: 'accepted', wording: 'Mercancia recogida' });
     expect(sendingScan('Reception in the warehouse')).toBeUndefined();
+    expect(sendingScan('Mercancía en camino')).toMatchObject({ stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'sending', providerCode: null, description: 'Reception in the delegation' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'sending', providerCode: null, description: 'Out in national route' }))

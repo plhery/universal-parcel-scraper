@@ -1,5 +1,6 @@
 import type { Stage } from '../../generated/catalog.js';
 import { chineseFinalStage, trackingLanguageStage } from '../../core/status/language.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isJsExpressGap, isJsExpressSeaNote, jsExpressMappedStage } from '../../carriers/js-express/status.js';
 
 // Official v2 status vocabulary, plus TransportArrived/Departed observed in
@@ -207,6 +208,9 @@ export function subStatusStage(code: string, worded: Stage, description = ''): S
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;
   if (!mapped || (GENERIC_TRANSIT.has(code) && worded !== 'pending')) return undefined;
   if (code === 'InfoReceived' && [SCANNED, PARTNER_SCANNED, FACILITY_SCANNED].some((scan) => scan.test(description.trim()))) return undefined;
+  // The parcel sent back waits at a station near its sender ("您的快件已到达[…]，请您及时取件"), which 17TRACK files as
+  // returned: until the sender collects it, the return is under way.
+  if (mapped === 'returned' && worded === 'ready_for_pickup') return returnLegStage(worded);
   if (mapped === 'out_for_delivery' && worded === 'delivered') return undefined;
   // A round that ended with the parcel kept at a pickup point, as its wording says ("…送达菜鸟驿站暂存").
   if (mapped === 'out_for_delivery' && worded === 'ready_for_pickup') return undefined;

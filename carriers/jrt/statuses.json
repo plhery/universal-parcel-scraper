@@ -2469,6 +2469,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "on_the_way"
+    },
+    {
+      "wording": "Arrived at destination port",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Landed or docked in the destination country, before its import clearance."
     }
   ]
 }

@@ -91,6 +91,8 @@ carrier.
 - Stages come from the exact `sub_status` map in [status.ts](status.ts) first. It works
   when `stage` is null or the description is Chinese, and a stage it gives is credited to
   the map (`carrier_map`). Then come the declared stage and the shared wording rules. `Exception_Returning` is not a completed return.
+  Nor is `Exception_Returned` on a scan that asks to collect the parcel at a station: it waits there for its sender, so the
+  return is under way until the sender has it.
   `InTransit_LocalPickedUp`, which no specification lists, files the destination's last mile receiving the parcel
   after the hand-over, such as BFE's receipt in Argentina; like `InTransit_Other`, it gives transit only to wording
   that no rule reads.

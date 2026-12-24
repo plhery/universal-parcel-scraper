@@ -794,6 +794,27 @@ const YANWEN_DESTINATION_LEG = /^(?:arrived at destination airport|port of desti
  */
 const YANWEN_LAST_MILE = /^your shipment (?:has been accepted by delivery carrier|has arrived at sorting center|is in process at sorting center|has been processed at sorting center and ready for shipping|is out for delivery|has been delivered successfully)$/i;
 /**
+ * The steps from the airline's notice of arrival to the delivery that the last mile's own feed writes, which Yanwen
+ * relays under short labels and states at the destination's offset, never at China's. ParcelsApp's copies have those
+ * digits: read on Yanwen's Chinese clock, a round and a delivery in Sydney came three hours after the delivering
+ * carrier's own rows of them. "Received" and "Inbound" too are the last mile's: Yanwen words its own steps in China otherwise.
+ */
+const YANWEN_DELIVERING_STEP = /^(?:received noa|vehicle arrives at the cargo terminal|customs cleared|custom clearance in process - import|inbound|data received|arrival scan|local courier pickup|received|scanned arrived at fb canada|arriving at the delivery station|out for delivery|delivered)$/i;
+/**
+ * The clock of such a step: the destination's, or in a destination of several clocks that of the capital, state or
+ * town it names there ("SYDNEY FACILITY"), and its wall clock (null) where it names none. A place in another country
+ * is read as any other scan's (undefined).
+ */
+function yanwenDeliveringZone(location: string, destination: string | null): string | null | undefined {
+  const country = countryCode(destination);
+  const named = countryCode(lastPlace(location));
+  if (!country || (named && named !== country)) return undefined;
+  const single = countryTimeZone(destination) ?? (country === 'AU' ? australianZone(location) : null);
+  if (single) return single;
+  const town = location.trim() ? locatePlace(location, { countries: [country] }) : null;
+  return town?.country === country && town.precision === 'city' ? placeTimeZone(town) ?? null : null;
+}
+/**
  * The delivering carrier's rows WanbExpress relays in Cainiao's step and Yanwen's sentence ("Sorting Center Inbound, Your
  * shipment has arrived at sorting center") are on the destination's clock: read on WanbExpress's Chinese one, a French
  * arrival and sort came seven hours before Cainiao's own rows of them, stated +01:00.
@@ -2089,6 +2110,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   }
   if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
   if (carrier === 'yanwen' && (YANWEN_DESTINATION_LEG.test(status.trim()) || YANWEN_LAST_MILE.test(status.trim()))) return countryTimeZone(destination);
+  if (key === 'yanwenlogistics' && YANWEN_DELIVERING_STEP.test(status.trim())) return yanwenDeliveringZone(scanLocation(name, state.location), destination);
   if (carrier === 'wanbexpress') {
     if (WANB_LAST_MILE.test(status.trim()) || WANB_CAINIAO_LAST_MILE.test(status.trim())) return countryTimeZone(destination) ?? undefined;
     if (WANB_CAINIAO_HUB.test(status.trim())) return CAINIAO_HUB_EUROPE.has(countryCode(destination) ?? '') ? 'Europe/Paris' : null;

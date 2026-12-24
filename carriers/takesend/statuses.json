@@ -391,6 +391,7 @@
     {"wording": "已催促拆板理货，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line presses the airport's terminal to break the pallet down, after the landing."},
     {"wording": "拆板理货中，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal is breaking the pallet down, after the landing."},
     {"wording": "Registered parcel data, parcel not dispatched yet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The delivering carrier's record of the data, seconds after \"Parcel Data Received\"."},
-    {"wording": "Custom clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "The import clearance done, two days after the landing."}
+    {"wording": "Custom clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "The import clearance done, two days after the landing."},
+    {"wording": "预计美国时间…号提柜至海外仓", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Cleared in the United States, the container to be collected on the day named as month/day and taken to the overseas warehouse."}
   ]
 }

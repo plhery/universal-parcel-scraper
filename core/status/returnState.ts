@@ -190,6 +190,8 @@ export function wordedReturnState(wording: string | null | undefined): ReturnSta
 
 /** 17TRACK's code for the scans of a return, its routine legs included. */
 const PROVIDER_RETURNING = 'Exception_Returning';
+/** Its code for a return at its end, which a scan read as an exception has not reached: the parcel waits for its sender. */
+const PROVIDER_RETURNED = 'Exception_Returned';
 const MOVEMENT: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'ready_for_pickup']);
 /** The stages a scan can have when its wording says that the parcel goes back, though no rule reads the scan as a problem. */
 const WORDED: ReadonlySet<string> = new Set(['failed_attempt', 'in_transit', 'customs', 'out_for_delivery']);
@@ -213,7 +215,7 @@ export function returnState(scan: ReturnScan): ReturnState | undefined {
   if (isReturnState(scan.return_state)) return scan.return_state;
   const worded = wordedReturnState(scan.description);
   if (worded === 'called_off') return worded;
-  if (stage === 'exception' && (worded || scan.provider_leg === 'return')) return 'under_way';
+  if (stage === 'exception' && (worded || scan.provider_leg === 'return' || scan.provider_code === PROVIDER_RETURNED)) return 'under_way';
   if (scan.provider_code === PROVIDER_RETURNING && (stage === 'exception' || stage === 'in_transit')
     && !WORDINGS[0]!.unless.test(comparable(scan.description ?? ''))) return 'under_way';
   if (!worded) return undefined;

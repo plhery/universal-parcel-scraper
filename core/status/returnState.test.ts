@@ -92,6 +92,9 @@ describe('returnState', () => {
     expect(returnState({ stage: 'exception', description: 'Arrived at the hub', provider_leg: 'return' })).toBe('under_way');
     expect(returnState({ stage: 'in_transit', description: 'Arrived at the hub', provider_leg: 'return' })).toBeUndefined();
     expect(returnState({ stage: 'in_transit', description: 'Arrived at the hub', provider_code: 'Exception_Returning' })).toBe('under_way');
+    // Waiting at a station for the sender, under the code of a return at its end.
+    expect(returnState({ stage: 'exception', description: '您的快件已到达[示例驿站]，请您及时取件', provider_code: 'Exception_Returned' })).toBe('under_way');
+    expect(returnState({ stage: 'returned', description: '已退回', provider_code: 'Exception_Returned' })).toBeUndefined();
   });
 });
 

@@ -14,6 +14,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['MERCANCIA RECOGIDA', 'accepted'], // Collected from the sender; after a scan in transit the parser reads a branch receiving it.
   ['EN TRANSITO INTERNACIONAL / IN INTERNATIONAL TRANSIT', 'in_transit'],
   ['SALIDA EN RUTA NACIONAL', 'in_transit'], // Left on the line haul to the delivering branch.
+  ['MERCANCIA EN CAMINO', 'in_transit'], // On its way, minutes before the delivering branch has it.
   ['EL ENVIO HA LLEGADO A TU DELEGACION MAS CERCANA', 'in_transit'], // At the delivering branch.
   ['TU ENVIO ESTA EN REPARTO', 'out_for_delivery'],
   ['HAS SIDO AUSENTE', 'failed_attempt'], // The recipient was not in.

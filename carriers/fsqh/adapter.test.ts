@@ -296,6 +296,7 @@ describe('Foshan Qianhe tracking adapter', () => {
       expect(read(`预计安排${day} 航班`)).toEqual(['in_transit', `Booked on the flight of ${day}`]);
     }
     expect(read('预计安排2026-12-11航班')).toEqual(['in_transit', 'Booked on the flight of 2026-12-11']);
+    expect(read('预计配载2月28日航班')).toEqual(['in_transit', 'Booked on the flight of 2-28']);
     expect(read('航班启运')).toEqual(['in_transit', 'Flight departed']);
     expect(read('航班抵达，清关中')).toEqual(['customs', 'Flight arrived, customs clearance in progress']);
     expect(read('清关完成，待交仓')).toEqual(['in_transit', 'Customs clearance completed, awaiting handover to the warehouse']);
