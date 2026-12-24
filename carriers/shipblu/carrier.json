@@ -61,10 +61,10 @@
       "failed_delivery_reason",
       "recipient_address",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "contact_details",
       "coordinates",
       "parcel_count",

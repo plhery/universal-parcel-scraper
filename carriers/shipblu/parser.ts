@@ -147,8 +147,9 @@ function estimate(payload: Record<string, unknown>, type: ShipbluOrderType, curr
  * The reply of the tracking page's `GET /api/v1/{delivery-order|return}/{number}/`
  * for one number. An unknown number is HTTP 404, which the adapter reads before
  * this. The reply must name the number asked. The recipient's name and address
- * are read, and who took a delivered parcel when the delivery's comment names
- * them. The merchant, the phones and the cash to collect are not.
+ * are read, the shop that sent a delivery order, and who took a delivered
+ * parcel when the delivery's comment names them. The phones and the cash to
+ * collect are not.
  */
 export function parseShipblu(payload: unknown, raw: string): CarrierResult {
   const number = normalizeShipbluNumber(raw);
@@ -184,12 +185,16 @@ export function parseShipblu(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered'
     ? instant(payload.delivered_date)?.iso ?? events.find((event) => event.provider_code === 'delivered')?.time : undefined;
   const signer = stage === 'delivered' ? scans.find((scan) => scan.signer)?.signer : undefined;
+  // A return goes back to the shop, which is not its sender.
+  const merchant = type === 'delivery-order' && isRecord(payload.merchant) ? payload.merchant : {};
+  const shop = part(merchant.display_name, 160) || part(merchant.name, 160);
   const facts = {
     expected_delivery: estimate(payload, type, current, stage),
     // The window the customer chose with the day is not read yet; a filled one is named as unread.
     ...unreadEstimates({ preferred_window: payload.preferred_window }),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...recipientOf(payload),
+    ...(shop ? { sender_name: shop } : {}),
     ...(signer ? { signed_by: signer } : {}),
   };
 

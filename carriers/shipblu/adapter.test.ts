@@ -81,9 +81,9 @@ describe('ShipBlu HTTP adapter', () => {
     // A missed visit keeps the courier's whole reason; the delivery's comment names who took the parcel.
     expect(result.events![3]!.description).toBe('Delivery attempted: Customer not answering, call 0100 000 0000');
     expect(result.events![0]!.description).toBe('Delivered');
-    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', signed_by: 'Sample Recipient',
+    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', signed_by: 'Sample Recipient', sender_name: 'Synthetic Shop',
       receiver_address: '1 Example Street, Next to the example landmark\nExample Zone - منطقة مثال, Example City - مدينة مثال, Example Governorate - محافظة مثال' });
-    const rest = Object.entries(result).filter(([key]) => !key.startsWith('receiver_') && key !== 'signed_by');
+    const rest = Object.entries(result).filter(([key]) => !key.startsWith('receiver_') && key !== 'signed_by' && key !== 'sender_name');
     expect(JSON.stringify(rest)).not.toMatch(/Synthetic Shop|Sample|Recipient|Example Street|EX-L1|01000000000|100\.0|30\.0/);
     expect(result).not.toHaveProperty('summary_only');
     // The delivery's own scan dates it when the reply leaves the field out.
@@ -216,7 +216,7 @@ describe('ShipBlu HTTP adapter', () => {
     expect(summary(() => {})).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       provider_code: 'delivered', last_update: '2026-05-12T13:32:19.270Z', expected_delivery: null,
-      delivered_at: '2026-05-12T13:32:19.270Z', receiver_name: 'Sample Recipient',
+      delivered_at: '2026-05-12T13:32:19.270Z', receiver_name: 'Sample Recipient', sender_name: 'Synthetic Shop',
       receiver_address: '1 Example Street, Next to the example landmark\nExample Zone - منطقة مثال, Example City - مدينة مثال, Example Governorate - محافظة مثال',
       summary_only: true, events: [],
     });
