@@ -1127,6 +1127,22 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup']);
   });
 
+  it("reads Planzer's delivery a minute after its parcel is ready at a pickup point as the drop there", () => {
+    const states = [
+      { date: '2026-06-10T12:01:00Z', carrier: 1, status: 'Delivered' },
+      { date: '2026-06-10T12:00:00Z', carrier: 1, status: 'Ready for pickup' },
+      { date: '2026-06-10T12:00:00Z', carrier: 0, status: 'Package has been transferred for pickup' },
+    ];
+    const read = (rows: readonly object[]) => parseParcelsAppResponse({ carriers: ['Quickpac', 'Planzer'], states: rows }, number, identity(), 'Europe/Zurich');
+    const dropped = read(states);
+    expect(dropped).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(dropped.delivered_at).toBeUndefined();
+    expect(read([{ date: '2026-06-12T09:00:00Z', carrier: 0, status: 'Packed has been picked up' }, ...states]).current_stage).toBe('delivered');
+    // A delivery an hour later is the collection, and one without a pickup point before it a delivery.
+    expect(read([{ date: '2026-06-10T13:00:00Z', carrier: 1, status: 'Delivered' }, ...states.slice(1)]).current_stage).toBe('delivered');
+    expect(read(states.slice(0, 1)).current_stage).toBe('delivered');
+  });
+
   it('re-reads each scan in its carrier\'s or location\'s zone instead of the UTC ParcelsApp labels', () => {
     // Live shapes (2026-09-22): the carrier's local clock as "+00:00" or shifted into "+02:00".
     const result = parseParcelsAppResponse({

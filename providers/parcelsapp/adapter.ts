@@ -3074,6 +3074,21 @@ function markHandovers(carried: readonly { event: CarrierEvent; carrier: string 
   }
 }
 
+const PLANZER: ReadonlySet<string> = new Set(['Planzer', 'Quickpac'].map(nameKey));
+const DROP_MS = 2 * 60_000;
+
+/**
+ * Planzer's "Delivered" within two minutes after its own "Ready for pickup" is its driver leaving the parcel at the
+ * pickup point, where it waits: the recipient's collection has a row of its own, days later ("Packed has been picked up").
+ */
+function markPlanzerDrops(carried: readonly { event: CarrierEvent; carrier: string }[]): void {
+  const own = carried.filter(({ event, carrier }) => PLANZER.has(carrier) && event.time).map(({ event }) => event);
+  for (const event of own) {
+    if (event.stage === 'delivered' && /^delivered\.?$/i.test(event.description?.trim() ?? '') && own.some((other) => other.stage === 'ready_for_pickup'
+      && moment(event) >= moment(other) && moment(event) - moment(other) <= DROP_MS)) event.stage = 'ready_for_pickup';
+  }
+}
+
 /**
  * YunExpress's arrival at its origin facility, when it is the first of YunExpress's scans to move
  * the parcel, is YunExpress taking the parcel in, as its own adapter reads it: a parcel its sender
@@ -3764,6 +3779,7 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   markLaterReceipts(scans);
   markYunExpressIntake(carried);
   markHandovers(carried);
+  markPlanzerDrops(carried);
   dropPassed(events, carried, steps);
   dropRussianPostSummaries(events, summaries);
   dropPostalCopies(events, names);
@@ -3957,6 +3973,7 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   markLaterReceipts(scans);
   markYunExpressIntake(carried);
   markHandovers(carried);
+  markPlanzerDrops(carried);
   dropPassed(events, carried, steps);
   latest.check();
   const hints = universalCarrierHints(carriers.slice(0, 20), numberOf(trackingNumber));

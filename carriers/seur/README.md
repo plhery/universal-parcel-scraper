@@ -25,7 +25,8 @@ Once SEUR has set the return, its origin facility receiving the parcel (SX001) s
 as it words the one to the recipient, so its scans are the return under way and its delivery the parcel returned. A day
 agreed again before that, with a recipient who still collects the parcel, ends the return.
 At a SEUR Pickup shop, LI569 says the parcel can soon be collected, with the details still to
-come, so it reads as transit; LI574 or LI530 then makes it ready for pickup. A Citibox locker
+come, so it reads as transit; LI574 or LI530 then makes it ready for pickup. Filed after the
+arrival, the notice keeps the parcel ready. A Citibox locker
 works the same way with LI589 and LI590, and the recipient's collection, LL040, is the delivery.
 A collection from the sender has codes of its own. Booked, changed or taken on the courier's
 round, it registers the shipment, and so does a collection that failed: the parcel is still

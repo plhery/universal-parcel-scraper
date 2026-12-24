@@ -94,6 +94,21 @@ describe('SEUR simplified anonymous tracking', () => {
       last_status_text: 'EL DESTINATARIO HA RETIRADO EL ENVÍO DE LA TIENDA SEUR PICKUP SELECCIONADA.' });
   });
 
+  it('keeps a parcel ready for pickup through a notice of its coming arrival filed after the arrival', () => {
+    const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
+      descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });
+    const read = (...rows: ReturnType<typeof scan>[]) => parseSeur({ ...copy(), situaciones: rows }, NUMBER);
+    for (const [notice, arrival] of [['LI569', 'LI574'], ['LI577', 'LI574'], ['LI589', 'LI590']] as const) {
+      const late = read(scan(notice, '2026-01-24T10:04:00Z'), scan(arrival, '2026-01-24T10:00:00Z'), scan('LC009', '2026-01-24T08:00:00Z'));
+      expect(late, notice).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
+      expect(late.events?.[0], notice).toMatchObject({ provider_code: notice, stage: 'ready_for_pickup', stage_source: 'none' });
+      // In the usual order, and before a second arrival after a new round, it is on its way.
+      expect(read(scan(notice, '2026-01-24T10:00:00Z'), scan('LC009', '2026-01-24T08:00:00Z')), notice).toMatchObject({ current_stage: 'in_transit' });
+      expect(read(scan(notice, '2026-01-25T10:00:00Z'), scan('LC009', '2026-01-25T08:00:00Z'), scan(arrival, '2026-01-24T10:00:00Z')), notice)
+        .toMatchObject({ current_stage: 'in_transit' });
+    }
+  });
+
   it('reads the return scheduled as under way and then made as returned, and a collection the recipient still makes at the shop as delivered', () => {
     const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
       descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });

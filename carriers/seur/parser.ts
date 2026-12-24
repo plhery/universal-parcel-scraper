@@ -5,7 +5,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { classifySeurStatus, isSeurDelay } from './status.js';
+import { classifySeurStatus, isSeurDelay, isSeurPickupNotice } from './status.js';
 
 /** El Corte Inglés's order number: 00100909, seven digits and the order's date and time. */
 const EL_CORTE_INGLES = /^00100909\d{7}20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/;
@@ -135,6 +135,10 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
     if (delay(event)) {
       held.add(event);
       Object.assign(event, { stage: previous ?? 'in_transit', stage_source: 'none' });
+    } else if (previous === 'ready_for_pickup' && isSeurPickupNotice(event.provider_code!)) {
+      // The shop's or locker's notice of the parcel's coming arrival can be filed minutes after the arrival itself.
+      held.add(event);
+      Object.assign(event, { stage: previous, stage_source: 'none' });
     } else if (event.stage === 'registered' && previous && previous !== 'registered') {
       held.add(event);
       Object.assign(event, { stage: previous, stage_source: 'none' });

@@ -128,6 +128,11 @@ export function isSeurDelay(code: string, group: string, wording: string): boole
   return found ? found.mapped === null : group.toUpperCase() === 'EN DEMORA' && delayWording(wording);
 }
 
+const PICKUP_NOTICES: ReadonlySet<string> = new Set(['LI569', 'LI577', 'LI589']);
+
+/** Whether the scan is a shop's or a Citibox locker's notice that the parcel can soon be collected. */
+export const isSeurPickupNotice = (code: string): boolean => PICKUP_NOTICES.has(code);
+
 /** The status group SEUR sent with an observed code. */
 export function seurStatusGroup(code: string): string | undefined {
   return Object.hasOwn(observed, code) ? observed[code]!.group : undefined;

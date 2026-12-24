@@ -250,6 +250,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   more than a day, or as soon as it would sort above a dated one. YunExpress's "Arrived at
   origin facility", as the first of its scans to move the parcel, is its acceptance, as in
   YunExpress's adapter: a parcel its sender brings to that facility has no pick-up.
+  Planzer's "Delivered" within two minutes after its "Ready for pickup" is its driver leaving the parcel at the point:
+  the collection has a row of its own, days later.
 - A state with no `date` (an Asendia Spain leg listed after dated US scans), or with an
   offset-less date that no zone resolves, but for the scans above that keep their wall
   clock, has no instant. It is skipped and counted in `undated_event_count`, so it never
