@@ -4,7 +4,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult, PlannedEvent } from '../../core/result/index.js';
 import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { firstOccurrence, timeZoneCountry } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { airportTimeZone } from '../../places/index.js';
@@ -212,6 +212,8 @@ export function parseTurkishCargo(data: unknown, number: string): CarrierResult 
   // A row recorded after the delivery does not take it back.
   const current = events.find(event => event.stage === 'delivered') ?? events.find(event => event.stage) ?? events[0]!;
   const stage = current.stage as Stage | undefined;
+  const weight = shipment.weightUnit === 'KG' && typeof shipment.weight === 'number' && shipment.weight > 0 ? shipment.weight : null;
+  const country = destination ? timeZoneCountry(airportTimeZone(destination) ?? '') : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
@@ -219,6 +221,8 @@ export function parseTurkishCargo(data: unknown, number: string): CarrierResult 
     ...(current.provider_code && { provider_code: current.provider_code }),
     last_update: current.time ?? null,
     ...(current.local_time && { last_update_local: current.local_time }),
+    ...(weight && { weight_kg: weight }),
+    ...(country && { destination_country: country }),
     events,
     ...(planned.length && { planned_events: planned }),
   };

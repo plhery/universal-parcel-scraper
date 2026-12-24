@@ -40,7 +40,8 @@ check the serial's digit, so recognition settles the carrier.
 ## Limitations
 
 - PerimeterX's press-and-hold check is not solved: the page does not search again after it.
-- The waybill's origin, destination, pieces, weight and estimated arrival are not kept.
+- The country comes from the destination airport's time zone, so it is left out where countries share the zone or have
+  several. The waybill's origin, pieces and estimated arrival are not kept.
 - The page takes the prefix and serial as separate parameters, so the catalog links to the empty tracking page.
 
 ## Testing

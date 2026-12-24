@@ -39,7 +39,7 @@ describe('Turkish Cargo air waybills', () => {
     expect(headers.get('user-agent')).toMatch(/^Mozilla\/5\.0 \(Macintosh;.*Chrome\//);
     expect(headers.get('origin')).toBe('https://www.turkishcargo.com');
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'DLV', last_status_text: 'Shipment Delivered',
-      last_update: '2025-12-11T20:11:00+01:00', last_update_local: '2025-12-11T20:11:00' });
+      last_update: '2025-12-11T20:11:00+01:00', last_update_local: '2025-12-11T20:11:00', weight_kg: 380, destination_country: 'AT' });
   });
 
   it('dates each movement on its station airport and keeps its wall clock, newest first', () => {
@@ -72,7 +72,7 @@ describe('Turkish Cargo air waybills', () => {
   it('keeps a booking that nothing followed yet, on the carrier\'s Istanbul clock, with its flights planned', () => {
     expect(parseTurkishCargo(fixture('booked'), booked)).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'Shipment Booked', provider_code: 'BKD',
-      last_update: '2026-03-12T09:14:27+03:00', last_update_local: '2026-03-12T09:14:27',
+      last_update: '2026-03-12T09:14:27+03:00', last_update_local: '2026-03-12T09:14:27', weight_kg: 61, destination_country: 'KE',
       events: [{ local_time: '2026-03-12T09:14:27', time: '2026-03-12T09:14:27+03:00', time_zone: 'Europe/Istanbul', time_zone_basis: 'carrier',
         description: 'Shipment Booked', provider_code: 'BKD', location: 'MAD', stage: 'registered', stage_source: 'carrier_map' }],
       planned_events: [
