@@ -41,8 +41,8 @@ Recognition stays HTTP-only.
   return, and the Celeritas Point the order was routed to, or where a return was dropped off. A
   parcel that misses its point waits at the agency instead, so the point is the pickup point only
   while the newest scan says the parcel waits at a Punto Celeritas.
-- The list also names the shop, the shop's order number, the carrier that delivers, the order
-  date, the origin and the parcel count. None of them is read. The delivering carrier comes
+- The shop the list names (`Pedido de`) is the sender. The list also names the shop's order number,
+  the carrier that delivers, the order date, the origin and the parcel count, which are not read. The delivering carrier comes
   without a number of its own, so there is no hand-off.
 - The site answers bursts of lookups with HTTP 429 and a Cloudflare challenge.
 

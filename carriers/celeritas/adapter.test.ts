@@ -36,12 +36,12 @@ describe('Celeritas tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads an open shipment newest first, as wall clocks, with its weight and destination town and nothing about the shop, origin or partner', () => {
+  it('reads an open shipment newest first, as wall clocks, with its shop, weight and destination town and nothing about the order, origin or partner', () => {
     const result = parseCeleritas(page('transit'), TRANSIT);
     expect(result).toEqual({
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'Envío en reparto', last_update: null, last_update_local: '2026-03-04T07:52:00',
-      expected_delivery: null, weight_kg: 0.7, receiver_address: 'Pueblo Inventado',
+      expected_delivery: null, sender_name: 'TIENDA DE EJEMPLO', weight_kg: 0.7, receiver_address: 'Pueblo Inventado',
       events: [
         { local_time: '2026-03-04T07:52:00', description: 'Envío en reparto', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { local_time: '2026-03-04T07:52:00', description: 'Recibido en plataforma local', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -52,7 +52,7 @@ describe('Celeritas tracking adapter', () => {
       ],
     });
     const text = JSON.stringify(result);
-    for (const kept of ['TIENDA DE EJEMPLO', '4400012345', 'CORREOS', 'Villaprueba', 'domiciliaria', 'SMS']) {
+    for (const kept of ['4400012345', 'CORREOS', 'Villaprueba', 'domiciliaria', 'SMS']) {
       expect(text, kept).not.toContain(kept);
     }
   });
@@ -84,7 +84,7 @@ describe('Celeritas tracking adapter', () => {
       ['2026-05-06T16:21:00', 'Lectura en almacen de Cruce', 'in_transit'],
       ['2026-05-05T15:58:00', 'Envío pendiente de recibir', 'registered'],
     ]);
-    for (const kept of ['PAPELER', 'pupInfo', '99999', 'CIUDAD INVENTADA', 'OTRA TIENDA', '77001234', 'REPARTOS DE PRUEBA']) {
+    for (const kept of ['PAPELER', 'pupInfo', '99999', 'CIUDAD INVENTADA', '77001234', 'REPARTOS DE PRUEBA']) {
       expect(JSON.stringify(result), kept).not.toContain(kept);
     }
     // When the newest scan is the return itself, it speaks for the shipment.
@@ -120,7 +120,7 @@ describe('Celeritas tracking adapter', () => {
   it('answers with a returned heading alone when no scan is listed, and has no history without one', () => {
     const empty = page('returned').replace(/<div class="timeline">[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/, '<div class="timeline"></div></div></section>');
     expect(parseCeleritas(empty, RETURNED)).toEqual({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_status_text: 'ENVIO DEVUELTO', last_update: null, expected_delivery: null, weight_kg: 2.35, summary_only: true, events: [] });
+      last_status_text: 'ENVIO DEVUELTO', last_update: null, expected_delivery: null, sender_name: 'OTRA TIENDA', weight_kg: 2.35, summary_only: true, events: [] });
     expect(() => parseCeleritas(empty.replace('ENVIO DEVUELTO', 'EN GESTION'), RETURNED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 

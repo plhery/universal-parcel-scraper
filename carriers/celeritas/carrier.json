@@ -59,10 +59,10 @@
       "history",
       "weight",
       "pickup_point",
-      "destination"
+      "destination",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "customer_reference",
       "delivery_partner",
       "departure_date",

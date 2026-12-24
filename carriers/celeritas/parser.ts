@@ -23,6 +23,7 @@ const KILOS = /^\d{1,5}(?:[.,]\d{1,3})?$/;
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access denied)|_cf_chl_opt|cf-turnstile/i;
 const NOT_FOUND = 'Esta referencia no existe';
 const REFERENCE = 'Tu número de referencia:';
+const SHOP = 'Pedido de:';
 const WEIGHT = 'Kilos:';
 const POINT = 'Punto:';
 const DESTINATION = 'Destino:';
@@ -49,9 +50,8 @@ function wallClock(text: string): string | null {
 
 /**
  * The value of one line of the details list, by its label. The list also
- * names the shop, the shop's order number, the carrier that delivers, the
- * order date, the origin and the parcel count; only the lines asked for are
- * read.
+ * names the shop's order number, the carrier that delivers, the order date,
+ * the origin and the parcel count; only the lines asked for are read.
  */
 function detail($: CheerioAPI, lines: ReturnType<CheerioAPI>, label: string): string | null {
   const matches = lines.filter((_, line) => clean($(line).children('.first-column').text(), 80) === label);
@@ -136,7 +136,8 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
     && events.every((event) => event.stage !== 'returned');
   const headingStage = heading && !goesBack ? celeritasHeadingStage(heading) : undefined;
   const kilos = weight(detail($, lines, WEIGHT));
-  const facts = { expected_delivery: null, ...(kilos !== undefined ? { weight_kg: kilos } : {}) };
+  const shop = detail($, lines, SHOP) ?? '';
+  const facts = { expected_delivery: null, ...(/\p{L}/u.test(shop) ? { sender_name: shop } : {}), ...(kilos !== undefined ? { weight_kg: kilos } : {}) };
   const town = detail($, lines, DESTINATION);
   if (!events.length) {
     if (!headingStage) throw new NoHistoryError(PROVIDER);
