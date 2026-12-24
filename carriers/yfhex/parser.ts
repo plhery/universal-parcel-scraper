@@ -19,6 +19,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
@@ -175,6 +176,8 @@ export function parseYfhexReply(body: string, raw: string, readAt = Date.now()):
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    // The courier of the round with their phone, and what else a domestic courier's sentences name.
+    ...relayedFields(events, stage),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: onward } : {}),

@@ -52,6 +52,7 @@
       "scan_times",
       "contact_details",
       "signatory",
+      "courier_name",
       "pickup_point"
     ],
     "discarded": [],

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeYfhexNumber, parseYfhexReply, yfhexCode, yfhexLookup, yfhexSentence, yfhexStage, YfhexTracker, yfhexWording } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -62,7 +63,7 @@ describe('YFHEX replies', () => {
 
   it("reads a domestic courier's rows with who took the parcel, the courier and the phones, without advertising", () => {
     const result = parseYfhexReply(freight, '8128239685', READ_AT);
-    expect(result).toMatchObject({ status: 'delivered', provider_code: '已签收', signed_by: '示例甲',
+    expect(result).toMatchObject({ status: 'delivered', provider_code: '已签收', signed_by: '示例甲', courier_name: '示例乙',
       last_status_text: '您的快件已被【示例甲】【签收】，如有疑问建议您优先联系业务员【示例乙】，可更直接的为您处理，如遇联系不上或问题未解决，可联系【000000000000】或官方热线00000',
       last_update: '2026-10-30T16:32:43+08:00', last_update_local: '2026-10-30T16:32:43' });
     expect(result.events!.map((event) => event.description)).toEqual([result.last_status_text,
@@ -76,6 +77,13 @@ describe('YFHEX replies', () => {
     expect(result.events![2]).toMatchObject({ provider_code: '【问题】扫描', stage: 'exception', location: '深圳布吉二部' });
     const text = JSON.stringify(result);
     for (const word of ['示例丙', '示例丁', '微信', '备注', '感谢']) expect(text).not.toContain(word);
+    // The hotline and the branch's line are nobody's.
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(viewerText(result)).not.toMatch(/示例[甲乙]/);
+    const onRound = parseYfhexReply(rows([['2026-10-30 09:00:00', '【示例站】的业务员 【示例乙 13800000000】正在派送中，物流问题致电（01000000000）'],
+      ['2026-10-29 09:00:00', '【示例站】的【示例甲】已收件,扫描员是【示例丙】']]), NUMBER, READ_AT);
+    expect(onRound).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '示例乙', courier_phone: '13800000000' });
+    expect(viewerText(onRound)).not.toMatch(/示例乙|13800000000/);
   });
 
   it('shows the courier and a note, and leaves out scanners, collectors, the transfer number and an empty note', () => {

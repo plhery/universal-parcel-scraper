@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDanniaoReply } from './parser.js';
 
@@ -41,7 +42,8 @@ describe('Danniao Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '[菜鸟驿站]您已在杭州文三路店完成取件', last_update: '2026-03-14T18:20:11+08:00',
       delivered_at: '2026-03-14T18:20:11+08:00', expected_delivery: null, timezone: 'Asia/Shanghai' });
-    expect(result).toMatchObject({ pickup_point: '杭州文三路店菜鸟驿站' });
+    expect(result).toMatchObject({ pickup_point: '杭州文三路店菜鸟驿站', courier_name: '测试员', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/测试员|13800000000/);
     expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/感谢/);
     const waiting = parseDanniaoReply(withRow({ logisticsStatus: 'DELIVERING', fullTraceDetail: row.fullTraceDetail.slice(1) }), 'DN2026030200001');

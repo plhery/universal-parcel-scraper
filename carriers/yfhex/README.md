@@ -50,6 +50,9 @@ named only as other is not.
 The scans are staged by `statuses.json`, matched by the first code a sentence holds without the people it names; other sentences by the shared
 wording rules.
 
+The courier on the round is `courier_name`, with the mobile beside the name as `courier_phone`; the hotline and the
+branch's line aren't.
+
 ## Links
 
 The port 6055 tracker writes the number in `?track_number=` into its query box.

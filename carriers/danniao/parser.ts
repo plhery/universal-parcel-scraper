@@ -11,6 +11,7 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
@@ -150,6 +151,8 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     expected_delivery: null,
+    // The courier of the round with their phone, and what else the sentences name.
+    ...relayedFields(events, stage),
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...((stage === 'delivered' || stage === 'ready_for_pickup') && point ? { pickup_point: point } : {}),
     timezone: ZONE,
