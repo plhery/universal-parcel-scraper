@@ -53,7 +53,7 @@ describe('Melhor Envio HTTP adapter', () => {
     expect(parseMelhorEnvio(text('delivered'), CODE)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Seu pacote foi entregue', last_update: '2026-12-07T15:28:02Z', expected_delivery: null,
-      delivered_at: '2026-12-07T15:28:02Z',
+      delivered_at: '2026-12-07T15:28:02Z', delivery_carrier: 'jadlog',
       events: [
         event('2026-12-07T15:28:02Z', 'Seu pacote foi entregue', 'DELIVERED', 'CO RIBEIRAO PRETO 01', 'delivered'),
         event('2026-12-07T11:46:19Z', 'Seu pacote saiu para entrega', 'ONROUTE', 'CO RIBEIRAO PRETO 01', 'out_for_delivery'),
@@ -69,6 +69,17 @@ describe('Melhor Envio HTTP adapter', () => {
         event('2026-12-01T13:10:42Z', 'Adicionado no sistema', 'ADDED', 'LJ SOROCABA 01', 'registered'),
       ],
     });
+  });
+
+  it('names the one courier whose tracker follows the parcel', () => {
+    const courier = (...types: unknown[]) => parseMelhorEnvio(changed((parcel) => {
+      parcel.trackers = types.map((type) => ({ type, trackingCode: CODE }));
+    }), CODE).delivery_carrier;
+    expect(courier('loggi')).toBe('loggi');
+    expect(courier('jet', 'melhorenvio')).toBe('j-and-t-br');
+    expect(courier('correios', 'correios')).toBe('correios-br');
+    // Two couriers, a tracker the script does not name, alone or beside a known one, and Melhor Envio's own name none.
+    for (const types of [['loggi', 'jadlog'], ['loggi', 'unknown'], ['unknown'], ['toString'], ['melhorenvio'], [null]]) expect(courier(...types), String(types)).toBeUndefined();
   });
 
   it('keeps the estimated day while the parcel travels, and reads a parcel only labelled as registered', () => {

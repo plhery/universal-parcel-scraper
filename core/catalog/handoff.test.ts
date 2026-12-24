@@ -381,6 +381,11 @@ describe('delivery partners named without their number', () => {
     expect(deliveryHandoff('acs-courier', '0000000001', { delivery_carrier: 'skroutz-last-mile' })).toBeNull();
     expect(hasDirectHandoffAdapter('skroutz-last-mile', '0000000000001')).toBe(true);
   });
+  it('asks no courier about Melhor Envio\'s own code, whose tracker relays the courier\'s scans', () => {
+    for (const courier of ['jadlog', 'loggi', 'correios-br']) {
+      expect(deliveryHandoff('melhor-envio', 'ME26QK7XZM1BR', { delivery_carrier: courier }), courier).toBeNull();
+    }
+  });
 });
 
 describe('delivery partners with an optional input', () => {

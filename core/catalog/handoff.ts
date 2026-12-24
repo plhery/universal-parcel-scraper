@@ -237,6 +237,8 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
   let target: string | undefined = result.delivery_carrier ?? linked[0];
   let basis: DeliveryHandoff['basis'] = 'partner';
   let reference = result.delivery_tracking_number || number;
+  // Melhor Envio names the courier and relays its scans under its own code, which is no number of the courier's.
+  if (carrier === 'melhor-envio' && !result.delivery_tracking_number) return null;
   // A label around one of Poste Italiane's parcel codes names Poste whoever follows the parcel
   // under it, and Poste's tracker is asked about the code alone.
   const labelled = posteItalianeLabelCode(reference);

@@ -34,7 +34,9 @@ Tracked through the service behind that tracker.
 - Event times are instants in UTC, as the schema states.
 - The location is the courier's unit, or the town, as the tracker names it. A street address is not
   read.
-- The courier is not kept as a delivery partner: the reply gives no number of the courier's own.
+- The courier whose tracker follows the parcel is named as its delivery carrier, by the names the
+  site's script gives the couriers. The reply gives no number of the courier's own, and Melhor Rastreio
+  relays its scans, so the courier's tracker is not asked about Melhor Envio's code.
 - The estimate is a day, sent as its midnight in UTC. It is dropped once the parcel is delivered or
   goes back to its sender.
 

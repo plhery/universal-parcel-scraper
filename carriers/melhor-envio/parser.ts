@@ -4,6 +4,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import type { CarrierId } from '../../generated/catalog.js';
 import { melhorEnvioRequestNumber } from './number.js';
 import { MELHOR_ENVIO_FLAGS, MELHOR_ENVIO_REASONED_TITLE, melhorEnvioGoesBack, melhorEnvioStage } from './status.js';
 
@@ -17,6 +18,11 @@ const INSTANT = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?Z$/;
 // The estimate is a day, sent as its midnight in UTC.
 const DAY = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0{1,6})?Z$/;
 const FLAG = /^[A-Z]{2,20}$/;
+/** The couriers by the names Melhor Rastreio's script gives their trackers. A courier it adds later is left out until listed here. */
+const COURIERS: Readonly<Record<string, CarrierId>> = {
+  correios: 'correios-br', jadlog: 'jadlog', loggi: 'loggi', jet: 'j-and-t-br', buslog: 'buslog', azul: 'azul-cargo',
+  latam: 'latam-cargo', totalexpress: 'total-express', imile: 'imile',
+};
 // A CDN's or firewall's page in place of the service's reply.
 const BLOCKED = /_cf_chl_opt|cf-turnstile|challenge-platform|g-recaptcha|h-captcha|<title>\s*(?:Just a moment|Attention Required|Access Denied)/i;
 
@@ -50,6 +56,14 @@ function place(value: unknown): string {
   if (value === null || value === undefined) return '';
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Melhor Rastreio returned an invalid event location');
   return [text(value, 'city', 120), text(value, 'state', 60)].filter(Boolean).join('/');
+}
+
+/** The one courier whose tracker follows the parcel beside Melhor Envio's own; none when several do. */
+function courierOf(trackers: readonly unknown[]): CarrierId | undefined {
+  const names = new Set(trackers.map((tracker) => isRecord(tracker) && typeof tracker.type === 'string' ? tracker.type : ''));
+  names.delete('melhorenvio');
+  const [name = ''] = names;
+  return names.size === 1 && Object.hasOwn(COURIERS, name) ? COURIERS[name] : undefined;
 }
 
 interface Listed { event: CarrierEvent; timestamp: number; order: number }
@@ -144,6 +158,7 @@ export function parseMelhorEnvio(body: string, raw: string): CarrierResult {
   const estimate = typeof parcel.estimatedDelivery === 'string' ? DAY.exec(parcel.estimatedDelivery.trim())?.[1] : undefined;
   const store = isRecord(parcel.store) ? text(parcel.store, 'name', 120) : '';
   const finished = stage === 'delivered' || stage === 'returned';
+  const courier = courierOf(trackers);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -152,6 +167,7 @@ export function parseMelhorEnvio(body: string, raw: string): CarrierResult {
     expected_delivery: estimate && !finished ? estimate : null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(store ? { sender_name: store } : {}),
+    ...(courier ? { delivery_carrier: courier } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
