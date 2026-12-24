@@ -1,6 +1,7 @@
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -100,5 +101,5 @@ export function parseLeda(html: string, raw: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: events[0]!.description!, last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null,
-    ...handoff, events };
+    ...handoff, ...relayedFields(events, stage), events };
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { LedaTracker } from './adapter.js';
 import { LEDA_PAGE, normalizeLedaNumber, parseLeda } from './parser.js';
@@ -55,6 +56,8 @@ describe('Leda Express guest adapter', () => {
     const round = result.events!.find(event => event.stage === 'out_for_delivery')!;
     expect(round.description).toMatch(/^快件交给【.+，联系电话：\d{11}】，正在派送途中/);
     expect(round.location).toBe('兰州市');
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: expect.any(String), courier_phone: expect.stringMatching(/^\d{11}$/) });
+    expect(viewerText(result)).not.toContain(result.courier_name!);
     const point = result.events!.find(event => event.description!.startsWith('快件到达 【兰州安宁教育世家店，地址：'))!;
     expect(point.location).toBe('兰州市');
   });

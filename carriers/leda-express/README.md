@@ -30,7 +30,8 @@ is a challenge.
   with `delivery_carrier` set to `sf-express` when SF Express's rules offer that number.
 - SF's rows name the courier on a delivery round with their phone, and a partner point with its
   phone and address. The adapter keeps them in the wording, as the SF Express adapter keeps SF's
-  remarks, and takes the place only from the `[]` prefix.
+  remarks, and takes the place only from the `[]` prefix. The courier with their phone, who took the
+  parcel, where it was left and the point it waits at are result fields.
 - Times are to the minute on China's wall clock and stay `local_time`. The rows carry no codes, so
   the status map reads their wording.
 
