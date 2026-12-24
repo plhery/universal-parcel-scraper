@@ -176,6 +176,36 @@ describe('YTO domestic parser', () => {
     expect(policy.matches!(row('Out for delivery'), stored)).toBe(false);
   });
 
+  it("reads the signature of a forwarder's warehouse that sends the parcel on as no delivery", () => {
+    const value = fixture();
+    const scan = value[0].waybillProcessInfo[0];
+    scan.description = '您的包裹【示例仓】已验收成功，将由集运仓换单发往目的地。如遇物流问题，请联系快递员:13000000000';
+    const wording = 'Accepted at the forwarding warehouse, which sends it on under a new number';
+    const result = parseYto(value, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
+    for (const field of ['delivered_at', 'signed_by', 'pickup_point']) expect(result).not.toHaveProperty(field);
+    expect(result.events?.[0]).toMatchObject({ description: wording, provider_code: '745', stage: 'in_transit', original_description: scan.description });
+    const chinese = parseYto(value, NUMBER, true);
+    expect(chinese).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: '已验收成功，将由集运仓换单发往目的地' });
+    for (const { last_status_text: description } of [result, chinese]) {
+      expect(statusMapAnswer({ carrier: 'yto', providerCode: '745', description: description! })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'yto', providerCode: '745', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // It takes over the row stored as a delivery, in either language, and no other scan does.
+    const policy = sameInstantIdentityPolicy('yto', { supportsScanMatching: true })!;
+    const row = (description: string, providerCode = '745') => ({ description, location: '', providerCode, stage: 'in_transit' });
+    for (const read of [result, chinese]) {
+      for (const stored of ['Delivered', 'PDA正常签收扫描', wording, '已验收成功，将由集运仓换单发往目的地']) {
+        expect(policy.matches!(row(read.last_status_text!), row(stored)), stored).toBe(true);
+      }
+      expect(policy.matches!(row(read.last_status_text!, '751'), row('Delivered'))).toBe(false);
+      expect(policy.matches!(row(read.last_status_text!), row('In a parcel locker or pickup station', '751'))).toBe(false);
+    }
+    // On the way back, whoever signs is the sender.
+    scan.ioTypeName = '退回一次';
+    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it("reads YTO's sentence as 17TRACK relays it, whole or without the courier", () => {
     const sentence = '您的快件在【示例市】已揽收，揽收人: 示例（13000000000）';
     expect(ytoRelayedWording(`${sentence}【物流问题请致电（专属热线:95000）更快解决】`)).toBe(sentence);

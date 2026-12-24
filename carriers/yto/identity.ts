@@ -1,15 +1,18 @@
 import type { SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { translatedScanPolicy } from '../../core/status/english.js';
-import { YTO_AT_WAREHOUSE, ytoScan } from './status.js';
+import { YTO_AT_WAREHOUSE, YTO_SENT_ON, YTO_SENT_ON_CLAUSE, ytoScan } from './status.js';
 
 const labels = translatedScanPolicy('yto', (wording) => ytoScan(wording)?.wording);
-/** A round's label without the courier after it in brackets, and a warehouse's check-in under the locker label it was stored with. */
+/** The label a warehouse's scan was stored with before the adapter told it from a locker's and from a recipient's signature. */
+const STORED_AS = new Map([[YTO_AT_WAREHOUSE, 'In a parcel locker or pickup station'], [YTO_SENT_ON, 'Delivered'], [YTO_SENT_ON_CLAUSE, 'PDA正常签收扫描']]);
+/** A round's label without the courier after it in brackets, and a warehouse's scan under the label it was stored with. */
 const label = (scan: SameInstantScan): SameInstantScan => ({ ...scan,
-  description: scan.description === YTO_AT_WAREHOUSE ? 'In a parcel locker or pickup station' : scan.description.replace(/ \([^()]*\)$/u, '') });
+  description: STORED_AS.get(scan.description) ?? scan.description.replace(/ \([^()]*\)$/u, '') });
 
 // Rows stored in YTO's Chinese label before the adapter showed its English
 // are taken over by the English row at the same instant and place, with or
-// without the courier either names, and a warehouse's check-in takes over the locker row it was stored as.
+// without the courier either names, and a warehouse's check-in takes over the locker row it was stored as,
+// and its acceptance the delivery.
 // A row stored without the place its description names is taken over by the same scan with that place.
 export const sameInstantIdentityPolicy = { ...labels,
   matches: (incoming: SameInstantScan, stored: SameInstantScan) => {

@@ -77,6 +77,11 @@ export function ytoAtWarehouse(description: string): boolean {
   return /仓库\s*(?:正在)?验收/u.test(description);
 }
 
+/** A forwarder's warehouse done with that check-in, "您的包裹【<warehouse>】已验收成功，将由集运仓换单发往目的地": it relabels the parcel and sends it on. */
+export function ytoSentOn(description: string): boolean {
+  return /已验收成功[，,]\s*将由集运仓换单发往目的地/u.test(description);
+}
+
 // An overseas centre's scan names the centre before its label: "<centre>,已收入".
 const OVERSEAS = /^([^,，【】]{1,100})[,，]([^,，【】]{1,60})$/u;
 

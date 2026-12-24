@@ -34,6 +34,9 @@ locker where the parcel waits (`pickup_point`). A round's label is followed by i
 ("专属号码") look like: that is no name.
 The locker and station code (`751`) also marks a warehouse checking in a parcel addressed to it
 ("仓库正在验收中"): nobody has to collect that parcel, so it stays in transit until it is signed for.
+A forwarder's warehouse done with that check-in signs under the code of a delivery (`745`), and only
+the description says that it puts a new waybill on the parcel and sends it on ("将由集运仓换单发往目的地").
+That scan is in transit too, under its own wording: YTO's part is over, the parcel's trip is not.
 The feed can send a scan with its code and description but no label or depot. Such a scan
 takes the label the website gives its code. An arrival, a departure, a pickup or a round without
 a depot takes the first place its description names, unless that bracket gives a contact. City information (`123`),

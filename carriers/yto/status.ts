@@ -74,20 +74,30 @@ export function ytoCodeLabel(code: string, signType?: unknown): string | undefin
 /** The wording of a warehouse checking in a parcel addressed to it, which YTO files under its locker and station code. */
 export const YTO_AT_WAREHOUSE = "At the recipient's warehouse, being checked in";
 
+/**
+ * A forwarder's warehouse done with that check-in, which YTO files under the code and label of a signature: the clause of
+ * its description that says the warehouse sends the parcel on to its destination under another waybill, and its wording.
+ */
+export const YTO_SENT_ON_CLAUSE = '已验收成功，将由集运仓换单发往目的地';
+export const YTO_SENT_ON = 'Accepted at the forwarding warehouse, which sends it on under a new number';
+
 /** The wording of a signature on the way back: the sender took the parcel. */
 export const YTO_RETURNED = 'Returned to the sender';
 
 /** The wording of a round on the way back, followed by its courier in brackets. */
 export const YTO_ROUND_BACK = 'Out for delivery back to the sender';
 
+const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, YTO_SENT_ON_CLAUSE].map(normalizeStatusWording));
+
 /**
  * What the map says about one scan by its operation code, where a signature
- * worded as the trip back is the return and a round worded so is the return under way. Code 751 is read by a sign type the
- * code does not carry, so the code alone gives it no stage.
+ * worded as the trip back is the return, a round worded so is the return under way, and one a forwarder's warehouse gave is
+ * a parcel still on its way. Code 751 is read by a sign type the code does not carry, so the code alone gives it no stage.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     const stage = code && code !== STATION ? ytoStatus(code)?.stage : undefined;
+    if (stage === 'delivered' && SENT_ON.has(wording)) return 'in_transit';
     return (stage === 'delivered' && wording === normalizeStatusWording(YTO_RETURNED))
       || (stage === 'out_for_delivery' && wording.startsWith(normalizeStatusWording(YTO_ROUND_BACK))) ? returnLegStage(stage) : stage;
   },
@@ -125,6 +135,7 @@ const SCANS: ReadonlyArray<readonly [chinese: string | null, english: string | n
   ['签收成功', null, 'delivered', 'Delivered'],
   // 17TRACK's copy of a warehouse's check-in, which it files as available for pickup.
   ['您的包裹即将到达商家仓库，正在验收中', null, 'in_transit', YTO_AT_WAREHOUSE],
+  [YTO_SENT_ON_CLAUSE, null, 'in_transit', YTO_SENT_ON],
 ];
 
 function key(label: string): string {

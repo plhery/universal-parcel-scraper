@@ -6,8 +6,8 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isYtoOverseasCode, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
-import { ytoAtWarehouse, ytoCollectedAt, ytoCourier, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSigner } from './wording.js';
+import { isYtoOverseasCode, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SENT_ON_CLAUSE, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
+import { ytoAtWarehouse, ytoCollectedAt, ytoCourier, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOn, ytoSigner } from './wording.js';
 
 const PROVIDER = 'YTO Express';
 // The domestic client's /ec/apollo/checkWaybillNo rules. Keep them local so a
@@ -64,13 +64,16 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     const mapped = ytoStatus(code, ext.signType);
     // The station's code also marks a warehouse checking in the parcel it is addressed to.
     const checkedIn = mapped?.stage === 'ready_for_pickup' && !returning && ytoAtWarehouse(details);
-    const stage = checkedIn ? 'in_transit' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
+    // And a signature can be a forwarder's warehouse done with that check-in, which sends the parcel on.
+    const sentOn = mapped?.stage === 'delivered' && !returning && ytoSentOn(details);
+    const stage = checkedIn || sentOn ? 'in_transit' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     if (stage === 'delivered') {
       signer = ytoSigner(details) || signer;
       pickup = ytoCollectedAt(details) || pickup;
     }
     if (stage === 'ready_for_pickup') pickup = ytoPickupPoint(details) || pickup;
-    const wording = chinese ? label : checkedIn ? YTO_AT_WAREHOUSE : ytoScan(label)?.wording ?? label;
+    const shown = sentOn ? YTO_SENT_ON_CLAUSE : label;
+    const wording = chinese ? shown : checkedIn ? YTO_AT_WAREHOUSE : ytoScan(shown)?.wording ?? shown;
     const description = returning && mapped?.stage === 'delivered' ? YTO_RETURNED
       : returning && mapped?.stage === 'out_for_delivery' ? YTO_ROUND_BACK
         : returning && mapped?.stage === 'ready_for_pickup' ? 'In a parcel locker or station on its way back' : wording;
@@ -102,10 +105,12 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
   const rawLatest = item.waybillProcessInfo[0] as Record<string, unknown>;
   const mapped = ytoStatus(latest.provider_code!, isRecord(rawLatest.extTrack) ? rawLatest.extTrack.signType : undefined);
   const back = latest.provider_leg === 'return';
-  return { status: back ? 'exception' : mapped?.status ?? 'unknown',
+  // A forwarder's warehouse signed for it: YTO's code says delivered, the scan's stage that it goes on.
+  const sentOn = mapped?.stage === 'delivered' && latest.stage === 'in_transit';
+  return { status: back ? 'exception' : sentOn ? 'in_transit' : mapped?.status ?? 'unknown',
     ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, timezone: ZONE,
-    ...(mapped?.stage === 'delivered' && !back && latest.time ? { delivered_at: latest.time } : {}),
+    ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(pickup && (latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') ? { pickup_point: pickup } : {}),
     events: unique.slice(0, 100), ...(history.length === GUEST_SCANS ? { history_truncated: true } : {}) };

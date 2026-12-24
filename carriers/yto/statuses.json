@@ -168,6 +168,15 @@
       "note": "ParcelsApp's translation of PDA正常签收扫描; stored as \"Delivered\"."
     },
     {
+      "wording": "已验收成功，将由集运仓换单发往目的地",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The clause of a signature's description that says a forwarder's warehouse took the parcel in and sends it on under another waybill; stored as \"Accepted at the forwarding warehouse, which sends it on under a new number\".",
+      "code": "745"
+    },
+    {
       "wording": "冬运会安检",
       "code": "996",
       "language": "zh",
