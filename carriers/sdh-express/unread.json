@@ -1,0 +1,11 @@
+{
+  "[].data[].businessId": "Hualei's internal key of the order.",
+  "[].data[].businessStatus": "Hualei's rough state of the order; its scans say more.",
+  "[].data[].businessStatusCode": "Hualei's rough state of the order; its scans say more.",
+  "[].data[].product_id": "Hualei's internal key of the service, whose name is read.",
+  "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
+  "[].data[].trackDetails[].system_id": "An internal key of Hualei's.",
+  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row.",
+  "[].data[].trackLocation": "The newest row's place again.",
+  "[].data[].track_cid": "An internal key of Hualei's."
+}

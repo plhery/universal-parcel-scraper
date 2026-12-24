@@ -1,0 +1,6 @@
+{
+  "keys[]": "Names of fields, without their values, that TRAWL's helper notes.",
+  "detailKeys[]": "Names of fields, without their values, that TRAWL's helper notes.",
+  "eventKeys[]": "Names of fields, without their values, that TRAWL's helper notes.",
+  "timings[].tier": "TRAWL's own account of its attempts."
+}

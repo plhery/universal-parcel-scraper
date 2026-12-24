@@ -1,0 +1,7 @@
+{
+  "shippings[].printUrl": "The link to the sender's label.",
+  "shippings[].steps[].states[].details.text": "A changed reply made up by a test.",
+  "tracking_id.id": "A changed reply made up by a test.",
+  "shippings[].steps[].states[].state": "The short name of the scan; its details say more.",
+  "shippings[].steps[].title": "The step of the page's progress bar the scan stands under."
+}

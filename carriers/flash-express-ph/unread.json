@@ -1,0 +1,18 @@
+{
+  "data[].express_category": "The service's number; its name is read.",
+  "data[].parcel_routes[].contact_phone": "The telephone number of the office that scanned the parcel.",
+  "data[].parcel_routes[].message[]": "A changed reply made up by a test.",
+  "data[].parcel_routes[].route_icon": "The picture the page draws beside the scan.",
+  "data[].parcel_routes[].staff_info_id": "The staff number of the courier, which stays out.",
+  "data[].parcel_routes[].state": "The parcel's rough state at the scan; the scan's own code is read.",
+  "data[].parcel_routes[].state_text": "The parcel's rough state at the scan; the scan's own wording is read.",
+  "data[].parcel_routes[].store_diff_phones[]": "The telephone numbers of the offices that scanned the parcel.",
+  "data[].parcel_routes[].ticket_route_extra_value_list[].*": "The courier's list of telephone calls, with the recipient's number.",
+  "data[].pickup_store_phone": "The telephone number of the sender's office, which stays out.",
+  "data[].pno_display": "The tracking number again.",
+  "data[].sign_info.signer_category_text": "Who took the parcel in relation to the recipient, for which a result has no field.",
+  "data[].src_city_name": "The sender's town, for which a result has no field.",
+  "data[].src_province_name": "The sender's province, for which a result has no field.",
+  "data[].state_text": "The parcel's rough state in words; its number is read.",
+  "message": "The service's words about the query, whose code is read."
+}

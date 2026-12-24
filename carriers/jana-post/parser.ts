@@ -99,6 +99,7 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   const order = new Map<CarrierEvent, number>();
+  const signers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history row`);
     const description = text(row.message, 500);
@@ -112,6 +113,7 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
     const event: CarrierEvent = { ...clock.when, description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     order.set(event, clock.order);
+    signers.set(event, text(row.signername, 160));
     events.push(event);
   }
   if (!events.length) {
@@ -127,6 +129,7 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const point = pickupPoint(events, stage);
+  const signer = stage === 'delivered' ? signers.get(lead!) ?? '' : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'wording:language' } : {}),
@@ -135,6 +138,7 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     expected_delivery: null,
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(point ? { pickup_point: point } : {}),
     events,
   };

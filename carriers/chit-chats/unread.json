@@ -1,0 +1,20 @@
+{
+  "shipment._deprecated_fields.to_name[]": "A changed reply made up by a test.",
+  "shipment.carrier[]": "A changed reply made up by a test.",
+  "shipment.tracking_events[].title.text": "A changed reply made up by a test.",
+  "shipment.carrier_description": "The partner's name again.",
+  "shipment.carrier_type": "The partner's name again.",
+  "shipment.from_city": "The sender's town and postcode, for which a result has no field.",
+  "shipment.from_country_code": "The sender's town and postcode, for which a result has no field.",
+  "shipment.from_postal_code": "The sender's town and postcode, for which a result has no field.",
+  "shipment.from_province_code": "The sender's town and postcode, for which a result has no field.",
+  "shipment.package_description": "The kind of package, for which a result has no field.",
+  "shipment.recipient_country_code": "The destination country again.",
+  "shipment.resolution_description": "The shipment's outcome in words; its code is read.",
+  "shipment.resolution_type": "The shipment's outcome again; its code is read.",
+  "shipment.resolved_at": "When the shipment was closed, which its last scan says.",
+  "shipment.ship_date": "The day the sender chose to ship, before the first scan.",
+  "shipment.token": "An internal key of the shipment.",
+  "shipment.tracking_events[].subtitle": "The partner's name and number again, or the event's title in other words.",
+  "shipment.tracking_url": "The link to this tracking page."
+}

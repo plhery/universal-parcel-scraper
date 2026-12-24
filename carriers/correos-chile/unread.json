@@ -1,0 +1,10 @@
+{
+  "Avisos[].mensaje": "A changed reply made up by a test.",
+  "Errores[].mensaje": "A changed reply made up by a test.",
+  "Codigo": "An internal code of the reply.",
+  "Iconos[].*": "The steps of the page's progress bar, which the scans say.",
+  "RutEntrega": "The identity number of the person who took the parcel, which stays out.",
+  "descUltimoEstado": "The newest scan's wording again.",
+  "historial[].Orden": "The row's place in the history, which its time gives.",
+  "sucursales[].nombre": "The portal's directory of branches, not this parcel's; the value is made up by a test."
+}

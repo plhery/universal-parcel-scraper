@@ -1,0 +1,9 @@
+{
+  "statusCount[].*": "How many parcels stand under each status tab of the page.",
+  "trackingData.All.arr[].detail[].operateStatus": "The scan's internal status; its wording is read.",
+  "trackingData.All.arr[].latestDetail.*": "The newest scan again.",
+  "trackingData.All.arr[].shipFrom": "The country of origin, for which a result has no field.",
+  "trackingData.All.arr[].statusDesc": "The parcel's status in words, which the newest scan says.",
+  "trackingData.All.arr[].syncTime": "When the tracker last asked for the parcel.",
+  "trackingData.Awaiting Pickup.*": "The same parcel again, listed under its status tab."
+}

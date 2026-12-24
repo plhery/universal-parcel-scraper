@@ -1,0 +1,18 @@
+{
+  "*.created_at": "When the milestone was entered; its scan time is read.",
+  "*.scanned_status": "Whether the milestone was scanned; its time says so.",
+  "*.status": "The milestone's name again.",
+  "*.shipment.customer_order_number": "The shop's own reference.",
+  "*.shipment.from_address": "The sender's address, which stays out.",
+  "*.shipment.from_gps": "The position of the sender's address, which stays out.",
+  "*.shipment.to_gps": "The position of the recipient's door.",
+  "*.shipment.id": "The internal key of the shipment.",
+  "*.shipment.is_complete": "Whether the shipment is finished, which the milestones say.",
+  "*.shipment.safe_drop_required": "A setting of the shipment; the driver's note says how the parcel was handed over.",
+  "*.shipment.shipment_type": "Whether the shipment is a delivery or a return, which the milestones say.",
+  "*.shipment.delivery_instructions[]": "A changed reply made up by a test.",
+  "*.shipment.delivery_date": "The delivery date again; it is read from the milestone the parcel stands at.",
+  "on_delivery.tracking.current_courier_location": "The courier's position at the moment of the query.",
+  "service": "The name of the service that answered.",
+  "tracking_statuses[].description.text": "A changed reply made up by a test."
+}

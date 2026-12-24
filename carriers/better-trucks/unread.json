@@ -1,0 +1,21 @@
+{
+  "address_from.*": "The sender's town, for which a result has no field.",
+  "address_to.latitude": "The position of the recipient's door.",
+  "address_to.longitude": "The position of the recipient's door.",
+  "created_date": "When the shipment was entered, before its first scan.",
+  "eta": "A day the tracking page does not show.",
+  "original_eta": "A day the tracking page does not show.",
+  "shipment_tracking_number": "The tracking number again.",
+  "tracking_history[].images[].imageUrl": "The links to photos of the delivery, which stay out.",
+  "tracking_history[].relative_time.name": "A changed reply made up by a test.",
+  "tracking_history[].status_details[]": "A changed reply made up by a test.",
+  "tracking_status.event_details.*": "The newest scan again.",
+  "tracking_status.images[].imageUrl": "The links to photos of the delivery, which stay out.",
+  "tracking_status.latitude": "The newest scan again.",
+  "tracking_status.longitude": "The newest scan again.",
+  "tracking_status.location.*": "The newest scan again.",
+  "tracking_status.object_created": "The newest scan again.",
+  "tracking_status.relative_time[].*": "The newest scan again.",
+  "tracking_status.status_details": "The newest scan again.",
+  "transaction": "The internal key of the reply."
+}

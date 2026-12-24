@@ -34,7 +34,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "eta",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.dpd.com/za/en/receiving-parcels/track-my-parcel/tracking-details/?{trackingNumber}",
@@ -55,11 +58,12 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "eta",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "recipient_name",
       "delivered_at",
       "related_tracking_numbers",
       "office_contact_details"

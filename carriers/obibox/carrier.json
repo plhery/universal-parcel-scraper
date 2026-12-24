@@ -30,7 +30,9 @@
     "offset_timestamps",
     "eta",
     "eta_window",
-    "sender_name"
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.obibox.io/{trackingNumber}",

@@ -31,7 +31,9 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.flashexpress.ph/fle/tracking?se={trackingNumber}",
@@ -61,11 +63,12 @@
       "recipient_name",
       "recipient_address",
       "driver_name",
-      "office_contact_details"
+      "office_contact_details",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [
       "origin",
-      "sender_name",
       "proof_of_delivery"
     ],
     "unavailable": [

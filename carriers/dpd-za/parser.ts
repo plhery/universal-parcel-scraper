@@ -26,6 +26,10 @@ const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/i;
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
 // The email address after a phone number: "contact us on 000 000 0000 or email: …".
 const OR_EMAIL = /\s*(?:\b(?:or|and)\s+)?(?:\be-?mail\s*:?\s*)?[^\s@]+@[^\s@]+\.[a-z]{2,}/gi;
+// A delivery booked with the recipient: "scheduled for May 15 2026 6:30PM".
+const BOOKING = '48';
+const BOOKED = /\bscheduled for ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})\b/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -78,6 +82,14 @@ function summaryClock(value: unknown): string | null {
 function waybillOf(row: Record<string, unknown>): string {
   if (typeof row.waybillNo !== 'string') throw new SchemaError(PROVIDER, 'DPD South Africa returned a record without its waybill');
   return clean(row.waybillNo, 64).toUpperCase();
+}
+
+/** The day the newest scan of a booking names, from scans newest first; none once a round failed after it or a scan is later than that day. */
+function bookedDay(events: readonly CarrierEvent[]): string | null {
+  const booking = events.find((event) => event.provider_code === BOOKING || event.stage === 'failed_attempt');
+  const parts = booking?.provider_code === BOOKING ? BOOKED.exec(booking.description!) : null;
+  const day = parts && calendarDay(Number(parts[3]), MONTHS.indexOf(parts[1]!) + 1, Number(parts[2]));
+  return day && day >= events[0]!.local_time!.slice(0, 10) ? day : null;
 }
 
 interface Scan { local: string; code: string; description: string; location: string }
@@ -199,7 +211,7 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: null,
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : bookedDay(events),
     ...(stage === 'delivered' && /\p{L}/u.test(taker) ? { signed_by: taker } : {}),
     ...(town ? { receiver_address: town } : {}),
     events: events.slice(0, MAX_EVENTS),

@@ -1,0 +1,8 @@
+{
+  "banner.*": "The page's notice about customer service.",
+  "carrier": "Whiz Delivery itself; no reply that names another carrier is known.",
+  "origin.*": "The sender's town, for which a result has no field.",
+  "package_count": "How many pieces the shipment has, for which a result has no field.",
+  "service_type": "The internal name of the service, which the page does not show.",
+  "status.*": "The newest event again."
+}

@@ -1,0 +1,17 @@
+{
+  "data[].codigo_remision.guia": "A changed reply made up by a test.",
+  "data[].estado[].codigo.codigo": "A changed reply made up by a test.",
+  "data[].estado[].descripcion[]": "A changed reply made up by a test.",
+  "data[].dias_promesa_servicio": "How many days the service takes, without the day they count from.",
+  "data[].equipo": "An internal number of Coordinadora's.",
+  "data[].origen": "The sender's town, for which a result has no field.",
+  "data[].producto": "The internal number of the product, without its name.",
+  "data[].reportes[].*": "The complaints about the parcel, for which a result has no field.",
+  "data[].terminal_droop": "The internal number of the terminal behind the pickup point.",
+  "data[].tipoguia": "The internal kind of the waybill.",
+  "id": "The internal key of the reply.",
+  "message": "The service's words about the query, whose answer is read.",
+  "statusCode": "The status of the reply, which its transport gives.",
+  "timestamp": "When the reply was made.",
+  "timestap": "When the reply was made."
+}

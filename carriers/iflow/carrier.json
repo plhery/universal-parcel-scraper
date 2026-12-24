@@ -31,7 +31,9 @@
     "offset_timestamps",
     "eta",
     "eta_window",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://tracking.iflow21.com/#/tracking/code/{trackingNumber}",
@@ -58,7 +60,8 @@
       "failed_delivery_reason",
       "canonical_tracking_number",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "merchant"
     ],
     "discarded": [
       "progress_rail",

@@ -1,0 +1,5 @@
+{
+  "create_at": "When QTrack made its record of the parcel, not a scan.",
+  "updated_at": "When QTrack last changed its record of the parcel, not a scan.",
+  "message": "The wording of an error whose type is read."
+}

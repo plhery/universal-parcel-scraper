@@ -74,11 +74,13 @@ describe('DPD South Africa HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE SUBURB|SWAD|SMPSMT|Trip|At Receiver/);
   });
 
-  it('takes the newest scan over the rail before a delivery, and leaves out the email address and a booked day', () => {
+  it('takes the newest scan over the rail before a delivery, and leaves out the email address', () => {
     const result = parseDpdZa(raw('in-transit'), IN_TRANSIT);
     // The rail shows the parcel on delivery; the newest staged scan is the failed round.
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
-      last_status_text: 'Your delivery has been scheduled for May 15 2026 6:30PM', last_update_local: '2026-05-14T10:51:44' });
+      last_status_text: 'Your delivery has been scheduled for May 15 2026 6:30PM', last_update_local: '2026-05-14T10:51:44',
+      // The day booked with the recipient.
+      expected_delivery: '2026-05-15' });
     expect(result.events!.map((event) => [event.provider_code, event.stage ?? null, event.description])).toEqual([
       ['48', null, 'Your delivery has been scheduled for May 15 2026 6:30PM'],
       ['5', 'failed_attempt', "We couldn't complete your delivery. Please free to contact us on 000 000 0000"],
@@ -91,6 +93,20 @@ describe('DPD South Africa HTTP adapter', () => {
     expect(result.receiver_address).toBe('SAMPLE CITY');
     expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/example\.test|CONTACT NOT AVAILABLE/);
+  });
+
+  it('expects a parcel on the day booked with the recipient, until a round after it fails, the day passes or the parcel is delivered', () => {
+    type Rows = { opsStatusId: number; trackingEvents: Record<string, unknown>[] };
+    const after = (typeId: number, clock: string, longDescription: string) => parseDpdZa(changed('in-transit', (body) => {
+      const rows = (body as unknown as Rows).trackingEvents;
+      rows.push({ ...rows.at(-1)!, $id: '9', trackingEventId: 200009, dateAndTime: clock, trackingEventTypeId: typeId, longDescription });
+    }), IN_TRANSIT);
+    expect(after(3, '2026-05-15T08:00:00', 'Your parcel is out on delivery')).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-15' });
+    expect(after(5, '2026-05-15T17:00:00', "We couldn't complete your delivery.").expected_delivery).toBeNull();
+    expect(after(49, '2026-05-16T07:00:00', 'Your parcel has been processed at our depot').expected_delivery).toBeNull();
+    expect(after(48, '2026-05-15T17:00:00', 'Your delivery has been scheduled for Jun  1 2026  6:30PM').expected_delivery).toBe('2026-06-01');
+    expect(after(48, '2026-05-15T17:00:00', 'Your delivery has been scheduled for Feb 30 2027').expected_delivery).toBeNull();
+    expect(after(8, '2026-05-15T17:00:00', 'Your parcel has been delivered').expected_delivery).toBeNull();
   });
 
   it('settles a delivery or an exception by the rail, leaves Data Received to the scans, and falls back to the rail without a staged scan', () => {

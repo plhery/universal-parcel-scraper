@@ -35,7 +35,8 @@ share, and it does not know their fourteen-digit parcel numbers.
   failed round gives DPD South Africa's phone number; both stay, and the email address beside
   the number does not. The reply's other notes, such as linehaul manifests, trips and parcel sizes, are not kept.
 - The `trackingEventTypeId` stages each scan and is its provider code. A delivery day booked
-  with the recipient moves nothing. The map is in [status.ts](status.ts).
+  with the recipient moves nothing and is the expected delivery, until a round after it fails. The
+  map is in [status.ts](status.ts).
 - A row without an event id (`trackingEventId` 0) is the waybill's state, which the tracker
   writes as a scan clocked a minute before each lookup; a delivered waybill can keep it alone.
   It takes the summary's date of that state, the `deliveryDate` of a delivered waybill, so
@@ -54,7 +55,8 @@ share, and it does not know their fourteen-digit parcel numbers.
 
 ## Limitations
 
-- No ETA, weight, service, sender, proof of delivery or delivery instant with a zone.
+- No ETA but a booked day, and no weight, service, sender, proof of delivery or delivery instant with
+  a zone.
 - The scans of a parent or child waybill the reply names are left out; that waybill is tracked
   on its own.
 - Older waybills drop out of the tracker and then read as not found.

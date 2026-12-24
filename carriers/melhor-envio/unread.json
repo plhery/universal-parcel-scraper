@@ -1,0 +1,7 @@
+{
+  "data.result.trackingEvents[].location.address": "The unit's name or street; the scan's place is its city and state.",
+  "data.result.trackingEvents[].trackerType": "The tracker the event came from, which the list of trackers gives.",
+  "data.result.trackingEvents[].trackingCode": "The number of the tracker the event came from, which the list of trackers gives.",
+  "errors[].message": "The service's words about a refused query.",
+  "errors[].statusCode": "The service's code for a refused query."
+}

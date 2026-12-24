@@ -1,0 +1,14 @@
+{
+  "data.currentStatus.description": "The newest event again.",
+  "data.currentStatus.name": "The newest event again.",
+  "data.events[].description": "The event's title again, in a sentence.",
+  "data.events[].level": "How the page colours the event.",
+  "data.orderData.courier.name": "The courier behind Pargo, without its number: Pargo's own code would be asked of that courier.",
+  "data.orderData.externalReference": "The shop's own reference.",
+  "data.orderData.owner.supportEmail": "The sender's e-mail address, which stays out.",
+  "data.steps[].code": "The steps of the page's progress bar, which the events say.",
+  "data.steps[].name": "The steps of the page's progress bar, which the events say.",
+  "data.steps[].seq": "The steps of the page's progress bar, which the events say.",
+  "errors[].path": "The field of the query an error is about.",
+  "statusCode": "The status of the reply, which its transport gives."
+}

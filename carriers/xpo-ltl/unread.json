@@ -1,0 +1,11 @@
+{
+  "data.shipmentTracking[].consignee.address": "A value made up by a test.",
+  "data.shipmentTracking[].shipmentTrackingDetailedEvents[].eventOccrdLoc.locationLink": "The link to the service center's page.",
+  "data.shipmentTracking[].shipmentTrackingDetailedEvents[].eventOccrdLoc.postalCd": "The service center's postcode; its town and state are read.",
+  "data.shipmentTracking[].shipmentTrackingSummaryEvents[].eventOccrdLoc.locationLink": "The link to the service center's page.",
+  "data.shipmentTracking[].shipmentTrackingSummaryEvents[].eventOccrdLoc.postalCd": "The service center's postcode; its town and state are read.",
+  "data.shipmentTracking[].shipmentTrackingSummaryEvents[].eventOccrdLoc.stateCd": "The service center's state, read from the detailed rows.",
+  "timings[].reason": "TRAWL's own account of its attempts.",
+  "timings[].status": "TRAWL's own account of its attempts.",
+  "timings[].tier": "TRAWL's own account of its attempts."
+}

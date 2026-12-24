@@ -1,0 +1,12 @@
+{
+  "msg": "The service's own message about the query.",
+  "errmsg": "The service's own message about the query.",
+  "data.contact": "A value made up by a test.",
+  "data.results[].recipient": "A value made up by a test.",
+  "data.results[].data[].remark": "A value made up by a test.",
+  "data.results[].data[].signature": "A value made up by a test.",
+  "data[].images[]": "The links to photos of the delivery, which stay out.",
+  "data[].signImgUrl": "The link to a picture of the signature, which stays out.",
+  "data[].track[].address": "The address of the scan; its city is the place.",
+  "data[].track[].status": "The status in capitals on some rows; the row's wording and code are read."
+}

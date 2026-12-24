@@ -1,0 +1,15 @@
+{
+  "$id": "The number its writer gives each object of the reply.",
+  "trackingEvents[].$id": "The number its writer gives each object of the reply.",
+  "captureDate": "When the waybill was entered, which the first scan says.",
+  "collectionBranch": "The internal code of a branch.",
+  "deliveryBranch": "The internal code of a branch.",
+  "trackingEvents[].branchId": "The internal code of a branch.",
+  "currentLocation": "The newest scan's place or wording again.",
+  "opsStatusStr": "The parcel's state in words; the scans say more.",
+  "senderCity": "The sender's town, for which a result has no field.",
+  "targetDeliveryDate": "The day the depot aims at, which the app does not show; a day booked with the recipient is read from its scan.",
+  "trackingEvents[].additionalText": "Not read yet: the depot's note on the scan, at times why a delivery failed.",
+  "trackingEvents[].longDescription[]": "A changed reply made up by a test.",
+  "trackingEvents[].shortDescription": "The internal name of the scan; its wording for customers is read."
+}

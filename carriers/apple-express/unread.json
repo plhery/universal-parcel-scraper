@@ -1,0 +1,17 @@
+{
+  "[].currentStatus": "The order's state in the list, which the order itself gives.",
+  "orderDetails.deliveryInstructions": "Whether instructions were left, not what they say.",
+  "orderDetails.lastUpdated": "The time of the newest scan again.",
+  "orderDetails.pickupCity": "The sender's town, for which a result has no field.",
+  "orderDetails.pickupProvince": "The sender's province, for which a result has no field.",
+  "orderDetails.statusIconId": "The picture the app draws beside the state.",
+  "statusDetails[].statusIconId": "The picture the app draws beside the scan.",
+  "screenDetails.*Button.caption": "The words on a button of the app.",
+  "screenDetails.deliveryTimeOptions[].*": "The hours any recipient may choose from, not the ones chosen.",
+  "screenDetails.progressPercentage": "How far the app draws its progress bar.",
+  "screenDetails.statusDescription": "The state in a sentence; the newest scan says more.",
+  "screenDetails.supportEmail": "The address of customer service.",
+  "screenDetails.supportEmailAction": "The address of customer service.",
+  "statusDetails[].location.town": "A changed reply made up by a test.",
+  "statusDetails[].status[]": "A changed reply made up by a test."
+}

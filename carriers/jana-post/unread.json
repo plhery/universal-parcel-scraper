@@ -1,0 +1,7 @@
+{
+  "data.recordcount": "How many rows the history has.",
+  "data.rows[].creator": "The account that entered the scan.",
+  "data.rows[].operatorid": "The number of the staff member who entered the scan, which stays out.",
+  "data.rows[].tracecode": "The tracking number again, on every row.",
+  "result_msg": "The service's words about the query, whose code is read."
+}

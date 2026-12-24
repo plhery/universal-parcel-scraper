@@ -28,7 +28,12 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "eta",
+    "sender_name",
+    "receiver_address",
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://track.whizdelivery.ca/track/{trackingNumber}",
@@ -54,12 +59,12 @@
       "destination_country",
       "recipient_address",
       "sender_name",
-      "service_name"
+      "service_name",
+      "eta",
+      "destination"
     ],
     "discarded": [
-      "origin",
-      "destination",
-      "eta"
+      "origin"
     ],
     "unavailable": [
       "location",
