@@ -84,8 +84,9 @@ describe('Skif-Cargo HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('planned_events');
-    // The parties, the cargo, its volume and pieces, and the price stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Импэкс|АССО|Хозтовары|21141|4\.3|Оплачена/);
+    expect(result).toMatchObject({ sender_name: 'ООО "Импэкс"', receiver_name: 'ООО «АССО-Продукт»', receiver_address: 'Ижевск' });
+    // The payer, the cargo, its volume and pieces, and the price stay out.
+    expect(JSON.stringify(result)).not.toMatch(/РЦ|Хозтовары|21141|4\.3|Оплачена/);
 
     const other = parseSkif(fixture('issued-same-day'), OTHER);
     expect(other).toMatchObject({ current_stage: 'delivered', last_update_local: '2022-01-31T12:00:51' });

@@ -35,8 +35,8 @@ than 50 branches. Tracked through its tracking page's own lookup.
   scan, at the consignee's town.
 - Points and states come as wording alone, staged in [statuses.json](statuses.json).
 - Russia spans eleven zones and the reply names none, so the issue time stays a wall clock.
-- Only the state, the points, the issue time and the measured weight are kept. The parties,
-  the cargo's contents, volume and pieces, and the price are not.
+- The sender's and the consignee's names, the consignee's town and the measured weight are read.
+  The payer, the cargo's contents, volume and pieces, and the price are not.
 
 ## Numbers
 

@@ -88,6 +88,12 @@ function weightKg(order: Record<string, unknown>): { weight_kg?: number } {
   return typeof weight === 'number' && weight > 0 ? { weight_kg: weight } : {};
 }
 
+/** The parties' names and the consignee's town, as the page shows them. */
+function parties(order: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const [sender, receiver, town] = [text(order, 'SenderName', 160), text(order, 'RecipName', 160), text(order, 'RecipTownName', 120)];
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(town ? { receiver_address: town } : {}) };
+}
+
 /**
  * The tracker's reply for one number: the application with its state, and the points of its route
  * in order, each reached or still ahead. `order_tracking` is null for a number the tracker does not
@@ -160,7 +166,8 @@ export function parseSkif(payload: unknown, raw: string): CarrierResult {
   if (!events.length) {
     if (!current) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed', plannedEvents: planned });
     return { status: languageStageStatus(current.stage), current_stage: current.stage, current_stage_source: current.source,
-      last_status_text: state, last_update: null, expected_delivery: null, ...estimate, ...plannedSteps, ...weightKg(order), summary_only: true, events: [] };
+      last_status_text: state, last_update: null, expected_delivery: null, ...estimate, ...plannedSteps, ...parties(order), ...weightKg(order),
+      summary_only: true, events: [] };
   }
   const scanned = events.find(event => event.stage);
   const stage = (current?.stage ?? scanned?.stage) as Stage | undefined;
@@ -173,6 +180,7 @@ export function parseSkif(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...estimate,
     ...plannedSteps,
+    ...parties(order),
     ...weightKg(order),
     events,
   };
