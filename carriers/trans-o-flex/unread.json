@@ -1,0 +1,8 @@
+{
+  "code": "The number of an error reply, which its message tells.",
+  "shipments[].id": "The tracker's own record of the shipment.",
+  "shipments[].colli": "How many packages the shipment has, without saying which one this is.",
+  "shipments[].weight": "A number without a unit, which the tracker's page does not show.",
+  "shipments[].packageDetailList[].barcode": "The shipment's packages, read when several shipments answer; nothing says the list is whole.",
+  "shipments[].packageDetailList[].colliPalletFlag": "Whether the package is a parcel or a pallet: no field holds it."
+}

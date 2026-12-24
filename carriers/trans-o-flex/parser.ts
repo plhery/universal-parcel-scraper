@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
@@ -21,7 +22,10 @@ const NUMBER = /^(?:\d{10}|\d{17}|\d{24})$/;
 const BARCODE_WITH_POSTCODE = /^\d{17}49(\d{5})$/;
 // What `moment()` reads in the tracker's script: an ISO date and clock, with or without an offset.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?$/;
-const DAY = /\b(\d{2})\.(\d{2})\.(\d{4})\b/;
+const DAY = /\b(\d{2})\.(\d{2})\.(\d{4})\b(?:\s+(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})\b)?/;
+// The places of the tracker's `serviceMask` that name a service, by the names its filters give them.
+const SERVICES: readonly (readonly [number, string])[] = [[15, 'ThermoMed'], [23, 'Ambient'],
+  [5, 'Plus8'], [45, 'Plus9'], [2, 'Plus10'], [11, 'Plus12'], [20, 'Plus17']];
 const NOT_FOUND = /keine Sendungsdaten gefunden/i;
 const ASKS_ADDRESS = /mehrfach vergeben|Postleitzahl und Hausnummer/i;
 const THROTTLED = /zu viele|too many|rate limit/i;
@@ -120,10 +124,17 @@ function failure(payload: Record<string, unknown>): Error {
   return new IndeterminateError(PROVIDER, 'trans-o-flex did not complete the lookup');
 }
 
-/** The day the shipment's delivery window names ("Zustelldatum: …", "Zustellzeitfenster: … Uhr"), or null. */
-function expectedDay(window: unknown): string | null {
-  const day = DAY.exec(clean(window, 120));
-  return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) : null;
+/** The day the shipment's delivery window names, and its hours when it gives them ("Zustelldatum: …", "Zustellzeitfenster: … Uhr"), or null. */
+function expectedWindow(window: unknown): string | null {
+  const match = DAY.exec(clean(window, 120));
+  const day = match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
+  return match?.[4] ? windowEstimate(`${day} ${match[4]}`, `${day} ${match[5]}`).expected_delivery ?? day : day;
+}
+
+/** The services the shipment's mask of ones and zeros switches on. */
+function serviceOf(mask: unknown): string {
+  const bits = clean(mask, 200);
+  return SERVICES.filter(([place]) => bits[place] === '1').map(([, name]) => name).join(', ');
 }
 
 /** The recipient's block: its name, and the street and house number above the postcode and town. */
@@ -197,7 +208,9 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
   const newest = events[0];
   // The tracker dates the delivery by the newest scan with a delivery code.
   const delivery = stage === 'delivered' ? events.find((event) => isTransOFlexDelivery(event.provider_code ?? '')) : undefined;
-  const expected = stage && SETTLED.has(stage) ? null : expectedDay(shipment.timeWindow);
+  const expected = stage && SETTLED.has(stage) ? null : expectedWindow(shipment.timeWindow);
+  const sender = clean(shipment.sender, 120);
+  const service = serviceOf(shipment.serviceMask);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -206,6 +219,8 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expected,
     ...(delivery ? { delivered_at: delivery.time } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(service ? { service_name: service } : {}),
     ...recipientOf(shipment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

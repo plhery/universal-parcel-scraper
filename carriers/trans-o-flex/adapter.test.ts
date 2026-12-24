@@ -157,7 +157,9 @@ describe('trans-o-flex tracking adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Sendung zugestellt',
       last_update: '2026-03-12T10:41:00+01:00', last_update_local: '2026-03-12T10:41:00', delivered_at: '2026-03-12T10:41:00+01:00',
       expected_delivery: null, receiver_name: 'Erika Mustermann', receiver_address: 'Musterstraße 1\n10115 Berlin', destination_country: 'DE',
+      sender_name: 'Beispiel Versand GmbH',
     });
+    expect(result).not.toHaveProperty('service_name');
     const events = result.events ?? [];
     expect(events).toHaveLength(4);
     expect(events[0]).toEqual({ time: '2026-03-12T10:41:00+01:00', local_time: '2026-03-12T10:41:00', time_zone: 'Europe/Berlin',
@@ -165,14 +167,23 @@ describe('trans-o-flex tracking adapter', () => {
       stage_source: 'carrier_map' });
     expect(events[3]).toMatchObject({ description: 'Sendung an trans-o-flex übergeben', stage: 'accepted' });
     expect(events[3]).not.toHaveProperty('provider_code');
-    // The sender is left out.
-    expect(JSON.stringify(result)).not.toContain('Beispiel Versand');
   });
 
-  it('reads the step, a repeated autumn hour as its first occurrence, a stated offset and the delivery window\'s day', () => {
+  it('names the services the tracker\'s mask switches on', () => {
+    const payload = JSON.parse(fixture('in-transit'));
+    const mask = Array<string>(50).fill('0');
+    for (const place of [11, 15, 30]) mask[place] = '1';
+    payload.shipments[0].serviceMask = mask.join('');
+    expect(parseTransOFlex(payload, REF).service_name).toBe('ThermoMed, Plus12');
+  });
+
+  it('reads the step, a repeated autumn hour as its first occurrence, a stated offset and the delivery window', () => {
     const result = parseTransOFlex(JSON.parse(fixture('in-transit')), REF);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-10-26',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-10-26 08:00–12:00',
       last_status_text: 'Sendung im Zustellzentrum eingetroffen' });
+    const day = JSON.parse(fixture('in-transit'));
+    day.shipments[0].timeWindow = 'Zustelldatum: 26.10.2026';
+    expect(parseTransOFlex(day, REF).expected_delivery).toBe('2026-10-26');
     expect((result.events ?? []).map((event) => [event.time, event.local_time])).toEqual([
       ['2026-10-25T02:30:00+02:00', '2026-10-25T02:30:00'], ['2026-10-24T19:05:00+02:00', undefined],
     ]);
