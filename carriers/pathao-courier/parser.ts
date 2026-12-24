@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
@@ -37,6 +38,17 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   if (value === null || value === undefined) return '';
   if (typeof value !== 'string') throw new SchemaError(PROVIDER, `Pathao returned an invalid ${key}`);
   return clean(value, maxLength);
+}
+
+/**
+ * The rider a delivery's hand-over names, with their phone number: "Assigned to <name> (<phone>) for delivery.",
+ * "Our Deliver man (<name>(S 0000)-<phone>) has picked-up you order for Delivery". The brackets after a name hold a staff number.
+ */
+function riderOf(description: string): NamedCourier {
+  const match = /\bassigned to (.+?)\s*\((\+?\d[\d -]{7,18})\) for delivery\b/i.exec(description)
+    ?? /\bdeliver(?:y)? ?man \((.+?)\s*(?:\([^()]*\))?\s*-\s*(\+?\d[\d ]{7,18})\)/i.exec(description);
+  const name = clean(match?.[1], 80);
+  return { ...(name && !name.includes('*') ? { name } : {}), ...(match ? { phone: clean(match[2], 40) } : {}) };
 }
 
 /** The step the scan is filed under: the first entry of `grouped_status`, when the reply has one. */
@@ -119,8 +131,8 @@ function refusal(payload: Record<string, unknown>): never {
 
 /**
  * The reply of the public tracking page's `/api/v1/user/tracking` for one
- * consignment ID. The order must name the ID asked. Staff notes, the rider,
- * the merchant, the contents, the amounts to collect and the delivery hub's
+ * consignment ID. The order must name the ID asked. Staff notes, the rider's
+ * record, the merchant, the contents, the amounts to collect and the delivery hub's
  * position are never read; the recipient's details come only with their phone
  * number, which the adapter does not have.
  */
@@ -165,6 +177,7 @@ export function parsePathaoCourier(payload: unknown, raw: string): CarrierResult
     last_update: newest.time!,
     ...estimate(order, stage, newest),
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    ...courierFields(events.map((event) => (event.stage === 'out_for_delivery' ? riderOf(event.description!) : null))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

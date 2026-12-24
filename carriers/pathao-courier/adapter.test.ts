@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PATHAO_API, PathaoCourierTracker } from './adapter.js';
 import { normalizePathaoNumber, parsePathaoCourier } from './parser.js';
@@ -66,6 +67,8 @@ describe('Pathao Courier HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined && event.location === undefined))
       .toBe(true);
+    expect(result).toMatchObject({ courier_name: 'Sample Rider', courier_phone: '01000000000' });
+    expect(viewerText(result)).not.toMatch(/Sample Rider|01000000000/);
     expect(JSON.stringify(result)).not.toMatch(/Sample item|Amount Collected|1250|23\.000000|hermes|Cash/);
   });
 
@@ -115,6 +118,8 @@ describe('Pathao Courier HTTP adapter', () => {
       ['Ready For Delivery', 'out_for_delivery', 'Our Deliver man (Sample Rider(S 0000)-01000000002) has picked-up you order for Delivery'],
     ]);
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-05-09T18:49:00+06:00', description: 'New Delivery Requested' });
+    // The number in the rider's brackets is a staff number.
+    expect(result).toMatchObject({ courier_name: 'Sample Rider', courier_phone: '01000000002' });
     expect(JSON.stringify(result)).not.toMatch(/Sample Seller|Customer|Merchant/);
   });
 
