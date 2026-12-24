@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, EMS_VIETNAM_API, EmsVietnamTracker } from './adapter.js';
 import { emsVietnamScanText, normalizeEmsVietnamNumber, parseEmsVietnam } from './parser.js';
@@ -84,7 +85,8 @@ describe('EMS Vietnam HTTP adapter', () => {
     expect(result.events!.slice(0, 2).map((event) => event.description)).toEqual(['Đã thu tiền bưu tá', 'Phát thành công (Delivered)']);
     expect(result.events!.at(-1)).toMatchObject({ description: 'Chấp nhận gửi (Posting / Collection)', stage_source: 'carrier_map' });
     expect(JSON.stringify(result.events)).not.toMatch(/Người|CSKH|0000|Số \d|Đường|Phường|C000000000|Chưa phát/);
-    expect(JSON.stringify(result)).not.toMatch(/Người Gửi|CSKH|0000|Số \d|Đường|C000000000|Chưa phát/);
+    expect(result.sender_name).toBe('Người Gửi Mẫu');
+    expect(JSON.stringify(result)).not.toMatch(/CSKH|0000|Số \d|Đường|C000000000|Chưa phát/);
   });
 
   it('reads the record’s recipient name when it has one', () => {
@@ -103,7 +105,7 @@ describe('EMS Vietnam HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toContain('MAU-0001');
   });
 
-  it('reads the older layout’s offices from the position field, without the postman or the phones', () => {
+  it('reads the older layout’s offices from the position field, and the postman beside the wording', () => {
     const result = parseEmsVietnam(fixture('legacy'), LEGACY);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-19T09:55:03+07:00', weight_kg: 0.028 });
     expect(result.events!.map((event) => [event.time, event.description, event.stage, event.location])).toEqual([
@@ -115,8 +117,9 @@ describe('EMS Vietnam HTTP adapter', () => {
       ['2026-03-18T15:25:15+07:00', 'Đã đóng chuyến thư đi', 'in_transit', 'Bưu cục Mẫu A'],
       ['2026-03-18T09:37:08+07:00', 'Chấp nhận gửi', 'accepted', 'Bưu cục Mẫu A'],
     ]);
-    expect(result).toMatchObject({ signed_by: 'mẫu' });
-    expect(JSON.stringify(result)).not.toMatch(/NGUYỄN|SĐT|ÐT|0900|000\.|Ghi chú/);
+    expect(result).toMatchObject({ signed_by: 'mẫu', courier_name: 'NGUYỄN VĂN MẪU', courier_phone: '0900000000' });
+    expect(viewerText(result)).not.toMatch(/NGUYỄN|0900/);
+    expect(JSON.stringify(result)).not.toMatch(/SĐT|ÐT|000\.|Ghi chú/);
   });
 
   it('keeps a scan outside Vietnam on its wall clock and marks the international exchange as missing', () => {

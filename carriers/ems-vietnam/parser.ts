@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -46,6 +47,8 @@ const LEGACY_OFFICE = /^\d{6}\s*-\s*(.+)$/;
 const HELPLINE = /\(\s*Đầu mối CSKH[^)]*\)?/gi;
 // The postman the older layout names after the handover: "Đã giao cho bưu tá: name SĐT: phone".
 const POSTMAN = /(bưu tá(?: phát)?)\s*:[\s\S]*$/i;
+// Their name, up to their phone's label or a phone, and that phone.
+const NAMED_POSTMAN = /bưu tá(?: phát)?\s*:\s*([^\d:,;()]{2,80}?)\s*(?:[,;.\-–]?\s*(?:điện thoại|s?[đðÐ]t)\s*:?\s*(\+?\d[\d .-]{7,14}\d))?\s*(?:\(.*)?$/iu;
 // A phone after its label: the rest of the wording goes.
 const PHONE_LABEL = /\s*[,;.\-–]?\s*(?:(?:điện thoại|s?[đð]t)\s*:|s[đð]t\b)[\s\S]*$/i;
 // A receiver or a signer after its label, which the wording keeps and its stage does not read.
@@ -100,7 +103,10 @@ function wallClock(row: Record<string, unknown>): string {
   return wall;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; wall: string } {
+interface Scan { key: string; event: CarrierEvent; wall: string; postman: NamedCourier | null }
+
+function projectRow(row: Record<string, unknown>): Scan {
+  const [, name, phone] = NAMED_POSTMAN.exec(text(row, 'TRANG_THAI', 1000)) ?? [];
   const scan = emsVietnamScanText(text(row, 'TRANG_THAI', 1000));
   if (!scan.description) throw new SchemaError(PROVIDER, 'EMS Vietnam returned a scan without wording');
   const legacy = LEGACY_OFFICE.exec(text(row, 'VI_TRI', 300));
@@ -120,7 +126,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     ...(scan.code ? { provider_code: scan.code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([wall, scan.code, scan.description, office]), event, wall };
+  return { key: JSON.stringify([wall, scan.code, scan.description, office]), event, wall, postman: name ? { name, ...(phone ? { phone } : {}) } : null };
 }
 
 function rows(payload: Record<string, unknown>, key: string): Record<string, unknown>[] {
@@ -188,7 +194,7 @@ export function parseEmsVietnam(payload: unknown, raw: string): CarrierResult {
   if (clean(info.MAE1, 64).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'EMS Vietnam answered for another item');
 
   const seen = new Set<string>();
-  const projected: { event: CarrierEvent; wall: string }[] = [];
+  const projected: Scan[] = [];
   for (const row of scans) {
     const scan = projectRow(row);
     if (seen.has(scan.key)) continue;
@@ -199,7 +205,8 @@ export function parseEmsVietnam(payload: unknown, raw: string): CarrierResult {
   // Newest first. The page lists the scans oldest first, a later one of the
   // same second after the earlier; a reply listed newest first stays as it is.
   const oldestFirst = projected[0]!.wall <= projected.at(-1)!.wall;
-  const events = (oldestFirst ? projected.reverse() : projected).map(({ event }) => event);
+  if (oldestFirst) projected.reverse();
+  const events = projected.map(({ event }) => event);
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
@@ -211,6 +218,7 @@ export function parseEmsVietnam(payload: unknown, raw: string): CarrierResult {
   const abroad = deliveries.some((row) => DATED_CLOCK.test(text(row, 'GIO_TRANG_THAI', 32)));
   const destination = country(info);
   const weight = weightKg(info);
+  const sender = text(info, 'HO_TEN_GUI', 160);
   const receiver = text(info, 'HO_TEN_NHAN', 160);
   const address = text(info, 'DIA_CHI_NHAN', 300);
   const signedBy = receivedBy(deliveries, info);
@@ -224,9 +232,11 @@ export function parseEmsVietnam(payload: unknown, raw: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...courierFields(projected.map(({ postman }) => postman)),
     events: events.slice(0, MAX_EVENTS),
     ...(abroad || events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

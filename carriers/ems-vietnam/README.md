@@ -31,10 +31,11 @@ through the lookup its tracking page makes.
 - Each scan has a date and a second, with no zone. A scan at a Vietnamese office, by its
   six-digit code, is read in `Asia/Ho_Chi_Minh`, which has no daylight saving, and a delivery
   gives `delivered_at`. A scan without one keeps its wall clock in `local_time`.
-- The customer-service line, the postman's name and phone after a handover, and phone numbers
-  are taken out of the wording. A receiver or signer stays in it, and the stage is read without
-  them. The record's recipient name and address are read; office addresses and phones, the
-  sender, the customer code and the sender's reference are not kept.
+- The customer-service line and phone numbers are taken out of the wording, and so are the
+  postman's name and phone after a handover, which have fields of their own. A receiver or signer
+  stays in it, and the stage is read without them. The record's sender name and recipient name and
+  address are read; office addresses and phones, the customer code and the sender's reference are
+  not kept.
 - The delivery table and the record's summary repeat the history's delivery outcomes with the
   reason for a failed attempt. Only the receiver a successful delivery names is read from them,
   as `signed_by`. Delivery rows dated in full belong to the international exchange, which the
