@@ -4,8 +4,9 @@
  * order asked: a number it does not hold has none. A record gives the times of its customs steps, and of an
  * export line's steps when `inOutType` is "1", then `orderTrackVoList`, the delivery company's rows oldest
  * first, each a status code (`orderTrackType`) and a time (`createTime`). The page shows each code by its
- * label, leaves out code 5, and never shows a row's place. Rows also carry phones, a signer and a reason,
- * and the record the recipient's address, which are never read.
+ * label, leaves out code 5, and never shows a row's place. Once another company delivers the parcel, the page names it
+ * (`shippingClub`) with its number (`trackingNo`). The phones, signer and reason of the rows and the recipient's
+ * address in the record are not on the page and are never read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -28,6 +29,12 @@ const EXPORT_STEPS = [['shipmentRegistered', '921'], ['shipmentReceived', '922']
   ['estimatedDepartureTime', '925'], ['estimatedArrivalTime', '926'], ['customsDeclaredTime', '927'],
   ['customsClearanceCompletionTime', '928'], ['customsClearanceExceptionTime', '929']] as const;
 const IMPORT_STEPS = [['decl', '901'], ['iid', '902']] as const;
+// The delivery companies the page's script knows beside ESPOIRER's own service, by the names the record gives them.
+const PARTNERS: Readonly<Record<string, string>> = {
+  佐川急便: 'sagawa', 佐川: 'sagawa', '代引き（佐川）': 'sagawa',
+  ネコポス: 'yamato', クロネコヤマト: 'yamato', ヤマトダメージ: 'yamato', YGX: 'yamato',
+  'JP Post': 'japan-post', JPPost: 'japan-post', 日本郵政: 'japan-post', USPS: 'usps',
+};
 // The code the page leaves out of a record's rows.
 const HIDDEN = 5;
 
@@ -108,6 +115,9 @@ export function parseEspoirerReply(body: string, raw: string, readAt = Date.now(
   const latest = ordered[0]!;
   const lead = leadingScan(ordered, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const club = typeof record.shippingClub === 'string' ? record.shippingClub.trim() : '';
+  const partner = Object.hasOwn(PARTNERS, club) ? PARTNERS[club] : undefined;
+  const theirs = own('trackingNo');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -116,6 +126,8 @@ export function parseEspoirerReply(body: string, raw: string, readAt = Date.now(
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    // ESPOIRER's own number stands in `trackingNo` until the handover.
+    ...(partner && theirs !== number && NUMBER.test(theirs) ? { delivery_carrier: partner, delivery_tracking_number: theirs } : {}),
     events: ordered,
   };
 }

@@ -43,6 +43,18 @@ describe('ESPOIRER replies', () => {
     expect(JSON.stringify(result)).not.toMatch(/Synthetic|000-0000/);
   });
 
+  it('names the delivery company and its number once the parcel is handed over', () => {
+    const handed = (shippingClub: unknown, trackingNo: unknown = '0000-0000-0000') => parseEspoirerReply(withRecord({ shippingClub, trackingNo }), FOUND, READ_AT);
+    expect(handed('佐川急便')).toMatchObject({ delivery_carrier: 'sagawa', delivery_tracking_number: '000000000000' });
+    expect(handed('クロネコヤマト')).toMatchObject({ delivery_carrier: 'yamato' });
+    expect(handed('JP Post')).toMatchObject({ delivery_carrier: 'japan-post' });
+    // ESPOIRER's own service, a company the page does not know, and a record whose number is still ESPOIRER's.
+    for (const result of [handed('ESP'), handed('constructor'), handed(null), handed('佐川急便', FOUND), handed('佐川急便', null)]) {
+      expect(result).not.toHaveProperty('delivery_carrier');
+      expect(result).not.toHaveProperty('delivery_tracking_number');
+    }
+  });
+
   it('reads an export line’s steps, leaves out an estimate still ahead and reads milliseconds and offsets as instants', () => {
     const result = parseEspoirerReply(withRecord({ inOutType: '1', shipmentRegistered: Date.parse('2026-03-01T02:00:00Z'),
       shipmentReceived: '2026-03-02T10:00:00+09:00', decl: '2026-03-03 09:00:00', iid: null, estimatedDepartureTime: '2026-05-01 00:00:00',

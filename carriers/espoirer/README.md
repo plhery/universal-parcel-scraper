@@ -31,8 +31,9 @@ limit, another HTTP answer an unavailable tracker.
   left out.
 - Rows carry phones, a signer and a failure reason, and the record the recipient's address: none
   are read. No row names a place.
-- The record can name the delivery company and its number once ESPOIRER hands the parcel over; the
-  adapter does not follow it.
+- Once ESPOIRER hands the parcel over, the record names the delivery company and its number. Those
+  of Sagawa, Yamato, Japan Post and USPS are returned as the delivery carrier and its number; the
+  adapter asks none of them.
 - No public number is known, so the found reply is synthetic, in the layout the page's script reads.
 
 ## Links
