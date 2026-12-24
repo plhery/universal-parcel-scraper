@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=rOPbM4rH3HB9GgJweZ2fvA%3D%3D&unit={trackingNumber}",

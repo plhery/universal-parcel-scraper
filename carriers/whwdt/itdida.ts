@@ -130,9 +130,11 @@ export function itdidaEntry(payload: unknown, number: string, provider: string):
   return { detail, rows };
 }
 
-/** The destination country the waybill names, as an ISO code. */
+/** The destination country the waybill names, as an ISO code; some replies give the code (`guoJiaDaiMa`) beside the name. */
 export function itdidaDestination(parcel: ItdidaParcel, provider: string): string | null {
-  return itdidaCountry(itdidaText(parcel.detail, 'guoJia', provider, 60));
+  const { guoJiaDaiMa } = parcel.detail;
+  const code = typeof guoJiaDaiMa === 'string' && /^[A-Z]{2}$/.test(guoJiaDaiMa) ? countryCode(guoJiaDaiMa) : null;
+  return itdidaCountry(itdidaText(parcel.detail, 'guoJia', provider, 60)) ?? code;
 }
 
 /** The number the onward carrier delivers under, when the waybill names one apart from its own. */

@@ -1,0 +1,17 @@
+{
+  "Data3": "The contact of the firm's branch: its phone, address and map point, which are not the recipient's.",
+  "Data4": "The wording templates of the firm's rows, which the rows themselves fill.",
+  "[].acc*": "What the freight costs and who pays it, for which a result has no field.",
+  "[].bsite": "The town the freight leaves from, for which a result has no field.",
+  "[].consigneemb": "The recipient's own phone.",
+  "[].gsname": "The firm's name on each row; the waybill's own is checked.",
+  "[].id": "The number of the row.",
+  "[].middlesite": "A town on the way, for which a result has no field.",
+  "[].okprocess": "Whether the freight is delivered or collected at the branch, for which a result has no field.",
+  "[].package": "How the goods are packed, for which a result has no field.",
+  "[].product": "What the goods are, for which a result has no field.",
+  "[].qty": "The number of pieces, for which a result has no field.",
+  "[].shippermb": "The sender's phone.",
+  "[].state": "The waybill's own state, which can lag the rows; they give the stage.",
+  "[].weight": "The record doesn't say whether it is in tonnes or kilograms."
+}

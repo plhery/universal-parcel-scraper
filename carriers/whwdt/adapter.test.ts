@@ -58,6 +58,13 @@ describe('Wuhan Wodetong ITDIDA tenant', () => {
     expect(parseWhwdt(changed((r) => { r.data[0].detail.zhuanDanHao = NUMBER; }), NUMBER).delivery_tracking_number).toBeUndefined();
   });
 
+  it('takes the destination\'s code beside a name it does not know, and never fails on a malformed one', () => {
+    const destination = (guoJia: string, guoJiaDaiMa: unknown) => parseWhwdt(changed((r) => { Object.assign(r.data[0].detail, { guoJia, guoJiaDaiMa }); }), NUMBER).destination_country;
+    expect(destination('阿联酋', 'AE')).toBe('AE');
+    expect(destination('美国', 'DE')).toBe('US');
+    for (const code of [7, null, {}, 'XX', '阿联酋']) expect(destination('阿联酋', code)).toBeUndefined();
+  });
+
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseWhwdt(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseWhwdt(fixture('not-found'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

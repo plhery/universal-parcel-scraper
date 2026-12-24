@@ -1,0 +1,5 @@
+{
+  "[].bsite": "The town the freight leaves from, for which a result has no field.",
+  "[].signdate": "The clock of the signature's row, which is read.",
+  "[].state": "The waybill's own state, which can lag the rows; they give the stage."
+}

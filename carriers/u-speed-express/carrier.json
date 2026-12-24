@@ -28,7 +28,13 @@
   },
   "capabilities": [
     "history",
-    "destination_country"
+    "destination_country",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.u-speedex.com/queryTracks?no={trackingNumber}",

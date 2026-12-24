@@ -1,0 +1,17 @@
+{
+  "Data3": "The contact of the firm's branch: its phone, address and map point, which are not the recipient's.",
+  "Data4": "The wording templates of the firm's rows, which the rows themselves fill.",
+  "Data5": "Empty on every recorded reply.",
+  "[].acc*": "What the freight costs and who pays it, for which a result has no field.",
+  "[].backqty": "The paper the sender wants back signed, for which a result has no field.",
+  "[].bsite": "The town the freight leaves from, for which a result has no field.",
+  "[].consigneemb": "The recipient's own phone.",
+  "[].okprocess": "Whether the freight is delivered or collected at the branch, for which a result has no field.",
+  "[].outyddate": "One reply alone gives this day, the same as the booking's, so what it dates isn't known.",
+  "[].package": "How the goods are packed, for which a result has no field.",
+  "[].product": "What the goods are, for which a result has no field.",
+  "[].qty": "The number of pieces, for which a result has no field.",
+  "[].shippermb": "The sender's phone.",
+  "[].state": "The waybill's own state, which can lag the rows; they give the stage.",
+  "[].transneed": "How the freight travels, by ordinary truck; no page is known to show it as a service."
+}

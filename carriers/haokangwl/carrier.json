@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D",

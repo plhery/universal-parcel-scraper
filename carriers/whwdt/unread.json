@@ -1,0 +1,6 @@
+{
+  "data[].cacheTime": "When the platform stored the reply.",
+  "data[].detail.numOfUnits": "The number of pieces, for which a result has no field.",
+  "data[].detail.signedDays": "A count of days to the signature, for which a result has no field.",
+  "data[].detail.status*": "The platform's own state of the waybill; its scans give the stage."
+}

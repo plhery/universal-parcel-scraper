@@ -33,8 +33,9 @@ of its portal on the ITDIDA platform.
   A delivery's wording drops whoever signed for it, who is a result field.
 - The forwarder's own Chinese wordings are in [`statuses.json`](statuses.json); the delivering
   carrier's English scans go through the shared wording rules.
-- The waybill names the destination country in Chinese, as `美国`, read as an ISO code, and the
-  onward carrier's number as `zhuanDanHao` once it has one. The customer reference is not kept.
+- The waybill names the destination country in Chinese, as `美国`, read as an ISO code; the code some
+  tenants give beside it counts when the name is not known. The onward carrier's number is
+  `zhuanDanHao` once it has one. The customer reference is not kept.
 
 ## Limitations
 
