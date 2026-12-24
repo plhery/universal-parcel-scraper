@@ -32,8 +32,9 @@ number normalization drops it.
   without one. Arriving is out for delivery; Cancelled and Not completed are exceptions.
 - A time with an offset or in epoch milliseconds is an instant; one without is kept as a wall clock in
   `local_time`.
-- The ETA is kept while the delivery is under way. The rider, the proof of delivery, the package, the
-  places, the positions and the cancellation reason are dropped.
+- The ETA is kept while the delivery is under way. The rider's first name is the courier's once they
+  picked the parcel up, and the drop-off's name the recipient's address. The proof of delivery, the
+  package, the pickup place, the positions and the cancellation reason are dropped.
 - No public code is known, so the delivery reply is checked against a synthetic reply in the shape the frame's
   script reads, and its time format is not confirmed.
 

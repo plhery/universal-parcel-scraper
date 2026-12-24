@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseTumabodaReply } from './parser.js';
 
@@ -35,8 +36,13 @@ describe('TumaBoda HTTP adapter', () => {
       ['2024-08-15T06:14:30Z', 'Rider assigned', 'registered'],
       ['2024-08-15T06:12:00Z', 'Order placed', 'registered'],
     ]);
-    // The rider, the places and their positions stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Example|Westlands|Kilimani|-1\.2/);
+    expect(result).toMatchObject({ courier_name: 'Example', receiver_address: 'Example Recipient, Kilimani' });
+    expect(viewerText(result)).not.toMatch(/Example|Kilimani/);
+    // The pickup place and the positions stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Westlands|-1\.2/);
+    // A rider on their way to the sender has no parcel yet.
+    const assigned = parseTumabodaReply(changed((delivery) => { delete delivery.timeline.pickedUpAt; delivery.status = 'accepted'; }), SAMPLE);
+    expect(assigned).not.toHaveProperty('courier_name');
   });
 
   it('reads a delivered, an arriving and a cancelled delivery, and keeps a wall clock without an offset as one', () => {

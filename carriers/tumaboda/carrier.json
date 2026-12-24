@@ -52,16 +52,16 @@
       "history",
       "scan_times",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "driver_name",
+      "destination"
     ],
     "discarded": [
-      "driver_name",
       "coordinates",
       "proof_of_delivery",
       "delivery_photo",
       "goods_description",
       "origin",
-      "destination",
       "failed_delivery_reason"
     ],
     "unavailable": [
