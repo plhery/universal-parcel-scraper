@@ -58,4 +58,16 @@ describe('the courier a sentence names', () => {
       { description: 'Out for delivery', original_description: `派件员：示例（${PHONE}）`, stage: 'out_for_delivery' }, collected])).toEqual({ courier_name: '示例', courier_phone: PHONE });
     expect(roundCourierFields([{ description: 'Out for delivery', stage: 'out_for_delivery' }], () => `派件员：示例（${PHONE}）`)).toEqual({ courier_name: '示例', courier_phone: PHONE });
   });
+
+  it('names no courier of a round the parcel has moved on from', () => {
+    const round = (name: string) => ({ description: `派件员：${name}（${PHONE}）`, stage: 'out_for_delivery' });
+    const moved = { description: '已到达集运仓', stage: 'in_transit' };
+    expect(roundCourierFields([moved, round('示例甲')])).toEqual({});
+    expect(roundCourierFields([{ description: 'Delivered', stage: 'delivered' }, moved, round('示例甲')])).toEqual({});
+    // STO files the arrival at the courier's site at the round's own second.
+    const at = { time: '2026-01-02T13:41:20+08:00' };
+    expect(roundCourierFields([{ ...moved, ...at }, { ...round('示例甲'), ...at }])).toEqual({ courier_name: '示例甲', courier_phone: PHONE });
+    expect(roundCourierFields([{ ...moved, time: '2026-01-02T14:00:00+08:00' }, { ...round('示例甲'), ...at }])).toEqual({});
+    expect(roundCourierFields([{ description: '投递未成功', stage: 'failed_attempt' }, round('示例乙'), moved, round('示例甲')])).toEqual({ courier_name: '示例乙', courier_phone: PHONE });
+  });
 });

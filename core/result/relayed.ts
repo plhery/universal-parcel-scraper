@@ -1,4 +1,4 @@
-import { roundCourierFields } from './courier.js';
+import { roundCourierFields, sinceLastMove } from './courier.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 
 /** The fields that the sentences of couriers in China name people and places for. */
@@ -28,8 +28,8 @@ const SIGNERS = [
   // "【<branch>】，<name> 已签收", "快件已被 <name> 签收".
   /】\s*[，,]\s*(\p{Script=Han}{2,4})\s+已签收/u, /已被\s+(\p{Script=Han}{2,4})\s+签收/u,
 ];
-// A signature by the parcel's sender is its return; a word for anyone, a mark or a picture names nobody.
-const NOBODY = /^(?:您的|快件|包裹|货物|邮件|寄件人|发件人|退回|他人|客户|用户|收件人|已|正常|由|凭)|图片|照片|\d{7}/u;
+// A signature by the parcel's sender is its return; a word for anyone or no one, a count of pieces, a mark or a picture names nobody.
+const NOBODY = /^(?:您的|快件|包裹|货物|邮件|寄件人|发件人|发件方|发货人|商家|卖家|退回|他人|客户|用户|收件人|已|正常|由|凭|无$|未知|待确认|自提$|全部|详见|共?\s*\d+\s*[件箱票板托包袋]|null$|n\/a$)|派送|派件|图片|照片|\d{7}/iu;
 
 /** Who took a delivered parcel, as a sentence of a courier in China names them: a person, 本人 for the recipient, a desk or a shop. */
 export function namedSigner(sentence: string): string {
@@ -90,9 +90,9 @@ export function leftAt(sentence: string): string {
 const PICKUP_CODE = /(?:取[件货]|提货)码\s*(?:是|为|[:：])\s*([0-9A-Za-z][0-9A-Za-z-]{2,31})/u;
 
 /**
- * What the sentences of a courier in China say of a parcel's delivery, from scans newest first: the courier of the
- * round with their phone, and by the parcel's current stage who took it, where it was left, or the point it waits at
- * with its code. Forwarders copy these sentences into their own trackers; `sentence` gives a scan's whole one where
+ * What the sentences of a courier in China say of a parcel's delivery, from its scans since it last moved, newest first:
+ * the courier of the round with their phone, and by the parcel's current stage who took it, where it was left, or the
+ * point it waits at with its code. Forwarders copy these sentences into their own trackers; `sentence` gives a scan's whole one where
  * the adapter shows it cut.
  */
 export function relayedFields(
@@ -100,7 +100,8 @@ export function relayedFields(
   stage: string | undefined,
   sentence: (event: CarrierEvent) => string | undefined = (event) => event.original_description ?? event.description,
 ): RelayedFields {
-  const all = (stages: readonly string[], read: (text: string) => string) => events
+  const leg = sinceLastMove(events);
+  const all = (stages: readonly string[], read: (text: string) => string) => leg
     .map((event) => (event.stage && stages.includes(event.stage) ? read(sentence(event) ?? '') : '')).filter(Boolean);
   const first = (stages: readonly string[], read: (text: string) => string) => all(stages, read)[0] ?? '';
   const delivered = stage === 'delivered';

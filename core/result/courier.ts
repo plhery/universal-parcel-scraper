@@ -74,13 +74,33 @@ export function courierFields(couriers: Iterable<NamedCourier | null | undefined
 // The steps whose sentences name the courier of the round; one assigned to collect the parcel from its sender is nobody the recipient waits for.
 const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 
+// The steps that move a parcel on from a round, a wait or a signature.
+const MOVES: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs']);
+
 /**
- * The courier the sentences of a parcel's round name, from its scans, newest first. `sentence` gives a scan's own
- * sentence where the adapter shows it cut: the default is the wording kept beside the scan, else the scan's.
+ * The scans since the parcel last moved, of scans newest first: its round, its wait and its delivery. What lies before
+ * a move is an earlier day's, or an earlier leg's: a forwarder's tracker also holds the courier who brought the parcel
+ * to its warehouse in China, who signed for it there and the locker it waited in, and none is the recipient's. The
+ * arrival at the courier's site that STO files at the round's own second is no move after it.
+ */
+export function sinceLastMove<T extends CarrierEvent>(events: readonly T[]): readonly T[] {
+  const move = events.findIndex((event, index) => {
+    const before = events[index + 1];
+    const clock = event.time ?? event.local_time;
+    const arrival = clock && ON_ROUND.has(before?.stage ?? '') && clock === (before!.time ?? before!.local_time);
+    return MOVES.has(event.stage ?? '') && !arrival;
+  });
+  return move < 0 ? events : events.slice(0, move);
+}
+
+/**
+ * The courier the sentences of a parcel's round name, from its scans, newest first, unless the parcel has moved on
+ * since. `sentence` gives a scan's own sentence where the adapter shows it cut: the default is the wording kept beside
+ * the scan, else the scan's.
  */
 export function roundCourierFields(
   events: readonly CarrierEvent[],
   sentence: (event: CarrierEvent) => string | undefined = (event) => event.original_description ?? event.description,
 ): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
-  return courierFields(events.map((event) => (event.stage && ON_ROUND.has(event.stage) ? namedCourier(sentence(event) ?? '') : null)));
+  return courierFields(sinceLastMove(events).map((event) => (event.stage && ON_ROUND.has(event.stage) ? namedCourier(sentence(event) ?? '') : null)));
 }

@@ -40,6 +40,7 @@ describe('who a sentence says took a parcel', () => {
 
   it.each(['已签收,他人代收', '客户签收: 已签收', '已签收，签收人凭取件码签收', '配送完毕,客户已签收,签收人：***', '快件已签收，签收人【APP图片】，签收站点【示例】',
     '您的邮件已代签收【寄件人签收】，成功退回至寄件人', '已签收，签收人：寄件人', '快件已签收。如有疑问请联系 13900000000。', '包裹由顺丰签收中',
+    '已签收，签收人：发货人', '已签收，签收人：商家', '已签收，签收人：无', '已签收，签收人：未知', '已签收：共12箱', '已签收，签收人：3件', '已签收，签收人：详见POD', '已签收，签收人：N/A',
     '签收人在【示例站】取件', '【示例分部】，您的快件 已签收', '【示例分部】，快件 已签收'])('names nobody in %s', (sentence) => {
     expect(namedSigner(sentence)).toBe('');
   });
@@ -96,6 +97,16 @@ describe('the fields the sentences of a delivery fill', () => {
     expect(relayedFields([collectable], 'ready_for_pickup')).toEqual({ pickup_code: 'A1234' });
     expect(relayedFields([waiting], 'returning')).toEqual({});
     expect(relayedFields([delivered], 'in_transit')).toEqual({});
+  });
+
+  it('takes nothing from the leg that brought the parcel to a forwarder’s warehouse', () => {
+    const left = { stage: 'delivered', description: '您的快件已派送成功（仓库前台）' };
+    const flown = { stage: 'in_transit', description: 'Departed from airport' };
+    const abroad = (stage: string) => ({ stage, description: 'The parcel is with the last carrier' });
+    for (const stage of ['in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']) {
+      expect(relayedFields([abroad(stage), flown, left, delivered, waiting, round], stage), stage).toEqual({});
+    }
+    expect(relayedFields([delivered, round, flown, left, waiting], 'delivered')).toEqual({ signed_by: '示例某', courier_name: '示例乙', courier_phone: PHONE });
   });
 
   it('names no courier once the parcel went back', () => {

@@ -1,3 +1,5 @@
+import { namedCourier } from '../result/courier.js';
+
 /** A PIN, a one-time password or passcode, or an access, pickup, delivery or verification code. */
 const CODES = /\bpin\s*:|\b(?:pin|otp)\s*(?:is\s*)?[=#-]?\s*\d|\botp\b|one[- ]time (?:password|passcode|code|pin)|pass ?code|(?:access|security|pickup|collection|delivery|verification|secret|locker|unlock|retrieval) code|取件[码碼]|取[货貨][码碼]|提[货貨][码碼]|提件[码碼]|取件密[码碼]|[验驗][证證][码碼]|[开開]箱[码碼]|code (?:secret|de livraison|de v[ée]rification|confidentiel)|(?:teslimat|do[gğ]rulama|teslim) kodu|kode (?:verifikasi|pengambilan|ambil)|codice (?:di )?(?:sblocco|verifica|segreto)|c[oó]digo de (?:verificaci[oó]n|verifica[cç][aã]o|confirmaci[oó]n)|code (?:de retrait|d['’]acc[eè]s)|abholcode|zugangscode|codice (?:di ritiro|di accesso)|c[oó]digo (?:pin|secreto|de (?:recogida|retirada|retiro|acceso|acesso|entrega|seguridad|seguran[cç]a|levantamento|recolha|desbloqueo|desbloqueio|apertura|abertura))/i;
 /** Who signed, or a door or house number. */
@@ -61,7 +63,8 @@ const UNLABELLED_COURIER = new RegExp([
  * delivery or verification code, a door or house number, a signature or the person who signed, or the recipient, the
  * courier, a neighbour, the delivery address or a delivery note behind a label that says so. A host can hide such a scan
  * where people other than the parcel's owner read the history, as a shared link's viewers do. A name in another sentence of
- * a carrier's own has no label: the adapter reads it into the result's field, which holds the newest courier only.
+ * a carrier's own has no label: the adapter reads it into the result's field, which holds the newest courier only. The
+ * sentences of couriers in China, whose earlier rounds stay in the history, are read for the courier here too.
  *
  * Raw text, so accented and plain spellings are both listed, and Chinese labels in simplified and
  * traditional characters (取件码, 取件碼). A carrier receiving the
@@ -69,7 +72,7 @@ const UNLABELLED_COURIER = new RegExp([
  */
 export function hasPrivateDeliveryDetails(description: string): boolean {
   return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
-    || UNLABELLED_COURIER.test(description);
+    || UNLABELLED_COURIER.test(description) || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
 }
 
 /**
