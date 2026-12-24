@@ -90,7 +90,30 @@ interface ParsedEvent {
   timestamp: number;
   /** The relay or locker the scan names, as a pickup point. */
   relay: string;
+  /** The network the scan links to, when another one made it. */
+  partner: Partner | null;
 }
+
+type Partner = Required<Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'>>;
+
+/**
+ * The sites a scan made by another network links to: whose each is and the parameter with the
+ * parcel's number there. Hermes also collects parcels in Germany for other countries, so its link
+ * names the network that delivers only for a parcel to Germany.
+ */
+const PARTNER_SITES = new Map<string, { carrier: string; param: string; country?: string }>([
+  ['mydeliveries.paack.app', { carrier: 'paack', param: 'tracking_number' }],
+  ['tracking.hermesworld.com', { carrier: 'hermes-de', param: 'TrackID', country: 'DE' }],
+]);
+
+/** What the website tells beside the app's answer, whatever the parcel's stage. */
+type WebsiteFacts = Partial<Pick<CarrierResult, 'destination_country' | 'delivery_carrier' | 'delivery_tracking_number'>>;
+
+const websiteFacts = (website: CarrierResult | null): WebsiteFacts => website ? {
+  ...(website.destination_country ? { destination_country: website.destination_country } : {}),
+  ...(website.delivery_carrier ? { delivery_carrier: website.delivery_carrier } : {}),
+  ...(website.delivery_tracking_number ? { delivery_tracking_number: website.delivery_tracking_number } : {}),
+} : {};
 
 /** Strip the markup Mondial Relay embeds in its labels, entities included. */
 function plainText(value: unknown, limit = 500): string {
@@ -272,6 +295,17 @@ function relayPoint(detail: unknown): string {
     : name;
 }
 
+/** The network that made a scan and its number for the parcel, from the scan's link; the link's postcode is left there. */
+function scanPartner(details: unknown, destination: string): Partner | null {
+  const link = isRecord(details) ? cleanScalar(details.UrlSuiviColisPartenaire, 1_000) : '';
+  if (!link || !URL.canParse(link)) return null;
+  const { hostname, searchParams } = new URL(link);
+  const site = PARTNER_SITES.get(hostname);
+  const number = site ? (searchParams.get(site.param) ?? '').trim().toUpperCase() : '';
+  if (!site || (site.country && site.country !== destination) || !/^[A-Z0-9]{8,40}$/.test(number)) return null;
+  return { delivery_carrier: site.carrier, delivery_tracking_number: number };
+}
+
 /** The instants of the reached milestones whose label reads out for delivery. */
 function outForDeliveryInstants(expedition: JsonObject): Set<number> {
   const instants = new Set<number>();
@@ -309,6 +343,7 @@ function parseEvents(expedition: JsonObject): ParsedEvent[] {
       classified,
       timestamp: time.timestamp,
       relay: relayPoint(rawEvent.DetailPointRelais),
+      partner: scanPartner(rawEvent.InformationsPartenaire, cleanScalar(expedition.DeliveryCountryParcel, 8)),
     });
   });
   if (listsNewestFirst(parsed.map(({ event }) => event)) === false) parsed.reverse();
@@ -407,6 +442,8 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
     ...(deadline ? { pickup_deadline: deadline } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    // The network that made the newest scan has the parcel; one that only made earlier scans brought it.
+    ...parsedEvents[0]?.partner,
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(POSTCODE.test(postcode) ? { receiver_address: postcode } : {}),
     timezone: ZONE,
@@ -497,7 +534,7 @@ export class MondialRelayTracker {
    * The points the website named for parcels that wait at one, by shipment and the scan before their arrival; empty when
    * it shows the parcel waiting and names none. One it could not tell yet is asked again after `until`.
    */
-  readonly #points = new Map<string, { point: string; until: number }>();
+  readonly #points = new Map<string, { point: string; facts: WebsiteFacts; until: number }>();
 
   constructor(options: MondialRelayTrackerOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -586,13 +623,14 @@ export class MondialRelayTracker {
           const waiting = result.current_stage === 'ready_for_pickup' && !result.pickup_point;
           const arrival = `${credential.canonicalShipment || credential.shipment} ${result.events?.find((event) => event.stage !== 'ready_for_pickup')?.time ?? ''}`;
           const known = waiting ? this.#points.get(arrival) : undefined;
-          if (known && known.until > this.#now()) return known.point ? { ...result, pickup_point: known.point } : result;
+          if (known && known.until > this.#now()) return { ...result, ...known.facts, ...(known.point ? { pickup_point: known.point } : {}) };
           if (!trawl || !(waiting || ON_THE_WAY.has(String(result.current_stage)))) return result;
           // The caller's estimate stands while its day is ahead and the app shows no newer scan.
           const kept = waiting ? null : keptEstimate(context.knownEstimate, result, this.#now());
           if (kept) return { ...result, expected_delivery: kept };
           // The app gives no delivery estimate and the website does: for a parcel on its way, its
-          // answer adds the estimate to the app's, which stands without it. The browser service
+          // answer adds the estimate to the app's, which stands without it, with the destination and
+          // the network that has the parcel. The browser service
           // stops at the estimate's deadline, and the request is dropped there rather than waiting
           // for its transport allowance.
           const estimateDeadline = Math.min(deadline - APP_RESERVE_MS, performance.now() + this.estimateTimeoutMs);
@@ -606,12 +644,14 @@ export class MondialRelayTracker {
             const named = shown ? website.pickup_point ?? '' : '';
             this.#points.delete(arrival);
             if (this.#points.size >= MAX_POINTS) this.#points.delete(this.#points.keys().next().value!);
-            this.#points.set(arrival, { point: named, until: shown ? Infinity : this.#now() + POINT_RETRY_MS });
-            return named ? { ...result, pickup_point: named } : result;
+            const facts = websiteFacts(website);
+            this.#points.set(arrival, { point: named, facts, until: shown ? Infinity : this.#now() + POINT_RETRY_MS });
+            return { ...result, ...facts, ...(named ? { pickup_point: named } : {}) };
           }
+          const told = { ...result, ...websiteFacts(website) };
           const latestDay = expectedDelivery(result.last_update ?? result.last_update_local);
           const estimate = website?.expected_delivery;
-          return estimate && (!latestDay || estimate >= latestDay) ? { ...result, expected_delivery: estimate } : result;
+          return estimate && (!latestDay || estimate >= latestDay) ? { ...told, expected_delivery: estimate } : told;
         },
       },
       {

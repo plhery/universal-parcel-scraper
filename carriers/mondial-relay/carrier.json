@@ -60,7 +60,8 @@
     "eta",
     "pickup_point",
     "pickup_deadline",
-    "delivered_at"
+    "delivered_at",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition={trackingNumber}",
@@ -85,7 +86,10 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "pickup_code"
+      "pickup_code",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "contact_details"
     ],
     "scraped": [
       "status",
@@ -98,9 +102,13 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "pickup_code"
+      "pickup_code",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
-    "discarded": [],
+    "discarded": [
+      "contact_details"
+    ],
     "unavailable": []
   },
   "links": [

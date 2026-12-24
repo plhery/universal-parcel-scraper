@@ -542,12 +542,43 @@ describe('Mondial Relay response normalization', () => {
     }
   });
 
+  it('names the network that has the parcel, and its number there, from the link on the newest scan', () => {
+    const parse = (country: string, ...scans: Array<[date: string, wording: string, link?: string]>) => {
+      const fixture = syntheticSuccessFixture();
+      Object.assign(fixture.Expedition as Record<string, unknown>, { SuiviContextuel: scans[0]![1], DeliveryCountryParcel: country,
+        Evenements: scans.map(([Date, Libelle, link]) => ({ Date, Libelle,
+          InformationsPartenaire: link ? { CodePartenaire: '1234', UrlSuiviColisPartenaire: link } : null })) });
+      return parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    };
+    const paack = `https://mydeliveries.paack.app/tracking?tracking_number=MR${OFFICIAL_PDF_SHIPMENT}&postal_code=${OFFICIAL_PAGE_POSTCODE}`;
+    const hub: [string, string] = ['2026-08-28T05:21:00', 'Colis expédié depuis le site EXAMPLE TOWN'];
+    const home = parse('FR', ['2026-08-28T12:41:00', 'Colis en route vers le point de livraison', paack], hub);
+    expect(home).toMatchObject({ destination_country: 'FR', delivery_carrier: 'paack', delivery_tracking_number: `MR${OFFICIAL_PDF_SHIPMENT}` });
+    // The link's postcode stays in the link.
+    expect(JSON.stringify(home)).not.toContain(OFFICIAL_PAGE_POSTCODE);
+    const hermes: [string, string, string] = ['2026-08-28T12:08:00', 'Colis en cours de traitement sur le site HERMES DE',
+      'https://tracking.hermesworld.com/?TrackID=H1000000000000000000'];
+    expect(parse('DE', hermes, hub)).toMatchObject({ delivery_carrier: 'hermes-de', delivery_tracking_number: 'H1000000000000000000' });
+    // Hermes collected this one in Germany, and Mondial Relay delivers it.
+    for (const collected of [parse('FR', hermes), parse('DE', ['2026-08-30T07:08:00', hub[1]], hermes)]) {
+      expect(collected).not.toHaveProperty('delivery_carrier');
+      expect(collected).not.toHaveProperty('delivery_tracking_number');
+    }
+    for (const link of ['https://partner.example/?tracking_number=MR10000000', 'MR10000000', 'https://mydeliveries.paack.app/tracking?tracking_number=']) {
+      expect(parse('FR', [hub[0], hub[1], link])).not.toHaveProperty('delivery_carrier');
+    }
+  });
+
   it('produces every capability carrier.json declares', () => {
     const fixture = syntheticSuccessFixture();
     ((fixture.Expedition as Record<string, unknown>).Evenements as unknown[])
       .push({ Date: '2026-08-29T09:00:00', Libelle: 'Colis expédié depuis le site EXAMPLE TOWN' });
+    const partnered = structuredClone(fixture);
+    ((partnered.Expedition as Record<string, unknown>).Evenements as Record<string, unknown>[])[0]!.InformationsPartenaire = {
+      UrlSuiviColisPartenaire: `https://mydeliveries.paack.app/tracking?tracking_number=MR${OFFICIAL_PDF_SHIPMENT}` };
     const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'pickup_deadline', 'delivered_at']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'pickup_deadline', 'delivered_at', 'delivery_tracking_number']);
+    expect(parseMondialRelayTrackingResponse(partnered, PUBLIC_CREDENTIAL).delivery_tracking_number).toBe(`MR${OFFICIAL_PDF_SHIPMENT}`);
     expect(result.pickup_point).toBeTruthy();
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.at(-1)?.location).toBe('EXAMPLE TOWN');

@@ -27,16 +27,18 @@ so only the Spanish names resolve here. InPost Spain's own `FV` numbers are read
      lookup to `trawl`.
    - The app gives no delivery estimate. For a parcel on its way (accepted, in
      transit, in customs or out for delivery) the website is read too, through
-     `trawl`'s requests, and only its estimate is added. Without a browser service, or when the website fails or
-     takes more than 15 seconds, the app's answer stands without an estimate:
-     lookups run one at a time, so a hanging read would hold the ones behind it.
+     `trawl`'s requests, and its estimate, the destination and the network that has the parcel are
+     added. Without a browser service, or when the website fails or takes more than 15 seconds, the
+     app's answer stands without an estimate: lookups run one at a time, so a hanging read would
+     hold the ones behind it.
      The website's estimate must fall on or after the latest app scan's day in Paris.
      A caller's `knownEstimate` whose day is after today in Paris stands in its
      place, and the website is not read, while the app shows no scan newer than
      the estimate's `lastUpdate`.
    - The app leaves the delivery point out for most parcels waiting at one, and the
      website names it: it is read the same way for such a parcel, once per arrival,
-     or again after an hour when it could not tell, and only the point is added.
+     or again after an hour when it could not tell, and the point, the destination and the
+     network that has the parcel are added.
 2. `trawl`: requests through the browser service, on one solved identity.
    - Load `/suivi-de-colis/` and read the `token` attribute of `#tracking` from
      the captured response body (`trawlBody()`), not the rendered HTML: the Vue
@@ -179,6 +181,10 @@ shipment → `SchemaError`.
   on a relay delivery it stays movement. The app's milestones are read the
   same way. The parcel app's review asks the same map (`statusMap`), which
   leaves that scan without a stage: the stored scan does not keep the milestone.
+- A scan another network made links to the parcel there (`InformationsPartenaire`): Paack's for some
+  home deliveries, Hermes's in Germany. The newest scan's link gives the delivery carrier and its
+  number for the parcel, never the postcode it also carries. Hermes collects parcels in Germany for
+  other countries too, so there its link names no delivery carrier.
 - The website names the delivery country. A delivered parcel takes its delivery
   scan's clock as its delivery time, whichever source answers.
 - Website timestamps are offset-less Paris wall-clock. A bare calendar day stays
@@ -279,11 +285,9 @@ eight-digit shipment number; the brand remains part of the identity.
 - Scans at a relay or locker have no location: the website names the relay on
   drop-off and collection scans, but the app does not, and one scan would then
   differ by source.
-- In Germany, Hermes delivers Mondial Relay's parcels under a number of its own,
-  sent to the recipient by email
-  ([paketda](https://www.paketda.de/wissen/hermes-zustellpartner.html)). The
-  adapter finds no partner number in either reply, so tracking stops at the
-  hand-over; the rest is tracked under Hermes's number.
+- The app names no other network, so a parcel only the app answers for has no delivery carrier. In
+  Germany, Hermes delivers Mondial Relay's parcels under a number of its own, sent to the recipient
+  by email ([paketda](https://www.paketda.de/wissen/hermes-zustellpartner.html)).
 - A relay's contacts, opening hours and coordinates are never read; the
   offline tests assert none reach the result. The app's pickup code is read,
   and so are the recipient's name and postcode on the website.

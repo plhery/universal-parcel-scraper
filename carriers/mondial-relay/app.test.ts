@@ -428,6 +428,29 @@ describe('Mondial Relay app step', () => {
     expect(failing).toHaveBeenCalled();
   });
 
+  it('adds the destination and the network that has the parcel from the website, kept while the parcel waits', async () => {
+    const website = JSON.parse(readFileSync(new URL('./fixtures/available-at-relay.json', import.meta.url), 'utf8')) as { Expedition: Record<string, unknown> };
+    Object.assign(website.Expedition, { Numero: SHIPMENT, DeliveryCountryParcel: 'FR' });
+    (website.Expedition.Evenements as Record<string, unknown>[])[0]!.InformationsPartenaire = {
+      UrlSuiviColisPartenaire: `https://mydeliveries.paack.app/tracking?tracking_number=MR${SHIPMENT}&postal_code=${POSTCODE}` };
+    const facts = { destination_country: 'FR', delivery_carrier: 'paack', delivery_tracking_number: `MR${SHIPMENT}` };
+    const browserFor = () => {
+      const replies = [
+        { tier: 3, statusCode: 200, url: 'https://www.mondialrelay.fr/suivi-de-colis/', html: '<div id="tracking" token="SYNTHETIC_PAGE_TOKEN_1234567890"></div>' },
+        { tier: 3, statusCode: 200, url: `https://www.mondialrelay.fr/api/tracking?shipment=${SHIPMENT}&postcode=${POSTCODE}&brand=&codePays=fr`, html: `<pre>${JSON.stringify(website)}</pre>` },
+      ];
+      return vi.fn<typeof fetch>(() => Promise.resolve(json(replies.shift())));
+    };
+    const moving = browserFor();
+    expect(await new MondialRelayTracker({ app: service().client, trawl: new TrawlClient(trawlServiceUrl, moving), fetcher: moving })
+      .fetch(SHIPMENT, POSTCODE)).toMatchObject({ tracking_source: 'mobile-app-response', ...facts });
+    const waiting = () => json(detail(UID, 'Colis disponible au Locker'));
+    const browser = browserFor();
+    const tracker = new MondialRelayTracker({ app: service({ detail: [waiting, waiting] }).client, trawl: new TrawlClient(trawlServiceUrl, browser), fetcher: browser });
+    for (let read = 0; read < 2; read += 1) expect(await tracker.fetch(SHIPMENT, POSTCODE)).toMatchObject({ current_stage: 'ready_for_pickup', ...facts });
+    expect(browser).toHaveBeenCalledTimes(2);
+  });
+
   it('answers from the app without an estimate when the website hangs past the estimate’s time', async () => {
     const app = await new MondialRelayTracker({ app: service().client, trawl: null }).fetch(SHIPMENT, POSTCODE);
     // A browser service that never answers: only the lookup's own signal ends its request.
