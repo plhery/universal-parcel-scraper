@@ -447,7 +447,8 @@ attempt reasons and refresh count. Both the request and response bind the whole
 waybill. A planned click alone is not accepted verification.
 When JD's page then asks for the last four digits of a phone and the address ends in
 `#trawl-phone-digits=` and four digits, the helper types them once into the page's dialog and lets out
-only the search that carries them. The page never sees the fragment, and neither the capture nor the log keeps the digits.
+only the search that carries them. The page posts that search to `api.jdl.com` or, as before, to `www.jdl.com`; the capture
+names the second for both, since adapters ask for that one. The page never sees the fragment, and neither the capture nor the log keeps the digits.
 DHL Poland uses TRAWL's native checkbox and audio solver, on a page opened in the language the
 request names (`lang=en-gb` or `pl-pl`), which words its scans. While the shared audio pause is
 on, it makes a checkbox-only attempt.

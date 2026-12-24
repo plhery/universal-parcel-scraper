@@ -11,6 +11,7 @@ const proxy = 'https://api.jdl.com/waybillQuery/trackWaybill';
 const verify = 'https://api.jdl.com/waybillQuery/needVerify';
 const sessionUrl = 'https://www.jdl.com/ecology/getSession';
 const trackNew = 'https://www.jdl.com/waybill/trackNoPinNew';
+const trackNewApi = 'https://api.jdl.com/waybill/trackNoPinNew';
 const checkUrl = 'https://api.jdl.com/batchQueryWaybillCheckResult';
 const url = `${pageUrl}?waybillCodes=${number}`, capture = { captureResponses: [track, proxy] };
 const captureNew = { captureResponses: [track, proxy, trackNew] };
@@ -30,7 +31,7 @@ const payload = () => ({ code: 1, token: 'PRIVATE', obj: [{ rawWaybillCode: numb
     recipientName: 'PRIVATE', phone: 'PRIVATE', attachments: ['PRIVATE'] }] }] }] });
 
 function fixture({ plan = { x: 30, y: 40 }, verified = true, restarted = false, wrongRequest = false, wrongSession = false, proof = 'PRIVATE-PROOF', body, status = 200, stale = false, plans, decline = 'unreadable', refreshStale = false, refreshSession = false,
-  fresh = false, checked = passed, searched = {}, dialog = true } = {}) {
+  fresh = false, checked = passed, searched = {}, dialog = true, newSearch = trackNew } = {}) {
   body ??= fresh ? payloadNew() : payload();
   const state = { contexts: 0, closed: 0, plans: 0, clicks: 0, requests: 0, blocked: 0, started: 0, captures: [], refreshes: 0 };
   const listeners = new Map();
@@ -44,10 +45,12 @@ function fixture({ plan = { x: 30, y: 40 }, verified = true, restarted = false, 
   const search = async (phoneLast4) => {
     if (phoneLast4 === undefined) await emit(checkUrl, checked, 200, request(checkUrl, 'POST', [{ waybillCodes: [number] }]));
     if (checked !== passed && phoneLast4 === undefined) return;
-    const req = request(trackNew, 'POST', [{ waybillCodes: wrongRequest ? other : number, sessionId: wrongSession ? 'PRIVATE-OTHER' : 'PRIVATE-SESSION',
+    const req = request(newSearch, 'POST', [{ waybillCodes: wrongRequest ? other : number, sessionId: wrongSession ? 'PRIVATE-OTHER' : 'PRIVATE-SESSION',
       verifyCode: proof, phoneLast4, groupFlag: true, ...searched }]);
+    // The page's request reaches the service either way; only a watched address goes through the helper.
+    if (!state.matcher(new URL(newSearch))) { state.unseen = true; return; }
     await state.route({ request: () => req,
-      fallback: async () => { state.requests++; await emit(trackNew, body, status, req); },
+      fallback: async () => { state.requests++; await emit(newSearch, body, status, req); },
       abort: async () => { state.blocked++; },
     });
   };
@@ -62,7 +65,7 @@ function fixture({ plan = { x: 30, y: 40 }, verified = true, restarted = false, 
     });
   };
   const tab = {
-    route: async (matcher, handler) => { state.route = handler; assert.equal(matcher(new URL(track)), true); },
+    route: async (matcher, handler) => { state.route = handler; state.matcher = matcher; assert.equal(matcher(new URL(track)), true); },
     on: (event, fn) => listeners.set(event, fn), off: event => listeners.delete(event),
     goto: async target => {
       assert.equal(target, url); state.started++;
@@ -390,6 +393,18 @@ test('given phone digits answer the dialog once, and no log or address keeps the
   assert.equal(JSON.stringify(result).includes(digits), false); assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
   assert.equal(JSON.stringify(active.state.captures).includes(digits), false);
   assert.deepEqual(active.state.captures.map(x => [x.outcome, x.check, x.digitsTyped]), [['response', 'phone', true]]);
+});
+
+test('the new search at the address the page uses now is let out under the same terms and handed over under the captured one', async () => {
+  const active = fixture({ fresh: true, checked: phone, newSearch: trackNewApi });
+  const result = await runJdDomestic({ ...active.options, url: digitsUrl, maxTimeout: 40000 });
+  assert.equal(active.state.unseen, undefined); assert.equal(active.state.requests, 1); assert.equal(active.state.blocked, 0);
+  const [entry] = result.capturedResponses;
+  assert.equal(entry.url, trackNew); assert.equal(entry.phoneDigitsSubmitted, true);
+  assert.deepEqual(JSON.parse(entry.body).obj.passedCodes, [number]);
+  assert.ok(result.durationMs < 2000);
+  const other = fixture({ fresh: true, newSearch: trackNewApi, wrongRequest: true });
+  await runJdDomestic(other.options); assert.equal(other.state.requests, 0); assert.equal(other.state.blocked, 1);
 });
 
 test('refused phone digits end the lookup with the page\'s verdict and no second try', async () => {

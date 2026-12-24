@@ -6,6 +6,8 @@ const PROXY = 'https://api.jdl.com/waybillQuery/trackWaybill';
 // The page that opens the puzzle at once posts its search here, after asking CHECK whether the
 // waybill needs the last four digits of a phone.
 const TRACK_NEW = 'https://www.jdl.com/waybill/trackNoPinNew';
+// The same search at the address the page uses now. Its reply is handed over under the first address, the one adapters capture.
+const TRACK_NEW_API = 'https://api.jdl.com/waybill/trackNoPinNew';
 const CHECK = 'https://api.jdl.com/batchQueryWaybillCheckResult';
 const VERIFY = 'https://api.jdl.com/waybillQuery/needVerify';
 const SESSION = 'https://www.jdl.com/ecology/getSession';
@@ -37,6 +39,11 @@ export function jdDomesticNumber(raw, capture = {}) {
     // Only the new search takes phone digits.
     && search !== null && (!url.hash || (search && !!jdPhoneDigits(raw))) ? number : null;
 }
+
+const endpointOf = target => {
+  const endpoint = target.origin + target.pathname;
+  return endpoint === TRACK_NEW_API ? TRACK_NEW : endpoint;
+};
 
 // An adapter that captures the new search lists it third; an older one lists the first two only.
 function newSearch(capture) {
@@ -185,7 +192,7 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
     const request = response.request();
     let target;
     try { target = new URL(response.url()); } catch { return; }
-    const endpoint = target.origin + target.pathname;
+    const endpoint = endpointOf(target);
     if (endpoint === CHECK) {
       void (async () => {
         const bytes = await during(() => response.body(), Math.min(5000, left()));
@@ -230,7 +237,7 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
   };
   const onFailed = request => {
     if (accepting && allowed.has(request)) {
-      entries.push({ url: new URL(request.url()).origin + new URL(request.url()).pathname, status: 0, body: null,
+      entries.push({ url: endpointOf(new URL(request.url())), status: 0, body: null,
         headers: {}, truncated: false, base64Encoded: false, error: 'JD domestic request failed', trackingNumberSubmitted: number,
         ...(withDigits.has(request) && { phoneDigitsSubmitted: true }) });
       lastResponse = Date.now();
@@ -256,10 +263,10 @@ export async function runJdDomestic({ url, capture, handle, tier, maxTimeout, si
     if (!await during(async () => { await installPolicy?.(page); return true; }, left(), false) || combined.aborted) {
       outcome = 'budget'; return result();
     }
-    await page.route(candidate => [TRACK, PROXY, TRACK_NEW].includes(candidate.origin + candidate.pathname), async route => {
+    await page.route(candidate => [TRACK, PROXY, TRACK_NEW].includes(endpointOf(candidate)), async route => {
       const request = route.request(); let permitted = false, digitsSent = false;
       try {
-        const target = new URL(request.url()), endpoint = target.origin + target.pathname;
+        const target = new URL(request.url()), endpoint = endpointOf(target);
         if (!accepting || combined.aborted || requests >= MAX_RESPONSES || sessionCount > 1) throw new Error('Stopped');
         if (endpoint === TRACK && request.method() === 'GET' && needVerify !== false && clicked) {
           const q = target.searchParams;
