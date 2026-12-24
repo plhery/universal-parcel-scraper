@@ -8,6 +8,7 @@ import { adapter, OBIBOX_PAGE, obiboxLookupUrl, ObiboxTracker } from './adapter.
 import { normalizeObiboxNumber, parseObibox } from './parser.js';
 import { obiboxStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 type Milestone = Record<string, unknown> & { shipment: Record<string, unknown>; tracking?: Record<string, unknown> };
 type Reply = Record<string, unknown> & { tracking_statuses: Record<string, unknown>[] };
@@ -59,7 +60,7 @@ describe('Obibox tracking adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package delivered to recipient (Hand delivery)', last_update: '2026-05-13T22:42:08Z', expected_delivery: null,
       sender_name: 'Darwynn', receiver_name: 'Recipient Name', receiver_address: '2 Example Street, Example Town, QC X0X 0X0, Canada',
-      events: expect.any(Array),
+      delivery_note: 'Hand delivery', events: expect.any(Array),
     });
     expect(result.events).toEqual([
       { time: '2026-05-13T22:42:08Z', description: 'Package delivered to recipient (Hand delivery)', provider_code: 'delivered_recipient_here',
@@ -75,7 +76,7 @@ describe('Obibox tracking adapter', () => {
     ]);
   });
 
-  it('reads the recipient, a scan\'s place and the driver\'s note, and never the shop\'s address, the instructions, the order number or a position', () => {
+  it('reads the recipient, a scan\'s place and the driver\'s note, and never the shop\'s address, the order number or a position', () => {
     const result = parseObibox(edited((reply) => {
       for (const key of ['shipment_ready', 'pickup_confirmed', 'on_delivery', 'delivered_recipient_here']) {
         Object.assign(milestone(reply, key).shipment, { recipients_name: 'RECIPIENT NAME', to_address: 'RECIPIENT STREET', from_address: 'SHOP STREET',
@@ -86,12 +87,28 @@ describe('Obibox tracking adapter', () => {
       reply.tracking_statuses[0]!.location = 'RECIPIENT STREET';
     }), ITEM);
     expect(JSON.stringify(result)).not.toMatch(/SHOP STREET|45\.|DOOR CODE|98765|5 mins|Example|00000/);
-    expect(result).toMatchObject({ receiver_name: 'RECIPIENT NAME', receiver_address: 'RECIPIENT STREET' });
+    expect(result).toMatchObject({ receiver_name: 'RECIPIENT NAME', receiver_address: 'RECIPIENT STREET', delivery_note: 'Left at the side door' });
+    expect(viewerText(result)).not.toMatch(/RECIPIENT|side door/);
     expect(result.events!.map((event) => [event.description, event.location])).toEqual([
       ['Package delivered to recipient (Left at the side door)', undefined], ['Package is out for delivery', undefined],
       ['Package has been picked up', undefined], ['Shipment ready for delivery with status: engaged', undefined],
       ['Package Ready for Shipping', 'RECIPIENT STREET'],
     ]);
+  });
+
+  it('reads the recipient\'s own instructions until the delivery, and not an order number in their place', () => {
+    const waiting = (delivery_instructions: string) => parseObibox(edited((reply) => {
+      reply.tracking_statuses = reply.tracking_statuses.slice(0, 3);
+      delete reply.on_delivery;
+      delete reply.delivered_recipient_here;
+      for (const key of ['shipment_ready', 'pickup_confirmed']) {
+        Object.assign(milestone(reply, key).shipment, { delivery_instructions, customer_order_number: 'SHOP98765', delivery_note: null });
+      }
+    }), ITEM);
+    const result = waiting('Ring twice, door code 1234');
+    expect(result).toMatchObject({ current_stage: 'accepted', delivery_note: 'Ring twice, door code 1234' });
+    expect(viewerText(result)).not.toMatch(/Ring twice|1234/);
+    for (const none of ['SHOP98765', '#00000', '']) expect(waiting(none)).not.toHaveProperty('delivery_note');
   });
 
   it('gives a collected parcel the delivery window of its collection, and a parcel still ready its delivery day', () => {

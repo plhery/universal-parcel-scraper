@@ -29,8 +29,9 @@ page words a scan from its code alone, and the adapter keeps the description.
 The adapter reads the recipient's name and address, the shop's name as the sender, and the
 driver's `delivery_note`, such as "Hand delivery", which follows the delivery scan's words in
 brackets. A scan's place is its location; the page fills that slot with the recipient's address
-for a delivery's steps. The shop's address, the recipient's own delivery instructions, the order
-number, the map positions and the driver's position are not read.
+for a delivery's steps. That note is `delivery_note` once the parcel is delivered, and the
+recipient's own delivery instructions are before, unless the shop filled them with the order number.
+The shop's address, the order number, the map positions and the driver's position are not read.
 
 A number the tracker holds no parcel under gets HTTP 404 with "No Parcel Found" and the code
 12001, read as not found; it does not repeat the number, and the stateless request binds it.

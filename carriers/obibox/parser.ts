@@ -132,6 +132,12 @@ function estimate(payload: Record<string, unknown>, current: string | undefined,
   return { expected_delivery: day && calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) || null };
 }
 
+/** The driver's note of a delivery, else the instructions for it, which some shops fill with the order number. */
+function noteOf(shipment: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'delivery_note'> {
+  const note = clean(text(shipment[delivered ? 'delivery_note' : 'delivery_instructions'], 1000), 300);
+  return /\p{L}/u.test(note) && note !== text(shipment.customer_order_number, 1000) ? { delivery_note: note } : {};
+}
+
 /**
  * The reply of `api.obibox.io/shipment_tracking/public/shipment_tracking` for one number, the
  * lookup Obibox's tracking page makes. It holds one milestone per step the parcel reached, each
@@ -139,9 +145,9 @@ function estimate(payload: Record<string, unknown>, current: string | undefined,
  * its status code, an English description and an instant in UTC. The collection's milestone
  * gives the delivery window.
  *
- * The recipient's name and address and the driver's delivery note are read. The shop's address,
- * the recipient's own delivery instructions, the order number, the map positions and the driver's
- * position are not.
+ * The recipient's name and address are read, and the delivery note: the driver's once the parcel is
+ * delivered, the recipient's own instructions before. The shop's address, the order number, the map
+ * positions and the driver's position are not.
  */
 export function parseObibox(payload: unknown, raw: string): CarrierResult {
   const number = normalizeObiboxNumber(raw);
@@ -198,6 +204,7 @@ export function parseObibox(payload: unknown, raw: string): CarrierResult {
     // The driver's time and distance away while the parcel is out, which the page counts from the moment it asks.
     ...(open ? unreadEstimates({ 'on_delivery.tracking.eta': delivery.eta }) : {}),
     ...people,
+    ...noteOf(shipment, stage === 'delivered'),
     events,
   };
 }

@@ -62,12 +62,12 @@
       "sender_name",
       "location",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "delivery_instructions"
     ],
     "discarded": [
       "customer_reference",
       "coordinates",
-      "delivery_instructions",
       "proof_of_delivery"
     ],
     "unavailable": [
