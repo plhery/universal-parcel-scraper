@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PAGE } from './adapter.js';
 import { panduriStage, parsePanduriPage } from './parser.js';
 
@@ -15,7 +16,7 @@ const row = (wording: string, date: string) => `<tr><td data-title="Oras">&nbsp;
   + `<td data-title="Data"><small>${date}</small></td></tr>`;
 
 describe('Poșta Panduri', () => {
-  it('reads the current status and the history newest first at their wall clocks, staged by their wording, without the locker or its directions', () => {
+  it('reads the current status and the history newest first at their wall clocks, staged by their wording, with the locker but not its directions', () => {
     const result = parsePanduriPage(found, AWB.toLowerCase());
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2023-11-14T12:11:00', 'Predat in Pachetomat', 'Cluj-Napoca', 'ready_for_pickup'],
@@ -28,7 +29,20 @@ describe('Poșta Panduri', () => {
       service_name: 'Click&Collect-Pachetomat', weight_kg: 2 });
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    for (const kept of ['Iulius', 'Vaida', 'Delissima', '0215390703']) expect(JSON.stringify(result)).not.toContain(kept);
+    expect(result.pickup_point).toBe('Pachetomat Iulius Mall - Cluj-Napoca, Str Alexandru Vaida-Voevod 53B, Cluj-Napoca, jud. Cluj');
+    expect(result).not.toHaveProperty('receiver_address');
+    for (const dropped of ['Delissima', '0215390703']) expect(JSON.stringify(result)).not.toContain(dropped);
+  });
+
+  it('reads a home delivery’s destination as the recipient’s address, and a locker only while the parcel waits there', () => {
+    const sentTo = (destination: string) => `<h2>${AWB}</h2><div class="head"><span class="muted">Destinatie: </span><strong>${destination}</strong></div>`;
+    const delivered = row('Livrat la destinatar', 'joi, 08 ianuarie 2026 </small><small>10:33');
+    const home = parsePanduriPage(page(delivered, sentTo('Str Exemplu 1, Exempleni, jud. Cluj')), AWB);
+    expect(home.receiver_address).toBe('Str Exemplu 1, Exempleni, jud. Cluj');
+    expect(home).not.toHaveProperty('pickup_point');
+    expect(viewerText(home)).not.toMatch(/Exemplu/);
+    const collected = parsePanduriPage(page(delivered, sentTo('Pachetomat Exemplu - Exempleni | Str Exemplu 1, Exempleni, jud. Cluj')), AWB);
+    for (const field of ['pickup_point', 'receiver_address']) expect(collected).not.toHaveProperty(field);
   });
 
   it('names the courier LivrariOnline booked when it is another the catalog tracks, and reads the delivery estimate', () => {

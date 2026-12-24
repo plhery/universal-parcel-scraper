@@ -30,8 +30,8 @@ the tracker or hangs gets one more try.
 - Dates are Romanian long dates with a time on the tracker's clock, kept as wall clocks.
 - LivrariOnline also books other couriers, such as Cargus, and the page names the courier. When it names
   another carrier the catalog tracks, the adapter gives it as the delivery carrier.
-- The destination is the recipient's address or locker, with the locker's directions and phone; none of
-  them is kept. The delivery estimate, the service and the weight are.
+- The destination is the recipient's address, or a locker, which is the pickup point while the parcel
+  waits there. The locker's directions and the courier company's phone are not kept.
 - The tracker forgets parcels after some months, so the archived number no longer answers. The found
   fixture is its archived page.
 

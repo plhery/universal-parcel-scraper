@@ -103,6 +103,14 @@ function headValue($: CheerioAPI, label: RegExp): string {
   return clean(head.find('strong').first().text(), 200);
 }
 
+/**
+ * The destination in the page's head, "Pachetomat <name> - <town> | <street>, <town>, jud. <county>": a locker's name and
+ * address, or the recipient's own address.
+ */
+function destination($: CheerioAPI): string {
+  return headValue($, /^destinatie/).replace(/\s*\|\s*/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '');
+}
+
 /** The rows of a table holder, each a scan: its town, its wording and its wall clock. */
 function rows($: CheerioAPI, holder: string): CarrierEvent[] {
   const events: CarrierEvent[] = [];
@@ -174,7 +182,9 @@ export function parsePanduriPage(body: string, raw: string): CarrierResult {
   const partner = courier ? carrierIdFromName(courier) : undefined;
   const eta = longDate(headValue($, /^estimare livrare/));
   const kilograms = weight(headValue($, /^greutate/));
-  // The destination is the recipient's address or locker, the directions and phone the locker's: none is kept.
+  // The destination is a locker or the recipient's own address; the directions and the phone beside it are the locker's and the courier company's.
+  const to = destination($);
+  const locker = /^(?:pachetomat|locker|statia)\b/.test(plain(to));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -182,6 +192,8 @@ export function parsePanduriPage(body: string, raw: string): CarrierResult {
     last_update: null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: eta,
+    ...(to && locker && stage === 'ready_for_pickup' ? { pickup_point: to } : {}),
+    ...(to && !locker ? { receiver_address: to } : {}),
     ...(service ? { service_name: service } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     // LivrariOnline also carries other couriers' parcels, and names the courier.
