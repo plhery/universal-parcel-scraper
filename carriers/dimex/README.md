@@ -29,8 +29,10 @@ time and wording. A lookup that fails to reach the tracker or hangs gets one mor
 - Rows carry no codes; DIMEX's wordings are staged from its statuses, and other wordings by the shared rules.
 - Times are the office's local time, as the page says, and are kept as wall clocks. The first row, the intake,
   gives its day alone by design.
-- The last row's note is the recipient's surname, or why the item was not delivered. The adapter leaves it out,
-  with the towns the waybill goes between.
+- The last row's note is the surname of whoever took the item, or why it was not delivered. The adapter reads it
+  as the signer when that row is the delivery and leaves out any other note, which can name a person too.
+- The town the waybill goes to is all the reply gives of the recipient's address. The town it comes from is left
+  out.
 - The public waybills in `numbers.json` no longer have a route, so the found reply is synthetic, in the layout
   the tracking page's script reads, with the wordings of an archived lookup.
 - The tracker answers any waybill it holds, so the adapter binds the reply to the whole requested waybill.

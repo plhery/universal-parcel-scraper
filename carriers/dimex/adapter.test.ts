@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDimexReply } from './parser.js';
 
@@ -14,7 +15,7 @@ const withRow = (fields: Record<string, unknown>) => withReply({ history: [{ ...
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('DIMEX', () => {
-  it('reads the route newest first at its wall clocks, staged by DIMEX wording, without the note', () => {
+  it('reads the route newest first at its wall clocks, staged by DIMEX wording', () => {
     const result = parseDimexReply(found, ' 0000-0002 ');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2026-03-06T11:35:00', 'Отправление доставлено', 'delivered'],
@@ -27,7 +28,18 @@ describe('DIMEX', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Отправление доставлено', last_update: null, last_update_local: '2026-03-06T11:35:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Иванов|Казань|Ростов/);
+    expect(result).toMatchObject({ receiver_address: 'Казань', signed_by: 'Иванов' });
+    expect(viewerText(result)).not.toMatch(/Иванов|Казань/);
+    expect(JSON.stringify(result)).not.toContain('Ростов');
+  });
+
+  it('reads the last row\'s note as the signer of a delivery alone', () => {
+    const last = (fields: Record<string, unknown>) => parseDimexReply(withReply({ history: [...reply.history.slice(0, -1), { ...reply.history.at(-1), ...fields }] }), '00000002');
+    // Why an item was not delivered, or a name before the delivery.
+    expect(last({ state: 'Отправление прибыло в пункт транзита' })).not.toHaveProperty('signed_by');
+    expect(last({ state: 'Не доставлено', fio: 'Нет на месте' })).not.toHaveProperty('signed_by');
+    for (const fio of ['', '-', null, 7]) expect(last({ fio }), String(fio)).not.toHaveProperty('signed_by');
+    for (const to of ['', null, '-']) expect(parseDimexReply(withReply({ to }), '00000002'), String(to)).not.toHaveProperty('receiver_address');
   });
 
   it('reads dates written in full or ISO, and leaves a wording it does not know unstaged', () => {

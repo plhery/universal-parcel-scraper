@@ -8,10 +8,11 @@
  *
  * A row's date is the day as `20.10.17`, its time `22:15`, in the office's local time, and the first row
  * gives no time. `fio` is the last row's note: the surname of whoever took the item, or why it was not
- * delivered. Names are not read.
+ * delivered. It is read as a name on a delivery alone.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -87,6 +88,7 @@ export function parseDimexReply(body: string, raw: string): CarrierResult {
   if (!Array.isArray(rows) || rows.length > MAX_EVENTS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid route`);
 
   const events: CarrierEvent[] = [];
+  let note = '';
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const description = text(row.state, 300);
@@ -94,6 +96,7 @@ export function parseDimexReply(body: string, raw: string): CarrierResult {
     const clock = rowClock(text(row.date, 20), text(row.time, 20));
     if (!clock) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid date`);
     const staged = dimexStage(description);
+    note = text(row.fio, 120);
     events.push({ local_time: clock, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
@@ -103,6 +106,7 @@ export function parseDimexReply(body: string, raw: string): CarrierResult {
   const latest = newestFirst[0]!;
   const lead = leadingScan(newestFirst, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const destination = text(reply.to, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -110,6 +114,8 @@ export function parseDimexReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(/\p{L}{2}/u.test(destination) ? { receiver_address: destination } : {}),
+    ...(latest.stage === 'delivered' ? signerOrSpot(note) : {}),
     events: newestFirst,
   };
 }

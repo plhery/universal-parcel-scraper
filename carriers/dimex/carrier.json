@@ -35,7 +35,9 @@
     "dateOnlyScans": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.dimex.ws/otslezhivanie-nakladnyh/?nomer={trackingNumber}&lng=rus",
@@ -52,12 +54,12 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
-    ],
-    "discarded": [
-      "origin",
+      "scan_times",
       "destination",
       "signatory"
+    ],
+    "discarded": [
+      "origin"
     ],
     "unavailable": []
   },
