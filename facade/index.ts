@@ -6,7 +6,7 @@ import { carrierTakesHouseNumber, carrierTakesPhoneDigits, carrierTakesPostcode,
 import { deliveryHandoff, noHistoryHandoff, type DeliveryHandoff } from '../core/catalog/handoff.js';
 import { directTrackingNumber } from '../core/adapter/track.js';
 import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput, validTrackingNumber } from '../core/detection/index.js';
-import { BudgetExceededError, IndeterminateError, InputRequiredError, NoHistoryError, plannedEventsOf, stillReadingMs, writtenAheadClocks, type CarrierErrorKind } from '../core/errors/index.js';
+import { BudgetExceededError, IndeterminateError, InputRequiredError, NoHistoryError, plannedEventsOf, stillReadingMs, UNKNOWN_ITEM_REASONS, writtenAheadClocks, type CarrierErrorKind } from '../core/errors/index.js';
 import { failureHint, type FailureHint } from '../core/errors/hint.js';
 import { MAX_RECOGNITIONS, recognitionCandidates, recognizeAll, settleRecognition, type RecognitionOutcome } from '../core/recognition/index.js';
 import { fillPartialAnswer, isPartialAnswer, withoutWrittenAhead } from '../core/result/partial.js';
@@ -208,7 +208,11 @@ export function createTracker(options: TrackerOptions = {}) {
     return parseTrackingInput(text);
   }
 
-  async function recognize(raw: string, context: TrackingContext = {}) {
+  /**
+   * The recognition answer, and why each carrier the number itself points to could not answer: one that
+   * number evidence backs, or the only one there is to ask. Such a carrier may hold the parcel.
+   */
+  async function askCarriers(raw: string, context: TrackingContext = {}) {
     if (typeof raw !== 'string' || !validTrackingNumber(raw)) throw new TypeError('Invalid tracking number');
     const number = normalizeTrackingNumber(raw);
     const ms = budget(context.budgetMs, 10_000);
@@ -226,6 +230,7 @@ export function createTracker(options: TrackerOptions = {}) {
       return Array.from({ length: Math.ceil(group.length / MAX_RECOGNITIONS) },
         (_, index) => group.slice(index * MAX_RECOGNITIONS, (index + 1) * MAX_RECOGNITIONS));
     });
+    const hints = new Map<string, FailureHint>();
     const ask = () => lookupSignals.run(signal, async () => {
       const outcomes: RecognitionOutcome[] = [];
       // A round's timer runs on the event loop's cached clock and can end it a little before
@@ -239,6 +244,9 @@ export function createTracker(options: TrackerOptions = {}) {
           inFlight += 1;
           try {
             return await registry.for(carrier)!.recognize!(number, { signal, budgetMs: left });
+          } catch (error) {
+            hints.set(carrier, failureHint(error));
+            throw error;
           } finally {
             inFlight -= 1;
           }
@@ -257,8 +265,18 @@ export function createTracker(options: TrackerOptions = {}) {
       return outcomes;
     });
     const outcomes = await (context.signal ? bounded(ask, context.signal) : ask());
-    return { ...settleRecognition(outcomes), asked: outcomes.map(outcome => outcome.carrier),
-      unanswered: outcomes.filter(outcome => outcome.status === 'failed').map(outcome => outcome.carrier) };
+    const failed = outcomes.filter(outcome => outcome.status === 'failed');
+    const unheard = new Map(failed.flatMap(({ carrier, preferred, failure }) => {
+      const hint = hints.get(carrier);
+      return hint && failure && (preferred || candidates.length === 1) && !ANSWERS.has(hint.kind)
+        && !UNKNOWN_ITEM_REASONS.has(failure.reason ?? '') ? [[carrier, hint] as const] : [];
+    }));
+    return { unheard, answer: { ...settleRecognition(outcomes), asked: outcomes.map(outcome => outcome.carrier),
+      unanswered: failed.map(outcome => outcome.carrier) } };
+  }
+
+  async function recognize(raw: string, context: TrackingContext = {}) {
+    return (await askCarriers(raw, context)).answer;
   }
 
   async function track(input: ParcelInput, context: TrackingContext = {}): Promise<TrackingResponse> {
@@ -276,9 +294,12 @@ export function createTracker(options: TrackerOptions = {}) {
     let carrier = input.carrier || detectCarrierMatch(input.number).carrier;
     if (typeof carrier !== 'string') throw new TypeError('Invalid carrier');
     carrierDefinition(carrier);
+    let unheard: ReadonlyMap<string, FailureHint> = new Map();
     if (!input.carrier && !input.source && recognitionCandidates(input.number).length > 0) {
       try {
-        const answer = await recognize(input.number, { signal, budgetMs: Math.min(10_000, ms) });
+        const recognition = await askCarriers(input.number, { signal, budgetMs: Math.min(10_000, ms) });
+        const { answer } = recognition;
+        unheard = recognition.unheard;
         if (answer.carrier) carrier = answer.carrier;
         else if (answer.choices.length) throw new InputRequiredError('Tracking', 'carrier', 'Choose a carrier for this number');
       } catch (error) {
@@ -433,7 +454,9 @@ export function createTracker(options: TrackerOptions = {}) {
           return { carrier, source: handedOver.carrier, result: confirmed, attempts, handoff: { ...handedOver, confirmed: true, result: confirmed } };
         }
       }
-      throw new TrackingError(attempts, lookupFailure(failed, signal.aborted));
+      // The other sources' misses do not make the parcel unknown while a carrier recognition asked could not answer.
+      const others = [...unheard].flatMap(([asked, hint]) => (adapter && asked === carrier ? [] : [hint]));
+      throw new TrackingError(attempts, lookupFailure([...failed, ...others], signal.aborted));
     }
     const direct = partial && relayed ? partial : null;
     const response: TrackingResponse = { carrier, source, result, attempts, ...(direct ? { direct } : {}) };

@@ -5,7 +5,7 @@ import { CHINA_POST_CHECK_PATH } from '../carriers/china-post/app.js';
 import { AdapterRegistry, type AdapterEnvironment, type AdapterFactory, type CarrierAdapter } from '../core/adapter/index.js';
 import { trackCarrier } from '../core/adapter/track.js';
 import { normalizeCarrierInputs } from '../core/catalog/inputs.js';
-import { IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, UpstreamNetworkError } from '../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, UpstreamNetworkError } from '../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../core/result/index.js';
 import { resolveResult } from '../core/result/resolve.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
@@ -331,6 +331,21 @@ describe('standalone tracker', () => {
     expect(waiting.mock.calls[0]![1]!.signal!.reason).toMatchObject({ name: 'TimeoutError' });
     // A caller's signal that stays quiet changes nothing.
     await expect(tracker.recognize(ambiguous, { budgetMs: 30, signal: new AbortController().signal })).resolves.toEqual(answer);
+  });
+
+  it('tells no parcel unknown while the carrier its number names could not answer', async () => {
+    // Belarus's post issues the number; the default provider, UPU, holds no items for it.
+    const failure = (error: Error, carrier?: string) => createTracker({
+      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => Response.json([])),
+      registry: recognizers({ belpost: async () => { throw error; } }),
+    }).track({ number: 'RR123456799BY', ...(carrier ? { carrier } : {}) }).catch((reason: unknown) => reason);
+    await expect(failure(new RateLimitedError('Belpost', 7_200_000))).resolves.toMatchObject({ hint: { kind: 'rate_limited', retryAfterMs: 7_200_000 },
+      attempts: [{ source: 'UPU', kind: 'not_found' }] });
+    await expect(failure(new ChallengeError('Belpost'))).resolves.toMatchObject({ hint: { kind: 'challenge' } });
+    // Its own word that it holds nothing leaves the provider's miss.
+    for (const error of [new NotFoundError('Belpost'), new IndeterminateError('Belpost', 'No history', { reason: 'portal_not_found' })]) {
+      await expect(failure(error)).resolves.toMatchObject({ hint: { kind: 'not_found' } });
+    }
   });
 
   it('asks the next five carriers only when none of the first five knows the number', async () => {
