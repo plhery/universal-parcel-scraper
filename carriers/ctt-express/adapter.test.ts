@@ -430,6 +430,9 @@ describe('CTT Express direct tracking', () => {
     expect(read().receiver_address).toBe('CALLE EJEMPLO 1, Destination Example');
     Object.assign(payload.data, { destin_contact_info: null });
     expect(read().receiver_address).toBe('Destination Example');
+    const spelled = clone();
+    Object.assign(spelled.data, { destin_contact_info: null, destin_name: 'Destination Example_EX' });
+    expect(normalizeCarrierResult(parseCttExpress(spelled, NUMBER)).receiver_address).toBe('Destination Example');
     const nowhere = clone();
     Object.assign(nowhere.data, { destin_contact_info: null, destin_name: null });
     expect(normalizeCarrierResult(parseCttExpress(nowhere, NUMBER))).not.toHaveProperty('receiver_address');

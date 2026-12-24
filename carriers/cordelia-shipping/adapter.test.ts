@@ -39,7 +39,11 @@ it('gives the consignee a bill prints, without the contacts after the address', 
   expect(JSON.stringify(result)).not.toMatch(/SAMPLE CONTACT|000 0000|sample\.example/);
   expect(viewerText(result)).not.toMatch(/SAMPLE TRADING|SAMPLE STREET/);
   expect(read(address).receiver_address).toBe(result.receiver_address);
-  for (const none of [read(address, 'ANOTHER-BILL'), read('')]) {
+  for (const line of ['ATTN: MR SAMPLE CONTACT', 'MOB: +000 0 000 0000', 'PH 000 0000', 'PIC: SAMPLE CONTACT', 'GSTIN: 00SAMPLE PAN: SAMPLE', 'IEC: 0000000000']) {
+    expect(read(`${address}<br>${line}`).receiver_address, line).toBe(result.receiver_address);
+  }
+  // A bill to order has no consignee yet.
+  for (const none of [read(address, 'ANOTHER-BILL'), read(''), read('TO ORDER'), read('TO THE ORDER OF SAMPLE BANK<br>SAMPLE STREET')]) {
     expect(none).not.toHaveProperty('receiver_name');
     expect(none).not.toHaveProperty('receiver_address');
   }

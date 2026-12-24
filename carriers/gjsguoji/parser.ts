@@ -7,7 +7,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { relayedZtoText, shownZtoText } from '../zto/relayed.js';
 import { gjsStage, statusMap } from './status.js';
@@ -182,7 +182,7 @@ function gjsScans(rows: readonly unknown[], packageNo: string, readAt: number): 
  * not read.
  */
 function gjsPeople(record: unknown, packageNo: string): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
-  if (!isRecord(record) || textField(record, 'packageNo') !== packageNo) return {};
+  if (!isRecord(record) || normalizeTrackingNumber(cleanScalar(record.packageNo, 80)) !== packageNo) return {};
   const text = (key: string) => {
     const value = typeof record[key] === 'string' ? clean(record[key], 200) : '';
     return /\p{L}/u.test(value) ? value : '';

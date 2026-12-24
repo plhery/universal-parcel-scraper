@@ -116,10 +116,10 @@ describe('The Courier Guy shipment projection', () => {
       expect(result.expected_delivery).toBe('2026-01-08');
       expect(result).not.toHaveProperty('expected_delivery_from');
     }
-    // The fixture's window ended before the collection; delivered, returned and stopped shipments keep theirs.
+    // The fixture's window ended before the collection; waiting, delivered, returned and stopped shipments keep theirs.
     const none = [moving('2026-01-01T08:00:00Z', '2026-01-02T16:00:00Z'), moving('soon', 'later'),
       moving('2026-01-07T08:00:00Z', '2026-01-08T16:00:00Z', 'returned-to-sender'),
-      moving('2026-01-07T08:00:00Z', '2026-01-08T16:00:00Z', 'on-hold'),
+      moving('2026-01-07T08:00:00Z', '2026-01-08T16:00:00Z', 'on-hold'), moving('2026-01-07T08:00:00Z', '2026-01-08T16:00:00Z', 'ready-for-pickup'),
       normalizeCarrierResult(parseCourierGuy(payload(), NUMBER))];
     for (const result of none) {
       expect(result.expected_delivery).toBeNull();

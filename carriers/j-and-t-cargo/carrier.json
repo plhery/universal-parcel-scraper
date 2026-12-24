@@ -22,7 +22,7 @@
     "recognition": { "rank": 910 },
     "localClocks": true
   },
-  "capabilities": ["history", "location", "provider_code", "service_name", "receiver_address", "signed_by", "courier_name", "courier_phone"],
+  "capabilities": ["history", "location", "provider_code", "service_name", "receiver_address", "courier_name", "courier_phone"],
   "portal": {
     "url": "https://www.jtcargo.id/networkQuery?waybillNo={trackingNumber}&type=0",
     "searchUrl": "https://www.jtcargo.id/networkQuery",
@@ -34,7 +34,7 @@
       "location",
       "service_name"
     ],
-    "scraped": ["status", "history", "location", "provider_code", "service_name", "recipient_address", "signatory", "driver_name", "driver_phone"],
+    "scraped": ["status", "history", "location", "provider_code", "service_name", "recipient_address", "driver_name", "driver_phone"],
     "discarded": ["customer_messages", "recipient_details", "proof_images", "consignment_totals", "progress_rail"],
     "unavailable": []
   },

@@ -133,9 +133,9 @@ function rowsOf(list: unknown): unknown[] {
  * hand-over scan. The phone beside it is the courier's hotline and is not read.
  */
 function configured(config: unknown, info: Record<string, unknown>): Handover | undefined {
-  const name = isRecord(config) ? text(config, 'last_mile_carrer', 80) : '';
+  const name = isRecord(config) ? clean(config.last_mile_carrer, 80) : '';
   return isRecord(config) && name ? { name, number: normalizeTrackingNumber(text(info, 'tracking_number', 64)).toUpperCase(),
-    website: text(config, 'last_mile_website', 200) } : undefined;
+    website: clean(config.last_mile_website, 200) } : undefined;
 }
 
 /**

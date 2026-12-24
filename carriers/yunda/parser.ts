@@ -46,6 +46,9 @@ const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*([0-9A-Za-z][0-9A-Za-z-]{0,
 // follows: "<branch>(<phone>) 快递员 <name>(<phone>) 正在为您派送【95114为韵达快递员外呼专属号码，请放心接听】".
 const COURIER = /快递员(?:\s*[：:]\s*|\s+(?=[^\s，,。；;：:()（）【】\d]{1,40}[(（]\s*\+?\d))(\p{L}[^，,。；;：:()（）【】\d]{0,39})(?:[(（]\s*(\+?\d[\d-]{5,19})\s*[)）])?/u;
 
+// The stages of a scan that leave an earlier round's courier behind: a new round, or the parcel moving on.
+const ENDS_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'accepted', 'in_transit', 'customs']);
+
 // Where a parcel waits, in the sentence of that scan: "您的快件已暂存至<station>，地址：<address>，请及时领取签收".
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
 // The same with its hours, then its address in brackets: "您的快件已暂存至<station>(08点00-19点00)(<address>)，请及时领取签收".
@@ -122,8 +125,9 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const time = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso : null;
     if (stage === 'delivered') signer = signerOf(detail);
-    // Each round has its own courier, and the one back to the sender is nobody the recipient waits for.
-    if (returning || stage === 'out_for_delivery') courier = {};
+    // Each round has its own courier, a parcel that moves on is with none, and the one back to the sender is nobody the
+    // recipient waits for.
+    if (returning || ENDS_ROUND.has(stage ?? '')) courier = {};
     const [, name, phone] = returning ? [] : COURIER.exec(detail) ?? [];
     if (name) courier = { courier_name: name.trim(), ...(phone ? { courier_phone: phone } : {}) };
     // The bracketed city is the scan's location. The sentence, which can name the courier and their phone, who signed

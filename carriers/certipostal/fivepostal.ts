@@ -17,7 +17,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { holdsCollectionCode, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean, cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 
 export interface FivePostalTenant {
@@ -69,18 +69,16 @@ function stageOf(code: string, tenant: FivePostalTenant): Stage | undefined {
 }
 
 /**
- * The parties and the weight of `data`, which spells the recipient's fields `reseiver_`; `destiny_name`
- * is the town of the delivery with its department.
+ * The parties of `data`, which spells the recipient's fields `reseiver_`; `destiny_name` is the town of the delivery
+ * with its department. Its `weight` has no unit and is not read: a letter has 0.5 or 1.0, the tariff's lowest steps.
  */
-function shipmentFields(data: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'weight_kg'> {
+function shipmentFields(data: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
   // The platform writes "-" for a name it does not hold.
   const [sender, receiver] = [data.sender_name, data.reseiver_name].map((value) => clean(value, 200)).map((name) => (/\p{L}/u.test(name) ? name : ''));
   const address = [clean(data.reseiver_address, 300), clean(data.destiny_name, 120)].filter(Boolean).join('\n');
-  // A letter carries the tariff's lowest step, 0.5 or 1.0, without being weighed.
-  const weight = Number(cleanScalar(data.weight, 20));
   return {
     ...(sender && { sender_name: sender }), ...(receiver && { receiver_name: receiver }),
-    ...(address && { receiver_address: address }), ...(weight > 1 && { weight_kg: weight }),
+    ...(address && { receiver_address: address }),
   };
 }
 

@@ -32,9 +32,9 @@ the adapter makes the lookup that portal makes.
 - Once the courier has the parcel, a later collection, a delivery driver taking it from the hub,
   reads `in_transit`: the codes are those of the sender's collection, but the parcel is moving.
 - The service level name is `service_name`. The estimate is the shipment's delivery window,
-  `shipment_estimated_delivery_from` to `shipment_estimated_delivery_to`. A delivered shipment
-  keeps its old window, so the estimate is dropped once the shipment is delivered, returned or
-  in exception, and when it ended before the newest scan.
+  `shipment_estimated_delivery_from` to `shipment_estimated_delivery_to`. A shipment
+  keeps its old window, so the estimate is dropped once the shipment waits for pickup, is
+  delivered, returned or in exception, and when it ended before the newest scan.
 
 ## Limitations
 

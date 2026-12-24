@@ -132,10 +132,10 @@ describe('Internet Express HTTP adapter', () => {
       expect(result.expected_delivery).toBe(day);
       expect(result).not.toHaveProperty('expected_delivery_from');
     }
-    // A window that ended before the newest scan, an unreadable one, and any window once delivered or settled say nothing.
+    // A window that ended before the newest scan, an unreadable one, and any window once waiting for pickup, delivered or settled say nothing.
     const none = [window('2026-04-10T06:00:00Z', '2026-04-11T15:00:00Z'), window(null, null), window('soon', 'later'),
       window('2026-04-13T06:00:00Z', '2026-04-14T15:00:00Z', 'cancelled'), window('2026-04-13T06:00:00Z', '2026-04-14T15:00:00Z', 'returned-to-sender'),
-      window('2026-04-13T06:00:00Z', '2026-04-14T15:00:00Z', 'synthetic-state'), parseInternetExpress(fixture('delivered'), DELIVERED)];
+      window('2026-04-13T06:00:00Z', '2026-04-14T15:00:00Z', 'ready-for-pickup'), window('2026-04-13T06:00:00Z', '2026-04-14T15:00:00Z', 'synthetic-state'), parseInternetExpress(fixture('delivered'), DELIVERED)];
     for (const result of none) {
       expect(result.expected_delivery).toBeNull();
       expect(result).not.toHaveProperty('expected_delivery_from');

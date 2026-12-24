@@ -37,8 +37,8 @@ name the courier and their phone, who signed and where the parcel waits, is kept
 station or locker that sentence names, with its address, is `pickup_point` while the parcel waits
 there and once it is collected; a courier taking the parcel out again ends the wait. The newest
 sentence that names a courier after 快递员 gives `courier_name` and `courier_phone`; the phones of the
-station, the branch and complaints beside it are not theirs. A new round drops the courier of the one
-before, and the round back to the sender names none. The person a
+station, the branch and complaints beside it are not theirs. A new round or a move drops the courier of
+the one before, and the round back to the sender names none. The person a
 delivery's sentence names after 签收人, or after 已投递，收件人：, is `signed_by`, and the order's
 recipient address and city are `receiver_address`.
 The sender, the recipient's phone, signature images and unlabelled weights are not read.

@@ -29,7 +29,7 @@ describe('MTE Xpress', () => {
     const result = read('Sample Recipient');
     expect(result.receiver_name).toBe('Sample Recipient');
     expect(viewerText(result)).not.toContain('Sample Recipient');
-    for (const other of ['Sample Locker 12', 'S***** R*****', 'Customer', '']) expect(read(other), other).not.toHaveProperty('receiver_name');
+    for (const other of ['Sample Locker 12', 'Sample Mall Locker', 'Sample Kiosk', 'Sample Counter', 'Sample Street Door', 'S***** R*****', 'Customer', '']) expect(read(other), other).not.toHaveProperty('receiver_name');
   });
 
   it('reads the delivery window while the shipment is on its way, until a later scan', () => {
@@ -40,8 +40,13 @@ describe('MTE Xpress', () => {
     expect(read()).toMatchObject({ current_stage: 'in_transit',
       expected_delivery_from: '2026-04-10T06:00:00Z', expected_delivery: '2026-04-10T15:00:00Z' });
     const ended = read({ shipment_estimated_delivery_from: '2026-04-09T06:00:00Z', shipment_estimated_delivery_to: '2026-04-09T15:00:00Z' });
-    expect(ended.expected_delivery).toBeNull();
-    expect(ended).not.toHaveProperty('expected_delivery_from');
+    // The window stays on a shipment that waits for its recipient, who collects it when they like.
+    const waiting = read({ status: 'ready-for-pickup', tracking_events: [{ parcel_id: 0, date: '2026-04-09T10:00:00Z', status: 'ready-for-pickup' }, ...atHub] });
+    expect(waiting.current_stage).toBe('ready_for_pickup');
+    for (const result of [ended, waiting]) {
+      expect(result.expected_delivery).toBeNull();
+      expect(result).not.toHaveProperty('expected_delivery_from');
+    }
   });
 
   it('reads Ship Logic codes as Internet Express does, and leaves out the operational events the portal hides', () => {

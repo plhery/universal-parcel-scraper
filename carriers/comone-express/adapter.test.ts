@@ -127,7 +127,9 @@ describe('ComOne Express replies', () => {
     expect(read(loading, round!)).toMatchObject({ courier_name: 'Sample Courier' });
     // Another round without a name is not the first one's driver's.
     expect(read({ ...round, traceTime: '2030-01-13 10:15:00', remark: '' }, round!)).not.toHaveProperty('courier_name');
-    for (const other of [{ ...round, remark: '船期：2030-01-10' }, { ...round, remark: '派送员名字:' }, { ...round, podStatusCode: 'SD' }]) {
+    // Once the parcel has moved on, the driver no longer has it.
+    expect(read({ ...round, podStatusCode: 'PS', traceEventEn: 'Package shelved', traceTime: '2030-01-13 20:00:00', remark: '' }, round!)).not.toHaveProperty('courier_name');
+    for (const other of [{ ...round, remark: 7 }, { ...round, remark: ['派送员名字:Sample Courier'] }, { ...round, remark: '船期：2030-01-10' }, { ...round, remark: '派送员名字:' }, { ...round, podStatusCode: 'SD' }]) {
       expect(read(other)).not.toHaveProperty('courier_name');
     }
   });

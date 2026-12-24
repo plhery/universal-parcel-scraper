@@ -40,12 +40,12 @@ it('rejects a different guide or any mixed-in movement and recognizes the native
   expect(() => parseTracking(fixture('missing'), number, 404)).toThrow(expect.objectContaining({ kind: 'schema' }));
 });
 
-it('gives the parties, the delivery address with its town and the weight', () => {
+it('gives the parties, the delivery address with its town', () => {
   const response = JSON.parse(history);
-  Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight: 10 });
+  Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO' });
   const result = parseTracking(JSON.stringify(response), number, 200);
   expect(result).toMatchObject({
-    receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight_kg: 10,
+    receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO',
   });
   expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE EJEMPLO/);
 });

@@ -28,8 +28,9 @@ function status(tenant: ShipLogicTenant, code: unknown) {
   return { code, description: internetExpressWording(code), stage: internetExpressStage(code) };
 }
 
-// Couriers write the two ends of a shipment as they like: a locker or a house number has a digit, and a stock word names nobody.
-const NO_NAME = /[\d*]|^(?:customer|client|consignee|recipient|receiver)$/i;
+// Couriers write the two ends of a shipment as they like: a house number, a masked name, the place it is collected at or a
+// stock word is no recipient.
+const NO_NAME = /[\d*]|\b(?:lockers?|doors?|kiosks?|counters?)\b|^(?:customer|client|consignee|recipient|receiver)$/i;
 
 export function parseShipLogic(payload: unknown, number: string, tenant: ShipLogicTenant): CarrierResult {
   const { provider } = tenant;

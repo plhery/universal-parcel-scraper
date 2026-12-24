@@ -51,7 +51,7 @@ it('requires the requested guide in the shipment and all of its scans', () => {
   expect(() => parseTracking(JSON.stringify(response), returned, 200)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
 
-it('gives the parties, the delivery address with its town and a weight above the tariff’s lowest step', () => {
+it('gives the parties, the delivery address with its town, and no weight, which has no unit', () => {
   const shipped = (data: Record<string, unknown>) => {
     const response = JSON.parse(fixture('delivered'));
     Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight: 10 }, data);
@@ -59,11 +59,12 @@ it('gives the parties, the delivery address with its town and a weight above the
   };
   const result = shipped({});
   expect(result).toMatchObject({
-    receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight_kg: 10,
+    receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO',
   });
   expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE EJEMPLO/);
-  const letter = shipped({ sender_name: '-', reseiver_name: '-', weight: 1 });
-  for (const field of ['sender_name', 'receiver_name', 'weight_kg']) expect(letter).not.toHaveProperty(field);
+  expect(result).not.toHaveProperty('weight_kg');
+  const letter = shipped({ sender_name: '-', reseiver_name: '-' });
+  for (const field of ['sender_name', 'receiver_name']) expect(letter).not.toHaveProperty(field);
 });
 
 it('keeps a scan that names who signed and leaves out one that holds a PIN', () => {

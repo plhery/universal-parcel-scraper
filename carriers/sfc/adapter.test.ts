@@ -141,7 +141,8 @@ describe('SFC HTTP adapter', () => {
     expect(set({ last_mile_carrer: 'Sample Courier', last_mile_website: 'https://courier.example/' })).toMatchObject({ delivery_tracking_number: '0000000001' });
     expect(set({ last_mile_carrer: 'Sample Courier', last_mile_website: 'https://courier.example/' })).not.toHaveProperty('delivery_carrier');
     // The number alone, or a courier without one, is no hand-over.
-    for (const none of [set(undefined), set([]), set({ last_mile_carrer: '', last_mile_website: '' }),
+    for (const none of [set(undefined), set([]), set({ last_mile_carrer: '', last_mile_website: '' }), set({ last_mile_carrer: false, last_mile_website: false }),
+      set({ last_mile_carrer: [], last_mile_website: 0 }),
       set(estafeta, (body) => { body.trackingList.splice(4, 1); body.orderInfo.tracking_number = ''; })]) {
       expect(none).not.toHaveProperty('delivery_tracking_number');
       expect(none).not.toHaveProperty('delivery_carrier');

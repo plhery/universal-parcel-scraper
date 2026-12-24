@@ -24,10 +24,11 @@ It is not needed for an exact history read, and piece suffixes are never inferre
 The feed's fixed scan labels and codes establish progress. J&T's developer pages list the codes
 its networks share ([Brazil's](https://open.jtjms-br.com/#/apiDoc/logistics/query)): 110 is the
 problem scan and 172 the return scan. The feed's customer messages never word a scan, because
-they name people with their phones. The delivery's "Received by【…】" gives who took the parcel,
-unless it holds the feed's own words for the recipient. The newest scan 94, which hands the
-parcel out, gives the courier and their mobile, but not on a parcel sent back. The recipient's
-city is `receiver_address`. Remarks, the staff of other scans and proof links are not read.
+they name people with their phones. The delivery's sentence says what kind of person took the
+parcel, the recipient for instance, and never a name, so there is no `signed_by`. The newest
+scan 94, which hands the parcel out, gives the courier and their mobile, but not on a parcel
+sent back. The recipient's city is `receiver_address`. Remarks, the staff of other scans and
+proof links are not read.
 `sendCode` describes the delivery service mode rather than a shipment milestone.
 Consignment totals are omitted because a piece's reply can repeat the master's totals.
 

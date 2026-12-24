@@ -29,8 +29,7 @@
     "location",
     "sender_name",
     "receiver_name",
-    "receiver_address",
-    "weight"
+    "receiver_address"
   ],
   "portal": {
     "url": "https://prontoenvios.fivesoftcolombia.com/tag_detail_v1.html?d={trackingNumber}",
@@ -54,13 +53,13 @@
       "location",
       "sender_name",
       "recipient_name",
-      "recipient_address",
-      "weight"
+      "recipient_address"
     ],
     "discarded": [
       "origin",
       "destination",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "weight"
     ],
     "unavailable": []
   },

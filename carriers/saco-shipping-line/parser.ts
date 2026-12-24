@@ -1,7 +1,6 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { isDayAhead } from '../../core/result/window.js';
 import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -78,8 +77,9 @@ export function parseTracking(reply: unknown, shipment: Shipment): CarrierResult
   const summaryText = shipment.status && !hasPrivateDeliveryDetails(shipment.status) ? shipment.status : undefined;
   const stage = latest?.stage ?? summaryStage;
   if (!stage) throw new IndeterminateError(provider, 'SACO Shipping Line listed the bill without an observed status', { reason: 'listed' });
-  // The day stays on the bill once the cargo is available or collected.
-  const ahead = shipment.due && stage !== 'delivered' && stage !== 'ready_for_pickup' && isDayAhead(shipment.due, events, event => event.local_time);
+  // The day stays on the bill once the cargo is available or collected, and after a row shown nowhere has passed it.
+  const told = (reply.data as unknown[]).map(row => isRecord(row) ? clean(row.date_time, 20) : '').filter(at => /^\d{4}-\d{2}-\d{2} /.test(at)).sort().at(-1);
+  const ahead = shipment.due && stage !== 'delivered' && stage !== 'ready_for_pickup' && (!told || shipment.due >= told.slice(0, 10));
   return {
     status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
     last_status_text: latest?.description ?? summaryText, last_update_local: latest?.local_time,

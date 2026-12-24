@@ -7,13 +7,16 @@ import { containerMovements, scanMeaning } from './status.js';
 
 export const provider = 'cordelia-shipping';
 
-// The consignee's contact person, phones and e-mail follow the address, each on its own line.
-const CONTACT = /\b(?:contact|tel|phone|mobile|fax|e-?mail)\b|@/i;
+// The consignee's contact person, phones, e-mail and tax numbers follow the address, each on its own line.
+const CONTACT = /\b(?:contact|attn|tel|ph|phone|mob|mobile|fax|e-?mail|pic|gst(?:in)?|pan|iec)\b|@/i;
+// A bill made out to order names no consignee: whoever holds it, or a bank, gives the cargo out.
+const TO_ORDER = /^to (?:the )?order\b/i;
 
 /** The consignee a bill prints: the name on its first line, then the address up to the contacts, which are not read. */
 function consigneeOf(details: unknown, number: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   if (!isRecord(details) || details.blId !== number || typeof details.consigneeAddr !== 'string') return {};
   const lines = details.consigneeAddr.split(/<br\s*\/?>/i).map(line => clean(line, 200)).filter(Boolean);
+  if (TO_ORDER.test(lines[0] ?? '')) return {};
   const end = lines.findIndex(line => CONTACT.test(line));
   const [name, ...address] = end < 0 ? lines : lines.slice(0, end);
   return { ...(name && { receiver_name: name }), ...(address.length > 0 && { receiver_address: address.join('\n') }) };

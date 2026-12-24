@@ -223,8 +223,9 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   // The weight measured in the network, else the one the sender declared.
   const weight = [data.final_weight, data.declared_weight]
     .find((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100_000);
-  // Most parcels have no case and no contact: `destin_name`, the town they go to, is always there.
-  address ||= deliveryAddress(data.destin_contact_info) || clean(data.destin_name, 120);
+  // Most parcels have no case and no contact: `destin_name`, the town they go to, is always there, on
+  // some with CTT's own ending after an underscore.
+  address ||= deliveryAddress(data.destin_contact_info) || clean(data.destin_name, 120).replace(/\s*_.*$/, '');
   const note = mapped?.status === 'delivered' && !back ? deliveryNotes.get(latest) : undefined;
   return { status: back ? 'exception' : mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,

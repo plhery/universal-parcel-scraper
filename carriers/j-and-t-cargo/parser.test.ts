@@ -49,28 +49,26 @@ describe('J&T Cargo parser', () => {
     }
   });
 
-  it('names the recipient’s city, the signer and the courier of the newest round', () => {
-    const delivered = (sentence: string, change: (rows: Record<string, unknown>[]) => void = () => {}) => {
+  it('names the recipient’s city and the courier of the newest round, and no signer', () => {
+    const delivered = (change: (rows: Record<string, unknown>[]) => void = () => {}) => {
       const value = payload('piece.json');
       value.data[0]!.receiverCityName = 'Kota Contoh';
       const rows = scans(value);
-      rows[0]!.customerTracking = sentence;
+      // The feed's own spelling and its word for the recipient: a kind of person, never a name.
+      rows[0]!.customerTracking = '【Kota Contoh】Delivered！Recceived by【Diterima Penerima】，contact 00000000000';
       Object.assign(rows[1]!, { staffName: 'Sample Rider', staffContact: '080000000000' });
       rows.push({ ...rows[1]!, scanTime: '2026-01-02 08:00:00', staffName: 'Earlier Rider', staffContact: '080000000001' });
       change(rows);
       return parseJntCargo(value, PIECE);
     };
-    const result = delivered('【Kota Contoh】Delivered！Received by【Sample Recipient】，contact 00000000000');
-    expect(result).toMatchObject({ receiver_address: 'Kota Contoh', signed_by: 'Sample Recipient', courier_name: 'Sample Rider', courier_phone: '080000000000' });
+    const result = delivered();
+    expect(result).toMatchObject({ receiver_address: 'Kota Contoh', courier_name: 'Sample Rider', courier_phone: '080000000000' });
     expect(viewerText(result)).not.toMatch(/Sample R|0800/);
-    // The feed's own words for the recipient name nobody.
-    for (const stock of ['Diterima Penerima', 'Penerima']) expect(delivered(`Received by【${stock}】`)).not.toHaveProperty('signed_by');
-    // Before the delivery nobody has signed.
-    expect(delivered('Received by【Sample Recipient】', rows => { rows[0]!.code = 92; })).not.toHaveProperty('signed_by');
+    expect(result).not.toHaveProperty('signed_by');
     // The newest round without a name does not fall back on an earlier one, and a parcel on its way back is brought to its sender.
-    expect(delivered('', rows => { delete rows[1]!.staffName; delete rows[1]!.staffContact; })).not.toHaveProperty('courier_name');
-    const returned = delivered('', rows => { rows.unshift({ ...rows[0]!, scanTime: '2026-01-04 09:00:00', code: 172, status: 'Return scanning' }); });
-    for (const field of ['courier_name', 'courier_phone', 'signed_by']) expect(returned).not.toHaveProperty(field);
+    expect(delivered(rows => { delete rows[1]!.staffName; delete rows[1]!.staffContact; })).not.toHaveProperty('courier_name');
+    const returned = delivered(rows => { rows.unshift({ ...rows[0]!, scanTime: '2026-01-04 09:00:00', code: 172, status: 'Return scanning' }); });
+    for (const field of ['courier_name', 'courier_phone']) expect(returned).not.toHaveProperty(field);
   });
 
   it('rejects a master substituted for a requested piece and a delivered child mixed into the master', () => {

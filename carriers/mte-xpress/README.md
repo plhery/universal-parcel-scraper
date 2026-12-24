@@ -15,9 +15,10 @@ The adapter reads shipment-level scans and keeps the offset in each scan's times
 the shipment status for the summary and keeps the service level. Status codes and their
 wording are Ship Logic's, read as [Internet Express](../internet-express/README.md) reads
 them, and the operational events the portal hides stay out. The estimate is the shipment's
-delivery window while it is on its way, dropped once the shipment is delivered, returned or in
-exception, or once a scan is newer than the window. The recipient is `delivery_to`, unless it
-holds a digit, as a locker or a house number does. `collection_from` is not read as the sender: at
+delivery window while it is on its way, dropped once the shipment waits for pickup, is delivered,
+returned or in exception, or once a scan is newer than the window. The recipient is `delivery_to`,
+unless it holds a digit, as a house number does, or names a locker, kiosk, counter or door.
+`collection_from` is not read as the sender: at
 [The Courier Guy](../the-courier-guy/README.md), on the same platform, it is as often the courier's
 own locker or a house number. Piece scans and free-text scan notes are omitted.
 

@@ -28,6 +28,7 @@ const CODE = /^[A-Z][A-Z0-9_]{0,15}$/;
 // The driver's van being loaded, and the round. Both name the driver in their remark: "派送员名字:<name>".
 const ROUND_CODES: ReadonlySet<string> = new Set(['DLS', 'OFD']);
 const DRIVER = /^派送员名字\s*[:：]\s*(\p{L}.*)$/u;
+const MOVES: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs']);
 // A refusal that asks the visitor to slow down.
 const THROTTLED = /too many|too frequent|rate limit|频繁|稍后/i;
 const MAX_PARCELS = 20;
@@ -85,7 +86,7 @@ function scan(row: unknown): CarrierEvent {
 /** The driver a scan of the round names in its remark. Other scans' remarks, a sailing or a bag's number, are not read. */
 function driverOf(row: unknown): string {
   if (!isRecord(row) || !ROUND_CODES.has(text(row.podStatusCode, 20, 'scan code').toUpperCase())) return '';
-  return DRIVER.exec(text(row.remark, 80, 'remark'))?.[1] ?? '';
+  return DRIVER.exec(clean(row.remark, 80))?.[1] ?? '';
 }
 
 /** Newest first, as the tracker lists them; an oldest-first list is turned round, ties kept in its order. */
@@ -175,7 +176,8 @@ export function parseComone(payload: unknown, raw: string): CarrierResult {
   // The newest scan with a stage leads; the status stands in when none has one.
   const lead = leadingScan(events, statusMap);
   const stage = (lead?.stage ?? progress?.stage) as Stage | undefined;
-  const round = events.find((event) => ROUND_CODES.has(event.provider_code ?? ''));
+  // A parcel that has moved on since its round is with no driver.
+  const round = events.find((event) => ROUND_CODES.has(event.provider_code ?? '') || MOVES.has(event.stage ?? ''));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage ? lead.stage_source ?? 'carrier_map' : 'carrier_map' } : {}),

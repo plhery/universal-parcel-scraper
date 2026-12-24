@@ -48,6 +48,12 @@ it('gives the town the cargo is handed out in, and the day it is due there while
   expect(JSON.stringify(read())).not.toMatch(/Origin Town|Loading Port|Discharge Port/);
   // The bill keeps the day once a scan has passed it, or the freight is available.
   expect(read({ eta_delivery: '04.10.2026' })).not.toHaveProperty('expected_delivery');
+  // A row without a stage, which is no scan here, is news of the bill too.
+  const updated = { status_code: 900, status_name: 'Discharge Port ETA updated', un_code: 'USCHS', date_time: '2026-10-09 08:00:00' };
+  const later = parseTracking({ ...availableEvents, data: [updated, ...availableEvents.data.filter(row => row.date_time < '2026-10-05 23')] },
+    parseSearch({ ...availableSearch, data: [{ ...availableSearch.data[0], routing }] }, 'CHS246914'));
+  expect(later.current_stage).toBe('in_transit');
+  expect(later).not.toHaveProperty('expected_delivery');
   expect(read({}, '2026-10-07')).toMatchObject({ current_stage: 'ready_for_pickup', receiver_address: 'Sampleville' });
   expect(read({}, '2026-10-07')).not.toHaveProperty('expected_delivery');
   for (const none of [read({ place_of_delivery: '', eta_delivery: '' }), read({ place_of_delivery: null, eta_delivery: null })]) {

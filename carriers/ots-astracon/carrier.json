@@ -25,8 +25,7 @@
   },
   "capabilities": [
     "history",
-    "weight",
-    "destination_country"
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www-oaoosf.wisegrid.net/Portals/NEO/Desktop",
@@ -45,8 +44,7 @@
     "scraped": [
       "status",
       "history",
-      "weight",
-      "destination_country"
+      "weight"
     ],
     "discarded": [
       "route",

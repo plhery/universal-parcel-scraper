@@ -61,8 +61,8 @@ const ROUND = '94';
 const RETURN = '172';
 
 /**
- * The courier of the newest round and their mobile. The feed's sentences call a scan's staff "J&T courier" on this
- * scan alone, not on the pickup's. A parcel on its way back is brought to its sender.
+ * The courier of the newest round and their mobile. The staff of the pickup, whom the feed's sentences call a courier
+ * too, and of the hubs are nobody the recipient meets. A parcel on its way back is brought to its sender.
  */
 function courierOf(scans: readonly Record<string, unknown>[]): NamedCourier | null {
   const coded = (code: string) => scans.find(scan => String(scan.code) === code);
@@ -71,12 +71,6 @@ function courierOf(scans: readonly Record<string, unknown>[]): NamedCourier | nu
   const name = clean(round.staffName, 120);
   const phone = clean(round.staffContact, 40);
   return { ...(/\p{L}/u.test(name) ? { name } : {}), ...(/\d/.test(phone) ? { phone } : {}) };
-}
-
-/** Who took the parcel, from the delivery's sentence "Received by【<name>】". The feed's own "Diterima Penerima" (taken by the recipient) names nobody. */
-function signerOf(scan: Record<string, unknown>): string {
-  const name = /\breceived by\s*【([^【】]{1,120})】/iu.exec(clean(scan.customerTracking))?.[1]?.trim() ?? '';
-  return /^(?:(?:diterima\s+)?penerima|recipient|consignee|customer)$/iu.test(name) ? '' : name;
 }
 
 /** Parse exactly the requested master or piece, never an aggregate of related waybills. */
@@ -116,12 +110,11 @@ export function parseJntCargo(payload: unknown, rawNumber: string): CarrierResul
   const service = optionalText(bill.expressTypeName, 80);
   const scans = bill.details as Record<string, unknown>[];
   const city = clean(bill.receiverCityName, 100);
-  const signer = stage === 'delivered' ? signerOf(scans[0]!) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
     ...(service ? { service_name: service } : {}), ...(city ? { receiver_address: city } : {}),
-    ...(signer ? { signed_by: signer } : {}), ...courierFields([courierOf(scans)]), ...(events.length > 100 ? { history_truncated: true } : {}),
+    ...courierFields([courierOf(scans)]), ...(events.length > 100 ? { history_truncated: true } : {}),
     events: events.slice(0, 100) };
 }
 

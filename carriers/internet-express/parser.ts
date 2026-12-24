@@ -18,8 +18,8 @@ const NUMBER = /^[A-Z0-9]{5,40}$/;
 const CODE = /^[a-z0-9-]{1,64}$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
-// A delivered or settled shipment keeps its old window, which promises nothing.
-const NO_ESTIMATE: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'exception']);
+// A delivered, settled or waiting shipment keeps its old window, which promises nothing.
+const NO_ESTIMATE: ReadonlySet<Stage> = new Set(['ready_for_pickup', 'delivered', 'returned', 'exception']);
 
 /** A reference in capitals, as the portal's reply gives it back; anything else is not one Internet Express issues. */
 export function normalizeInternetExpressNumber(raw: string): string {

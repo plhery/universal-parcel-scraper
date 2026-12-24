@@ -37,8 +37,8 @@ a complete shipment count.
 
 Explicit scan offsets establish instants. Offsetless or incomplete clocks remain
 local evidence. The estimate is the shipment's delivery window,
-`shipment_estimated_delivery_from` to `shipment_estimated_delivery_to`. Delivered
-responses retain old promises, so it is dropped once the shipment is delivered,
+`shipment_estimated_delivery_from` to `shipment_estimated_delivery_to`. Responses
+retain old promises, so it is dropped once the shipment waits for pickup, is delivered,
 returned or in exception, and when it ended before the newest scan.
 
 Links to the `/track` page and the root of the portal and tracking hosts name

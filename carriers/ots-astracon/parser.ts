@@ -54,9 +54,8 @@ export function parseAstracon(payload: unknown, number: string): CarrierResult {
     const stage = statusMap.stage(null, normalizeStatusWording(description));
     events.push({ time: clock.iso, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
-  // "1234.5 KG": the bill's weight, always with its unit. The route's country is the consignee's, its port is not.
-  const { WEIGHT: written, DESTINATIONPORTCOUNTRY: country } = shipment.data as Record<string, unknown>;
-  const weight = Number(/^(\d+(?:\.\d+)?) KG$/.exec(clean(written, 40))?.[1] ?? 0);
+  // "1234.5 KG": the bill's weight, always with its unit. The destination port and its country are the ship's, not the consignee's.
+  const weight = Number(/^(\d+(?:\.\d+)?) KG$/.exec(clean((shipment.data as Record<string, unknown>).WEIGHT, 40))?.[1] ?? 0);
   const latest = events[0];
   if (!latest) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -70,7 +69,6 @@ export function parseAstracon(payload: unknown, number: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: lead?.time } : {}),
     ...(weight > 0 ? { weight_kg: weight } : {}),
-    ...(typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };

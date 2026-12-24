@@ -94,6 +94,13 @@ describe('Yunda domestic history', () => {
     last().trackRecord = round;
     rows(value).push({ ...last(), scanTm: '2026-01-04 09:00:00', trackRecord: '【示例市】您的包裹将提供送货上门服务，服务由 示例商店 提供。如有问题可致电：13000000002。' });
     expect(parseYunda(value, NUMBER)).not.toHaveProperty('courier_name');
+    // Nor is a courier once the parcel has moved on.
+    last().trackRecord = round;
+    expect(parseYunda(value, NUMBER)).toMatchObject({ courier_name: '示例员' });
+    rows(value).push({ ...last(), scanTm: '2026-01-04 20:00:00', status: '运输中', trackRecord: '【示例市】已离开示例网点' });
+    const moved = parseYunda(value, NUMBER);
+    expect(moved.current_stage).toBe('in_transit');
+    for (const field of ['courier_name', 'courier_phone']) expect(moved).not.toHaveProperty(field);
     // The round back is its sender's.
     rows(value).push({ ...last(), scanTm: '2026-01-05 09:00:00', status: '运输中', trackRecord: '【示例市】退回件扫描' });
     rows(value).push({ ...last(), scanTm: '2026-01-06 09:00:00', status: '派送中', trackRecord: round });

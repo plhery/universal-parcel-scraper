@@ -27,12 +27,12 @@ describe('ZExpress guest guide tracking', () => {
     expect(result.events?.some((event) => event.description === 'GUIA DIGITALIZADA')).toBe(false);
   });
 
-  it('gives the parties, the delivery address with its town and the weight', () => {
+  it('gives the parties, the delivery address with its town', () => {
     const response = JSON.parse(found);
-    Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight: 10 });
+    Object.assign(response.data, { reseiver_name: 'ANA EJEMPLO', reseiver_address: 'CALLE EJEMPLO # 0 - 00', destiny_name: 'PUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO' });
     const result = parseFivePostal(JSON.stringify(response), guide, 200, TENANT);
     expect(result).toMatchObject({
-      receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO', weight_kg: 10,
+      receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE EJEMPLO # 0 - 00\nPUEBLO EJEMPLO', sender_name: 'FIRMA EJEMPLO',
     });
     expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE EJEMPLO/);
   });
