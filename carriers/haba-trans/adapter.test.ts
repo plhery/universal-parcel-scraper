@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { trackingNumberForLink } from '../../core/catalog/index.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HabaTracker, parseHabaReply } from './adapter.js';
 import { habaNumber } from './number.js';
 
@@ -31,6 +32,18 @@ describe('Haba Trans Logistique', () => {
       ['Livré', 'delivered'], ['En livraison', 'out_for_delivery'], ['En dédouanement', 'customs'], ['Arrivé à Abidjan', 'in_transit'],
       ['En transit', 'in_transit'], ['Reçu au Québec', 'accepted'], ['En attente', 'registered'],
     ]);
+  });
+
+  it('reads the recipient as the tracker masks the name, with the city, and never the sender', () => {
+    const found = JSON.parse(FOUND) as Record<string, unknown>;
+    const result = parseHabaReply(found, SAMPLE);
+    expect(result).toMatchObject({ receiver_name: 'Invente I******', receiver_address: 'Abidjan' });
+    expect(viewerText(result)).not.toContain('Invente');
+    expect(JSON.stringify(result)).not.toMatch(/Exemple|000/);
+    for (const other of [{ recipient: null, destination_city: null }, { recipient: { name: '****' }, destination_city: '-' }]) {
+      const bare = parseHabaReply({ ...found, ...other }, SAMPLE);
+      for (const name of ['receiver_name', 'receiver_address', 'destination_country']) expect(bare, name).not.toHaveProperty(name);
+    }
   });
 
   it('keeps the estimate of a shipment on its way, a note beside its status, and a repeated change once', () => {

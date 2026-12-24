@@ -7,7 +7,7 @@ import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, parseJsonBytes, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { isRecord } from '../../core/types.js';
-import { cdekCollected, cdekTariffDay, PROVIDER } from './parser.js';
+import { cdekCollected, cdekReturn, cdekTariffDay, PROVIDER } from './parser.js';
 import { cdekStage } from './status.js';
 
 /** The tracker on CDEK's site, which its page asks for the order in its address. */
@@ -57,8 +57,7 @@ interface Scan { readonly event: CarrierEvent; readonly day: string; readonly in
  * without scans is an event of its own; when it is the order's current status,
  * the reply also gives the instant it was set, which the event takes. The
  * recipient's initials and address are read, the address also as the pickup
- * point when it is the office the order waits at. Phones, weights and notes
- * are not.
+ * point when it is the office the order waits at. Phones and weights are not.
  */
 export function parseCdekSite(payload: unknown, order: string): CarrierResult {
   if (!isRecord(payload) || payload.success !== true || !isRecord(payload.data)) throw new SchemaError(PROVIDER, 'CDEK’s site returned an unexpected reply');
@@ -137,6 +136,7 @@ export function parseCdekSite(payload: unknown, order: string): CarrierResult {
     ...(country ? { destination_country: country } : {}),
     ...(address && collected ? { pickup_point: address } : {}),
     ...collectByDay(stage, data.storageDateEnd),
+    ...cdekReturn(stage, data.notes),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

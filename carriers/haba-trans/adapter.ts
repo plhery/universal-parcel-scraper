@@ -1,7 +1,7 @@
 /**
  * Haba Trans Logistique's tracking page, `haba-trans.ca/suivi/<number>`, asks `GET /api/track/<number>`. The reply
- * gives the shipment's number, current status, mode, weight, destination city, ship and estimated delivery dates and its
- * status changes, each `status`, `note` and `at`. A number the tracker holds no shipment under is HTTP 404 with the
+ * gives the shipment's number, current status, mode, weight, destination city, ship and estimated delivery dates, its
+ * sender and recipient, partly masked, and its status changes, each `status`, `note` and `at`. A number the tracker holds no shipment under is HTTP 404 with the
  * detail "Numéro de suivi introuvable", which the page shows as not found.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
@@ -85,7 +85,10 @@ export function parseHabaReply(reply: unknown, raw: string): CarrierResult {
   const stage = habaStage(current);
   const expected = day(reply.estimated_delivery);
   // The firm ships from Canada to Abidjan alone.
-  const destination = typeof reply.destination_city === 'string' && /^abidjan$/iu.test(reply.destination_city.trim()) ? 'CI' : undefined;
+  const city = typeof reply.destination_city === 'string' ? clean(reply.destination_city, 80) : '';
+  const destination = /^abidjan$/iu.test(city) ? 'CI' : undefined;
+  // "Aya T*****": the first name in full, and stars for the rest. The recipient's address is the city again.
+  const recipient = isRecord(reply.recipient) && typeof reply.recipient.name === 'string' ? clean(reply.recipient.name, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -93,6 +96,8 @@ export function parseHabaReply(reply: unknown, raw: string): CarrierResult {
     last_status_text: current,
     last_update: events[0]?.time ?? null,
     expected_delivery: stage === 'delivered' ? null : expected,
+    ...(/\p{L}{2}/u.test(recipient) ? { receiver_name: recipient } : {}),
+    ...(/\p{L}{2}/u.test(city) ? { receiver_address: city } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(typeof reply.weight_kg === 'number' && reply.weight_kg > 0 ? { weight_kg: reply.weight_kg } : {}),
     events,

@@ -121,6 +121,15 @@ function storageEnd(data: JsonObject): string | null {
 }
 
 /**
+ * An undelivered order that CDEK sends back: beside "Не вручён" the reply then has the note "Оформлен возврат заказа
+ * отправителю <the return's own order number>". Without that note the milestone doesn't say where the order went.
+ */
+export function cdekReturn(stage: Stage | undefined, notes: unknown): Pick<CarrierResult, 'return_state'> {
+  return stage === 'exception' && Array.isArray(notes) && notes.some((note) => isRecord(note) && note.code === 'RETURN_ORDER_CREATED')
+    ? { return_state: 'under_way' } : {};
+}
+
+/**
  * The tracking service's reply for one order: its number and its milestones
  * in order, each with a code, Russian wording and a UTC clock, and the scans
  * within each milestone grouped by the city they happened in. Milestones the
@@ -209,6 +218,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, storageEnd(data)),
     ...(code ? { pickup_code: code } : {}),
+    ...cdekReturn(stage, data.notes),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

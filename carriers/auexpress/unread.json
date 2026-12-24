@@ -1,6 +1,5 @@
 {
   "BatchDate": "The day the shipment's flight leaves Australia, not a delivery date.",
-  "Destination": "Where the shipment goes: no public reply shows it filled, so it is not known whether it is a town or a country.",
   "Duration": "The days the shipment has been under way, counted by the service: no field holds them.",
   "ReturnResult": "The service's own word on whether the lookup worked.",
   "TrackList[].id_OrderStatus": "The service's own number for the row's status, whose meaning neither the reply nor the page gives: the row's wording is read.",

@@ -56,7 +56,8 @@ city. The adapter reads every scan, and a milestone without scans as an event of
 keeps CDEK's code, maps it and gives the city as the place. Milestones the order has not reached
 yet are marked as future, as the app reads them; they are not scans and are left out. Clocks are
 UTC instants. "Не вручён", the end of an order that did not reach its recipient, is
-an exception.
+an exception. When the reply's notes also say that the return to the sender was made out, the
+order is on its way back.
 
 The site's reply has the same milestones and codes, with unreached ones marked as not completed,
 and the scans within each grouped by city. It dates them by their day alone, so those scans keep

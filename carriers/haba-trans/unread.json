@@ -1,4 +1,9 @@
 {
+  "recipient.address": "The destination city again.",
+  "recipient.phone": "The recipient's own phone.",
+  "sender.address": "The country the shipment leaves.",
+  "sender.name": "A private person who sends a parcel home, not a shop.",
+  "sender.phone": "The sender's phone.",
   "shipped_date": "The day it was shipped, which the history tells.",
   "shipping_type": "Whether it goes by air or by sea, for which a result has no field."
 }

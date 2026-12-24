@@ -17,16 +17,18 @@ parcels and freight between Australia and China. Its site is auexpress.com.
 - A shipment must name the number asked as its order number or its transfer number.
 - The page draws the shipment's rows newest first: a time, a process centre and a status, which may be a link to the
   domestic courier. The adapter reads the link's text, and the rows take the shared wording rules.
+- After customs the rows are the domestic courier's own. The adapter reads who signed, the pickup point and the courier
+  with their phone from its sentences (`core/result/relayed.ts`). The reply names China Post beside its number, which
+  the adapter hands on, and the destination as a province and a town, which it reads as the address.
+- The page writes "Australia" after every origin town, so an origin gives Australia as the country.
 - Rows give no zone and are written in Australia and China: each keeps its wall clock in `local_time`.
 
 ## Limitations
 
-- No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
-  the route and both not-found answers.
-- The reply's `Delivered` flag is not read: the page ignores it and no found reply has shown what sets it.
-- No delivery estimate. The service and the domestic courier's number, which the page shows without naming the
-  courier, are read, and Australia as the origin, which the page writes after every origin town. The departure date,
-  the towns, the ID upload and the duration are not read, nor the weight, which has no unit.
+- No sample is known whose rows a delivery in Australia would show: all go to mainland China with China Post.
+- The reply's `Delivered` flag is not read: it is also true for a parcel that still waits at a pickup point.
+- No delivery estimate. The departure date, the ID upload and the duration are not read, nor the weight, which has no
+  unit.
 
 ## Numbers
 

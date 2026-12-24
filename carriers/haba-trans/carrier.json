@@ -30,6 +30,8 @@
     "provider_code",
     "eta",
     "weight",
+    "receiver_name",
+    "receiver_address",
     "destination_country"
   ],
   "portal": {
@@ -61,15 +63,16 @@
       "scan_times",
       "provider_code",
       "eta",
+      "destination",
       "destination_country",
-      "weight"
+      "weight",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "destination",
       "departure_date",
       "service",
       "sender_name",
-      "recipient_name",
       "summary"
     ],
     "unavailable": [

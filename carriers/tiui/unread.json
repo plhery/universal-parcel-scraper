@@ -9,6 +9,7 @@
   "Destinatario.Latitud": "Where Tiui's map puts the recipient's address, which the result has no field for.",
   "Destinatario.Longitud": "Where Tiui's map puts the recipient's address, which the result has no field for.",
   "Destinatario.Pais": "The country, Mexico, the only one Tiui delivers in.",
+  "Destinatario.Cruzamiento": "The street that crosses the address: a full stop where it is filled.",
   "Destinatario.Referencias": "The recipient's own hints for finding the door, beside the address that is read.",
   "Destinatario.zona_metropolitana": "The city network Tiui files the address under; the town itself is read.",
   "Estatus.*": "The guide's state again, in Tiui's words for its staff; the newest movement gives it.",

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AUEXPRESS_SITE, auExpressLookup, AuExpressTracker, normalizeAuExpressNumber, parseAuExpressReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -38,6 +39,29 @@ describe('AuExpress replies', () => {
       const result = parseAuExpressReply(answer({ TrackList: rows, ...fields }), NUMBER);
       for (const name of ['origin_country', 'service_name', 'delivery_tracking_number']) expect(result, name).not.toHaveProperty(name);
     }
+  });
+
+  it('reads the town, China Post with its number, and whom China Post’s sentences name', () => {
+    const fields = { Destination: '广东省-示例市', TransferVendor: '中国邮政', TransferOrderId: '1000000000001' };
+    const round = row('2026-03-11 08:00:00', '快件正在派送中，请耐心等待，保持电话畅通，准备签收，如有疑问请电联快递员【张示例，电话:13800000000】', '示例市示例揽投部');
+    const delivered = parseAuExpressReply(answer({ ...fields, TrackList: [round,
+      row('2026-03-11 14:20:00', '您的快件已妥收【本人签收，李示例】，如有疑问请电联快递员【张示例，电话:13800000000】', '示例市示例揽投部')] }), NUMBER);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', receiver_address: '广东省-示例市', destination_country: 'CN',
+      delivery_carrier: 'china-post', delivery_tracking_number: '1000000000001', signed_by: '李示例', courier_name: '张示例', courier_phone: '13800000000' });
+    for (const hidden of ['李示例', '张示例', '13800000000', '广东省-示例市']) expect(viewerText(delivered), hidden).not.toContain(hidden);
+    const waiting = parseAuExpressReply(answer({ ...fields, TrackList: [round,
+      row('2026-03-11 14:20:00', '您的快件已派送至【示例便民服务站】，自提点电话:13900000000，请您凭取件码领取快件', '示例市示例揽投部')] }), NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例便民服务站' });
+    expect(waiting).not.toHaveProperty('signed_by');
+  });
+
+  it('names a partner only for China Post with a number of its own, and a country only for a town in China', () => {
+    const rows = [row('2026-03-04 22:10:00', 'Departed from Sydney')];
+    expect(parseAuExpressReply(answer({ TrackList: rows, TransferVendor: '中国邮政' }), NUMBER)).not.toHaveProperty('delivery_carrier');
+    const other = parseAuExpressReply(answer({ TrackList: rows, TransferVendor: '示例快递', TransferOrderId: 'TR1000000001', Destination: 'Sample Town' }), NUMBER);
+    expect(other).toMatchObject({ delivery_tracking_number: 'TR1000000001', receiver_address: 'Sample Town' });
+    for (const name of ['delivery_carrier', 'destination_country']) expect(other, name).not.toHaveProperty(name);
+    expect(parseAuExpressReply(answer({ TrackList: rows, Destination: '-' }), NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('stages a shipment by its rows, and takes a reply naming the number as its transfer number', () => {

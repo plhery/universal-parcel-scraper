@@ -35,7 +35,14 @@
     "location",
     "origin_country",
     "service_name",
-    "delivery_tracking_number"
+    "delivery_partner",
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address",
+    "signed_by",
+    "pickup_point",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.auexpress.com/tracking?OrderId={trackingNumber}",
@@ -61,12 +68,17 @@
       "history",
       "location",
       "origin",
+      "destination",
       "service_name",
-      "delivery_tracking_number"
+      "delivery_partner",
+      "delivery_tracking_number",
+      "destination_country",
+      "signatory",
+      "pickup_point",
+      "courier_name"
     ],
     "discarded": [
       "departure_date",
-      "destination",
       "weight",
       "recipient_verification",
       "transit_time",

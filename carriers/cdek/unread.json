@@ -10,6 +10,7 @@
   "data.contractUuid": "The key of the sender's contract.",
   "data.deliveryMethod": "Whether the order ends at an office or at the door, which the office or the address tells.",
   "data.pickupMethod": "Whether the sender hands the order in or has it fetched, for which a result has no field.",
+  "data.notes[].name": "The words of a note, whose code is read. They name the sender's order for the way back.",
   "data.orderDate": "When the order was made, which the first milestone dates.",
   "data.receiver.address.city": "The recipient's town again, which the address is read with.",
   "data.receiver.address.country.name": "The name of the country, whose code is read.",

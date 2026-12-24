@@ -4,7 +4,8 @@
  * answers one shipment: `Code`, 0 when the page draws it; its order number (`OrderId`), departure date, origin,
  * destination, weight, ID upload, service, transfer number (`TransferOrderId`) and duration; and its rows (`TrackList`:
  * `StatusTime`, `Location`, `StatusDetail`, which the page draws as HTML when it is a link), newest first. The rows, the
- * service, the transfer number and the origin's country are read.
+ * service, the domestic courier (`TransferVendor`) with its number, the origin's country and the destination are read.
+ * China Post's rows follow the firm's own, and their sentences name the courier, the signer and the pickup point.
  *
  * The service answers a number it does not hold in one of two ways, by the number's layout. Twelve digits, or two
  * letters and eleven digits, get HTTP 400 with `Code` 1, no rows and the warning "Shipment Order does not exist.".
@@ -13,6 +14,7 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -33,6 +35,8 @@ const MISSING_ORDER = /^Shipment Order does not exist\.?$/i;
 const MISSING_ROW = /^(?:Order does not exist\.?|运单不存在。?)$/i;
 // A row the page draws as HTML, as its script tests it.
 const LINK = /^<a.*http/i;
+// A town in mainland China, as "广东省-珠海市" names it.
+const CHINA = /^\p{Script=Han}{2,}(?:省|市|自治区)-/u;
 // No wording of the firm's own has been seen: rows take the shared wording rules alone.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
@@ -115,9 +119,11 @@ export function parseAuExpressReply(body: string, raw: string, status = 200): Ca
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
-  // The page's "Service Type" and its "Courier Number", the parcel's number at the domestic courier, whom no reply names.
+  // The page's "Service Type" and its "Courier Number", the parcel's number at the domestic courier.
   const service = text(reply.ShipmentMethod, 80);
-  const onward = squeeze(text(reply.TransferOrderId, 64));
+  const transfer = squeeze(text(reply.TransferOrderId, 64));
+  const onward = NUMBER.test(transfer) && transfer !== number && transfer !== squeeze(text(reply.OrderId, 64)) ? transfer : '';
+  const destination = text(reply.Destination, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -128,7 +134,11 @@ export function parseAuExpressReply(body: string, raw: string, status = 200): Ca
     // The page writes "Australia" after every origin.
     ...(text(reply.Origin, 80) ? { origin_country: 'AU' } : {}),
     ...(/\p{L}{2}/u.test(service) ? { service_name: service } : {}),
-    ...(NUMBER.test(onward) && onward !== number && onward !== squeeze(text(reply.OrderId, 64)) ? { delivery_tracking_number: onward } : {}),
+    ...(/\p{L}{2}/u.test(destination) ? { receiver_address: destination } : {}),
+    ...(CHINA.test(destination) ? { destination_country: 'CN' } : {}),
+    ...(onward ? { delivery_tracking_number: onward } : {}),
+    ...(onward && text(reply.TransferVendor, 40) === '中国邮政' ? { delivery_carrier: 'china-post' } : {}),
+    ...relayedFields(events, stage),
     events,
   };
 }

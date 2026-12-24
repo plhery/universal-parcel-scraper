@@ -6,6 +6,16 @@
   "destination_city": "Abidjan",
   "shipped_date": "2026-08-07",
   "estimated_delivery": "2026-09-01",
+  "sender": {
+    "name": "Exemple E******",
+    "phone": "********000",
+    "address": "Canada"
+  },
+  "recipient": {
+    "name": "Invente I******",
+    "phone": "********000",
+    "address": "Abidjan"
+  },
   "history": [
     {
       "status": "En attente",

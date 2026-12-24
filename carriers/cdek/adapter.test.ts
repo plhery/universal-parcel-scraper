@@ -150,8 +150,21 @@ describe('CDEK tracking adapter', () => {
     }), PICKUP);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Не вручён' });
     expect(result.delivered_at).toBeUndefined();
+    expect(result).not.toHaveProperty('return_state');
     const partly = parseCdek(edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.code = 'PARTIALLY_DELIVERED'; }), PICKUP);
     expect(partly).toMatchObject({ status: 'delivered', delivered_at: '2026-05-07T15:20:30Z' });
+  });
+
+  it('reads an undelivered order with the note of its return as on its way back, and no other', () => {
+    const notes = [{ code: 'RETURN_ORDER_CREATED', name: 'Оформлен возврат заказа отправителю 10000000009' }];
+    const undelivered = { code: 'NOT_DELIVERED', name: 'Не вручён' };
+    const noted = (change: Record<string, unknown>, given: unknown) => parseCdek(edited('pickup', payload => {
+      Object.assign(payload.data.trackingDetails.at(-1)!, change);
+      Object.assign(payload.data, { notes: given });
+    }), PICKUP);
+    expect(noted(undelivered, notes)).toMatchObject({ current_stage: 'exception', return_state: 'under_way' });
+    expect(noted({}, notes)).not.toHaveProperty('return_state');
+    for (const other of [[], null, [{ code: 'OTHER', name: 'Прочее' }], ['x']]) expect(noted(undelivered, other)).not.toHaveProperty('return_state');
   });
 
   it('orders scans by clock, keeps equal clocks in the reply’s order and drops repeated rows', () => {
