@@ -8,8 +8,8 @@ rule or recognition probe.
 
 The detailed history is read newest first, retaining local clocks and genuine town/province
 remarks. Dispatching a pickup driver is registration, before freight custody. Delivery needs
-agreement between the lifecycle, delivered flag and physical history. Signatory/POD data,
-customer references, address fields and unitless weight are omitted. No estimate is inferred
+agreement between the lifecycle, delivered flag and physical history, and `receivedby` is then who
+signed. The status line that repeats the name, customer references, address fields and unitless weight are omitted. No estimate is inferred
 from the shipping or delivery date.
 
 Retrieval uses the caller's transport, signal and budget, with one network-only retry. Enabled

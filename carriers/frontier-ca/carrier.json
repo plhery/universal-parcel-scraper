@@ -39,12 +39,14 @@
     "shows": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "signatory"
     ],
     "discarded": [
       "recipient",

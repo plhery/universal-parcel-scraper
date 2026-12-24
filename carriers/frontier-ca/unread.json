@@ -1,0 +1,7 @@
+{
+  "error": "The refusal in words.",
+  "origzip": "The sender's postcode.",
+  "pono": "The shipper's order number.",
+  "status": "The latest scan's line, which repeats who signed. The scan and the signer are read from fields of their own.",
+  "weight": "A weight without a unit."
+}

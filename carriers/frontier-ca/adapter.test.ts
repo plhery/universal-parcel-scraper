@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseFrontierCa } from './parser.js';
 import { frontierCaStage } from './status.js';
 const NUMBER = '97468251';
@@ -10,7 +11,9 @@ describe('Frontier Courier FACTS trace', () => {
     const result = parseFrontierCa(fixture(), NUMBER);
     expect(result).toMatchObject({ current_stage: 'delivered', provider_code: '80', last_update: null, last_update_local: '2026-07-04T16:09:00', expected_delivery: null });
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'accepted', 'registered', 'registered']);
-    expect(result.events!.every(event => event.local_time && !event.time)).toBe(true); expect(JSON.stringify(result)).not.toContain('PRIVATE'); expect(result).not.toHaveProperty('weight_kg');
+    expect(result.events!.every(event => event.local_time && !event.time)).toBe(true); expect(viewerText(result)).not.toContain('PRIVATE'); expect(result).not.toHaveProperty('weight_kg');
+    const { signed_by: signer, ...rest } = result;
+    expect(signer).toBe('PRIVATE'); expect(JSON.stringify(rest)).not.toContain('PRIVATE');
     expect(dateLocalClocks('frontier-ca', result).events![0]).toMatchObject({ local_time: '2026-07-04T16:09:00', time: '2026-07-04T16:09:00-06:00', time_zone_basis: 'place' });
   });
   it('accepts only the exact number-bound error and rejects mixed records or another PRO', () => {
@@ -32,7 +35,7 @@ describe('Frontier Courier FACTS trace', () => {
   it('keeps unrecognized scans and validates rows beyond the cap', () => {
     const row = '<shiphist><histcode>Administrative notice</histcode><histdate>2026-07-03</histdate><histtime>12:00</histtime><histremarks>PRIVATE address</histremarks></shiphist>';
     const html = fixture().replace('</shiphists>', Array.from({ length: 101 }, (_, i) => row.replace('notice', `notice ${i}`)).join('') + '</shiphists>');
-    const result = parseFrontierCa(html, NUMBER); expect(result.events).toHaveLength(100); expect(result.history_truncated).toBe(true); expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    const result = parseFrontierCa(html, NUMBER); expect(result.events).toHaveLength(100); expect(result.history_truncated).toBe(true); expect(JSON.stringify(result.events)).not.toContain('PRIVATE');
     expect(() => parseFrontierCa(html.replace('notice 100</histcode><histdate>2026-07-03', 'notice 100</histcode><histdate>invalid'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(frontierCaStage('NEW', 'Delivered')).toBeUndefined(); expect(frontierCaStage('80', 'Picked Up')).toBeUndefined();
   });
