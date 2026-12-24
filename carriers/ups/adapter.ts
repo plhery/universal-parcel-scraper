@@ -584,10 +584,13 @@ const MONTHS: Record<string, number> = {
 
 const DAY_MS = 86_400_000;
 
+/** The furthest ahead UPS plans a delivery. */
+const FURTHEST_PLAN_MS = 90 * DAY_MS;
+
 /**
  * The scheduled delivery date. UPS sends a month key and a day number but no
- * year, so the year is the one that puts the date within the last week or in
- * the future.
+ * year, and keeps the day of a parcel that is late: the year is the last one
+ * that puts the date no further ahead than UPS plans.
  */
 function expectedDelivery(detail: JsonObject, today: Date): string | null {
   if (!isRecord(detail.scheduledDeliveryDateDetail)) return null;
@@ -596,10 +599,8 @@ function expectedDelivery(detail: JsonObject, today: Date): string | null {
   const day = Number(cleanScalar(value.dayNum));
   if (!month || !Number.isInteger(day) || day < 1 || day > 31) return null;
   const year = today.getUTCFullYear();
-  const candidate = calendarDay(year, month, day);
-  if (!candidate) return null;
-  const utcToday = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  return Date.parse(candidate) < utcToday - 7 * DAY_MS ? calendarDay(year + 1, month, day) : candidate;
+  return [year + 1, year, year - 1].map((candidate) => calendarDay(candidate, month, day))
+    .find((date) => date !== null && Date.parse(date) <= today.getTime() + FURTHEST_PLAN_MS) ?? null;
 }
 
 /** The structured answer of the tracking page's own status API. */

@@ -212,8 +212,8 @@ that USPS's page does not find.
   such as 19:00 or 23:00, and lists them hours before that hour. That hour is not when the
   parcel was delivered, so such a scan keeps only its day as `local_time`: it is not held back,
   and gives no `delivered_at`. An `F4` at another time keeps that time.
-- The scheduled delivery date has no year. The adapter picks the year that puts it within
-  the last week or in the future.
+- The scheduled delivery date has no year, and a late parcel keeps the day it missed. The adapter
+  picks the last year that puts it at most 90 days ahead.
 - The API's rescheduled day (`RDD`), else its scheduled day (`SDD`), is the estimate. A
   `deliveryTime` window with a start and an end makes it a slot on that day
   (`YYYY-MM-DD HH:MM–HH:MM`); end of day (`EOD`) and a commit time (`CMT`) leave the day.

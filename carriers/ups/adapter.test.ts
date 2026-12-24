@@ -172,6 +172,19 @@ describe('UPS structured response', () => {
     }
   });
 
+  it('gives the scheduled day the year UPS leaves out, this year\'s for a parcel that is late', () => {
+    const read = (month: string, dayNum: string, today: string) => {
+      const payload = fixture();
+      (payload.trackDetails as Record<string, unknown>[])[0]!.scheduledDeliveryDateDetail = { monthCMSKey: `cms.stapp.${month}`, dayNum };
+      return parseUPSTrackingResponse(payload, TRACKING_NUMBER, new Date(today)).expected_delivery;
+    };
+    expect(read('jan', '4', '2026-12-30T12:00:00Z')).toBe('2027-01-04');
+    expect(read('dec', '30', '2026-12-31T12:00:00Z')).toBe('2026-12-30');
+    expect(read('dec', '30', '2027-01-02T12:00:00Z')).toBe('2026-12-30');
+    expect(read('dec', '15', '2026-12-24T12:00:00Z')).toBe('2026-12-15');
+    expect(read('feb', '30', '2026-12-24T12:00:00Z')).toBeNull();
+  });
+
   it('projects the scan history, each scan on its place\'s clock to the second', () => {
     const result = parseUPSTrackingResponse(fixture(), TRACKING_NUMBER, TODAY);
     expect(result).toMatchObject({
