@@ -241,6 +241,8 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
       for (;;) {
         if (terminal) { stop = 'reply'; break; }
         if (combined.aborted || remaining() <= 1500) { stop = 'deadline'; break; }
+        // Dingxiang takes no later answer from a browser it refused twice, and each one it refuses counts against us.
+        if (refusedEveryAnswer(puzzles)) { stop = 'refused_browser'; break; }
         const state = await page.evaluate(widgetState);
         // Dingxiang puts a refused puzzle back unchanged ("retry"), the same picture the answer missed:
         // ask its refresh control once for another rather than wait out the deadline.

@@ -12,8 +12,9 @@ a lookup starts in the browser; without one the plain post still runs and its ch
 goes to enabled universal providers. The page obtains a Dingxiang challenge
 from `mapi.zto.com/captcha/image2`, solves a slider and, when requested, clicks
 Chinese characters in order using local OCR. It asks for another puzzle when it cannot
-read one, at most twice, and once for each refused answer, since Dingxiang shows the
-same picture again after a refusal. The page submits its own verification
+read one, at most twice, and once after a refused answer, since Dingxiang shows the
+same picture again after a refusal. A second refused answer ends the lookup: Dingxiang
+then takes none from that browser. The page submits its own verification
 token and repeats tracking in the same context. Tokens stay inside that context.
 
 Verification can fail or exceed the lookup budget. The challenge reason says where it

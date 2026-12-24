@@ -236,8 +236,8 @@ test('a refused slider Dingxiang shows again is swapped once for another picture
   assert.deepEqual(same.state.reports[0].puzzles.map(p => p.verdict), ['refused']);
 });
 
-test('a browser whose slider answers are all refused is replaced, unless FedEx keeps it', async () => {
-  // Each answer brings the next picture, until the answer limit.
+test('a browser refused twice gives the lookup up and is replaced, unless FedEx keeps it', async () => {
+  // Each answer brings the next picture; none is answered after the second refusal.
   const run = async (keepsBrowser, widgets = ['a', 'b', 'c', 'd', 'e'].map(slider), answer = f => verification(f, false, '/api/v1', 'retry'),
     maxTimeout = 20000) => {
     const f = fixture(), asked = [];
@@ -248,7 +248,8 @@ test('a browser whose slider answers are all refused is replaced, unless FedEx k
   };
   const replaced = await run();
   assert.equal(replaced.result.reason, 'zto-refused');
-  assert.deepEqual(replaced.event.puzzles.map(p => p.verdict), ['refused', 'refused', 'refused', 'refused']);
+  assert.deepEqual(replaced.event.puzzles.map(p => p.verdict), ['refused', 'refused']);
+  assert.equal(replaced.event.stop, 'refused_browser'); assert.ok(replaced.event.refreshes <= 1);
   assert.deepEqual(replaced.asked, ['ZTO slider answers refused']);
   assert.equal(replaced.event.browser, 'replaced');
 

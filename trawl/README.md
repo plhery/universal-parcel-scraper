@@ -382,8 +382,9 @@ Dingxiang shows a refused puzzle again unchanged, so the same control asks once 
 another picture after each refusal; the warning counts these refreshes.
 The page asks four hosts one after another before its first puzzle shows, so the helper opens
 those connections while the page loads.
-When Dingxiang refuses every slider answer of a lookup, at least two and none escalated, the helper asks
-for its browser's replacement so the next lookup gets another fingerprint. A pool browser holding a
+When Dingxiang refuses a lookup's first two slider answers, it takes no later one from that browser either:
+the helper gives the lookup up there and asks for the browser's replacement, so the next lookup gets
+another fingerprint. A pool browser holding a
 verified FedEx session is kept, because its replacement would end the session; the warning's `browser`
 field says whether the browser was replaced or kept.
 The `zto.verification` warning records how each run ended. For each puzzle it gives the
