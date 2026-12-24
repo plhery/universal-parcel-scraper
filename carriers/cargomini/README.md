@@ -20,9 +20,10 @@ The last-mile carrier's number becomes the delivery tracking number. The carrier
 only when its name and link are one catalog carrier's and that carrier's rules or link fit the
 number; Kolay Gelsin has no rule, so its numbers stay without a carrier.
 
-The sender, the recipient's masked name, postcode and town, the shop's order reference and the
-weight are never read. The estimated delivery date is left out because no reply has shown its
-format.
+The sender's name, the recipient's masked name, town and country and the weight in kilograms are
+read as the page shows them. The sender's town, the recipient's postcode, which the page does not
+show, and the shop's order reference are not. The estimated delivery date is an unread estimate,
+because no reply has shown its format.
 
 An unknown number gets HTTP 404 with a problem reply titled Not Found, which reads as not found. An
 empty 404 is a missing route, and browser checks, refusals, rate limits and pages in place of JSON

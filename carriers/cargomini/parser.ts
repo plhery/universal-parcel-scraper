@@ -2,9 +2,10 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { CARGOMINI_EVENT_TITLES, cargominiEventStage, statusMap } from './status.js';
@@ -100,6 +101,25 @@ function handoff(payload: Record<string, unknown>, number: string): Pick<Carrier
   return { ...(named ? { delivery_carrier: named } : {}), delivery_tracking_number: reference };
 }
 
+/** What the page shows of the consignment itself: its parties and its weight, with the unit the page prints. */
+function details(payload: Record<string, unknown>, delivered: boolean): Partial<CarrierResult> {
+  const party = (value: unknown, key: string) => (isRecord(value) ? clean(value[key], 200) : '');
+  const sender = party(payload.sender, 'name');
+  const receiver = party(payload.receiver, 'name');
+  const town = party(payload.receiver, 'city');
+  const country = countryCode(party(payload.receiver, 'countryCode'));
+  const weight = payload.weight;
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(typeof weight === 'number' && weight > 0 && weight <= 10_000 ? { weight_kg: weight } : {}),
+    // No reply has shown an estimate yet.
+    ...(delivered ? {} : unreadEstimates({ estimatedDeliveryDate: payload.estimatedDeliveryDate })),
+  };
+}
+
 /** Newest first; the tracker lists events oldest first. Ties keep the tracker's order. */
 function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
   return events.map((event, index) => ({ event, index, at: Date.parse(event.time as string) }))
@@ -112,8 +132,9 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
  * last-mile carrier's name, number and tracking link, and the events oldest first, each with
  * a code, an instant with its offset and, mostly, a wording.
  *
- * The sender, the recipient's masked name, postcode and town, the shop's order reference and
- * the weight are never read.
+ * The page shows the sender, the recipient's masked name, town and country and the weight in
+ * kilograms. The recipient's postcode, which it does not show, and the shop's order reference
+ * are never read.
  */
 export function parseCargomini(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCargominiNumber(raw);
@@ -134,7 +155,7 @@ export function parseCargomini(payload: unknown, raw: string): CarrierResult {
     return {
       status: languageStageStatus(status.stage), current_stage: status.stage, current_stage_source: 'carrier_map',
       provider_code: String(payload.status), last_status_text: status.label, last_update: null, expected_delivery: null,
-      ...facts, summary_only: true, events: [],
+      ...details(payload, status.stage === 'delivered'), ...facts, summary_only: true, events: [],
     };
   }
   // The newest event with a stage leads; the consignment's status stands in when none has one.
@@ -146,6 +167,7 @@ export function parseCargomini(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     expected_delivery: null,
+    ...details(payload, stage === 'delivered'),
     ...facts,
     events,
   };

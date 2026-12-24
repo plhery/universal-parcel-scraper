@@ -44,7 +44,8 @@ describe('CargoMini tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Teslim Edildi', last_update: '2025-11-07T12:05:57.637Z', expected_delivery: null,
-      delivery_tracking_number: PARTNER,
+      delivery_tracking_number: PARTNER, sender_name: 'shan xi ming lu dian zi shang wu you xian gong si UniMarket',
+      receiver_name: 'R***** N****', receiver_address: 'RECIPIENT TOWN', destination_country: 'TR', weight_kg: 0.63,
     });
     // Kolay Gelsin has no detection rule, so the number stays without a carrier.
     expect(result.delivery_carrier).toBeUndefined();
@@ -73,13 +74,17 @@ describe('CargoMini tracking adapter', () => {
     expect(back.events![0]).not.toHaveProperty('return_state');
   });
 
-  it('never reads the sender, the recipient, the postcode, the order reference or the weight', () => {
+  it('never reads the sender\'s town, the recipient\'s postcode or the order reference, and keeps an estimate unread', () => {
     const result = parseCargomini(edited((reply) => {
-      reply.receiver = { name: 'RECIPIENT NAME', postcode: '00000', city: 'RECIPIENT TOWN', countryCode: 'TR' };
+      reply.receiver = { name: 'R***** N****', postcode: '00000', city: 'RECIPIENT TOWN', countryCode: 'TR' };
       reply.sender = { name: 'SENDER NAME', city: 'SENDER TOWN', countryCode: 'CN' };
       reply.referenceNo = 'ORDER-REFERENCE';
     }), ITEM);
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|SENDER|00000|ORDER-REFERENCE|0\.63/);
+    expect(JSON.stringify(result)).not.toMatch(/SENDER TOWN|00000|ORDER-REFERENCE/);
+    const underWay = parseCargomini({ ...edited((reply) => { reply.events = []; reply.status = 4; }), estimatedDeliveryDate: '2025-11-09T00:00:00' }, ITEM);
+    expect(underWay).toMatchObject({ expected_delivery: null, unread_estimates: ['estimatedDeliveryDate'],
+      unread_estimate_values: { estimatedDeliveryDate: '2025-11-09T00:00:00' } });
+    expect(result).not.toHaveProperty('unread_estimates');
   });
 
   it('keeps events in time order whatever order the tracker lists them in', () => {
