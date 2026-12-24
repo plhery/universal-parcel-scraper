@@ -15,6 +15,7 @@ const NUMBER = /^\d{6,12}$/;
 // "2020-11-20 10:30:14": a scan's wall clock, without an offset.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 const NOT_FOUND = 'Brak zamówienia z podanym numerem listu przewozowego';
+const SIGNED = /^Przesyłka odebrana przez:\s*(.+)$/iu;
 const MAX_ROWS = 200;
 // Bot checks a firewall could put in place of the page. The page loads reCAPTCHA for its
 // separate driver-phone form, so the word alone is no sign of one.
@@ -76,6 +77,8 @@ export function parseCtlGroup(html: string, number: string): CarrierResult {
   if (!newest) throw new NoHistoryError(PROVIDER, 'CTL Group lists the waybill without scans', { reason: 'listed' });
 
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
+  // "Przesyłka odebrana przez: <name>", under the table of a delivered shipment.
+  const taken = stage === 'delivered' ? $('p').toArray().map((line) => SIGNED.exec(clean($(line).text(), 300))?.[1]).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -83,6 +86,7 @@ export function parseCtlGroup(html: string, number: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(taken ? { signed_by: clean(taken, 120) } : {}),
     events,
   };
 }

@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CtlGroupTracker, ctlGroupTrackingUrl, normalizeCtlGroupNumber, parseCtlGroup } from './adapter.js';
 import { ctlGroupStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -45,7 +46,7 @@ describe('CTL Group tracker', () => {
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('keeps a scan it cannot stage, each scan once, and never the name of who took the shipment', () => {
+  it('keeps a scan it cannot stage, each scan once, and who took the shipment', () => {
     // Invented: a scan in words the map does not know, the delivery repeated, and the signatory line.
     const page = delivered.replace('</table>', `<tr><td>2020-11-19 01:54:11</td><td>Kępno</td><td><strong>doręczona</strong></td></tr>
       <tr><td>2020-11-19 08:00:00</td><td>Kępno</td><td><strong>dokumenty zwrotne</strong></td></tr></table>
@@ -54,7 +55,9 @@ describe('CTL Group tracker', () => {
     expect(result.events).toHaveLength(8);
     expect(result.events![0]).toEqual({ local_time: '2020-11-19T08:00:00', description: 'dokumenty zwrotne', location: 'Kępno' });
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'dokumenty zwrotne' });
-    expect(JSON.stringify(result)).not.toContain('Recipient Name');
+    expect(result.signed_by).toBe('Recipient Name');
+    expect(viewerText(result)).not.toContain('Recipient Name');
+    expect(parseCtlGroup(delivered, NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('answers only for the waybill asked', () => {

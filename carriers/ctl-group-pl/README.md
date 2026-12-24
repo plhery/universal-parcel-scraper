@@ -20,7 +20,7 @@ car parts, engines and other bulky items, on its own tracker.
 - The table gives each scan's wall clock without an offset, so events keep `local_time`.
 - The page loads reCAPTCHA for a separate form, so the word "captcha" alone does not mark
   a bot check.
-- Under a delivered shipment the page names the person who took it. The parser does not read it.
+- Under a delivered shipment the page names the person who took it.
 
 ## Limitations
 
