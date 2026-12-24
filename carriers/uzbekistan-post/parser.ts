@@ -1,6 +1,7 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -73,7 +74,7 @@ function wallClock(digits: string | undefined): DateTime {
   return parsed;
 }
 
-interface Scan { event: CarrierEvent; order: number; signer?: string }
+interface Scan { event: CarrierEvent; order: number; signer?: string; courier?: NamedCourier }
 
 /**
  * A scan from Uzbekistan Post's delivery system. Its `date` is an instant in
@@ -100,7 +101,8 @@ function shipoxScan(row: unknown): Scan {
   // The postman of a round or of a failed attempt, and a comment that says more than the wording.
   const driver = isRecord(row.driver) && COURIER_STAGES.has(staged?.stage ?? '') ? row.driver : {};
   const comment = clean(row.comment_ru, 300) || clean(row.comment_eng, 300);
-  const note = [comment === wording ? '' : comment, clean(driver.name, 80), clean(driver.phone, 32)].filter(Boolean).join(', ');
+  const [name, phone] = [clean(driver.name, 80), clean(driver.phone, 32)];
+  const note = [comment === wording ? '' : comment, name, phone].filter(Boolean).join(', ');
   const description = note ? `${wording} (${note})` : wording;
   const event: CarrierEvent = {
     time: (external ? instant : instant.setZone(ZONE)).toISO({ suppressMilliseconds: true })!,
@@ -110,7 +112,7 @@ function shipoxScan(row: unknown): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(code === 'returning_to_origin' ? { return_state: 'under_way' as const } : {}),
   };
-  return { event, order: DateTime.fromISO(raw).toMillis() };
+  return { event, order: DateTime.fromISO(raw).toMillis(), ...(name || phone ? { courier: { ...(name ? { name } : {}), ...(phone ? { phone } : {}) } } : {}) };
 }
 
 /** An office's name with its postcode last: "Примерск ОПС - Примерск - 999999" becomes "Примерск ОПС - Примерск, 999999". */
@@ -187,7 +189,7 @@ function scansOf(rows: unknown, read: (row: unknown) => Scan): Scan[] {
   return scans;
 }
 
-function resultOf(scans: Scan[], destination: string, address: string, truncated: boolean): CarrierResult {
+function resultOf(scans: Scan[], destination: string, details: Pick<CarrierResult, 'receiver_address' | 'weight_kg'>, truncated: boolean): CarrierResult {
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
@@ -206,7 +208,9 @@ function resultOf(scans: Scan[], destination: string, address: string, truncated
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
-    ...(address ? { receiver_address: address } : {}),
+    ...details,
+    // The round of an item that went back is its sender's.
+    ...(stage === 'returned' ? {} : courierFields(scans.map(({ courier }) => courier))),
     ...(truncated ? { history_truncated: true } : {}),
     events,
   };
@@ -247,7 +251,7 @@ function parseShipox(payload: Record<string, unknown>, number: string): CarrierR
   const { list, total } = history.data;
   const scans = scansOf(list, shipoxScan);
   const truncated = typeof total === 'number' && Array.isArray(list) && total > list.length;
-  return resultOf(scans, destination.country, destination.address, truncated);
+  return resultOf(scans, destination.country, destination.address ? { receiver_address: destination.address } : {}, truncated);
 }
 
 /**
@@ -269,7 +273,9 @@ function parseIps(payload: unknown[], number: string): CarrierResult {
   if (id && !sameItem(id, number)) throw new SchemaError(PROVIDER, 'Uzbekistan Post answered for a different item');
   const events = part(info, 'Events');
   const rows = scanned ? events.TMailitemEventScanning : events.TMailitemEventEDI;
-  return resultOf(scansOf(rows ?? [], ipsScan), text(part(info, 'DestCountry'), 'Code', 8), '', false);
+  const weight = info.Weight;
+  return resultOf(scansOf(rows ?? [], ipsScan), text(part(info, 'DestCountry'), 'Code', 8),
+    typeof weight === 'number' && weight > 0 && weight < 1000 ? { weight_kg: weight } : {}, false);
 }
 
 /** The reply of the tracking page's `GET /api/v1/public/test/{number}/` for one item. */

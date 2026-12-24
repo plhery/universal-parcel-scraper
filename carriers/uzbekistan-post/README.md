@@ -35,9 +35,10 @@ the lookup its tracking page at uz.post makes.
   Russian name, else its IPS name, with the reason customs kept the item or a delivery failed.
 - The adapter reads the Russian wordings, as the Russian page shows them. Office names carry a
   postcode, which ends the location. A round's or a failed attempt's postman, name and phone, and
-  a comment that says more than the wording follow it in brackets. The item's destination is
-  `receiver_address`, and the signatory of an IPS delivery `signed_by`. Positions and the sender's
-  address are not read.
+  a comment that says more than the wording follow it in brackets; the newest postman is also the
+  courier. The item's destination is `receiver_address`, and the signatory of an IPS delivery
+  `signed_by`; IPS also gives the weight in kilograms. Positions and the sender's address are not
+  read.
 - The reply's `gdeposilka` part, scans an aggregator relays from other carriers, is not read.
 
 ## Limitations

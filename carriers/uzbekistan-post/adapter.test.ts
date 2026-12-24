@@ -9,6 +9,7 @@ import { adapter, UZBEKISTAN_POST_API, UzbekistanPostTracker, uzbekistanPostLook
 import { normalizeUzbekistanPostNumber, parseUzbekistanPost } from './parser.js';
 import { statusMap, uzbekistanPostMappedStage, uzbekistanPostStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'ZZ000000014UZ';
 const IN_TRANSIT = 'ZZ000000028UZ';
@@ -92,6 +93,8 @@ describe('Uzbekistan Post tracking adapter', () => {
     const noted = parseUzbekistanPost(edited(() => shipox('in-transit'), payload => { list(payload)[2]!.comment_ru = 'Нет номера дома'; }), IN_TRANSIT);
     expect(noted.events![2]).toMatchObject({ description: 'Адрес не полный (Нет номера дома)', stage: 'exception' });
     expect(JSON.stringify(result)).not.toMatch(/40\.2|ROLE_DRIVER|SIMPLE/);
+    expect(result).toMatchObject({ courier_name: 'Sample Courier', courier_phone: '900000000' });
+    expect(viewerText(result)).not.toMatch(/Sample Courier|900000000/);
   });
 
   it('reads mail from abroad, keeping the copied scans of the sending post on their UTC instants without an office', () => {
@@ -120,7 +123,7 @@ describe('Uzbekistan Post tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(text('ems')));
     const result = await carrier(fetcher).track({ number: EMS });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Доставка отправления',
-      last_update: '2026-09-09T10:15:00+05:00', delivered_at: '2026-09-09T10:15:00+05:00', destination_country: 'UZ' });
+      last_update: '2026-09-09T10:15:00+05:00', delivered_at: '2026-09-09T10:15:00+05:00', destination_country: 'UZ', weight_kg: 0.5 });
     expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-09-09T10:15:00+05:00', 'SINOV EMS', 'Доставка отправления', '37', 'delivered'],
       ['2026-09-08T11:06:50+05:00', 'SINOV EMS', 'Отправлено в отделение доставки', '32', 'in_transit'],
