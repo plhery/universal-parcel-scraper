@@ -86,6 +86,7 @@
       "isPhoneNumber",
       "isPlaceholderNumber",
       "isPlanzerSharedTrackingNumber",
+      "isRequestAnswered",
       "isSheinPackageNumber",
       "isValidCorreosSpainCheckLetter",
       "isValidCpf",

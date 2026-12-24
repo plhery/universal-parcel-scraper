@@ -19,6 +19,7 @@ export type { ClassifiedWording } from './wording.js';
 export { recipientAction, RECIPIENT_ACTIONS } from './action.js';
 export { isAddressProblem } from './address.js';
 export { isAppointmentNeeded } from './appointment.js';
+export { isRequestAnswered } from './answered.js';
 export { hasPrivateDeliveryDetails, holdsCollectionCode } from './private.js';
 export type { RecipientAction } from './action.js';
 

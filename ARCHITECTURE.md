@@ -426,7 +426,10 @@ still holds the parcel, read from a list of whole wordings the same way
 from the recipient, others from the sender only, which no scan says, so a consumer tells the reader what works at that
 carrier. A scan's `appointment_needed` says that the parcel waits until its recipient books a day for the delivery
 ([core/status/appointment.ts](core/status/appointment.ts)); a missed delivery whose next round comes by itself sets
-nothing, even where the carrier offers another day. Neither is set on a scan of the way back.
+nothing, even where the carrier offers another day. Neither is set on a scan of the way back. A consumer that keeps
+showing either over later scans can drop it at a scan `isRequestAnswered`
+([core/status/answered.ts](core/status/answered.ts)) recognizes: the carrier has the address, the day or the
+instruction it waited for.
 
 Scans dated alike, to the second or by the same day alone, carry `tie_order`, their place among
 them from the oldest: a carrier lists two scans of one second in the order they happened, which
