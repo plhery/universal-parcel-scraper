@@ -67,9 +67,10 @@ describe('SLGTrax HTTP adapter', () => {
     ]);
     expect(result.events![2]).toMatchObject({ description: 'Shipment - Delivery Unsuccessful: Consignee Unavailable' });
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.location && !event.local_time)).toBe(true);
-    const rest = { ...result, receiver_name: undefined, receiver_address: undefined };
+    expect(result).toMatchObject({ sender_name: 'Sample Store' });
+    const rest = { ...result, sender_name: undefined, receiver_name: undefined, receiver_address: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/Sample (?:Store|Person|Street|Goods|item)|House 0|Other City|Sample City|SMPL|000000000000|900001/);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Store|Goods|item)|Sample City|SMPL|000000000000|900001/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Goods|item)|Sample City|SMPL|000000000000|900001/);
     // An address that already ends with the city does not repeat it.
     const reply = fixture('delivered') as unknown as { details: Record<string, { consignee: Record<string, unknown> }> };
     Object.values(reply.details)[0]!.consignee.destination = 'Sample Town';

@@ -35,8 +35,9 @@ on slgtrax.com makes.
   `Shipment - Arrived at Origin`, the first scan of a parcel dropped at an office.
 - A failed attempt's `status_reason` follows its status in the description, without phone
   numbers or amounts to collect.
-- The consignee's name is `receiver_name`, and their address, with the destination city on the
-  next line, is `receiver_address`. The shipper, the phones and the order details are not kept.
+- The shipper, usually a shop, is `sender_name`, the consignee's name is `receiver_name`, and
+  their address, with the destination city on the next line, is `receiver_address`. The phones and
+  the order details, a weight without its unit included, are not kept.
 
 ## Limitations
 
