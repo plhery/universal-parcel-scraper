@@ -130,7 +130,8 @@
           "time": "2026-01-02T12:00:00+05:30",
           "stage": "in_transit"
         }
-      ]
+      ],
+      "receiver_address": "Example Town"
     }
   },
   "delhivery/delivered.json/": {
@@ -576,7 +577,9 @@
           "time_zone": "Asia/Singapore",
           "time_zone_basis": "carrier"
         }
-      ]
+      ],
+      "receiver_name": "Ann Example",
+      "service_name": "Speedpost Economy International - R"
     }
   },
   "korea-post/delivered.html/": {
@@ -1151,7 +1154,9 @@
           "location": "Example origin depot",
           "stage": "accepted"
         }
-      ]
+      ],
+      "courier_name": "Private synthetic courier",
+      "courier_phone": "13000000000"
     }
   },
   "correios-br/delivered.json/": {
@@ -2104,7 +2109,11 @@
           "description": "Shipment information received",
           "stage": "registered"
         }
-      ]
+      ],
+      "piece_numbers": [
+        "RR000000005NO"
+      ],
+      "shipment_number": "00000000000000001"
     }
   },
   "estafeta/delivered-lookup.html/": {
@@ -2467,7 +2476,8 @@
           "time_zone": "Europe/Madrid",
           "time_zone_basis": "carrier"
         }
-      ]
+      ],
+      "delivery_note": "JOHN EXAMPLE, 2B"
     }
   },
   "brt/history.html/": {
