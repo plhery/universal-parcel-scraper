@@ -81,12 +81,15 @@ export function parseTracking(body: string, serial: string): CarrierResult {
     }];
   }).sort((first, second) => second.local_time.localeCompare(first.local_time));
 
+  // The waybill's own line gives the weight its unit: "MAWB 157-… CDG-NBO 1 Pcs 66.4 Kgs 0.36 MC".
+  const weight = Number(typeof record.shipmentInfo === 'string' && /\b\d+ Pcs (\d{1,7}(?:\.\d{1,3})?) Kgs\b/.exec(record.shipmentInfo)?.[1]);
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Qatar Airways Cargo listed the shipment without dated movements', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(weight > 0 && { weight_kg: weight }), events,
   };
 }

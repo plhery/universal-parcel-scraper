@@ -1,0 +1,3 @@
+{
+  "actions[].returnValue.returnValue.cargoTrackingSOs[].cargoTrackingMvtStausList[].movementDetails": "The movement in words, whose code is read and put in words."
+}

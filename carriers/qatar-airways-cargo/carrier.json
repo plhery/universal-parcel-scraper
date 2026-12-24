@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://www.qrcargo.com/s/track-your-shipment",
@@ -46,11 +47,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "flight",
-      "weight",
       "pieces"
     ],
     "unavailable": [],

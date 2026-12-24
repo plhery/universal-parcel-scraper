@@ -30,10 +30,15 @@ it('looks up the exact master air waybill with the public page context', async (
       awbs: [{ documentType: 'MAWB', documentPrefix: '157', documentNumber: serial }],
     } },
   }] });
-  expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'Notified consignee', last_update_local: '2023-01-26T02:25' });
+  expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'Notified consignee', last_update_local: '2023-01-26T02:25', weight_kg: 66.4 });
   expect(result.events).toHaveLength(9);
   expect(result.events?.[0]).toMatchObject({ provider_code: 'NFD', location: 'NBO', stage: 'in_transit' });
   expect(result.events?.at(-1)).toMatchObject({ provider_code: 'RCS', location: 'CDG', stage: 'accepted' });
+});
+
+it('gives no weight without its unit', () => {
+  for (const line of [' Kgs', '66.4'].map((part) => history.replace(part, ''))) expect(parseTracking(line, serial)).not.toHaveProperty('weight_kg');
+  expect(parseTracking(history.replace('66.4 Kgs', '0 Kgs'), serial)).not.toHaveProperty('weight_kg');
 });
 
 it('rejects empty results and a different air waybill', () => {
