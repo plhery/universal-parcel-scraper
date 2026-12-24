@@ -1,0 +1,12 @@
+{
+  "cod": "The money to collect at the delivery, for which a result has no field.",
+  "currency": "The currency of prices a result has no field for.",
+  "dates[]": "A changed reply made up by a test.",
+  "debt": "What is still to pay for the transport, for which a result has no field.",
+  "organizationId": "The key of the firm's branch.",
+  "payer": "Who pays for the transport, whom nothing says to be the recipient.",
+  "payerId": "The key of who pays for the transport.",
+  "price": "The price of the transport, for which a result has no field.",
+  "status.message[]": "A changed reply made up by a test.",
+  "yourID": "The customer's reference."
+}

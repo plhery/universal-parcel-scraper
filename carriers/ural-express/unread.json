@@ -1,0 +1,10 @@
+{
+  "data[].displaySupplierName": "The firm's own name.",
+  "data[].mailNo": "The marketplace's number for the order.",
+  "data[].tracks[].fromCountry": "The country of origin, for which a result has no field.",
+  "data[].tracks[].id": "The row's record key.",
+  "data[].tracks[].location[]": "A changed reply made up by a test.",
+  "data[].tracks[].statusSort": "The row's place in the list.",
+  "message": "The service's words for its answer, whose code is read.",
+  "traceId": "Names the request in the service's logs."
+}

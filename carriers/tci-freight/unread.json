@@ -1,0 +1,7 @@
+{
+  "POD_IMG": "The picture that proves the delivery.",
+  "disInfo2[].LORRY_REGIS_NO": "The number plate of the lorry.",
+  "shipmentTrackingS1_DATAs[].BKG_DATE": "The day the consignment was booked, for which a result has no field.",
+  "shipmentTrackingS2_DATAs[].CSH_NUMBER": "A contact number, without whose it is.",
+  "shipmentTrackingS4_DATAs[].LIST_ORDER": "The clock the rows are sorted by, which is not said to be the scan's own."
+}

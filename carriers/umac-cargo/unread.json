@@ -1,0 +1,5 @@
+{
+  "currentStatus.dateDisplay": "The newest event's day in words; its date is read.",
+  "events[].dateDisplay": "The event's day in words; its date is read.",
+  "version": "The version of the service."
+}

@@ -1,0 +1,6 @@
+{
+  "code": "The HTTP status again.",
+  "data.order_info.order_id": "The shop's reference for the order.",
+  "data.shipment.ship_status": "A state that can stay behind the newest scan, which is read instead.",
+  "message": "The words for a number the feed does not hold, whose status is read."
+}

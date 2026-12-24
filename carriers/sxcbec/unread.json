@@ -1,0 +1,4 @@
+{
+  "data[].Detail[].track_code": "The code of a row whose wording is read; the platform publishes no list of its codes.",
+  "msg": "The service's words for its answer, whose code is read."
+}

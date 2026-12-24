@@ -1,0 +1,7 @@
+{
+  "data[].list[].addadmin": "The member of staff who entered the row.",
+  "data[].order.addtime": "When the order was entered.",
+  "data[].order.nums": "How many pieces the order has, for which a result has no field.",
+  "data[].order.rk_time": "When the order came into the warehouse.",
+  "data[].order.tiji": "The order's volume, for which a result has no field."
+}

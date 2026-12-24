@@ -1,0 +1,7 @@
+{
+  "[].shipment.createdAt": "When the shipment's record was made.",
+  "[].shipment.events[].id": "The row's record key.",
+  "[].shipment.events[].location.subregion": "The district of an event whose town is read.",
+  "[].shipment.origin.*": "Where the shipment leaves from, for which a result has no field.",
+  "[].shipment.status.*": "The newest event again."
+}

@@ -1,0 +1,4 @@
+{
+  "[].E_ENC_AGENCIA_DESTINO": "The branch the parcel goes to; nothing says that the recipient collects it there.",
+  "[].E_ENC_AGENCIA_ORIGEN": "The branch the parcel was sent from, for which a result has no field."
+}

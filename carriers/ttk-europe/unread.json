@@ -1,0 +1,6 @@
+{
+  "data[].id": "The parcel's record key.",
+  "data[].idcard_check": "Whether the recipient's identity card was checked.",
+  "data[].mail_num": "The number the parcel was sent under, read when `related_mail` is empty.",
+  "data[].status": "The part of the trip the parcel is on, which the rows tell."
+}

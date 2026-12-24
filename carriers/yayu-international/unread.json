@@ -1,0 +1,5 @@
+{
+  "Msg": "The service's words for its answer, whose code is read.",
+  "Total": "How many rows the reply holds.",
+  "totalPage": "How many pages of rows there are."
+}
