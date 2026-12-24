@@ -9,8 +9,9 @@ const row = (overrides: Row = {}): Row => ({ trackingNumber: NUMBER, trackTime: 
   trackAddress: 'Los Angeles, CA', remarks: 'Arrived at the sorting center', ...overrides });
 const answer = (list: unknown[]) => ({ success: true, code: 200, message: 'ok', data: { type: 1, list,
   trackFiles: [{ trackingNumber: NUMBER, path: 'PRIVATE proof' }],
-  trackAddress: { senderInfo: [{ trackingNumber: NUMBER, osaCity: 'PRIVATE sender city' }], receiverInfo: [{ trackingNumber: NUMBER, oraCity: 'PRIVATE recipient city' }] },
-  sizeAndWeight: [{ trackingNumber: NUMBER, ordersWeight: 9, weightUnit: 'lb' }] } });
+  trackAddress: { senderInfo: [{ trackingNumber: NUMBER, osaCity: 'PRIVATE sender city' }], receiverInfo: [{ trackingNumber: NUMBER, oraCity: 'Example Town' }] },
+  sizeAndWeight: [{ trackingNumber: 'WPG0000000002', ordersWeight: 1, weightUnit: 'lb' },
+    { trackingNumber: NUMBER, ordersLength: 40, ordersWidth: 20, ordersHeight: '10', sizeUnit: 'in', ordersWeight: 9, weightUnit: 'lb' }] } });
 const scans = [
   row({ trackTime: '2026-03-13 09:05:00', trackAddress: '123 Private Street, Pasadena, CA 91101', remarks: 'Delivered', nodeCode: 'Delivered' }),
   row({ trackTime: '2026-03-13 07:10', trackAddress: 'Los Angeles, CA 90001', remarks: 'Out for delivery' }),
@@ -19,7 +20,7 @@ const scans = [
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null, userAgent: 'SyntheticHost/1.0' });
 
 describe('WP Ground tracking', () => {
-  it('reads the scans as wall clocks with their places, and nothing about the people or the parcel', () => {
+  it('reads the scans as wall clocks with their places, the destination city, the weight and the size', () => {
     const result = parseWpGround(answer(scans), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
       last_update: null, last_update_local: '2026-03-13T09:05:00' });
@@ -30,7 +31,12 @@ describe('WP Ground tracking', () => {
       { local_time: '2026-03-12T14:30:52', description: 'Arrived at the sorting center', provider_code: 'Synthetic node', location: 'Los Angeles, CA',
         stage: expect.any(String), stage_source: expect.any(String) },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Private|91101|90001|weight/);
+    expect(result).toMatchObject({ receiver_address: 'Example Town', weight_kg: 4.082, dimensions_text: '101.6 × 50.8 × 25.4 cm' });
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Private|91101|90001/);
+    const unitless = answer(scans);
+    Object.assign(unitless.data.sizeAndWeight[1]!, { weightUnit: '', sizeUnit: 'x' });
+    expect(parseWpGround(unitless, NUMBER)).not.toHaveProperty('weight_kg');
+    expect(parseWpGround(unitless, NUMBER)).not.toHaveProperty('dimensions_text');
   });
 
   it('takes an empty list as the tracker\'s "No Data", and only the requested number\'s rows', () => {

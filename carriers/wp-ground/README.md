@@ -25,8 +25,9 @@ keep their failure kinds.
 - Row clocks name no zone. They are kept as wall clocks, which Node lookups date on a deduced zone
   ([clocks](../../places/README.md#clocks)), the row's place first. Rows whose places all give a zone are ordered by instant across zones, others by wall clock.
 - A row's address loses its postcode; an address that still holds a number is a street's and is left
-  out. Sender and recipient cities, proof-of-delivery photos, the recipient-name check that opens
-  them, sizes and weights are never read.
+  out. The recipient's city, the weight and the size the page shows are read, the last two in the
+  unit the reply names. The sender's city, proof-of-delivery photos and the recipient-name check
+  that opens them are never read.
 
 ## Numbers
 

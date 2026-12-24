@@ -36,15 +36,36 @@ function wallClock(value: unknown): string | null {
   return null;
 }
 
+const POUNDS_TO_KG = 0.453_592_37, INCHES_TO_CM = 2.54;
+const amount = (value: unknown): number => {
+  const read = Number(typeof value === 'number' ? value : text(value, 16) || Number.NaN);
+  return Number.isFinite(read) && read > 0 ? read : 0;
+};
+
+/** The destination city, the weight and the size the page shows beside the scans, each list's entry named by the number. */
+function parcelFields(data: Row, number: string): Pick<CarrierResult, 'receiver_address' | 'weight_kg' | 'dimensions_text'> {
+  const own = (list: unknown): Row => (Array.isArray(list) ? list as unknown[] : []).find((row): row is Row => Boolean(row) && typeof row === 'object'
+    && normalizeTrackingNumber(text((row as Row).trackingNumber, 64)) === number) ?? {};
+  const parties = data.trackAddress && typeof data.trackAddress === 'object' ? data.trackAddress as Row : {};
+  const town = text(own(parties.receiverInfo).oraCity, 120);
+  const parcel = own(data.sizeAndWeight);
+  const weightUnit = text(parcel.weightUnit, 8).toLowerCase(), sizeUnit = text(parcel.sizeUnit, 8).toLowerCase();
+  const kilograms = amount(parcel.ordersWeight) * (/^lbs?$/.test(weightUnit) ? POUNDS_TO_KG : /^kgs?$/.test(weightUnit) ? 1 : 0);
+  const toCm = /^(?:in|inch|inches)$/.test(sizeUnit) ? INCHES_TO_CM : sizeUnit === 'cm' ? 1 : 0;
+  const sides = [parcel.ordersLength, parcel.ordersWidth, parcel.ordersHeight].map(side => Math.round(amount(side) * toCm * 10) / 10);
+  return { ...(town ? { receiver_address: town } : {}), ...(kilograms ? { weight_kg: Math.round(kilograms * 1000) / 1000 } : {}),
+    ...(sides.every(Boolean) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
+}
+
 /**
  * The tracker's answer to `trackQuery` for one number. Its rows carry the number they belong to;
- * an empty list is the tracker's own "No Data". Recipient and sender cities, proof-of-delivery
- * files, sizes and weights are never read.
+ * an empty list is the tracker's own "No Data". The sender's city and the proof-of-delivery files
+ * are never read.
  */
 export function parseWpGround(body: unknown, raw: string): CarrierResult {
   const number = wpGroundNumber(raw);
   if (!body || typeof body !== 'object') throw new SchemaError(PROVIDER, 'WP Ground returned no tracking answer');
-  const answer = body as { success?: unknown; data?: { list?: unknown } };
+  const answer = body as { success?: unknown; data?: Row };
   if (answer.success !== true) throw new IndeterminateError(PROVIDER, 'WP Ground refused the lookup');
   const list = answer.data?.list;
   if (!Array.isArray(list) || list.length > 500) throw new SchemaError(PROVIDER, 'WP Ground returned no scan list');
@@ -86,6 +107,6 @@ export function parseWpGround(body: unknown, raw: string): CarrierResult {
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time,
     ...(events.length > 100 ? { history_truncated: true } : {}),
-    expected_delivery: null, events: events.slice(0, 100),
+    expected_delivery: null, ...parcelFields(answer.data!, number), events: events.slice(0, 100),
   };
 }
