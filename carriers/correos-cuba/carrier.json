@@ -45,11 +45,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [
       "origin_country",
-      "destination_country",
       "progress_rail"
     ],
     "unavailable": [

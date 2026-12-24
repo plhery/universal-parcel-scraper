@@ -30,9 +30,10 @@ zone and stay local.
 `www.correos.cu` answers only Cuban networks; elsewhere every lookup fails.
 
 A code with no scans this year or last gets the same empty answer as one the tracker never saw,
-so it is a `NoHistoryError`, inconclusive rather than not-found. The countries above the history
-are in Spanish and do not always name both ends, and the progress rail repeats the states, so
-neither is kept. The page's hint about ten-digit DHL numbers is not supported.
+so it is a `NoHistoryError`, inconclusive rather than not-found. The country above the history
+that an item goes to is its destination, blank for an item from abroad; the one it comes from and the
+progress rail, which repeats the states, are not kept. The page's hint about ten-digit DHL numbers is
+not supported.
 
 ## Numbers
 

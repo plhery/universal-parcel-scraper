@@ -78,7 +78,9 @@ describe('Correos de Cuba tracking adapter', () => {
     expect(result.events!.at(-1)).toEqual({ local_time: '2026-04-27T11:34:36', location: 'Sample Pueblo (P)', description: 'IMPUESTO',
       stage: 'accepted', stage_source: 'carrier_map' });
     const exported = parseCorreosCuba(json('export'), OWN);
-    expect(exported).toMatchObject({ current_stage: 'customs', last_status_text: 'ENTREGADO A ADUANA' });
+    expect(exported).toMatchObject({ current_stage: 'customs', last_status_text: 'ENTREGADO A ADUANA', destination_country: 'BR' });
+    // A country the reader does not know keeps its name.
+    expect(parseCorreosCuba({ ...json('export'), p_destino: 'ATLANTIDA' }, OWN)).toMatchObject({ destination_country_name: 'ATLANTIDA' });
     expect(exported.events![0]!.location).toBe('BRASIL');
     expect(exported.events![1]!.location).toBe('Oficina Cambio Internacional');
   });

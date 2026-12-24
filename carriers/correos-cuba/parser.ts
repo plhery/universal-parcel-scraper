@@ -3,7 +3,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { correosCubaStage } from './status.js';
@@ -76,8 +76,9 @@ function text(value: unknown, maxLength: number): string {
  * with a state, a date, the office it left and the one it went to, and the
  * countries and progress rail the page shows above them. The tracker matches
  * the whole code, in the year asked and the one before, and its reply does
- * not repeat the code. It answers a code it holds nothing for in those years
- * with no scans and no error, so an empty history is inconclusive.
+ * not repeat the code. The country an item leaves Cuba for is its destination.
+ * It answers a code it holds nothing for in those years with no scans and no
+ * error, so an empty history is inconclusive.
  */
 export function parseCorreosCuba(payload: unknown, rawNumber: string): CarrierResult {
   normalizeCorreosCubaNumber(rawNumber);
@@ -88,7 +89,9 @@ export function parseCorreosCuba(payload: unknown, rawNumber: string): CarrierRe
     if (clean(payload.error, 200)) throw new IndeterminateError(PROVIDER, 'Correos de Cuba refused the lookup');
     throw new NoHistoryError(PROVIDER, 'Correos de Cuba holds no scans for the item this year or last');
   }
+  // In Spanish, "BRASIL"; blank for an item from abroad.
   const country = text(payload.p_destino, 80);
+  const iso = countryCode(country);
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   for (const row of payload.datos) {
@@ -121,6 +124,7 @@ export function parseCorreosCuba(payload: unknown, rawNumber: string): CarrierRe
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
     events,
   };
 }
