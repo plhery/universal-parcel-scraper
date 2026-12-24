@@ -28,7 +28,8 @@ lists them on a public query page at hjwl.ltd. Tracked through the service that 
 - The status is kept as the scan's code and sets the stage through `statuses.json`; the message is the wording.
   A status the map does not know goes through the shared wording rules, then the message.
 - Messages are typed by hand, so a courier's name and phone, a signatory or any other contact is taken out of the
-  wording; a message left empty shows the status.
+  wording; a message left empty shows the status. The courier of the round with their phone, who signed and the
+  point that holds the parcel are result fields.
 - Places are only in the messages' words, so no node has a location.
 
 ## Limitations

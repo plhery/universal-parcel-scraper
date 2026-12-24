@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HJWL_API, HJWL_SITE, HjwlTracker, hjwlLookupUrl } from './adapter.js';
 import { hjwlWording, normalizeHjwlNumber, parseHjwl } from './parser.js';
 import { hjwlStage, statusMap } from './status.js';
@@ -68,7 +69,16 @@ describe('HJWL tracking lookup', () => {
     expect(early).toMatchObject({ last_update: null, last_update_local: '2023-06-14T17:22:11' });
   });
 
-  it('keeps no courier\'s name or phone, signatory or other contact from a message', () => {
+  it('reads the courier of the round, who signed and the pickup point from the messages', () => {
+    const named = withNodes((node, index) => (index === 5 ? { ...node, message: '快件已由王五签收' }
+      : index === 4 ? { ...node, message: '快递员张三，联系电话13800000000正在派送' } : index === 0 ? { ...node, message: '快件已被快递员李四，联系电话13900000000揽收' } : node));
+    const result = parseHjwl(named, NUMBER, READ_AT);
+    expect(result).toMatchObject({ signed_by: '王五', courier_name: '张三', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|王五|13[89]0{8}/);
+    expect(parseHjwl(json('delivered'), NUMBER, READ_AT)).not.toHaveProperty('courier_name');
+  });
+
+  it('keeps no courier\'s name or phone, signatory or other contact in a scan\'s words', () => {
     expect(hjwlWording('快件已被快递员张三，联系电话13800000000揽收')).toBe('快件已被快递员揽收');
     expect(hjwlWording('快件已签收，签收人：本人')).toBe('快件已签收');
     expect(hjwlWording('快件正在派送中，电话 0311-87654321')).toBe('快件正在派送中');

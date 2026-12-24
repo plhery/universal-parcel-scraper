@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -74,7 +75,8 @@ function wallClock(value: unknown): string {
  * nodes oldest first, each the number, a short status, a message and `createTime`. Every
  * node must be the whole number asked: a reply with another number's node is refused, since
  * a service that ignored the number would list every parcel's nodes. The operator enters
- * each node by hand with its clock, which has no zone and is dated on China's clock.
+ * each node by hand with its clock, which has no zone and is dated on China's clock; the
+ * courier, the signatory and the pickup point a message names are fields of the result.
  */
 export function parseHjwl(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeHjwlNumber(raw);
@@ -90,25 +92,29 @@ export function parseHjwl(payload: unknown, raw: string, readAt = Date.now()): C
 
   const seen = new Set<string>();
   const rows: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, node] of (payload.data as unknown[]).entries()) {
     if (!isRecord(node) || typeof node.number !== 'string') throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid node`);
     if (normalizeTrackingNumber(node.number) !== number) throw new SchemaError(PROVIDER, `${PROVIDER} answered with another number's node`);
     const local = wallClock(node.createTime);
     const status = text(node.status, 40);
-    const description = hjwlWording(text(node.message, 300)) || status;
+    const message = text(node.message, 300);
+    const description = hjwlWording(message) || status;
     if (!description) continue;
     const key = JSON.stringify([local, status, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: ZONE }));
     const staged = hjwlStage(status, description);
-    rows.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, description,
       ...(status ? { provider_code: status } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, message);
+    rows.push({ local, index, event });
   }
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   // Newest first; nodes at one clock keep the reply's order, which lists the newer last.
@@ -124,6 +130,7 @@ export function parseHjwl(payload: unknown, raw: string, readAt = Date.now()): C
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
