@@ -56,7 +56,9 @@
       "history",
       "location",
       "provider_code",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "delivery_instructions"
     ],
     "discarded": [
       "sender_name",
@@ -64,8 +66,6 @@
       "recipient_address",
       "eta_window",
       "pickup_point",
-      "signatory",
-      "delivery_instructions",
       "delivery_options"
     ],
     "unavailable": [

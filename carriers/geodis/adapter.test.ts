@@ -13,6 +13,7 @@ import {
   parseGeodisTrackingResponse,
 } from './adapter.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { classifyStatus, statusMap } from './status.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -139,6 +140,20 @@ describe('GEODIS response normalization', () => {
     for (const privateValue of PRIVATE_PLACEHOLDERS) {
       expect(serialized).not.toContain(privateValue);
     }
+  });
+
+  it('reads the whole delivery address and its country where the reply gives them, for the owner alone', () => {
+    const reply = (destinataire: unknown) => parseGeodisTrackingResponse(successPayload({ destinataire }), OFFICIAL_SYNTHETIC_NUMBER);
+    const full = reply({
+      nom: 'Jane Exemple', adresse1: "1 rue de l'Exemple", adresse2: 'Bâtiment B', codePostal: '99999', ville: 'EXEMPLEVILLE',
+      pays: { code: 'FR', libelle: 'France' }, telephoneMobile: 'PRIVATE PHONE',
+    });
+    expect(full).toMatchObject({ receiver_address: "1 rue de l'Exemple, Bâtiment B\n99999 EXEMPLEVILLE", destination_country: 'FR' });
+    for (const detail of ['Jane Exemple', "rue de l'Exemple", 'Bâtiment B', 'EXEMPLEVILLE']) expect(viewerText(full)).not.toContain(detail);
+    expect(JSON.stringify(full)).not.toContain('PRIVATE PHONE');
+    // An anonymous reply leaves the block empty.
+    const empty = reply({ nom: null, adresse1: null, adresse2: null, codePostal: null, ville: null, pays: { code: null, libelle: null } });
+    for (const field of ['receiver_name', 'receiver_address', 'destination_country']) expect(empty).not.toHaveProperty(field);
   });
 
   it('keeps the stage of the wording whatever the information beside it says', () => {

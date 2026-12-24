@@ -16,6 +16,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { openSlot, windowEstimate } from '../../core/result/window.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { Stage } from '../../generated/catalog.js';
@@ -204,10 +205,15 @@ function senderName(content: JsonObject): string {
   return isRecord(content.expediteur) ? clean(content.expediteur.nom, 120) : '';
 }
 
-/** The recipient's name and the street of the delivery address. */
-function recipient(content: JsonObject): { name: string; address: string } {
+/** The recipient's name, and the delivery address and country as the page prints them. */
+function recipient(content: JsonObject): { name: string; address: string; country: string } {
   const block = isRecord(content.destinataire) ? content.destinataire : {};
-  return { name: clean(block.nom, 120), address: clean(block.adresse1, 200) };
+  const join = (parts: unknown[], separator: string) => parts.map((part) => clean(part, 200)).filter(Boolean).join(separator);
+  return {
+    name: clean(block.nom, 120),
+    address: join([join([block.adresse1, block.adresse2], ', '), join([block.codePostal, block.ville], ' ')], '\n'),
+    country: isRecord(block.pays) ? countryCode(block.pays.code) ?? '' : '',
+  };
 }
 
 /** The service the page prints after "Prestation". */
@@ -341,6 +347,7 @@ export function parseGeodisTrackingResponse(
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver.name ? { receiver_name: receiver.name } : {}),
     ...(receiver.address ? { receiver_address: receiver.address } : {}),
+    ...(receiver.country ? { destination_country: receiver.country } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     timezone: TIMEZONE,

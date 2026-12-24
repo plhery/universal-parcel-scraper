@@ -43,7 +43,12 @@
     "history",
     "provider_code",
     "weight",
-    "service_name"
+    "service_name",
+    "eta",
+    "eta_window",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://xdp.co.uk/track/{trackingNumber}",
@@ -68,7 +73,8 @@
       "recipient_name",
       "postcodes",
       "customer_reference",
-      "recipient_address"
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -78,13 +84,14 @@
       "service_name",
       "recipient_name",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "eta_window",
+      "signatory"
     ],
     "discarded": [
       "depot_code",
       "parcel_scans",
       "parcel_count",
-      "eta_window",
       "staff_details",
       "customer_messages",
       "progress_rail",

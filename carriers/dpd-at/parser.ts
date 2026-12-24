@@ -3,6 +3,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { countryTimeZone, sharedClockZone, zonedTime } from '../../core/time/index.js';
@@ -19,6 +20,8 @@ const AUSTRIAN_DEPOT = /^06(?:2\d|3[02-5]|4[3-59])$/;
 const DEPOT = /^\d{4}$/;
 const CLOCK = /^\d{14}$/;
 const NAME = /^[A-Z0-9_]{1,40}$/;
+// Before the parcel waits, arrives or goes back.
+const ON_ITS_WAY = new Set<Stage>(['registered', 'accepted', 'in_transit', 'out_for_delivery']);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -55,6 +58,8 @@ interface Scan {
   country: string;
   code: string;
   description: string;
+  /** What the page adds to the state's text, and its kind: `asg` for the place a parcel was left at, `pers` for who took it, `time` for hours. */
+  info: { type: string; data: unknown };
 }
 
 function readScan(entry: unknown): Scan {
@@ -68,9 +73,6 @@ function readScan(entry: unknown): Scan {
   const named = data && typeof data[1] === 'string' ? clean(data[1], 8).toUpperCase() : '';
   const name = text(state, 'name', 40).toUpperCase();
   const qualifier = text(state, 'additionalInfo', 40).toUpperCase();
-  // The page shows the state's text, then details from `infoData` once the
-  // parcel is verified: a shop, who took the parcel, where it was left. Those
-  // are not read.
   const description = text(state, 'text') || text(state, 'textShort');
   if (!description) throw new SchemaError(PROVIDER, 'myDPD returned a scan without wording');
   return {
@@ -80,6 +82,7 @@ function readScan(entry: unknown): Scan {
     country: /^[A-Z]{2}$/.test(named) ? named : '',
     code: NAME.test(name) ? (NAME.test(qualifier) ? `${name}/${qualifier}` : name) : '',
     description,
+    info: { type: clean(state.infoType, 20).toLowerCase(), data: state.infoData },
   };
 }
 
@@ -140,6 +143,7 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
   const places = new Map<string, string>();
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const infoOf = new Map<CarrierEvent, Scan['info']>();
   let previous: Stage | undefined;
   let moved = false;
   let waited = false;
@@ -156,13 +160,15 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
     const key = JSON.stringify([scan.wall, scan.code, scan.description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    events.push({
+    const event: CarrierEvent = {
       ...scanClock(scan.wall, country),
       ...(location ? { location } : {}),
       description: scan.description,
       ...(scan.code ? { provider_code: scan.code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    events.push(event);
+    infoOf.set(event, scan.info);
   }
   const newestFirst = events.reverse();
   // A parcel sent back is delivered to its sender, unless the depot that announced it takes the parcel out again, or it
@@ -172,7 +178,10 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
-  const delivered = stage === 'delivered' ? newestFirst.find((event) => event.stage === 'delivered')?.time : undefined;
+  const delivery = stage === 'delivered' ? scanned : undefined;
+  const info = scanned && infoOf.get(scanned);
+  const taker = delivery && info?.type === 'pers' ? clean(info.data, 120) : '';
+  const place = delivery && info?.type === 'asg' ? clean(info.data, 200) : '';
   return {
     result: {
       status: stage ? languageStageStatus(stage) : 'unknown',
@@ -181,7 +190,11 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
       last_update: newest.time ?? null,
       ...(newest.time ? {} : { last_update_local: newest.local_time }),
       expected_delivery: null,
-      ...(delivered ? { delivered_at: delivered } : {}),
+      ...unreadEstimates({ 'lifecycle.predict': stage && ON_ITS_WAY.has(stage) ? lifecycle.predict : null,
+        'lifecycle.entries[].state.infoData': stage === 'out_for_delivery' && info?.type === 'time' ? info.data : null }),
+      ...(delivery?.time ? { delivered_at: delivery.time } : {}),
+      ...(taker ? { signed_by: taker } : {}),
+      ...(place ? { delivery_note: place } : {}),
       events: newestFirst.slice(0, MAX_EVENTS),
       ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
     },

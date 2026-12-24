@@ -55,7 +55,10 @@
       "payment_details",
       "parcel_count",
       "progress_rail",
-      "destination_country"
+      "destination_country",
+      "eta",
+      "eta_window",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -66,16 +69,19 @@
       "pickup_deadline",
       "weight",
       "postcodes",
-      "destination_country"
+      "destination_country",
+      "eta",
+      "eta_window",
+      "driver_phone"
     ],
     "discarded": [
       "payment_details",
       "parcel_count",
-      "progress_rail"
+      "progress_rail",
+      "service_name"
     ],
     "unavailable": [
       "offset_timestamps",
-      "eta",
       "proof_of_delivery"
     ]
   },

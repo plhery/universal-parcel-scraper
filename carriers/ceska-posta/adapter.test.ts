@@ -9,6 +9,7 @@ import { adapter, ceskaPostaUrl, CeskaPostaTracker } from './adapter.js';
 import { parseCeskaPosta } from './parser.js';
 import { ceskaPostaCodeStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const COLLECTED = 'RR900000019CZ';
 const RETURNED = 'DR9000000002U';
@@ -108,6 +109,37 @@ describe('Česká pošta tracking adapter', () => {
     expect(sentTo('Exampleland')).toMatchObject({ destination_country_name: 'Exampleland' });
     expect(sentTo('Exampleland').destination_country).toBeUndefined();
     expect(sentTo(null)).not.toHaveProperty('destination_country_name');
+  });
+
+  const onItsWay = (attributes: Record<string, unknown>) => parseCeskaPosta(edited('collected', item => {
+    item.states.state = item.states.state.slice(0, 5);
+    Object.assign(item.attributes, attributes);
+  }), COLLECTED);
+
+  it('reads the day and hours the service expects the delivery on, while the item is on its way', () => {
+    const expected = { dorucovaniDate: '2026-03-05', dorucovaniOd: '08:00', dorucovaniDo: '12:30' };
+    expect(onItsWay(expected)).toMatchObject({ current_stage: 'out_for_delivery',
+      expected_delivery_from: '2026-03-05T08:00:00+01:00', expected_delivery: '2026-03-05T12:30:00+01:00' });
+    const day = onItsWay({ dorucovaniDate: '2026-03-05' });
+    expect(day.expected_delivery).toBe('2026-03-05');
+    for (const field of ['expected_delivery_from', 'unread_estimates']) expect(day).not.toHaveProperty(field);
+    expect(onItsWay({ dorucovaniDate: '5. 3.' })).toMatchObject({ expected_delivery: null, unread_estimates: ['attributes.dorucovaniDate'] });
+    const none = onItsWay({});
+    expect(none.expected_delivery).toBeNull();
+    expect(none).not.toHaveProperty('unread_estimates');
+    // An item delivered or waiting for its recipient has none.
+    expect(parseCeskaPosta(edited('collected', item => { Object.assign(item.attributes, expected); }), COLLECTED)).toMatchObject({ expected_delivery: null });
+  });
+
+  it('reads the courier’s telephone for the owner alone, and no office’s', () => {
+    for (const telefonTyp of ['1', '4']) {
+      const result = onItsWay({ telefonTyp, telefonCislo: '999000222' });
+      expect(result.courier_phone).toBe('999000222');
+      expect(viewerText(result)).not.toContain('999000222');
+    }
+    for (const attributes of [{ telefonTyp: '2', telefonCislo: '999000222' }, { telefonTyp: '3' }, { telefonTyp: '1', telefonCislo: null }]) {
+      expect(onItsWay(attributes)).not.toHaveProperty('courier_phone');
+    }
   });
 
   it("reads the delivery code on an item handed to a partner abroad as transit", () => {

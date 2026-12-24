@@ -111,6 +111,14 @@ function arrivalCountry(events: readonly CarrierEvent[]): string | null {
   return countryCode(arrival?.location?.split(',').at(-1));
 }
 
+const AT_RECIPIENT = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+
+/** The country of the parcel's first round, pick-up point or delivery, by its name: two letters are a province as often. */
+function recipientCountry(events: readonly CarrierEvent[]): string | null {
+  return events.filter((event) => AT_RECIPIENT.has(event.stage ?? '')).map((event) => event.location?.split(',').at(-1)?.trim() ?? '')
+    .filter((name) => name.length > 2).map(countryCode).filter(Boolean).at(-1) ?? null;
+}
+
 /**
  * The tracking page MHI serves for a number. It echoes the number in its
  * search field and lists one row per event, newest first, each with a day, a
@@ -173,13 +181,14 @@ export function parseMhi(html: string, raw: string): CarrierResult {
   const service = text($, $('.tracking-type-container .bg').first());
   const courier = onwardCourier($, number);
   const postcode = linkPostcode($);
-  const destination = arrivalCountry(events) ?? (CANADIAN_POSTCODE.test(postcode) ? 'CA' : null);
+  const destination = arrivalCountry(events) ?? (CANADIAN_POSTCODE.test(postcode) ? 'CA' : recipientCountry(events));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     expected_delivery: null,
+    ...(stage === 'delivered' ? { delivered_at: latest!.time! } : {}),
     ...(/^(?:TRACKED|UNTRACKED)$/.test(service) ? { service_name: service === 'TRACKED' ? 'Tracked' : 'Untracked' } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(courier.delivery_carrier ? courier : localPostNumber($)),

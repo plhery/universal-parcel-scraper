@@ -48,9 +48,10 @@ Austria.
   its movements and its round are a problem until the delivery, which is the sender's. It stays
   the recipient's when the depot takes it out again, or it waits at a Pickup point, before any
   other depot scans it.
-- Once the postcode is verified, the page adds details to some scans: the Pickup shop, who
-  took the parcel, where it was left. The adapter reads none of them, nor the sender and
-  recipient fields, which are empty without the postcode.
+- The page adds details to some scans: who took the parcel, where it was left, the Pickup shop,
+  the hours of the round. The adapter reads the first two from the delivery's scan and names the
+  hours as an unread estimate. Most details stay empty until the postcode is verified, and the
+  sender and recipient fields always do.
 
 ## Limitations
 

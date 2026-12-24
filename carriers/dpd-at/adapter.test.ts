@@ -10,6 +10,7 @@ import { dpdAtNumber, parseDpdAt, readDpdAt } from './parser.js';
 import { dpdAtStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '06210000000001';
 const IN_TRANSIT = '01900000000002';
@@ -65,8 +66,10 @@ describe('DPD Austria HTTP adapter', () => {
       ['2026-01-09T18:30:00+01:00', null, 'ORDER_DATA', 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The place the recipient chose, which the page adds to the delivery, is not kept.
-    expect(JSON.stringify(result)).not.toMatch(/garage|banner|statusMessage|volume/i);
+    // The place the recipient chose, which the reply adds to the delivery, is for the owner alone.
+    expect(result.delivery_note).toBe('Sample garage');
+    expect(viewerText(result)).not.toContain('Sample garage');
+    expect(JSON.stringify(result)).not.toMatch(/banner|statusMessage|volume/i);
   });
 
   it('reads a parcel from German depots waiting in a Pickup station, in summer time on both sides of the border', () => {
@@ -168,14 +171,29 @@ describe('DPD Austria HTTP adapter', () => {
     expect(left).toMatchObject({ country: 'DE', result: { current_stage: 'in_transit', last_update: '2026-01-12T07:00:00+01:00' } });
   });
 
-  it('keeps people, places and messages the page adds to a scan out of the result', () => {
-    const result = parseDpdAt(changed('delivered', (parcel) => {
-      Object.assign(parcel.lifecycle.entries.at(-1)!.state, { infoType: 'pers', infoData: 'SAMPLE PERSON' });
+  it('reads who took the parcel from its delivery, for the owner alone, and no detail of another kind', () => {
+    const detailed = (state: Row) => parseDpdAt(changed('delivered', (parcel) => {
+      Object.assign(parcel.lifecycle.entries.at(-1)!.state, state);
       Object.assign(parcel.lifecycle.entries[5]!.state, { infoType: 'time', infoData: ['09:00', '12:00'] });
-      Object.assign(parcel, { sender_name1: 'Sample Sender', consignee_name1: 'Sample Person', consignee_addr_street: 'Sample Street 1' });
-      parcel.lifecycle.receiver = 'Sample Person';
     }), DELIVERED);
-    expect(JSON.stringify(result)).not.toMatch(/sample (?:person|sender|street)|09:00/i);
+    const taken = detailed({ infoType: 'pers', infoData: 'ANN EXAMPLE' });
+    expect(taken).toMatchObject({ current_stage: 'delivered', signed_by: 'ANN EXAMPLE' });
+    expect(viewerText(taken)).not.toContain('ANN EXAMPLE');
+    for (const field of ['delivery_note', 'unread_estimates']) expect(taken).not.toHaveProperty(field);
+    for (const state of [{ infoType: 'pers', infoData: null }, { infoType: 'shop', infoData: ['Sample Shop'] }, { infoType: null, infoData: 'ANN EXAMPLE' }]) {
+      const bare = detailed(state);
+      for (const field of ['signed_by', 'delivery_note']) expect(bare).not.toHaveProperty(field);
+    }
+  });
+
+  it('names the hours of a round under way as an unread estimate', () => {
+    const round = (infoData: unknown) => parseDpdAt(changed('delivered', (parcel) => {
+      parcel.lifecycle.entries.pop();
+      Object.assign(parcel.lifecycle.entries.at(-1)!.state, { infoType: 'time', infoData });
+    }), DELIVERED);
+    expect(round(['09:00', '12:00'])).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null,
+      unread_estimates: ['lifecycle.entries[].state.infoData'] });
+    expect(round(null)).not.toHaveProperty('unread_estimates');
   });
 
   it('falls back to the short text, and to the state’s clock, and accepts `pno` as the number', () => {

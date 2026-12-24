@@ -80,7 +80,7 @@ describe('MHI HTTP adapter', () => {
     const result = parseMhi(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Successfully delivered', last_update: '2026-04-07T08:36:00+01:00', expected_delivery: null,
-      service_name: 'Tracked' });
+      delivered_at: '2026-04-07T08:36:00+01:00', service_name: 'Tracked' });
     expect(result.events).toHaveLength(18);
     expect(result.events!.slice(0, 3).map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-04-07T08:36:00+01:00', 'Successfully delivered', 'Sampletown, Samplecounty, MP, Poland', 'delivered'],
@@ -99,12 +99,14 @@ describe('MHI HTTP adapter', () => {
     // GLS Netherlands' share link names it and its number; the link is not kept, and the recipient's postcode in it is their address.
     expect(result).toMatchObject({ delivery_carrier: 'gls-nl', delivery_tracking_number: COURIER, receiver_address: '00-000' });
     expect(JSON.stringify(result)).not.toMatch(/gls-info|zipcode/);
-    // The scan of the arrival in the destination country names it; a scan's place alone does not.
-    expect(result).not.toHaveProperty('destination_country');
     const arrived = (place: string) => parseMhi(newest((row) => row.replace('Successfully delivered', 'Arrival in destination country')
       .replace('Sampletown, Samplecounty, MP, Poland', place)), PARCEL);
     expect(arrived('Sampletown, Samplecounty, MP, Poland')).toMatchObject({ current_stage: 'in_transit', destination_country: 'PL' });
-    expect(arrived('')).not.toHaveProperty('destination_country');
+    // Without that scan, the parcel's first round, pick-up point or delivery is in that country; a hub on the way is not.
+    expect(arrived('')).toMatchObject({ destination_country: 'PL' });
+    expect(result.destination_country).toBe('PL');
+    const placed = (country: string) => parseMhi(text('delivered.html').replaceAll('MP, Poland', country), PARCEL);
+    for (const unread of ['MP', 'NL']) expect(placed(unread)).not.toHaveProperty('destination_country');
   });
 
   it("reads Canada from a postcode of its shape in the courier's link", () => {
@@ -113,7 +115,7 @@ describe('MHI HTTP adapter', () => {
       expect(posted(postcode.replace(' ', '%20'))).toMatchObject({ destination_country: 'CA', receiver_address: postcode });
     }
     // A British or a Dutch one is of another shape.
-    for (const postcode of ['ZZ0A%200AA', '0000AA']) expect(posted(postcode)).not.toHaveProperty('destination_country');
+    for (const postcode of ['ZZ0A%200AA', '0000AA']) expect(posted(postcode).destination_country).toBe('PL');
   });
 
   it('reads an item at the courier\'s shop as ready to collect', () => {

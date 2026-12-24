@@ -64,7 +64,8 @@ and postcode. The directory's opening hours, phones and emails are not read.
 
 The office's postcode ends a row's place. The row of a delivery attempt gives the attempt's clock,
 which follows its words in brackets, and coordinates that place the recipient, which are not read.
-Neither is the contact phone or cash on delivery. The last day to collect (`ulozeniDo`) stays in the
+Neither is cash on delivery. The [service's own description](https://b2c.cpost.cz/) says whose the
+contact phone is (`telefonTyp`): a courier's (`1`, or `4` for a contracted one) is read, an office's is not. The last day to collect (`ulozeniDo`) stays in the
 reply after the item left, so it counts only while it waits.
 
 An international item's answer names the country it goes to (`zemeUrceni`) from its posting on, so
@@ -74,8 +75,9 @@ that country's post can be asked for the rest. A domestic item's leaves it empty
 
 The service keeps an item's history for a limited time, after which the item answers like an
 unknown number. Some item types answer that Česká pošta does not show them. The answer has a
-type code but not the service name the tracking page shows. Its expected delivery fields have not
-been seen filled, so no estimate is read.
+type code but not the service name the tracking page shows. The service describes its expected delivery
+as a day and the hours from and to, but no answer seen fills them: a day or hours in another form than
+the answer's other days, or than `HH:mm`, are named as an unread estimate.
 
 ## Links
 

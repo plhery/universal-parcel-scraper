@@ -2,9 +2,10 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
-import { calendarDay, countryCode } from '../../core/time/index.js';
+import { calendarDay, countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ceskaPostaStage, isCeskaPostaNotice, RETURN_STARTS } from './status.js';
@@ -23,6 +24,12 @@ const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const INFO = '-1';
 const NO_RECORD = '-3';
 const WITHHELD = '-4';
+const ZONE = 'Europe/Prague';
+// Whose telephone the answer gives: the courier's or the contracted courier's. The others are an office's.
+const COURIER_CONTACTS = new Set(['1', '4']);
+const PHONE = /^\+?\d[\d ]{7,18}$/;
+// Before the item waits, arrives or goes back.
+const ON_ITS_WAY = new Set<Stage>(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery']);
 // The postal union's name for China, which the service writes and `countryCode` does not read.
 const CHINA = "China (People's Rep)";
 
@@ -53,6 +60,18 @@ function rowOf(value: unknown, index: number): Row {
   const postcode = cleanScalar(value.postcode, 10);
   const place = [office, /^\d{5}$/.test(postcode) ? postcode : ''].filter(Boolean).join(', ');
   return { code, day, text, note: attempt ?? '', place, index };
+}
+
+/** The day the service expects the delivery, with its hours when it gives both. */
+function deliveryEstimate(attributes: Record<string, unknown>):
+Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'unread_estimates' | 'unread_estimate_values'> {
+  const { dorucovaniDate: date, dorucovaniOd: from, dorucovaniDo: to } = attributes;
+  const match = DAY.exec(clean(date, 20));
+  const day = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
+  const [start, end] = [from, to].map((hour) => (day ? zonedTime(`${day} ${clean(hour, 20)}`, 'yyyy-MM-dd HH:mm', ZONE) : null));
+  if (start && end && start.timestamp < end.timestamp) return { expected_delivery: end.iso, expected_delivery_from: start.iso };
+  return { expected_delivery: day,
+    ...unreadEstimates({ 'attributes.dorucovaniDate': day ? null : date, 'attributes.dorucovaniOd': from, 'attributes.dorucovaniDo': to }) };
 }
 
 /**
@@ -134,6 +153,7 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
   // The country an item goes to, by its English name.
   const country = clean(attributes.zemeUrceni, 80);
   const destination = country === CHINA ? 'CN' : countryCode(country);
+  const phone = COURIER_CONTACTS.has(cleanScalar(attributes.telefonTyp, 4)) ? cleanScalar(attributes.telefonCislo, 24) : '';
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -141,7 +161,8 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
     last_status_text: decider.event.description!,
     last_update: null,
     last_update_local: events[0]!.local_time!,
-    expected_delivery: null,
+    ...(stage && ON_ITS_WAY.has(stage) && !returning ? deliveryEstimate(attributes) : { expected_delivery: null }),
+    ...(PHONE.test(phone) ? { courier_phone: phone } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(returning ? undefined : stage, attributes.ulozeniDo),
     ...(weight ? { weight_kg: weight } : {}),
