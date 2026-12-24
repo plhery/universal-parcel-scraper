@@ -132,8 +132,9 @@ Outcomes:
   as UTC, a bag was loaded over an hour after its flight took off from that airport. A bag's unloading
   is on the clock of the airport its route ends at once a flight has left for that airport, though
   its office names the route's first: one reached MySpeedPost hours before its labelled
-  time. The same row before that flight, the unloading at the route's first airport, keeps its
-  label, as does a mail arrival under another code.
+  time. A reply in bare codes gives that arrival as `MailArrived`, at the same digits and read the
+  same way. The same row before that flight, the unloading at the route's first airport, keeps its
+  label.
 - The flight's landing (`AircraftArrived`, "Aircraft arrival in Transit country") keeps the
   take-off's office and its remark names the route. It carries the landing airport's wall clock
   labelled `Z`: read as UTC, a Zurich–Boston flight landed three hours after take-off. It is read
@@ -145,8 +146,7 @@ Outcomes:
 - `MailArrived` with a matching flight remark places the arrival at that flight's destination;
   its office field still names the origin. The description keeps the arrival's own flight number
   and route, and the location excludes the origin's pincode and directory coordinates. Ordinary
-  sorting arrivals without a matching flight remark keep their office. Arrival timestamps retain
-  their supplied offset; the take-off clock correction does not apply to them.
+  sorting arrivals without a matching flight remark keep their office.
 - MySpeedPost can restate a scan at the same second and office in other words and under another
   `event_type` ("Item bagged" as "Bag Closed"), and a reply never holds two scans at one second
   and office. So the app identity policy updates the stored scan at the same instant and location,

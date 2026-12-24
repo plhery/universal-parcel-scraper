@@ -709,10 +709,10 @@ interface RowContext {
  * The clock of a bag's unloading at the airport its route ends at, once a flight has left for that
  * airport: the airport's own, under a UTC label to the minute. One reached MySpeedPost hours
  * before its labelled time, and its row names the office of exchange where the bag's route began.
+ * A reply in bare codes gives the same arrival at the same digits as `MailArrived`.
  * The same row comes earlier too, for the unloading at the route's first airport, before
  * any flight has left for its last: that one keeps its label, as does one that would fall before the
- * take-off on the airport's clock. A mail arrival under another code keeps its label too. Null for
- * every other row.
+ * take-off on the airport's clock. Null for every other row.
  */
 function unloadingZones(rows: readonly JsonObject[]): (string | null)[] {
   const takeOffs = rows.flatMap((row) => {
@@ -727,7 +727,7 @@ function unloadingZones(rows: readonly JsonObject[]): (string | null)[] {
   return rows.map((row) => {
     const trackedAt = clean(row.tracked_at, 100);
     if (!takeOffs.length || !UTC_LABEL.test(trackedAt)
-      || !(clean(row.event_type, 100) === UNLOADING_CODE || TRACK91_ARRIVALS.has(clean(row.event, 100)))) return null;
+      || !(ARRIVAL_CODES.has(clean(row.event_type, 100)) || TRACK91_ARRIVALS.has(clean(row.event, 100)))) return null;
     const end = FLIGHT_TO.exec(clean(row.remarks, 500))?.[2];
     // A UN/LOCODE's place is its airport's code where the two agree, as Sydney's do.
     const airport = end?.length === 5 ? end.slice(2) : end;

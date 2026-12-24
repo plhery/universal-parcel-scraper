@@ -638,7 +638,7 @@ describe('India Post response normalization', () => {
     ]), SAMPLE_NUMBER);
     const arrival = result.events?.[0];
     expect(arrival).toEqual({
-      time: '2026-07-12T10:15:00Z',
+      time: '2026-07-12T10:15:00+02:00',
       description: 'Flight ZZ0102 arrived: Frankfurt Airport (FRA) → Paris Charles de Gaulle Airport (CDG)',
       location: 'Paris Charles de Gaulle Airport (CDG), France',
       stage: 'in_transit', provider_code: 'MailArrived',
@@ -828,9 +828,10 @@ describe('India Post scans abroad', () => {
     expect(unloaded([unloading('2026-07-18T11:00:00.000000Z'), ...flights])).toBe('2026-07-18T11:00:00Z');
     expect(unloaded([unloading('2026-07-20T12:23:00.000000Z', 'From SGSIN To AUZZZ'), ...flights])).toBe('2026-07-20T12:23:00Z');
     expect(unloaded([unloading('2026-07-20T12:23:00.000000Z', 'From SGSIN To NZAKL'), ...flights])).toBe('2026-07-20T12:23:00Z');
-    // A mail arrival under another code is not the unloading.
-    expect(times([{ ...unloading('2026-07-20T12:23:00.000000Z'), event_type: 'MailArrived', event: 'MAIL_ARRIVED' }, ...flights])?.[0])
-      .toEqual(['2026-07-20T12:23:00Z', 'MailArrived']);
+    // Live shape: a reply in bare codes gives the arrival at the same digits, and one before the flight keeps its label too.
+    const arrived = (trackedAt: string) => ({ ...unloading(trackedAt), event_type: 'MailArrived', event: 'MAIL_ARRIVED' });
+    expect(times([arrived('2026-07-20T12:23:00.000000Z'), ...flights])?.[0]).toEqual(['2026-07-20T12:23:00+10:00', 'MailArrived']);
+    expect(times([...flights, arrived('2026-07-17T11:21:00.000000Z')])?.at(-1)).toEqual(['2026-07-17T11:21:00Z', 'MailArrived']);
     // A loading with no flight leaving its office, or at an airport the gazetteer does not know, keeps its label.
     expect(times([row('2026-07-16T20:32:00.000000Z', 'Loaded', 'Loaded', 'Office - BOM')])).toEqual([['2026-07-16T20:32:00Z', 'Loaded']]);
     expect(times([row('2026-07-16T20:32:00.000000Z', 'Loaded', 'Loaded', 'Office - BOM', 'Flight No: ZZ0423 (From DEL To SIN)')]))
