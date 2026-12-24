@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, YADEX_TIMELINE } from './adapter.js';
 import { normalizeYadexNumber, parseYadex } from './parser.js';
 import { statusMap } from './status.js';
@@ -34,8 +35,11 @@ describe('Yadex waybill numbers', () => {
     });
   });
 
-  it('reads the rows newest first on China\'s wall clock, without phone numbers or the signer', () => {
-    const { events = [] } = parseYadex(delivered, number);
+  it('reads the rows newest first on China\'s wall clock, without phone numbers or the signer in the words', () => {
+    const result = parseYadex(delivered, number);
+    const { events = [] } = result;
+    // A photo stands for the signer.
+    expect(result).not.toHaveProperty('signed_by');
     expect(events.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2023-01-11T15:06:58', '快件已签收，签收站点【环滘】', '环滘', 'delivered'],
       ['2023-01-11T09:26:05', '到达【环滘】', '环滘', 'in_transit'],
@@ -49,9 +53,14 @@ describe('Yadex waybill numbers', () => {
   it('stages every recorded wording by the map, for any station', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, entry.wording.replaceAll('{station}', '虎门'))).toBe(entry.stage);
     // Synthetic: a wording the map does not know falls to the shared rules or stays without a stage,
-    // and a courier's name and mobile number in it are not kept.
+    // and a courier's name and mobile number in it are fields.
     const result = parseYadex(row('2023-01-11 10:00:00    派件中，派件员【张三】 13900000000') + delivered.replace(/^[\s\S]*?<\/li>/, ''), number);
     expect(result.events?.[0]?.description).toBe('派件中');
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: '13900000000' });
+    expect(viewerText(result)).not.toMatch(/张三|13900000000/);
+    const signed = parseYadex(delivered.replace('APP图片', '示例甲'), number);
+    expect(signed.signed_by).toBe('示例甲');
+    expect(viewerText(signed)).not.toContain('示例甲');
     expect(result.events?.[0]).not.toHaveProperty('location');
   });
 

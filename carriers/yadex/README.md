@@ -19,7 +19,8 @@ timeline itself does not repeat the number.
 
 - The rows keep their wall clock on China's time.
 - The tracker writes the station's phone numbers after an arrival and the signer's name in the
-  delivery; both are left out, and so are a courier's name and mobile number should a row give them.
+  delivery; the wording leaves both out, and a courier's name and mobile number should a row give them. The
+  signer and the courier are result fields; `APP图片`, a photo in the signer's place, names nobody.
 - The station a row arrived at, left or was signed for at is its location. The network centre
   (网管中心) is the carrier's hub, named without a town.
 - The wordings are staged by `statuses.json`, whose `{station}` stands for the bracketed station;

@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -67,12 +68,13 @@ export function parseYadex(body: string, raw: string): CarrierResult {
       local_time, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    return { index, event };
+    return { index, event, sentence: line[7]! };
   }).filter(({ event }) => {
     const key = JSON.stringify([event.local_time, event.description]);
     return event.description && !seen.has(key) && Boolean(seen.add(key));
   });
   if (!scans.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned scans without a wording`);
+  const sentences = new Map<CarrierEvent, string>(scans.map(({ event, sentence }) => [event, sentence]));
   const events = scans.sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || a.index - b.index)
     .map(({ event }) => event);
   const latest = events[0]!;
@@ -85,6 +87,7 @@ export function parseYadex(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }
