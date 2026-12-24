@@ -9,6 +9,7 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
+import { workingDayAfter } from '../../core/time/workingDays.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
@@ -52,15 +53,9 @@ function etaDate(value: unknown): string | null {
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'>;
 
-// All of Germany's holidays on a fixed date. Those that move with Easter and a state's own are not known.
-const HOLIDAYS = new Set(['01-01', '05-01', '10-03', '12-25', '12-26']);
-
 /** The first working day after a scan's, on Berlin's clock: Hermes delivers from Monday to Saturday. */
-function nextWorkingDay(timestamp: number): string {
-  let day = DateTime.fromMillis(timestamp, { zone: 'Europe/Berlin' });
-  do day = day.plus({ days: 1 }); while (day.weekday === 7 || HOLIDAYS.has(day.toFormat('MM-dd')));
-  return day.toISODate()!;
-}
+const nextWorkingDay = (timestamp: number): string =>
+  workingDayAfter(DateTime.fromMillis(timestamp, { zone: 'Europe/Berlin' }).toISODate()!, 'DE', { saturdays: true });
 
 /**
  * The delivery Hermes forecasts, between `forecast`'s two UTC instants. Ends that span a whole

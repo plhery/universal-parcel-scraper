@@ -192,13 +192,13 @@ how a consumer learns that DHL holds one behind a postcode.
   Umstände", "due to unexpected circumstances") is a delay in transit, not a failed
   attempt: nobody came to the door, and a new round follows the next working day.
   A parcel the Packstation did not take, or one left for the next round ("zurückgestellt",
-  "postponed"), waits the same way. While it is the newest scan, that day (Monday to Saturday, after the scan's German day;
-  public holidays are not known) is the expected delivery: the window DHL planned for the
+  "postponed"), waits the same way. While it is the newest scan, that day (Monday to Saturday, after the scan's German day,
+  without Germany's holidays) is the expected delivery: the window DHL planned for the
   missed round, which its reply can still carry, no longer stands. A later day DHL or the
   recipient names stays. DHL's summary over it, "Zustellversuch am nächsten Werktag", announces that round and
   heads a failed attempt at the door as well, so it takes the stage of the newest scan. After a failed attempt, a round DHL
   announces for the next working day ("We will try again on the next working day", or the summary "new delivery attempt the
-  next working day") is the expected delivery too. Where a partner delivers abroad, that day is Monday to Friday.
+  next working day") is the expected delivery too. Where a partner delivers abroad, that day is Monday to Friday, without the country's holidays where `workingDayAfter()` knows them.
 - A return started or under way is an `exception` with `return_state` `under_way`, and one
   delivered to the sender is returned. DHL keeps scanning the parcel on its way back, in its
   parcel centres: the moves after the latest return start are the return under way too, and the

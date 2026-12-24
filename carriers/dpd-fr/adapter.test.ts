@@ -380,6 +380,9 @@ describe('DPD France rendered tracking', () => {
     // the 5th is a Thursday.
     const failed = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows.slice(1) }), TEST_TRACKING_NUMBER);
     expect(failed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', expected_delivery: '2026-03-06' });
+    // Christmas Day, a Friday, is none.
+    const christmas = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows.slice(2).map(([, ...row]) => ['24/12/2026', ...row] as [string, string, string, string]) }), TEST_TRACKING_NUMBER);
+    expect(christmas.expected_delivery).toBe('2026-12-28');
     // One that asks the recipient to choose the day names none.
     const absent = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
       ['05/03/2026', '17:02', "Votre colis n'a pas pu être livré, car le destinataire était absent : reprogrammez votre livraison maintenant", 'Agence DPD de Exemple (998)'], rows[3]!,

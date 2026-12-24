@@ -938,6 +938,10 @@ dated from the 10th, in October to December or from 10:00 hide. A parser pads su
 with `paddedDate()` ([fields](core/time/fields.ts)) before matching it against two digits,
 and `zonedTime()` reads `dd`, `MM`, `HH` and `hh` with one digit or two.
 
+A scan that promises "the next working day" without naming it gives the expected delivery through
+`workingDayAfter()` ([workingDays](core/time/workingDays.ts)), which knows national holidays, not a
+region's.
+
 `resolveResult()` exposes an `instant` only for a scan clock with a verified UTC offset.
 Local clocks keep their original fields. An adapter puts a clock whose zone the feed does
 not establish in `local_time`: a consumer reads an offset-less `time` in the result's zone,

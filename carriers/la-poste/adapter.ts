@@ -13,6 +13,7 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/index.js';
+import { workingDayAfter } from '../../core/time/workingDays.js';
 import { clean, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { EXPORTED_LETTER, LA_POSTE_COUNTRIES, partnerClock } from './clock.js';
@@ -167,9 +168,6 @@ function expectedDelivery(shipment: JsonObject): Pick<CarrierResult, 'expected_d
   return from && to && Date.parse(from) < Date.parse(to) ? { expected_delivery_from: from, expected_delivery: to } : { expected_delivery: day };
 }
 
-// France's holidays on a fixed date. Easter Monday, Ascension Day and Whit Monday are not known.
-const HOLIDAYS = new Set(['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25']);
-
 /**
  * The next round of a missed parcel, as its scan promises it: "Il sera mis en livraison demain (hors dimanche et jours
  * fériés)". The feed gives no newer `estimDate` then.
@@ -177,10 +175,7 @@ const HOLIDAYS = new Set(['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', 
 function nextRound(scan: CarrierEvent | undefined): string | null {
   if (scan?.stage !== 'failed_attempt' || !/\bsera mis en livraison demain \(hors dimanche/.test(scan.description ?? '')) return null;
   const day = expectedDate(scan.time || scan.local_time);
-  if (!day) return null;
-  const next = new Date(`${day}T12:00:00Z`);
-  do next.setUTCDate(next.getUTCDate() + 1); while (next.getUTCDay() === 0 || HOLIDAYS.has(next.toISOString().slice(5, 10)));
-  return next.toISOString().slice(0, 10);
+  return day ? workingDayAfter(day, 'FR', { saturdays: true }) : null;
 }
 
 /**

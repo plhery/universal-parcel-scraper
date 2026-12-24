@@ -13,6 +13,7 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
+import { workingDayAfter } from '../../core/time/workingDays.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { challengeWhenBlocked } from '../../core/transport/trawl.js';
 import { DPDTracker } from '../dpd/adapter.js';
@@ -116,13 +117,6 @@ function bookedDeliveryDate(description: string): string | null {
   const match = isRebooking(value) ? / pour le (\d{2}) (\d{2}) (\d{4})$/.exec(value)
     : isScheduleNotice(value) ? / programmee (?:au|le|pour le) (\d{2}) (\d{2}) (\d{4})$/.exec(value) : null;
   return match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
-}
-
-/** The first weekday after a day. Public holidays are not known, so they count as working days. */
-function nextWorkingDay(day: string): string {
-  const date = new Date(`${day}T12:00:00Z`);
-  do date.setUTCDate(date.getUTCDate() + 1); while (date.getUTCDay() === 0 || date.getUTCDay() === 6);
-  return date.toISOString().slice(0, 10);
 }
 
 /**
@@ -359,7 +353,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   const putOffOn = latest && (triedAgain || isPutOffByAWorkingDay(latestWording))
     ? /^\d{4}-\d{2}-\d{2}/.exec(latest.event.time ?? '')?.[0] : undefined;
   const planned = putOffOn ? parsedEvents.map(({ event }) => bookedDeliveryDate(event.description ?? '')).find(Boolean) ?? detailsDay : null;
-  const expectedDelivery = putOffOn ? [nextWorkingDay(putOffOn), planned].filter((day): day is string => !!day).sort().at(-1)!
+  const expectedDelivery = putOffOn ? [workingDayAfter(putOffOn, 'FR'), planned].filter((day): day is string => !!day).sort().at(-1)!
     : parsedEvents.slice(0, latest ? parsedEvents.indexOf(latest) + 1 : undefined)
       .map(({ event }) => bookedDeliveryDate(event.description ?? '')).find(Boolean) ?? detailsDay;
   const weight = details

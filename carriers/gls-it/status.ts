@@ -2,6 +2,7 @@ import { windowEstimate, type WindowEstimate } from '../../core/result/window.js
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { workingDayAfter } from '../../core/time/workingDays.js';
 
 /**
  * The tracker's scan sentences in its English locale, mapped whole. The scans
@@ -177,28 +178,16 @@ function glsItalyBookedDay(sentence: string): string | undefined {
 const AREA_SERVED = /^(?:area served in \d{1,3} hours, we will deliver within the next ([a-z]+) business days|zona servita in \d{1,3} ore, effettueremo la consegna entro i prossimi ([a-z]+) giorni lavorativi)\.?$/;
 const NEXT_BUSINESS_DAY = /^(?:delivery scheduled for first next business day|consegna prevista per il giorno lavorativo successivo)\.?$/;
 const COUNTS: Readonly<Record<string, number>> = { two: 2, due: 2, three: 3, tre: 3, four: 4, quattro: 4, five: 5, cinque: 5 };
-// Italy's national holidays on a fixed date. Easter Monday and a town's own are not known.
-const HOLIDAYS = new Set(['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26']);
-
-/** The `count`-th business day after a day. */
-function businessDayAfter(day: string, count: number): string {
-  const date = new Date(`${day}T12:00:00Z`);
-  for (let left = count; left > 0;) {
-    date.setUTCDate(date.getUTCDate() + 1);
-    if (date.getUTCDay() !== 0 && date.getUTCDay() !== 6 && !HOLIDAYS.has(date.toISOString().slice(5, 10))) left -= 1;
-  }
-  return date.toISOString().slice(0, 10);
-}
 
 /** The delivery a scan's sentence plans, counted from the scan's own day: a booked day, the next business day, or the next few. */
 export function glsItalyPlannedDelivery(sentence: string, scanned: string): WindowEstimate {
   const wording = normalizeStatusWording(sentence);
   const booked = glsItalyBookedDay(sentence);
   if (booked) return windowEstimate(booked, booked);
-  if (NEXT_BUSINESS_DAY.test(wording)) return { expected_delivery: businessDayAfter(scanned, 1) };
+  if (NEXT_BUSINESS_DAY.test(wording)) return { expected_delivery: workingDayAfter(scanned, 'IT') };
   const area = AREA_SERVED.exec(wording);
   const count = area && COUNTS[(area[1] ?? area[2])!];
-  return count ? windowEstimate(businessDayAfter(scanned, 1), businessDayAfter(scanned, count)) : { expected_delivery: null };
+  return count ? windowEstimate(workingDayAfter(scanned, 'IT'), workingDayAfter(scanned, 'IT', { count })) : { expected_delivery: null };
 }
 
 /** A scan's sentence with the depot's note after it. */

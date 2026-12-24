@@ -1026,6 +1026,10 @@ describe('DHL public tracking normalization', () => {
     expect(read(again, '2026-12-11T15:02:00+01:00')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-12-12' });
     const missed = 'The recipient was not present. Please find more information here.';
     const summary = 'Delivery not possible - new delivery attempt the next working day.';
+    // Christmas is a Friday and Boxing Day a Saturday, both holidays in Germany; New Year's Day is a Friday.
+    expect(read(again, '2026-12-24T14:02:00+01:00')).toMatchObject({ expected_delivery: '2026-12-28' });
+    expect(read(again, '2026-12-31T14:02:00+01:00')).toMatchObject({ expected_delivery: '2027-01-02' });
+    expect(read(missed, '2026-12-31T10:00:00+01:00', summary, undefined, 'Spain')).toMatchObject({ expected_delivery: '2027-01-04' });
     expect(read(missed, '2026-12-11T10:00:00+01:00', summary, undefined, 'Spain')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-12-14' });
     expect(read("Delivery is scheduled for the next working day at the recipient's request.", '2026-12-15T10:00:00+01:00')).toMatchObject({ expected_delivery: '2026-12-16' });
     // A summary DHL left behind a later scan announces nothing, nor does a parcel that goes to a retail outlet.

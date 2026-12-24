@@ -212,8 +212,7 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
 - `estimHourMin` and `estimHourMax` give some parcels a slot. Their time of day is La Poste's, their
   date is not the delivery's: its page shows the hours beside `estimDate`, and so does the adapter.
 - A missed parcel that "sera mis en livraison demain (hors dimanche et jours fériés)" (`DISIPPREZ`)
-  comes with no `estimDate`, so that day is read from the sentence while the scan is the newest. Only
-  France's holidays on a fixed date are known.
+  comes with no `estimDate`, so that day is read from the sentence while the scan is the newest.
 - The delivery estimate is dropped once the shipment is final or delivered: a
   delivered item can stay non-final with its delivery time as the estimate.
   La Poste stops dating a parcel it still has once that day no longer holds, as

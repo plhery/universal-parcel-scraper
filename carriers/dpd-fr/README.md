@@ -165,8 +165,8 @@ recognition reads the page alone.
   that day is the expected delivery, and the row is `in_transit`. When it is a delivery
   put off by a working day ("La livraison de votre colis est reportée d'un jour ouvré à
   cause d'une erreur d'acheminement"), which DPD posts on the day it planned, the expected
-  delivery is the next weekday, or a later day already booked or given; DPD names no new
-  day, and public holidays are not known. A round that says the next one comes "au prochain
+  delivery is the next weekday that is no holiday in France, or a later day already booked or
+  given; DPD names no new day. A round that says the next one comes "au prochain
   jour ouvré" gives the next weekday the same way. The notice of the planned day ("La livraison
   de votre colis est programmée au 09.03.2026") gives its day until a newer row.
   `delivered_at` is the newest delivery row of a delivered parcel.

@@ -15,6 +15,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
+import { workingDayAfter } from '../../core/time/workingDays.js';
 import { otherRegionZones, regionZone } from '../../places/zones.js';
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -869,10 +870,7 @@ function promisedDay(events: readonly CarrierEvent[]): string | null {
     if (leg === 'return') return null;
     if (NEXT_BUSINESS_DAY.test(description)) {
       if (!day) return null;
-      const next = new Date(`${day}T12:00:00Z`);
-      do next.setUTCDate(next.getUTCDate() + 1);
-      while (next.getUTCDay() === 0 || next.getUTCDay() === 6 || /-(?:12-25|01-01)T/.test(next.toISOString()));
-      const promised = next.toISOString().slice(0, 10);
+      const promised = workingDayAfter(day, null);
       return promised < latest ? null : promised;
     }
     if (REDIRECTED.test(description) || (stage !== 'in_transit' && stage !== 'out_for_delivery')) return null;
