@@ -14,7 +14,7 @@ closing `CN` is read as `CN` ([`letterSlips.ts`](../../core/detection/letterSlip
 
 ## Why there is no adapter
 
-The site's tracking page opens `trackIndex.htm?documentCode=` on a Hualei (华磊) tracker at
+The site's tracking page opened `trackIndex.htm?documentCode=` on a Hualei (华磊) tracker at
 `114.132.229.173:8082`, over plain HTTP, the platform [GZYL's adapter](../gzyl/hualei.ts) reads
 for other tenants. That tracker has answered HTTP 502 from its nginx front to every path, or taken
 no connection at all from Europe, the Americas or Asia outside mainland China, Hong Kong included,
@@ -30,9 +30,9 @@ evening or night there. They follow that clock, not a US facility's.
 
 ## Links
 
-The portal link is the address the carrier's tracking page writes for sharing a search,
-`waybill-tracking/?action=track&tracknumbers=…`, and such links are read. It opens the page with the
-number in its search box; a click opens the Hualei tracker above in a new window.
+StarinTlship's site opens for nobody: its host has answered every path, the home page included, with
+an error page, so `portal.noOfficialPage` is `down` and no page is linked. Addresses its tracking page
+wrote for sharing a search, `waybill-tracking/?action=track&tracknumbers=…`, are still read.
 
 ## Testing
 

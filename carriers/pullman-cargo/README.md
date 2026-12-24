@@ -33,8 +33,10 @@ through the data its tracking page loads.
 
 ## Limitations
 
-- The tracking host, pullmancargo.cl, no longer resolves and no other tracker is known, so no parcel can
-  be read.
+- The registration of the tracker's domain, pullmancargo.cl, has lapsed, so it resolves to no address. The
+  company's other site, pullmango.cl, answers no network, Chilean ones included. No parcel can be read, and the
+  catalog marks the carrier as having no official page. The adapter stays while the registry still lets the
+  owner renew the name.
 - No estimate, weight, service or proof of delivery.
 - The tracker lists milestones: the sorting and dispatch scans the former tracker showed are
   left out. No scan says that a parcel is ready to collect at its agency.
@@ -47,8 +49,8 @@ carriers' numeric waybills. The samples and their sources are in [`numbers.json`
 
 ## Links
 
-The tracker at `pullmancargo.cl/seguimiento` opens an order at `/seguimiento/` followed by the
-ODT, as the site's own form builds it.
+The tracker at `pullmancargo.cl/seguimiento` opened an order at `/seguimiento/` followed by the
+ODT, as the site's own form built it. The library still reads the ODT from that address.
 
 ## Testing
 

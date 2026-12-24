@@ -123,7 +123,6 @@ import { adapter as amazonIn } from '../carriers/amazon-in/adapter.js';
 import { adapter as amazonOrder } from '../carriers/amazon-order/adapter.js';
 import { adapter as amazonShipping } from '../carriers/amazon-shipping/adapter.js';
 import { adapter as ambroExpress } from '../carriers/ambro-express/adapter.js';
-import { adapter as americanExpediting } from '../carriers/american-expediting/adapter.js';
 import { adapter as americanWestExpress } from '../carriers/american-west-express/adapter.js';
 import { adapter as amerijet } from '../carriers/amerijet/adapter.js';
 import { adapter as ampm } from '../carriers/ampm/adapter.js';
@@ -1086,7 +1085,6 @@ import { adapter as globalExpressIn } from '../carriers/global-express-in/adapte
 import { adapter as globalExpressTz } from '../carriers/global-express-tz/adapter.js';
 import { adapter as globalSpeedLink } from '../carriers/global-speed-link/adapter.js';
 import { adapter as global99 } from '../carriers/global99/adapter.js';
-import { adapter as globalexp } from '../carriers/globalexp/adapter.js';
 import { adapter as globalexs } from '../carriers/globalexs/adapter.js';
 import { adapter as globalpost } from '../carriers/globalpost/adapter.js';
 import { adapter as globexPost } from '../carriers/globex-post/adapter.js';
@@ -3464,7 +3462,6 @@ export const REGISTRY: RegistryDefinition = {
     "amazon-order": amazonOrder,
     "amazon-shipping": amazonShipping,
     "ambro-express": ambroExpress,
-    "american-expediting": americanExpediting,
     "american-west-express": americanWestExpress,
     "amerijet": amerijet,
     "ampm": ampm,
@@ -4427,7 +4424,6 @@ export const REGISTRY: RegistryDefinition = {
     "global-express-tz": globalExpressTz,
     "global-speed-link": globalSpeedLink,
     "global99": global99,
-    "globalexp": globalexp,
     "globalexs": globalexs,
     "globalpost": globalpost,
     "globex-post": globexPost,
@@ -6929,7 +6925,7 @@ export const REGISTRY: RegistryDefinition = {
     "ambro-express": "ambro-express",
     "ameex": "universal",
     "american-airlines-cargo": "universal",
-    "american-expediting": "american-expediting",
+    "american-expediting": "universal",
     "american-west-express": "american-west-express",
     "amerijet": "amerijet",
     "ameriship": "universal",
@@ -8483,7 +8479,7 @@ export const REGISTRY: RegistryDefinition = {
     "global-parcel-service": "universal",
     "global-speed-link": "global-speed-link",
     "global99": "global99",
-    "globalexp": "globalexp",
+    "globalexp": "universal",
     "globalexs": "globalexs",
     "globalpost": "globalpost",
     "globavend": "universal",

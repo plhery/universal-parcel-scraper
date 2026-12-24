@@ -7,21 +7,18 @@ and ocean freight into and out of Korea.
 
 ## Numbers
 
-Its Track & Trace page asks for eleven or twelve digits. No public page shows one, so there is no
+Its Track & Trace page asked for eleven or twelve digits. No public page shows one, so there is no
 rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+Its host name, www.shivaicl.net, points at a load balancer that no longer exists, and no other site of the company is
+known. The catalog marks it as having no official page, so readers get no link and the weekly canary skips it.
 
 ## Leads
 
-The page's script reads `www.shivaicl.net/api/tracking-api/query/<number>` with a key the page
-gives every visitor in an `x-api-key` header.
-
-## Links
-
-The page takes the number only in its form, so no address opens one shipment.
+When it answered, the page's script read `www.shivaicl.net/api/tracking-api/query/<number>` with a key the
+page gave every visitor in an `x-api-key` header, and no public number was known to check the replies against.
 
 ## Testing
 

@@ -1402,7 +1402,6 @@ import { statusMap as global99 } from '../../carriers/global99/status.js';
 import { statusMap as cloudlogistics365 } from '../../carriers/cloudlogistics365/status.js';
 import { statusMap as roh56 } from '../../carriers/roh56/status.js';
 import { statusMap as esoway } from '../../carriers/esoway/status.js';
-import { statusMap as globalexp } from '../../carriers/globalexp/status.js';
 import { statusMap as xiongda } from '../../carriers/xiongda/status.js';
 import { statusMap as jdxexpress } from '../../carriers/jdxexpress/status.js';
 import { statusMap as buyer1688 } from '../../carriers/buyer1688/status.js';
@@ -2164,7 +2163,6 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   cloudlogistics365,
   roh56,
   esoway,
-  globalexp,
   xiongda,
   jdxexpress,
   buyer1688,
@@ -2675,7 +2673,6 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'pronto-delivery': delivro,
   'rs-express': delivro,
   'pace-usa': delivro,
-  'american-expediting': delivro,
   'adl-delivery': delivro,
   biotrans: delivro,
   'f-and-g-truck-and-crane': delivro,

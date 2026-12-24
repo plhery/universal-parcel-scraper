@@ -42,7 +42,6 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   pakettipiste: 'pakettipisteseuranta.r2web.fi does not answer connections from the United States; European networks get its tracking page',
   'pavan-courier': 'pavancourierservice.com refuses connections from the United States and France; Indian and German networks get its tracking page',
   'pink-post': 'trackawb.izzygo.ro does not answer connections from the United States; European networks get its tracking page',
-  'pullman-cargo': 'pullmancargo.cl does not answer the runner\'s network; Chilean, American and German networks get its tracking page',
   'quick-fort': 'www.quick-fort.com still sends a certificate that has expired, which its adapter trusts by its fingerprint and the probe does not',
   'rika-express': 'rika.kz lets Node\'s connections from the runner\'s network time out; a browser there and French, German and American networks get its tracking page',
   saee: 'www.saee.sa and its sister sites answer HTTP 503 on every network, and Saee\'s apps have left the stores',

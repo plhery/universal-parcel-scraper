@@ -5020,11 +5020,6 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'hpexpress', number: 'HP000000017',
     route: /^https:\/\/www\.hpexpress\.com\.au\/express\/trackingInfo\?orderSns=HP000000017$/,
     marker: /快递单号:\s*HP000000017/ },
-  // The server renders an order's rows under the number in its search box; an unknown number gets a notice
-  // that does not repeat it and leaves for the home page after three seconds.
-  { carrier: 'globalexp', number: 'GX999999999999JY',
-    route: /^https:\/\/www\.global-express168\.com\/search_kuai_di\/search\/orderid\/GX999999999999JY$/,
-    marker: /未查询到对应订单|查询结果/, reads: 1, forwarding: { notFound: /未查询到对应订单，请确认您输入的单号无误/ } },
   // The English page names the number over its history, or over the notice that it is incorrect.
   { carrier: 'swiss-universal-express', number: 'SUE9999000000017FR',
     route: /^https:\/\/swiss-universal-express\.ch\/tracking\/SUE9999000000017FR\?lang=en$/,
@@ -6579,11 +6574,6 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/paceusa\.dsapp\.io\/customer\/DSTEST0120$/,
     marker: /Unable to find order|Track an order/, renderTimeoutMs: 30_000,
     forwarding: { notFound: /Unable to find order/ } },
-  // American Expediting's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
-  { carrier: 'american-expediting', number: 'DSTEST0121',
-    route: /^https:\/\/amexpediting\.dsapp\.io\/customer\/DSTEST0121$/,
-    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
-    forwarding: { notFound: /Unable to find order/ } },
   // ADL Delivery's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
   // Its host takes up to about twenty seconds to say it holds nothing for the id.
   { carrier: 'adl-delivery', number: 'DSTEST0122',
@@ -7544,7 +7534,6 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   't-cat': 'The tracker answers only Taiwanese networks; the rendered-link check has no country-specific browser transport.',
   'dpd-by': 'The tracker does not answer connections from the United States; the rendered-link check has no country-specific browser transport.',
   'dpd-ru': 'The tracker does not answer connections from the United States; the rendered-link check has no country-specific browser transport.',
-  'pullman-cargo': 'The tracker does not answer the runner\'s network, while Chilean, American and German networks get it; the rendered-link check has no other browser transport.',
   'nhat-tin': 'The tracking page searches only after its reCAPTCHA, and its lookup service requires Vietnamese network access; the rendered-link check has neither.',
   eushipments: 'euShipments\' tracking page takes the number only in its form, which posts it to a handler, so no address opens one order',
   'no-limit': 'No Limit\'s tracking page takes the number only in its form, which it posts back to itself with the page\'s state, so no address opens one shipment',

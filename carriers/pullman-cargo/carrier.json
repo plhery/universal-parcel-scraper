@@ -32,9 +32,7 @@
     "delivered_at"
   ],
   "portal": {
-    "url": "https://pullmancargo.cl/seguimiento/{trackingNumber}",
-    "searchUrl": "https://pullmancargo.cl/seguimiento",
-    "canaryUrl": "https://pullmancargo.cl/seguimiento",
+    "noOfficialPage": "down",
     "shows": [
       "status",
       "history",

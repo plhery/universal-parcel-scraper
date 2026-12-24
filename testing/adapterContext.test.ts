@@ -1604,7 +1604,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'pronto-delivery': ['DSTEST0118'],
   'rs-express': ['DSTEST0119'],
   'pace-usa': ['DSTEST0120'],
-  'american-expediting': ['DSTEST0121'],
   'adl-delivery': ['DSTEST0122'],
   biotrans: ['DSTEST0123'],
   'f-and-g-truck-and-crane': ['DSTEST0124'],

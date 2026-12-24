@@ -13535,11 +13535,9 @@
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "american-expediting"
+      "adapter": "universal"
     },
-    "canaryUrl": "https://americanexpediting.com/",
-    "trackingUrlTemplate": "https://amexpediting.dsapp.io/customer/{trackingNumber}",
-    "trackingSearchUrl": "https://amexpediting.dsapp.io/customer",
+    "noOfficialPage": "down",
     "linkRules": [
       {
         "domains": [
@@ -59091,13 +59089,9 @@
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "globalexp",
-      "recognitionRank": 88,
-      "localClocks": true
+      "adapter": "universal"
     },
-    "canaryUrl": "https://www.global-express168.com/cms/c/orders",
-    "trackingUrlTemplate": "https://www.global-express168.com/search_kuai_di/search/orderid/{trackingNumber}",
-    "trackingSearchUrl": "https://www.global-express168.com/cms/c/orders",
+    "noOfficialPage": "down",
     "linkRules": [
       {
         "domains": [
@@ -112829,9 +112823,7 @@
       "adapter": "pullman-cargo",
       "recognitionRank": 638
     },
-    "canaryUrl": "https://pullmancargo.cl/seguimiento",
-    "trackingUrlTemplate": "https://pullmancargo.cl/seguimiento/{trackingNumber}",
-    "trackingSearchUrl": "https://pullmancargo.cl/seguimiento",
+    "noOfficialPage": "down",
     "linkRules": [
       {
         "domains": [
@@ -125466,9 +125458,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://www.shivaicl.net/track.html",
-    "trackingSearchUrl": "https://www.shivaicl.net/track.html",
-    "helpUrl": "https://www.shivaicl.net/contact.html",
+    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },
@@ -131476,9 +131466,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://starintlship.top/",
-    "trackingUrlTemplate": "https://starintlship.top/waybill-tracking/?action=track&tracknumbers={trackingNumber}",
-    "trackingSearchUrl": "https://starintlship.top/waybill-tracking/",
+    "noOfficialPage": "down",
     "linkRules": [
       {
         "domains": [
