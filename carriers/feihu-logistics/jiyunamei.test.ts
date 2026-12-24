@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { jiyunameiAdapter, parseJiyunameiReply, type JiyunameiTenant } from './jiyunamei.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -18,6 +19,13 @@ const edit = (change: (reply: Reply, summary: Row, history: Row[]) => void) => {
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('jiyunamei platform', () => {
+  it('names the courier and the signer a row names, and the destination country', () => {
+    const result = parseJiyunameiReply(edit((_reply, _summary, history) => history.unshift({ a: '2026-11-26 10:00', b: '', c: '快件已签收，签收人：张三' },
+      { a: '2026-11-26 08:00', b: '', c: '快件正在派送中，派送员：李四，电话：13800000000' })), 'REF0000000017', tenant);
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000', destination_country: 'US' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
+  });
+
   it('reads the history newest first, without repeats, with the waybill as canonical and the express that took the parcel over', () => {
     const result = parseJiyunameiReply(found, ' ref0000000017 ', tenant);
     expect(result.events?.map(({ local_time, description, location }) => [local_time, description, location])).toEqual([

@@ -42,7 +42,11 @@
       "delivery_tracking_number",
       "customer_reference",
       "destination_country",
-      "parcel_count"
+      "parcel_count",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -50,11 +54,15 @@
       "location",
       "canonical_tracking_number",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
       "customer_reference",
-      "destination_country",
       "parcel_count"
     ],
     "unavailable": [

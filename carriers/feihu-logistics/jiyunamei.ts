@@ -13,12 +13,14 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -94,7 +96,8 @@ function handoff(summary: Record<string, unknown>): Pick<CarrierResult, 'deliver
  * The reply for one number. The summary row that names it by one of its four numbers is read; its history
  * gives a time, a place and words, or a time and words. Without a history, its latest status and that
  * status's time make one row. Rows are staged by the shared wording rules. The waybill number is canonical
- * when another of the parcel's numbers was asked. The destination and the piece count are not read.
+ * when another of the parcel's numbers was asked. The courier, the signer and the pickup point are the ones a
+ * row's sentence names, the destination its country (`CountryEn`).
  */
 export function parseJiyunameiReply(body: string, raw: string, tenant: JiyunameiTenant): CarrierResult {
   const { provider } = tenant;
@@ -161,6 +164,7 @@ export function parseJiyunameiReply(body: string, raw: string, tenant: Jiyunamei
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const waybill = held.numbers[1]!;
+  const destination = countryCode(text(held.row.CountryEn, 80));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -170,7 +174,9 @@ export function parseJiyunameiReply(body: string, raw: string, tenant: Jiyunamei
     expected_delivery: null,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(waybill && waybill !== number && NUMBER.test(waybill) ? { canonical_tracking_number: waybill } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...handoff(held.row),
+    ...relayedFields(events, stage),
     events,
   };
 }
