@@ -13,8 +13,8 @@
   "shipment.resolution_description": "The shipment's outcome in words; its code is read.",
   "shipment.resolution_type": "The shipment's outcome again; its code is read.",
   "shipment.resolved_at": "When the shipment was closed, which its last scan says.",
-  "shipment.ship_date": "The day the sender chose to ship, before the first scan.",
+  "shipment.ship_date": "The day the sender chose to ship, for which a result has no field: the first scan is that day or some days before it.",
   "shipment.token": "An internal key of the shipment.",
-  "shipment.tracking_events[].subtitle": "The partner's name and number again, or the event's title in other words.",
+  "shipment.tracking_events[].subtitle": "A line under the event's title: the partner's name and number again, or a standing sentence about what comes next, such as how long the border takes.",
   "shipment.tracking_url": "The link to this tracking page."
 }

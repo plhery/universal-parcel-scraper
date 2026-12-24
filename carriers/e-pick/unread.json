@@ -2,7 +2,6 @@
   "events[].coords": "A map point of the delivery, which a scan keeps only beside the place it names, and no event names one.",
   "events[].eta_start": "The start of a delivery window. Only a made-up reply fills it, so how a window is written isn't known.",
   "events[].eta_end": "The end of a delivery window. Only a made-up reply fills it, so how a window is written isn't known.",
-  "events[].delivered_to_name": "Who took the parcel, by the key. Only a made-up reply fills it, so whether it names that person or the recipient isn't known.",
   "events[].delivered_to_relation": "Who took the parcel in relation to the recipient, for which a result has no field.",
   "events[].long_description": "Only a made-up reply fills it, so what it says isn't known.",
   "events[].order_id": "E-Pick's own key of the order.",

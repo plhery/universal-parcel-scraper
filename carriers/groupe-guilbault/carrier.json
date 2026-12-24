@@ -24,7 +24,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://grguweb.tmwcloud.com/trace/external.msw",
@@ -32,11 +33,13 @@
     "canaryUrl": "https://grguweb.tmwcloud.com/trace/external.msw",
     "shows": [
       "status",
-      "history"
+      "history",
+      "weight"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "weight"
     ],
     "discarded": [],
     "unavailable": []

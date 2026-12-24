@@ -35,7 +35,7 @@ delivers their online orders. The adapter reads the API behind its
   "No pudimos encontrar tu número de seguimiento", and is not found. A failed order read after a found
   search says nothing about the code.
 - The seller is the sender. A return pickup (`delivery_mode` `Inversa`) is a shipment of its own and
-  is read the same way, without a sender.
+  is read the same way, without either party's name: nothing shows who is who on it.
 
 ## Numbers
 

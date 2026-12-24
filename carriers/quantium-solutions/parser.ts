@@ -142,26 +142,13 @@ function scan(row: Row): { key: string; event: CarrierEvent; signer: string } {
   return { key: JSON.stringify([local, description.toLowerCase()]), event, signer };
 }
 
-/** An address block of the reply: the name on its first line, then the address, without a phone line. */
-function block(shipment: Record<string, unknown>, key: 'shpr_addr' | 'cnee_addr'): { name: string; address: string } {
-  const value = shipment[key];
-  if (value === null || value === undefined) return { name: '', address: '' };
-  if (typeof value !== 'string' || value.length > 1_000) throw new SchemaError(PROVIDER, `Quantium returned an invalid ${key}`);
-  const [name = '', ...address] = value.split(/\r?\n/).map((line) => clean(line, 200)).filter((line) => line && !CONTACT_LINE.test(line));
-  return { name: name.slice(0, 120), address: address.join('\n').slice(0, 300) };
-}
-
-/** The recipient's name and address, and the shipper's name alone. */
-function people(shipment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
-  const recipient = block(shipment, 'cnee_addr');
-  // The shipper's block is an extra: one in another shape names nobody, nor does a line alone or one that is itself an address.
-  const shipper = typeof shipment.shpr_addr === 'string' && shipment.shpr_addr.length <= 1_000 ? block(shipment, 'shpr_addr') : { name: '', address: '' };
-  const sender = shipper.address && /^\D*\p{L}/u.test(shipper.name) ? shipper.name : '';
-  return {
-    ...(sender ? { sender_name: sender } : {}),
-    ...(recipient.name ? { receiver_name: recipient.name } : {}),
-    ...(recipient.address ? { receiver_address: recipient.address } : {}),
-  };
+/** The recipient's block: their name on the first line, then the address, without a phone line. */
+function recipient(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const value = shipment.cnee_addr;
+  if (value === null || value === undefined) return {};
+  if (typeof value !== 'string' || value.length > 1_000) throw new SchemaError(PROVIDER, 'Quantium returned an invalid cnee_addr');
+  const [name, ...address] = value.split(/\r?\n/).map((line) => clean(line, 200)).filter((line) => line && !CONTACT_LINE.test(line));
+  return { ...(name ? { receiver_name: name.slice(0, 120) } : {}), ...(address.length ? { receiver_address: address.join('\n').slice(0, 300) } : {}) };
 }
 
 /** The recipient's country as an ISO code, else as the page names it. */
@@ -192,8 +179,7 @@ function shipmentFor(rows: unknown[], number: string): Record<string, unknown> {
  * The reply of the tracking page's `order_track_maint` lookup for one number: a
  * list of the shipments it found, empty for a number it does not know, which
  * the page shows as "No record!". The reply also holds the shipper's and the
- * recipient's addresses, which the page does not show; the recipient's is read,
- * and of the shipper's the name.
+ * recipient's addresses, which the page does not show; the recipient's is read.
  */
 export function parseQuantium(payload: unknown, raw: string): CarrierResult {
   const number = normalizeQuantiumNumber(raw);
@@ -216,7 +202,7 @@ export function parseQuantium(payload: unknown, raw: string): CarrierResult {
     events.push(event);
     if (signer) signers.set(event, signer);
   }
-  const facts = { ...destination(shipment), ...people(shipment) };
+  const facts = { ...destination(shipment), ...recipient(shipment) };
   if (!events.length) {
     // A shipment without scans still has the page's current status.
     const { milestone, description } = quantiumWording(text(shipment, 'status_desc', 400), '');

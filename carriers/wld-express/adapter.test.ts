@@ -94,7 +94,7 @@ describe('WLD Express HTTP adapter', () => {
     expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: 'Sample Town' });
     expect(viewerText(result)).not.toContain('Sample Recipient');
     expect(JSON.stringify(result)).not.toContain('SN260718001796');
-    // The public sample's reply names neither.
+    // The fixture leaves both out.
     expect(parseWld(fixture('returned'), RETURNED)).not.toHaveProperty('receiver_name');
   });
 

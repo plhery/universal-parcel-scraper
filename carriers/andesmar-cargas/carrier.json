@@ -56,11 +56,11 @@
       "provider_code",
       "service_name",
       "destination",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "recipient_address",
       "phone_numbers",
       "customer_reference"
     ],

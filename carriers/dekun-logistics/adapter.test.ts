@@ -75,8 +75,10 @@ describe('Dekun Logistics guest adapter', () => {
     }), DELIVERED);
     expect(plain).toMatchObject({ status: 'delivered' });
     for (const field of ['signed_by', 'receiver_address']) expect(plain).not.toHaveProperty(field);
-    // A word for the recipient names nobody, and a branch is not the recipient's town.
-    for (const [word, station] of [['本人', '兰州安宁营业部'], ['收货人', '兰州分拨中心'], ['已签收', '市']] as const) {
+    // 本人 is the recipient in person.
+    expect(parseDekun(edited(reply => { row(reply, '签收').operationInfo = '货物已由【本人】签收'; }), DELIVERED)).toMatchObject({ signed_by: '本人' });
+    // A stock word names nobody, and a branch is not the recipient's town.
+    for (const [word, station] of [['客户', '兰州安宁营业部'], ['收货人', '兰州分拨中心'], ['已签收', '市']] as const) {
       const vague = parseDekun(edited(reply => {
         row(reply, '签收').operationInfo = `货物已由【${word}】签收`;
         for (const item of reply.result) item.destinationStationName = station;

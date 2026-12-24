@@ -86,7 +86,6 @@
       "sender_name",
       "recipient_name",
       "proof_of_delivery",
-      "signatory",
       "offset_timestamps"
     ]
   },

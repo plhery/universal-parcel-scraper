@@ -92,7 +92,6 @@
     ],
     "unavailable": [
       "weight",
-      "service_name",
       "sender_name",
       "recipient_address",
       "pickup_point",

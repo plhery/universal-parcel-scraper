@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseTransgoReply } from './parser.js';
 
@@ -26,7 +27,7 @@ describe('TransGo', () => {
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
   });
 
-  it('reads an exception code, a day-first date and a stated offset, and leaves the names of the delivery out', () => {
+  it('reads an exception code, a day-first date and a stated offset, and names nobody before the delivery', () => {
     const named = { origin: 'LEON', destination: 'QUERETARO', reception: 'Example Receiver', delivery_person: 'Example Driver' };
     const result = parseTransgoReply(withItems([item({ oder: 1 }), item({ oder: 2, code: 'RUX07', text: 'Excepción', created_at: '05/03/2026 10:00' })], named), 'TG2026030200001');
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_update_local: '2026-03-05T10:00:00' });
@@ -37,6 +38,16 @@ describe('TransGo', () => {
     expect(instant).toMatchObject({ status: 'unknown', last_update: '2026-03-04T14:05:51.000Z', last_status_text: 'Movimiento' });
     expect(instant.events![0]).toMatchObject({ provider_code: 'XYZ99' });
     expect(instant.events![0]).not.toHaveProperty('stage');
+  });
+
+  it('reads who took a delivered guide and who brought it, as the page shows them', () => {
+    const delivery = (details: Record<string, unknown>) => parseTransgoReply(withItems([item({ code: 'RUT10', text: 'Entregado' })], details), 'TG2026030200001');
+    const result = delivery({ origin: 'LEON', destination: 'QUERETARO', reception: 'Ana Ejemplo', delivery_person: 'Luis Ejemplo' });
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Ana Ejemplo', courier_name: 'Luis Ejemplo' });
+    expect(viewerText(result)).not.toMatch(/Ejemplo/);
+    expect(result).not.toHaveProperty('receiver_address');
+    const odd = delivery({ reception: {}, delivery_person: null });
+    for (const field of ['signed_by', 'courier_name']) expect(odd).not.toHaveProperty(field);
   });
 
   it('reads no movements with the tracker summary as not found, movements without wording as no history, and a bare empty list as inconclusive', () => {

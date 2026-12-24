@@ -83,9 +83,6 @@
       "weight",
       "service_name",
       "recipient_name",
-      "recipient_address",
-      "sender_name",
-      "signatory",
       "proof_of_delivery",
       "delivery_partner",
       "delivery_tracking_number"

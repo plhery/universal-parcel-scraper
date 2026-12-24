@@ -3,7 +3,5 @@
   "items[].oder": "The movement's place in the list, which its date gives.",
   "message": "How many movements the reply lists.",
   "total": "How many movements the reply lists.",
-  "details.destination": "The destination by its name; no recorded reply or page code shows what it holds.",
-  "details.reception": "Who or what received the parcel, by its name; no recorded reply or page code shows what it holds.",
-  "details.delivery_person": "Who delivers the parcel, by its name; no recorded reply or page code shows what it holds."
+  "details.destination": "The destination, which the page shows for a delivered guide; whether it is the recipient's town, a branch or a code, no recorded reply shows."
 }

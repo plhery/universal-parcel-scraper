@@ -1,5 +1,5 @@
 {
-  "server_code": "The line's code for the network it uses, on one public reply only: which network it stands for isn't shown.",
+  "server_code": "The line's code for the network it uses. The one public reply has TOOEXP, which may be Too Express (too-express): not confirmed.",
   "shipper_hawbcode": "The sender's own reference of the order. It is read only to tell it from the partner's number.",
   "tbs_id": "The platform's internal key of the waybill."
 }

@@ -28,7 +28,8 @@ wording and status codes. A lookup that fails to reach the tracker or hangs gets
   its wording says more.
 - A date without an offset is kept as a wall clock, as the page shows it.
 - The reply does not repeat the guide, so it cannot be checked against the one asked for.
-- The delivery's summary names who took the guide and who delivered it; the adapter leaves them out.
+- For a delivered guide the page shows who took it and who delivered it: they are the signer and the courier. The
+  origin and the destination are not read.
 - No public guide is known, so the found reply is synthetic, in the layout the home page's script reads, and no
   rule offers TransGo.
 

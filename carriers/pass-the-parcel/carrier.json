@@ -27,7 +27,8 @@
     "provider_code",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.passtheparcel.co.nz/Pass/Track?barcode={trackingNumber}",

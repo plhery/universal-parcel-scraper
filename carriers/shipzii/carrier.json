@@ -54,10 +54,10 @@
       "delivery_tracking_number",
       "provider_code",
       "destination_country",
-      "delivery_partner"
+      "delivery_partner",
+      "signatory"
     ],
     "discarded": [
-      "recipient_name",
       "awb_date",
       "delivered_at",
       "proof_of_delivery"

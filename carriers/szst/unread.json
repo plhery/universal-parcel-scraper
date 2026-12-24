@@ -7,7 +7,7 @@
   "[].data[].track_cid": "An internal key of Hualei's.",
   "[].data[].product_id": "Hualei's internal key of the service, whose name is read.",
   "[].data[].customer_code": "The sender's account with the line.",
-  "[].data[].shipper_name": "Filled only in a made-up reply: every real record leaves it empty.",
+  "[].data[].shipper_name": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it.",
   "[].data[].delivery_receipt_picture": "A picture of the delivery's receipt, which stays out.",
   "[].data[].signature_image": "A picture of the signature, which stays out."
 }

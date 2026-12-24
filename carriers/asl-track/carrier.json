@@ -51,7 +51,8 @@
       "location",
       "destination_country",
       "provider_code",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "delivered_at",

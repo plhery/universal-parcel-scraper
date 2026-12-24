@@ -3,7 +3,7 @@
   "package.merchant_order_ref[]": "Only a made-up reply of the tests has a list here.",
   "package.merchant_provide_weight": "The weight the shop stated, without a unit.",
   "package.package_description": "What the shop says is inside.",
-  "package.package_option": "The kind of delivery the shop chose, as the service's own word.",
+  "package.package_option": "\"standard\" in the public reply: whether it names Paperfly's service or the kind of package isn't shown.",
   "receiver.phone_number": "The recipient's phone.",
   "sender.district": "Where the shop is.",
   "sender.thana_name": "Where the shop is.",

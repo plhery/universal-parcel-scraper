@@ -55,7 +55,7 @@ describe('TA-Q-BIN Hong Kong waybills', () => {
 
   it('names a signer only on a delivery whose reason says who signed', () => {
     expect(parseTaqbinHkWaybill(payload([scan('Out for delivery', '2026-05-16', '10:19')]))).not.toHaveProperty('signed_by');
-    for (const statusreason of [undefined, null, '', 'Signed by', 'Left with SAMPLE RECIPIENT', 7]) {
+    for (const statusreason of [undefined, null, '', 'Signed by', 'Signed by Customer', 'Signed by 收件人', 'Left with SAMPLE RECIPIENT', 7]) {
       const result = parseTaqbinHkWaybill(payload([{ ...scan('Delivered'), statusreason }]));
       expect(result.current_stage).toBe('delivered');
       expect(result).not.toHaveProperty('signed_by');

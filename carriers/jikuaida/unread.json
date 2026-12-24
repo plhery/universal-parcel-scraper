@@ -4,8 +4,8 @@
   "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
   "[].data[].product_id": "Hualei's internal key of the service, whose name is read.",
   "[].data[].customer_code": "The sender's account with the line.",
-  "[].data[].shipper_country": "Filled only in a made-up reply: every real record leaves it empty.",
-  "[].data[].shipper_name": "Filled only in a made-up reply: every real record leaves it empty.",
-  "[].data[].business_*weight*": "Filled only in a made-up reply: every real record leaves the weights empty.",
-  "[].data[].business_pieces": "Filled only in a made-up reply: every real record leaves it empty."
+  "[].data[].shipper_country": "The country the parcel comes from, for which a result has no field.",
+  "[].data[].shipper_name": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it.",
+  "[].data[].business_*weight*": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it.",
+  "[].data[].business_pieces": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it."
 }

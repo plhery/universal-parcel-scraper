@@ -53,7 +53,8 @@
       "delivered_at",
       "destination_country",
       "offset_timestamps",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

@@ -56,7 +56,8 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

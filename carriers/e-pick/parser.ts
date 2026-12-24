@@ -3,8 +3,8 @@
  * for an operation number. The reply is a summary (`stage`, `stageType`, a sentence in `message`, and
  * in `serviceTracking` the tracking page of a carrier the parcel was handed to, or false) and the events
  * (`events`: `estado`, a code, and `created_at`, an instant the page shows in Buenos Aires time). An
- * event also carries the delivery window, short and long remarks, who received the parcel, a map point
- * and the other carrier's code. A number E-Pick does not hold gets no events and the message
+ * event also carries the delivery window, short and long remarks, who received the parcel
+ * (`delivered_to_name`), a map point and the other carrier's code. A number E-Pick does not hold gets no events and the message
  * "PAQUETE INEXISTENTE. No registramos paquetes con el código de operación ingresado."
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -74,6 +74,8 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  // Who received the parcel, by the event of its delivery.
+  const receivers = new Map<CarrierEvent, string>();
   for (const entry of reply.events) {
     if (!isRecord(entry)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid event`);
     const code = epickCode(text(entry.estado, 80));
@@ -83,12 +85,14 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([when, code]);
     if (seen.has(key)) continue;
     seen.add(key);
-    // The short remark says why, as for a failed delivery; the long remark, the receiver and the map point are not read.
+    // The short remark says why, as for a failed delivery; the long remark and the map point are not read.
     const label = epickLabel(code) ?? code;
     const remark = text(entry.short_description, 200);
     const stage = epickStage(code);
-    events.push({ ...when, description: remark && remark !== label ? `${label}: ${remark}` : label, provider_code: code,
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+    const event: CarrierEvent = { ...when, description: remark && remark !== label ? `${label}: ${remark}` : label, provider_code: code,
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    if (stage === 'delivered') receivers.set(event, text(entry.delivered_to_name, 120));
+    events.push(event);
   }
 
   // Newest first, as the page sorts them; the reply's own order breaks ties.
@@ -97,6 +101,7 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? receivers.get(lead!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -104,6 +109,7 @@ export function parseEpickReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

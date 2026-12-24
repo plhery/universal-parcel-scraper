@@ -58,7 +58,8 @@
       "eta",
       "delivered_at",
       "weight",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "departure_date",

@@ -49,7 +49,8 @@
       "history",
       "location",
       "service_name",
-      "weight_kg"
+      "weight_kg",
+      "recipient_address"
     ],
     "discarded": [],
     "unavailable": []

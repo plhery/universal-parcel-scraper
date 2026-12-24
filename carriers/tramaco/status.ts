@@ -12,10 +12,13 @@ export function publicTramacoWording(raw: string): string {
   return DELIVERED.test(wording) ? 'GUIA ENTREGADA' : wording;
 }
 
+// A word for the recipient, which names nobody.
+const NO_NAME = /^(?:(?:el |la )?(?:cliente|destinatari[oa]|receptor)|recibid[oa]|entregad[oa])$/i;
+
 /** Who signed, from a delivery scan's wording; never the identity value after the name. */
 export function tramacoSigner(raw: string): string | undefined {
   const name = DELIVERED.exec(raw.replace(/\s+/g, ' ').trim())?.[1];
-  return name && /\p{L}/u.test(name) && !/\d{6}/.test(name) ? name : undefined;
+  return name && /\p{L}/u.test(name) && !/\d{6}/.test(name) && !NO_NAME.test(name) ? name : undefined;
 }
 
 export function ignoredTramacoWording(raw: string): boolean {

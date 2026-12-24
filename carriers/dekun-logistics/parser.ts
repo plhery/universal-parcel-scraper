@@ -68,8 +68,8 @@ export function dekunWording(info: string): string {
     .trim();
 }
 
-// The recipient, or a signature, without a name.
-const NO_NAME = /^(?:本人|收件人|收货人|客户|已?签收|无)$/u;
+// A stock word for the recipient or a signature. 本人 stays: it says the recipient took the freight in person, as core/result/relayed.ts reads it.
+const NO_NAME = /^(?:收件人|收货人|客户|已?签收|无)$/u;
 // A city, county, district, prefecture or banner; another ending is a branch's, which is no recipient's town.
 const TOWN = /^\p{Script=Han}{1,20}[市县区州盟旗]$/u;
 

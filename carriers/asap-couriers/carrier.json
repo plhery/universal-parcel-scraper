@@ -58,7 +58,7 @@
       "delivered_at",
       "offset_timestamps",
       "signer",
-      "address",
+      "recipient_address",
       "driver"
     ],
     "discarded": [

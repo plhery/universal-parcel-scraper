@@ -48,7 +48,7 @@ describe('Tramaco guest guide milestones', () => {
 
   it('takes the delivery signer apart from the identity value, and both off the description', () => {
     expect(tramacoSigner('GUIA ENTREGADA -SYNTHETIC SIGNER - 0000000000')).toBe('SYNTHETIC SIGNER');
-    for (const wording of ['GUIA ENTREGADA', 'GUIA ENTREGADA - 0000000000 - 0000000000', 'GUIA ENTREGADA - RECHAZADA']) expect(tramacoSigner(wording), wording).toBeUndefined();
+    for (const wording of ['GUIA ENTREGADA', 'GUIA ENTREGADA - 0000000000 - 0000000000', 'GUIA ENTREGADA - RECHAZADA', 'GUIA ENTREGADA - Cliente - 0000000000']) expect(tramacoSigner(wording), wording).toBeUndefined();
     expect(publicTramacoWording('GUIA ENTREGADA -SYNTHETIC SIGNER - 0000000000')).toBe('GUIA ENTREGADA');
     expect(tramacoStage('GUIA ENTREGADA -SYNTHETIC SIGNER - 0000000000')).toMatchObject({ stage: 'delivered' });
     expect(publicTramacoWording('DR - SALIENDO A ENTREGA')).toBe('DR - SALIENDO A ENTREGA');

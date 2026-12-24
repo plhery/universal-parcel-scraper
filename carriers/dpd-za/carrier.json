@@ -60,7 +60,9 @@
       "location",
       "provider_code",
       "eta",
-      "recipient_name"
+      "recipient_name",
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
@@ -69,7 +71,6 @@
       "office_contact_details"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "service_name",
       "sender_name",

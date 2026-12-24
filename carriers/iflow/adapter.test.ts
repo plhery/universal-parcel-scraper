@@ -165,7 +165,8 @@ describe('iFLOW replies', () => {
     expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-12T15:13:00.000Z'));
     expect(JSON.stringify(result)).not.toMatch(/654321|synthetic-label|Paso sint/);
     // A return pickup comes from the customer, not from the shop.
-    expect(parseIflowOrder(changed((order) => { Object.assign(order, { delivery_mode: 'Inversa' }); }), NUMBER, ID)).not.toHaveProperty('sender_name');
+    const collected = parseIflowOrder(changed((order) => { Object.assign(order, { delivery_mode: 'Inversa' }); }), NUMBER, ID);
+    for (const field of ['sender_name', 'receiver_name']) expect(collected).not.toHaveProperty(field);
   });
 
   it('reads only the shipment asked of an order that holds several', () => {

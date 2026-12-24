@@ -70,7 +70,6 @@
       "eta",
       "weight",
       "service_name",
-      "recipient_name",
       "sender_name",
       "proof_of_delivery",
       "offset_timestamps",

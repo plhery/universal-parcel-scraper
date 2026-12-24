@@ -63,9 +63,12 @@ function day(value: unknown): string | null {
   return date;
 }
 
+// A shipment in these states no longer comes to its recipient.
+const NOT_COMING = new Set(['COMING_BACK', 'CANCELLED']);
+
 /** The day the shipment is expected, while it can still arrive on it; an estimate that is no day counts as none. */
-function estimate(value: unknown, stage: Stage | undefined, returning: boolean, latest: string): string | null {
-  if (returning || stage === 'delivered' || stage === 'returned') return null;
+function estimate(value: unknown, stage: Stage | undefined, state: string, latest: string): string | null {
+  if (NOT_COMING.has(state) || stage === 'delivered' || stage === 'returned') return null;
   const match = isRecord(value) ? DAY.exec(text(value.value, 20)) : null;
   const date = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
   return date && date >= latest.slice(0, 10) ? date : null;
@@ -148,7 +151,7 @@ export function parseSpediamoReply(body: string, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
-    expected_delivery: estimate(reply.expectedDeliveryDate, stage, state === 'COMING_BACK', latest.local_time!),
+    expected_delivery: estimate(reply.expectedDeliveryDate, stage, state, latest.local_time!),
     ...(partner ? { delivery_carrier: partner.carrier, delivery_tracking_number: partner.number } : {}),
     events,
   };

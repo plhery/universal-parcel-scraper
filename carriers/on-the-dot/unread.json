@@ -1,3 +1,5 @@
 {
-  "shipments[].*": "Unread only in a test that shows another portal's reply refused: the shared reader reads the carrier's own."
+  "shipments[].custom_tracking_reference": "The shop's own reference. Unread only in the test that refuses another portal's reply.",
+  "shipments[].short_tracking_reference": "Unread only in the test that refuses another portal's reply: the shared reader reads it.",
+  "shipments[].service_level_name": "Unread only in the test that refuses another portal's reply: the shared reader reads it."
 }

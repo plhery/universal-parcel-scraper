@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseEpickReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -26,8 +27,12 @@ describe('E-Pick', () => {
       ['2026-03-09T14:00:00.000Z', 'Envío creado', 'CREATED', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Entregado', last_update: '2026-03-12T18:42:10.000Z', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|TITULAR|-34\.6/);
+      last_status_text: 'Entregado', last_update: '2026-03-12T18:42:10.000Z', expected_delivery: null,
+      signed_by: 'EXAMPLE RECIPIENT' });
+    expect(viewerText(result)).not.toContain('EXAMPLE RECIPIENT');
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE REMARK|TITULAR|-34\.6/);
+    // Nobody took a parcel before its delivery.
+    expect(parseEpickReply(withEvents(reply.events.map((event: object) => ({ ...event, estado: 'NOT-DELIVERED' }))), 'TST-0000-0001')).not.toHaveProperty('signed_by');
   });
 
   it('passes over a notice for the stage before it, keeps a time without an offset as a wall clock, and names an unknown code', () => {

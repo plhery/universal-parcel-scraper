@@ -4,7 +4,6 @@
   "data.current_status.time_stamp": "When Logistiq's system wrote the scan; the time it happened is read.",
   "data.last_updated": "When Logistiq's system wrote the newest scan; the time it happened is read.",
   "data.delivery_type": "Whether the parcel goes out or back, which the scans say.",
-  "data.order_info.brand_name": "A brand beside the order's goods, which were of another make in a public sample's reply; whether it is the shop's name isn't known.",
   "data.order_info.cod_value": "What the recipient pays or the goods are worth; no field holds it.",
   "data.order_info.invoice_value": "What the recipient pays or the goods are worth; no field holds it.",
   "data.order_info.order_type": "Whether the parcel is paid at the door; no field holds it.",

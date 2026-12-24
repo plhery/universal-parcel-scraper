@@ -210,9 +210,9 @@ function estimateOf(value: unknown, newest: string): Pick<CarrierResult, 'expect
  * The order of `GET /tracking/order/{tracking_id}`, for the code that the search gave that id.
  * The parcel is the shipping whose `shipment_id` is the number asked, or the one shipping of an
  * order whose `order_id`, the seller's order number, is. Its steps hold its states oldest first;
- * a step without states is still to come. The seller's name is the sender's, but
- * on a return pickup (`Inversa`), which the recipient sends. The seller's order number, the label
- * link and the satisfaction survey are not read.
+ * a step without states is still to come. The seller is the sender. Neither party is named on a
+ * return pickup (`Inversa`), which goes the other way: no page code or reply says who is who on it.
+ * The seller's order number, the label link and the satisfaction survey are not read.
  */
 export function parseIflowOrder(payload: unknown, raw: string, trackingId: string): CarrierResult {
   const number = normalizeIflowNumber(raw);
@@ -222,9 +222,10 @@ export function parseIflowOrder(payload: unknown, raw: string, trackingId: strin
   if (!own) throw new IndeterminateError(PROVIDER, 'iFLOW found the code but not its order');
   if (own !== trackingId) throw new IndeterminateError(PROVIDER, 'iFLOW answered for another order');
   const { shipping, canonical } = shippingFor(payload, number);
-  const receiver = isRecord(payload.receiver) ? clean(payload.receiver.name, 120) : '';
   const returned = /^inversa$/i.test(cleanScalar(payload.delivery_mode, 40));
-  const seller = isRecord(payload.sender) && !returned ? clean(payload.sender.name, 120) : '';
+  const nameOf = (party: unknown) => (isRecord(party) && !returned ? clean(party.name, 120) : '');
+  const receiver = nameOf(payload.receiver);
+  const seller = nameOf(payload.sender);
   const states = rowsOf(shipping.steps, MAX_STEPS, 'steps').flatMap((step) => rowsOf(step.states, MAX_STATES, 'states'));
   if (states.length > MAX_STATES) return invalid('iFLOW returned an oversized history');
   // The order lists the shipment, which has no state yet.

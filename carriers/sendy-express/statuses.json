@@ -34,7 +34,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-26",
-      "note": "The tracker goes on with the captain's name and phone, his plate and an arrival window, which the adapter leaves out."
+      "note": "The tracker goes on with the captain's name, phone and plate and an arrival window, of which the adapter leaves the plate out."
     },
     {
       "code": "delivered",

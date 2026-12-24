@@ -16,7 +16,7 @@ const MAX_EVENTS = 100;
 const ECOMMERCE = /^(?:1848|2162|276[56]|9729|[34]|9009|901[0-4]|6213|0171)\d+/;
 
 // The reason of a delivery that names who signed: "Signed by <name>".
-const SIGNED = /^signed (?:for )?by[\s:]+(\S.*)$/i;
+const SIGNED = /^signed (?:for )?by[\s:]+(?!(?:the )?(?:customer|consignee|recipient|receiver|客[戶户]|收件人)[\s.]*$)(\S.*)$/i;
 
 /** Only the verified waybill service; this layout alone establishes no carrier ownership. */
 export function taqbinHkWaybill(raw: string): string | null {

@@ -11,5 +11,6 @@
   "history.status_desc.b": "Only a made-up reply gives a list or a record here.",
   "[].order_id": "Quantium's internal number.",
   "[].shpr_country*": "The country and state the parcel leaves from; no field holds them.",
-  "[].shpr_state": "The country and state the parcel leaves from; no field holds them."
+  "[].shpr_state": "The country and state the parcel leaves from; no field holds them.",
+  "[].shpr_addr": "The shipper's name and address. The one public reply gives two bare words as its name, which may be a private person."
 }

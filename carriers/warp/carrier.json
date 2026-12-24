@@ -57,7 +57,8 @@
       "offset_timestamps",
       "provider_code",
       "destination",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

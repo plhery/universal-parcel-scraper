@@ -44,13 +44,13 @@ describe('Spediamo', () => {
     expect(JSON.stringify(result)).not.toMatch(/citofono|232719887/);
   });
 
-  it('reads the day the delivery is expected until it is delivered, on its way back or past', () => {
+  it('reads the day the delivery is expected until it is delivered, on its way back, cancelled or past', () => {
     // The scans up to the first round, on the day the shipment was expected.
     const round = { status: 'DELIVERING', tracking: reply.tracking.slice(5) };
     const expected = (fields: Record<string, unknown>) => parseSpediamoReply(withReply({ ...round, ...fields }), CODE).expected_delivery;
     expect(expected({})).toBe('2011-06-08');
     expect(expected({ tracking: reply.tracking.slice(3) })).toBeNull();
-    expect(expected({ status: 'COMING_BACK' })).toBeNull();
+    for (const status of ['COMING_BACK', 'CANCELLED']) expect(expected({ status }), status).toBeNull();
     for (const expectedDeliveryDate of [null, '2011-06-08', { value: '2011-02-30' }, { value: null }]) expect(expected({ expectedDeliveryDate })).toBeNull();
   });
 
