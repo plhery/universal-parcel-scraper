@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseGollogReply } from './parser.js';
 import pickedUp from './fixtures/picked-up.json' with { type: 'json' };
@@ -13,10 +14,30 @@ describe('GOLLOG guest tracking', () => {
     const result = parseGollogReply(read('picked-up'), number);
     expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-10-19T11:14:59Z',
       service_name: 'URGENTE', weight_kg: 2 });
+    expect(result).toMatchObject({ destination_country: 'BR', signed_by: 'PESSOA EXEMPLO',
+      pickup_point: 'DINASE LOGISTICA E DISTRIBUICAO LTDA - ME\nRua. B, 1 (D Aeroporto)\n45051585 VITÓRIA DA CONQUISTA, BA' });
+    expect(result).not.toHaveProperty('expected_delivery');
+    expect(viewerText(result)).not.toContain('PESSOA EXEMPLO');
+    expect(JSON.stringify(result)).not.toMatch(/FUNCIONARIO|34930608000137|voegol|000002367/);
     expect(result.events).toHaveLength(9);
     expect(result.events?.[0]).toMatchObject({ provider_code: 'DLV', location: 'VDC', stage: 'delivered' });
     expect(result.events?.[1]).toMatchObject({ provider_code: 'OND', stage: 'ready_for_pickup' });
     expect(result.events?.at(-1)).toMatchObject({ provider_code: 'RCS', location: 'PNZ', stage: 'accepted' });
+  });
+
+  it('reads the estimate’s year from the oldest scan, until the shipment is collected', () => {
+    const until = (code: string, expectedDeliveryDate = '16/10') => {
+      const data = structuredClone(pickedUp);
+      const shipment = data.result[0]!;
+      shipment.events = shipment.events.slice(shipment.events.findIndex((event) => event.code === code));
+      shipment.expectedDeliveryDate = expectedDeliveryDate;
+      return parseGollogReply(JSON.stringify(data), number);
+    };
+    expect(until('OND')).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: '2026-10-16', pickup_point: expect.stringContaining('DINASE') });
+    expect(until('OND')).not.toHaveProperty('signed_by');
+    expect(until('RCF')).not.toHaveProperty('pickup_point');
+    expect(until('RCF', '02/01')).toMatchObject({ expected_delivery: '2027-01-02' });
+    for (const none of ['01/01', '31/02', '']) expect(until('RCF', none), none).not.toHaveProperty('expected_delivery');
   });
 
   it('reads the same release code as out for delivery on a home-delivery shipment', () => {

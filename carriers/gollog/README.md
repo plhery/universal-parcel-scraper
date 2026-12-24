@@ -11,8 +11,12 @@ A listed waybill without any status yet has no history.
 
 The adapter reads the scan's location and time with its supplied offset. Manifest entries are
 omitted, as they are in the public timeline. The release milestone means ready for pickup on a
-store-collection shipment and out for delivery on a home-delivery shipment. The estimate is
-left out because the tracker gives only the day and month.
+store-collection shipment and out for delivery on a home-delivery shipment. The estimate has only
+its day and month, so it is the first such day from the oldest scan on; `01/01` stands for none.
+
+A store-collection shipment names the destination store and its address as the pickup point once it
+waits there, and the collection scan's own sentence says who collected it. The scans' staff, the
+stores' tax numbers and contacts and the invoice number are not read.
 
 ## Numbers
 

@@ -1,12 +1,14 @@
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { gollogStage } from './status.js';
 
 export const PROVIDER = 'GOLLOG';
+// The country of the destination store, which the tracker writes in three letters.
+const COUNTRIES: ReadonlyMap<string, string> = new Map([['BRA', 'BR']]);
 
 type Scan = CarrierEvent & { time: string; description: string; provider_code: string; stage?: Stage };
 
@@ -45,6 +47,28 @@ function readScans(rows: unknown[], homeDelivery: unknown): Scan[] {
   return events.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
 }
 
+/** The store a parcel to collect waits at: its name, its street, then its postcode, town and state. */
+function storeOf(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const name = clean(value.name, 120);
+  const street = [clean(value.address, 160), clean(value.addressNumber, 20)].filter(Boolean).join(', ');
+  const town = [clean(value.postalCode, 12), clean(value.city, 80)].filter(Boolean).join(' ');
+  return name ? [name, [street, clean(value.addressComplement, 80)].filter(Boolean).join(' '), [town, clean(value.state, 4)].filter(Boolean).join(', ')]
+    .filter(Boolean).join('\n') : '';
+}
+
+/**
+ * The estimated day, which the tracker gives as day and month: the first such day from the oldest scan's on.
+ * A shipment without an estimate gives 01/01.
+ */
+function estimateOf(value: unknown, oldest: string | undefined): string | null {
+  const match = /^(\d{2})\/(\d{2})$/.exec(clean(value, 10));
+  if (!match || match[0] === '01/01' || !oldest) return null;
+  const year = Number(oldest.slice(0, 4));
+  const day = calendarDay(year, Number(match[2]), Number(match[1]));
+  return day && day < oldest.slice(0, 10) ? calendarDay(year + 1, Number(match[2]), Number(match[1])) : day;
+}
+
 export function parseGollogReply(body: string, number: string): CarrierResult {
   const data = readJson(body);
   if (!isRecord(data)) throw new SchemaError(PROVIDER, 'GOLLOG returned no tracking object');
@@ -75,6 +99,12 @@ export function parseGollogReply(body: string, number: string): CarrierResult {
   const time = (cancelled ? explicitOffsetTime(shipment.cancellationDateTime)?.iso : undefined) ?? newest?.time ?? null;
   const service = clean(shipment.header.serviceName, 120);
   const weight = shipment.header.weight;
+  const destination = isRecord(shipment.routing) ? shipment.routing.destination : undefined;
+  const country = COUNTRIES.get(isRecord(destination) ? clean(destination.country, 4) : '');
+  const point = shipment.isHomeDelivery === false && (stage === 'ready_for_pickup' || stage === 'delivered') ? storeOf(destination) : '';
+  // "1 volume retirado na loja GOLLOG - VDC por …": who collected it.
+  const signer = stage === 'delivered' ? /\bretirado\b.*\spor\s+(\S.*)$/iu.exec(newest?.description ?? wording)?.[1] : undefined;
+  const estimate = cancelled || stage === 'delivered' || stage === 'returned' ? null : estimateOf(shipment.expectedDeliveryDate, events.at(-1)?.time);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -83,6 +113,10 @@ export function parseGollogReply(body: string, number: string): CarrierResult {
     ...(!newest && code ? { provider_code: code } : {}),
     ...(service ? { service_name: service } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 ? { weight_kg: weight } : {}),
+    ...(estimate ? { expected_delivery: estimate } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(point ? { pickup_point: point } : {}),
+    ...(signer ? { signed_by: clean(signer, 120) } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
