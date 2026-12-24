@@ -261,7 +261,8 @@ function estimateOf(info: Record<string, unknown>, forecasts: readonly Row[]): s
  * carrier's X12 214 status rows in the order BlueGrace recorded them. The
  * parties' names, streets, contacts, emails and phones, the customer's
  * business unit, the goods and the billing are not kept; the parties'
- * countries and the consignee's state are read for the rows' clocks and stages.
+ * countries and the consignee's state are read for the rows' clocks and stages,
+ * and the consignee's country is the destination.
  */
 export function parseBluegrace(payload: unknown, raw: string, reference: BluegraceReference, readAt = Date.now()): CarrierResult {
   const shipment = bluegraceShipment(payload, raw, reference);
@@ -270,6 +271,7 @@ export function parseBluegrace(payload: unknown, raw: string, reference: Bluegra
   // The page reads the shipper first and the consignee second.
   const consigneeState = addresses.length >= 2 ? text(addresses[1]!, 'stateProvince', 8).toUpperCase() : '';
   const domestic = addresses.length >= 2 && addresses.every((address) => countryCode(text(address, 'country', 40)) === 'US');
+  const destination = addresses.length >= 2 ? countryCode(text(addresses[1]!, 'country', 40)) : null;
   const info = record(shipment, 'trackingInfo');
   const rows = list(info, 'details', MAX_ROWS).map((row, index) => readRow(row, index, consigneeState, domestic, readAt));
   const estimate = estimateOf(info, rows.filter((row) => FORECASTS.has(row.code)));
@@ -305,6 +307,7 @@ export function parseBluegrace(payload: unknown, raw: string, reference: Bluegra
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: settled ? null : estimate,
+    ...(destination ? { destination_country: destination } : {}),
     ...(handoff ?? {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -88,7 +88,7 @@ describe('BlueGrace Logistics HTTP adapter', () => {
     const result = parseBluegrace(fixture('delivered-ltl'), LTL, 'BOL');
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'COMPLETED UNLOADING AT DELIVERY LOCATION', last_update: '2024-12-19T11:35:00-08:00', expected_delivery: null,
-      delivery_carrier: 'xpo-ltl', delivery_tracking_number: PRO });
+      destination_country: 'US', delivery_carrier: 'xpo-ltl', delivery_tracking_number: PRO });
     expect(result).not.toHaveProperty('last_update_local');
     const events = result.events!;
     // Neither the estimated delivery rows nor the appointment slot is a scan.

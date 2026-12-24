@@ -32,7 +32,8 @@ PRO number, and lists the carrier's X12 214 status rows.
 - When the booked carrier's SCAC names a carrier in the catalog and the shipment has one PRO number
   of its own, the result hands over to that carrier under its PRO number.
 - The parties' names, streets, contacts and postcodes, the goods and the comments are not read;
-  only the parties' countries and the consignee's state are, for the clocks and the `X6` rule.
+  only the parties' countries and the consignee's state are, for the clocks, the `X6` rule and the
+  destination country.
 
 ## Limitations
 

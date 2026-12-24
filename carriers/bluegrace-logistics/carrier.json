@@ -51,7 +51,8 @@
       "sender_address",
       "recipient_address",
       "postcodes",
-      "delivery_instructions"
+      "delivery_instructions",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -60,7 +61,8 @@
       "eta",
       "provider_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "discarded": [
       "progress_rail",
