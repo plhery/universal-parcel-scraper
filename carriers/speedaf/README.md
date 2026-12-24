@@ -42,14 +42,19 @@ own but use the same tracker. Tracked through the lookup its tracking page makes
   labels the adapter does not know. Pickup, delivery and signature scans name the courier, the
   scanning clerk and the recipient, and in some countries the courier's phone. The adapter
   removes the clerk's name. The courier, their phone and the recipient who signed stay in the
-  wording, which is staged without them, and the recipient who signed gives `signed_by`.
+  wording, which is staged without them. The recipient who signed gives `signed_by`, and the
+  courier of the newest delivery round `courier_name`, with the phone when it isn't masked. The
+  courier who collected the parcel is not the one who brings it.
+- The notice to collect a parcel names its site, the pickup point, but not the code itself.
 - The page hides action `-2` unless the waybill carries its exception flag, and the adapter does
   the same.
 - Sites are Speedaf's own names and codes inside the wording, so scans have no location. The
   Chinese warehouses' rows open with labels in square brackets, the warehouse and then a
   department cut at a fixed length: the adapter takes the city as the scan's place and leaves
   the labels out of the wording.
-- The reply's duty payment link, proof-of-delivery photo and scanning device are not kept.
+- `taxPayStatus` is 1 while a tax is to pay, when the page links to the payment, and 2 once it is
+  paid. While it is 1, the scans that carry the link ask the recipient for the duties. The link
+  itself, the proof-of-delivery photo and the scanning device are not kept.
 - A multi-piece waybill lists its pieces under other numbers. Only scans carrying the number
   asked are read; the pieces are not followed.
 - A piece's number, its main waybill's and six more digits, gets the waybill's entry instead:
@@ -57,13 +62,15 @@ own but use the same tracker. Tracked through the lookup its tracking page makes
   `signList`, each a `subMailNo`). When the asked number is one of those pieces, the adapter asks
   for its scans as the tracking page does, with
   `GET https://www.speedaf.com/publicservice/v1/api/express/track/expressTrack/details?mailNo={piece}`,
-  in the same step and budget. The main waybill's number gets the same entry and has no scans of
-  its own: it is listed with no history.
+  in the same step and budget. The result names the main waybill as the shipment, and its pieces
+  when the lists hold as many as `subTotalQty`. The main waybill's number gets the same entry and
+  has no scans of its own: it is listed with no history.
 
 ## Limitations
 
 - The only delivery day is the one an issue scan moves the delivery to ("Reschedule Time"), until the next
-  round or a scan after that day. No other estimate, weight, service, location or sender, and no recipient beyond who signed.
+  round or a scan after that day. No other estimate, weight, service, location or sender, and no
+  recipient beyond who signed, whom many deliveries don't name.
 - The tracker does not know Cainiao's own references for the same parcels.
 
 ## Numbers

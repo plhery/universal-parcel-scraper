@@ -2,6 +2,7 @@ import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -97,6 +98,31 @@ export function speedafSigner(wording: string): string {
   return /\p{L}/u.test(name) ? name : '';
 }
 
+// The courier of a delivery round, in 【】 after their label, then their phone in a second pair where the country shows it.
+const ROUND_COURIER = /(?:(?:delivery|the) courier is|派件员是)\s*【([^】]*)】(?:\s*【([^】]*)】)?/i;
+
+/** The courier the newest delivery round names, masked or not, with their phone when it is whole. */
+function roundCourier(newestFirst: readonly CarrierEvent[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  for (const { stage, description } of newestFirst) {
+    const match = stage === 'out_for_delivery' ? ROUND_COURIER.exec(description ?? '') : null;
+    const name = clean(match?.[1], 100);
+    if (!/\p{L}/u.test(name)) continue;
+    const phone = clean(match![2], 40);
+    return { courier_name: name, ...(/^\+?[\d\s().-]{6,}$/.test(phone) ? { courier_phone: phone } : {}) };
+  }
+  return {};
+}
+
+// The site's notice to collect the parcel: "Your parcel arrived at 【site】. Please come to collect with the Pick-Up Code."
+const COLLECT_AT = /^Your parcel arrived at\s*【([^】]+)】/i;
+
+/** The site a parcel waits at, or was collected from: the one its notice names, unless it has moved since. */
+function collectionSite(stage: Stage | undefined, newestFirst: readonly CarrierEvent[]): string {
+  if ((stage !== 'ready_for_pickup' && stage !== 'delivered') || lastMovement(newestFirst) !== 'ready_for_pickup') return '';
+  const notice = newestFirst.find((event) => event.stage === 'ready_for_pickup');
+  return clean(COLLECT_AT.exec(notice?.description ?? '')?.[1], 120);
+}
+
 /** The offset `timezone` gives in hours, in minutes; null when it gives none a clock can have. */
 function offsetMinutes(value: unknown): number | null {
   const hours = typeof value === 'number' ? value
@@ -152,7 +178,7 @@ function rescheduledDay(newestFirst: readonly CarrierEvent[]): string | null {
   return day && latest <= day ? day : null;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>, taxDue: boolean): { key: string; event: CarrierEvent } {
   const code = speedafCode(row);
   // English, else Chinese: the two wordings whose person clauses are known. `msgLoc`,
   // the destination country's language, can be one whose labels are not.
@@ -169,6 +195,8 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(isSpeedafReturning(code) ? { return_state: 'under_way' as const } : {}),
+    // A pending-tax scan carries the link the recipient pays the tax at.
+    ...(taxDue && text(row, 'payUrl') ? { recipient_action: 'duties' as const } : {}),
   };
   return { key: JSON.stringify([when, code, description]), event };
 }
@@ -219,6 +247,18 @@ export function speedafListsPiece(payload: unknown, raw: string): boolean {
     && entries.some((entry) => piecesOf(entry)?.pieces.includes(number) === true);
 }
 
+/** The main waybill of a piece the reply of `listExpressTrack` lists, and its pieces when the list holds as many as the waybill has. */
+export function speedafShipment(payload: unknown, raw: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const number = normalizeSpeedafNumber(raw);
+  for (const entry of shipments(payload)) {
+    const listed = piecesOf(entry);
+    if (listed?.pieces.includes(number)) {
+      return { shipment_number: listed.main, ...(new Set(listed.pieces).size === entry.subTotalQty ? { piece_numbers: listed.pieces } : {}) };
+    }
+  }
+  return {};
+}
+
 /**
  * The reply of `listExpressTrack` for one number, or of `expressTrack/details` for one piece
  * (`piece`). It always answers HTTP 200 with `success`, `error` and `data`, one entry per number
@@ -243,6 +283,8 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
   if (!rows.length && !country && !options.piece) throw new NotFoundError(PROVIDER);
 
   const flagged = entry.blExceptionSign === true;
+  // 1 is a tax to pay, which the page links to, 2 one that is paid.
+  const taxDue = entry.taxPayStatus === 1;
   const seen = new Set<string>();
   const events: { event: CarrierEvent; index: number }[] = [];
   let foreign = 0;
@@ -255,7 +297,7 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
       continue;
     }
     if (!flagged && cleanScalar(row.action, 16) === HIDDEN_ACTION) continue;
-    const scan = projectRow(row);
+    const scan = projectRow(row, taxDue);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push({ event: scan.event, index: events.length });
@@ -275,6 +317,9 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
   const current = newestFirst.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' && typeof current!.time === 'string' ? current!.time : null;
+  // A piece's entry has no country of its own; its scans name the recipient's.
+  const destination = country || rows.map((row: Record<string, unknown>) => text(row, 'receiverCountryCode', 8).toUpperCase()).find(Boolean) || '';
+  const site = collectionSite(stage, newestFirst);
   const signer = stage === 'delivered' ? speedafSigner(current!.description ?? '') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -285,7 +330,9 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
     expected_delivery: rescheduledDay(newestFirst),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
-    ...(COUNTRY.test(country) ? { destination_country: country } : {}),
+    ...roundCourier(newestFirst),
+    ...(site ? { pickup_point: site } : {}),
+    ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

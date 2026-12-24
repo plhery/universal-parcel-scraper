@@ -56,7 +56,8 @@
     "provider_code",
     "delivered_at",
     "destination_country",
-    "offset_timestamps"
+    "offset_timestamps",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.speedaf.com/cn-en/send-parcel?tradeNo={trackingNumber}",
@@ -68,7 +69,8 @@
       "history",
       "signatory",
       "driver_name",
-      "contact_details",
+      "driver_phone",
+      "pickup_point",
       "proof_of_delivery",
       "payment_details",
       "parcel_count"
@@ -82,12 +84,13 @@
       "offset_timestamps",
       "signatory",
       "driver_name",
-      "contact_details"
+      "driver_phone",
+      "pickup_point",
+      "parcel_count"
     ],
     "discarded": [
       "proof_of_delivery",
-      "payment_details",
-      "parcel_count"
+      "payment_details"
     ],
     "unavailable": [
       "eta",

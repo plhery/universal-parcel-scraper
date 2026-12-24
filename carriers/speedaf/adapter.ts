@@ -5,7 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { normalizeSpeedafNumber, parseSpeedaf, PROVIDER, SPEEDAF_MAX_BYTES, speedafListsPiece } from './parser.js';
+import { normalizeSpeedafNumber, parseSpeedaf, PROVIDER, SPEEDAF_MAX_BYTES, speedafListsPiece, speedafShipment } from './parser.js';
 
 /** The lookup the tracking page on www.speedaf.com makes for the numbers typed in. */
 export const SPEEDAF_API = 'https://www.speedaf.com/publicservice/v1/api/express/track/listExpressTrack';
@@ -46,7 +46,7 @@ export class SpeedafTracker {
       if (!speedafListsPiece(listed, number)) return parseSpeedaf(listed, number);
       // A piece of a multi-piece waybill has its scans under its own number, as the page asks for them.
       const piece = await request(`${SPEEDAF_PIECE_API}?mailNo=${encodeURIComponent(number)}`, signal, deadline - Date.now());
-      return parseSpeedaf(piece, number, { piece: true });
+      return { ...parseSpeedaf(piece, number, { piece: true }), ...speedafShipment(listed, number) };
     };
     // A request that fails to reach the site, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.

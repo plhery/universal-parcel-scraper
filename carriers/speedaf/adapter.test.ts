@@ -4,9 +4,11 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPEEDAF_API, SPEEDAF_PIECE_API, SpeedafTracker } from './adapter.js';
-import { normalizeSpeedafNumber, parseSpeedaf, speedafCode, speedafListsPiece, speedafSigner, speedafStageWording, speedafWording } from './parser.js';
+import { normalizeSpeedafNumber, parseSpeedaf, speedafCode, speedafListsPiece, speedafShipment, speedafSigner, speedafStageWording, speedafWording } from './parser.js';
 import { isSpeedafReturning, speedafStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -85,7 +87,8 @@ describe('Speedaf HTTP adapter', () => {
     const wording = 'Parcel delivered 【Collected】and Received by 【SAMPLE RECIPIENT】; Collection site is 【SMP01-Site】.';
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: wording, last_update: '2026-04-29T16:51:35+02:00',
-      delivered_at: '2026-04-29T16:51:35+02:00', destination_country: 'ZA', signed_by: 'SAMPLE RECIPIENT' });
+      delivered_at: '2026-04-29T16:51:35+02:00', destination_country: 'ZA', signed_by: 'SAMPLE RECIPIENT',
+      courier_name: 'Sample Courier', courier_phone: '0000000000' });
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.description])).toEqual([
       ['5', 'delivered', wording],
       ['4', 'out_for_delivery', '【SMP01-Site】scanned for delivery; The delivery courier is 【Sample Courier】【0000000000】.'],
@@ -105,6 +108,45 @@ describe('Speedaf HTTP adapter', () => {
       ['150', 'accepted', 'Processing, order has been inbounded'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/Problem|pod\/view|topay|Android/);
+  });
+
+  it('names the courier of the newest round, never the one who collected the parcel, and only to the owner', () => {
+    const round = (msgEng: string) => parseSpeedaf(changed('delivered', (_body, entry) => {
+      entry.tracks = entry.tracks.slice(2);
+      entry.tracks[0]!.msgEng = msgEng;
+    }), DELIVERED);
+    expect(round('【Clerk】in 【SMP01】scanned for delivery;The courier is 【Carl Example】')).toMatchObject({ courier_name: 'Carl Example' });
+    const masked = round('【SMP01】scanned for delivery; The delivery courier is 【Ca******】【000****000】.');
+    expect(masked.courier_name).toBe('Ca******');
+    expect(masked).not.toHaveProperty('courier_phone');
+    const unnamed = round('【SMP01】scanned for delivery');
+    expect(unnamed.events!.some((event) => event.description!.includes('Sample Picker'))).toBe(true);
+    expect(unnamed).not.toHaveProperty('courier_name');
+    const shared = viewerText(normalizeCarrierResult(parseSpeedaf(fixture('delivered'), DELIVERED)));
+    expect(shared).not.toMatch(/Sample Courier|0000000000|SAMPLE RECIPIENT/);
+  });
+
+  it('gives the site a parcel waits at, or was collected from, until it moves on', () => {
+    const waiting = (...later: Row[]) => normalizeCarrierResult(parseSpeedaf(changed('delivered', (_body, entry) => {
+      const [last] = entry.tracks;
+      const scan = (row: Row) => ({ ...last!, subAction: row.action, ...row });
+      entry.tracks = [...later.map(scan), scan({ action: '18', msgEng: 'Your parcel arrived at 【SMP02-Site】. Please come to collect with the Pick-Up Code.', time: '2026-04-29 15:00:00' }),
+        ...entry.tracks.slice(2)];
+    }), DELIVERED)).pickup_point;
+    expect(waiting()).toBe('SMP02-Site');
+    expect(waiting({ action: '5' })).toBe('SMP02-Site');
+    expect(waiting({ action: '5' }, { action: '4', time: '2026-04-29 15:30:00' })).toBeUndefined();
+    expect(waiting({ action: '3', msgEng: 'Arrived at Site【SMP01-Site】' })).toBeUndefined();
+    expect(parseSpeedaf(fixture('delivered'), DELIVERED)).not.toHaveProperty('pickup_point');
+  });
+
+  it('asks the recipient for the duties on the scans that link to their payment, until they are paid', () => {
+    const pending = (taxPayStatus: number) => parseSpeedaf(changed('delivered', (_body, entry) => {
+      entry.taxPayStatus = taxPayStatus;
+      entry.tracks.find((row) => row.subAction === '36001')!.payUrl = 'https://example.invalid/topay';
+    }), DELIVERED).events!.filter((event) => event.recipient_action).map((event) => [event.provider_code, event.recipient_action]);
+    expect(pending(1)).toEqual([['360:36001', 'duties']]);
+    expect(pending(2)).toEqual([]);
   });
 
   it('shows the hidden action when the waybill carries its exception flag', () => {
@@ -208,9 +250,13 @@ describe('Speedaf HTTP adapter', () => {
       for (const key of Object.keys(entry)) if (!['mailNo', 'tracks', 'payUrl'].includes(key)) delete entry[key];
       entry.mailNo = piece;
       for (const row of entry.tracks) row.mailNo = piece;
+      entry.tracks[0]!.receiverCountryCode = 'NG';
     });
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(summary)).mockResolvedValueOnce(reply(details));
-    await expect(carrier(fetcher).track({ number: piece.toLowerCase() })).resolves.toMatchObject({ current_stage: 'customs', events: expect.any(Array) });
+    await expect(carrier(fetcher).track({ number: piece.toLowerCase() })).resolves.toMatchObject({ current_stage: 'customs', events: expect.any(Array),
+      shipment_number: main, piece_numbers: [`${main}000001`, piece], destination_country: 'NG' });
+    // A list that holds fewer pieces than the waybill has leaves some out.
+    expect(speedafShipment({ ...summary, data: [{ ...summary.data[0], subTotalQty: 3 }] }, piece)).toEqual({ shipment_number: main });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(String(fetcher.mock.calls[1]![0])).toBe(`${SPEEDAF_PIECE_API}?mailNo=${piece}`);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ redirect: 'manual', signal: expect.any(AbortSignal), headers: { Accept: 'application/json' } });

@@ -1,0 +1,12 @@
+{
+  "data[].payUrl": "A link to pay the tax; the scans that carry it say that it is due.",
+  "data[].signQty": "How many of the pieces are delivered: the pieces have their own numbers.",
+  "data[].transitQty": "How many of the pieces are on the way: the pieces have their own numbers.",
+  "data[].transitList[].status": "Another piece's state, under its own number.",
+  "data[].signList[].status": "Another piece's state, under its own number.",
+  "data[].waybillType": "Whether the waybill has pieces, which its lists tell.",
+  "data[].tracks[].actionName": "The action's name, read only when a scan has no wording.",
+  "data[].tracks[].msg*": "The same wording in another language than the English one that is read.",
+  "data[].tracks[].pictureUrl": "The proof-of-delivery photo.",
+  "data[].tracks[].scanSource": "The system or the staff's device that wrote the scan."
+}
