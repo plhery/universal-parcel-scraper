@@ -37,17 +37,28 @@
       "status",
       "history",
       "location",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "signatory",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name",
+      "driver_name",
+      "driver_phone"
     ],
-    "discarded": [
-      "signatory"
-    ],
+    "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta"

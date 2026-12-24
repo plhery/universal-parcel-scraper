@@ -14,22 +14,24 @@ The tracker is the firm's WeChat page on `wx.gdqwwl.com:8080`, an XBM form that 
 
 The tracker answers plain HTTP only.
 
-The page shows the waybill's fields, then its rows oldest first: a time, a Chinese wording, and the handler,
-plate, driver, phone and remark, which are not read. A number the system holds nothing for gets the same page with
+The page shows the waybill's fields, among them the shipper, the consignee, the destination's province and city and
+whether it goes from door or station to door or station, then its rows oldest first: a time, a Chinese wording, and
+the handler, plate, driver, phone and remark. Of those, only the driver and phone of the delivery round are read. A number the system holds nothing for gets the same page with
 every field empty and no rows, read as not found. A page whose waybill or hand-written number is not the one asked
 is indeterminate, so a lookup by the hand-written number works too.
 
 ## Notes
 
 - The rows keep their wall clock; the page gives no zone.
-- A signature row names the signatory after `签收人：`; the adapter leaves the name and any phone out.
+- A signature row names the signatory after `签收人：`: that is who signed, and the wording goes without the name and
+  any phone.
 - The city a row says the freight reached is its location.
 - The wordings are staged by `statuses.json`, whose `{place}` stands for the shipper or the city; others fall
   to the shared wording rules. The page's status menu is not read.
 
 ## Limitations
 
-No delivery estimate. The destination region, goods and parties on the page are not returned.
+No delivery estimate. The goods and the payment's state on the page are not returned.
 
 ## Numbers
 

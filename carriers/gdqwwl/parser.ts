@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -74,14 +75,21 @@ function field(html: string, name: string): string | undefined {
   return textFromHtml(decode(/\bvalue="([^"]*)"/.exec(input)?.[1] ?? ''), 80);
 }
 
+/** The option the page's read-only list labelled `name` has selected, or ''. */
+function chosen(html: string, name: string): string {
+  const list = new RegExp(String.raw`<select\b[^>]*\bxname="${name}"[^>]*>([\s\S]*?)</select>`).exec(html)?.[1] ?? '';
+  return textFromHtml(decode(/<option\b[^>]*\bselected\b[^>]*>([^<]*)</.exec(list)?.[1] ?? ''), 80);
+}
+
 /** A row's wording without the people and phone numbers it may name. */
 function wordingOf(text: string): string {
   return text.replace(PERSON, '').replace(PHONE, '').replace(/[，,：:\s]+$/u, '').trim();
 }
 
 /**
- * Reads the tracker's page for one number: the waybill's fields, then its rows oldest first, each a wall clock
- * without a zone and a Chinese wording beside the handler, plate, driver, phone and remark, which are not read.
+ * Reads the tracker's page for one number: the waybill's fields, with its parties, destination and service, then its
+ * rows oldest first, each a wall clock without a zone and a Chinese wording beside the handler, plate, driver, phone
+ * and remark. Only the driver of the delivery round and their phone are read of those.
  * A number the system holds nothing for gets the same page with every field empty and no rows.
  */
 export function parseQuanwang(html: string, raw: string): CarrierResult {
@@ -100,6 +108,7 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
   }
   if (rows.length > MAX_ROWS) return invalid('Quanwang returned too many rows');
   const seen = new Set<string>();
+  const cellsOf = new Map<CarrierEvent, readonly string[]>();
   const events = rows.map((cells, index) => {
     if (cells.length < 3) return invalid('Quanwang returned a row without its time and wording');
     const clock = CLOCK.exec(cells[1]!);
@@ -113,6 +122,7 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
       local_time: `${day}T${clock[4]}:${clock[5]}:${clock[6] ?? '00'}`, description,
       ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
+    cellsOf.set(event, cells);
     return { index, event };
   }).filter(({ event }) => {
     const key = JSON.stringify([event.local_time, event.description]);
@@ -122,6 +132,11 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
+  // The round's row: the driver after the plate, then their phone.
+  const round = events.some((event) => event.stage === 'returned') ? undefined : events.find((event) => event.stage === 'out_for_delivery');
+  const [driver = '', phone = ''] = round ? cellsOf.get(round)!.slice(5, 7) : [];
+  const shipper = field(html, '发货人名称'), consignee = field(html, '收货人名称'), destination = field(html, '目的区域名称');
+  const service = chosen(html, '送货方式');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -130,6 +145,13 @@ export function parseQuanwang(html: string, raw: string): CarrierResult {
     last_update_local: latest.local_time,
     expected_delivery: null,
     destination_country: 'CN',
+    ...(shipper ? { sender_name: shipper } : {}),
+    ...(consignee ? { receiver_name: consignee } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(driver ? { courier_name: driver } : {}),
+    ...(phone ? { courier_phone: phone } : {}),
+    ...relayedFields(events, stage, (event) => cellsOf.get(event)?.[2]),
     events,
   };
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, QUANWANG_FORM, QUANWANG_SERVICE } from './adapter.js';
 import { normalizeQuanwangNumber, parseQuanwang, parseQuanwangForm } from './parser.js';
 import { statusMap } from './status.js';
@@ -48,6 +49,7 @@ describe('Quanwang tracker', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '货物已签收', last_update: null, last_update_local: '2019-04-26T09:01:44', destination_country: 'CN',
+      sender_name: '弗兰特', receiver_name: '某某', receiver_address: '浙江省-嘉兴市', service_name: '门 → 门', signed_by: '某某',
     });
   });
 
@@ -64,7 +66,17 @@ describe('Quanwang tracker', () => {
     expect(events.some((event) => event.time)).toBe(false);
     // Synthetic: a phone in a row is left out with the person it belongs to.
     const called = delivered.replace('货物正在派送中', '货物正在派送中，派送员：某某 13800000000');
+    expect(parseQuanwang(called, number)).toMatchObject({ courier_name: '某某', courier_phone: '13800000000' });
     expect(parseQuanwang(called, number).events?.[1]?.description).toBe('货物正在派送中');
+    expect(viewerText(parseQuanwang(called, number))).not.toMatch(/某某|13800000000/);
+  });
+
+  it('reads the driver and phone of the delivery round from the row’s columns', () => {
+    const row = /(<td class="celler">货物正在派送中<\/td>)([\s\S]*?)(<\/tr>)/;
+    const cell = (text: string) => `<td class="celler">${text}</td>`;
+    const driven = delivered.replace(row, `$1${['', '', '李样本', '13800000000', ''].map(cell).join('')}$3`);
+    expect(parseQuanwang(driven, number)).toMatchObject({ courier_name: '李样本', courier_phone: '13800000000' });
+    expect(parseQuanwang(delivered, number)).not.toHaveProperty('courier_name');
   });
 
   it('stages every recorded wording by the map, for any place', () => {
