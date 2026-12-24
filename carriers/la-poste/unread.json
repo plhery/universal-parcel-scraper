@@ -1,0 +1,23 @@
+{
+  "[].lang": "The language of the reply.",
+  "[].returnMessage": "The reply's own message, OK beside a parcel.",
+  "[].shipment.contextData.partner.network": "The partner's brand once more, whose name and number are read.",
+  "[].shipment.deliveryDate": "The delivery scan's time again.",
+  "[].shipment.event[].recipientAddress": "The address on a scan, read only when the parcel gives none.",
+  "address.countryCode": "The country of the pickup point's address, always France.",
+  "c_*": "A text of the post office's page: its heading, its phone or its kind.",
+  "customsFees[].amount.label": "A charge written as text, whose value is read.",
+  "customsFees[].taxes[].*": "What a charge is made of: the charge itself is read.",
+  "customsValue.*": "The value declared to customs, for which a result has no field.",
+  "geomodifier": "The town in the page's title: the point's name and address are read.",
+  "hours.*": "The post office's opening hours, for which a result has no field.",
+  "managementFees.label": "The handling fee written as text, whose value is read.",
+  "meta.*": "The language, country and kind of the post office's page.",
+  "name": "The brand in the page's title: the point's own name is read.",
+  "onlinePayment.label": "The discount for paying online written as text, whose value is read.",
+  "packageType": "La Poste's code of the item, without a published meaning.",
+  "response.*": "The answer for a number La Poste refuses or can't find.",
+  "status": "The HTTP status of such an answer, repeated in it.",
+  "totalFees.label": "The total written as text, whose value is read.",
+  "yextDisplayCoordinate.*": "The post office's position: La Poste's scans name no town a map could check it against."
+}

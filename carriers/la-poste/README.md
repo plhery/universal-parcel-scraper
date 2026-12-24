@@ -59,7 +59,8 @@ La Poste's payment page, `https://www.laposte.fr/d21/api/v1/customs/{number}`, u
 same limits. The feed gives those charges as one amount (`customTax`) with La Poste's own fee
 inside; that page splits them into duty and VAT, the fee at the door and what paying online
 takes off it, and they become `import_charges` when they add up to its total. The recipient's
-name and address it shows beside them are read too. It refuses a parcel whose duties are paid
+name and address it shows beside them are read too, and the address's country is the destination
+when the feed names none. It refuses a parcel whose duties are paid
 (`customPaid`): those are only marked paid. While the page still takes the payment, its link in the
 feed (`customsURL`) is their `payment_url`.
 
@@ -187,8 +188,8 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   or shop holding it and becomes the pickup point. The feed has no address for
   it, but `removalPoint.idPoint` is the point's id on the locator, whose page
   carries the point's record as JSON in `Yext["profile"]`. When its `meta.id` is
-  that id, the record's street (`address.line1`) and its postcode and town
-  follow the name on their own lines. The point's phone, opening hours and
+  that id, the record's street (`address.line1`, with the building or shopping centre
+  of `line2` after it) and its postcode and town follow the name on their own lines. The point's phone, opening hours and
   coordinates are not read. A delivered parcel has none, collected there or not.
   A post office also gives the last day to collect (`endDepositDate`), which
   the feed keeps after the parcel left. A shop or locker gives none: there it is

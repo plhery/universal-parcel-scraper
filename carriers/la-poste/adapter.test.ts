@@ -222,11 +222,13 @@ describe('La Poste pickup point address', () => {
     const waiting = lookup(feed());
     const result = await waiting.result;
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup',
-      pickup_point: 'EXEMPLEVILLE BP\n1 RUE EXEMPLE\n00000 EXEMPLEVILLE' });
-    expect(JSON.stringify(result)).not.toMatch(/PHONE|CENTRE|17:30|48\.1/);
+      pickup_point: 'EXEMPLEVILLE BP\n1 RUE EXEMPLE, CENTRE EXEMPLE\n00000 EXEMPLEVILLE' });
+    expect(JSON.stringify(result)).not.toMatch(/PHONE|17:30|48\.1/);
     const [url, init] = waiting.fetcher.mock.calls[1]!;
     expect(url).toBe('https://localiser.laposte.fr/000001');
     expect(init).toMatchObject({ redirect: 'follow' });
+    const plain = lookup(feed(), () => new Response(LOCATOR_PAGE.replace('"line2":"CENTRE EXEMPLE"', '"line2":null')));
+    expect((await plain.result).pickup_point).toBe('EXEMPLEVILLE BP\n1 RUE EXEMPLE\n00000 EXEMPLEVILLE');
     const collected = lookup(feed(false));
     expect((await collected.result).pickup_point).toBeUndefined();
     expect(collected.fetcher).toHaveBeenCalledOnce();
@@ -238,7 +240,7 @@ describe('La Poste pickup point address', () => {
     failing.fetcher.mockImplementation(async (url) => (String(url).startsWith('https://localiser.laposte.fr/')
       ? new Response(LOCATOR_PAGE) : Response.json(feed())));
     for (let lookups = 0; lookups < 2; lookups += 1) {
-      expect((await failing.tracker.fetch(TRACKING_NUMBER)).pickup_point).toBe('EXEMPLEVILLE BP\n1 RUE EXEMPLE\n00000 EXEMPLEVILLE');
+      expect((await failing.tracker.fetch(TRACKING_NUMBER)).pickup_point).toBe('EXEMPLEVILLE BP\n1 RUE EXEMPLE, CENTRE EXEMPLE\n00000 EXEMPLEVILLE');
     }
     expect(failing.fetcher.mock.calls.filter(([url]) => String(url).startsWith('https://localiser.laposte.fr/'))).toHaveLength(2);
   });
@@ -304,6 +306,10 @@ describe('La Poste import charges', () => {
     const result = await owed.result;
     expect(result.import_charges).toEqual({ currency: 'EUR', customs: 17.4, carrier_fee: 8, carrier_fee_online: 2, paid: false });
     expect(result).toMatchObject({ receiver_name: 'Camille Exemple', receiver_address: 'Bâtiment B, 1 rue des Essais\n00000 EXEMPLEVILLE' });
+    // The address's country is the destination where the feed gives none, or repeats the country the parcel came from.
+    expect(result.destination_country).toBe('FR');
+    expect((await lookup({ originCountry: 'CN', arrivalCountry: 'CN' }).result).destination_country).toBe('FR');
+    expect((await lookup({ originCountry: 'CN', arrivalCountry: 'MC' }).result).destination_country).toBe('MC');
     expect(String(owed.fetcher.mock.calls[1]![0])).toBe(`https://www.laposte.fr/d21/api/v1/customs/${TRACKING_NUMBER}?trackingNumber=${TRACKING_NUMBER}`);
     // Once the page no longer takes the payment, the fee at the door is the one left.
     const atTheDoor = lookup({}, () => Response.json(duties({ customsPaymentEligibility: 'PAYMENT_NOT_ALLOWED', onlinePayment: null, totalFees: amount(25.4) })));

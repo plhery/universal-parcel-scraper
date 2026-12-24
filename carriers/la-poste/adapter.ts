@@ -216,9 +216,9 @@ const euros = (value: unknown): number | undefined => (isRecord(value) && typeof
   ? value.value : undefined);
 const cents = (value: number): number => Math.round(value * 100) / 100;
 
-type OwedDuties = Pick<CarrierResult, 'import_charges' | 'receiver_name' | 'receiver_address'>;
+type OwedDuties = Pick<CarrierResult, 'import_charges' | 'receiver_name' | 'receiver_address' | 'destination_country'>;
 
-/** The parcel's recipient and address, as La Poste's payment page shows them beside the charges. */
+/** The parcel's recipient, their address and its country, as La Poste's payment page shows them beside the charges. */
 function dutiesRecipient(payload: JsonObject): OwedDuties {
   const address = isRecord(payload.deliveryAddress) ? payload.deliveryAddress : {};
   const name = clean(address.name, 120);
@@ -226,7 +226,9 @@ function dutiesRecipient(payload: JsonObject): OwedDuties {
     .filter((line) => line && line !== name).join(', ');
   const town = [clean(address.postalCode, 16), clean(address.city, 80)].filter(Boolean).join(' ');
   const receiver = [street, town].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(receiver ? { receiver_address: receiver } : {}) };
+  const country = countryCode(address.countryCode);
+  return { ...(name ? { receiver_name: name } : {}), ...(receiver ? { receiver_address: receiver } : {}),
+    ...(country ? { destination_country: country } : {}) };
 }
 
 /** La Poste's payment page, as the feed links it for this parcel (`customsURL`), or nothing. */
@@ -368,7 +370,8 @@ function pointAddress(html: string, id: string): string {
   const street = clean(profile.address.line1, 120);
   const city = clean(profile.address.city, 80);
   if (!street || !city) return '';
-  return `${street}\n${[clean(profile.address.postalCode, 16), city].filter(Boolean).join(' ')}`;
+  // The second line names the building or the shopping centre the point is in.
+  return `${[street, clean(profile.address.line2, 120)].filter(Boolean).join(', ')}\n${[clean(profile.address.postalCode, 16), city].filter(Boolean).join(' ')}`;
 }
 
 export function parseLaPosteTrackingResponse(
@@ -639,7 +642,8 @@ export class LaPosteTracker {
         owed ? this.owedDuties(normalized, page, signal, left) : undefined,
       ]);
       if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
-      return { ...result, ...duties };
+      // The feed names an import's destination, unless it repeats the country the parcel came from.
+      return { ...result, ...duties, ...(result.destination_country ? { destination_country: result.destination_country } : {}) };
     };
     // La Poste's edge answers single lookups with an HTTP 403 "Site indisponible
     // - Incident en cours" page while another parcel, or the same one a moment
