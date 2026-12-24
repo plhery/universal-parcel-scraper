@@ -96,6 +96,33 @@ describe('ED POST tracking adapter', () => {
     expect(result.planned_events).toEqual([expect.objectContaining({ description: 'Out of warehouse, waiting for matching flight', location: 'CN' })]);
   });
 
+  it('hands the parcel to GOFO in France and dates its rows, copied without their towns, on Paris’s clock', () => {
+    const record = (rows: [string, string][]) => {
+      const reply = fixture('landed');
+      const [holder] = reply[0].data;
+      Object.assign(holder, { consigneeCountry: 'FR', trackingNumber: 'GFFR26162070068751', trackContent: rows[0]![1], trackDate: rows[0]![0],
+        trackDetails: rows.map(([clock, content], index) => ({ ...holder.trackDetails[0], track_content: content, track_date: clock,
+          track_createdate: '', track_id: String(900 + index), track_location: '', track_status: '' })) });
+      return parseEdPostTrack(reply, GOFO_LINE, READ_AT)!;
+    };
+    const DATA = 'Your package is being prepared by the sender and will be handed over to us soon';
+    const result = record([['2026-11-24 04:06:40', 'Arrived at sorting center'], ['2026-11-23 20:08:20', 'The package left sorting center'],
+      ['2026-11-23 04:18:50', 'Arrived at sorting center'], ['2026-11-22 21:17:50', 'Sent to warehouse, waiting for scanning'],
+      ['2026-11-13 13:47:20', 'Package?details?received'], ['2026-11-13 06:47:20', DATA]]);
+    expect(result).toMatchObject({ destination_country: 'FR', delivery_carrier: 'gofo-fr', delivery_tracking_number: 'GFFR26162070068751', current_stage: 'in_transit' });
+    expect(result.events!.map(({ time, time_zone, stage, stage_source }) => [time, time_zone, stage, stage_source])).toEqual([
+      ['2026-11-24T04:06:40+01:00', 'Europe/Paris', 'in_transit', 'carrier_map'],
+      ['2026-11-23T20:08:20+01:00', 'Europe/Paris', 'in_transit', 'carrier_map'],
+      ['2026-11-23T04:18:50+01:00', 'Europe/Paris', 'in_transit', 'carrier_map'],
+      ['2026-11-22T21:17:50+08:00', undefined, 'in_transit', 'carrier_map'],
+      // The order's data reaches GOFO as the forwarder registers it, seven hours apart on the two clocks.
+      ['2026-11-13T13:47:20+08:00', undefined, 'registered', 'carrier_map'],
+      ['2026-11-13T06:47:20+01:00', 'Europe/Paris', 'registered', 'carrier_map'],
+    ]);
+    // Without GOFO's data row, a sorting centre's scan is the forwarder's own.
+    expect(record([['2026-11-23 04:18:50', 'Arrived at sorting center']]).events![0]).toMatchObject({ time: '2026-11-23T04:18:50+08:00' });
+  });
+
   it('reads J&T Express Brazil’s rows it copies on the line into Brazil, without the glued status and with the letters GBK lost', () => {
     const reply = fixture('landed');
     const record = reply[0].data[0];

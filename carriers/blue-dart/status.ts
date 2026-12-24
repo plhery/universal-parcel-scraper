@@ -19,6 +19,8 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'process completed, ready to despatch': { status: 'in_transit', stage: 'in_transit' },
   // At the delivery office after its cut-off, before the next day's round.
   'delivery scheduled for next working day': { status: 'in_transit', stage: 'in_transit' },
+  // The same office with a time agreed with the receiver.
+  'delivery scheduled through appointment': { status: 'in_transit', stage: 'in_transit' },
   'delivery on next business day': { status: 'in_transit', stage: 'in_transit' },
   'delivery delayed': { status: 'in_transit', stage: 'in_transit' },
   'delay caused beyond control': { status: 'in_transit', stage: 'in_transit' },

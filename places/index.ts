@@ -634,6 +634,10 @@ function spelledOut(field: string, list: Token[]): Token[][] {
 // ones shorten Fort and Mount: "Ft. Smith, AR" is Fort Smith.
 const SAINTS: Readonly<Record<string, string>> = { st: 'saint', ste: 'sainte', ft: 'fort', mt: 'mount' };
 
+// What ends an Indian company's name.
+const COMPANY_FORMS: ReadonlySet<string> = new Set(['corp', 'corporation', 'limited', 'llp', 'ltd']);
+// A letter alone, as in a quarter named with initials: "A B Nagar".
+const INITIAL = /^\p{L}$/u;
 // Titles that begin a saint's name in a town's: San Fernando, Santa Cruz, São Paulo, Sankt Gallen.
 const SAINT_TITLES = new Set(['san', 'santa', 'santo', 'sao', 'sant', 'saint', 'sainte', 'sankt']);
 
@@ -1320,10 +1324,14 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           && !((inCountry || hint >= 0) && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // A saint's title begins a longer name: "SAN FDO. DE H." is San Fernando de Henares, not San in Mali.
         if (SAINT_TITLES.has(phrase.key) && fieldTokens[fieldIndex]!.some((token) => token.start >= phrase.end && namesMore(token))) continue;
-        // "Anna Nagar" is a quarter of a town in India, not the small town of Nagar, nor is "Krishna Nagar" in Krishna.
+        // "Anna Nagar" is a quarter of a town in India, not the small town of Nagar, nor is "Krishna Nagar" in Krishna or "A B Nagar" a town.
         if (place.country === 'IN' && !place.hub && (place.alternate || place.thousands < NAMESAKE_THOUSANDS) && (phrase.key === 'nagar'
-          ? fieldTokens[fieldIndex]!.some((token) => token.end <= phrase.start && namesMore(token))
+          ? fieldTokens[fieldIndex]!.some((token) => token.end <= phrase.start && (namesMore(token) || INITIAL.test(token.key)))
           : fieldTokens[fieldIndex]!.find((token) => token.start >= phrase.end)?.key === 'nagar')) continue;
+        // A shipper's premises in India go by its company, whose name can open with a small town's: "Silvassa Polymers Ltd"
+        // says nothing about where the site is.
+        if (place.country === 'IN' && !place.hub && place.thousands < NAMESAKE_THOUSANDS && phrase.start === fieldTokens[fieldIndex]![0]!.start
+          && fieldTokens[fieldIndex]!.at(-1)!.start >= phrase.end && COMPANY_FORMS.has(fieldTokens[fieldIndex]!.at(-1)!.key)) continue;
         // A name a division's word follows is that division's, not a town GeoNames counts no
         // people in: "Houjie District" is no town of Houjie.
         if (place.thousands === 0 && !place.hub && DIVISION_WORDS.has(fieldTokens[fieldIndex]!.find((token) => token.start >= phrase.end)?.key ?? '')) continue;

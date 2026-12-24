@@ -1218,9 +1218,17 @@ describe('placesForEvents', () => {
 
   it('reads an Indian quarter named with Nagar as no town of Nagar', () => {
     const india = { destinationCountry: 'IN', carriers: ['blue-dart'] };
-    expect(route(['Anna Nagar', 'Laxman Nagar Hub', 'Krishna Nagar HO'], india)).toEqual([null, null, null]);
+    expect(route(['Anna Nagar', 'Laxman Nagar Hub', 'Krishna Nagar HO', 'A B Nagar', 'A.B. Nagar Hub'], india)).toEqual([null, null, null, null, null]);
     expect(route(['Nagar', 'Kanpur Nagar', 'Ulhas Nagar', 'Ulhas Nagar Hub', 'Rudrapur Udham Singh Nagar'], india))
       .toEqual(['Nagar, IN', 'Kanpur, IN', 'Ulhasnagar, IN', 'Ulhasnagar, IN', 'Rudrapur, IN']);
+  });
+
+  it("reads no town in an Indian company's name that opens with a small one's", () => {
+    const india = { destinationCountry: 'IN', carriers: ['blue-dart'] };
+    expect(route(['Silvassa Polymers Ltd', 'Manesar Industries Private Limited', 'Silvassa Corp'], india)).toEqual([null, null, null]);
+    expect(route(['Silvassa', 'Silvassa Industrial Estate', 'Pune Technologies Ltd'], india)).toEqual(['Silvassa, IN', 'Silvassa, IN', 'Pune, IN']);
+    // A Chinese company's name opens with the town it is registered in.
+    expect(route(['Haining Example Trading Co Ltd'], { destinationCountry: 'DE', carriers: ['four-px'] })).toEqual(['Haining, CN']);
   });
 
   it("places 4PX's Nancheng in Dongguan and San Andrés by Buenos Aires on a parcel to Argentina", () => {

@@ -12,10 +12,14 @@ const GOFO_FRANCE_SCAN = /^(?:arrived at sorting center|the package left sorting
 /**
  * GOFO France's clock for a row a tracker copies from it, null for another row: GOFO France's own reply gives the
  * same scan at the same digits to the second on Paris time. Its data row names no place, its scans a town in France.
+ * A tracker that copies the scans without their towns passes its `rows`: they are GOFO France's beside its data row.
  */
-export function hualeiGofoFranceClock({ content, location }: HualeiRow): HualeiZoneClock | null {
+export function hualeiGofoFranceClock({ content, location }: HualeiRow, rows: readonly HualeiRow[] = []): HualeiZoneClock | null {
   const words = content.trim();
-  if (!location.trim()) return GOFO_FRANCE_DATA.test(words) ? GOFO_FRANCE_CLOCK : null;
+  if (!location.trim()) {
+    return GOFO_FRANCE_DATA.test(words) || (GOFO_FRANCE_SCAN.test(words) && rows.some((row) => GOFO_FRANCE_DATA.test(row.content.trim())))
+      ? GOFO_FRANCE_CLOCK : null;
+  }
   if (!GOFO_FRANCE_SCAN.test(words)) return null;
   const place = locatePlace(location, { countries: ['FR'] });
   return place?.country === 'FR' && place.precision === 'city' ? GOFO_FRANCE_CLOCK : null;

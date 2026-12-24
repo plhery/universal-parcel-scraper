@@ -6,10 +6,12 @@ const policy = hualeiReclockedPolicy('shengao');
 
 /**
  * A row's words once, without the place a partner writes after them, alone or with the same words again after it
- * ("Pick Up,SZX", "Handover to airline,CN,Handover to airline"): the place is the row's location.
+ * ("Pick Up,SZX", "Handover to airline,CN,Handover to airline"), a space before the place or not: the place is the
+ * row's location.
  */
 export function wordsOnce(description: string, location: string): string {
-  const [words = '', again, ...rest] = location ? description.split(`,${location}`) : [];
+  const [first = '', again, ...rest] = location ? description.split(`,${location}`) : [];
+  const words = first.trimEnd();
   return words && !rest.length && (again === '' || again === `,${words}`) ? words : description;
 }
 

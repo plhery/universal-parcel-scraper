@@ -1651,7 +1651,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "ed-post": {
     wordings: {
+      "arrived at sorting center": ["arrived_sorting_center","en"],
       "departed the operations centre": ["departed_facility","en"],
+      "the package left sorting center": ["departed_sorting_center","en"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
     },
@@ -2329,6 +2331,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "clearance has been completed and it is awaiting transfer.": ["customs_cleared","en"],
       "departed usps facility": ["departed_facility","en"],
       "die sendung wurde im briefzentrum bearbeitet.": ["processed_sorting_center","de"],
+      "processing at facility": ["processing_at_facility","en"],
       "shipment not yet received or processed": ["shipment_info_received","en"],
       "the goods have arrived at the airport and are awaiting the arrangement of flights.": ["arrived_origin_airport","en"],
       "votre colis est arrivé sur notre agence régionale de distribution.": ["arrived_delivery_depot","fr"],
@@ -4218,6 +4221,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "domestic customs clearance procedures have been completed.": ["export_customs_cleared","en"],
       "goods leave the operation center": ["departed_facility","en"],
       "landed and awaiting customs clearance": ["in_customs","en"],
+      "leave airport of departure": ["flight_departed","en"],
       "leave processing center": ["departed_facility","en"],
       "the cargo is currently under customs clearance at the destination port": ["in_customs","en"],
       "the cargo is currently undergoing customs clearance at the destination port.": ["in_customs","en"],
@@ -6759,6 +6763,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "le destinataire est relancé par e-mail quant à la disponibilité de son colis dans le relais pickup": ["pickup_reminder","fr"],
   "le destinataire est relancé par sms quant à la disponibilité de son colis dans le relais pickup": ["pickup_reminder","fr"],
   "le retour du colis a commencé": ["returning_to_sender","fr"],
+  "leave airport of departure": ["flight_departed","en"],
   "leave processing center": ["departed_facility","en"],
   "leave the transit hub, transport to the destination city": ["departed_facility","en"],
   "leaving from departure country/region": ["departed_origin_country","en"],

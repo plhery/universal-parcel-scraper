@@ -48,7 +48,7 @@ const DATA_RECEIVED = /^(于 )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?( 收到�
 const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 
 // A partner's row with its place and the same words again after it: "Handover to airline,CN,Handover to airline".
-const REPEATED = /^(.+),[^,]{2,30},\1$/u;
+const REPEATED = /^(.+?)\s*,[^,]{2,30},\1$/u;
 
 /** The key a row's `normalizeStatusWording` wording is mapped under, without its echo: a day the flight's rows name, or an airport or its code, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording

@@ -1,5 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
+import { hualeiGofoFranceClock } from '../gzyl/europe-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import {
   edPostEnglish, edPostStage, isEdPostBrazilRow, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice, jtBrazilCity,
@@ -24,20 +25,21 @@ export function splitEdPostRow(content: string, location: string): { content: st
  * The forwarder's own rows are on the platform's Beijing clock. The rows it copies from the delivery carrier, DHL's
  * and GOFO's, keep that carrier's wall clock: GOFO's label row reads exactly seven hours before the order's
  * registration, which is Amsterdam's clock for the same moment. J&T Express Brazil's are on Brasília's, which it keeps
- * across Brazil: on Beijing's its round would start at half past ten at night.
+ * across Brazil: on Beijing's its round would start at half past ten at night. GOFO France's, copied without their
+ * towns, are on Paris's.
  */
-export function edPostClock({ content }: HualeiRow): 'platform' | 'wall' | HualeiZoneClock {
-  if (isEdPostBrazilRow(content)) return JT_BRAZIL_CLOCK;
-  return isEdPostCopiedRow(content) ? 'wall' : 'platform';
+export function edPostClock(row: HualeiRow, rows: readonly HualeiRow[] = []): 'platform' | 'wall' | HualeiZoneClock {
+  if (isEdPostBrazilRow(row.content)) return JT_BRAZIL_CLOCK;
+  return hualeiGofoFranceClock(row, rows) ?? (isEdPostCopiedRow(row.content) ? 'wall' : 'platform');
 }
 
 /**
  * ED POST's tenant of the Hualei platform. Its own numbers start `YD` and end `YQ`; the record's tracking number is
- * the delivery carrier's, GOFO's in the Netherlands or DHL's in Germany, without a channel name.
+ * the delivery carrier's, GOFO's in the Netherlands and France or DHL's in Germany, without a channel name.
  */
 export const ED_POST: HualeiTenant = {
   carrier: 'ed-post', provider: PROVIDER, origin: ED_POST_ORIGIN, stage: edPostStage, english: edPostEnglish,
-  split: splitEdPostRow, clock: edPostClock, ownNumber: /^YD[A-Z]+\d+YQ$/, unlabelledPartners: ['gofo-nl', 'dhl'],
+  split: splitEdPostRow, clock: edPostClock, ownNumber: /^YD[A-Z]+\d+YQ$/, unlabelledPartners: ['gofo-nl', 'gofo-fr', 'dhl'],
   notice: (_code, wording) => isEdPostNotice(wording),
 };
 

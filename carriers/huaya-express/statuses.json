@@ -118,6 +118,12 @@
     {"wording": "Die Sendung wurde im Briefzentrum bearbeitet.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "processed_sorting_center", "note": "Copied from Deutsche Post."},
     {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from USPS on the line into the US: USPS takes the parcel over from the line, a hand-over on the way."},
     {"wording": "Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_facility", "note": "Copied from USPS."},
-    {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "departed_facility", "note": "Copied from USPS."}
+    {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "departed_facility", "note": "Copied from USPS."},
+    {"wording": "Shipping information received by Australia Post", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Australia Post's receipt of the line's data, copied on the line into Australia: data, not a scan, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Shipping information approved by Australia Post", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Australia Post's approval of the same data: no scan either."},
+    {"wording": "Received by Australia Post for transportation to processing facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from Australia Post after the import clearance: the last mile taking the parcel on, a hand-over on the way."},
+    {"wording": "Item processed at sorting facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from Australia Post."},
+    {"wording": "Processing at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "Copied from Australia Post: one of its facilities at work on the parcel."},
+    {"wording": "In transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from Australia Post: the parcel between two of its facilities."}
   ]
 }

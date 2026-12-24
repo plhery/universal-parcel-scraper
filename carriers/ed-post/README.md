@@ -1,7 +1,7 @@
 # ED POST
 
 Tracks shipments of ED POST (易德国际, 易德供应链有限公司), a Guangzhou cross-border forwarder whose
-site is 666post.com and whose European lines hand parcels to GOFO in the Netherlands and DHL in
+site is 666post.com and whose European lines hand parcels to GOFO in the Netherlands and France and DHL in
 Germany, and its line to Brazil to J&T Express Brazil, on its own tenant of the Hualei (华磊) forwarder platform. The client is shared with
 [GZYL](../gzyl/README.md), whose README describes the platform; this carrier keeps its host, its
 clocks and its status map.
@@ -22,12 +22,15 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   port 80, which answers byte for byte the same. The adapter asks the tracker the site's header
   links to, on port 8082, as every other tenant does, so the shared client needs no path prefix.
 - The record's tracking number is the delivery carrier's, without a channel name: GOFO's on the
-  line to the Netherlands, DHL's on the line to Germany. It is named only when that carrier's own
+  lines to the Netherlands and France, DHL's on the line to Germany. It is named only when that carrier's own
   rule claims the number whole. ED POST's own numbers start `YDP` and end `YQ`.
 - The forwarder's rows are on the platform's Beijing clock. The rows it copies from the delivery
   carrier keep that carrier's wall clock: GOFO's label row reads exactly seven hours before the
   order's registration. DHL's rows are dated on DHL's clock in Germany
-  ([dhl-rows.ts](../gzyl/dhl-rows.ts)); GOFO's keeps its wall clock alone. J&T Express Brazil's are
+  ([dhl-rows.ts](../gzyl/dhl-rows.ts)); GOFO's keeps its wall clock alone in the Netherlands. On the
+  line to France the tracker copies GOFO's scans without their towns: they are dated on Paris's clock when the
+  record also holds GOFO France's data row ("Your package is being prepared by the sender …"), as GOFO France
+  gives the same scans at the same digits. J&T Express Brazil's are
   dated on Brasília's clock, which J&T keeps across Brazil.
 - The tracker glues its own status to the end of the rows it copies from the delivery carrier
   (DHL's `…to DHLtransit`, J&T Express Brazil's `【…】Arrival【…】transit`); it is dropped.

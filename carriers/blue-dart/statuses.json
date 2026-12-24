@@ -86,6 +86,14 @@
       "note": "At the delivery office after its cut-off, before the next day's round."
     },
     {
+      "wording": "Delivery Scheduled Through Appointment",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "At the delivery office, which brings the parcel at a time agreed with the receiver: no round yet."
+    },
+    {
       "wording": "Delivery Delayed",
       "language": "en",
       "stage": "in_transit",

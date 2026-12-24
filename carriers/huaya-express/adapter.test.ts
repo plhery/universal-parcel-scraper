@@ -517,6 +517,37 @@ describe('Huaya Express tracking adapter', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
   });
 
+  it("reads Australia Post's rows it copies on the line into Australia, whose data moves nothing", () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, content: string, location: string) =>
+      ({ ...template, track_date: date, track_createdate: date, track_content: content, track_location: location, track_kind: '' });
+    record.consigneeCountry = 'AU';
+    record.trackDetails = [
+      row('2026-12-13 10:18:30', 'MELBOURNE VIC, Processing at facility', 'MELBOURNE VIC'),
+      row('2026-12-12 18:03:30', 'CHULLORA NSW, In transit to next facility', 'CHULLORA NSW'),
+      row('2026-12-12 13:02:50', 'SYDNEY NSW, Item processed at sorting facility', 'SYDNEY NSW'),
+      row('2026-12-12 08:22:00', 'SYDNEY (AU), Received by Australia Post for transportation to processing facility', 'SYDNEY (AU)'),
+      row('2026-12-10 08:57:00', 'CHULLORA NSW, Shipping information approved by Australia Post', 'CHULLORA NSW'),
+      row('2026-12-08 21:11:20', 'CHULLORA NSW, Shipping information received by Australia Post', 'CHULLORA NSW'),
+      row('2026-12-08 00:45:40', '到达收货点', '广州'),
+    ];
+    const read = (rows: Record<string, string>[]) => {
+      record.trackDetails = rows;
+      return parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-14T00:00:00Z'))!;
+    };
+    const rows = record.trackDetails;
+    expect(read(rows).events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['Processing at facility', 'in_transit', 'carrier_map'], ['In transit to next facility', 'in_transit', 'carrier_map'],
+      ['Item processed at sorting facility', 'in_transit', 'carrier_map'],
+      ['Received by Australia Post for transportation to processing facility', 'in_transit', 'carrier_map'],
+      ['Shipping information approved by Australia Post', 'accepted', 'none'], ['Shipping information received by Australia Post', 'accepted', 'none'],
+      ['到达收货点', 'accepted', 'carrier_map'],
+    ]);
+    expect(read(rows.slice(4))).toMatchObject({ current_stage: 'accepted' });
+  });
+
   it("reads CTT Express's notice of the parcel in international transit to it as registered, in transit after Huaya's receipt", () => {
     const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
     const record = reply[0].data[0];

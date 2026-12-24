@@ -1186,6 +1186,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Evri's round, "Your parcel is on its way to you today", as ParcelsApp relays it: Ship24 relays the same scan, at the
   // same minute, as "Out For Delivery".
   if (/^your (?:parcel|package) is on its way to you today$/.test(text)) return 'out_for_delivery';
+  // The parcel between two sites of its carrier, which the sentence does not name, as 17TRACK relays it.
+  if (/^your (?:parcel|package|shipment) is moving within (?:the|our) network$/.test(text)) return 'in_transit';
   // Evri's notice after a round that did not deliver, "We've had an issue with delivering your parcel today. We'll try
   // again the next working day…", as ParcelsApp relays it at the same minute as its "haven't been able to deliver today":
   // Evri's map reads that family as in transit, out again the next working day.

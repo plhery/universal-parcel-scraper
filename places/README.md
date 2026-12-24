@@ -454,7 +454,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   name: "Vernon, CA" is by Los Angeles, "Vernon, TX" the town in Texas.
 - A province written with the word ("Guangdong Province") holds the town beside it: a town of the name
   in another province is not the place.
-- "Nagar" ends the name of a quarter in India: "Anna Nagar" is not in the town of Nagar.
+- "Nagar" ends the name of a quarter in India: "Anna Nagar" and "A B Nagar" are not in the town of Nagar. Nor does a
+  small town that opens a company's name there place its premises: "Silvassa Polymers Ltd" can stand anywhere.
 - An Australian state's three letters after a town ("PINKENBA QLD"), before its postcode at most, are that
   state on a parcel in Australia: a town the gazetteer doesn't have there is in the state, not in a
   town of its name in another one.

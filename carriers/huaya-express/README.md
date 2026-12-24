@@ -62,6 +62,8 @@ browser is needed.
   platform's next 4-hourly poll after its local time, where Beijing time would put a letterbox
   delivery in the night. They keep their wall clocks, which the country dates. The tracker's own
   steps abroad under such a code are in Chinese and stay on Beijing's clock.
+- Australia Post's rows, copied under their towns, stay on the platform's clock: no record shows which
+  clock they keep. Its receipt and approval of the line's data are notices, which move nothing.
 - CTT Express's notices of a parcel it awaits come on Madrid's clock, on a parcel to Portugal too: there
   they follow the receipt in China by an hour or two, where Beijing's clock would put them before it.
   PostNL's rows at "THE NETHERLANDS", and its two notices copied at the destination's code, come on the
