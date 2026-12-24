@@ -24,7 +24,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 
 type Row = { IMERK: string; ISAAT: string; ISLEM: string; ITARIH: string; siraNo: number };
-type Reply = { BARNO?: unknown; GR?: string; sonucKodu: unknown; sonucAciklama?: string; dongu?: Row[] };
+type Reply = { BARNO?: unknown; GR?: string; TESALAN?: string; sonucKodu: unknown; sonucAciklama?: string; dongu?: Row[] };
 const edited = (name: string, change: (payload: Reply) => void): Reply => {
   const payload = fixture(name) as Reply;
   change(payload);
