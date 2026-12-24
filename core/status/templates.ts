@@ -64,6 +64,19 @@ function matches(source: string, wording: string): boolean {
   return pattern.test(wording);
 }
 
+const keyed = <T>(keys: Readonly<Record<string, T>> | undefined, key: string): T | undefined => (key && keys && Object.hasOwn(keys, key) ? keys[key] : undefined);
+
+/** What a carrier's own entries say of a scan: a template, null where they keep one apart from every template, or undefined. */
+function ownTemplate(keys: ReturnType<typeof templateKeys>, code: string, wording: string) {
+  if (!keys) return undefined;
+  const named = code ? keyed(keys.both, `${code} ${wording}`) : undefined;
+  if (named !== undefined) return named;
+  const byCode = keyed(keys.codes, code);
+  if (byCode !== undefined) return byCode;
+  const byWording = keyed(keys.wordings, wording);
+  return byWording !== undefined ? byWording : Object.entries(keys.patterns ?? {}).find(([source]) => matches(source, wording))?.[1];
+}
+
 /**
  * The template of a carrier's scan, by its provider code and then its wording, or undefined when no
  * `statuses.json` names one. A carrier that another folder's adapter serves reads that folder's entries. A
@@ -77,10 +90,10 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
   const shared = sharedWording(scan.description);
   const unnamed = [wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)]
     .find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key));
-  const found = (code && keys?.codes && Object.hasOwn(keys.codes, code) ? keys.codes[code] : undefined)
-    ?? (wording && keys?.wordings && Object.hasOwn(keys.wordings, wording) ? keys.wordings[wording] : undefined)
-    ?? Object.entries(keys?.patterns ?? {}).find(([source]) => matches(source, wording))?.[1]
-    ?? (shared && Object.hasOwn(SHARED_SCAN_TEMPLATES, shared) ? SHARED_SCAN_TEMPLATES[shared] : undefined)
+  const own = ownTemplate(keys, code, wording);
+  if (own === null) return undefined;
+  const found = own
+    ?? keyed(SHARED_SCAN_TEMPLATES, shared)
     ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined);
   return found ? { id: found[0], language: found[1] } : undefined;
 }

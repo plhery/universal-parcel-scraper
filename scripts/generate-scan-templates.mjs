@@ -11,6 +11,10 @@
  * language, a stage the template's disagrees with, and two templates for one key of a carrier. A template whose
  * stage is null is a notice, for an entry that leaves its scan without a stage.
  *
+ * A code takes any wording under it and a pattern anything in place of its placeholder, the pattern with the most words
+ * first. An entry they would tell as another scan is told apart: with a code and a wording, by both; without a template,
+ * by none.
+ *
  * A template says no more than its wording does, so a wording one carrier's entry templates is the same scan
  * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
@@ -145,11 +149,30 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
       for (const [wording, language] of [...given(entry.wording, entry.language, entry.stage), ...inEnglish]) add(wordings, normalize(wording), [entry.template, language], at);
     }
   });
+  const mostWords = [...patterns].sort(([a], [b]) => b.length - a.length || a.localeCompare(b));
+  const compiled = mostWords.map(([source, key]) => [new RegExp(`^${source}$`, 'u'), key]);
+  const both = new Map();
+  entries.forEach((entry, at) => {
+    if (!entry.wording) return;
+    const code = entry.code === undefined ? undefined : String(entry.code);
+    const open = placeholder.test(entry.wording);
+    const words = normalize(entry.wording.split(placeholder).join('x'));
+    const own = entry.template ? [entry.template, entry.language] : null;
+    const another = (key) => key && (own ? key[0] !== own[0] : entry.stage && !says(templates[key[0]], entry.stage));
+    if (codes.has(code)) {
+      if (another(codes.get(code)) && !open) both.set(`${code} ${words}`, own);
+    } else if (!wordings.has(words) && another(compiled.find(([pattern]) => pattern.test(words))?.[1])) {
+      if (!own && !open) wordings.set(words, null);
+      else if (!own && code !== undefined) codes.set(code, null);
+      else problems.push(`${file} entry ${at}: the pattern of another entry takes its wording`);
+    }
+  });
   if (codes.size || wordings.size || patterns.size) {
     carriers[folder] = {
+      ...(both.size ? { both: Object.fromEntries([...both].sort(([a], [b]) => a.localeCompare(b))) } : {}),
       ...(codes.size ? { codes: Object.fromEntries([...codes].sort(([a], [b]) => a.localeCompare(b))) } : {}),
       ...(wordings.size ? { wordings: Object.fromEntries([...wordings].sort(([a], [b]) => a.localeCompare(b))) } : {}),
-      ...(patterns.size ? { patterns: Object.fromEntries([...patterns].sort(([a], [b]) => a.localeCompare(b))) } : {}),
+      ...(patterns.size ? { patterns: Object.fromEntries(mostWords) } : {}),
     };
   }
 }
@@ -172,12 +195,14 @@ const content = [
   'export type ScanTemplateKey = readonly [template: string, language: string];',
   '',
   '/**',
-  ' * By carrier: the templates its scans take, by provider code, by `normalizeStatusWording` wording and by the',
-  ' * source of a pattern that whole wording matches, for one that names a place.',
+  ' * By carrier: the templates its scans take, by provider code and `normalizeStatusWording` wording together, by code, by',
+  ' * wording and by the source of a pattern that whole wording matches, for one that names a place. Null for a scan no',
+  ' * template tells.',
   ' */',
   'export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {',
-  '  readonly codes?: Readonly<Record<string, ScanTemplateKey>>;',
-  '  readonly wordings?: Readonly<Record<string, ScanTemplateKey>>;',
+  '  readonly both?: Readonly<Record<string, ScanTemplateKey | null>>;',
+  '  readonly codes?: Readonly<Record<string, ScanTemplateKey | null>>;',
+  '  readonly wordings?: Readonly<Record<string, ScanTemplateKey | null>>;',
   '  readonly patterns?: Readonly<Record<string, ScanTemplateKey>>;',
   '}>> = {',
   ...Object.entries(carriers).flatMap(([carrier, keys]) => [

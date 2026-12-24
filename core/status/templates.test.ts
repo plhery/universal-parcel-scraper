@@ -181,6 +181,18 @@ describe('scan templates', () => {
     expect(scanTemplate('la-poste', { description: 'Departure' })).toBeUndefined();
   });
 
+  it('tells an entry apart from the code or the pattern of another entry that would take it', () => {
+    // One FedEx code, three scans: the door, the shipper and the plain delivery.
+    expect(scanTemplate('fedex', { providerCode: 'DL', description: 'Delivered — Left at front door. Signature Service not requested.' })?.id).toBe('delivered_door');
+    expect(scanTemplate('fedex', { providerCode: 'DL', description: 'Delivered — Package returned to shipper' })).toBeUndefined();
+    expect(scanTemplate('fedex', { providerCode: 'DL', description: 'Delivered' })?.id).toBe('delivered');
+    // "The parcel has arrived at …" names a shop, unless the entry names the parcel box or the terminal.
+    expect(scanTemplate('sxw-express', { description: 'The parcel has arrived at Example Shop.' })?.id).toBe('ready_at_shop');
+    expect(scanTemplate('sxw-express', { description: 'The parcel has arrived at Pakkeboks Example.' })?.id).toBe('ready_at_locker');
+    expect(scanTemplate('sxw-express', { description: 'The parcel has arrived at the terminal and is soon on its way to your mailbox. The next update will be when it is delivered.' }))
+      .toBeUndefined();
+  });
+
   it('reads China Post\'s scan at any office with a line that copies it', () => {
     for (const wording of ['邮件到达处理中心【示例】', '示例, 邮件到达处理中心【示例】', '邮件到达处理中心【示例市集散中心】。']) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id: 'arrived_sorting_center', language: 'zh' });

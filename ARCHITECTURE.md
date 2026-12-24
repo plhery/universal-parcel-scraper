@@ -870,8 +870,9 @@ template and the language of the carrier's wording, so the app shows the templat
 another language and the carrier's own words to the rest. It looks at the entries of the carrier's
 `statuses.json` that name one, by provider code, wording and then the words around a place, and
 last at the wordings that name the same template with other carriers, a Chinese one also without
-the offices it names in 【】. The texts are in [data/scan-templates.json](data/scan-templates.json),
-which the apps bundle.
+the offices it names in 【】. An entry that another entry's code or words around a place would tell
+as another scan comes first with both its code and its wording, and gets no template where it names
+none. The texts are in [data/scan-templates.json](data/scan-templates.json), which the apps bundle.
 
 A carrier can declare a `statusMap` next to its map in `status.ts`: the stage its map gives
 one provider code and wording, and the codes and wordings it leaves without a stage on
