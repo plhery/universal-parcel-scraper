@@ -69,6 +69,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   line's flight: Beijing's put them seven hours before Swiss Post's own. PostNord's rows in Sweden
   ("The shipment item …", or a place ending in "BREVTERMINAL") are on Sweden's clock for the same
   reason; those in Denmark are on Beijing's.
+- Early Bird's rows, from "Early Bird has received your package" on, are on Sweden's clock too. No
+  channel names Early Bird, so that row makes it the delivery carrier of the record's number.
 - Aramex New Zealand's customs notices, written before the parcel lands, are on New Zealand's clock at
   "Auckland" and on Sydney's at "AU Auckland". The line's rows after them stay on Beijing's.
 - DPD Poland's rows come in DPD Poland's English on Beijing's clock too, some at a depot's airport

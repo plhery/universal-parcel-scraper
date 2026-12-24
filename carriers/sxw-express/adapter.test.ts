@@ -659,6 +659,28 @@ describe('SXW Express tracking adapter', () => {
     expect(read('DK', [row('2026-12-15 07:38:33', 'The shipment item is under transportation.', 'Exampleby')])).toEqual([['2026-12-15T07:38:33+08:00', 'in_transit']]);
   });
 
+  it("dates Early Bird's rows from its hand-over on on Sweden's clock, and names it as the delivery carrier", () => {
+    // A synthetic record: SXW copies Early Bird's rows at its wall clock, beside a number other Nordic carriers take too.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location = '') =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-19 08:00:00', track_content: content, track_location: location });
+    const read = (rows: unknown[]) => {
+      Object.assign(payload[0].data[0], { consigneeCountry: 'SE', trackingNumber: '00373402216000000004', trackDetails: rows });
+      return parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T08:00:00Z'))!;
+    };
+    const delivered = read([
+      row('2026-12-18 03:17:42', 'The package has been delivered to your mailbox.'),
+      row('2026-12-17 20:31:05', 'Your package has arrived at the terminal in Ex mple?.'),
+      row('2026-12-16 17:12:44', 'Early Bird has received your package.'),
+      row('2026-12-16 10:00:00', 'Arrived At The Delivery Company', 'Sweden'),
+    ]);
+    expect(delivered.events?.map((event) => event.time)).toEqual([
+      '2026-12-18T03:17:42+01:00', '2026-12-17T20:31:05+01:00', '2026-12-16T17:12:44+01:00', '2026-12-16T10:00:00+08:00',
+    ]);
+    expect(delivered).toMatchObject({ delivery_carrier: 'early-bird', delivery_tracking_number: '00373402216000000004' });
+    expect(read([row('2026-12-16 10:00:00', 'Arrived At The Delivery Company', 'Sweden')]).delivery_carrier).toBeUndefined();
+  });
+
   it("reads Emile's waybill row in UTC, a minute after the scan at the sorting centre in China", () => {
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>

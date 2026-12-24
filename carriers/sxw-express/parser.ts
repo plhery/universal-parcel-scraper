@@ -139,9 +139,15 @@ const SWISS_POST_ROW = /^(?:Time at which your consignment was mailed|Arrival in
 // PostNord's rows in Sweden, in its words for a shipment item on a parcel to Sweden or at one of its letter terminals, are
 // at PostNord's wall clock: on Beijing's clock they came seven hours before PostNord's own scans, to the second. Its rows
 // in Denmark are on Beijing's.
-const POSTNORD_SWEDEN_CLOCK: HualeiZoneClock = { zone: mainZone('SE') ?? 'Europe/Stockholm', basis: 'carrier' };
+const SWEDEN_CLOCK: HualeiZoneClock = { zone: mainZone('SE') ?? 'Europe/Stockholm', basis: 'carrier' };
 const postnordSweden = (row: HualeiRow, destination: string): boolean => /\bBREVTERMINAL$/i.test(row.location.trim())
   || (destination === 'SE' && /^The shipment item\b/i.test(row.content.trim()));
+
+// Early Bird's rows in Sweden, from its hand-over on, are at its wall clock too: on Beijing's they came seven hours before
+// Early Bird's own scans, to the second. No channel names Early Bird, and its number is one other Nordic carriers take as
+// well: the row that takes the parcel in names it.
+const EARLY_BIRD_HANDOVER = /^Early Bird has received your package\b/i;
+const earlyBirdRow = (content: string): string | undefined => (EARLY_BIRD_HANDOVER.test(content.trim()) ? 'Early Bird' : undefined);
 
 // CNE's rows at an airport abroad, which it names in full ("Doha Hamad International Airport", "Schiphol International Airport -
 // Netherlands"), are at that airport's wall clock: Beijing's put the flight from Hong Kong to Doha at four hours and the one
@@ -157,7 +163,7 @@ const airportAbroad = (place: string): boolean => {
 const EMILE_WAYBILL: HualeiOffsetClock = { offset: '+00:00' };
 const EMILE_WAYBILL_ROW = /^Waybill Generated for\b/i;
 
-const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; sortingCentre: boolean; jAndTAu: boolean; dpdPl: boolean }>();
+const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; earlyBird: string | null; sortingCentre: boolean; jAndTAu: boolean; dpdPl: boolean }>();
 const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean) => rows.filter(test).map((row) => row.clock).sort()[0] ?? null;
 
 /** The zone of the earliest row from GOFO's first on that a Canadian station places, if any. */
@@ -176,8 +182,8 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
  * Germany's with its notices before, Swiss Post's rows without a place on
- * Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's waybill row is
- * in UTC. A row at an airport abroad named in full keeps its wall clock before the
+ * Switzerland's and PostNord's and Early Bird's rows in Sweden on Sweden's; Emile's
+ * waybill row is in UTC. A row at an airport abroad named in full keeps its wall clock before the
  * parcel has arrived too. J&T Express Australia's, DPD Poland's and Hermes
  * Germany's rows stay on Beijing's, and so does Royal Mail's receipt at a mail
  * centre on the line that passes a Sorting Centre in Shenzhen.
@@ -186,15 +192,16 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
     arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other) && !HERMES_SITE.test(other.location.trim())), gofo, canada: canadianStation(rows, gofo),
-      dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())),
+      dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())), earlyBird: earliest(rows, (other) => earlyBirdRow(other.content) !== undefined),
       sortingCentre: rows.some((other) => SORTING_CENTRE_LINE.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
       dpdPl: relaysDpdPl(rows.map((other) => other.content)) });
   }
   if (HERMES_SITE.test(row.location.trim())) return 'platform';
   if (!row.location.trim() && SWISS_POST_ROW.test(row.content.trim())) return SWISS_POST_CLOCK;
-  if (postnordSweden(row, destination)) return POSTNORD_SWEDEN_CLOCK;
+  if (postnordSweden(row, destination)) return SWEDEN_CLOCK;
   if (row.location.trim() === 'CA' && EMILE_WAYBILL_ROW.test(row.content.trim())) return EMILE_WAYBILL;
   const arrival = arrivals.get(rows)!;
+  if (arrival.earlyBird && row.clock >= arrival.earlyBird) return SWEDEN_CLOCK;
   if (!row.location.trim() && DHL_PAKET_ROW.test(row.content.trim())) return arrival.sortingCentre ? 'platform' : DHL_PAKET_CLOCK;
   if (arrival.gofo && row.clock >= arrival.gofo) {
     return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);
@@ -226,6 +233,6 @@ function landed(row: HualeiRow): boolean {
  */
 export const SXW: HualeiTenant = {
   carrier: 'sxw-express', provider: PROVIDER, origin: SXW_ORIGIN, stage: sxwStage, english: sxwEnglish,
-  ownNumber: /^SXW\d{12}$/, unlabelledPartners: ['gofo'], clock: sxwClock,
+  ownNumber: /^SXW\d{12}$/, unlabelledPartners: ['gofo'], rowBrand: earlyBirdRow, clock: sxwClock,
   arrivalPartners: { carriers: ['aramex-nz'], arrived: landed },
 };
