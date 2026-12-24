@@ -32,11 +32,13 @@ describe('Evri International parser', () => {
     expect(result.events?.[0]?.description).toBe('Delivery Attempted (No answer at the door)');
     expect(result.events?.[1]?.description).toBe('At the local depot');
     expect(result.receiver_address).toBe('Example Town, ET');
+    expect(result.sender_name).toBe('Example Shop');
+    expect(parse(html.replace('Example Shop', '-'), NUMBER)).not.toHaveProperty('sender_name');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example\.invalid|CI000000005NL|H000000000000001/);
   });
 
   it('exercises every declared capability', () => {
-    expect(capabilities).toEqual(['history', 'location', 'weight', 'destination_country']);
+    expect(capabilities).toEqual(['history', 'location', 'weight', 'sender_name', 'destination_country']);
     const result = parse(html, NUMBER);
     expect(result.destination_country).toBe('ET');
     expect(result.events?.length).toBeGreaterThan(0);

@@ -31,6 +31,7 @@
     "history",
     "location",
     "weight",
+    "sender_name",
     "destination_country"
   ],
   "portal": {
@@ -55,11 +56,11 @@
       "location",
       "weight",
       "destination_country",
-      "destination"
+      "destination",
+      "sender_name",
+      "comments"
     ],
     "discarded": [
-      "sender_name",
-      "comments",
       "tracking_alias"
     ],
     "unavailable": [

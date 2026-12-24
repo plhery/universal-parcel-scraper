@@ -142,7 +142,7 @@ them, so that shape only suggests Paack as well.
   Paack's own UTC instants to the second, so they become instants. Evri's are kept as
   `local_time`, and the catalog marks Paack's clocks local. It has no delivery window. Its
   destination is the recipient's address, and the comment on a delivery, a failed attempt or a
-  parcel to collect follows the scan in brackets. The sender is never read.
+  parcel to collect follows the scan in brackets. Its shipper is the sender.
 - The recipient's name (`full_name`), street (`address`) and delivery postcode are read, and
   the PaackGo Point's pickup code (`pudo_passcode`) while the parcel waits there. The delivery
   postcode must also agree with the requested one, and is not the recipient's when it is the

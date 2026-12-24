@@ -176,6 +176,7 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
   const weightKg = weight ? Number(weight[1]) : NaN;
   const carrierLabel = fields.get('Carrier:') ?? '';
   const receiver = fields.get('Destination:') ?? '';
+  const sender = fields.get('Shipper Name:') ?? '';
   const destination = destinationCountry(receiver);
   const result: CarrierResult = {
     status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
@@ -183,6 +184,7 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
     expected_delivery: finished ? null : estimate,
     ...(Number.isFinite(weightKg) && weightKg > 0 ? { weight_kg: weightKg } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     events,
   };
   const dated = evriPartner(carrierLabel) === 'paack' ? paackLegInstants(result) : result;

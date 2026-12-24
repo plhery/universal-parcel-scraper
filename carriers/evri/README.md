@@ -75,7 +75,7 @@ International first for a `C` in the sixth place.
 ## Limitations
 
 - International only; domestic UK numbers use the Evri UK adapter.
-- Sender names and outbound links are never read.
+- Outbound links are never read.
 
 ## Testing
 

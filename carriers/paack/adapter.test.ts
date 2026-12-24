@@ -1083,8 +1083,8 @@ describe('Paack numbers on parcels from Evri International', () => {
       'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered',
     ]);
     expect(result.events?.[4]?.location).toBe('Example Crossdock, NL');
-    expect(result).toMatchObject({ receiver_address: 'Example Town, ES', destination_country: 'ES' });
-    // The Evri barcode, sender, links and the comment of a scan away from the door stay out.
+    expect(result).toMatchObject({ receiver_address: 'Example Town, ES', destination_country: 'ES', sender_name: 'Example Shop' });
+    // The Evri barcode, links and the comment of a scan away from the door stay out.
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|H000000000000001|mydeliveries|delivery_carrier/);
     // A courier's comment on a delivery follows its words.
     const left = parsePaackEvriReply(evriReply.replace('<td>Out for delivery</td><td></td><td>PRIVATE DELIVERY COMMENT</td>',
