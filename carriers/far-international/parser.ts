@@ -154,8 +154,8 @@ export function parseFar(html: string, raw: string): CarrierResult {
   // The last-mile label, listed after the parcel has reached the departure hub, is no step back.
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
-  // The place of those steps ends in the destination's country.
-  const landed = events.find((event) => event.location && LANDED.test(event.description!));
+  // The place of those steps, or of the delivery, ends in the destination's country.
+  const landed = events.find((event) => event.location && (event.stage === 'delivered' || LANDED.test(event.description!)));
   const country = countryCode(landed?.location?.split(', ').at(-1));
   const signedBy = stage === 'delivered' ? signers.get(staged!) : undefined;
   const onward = entry.find('.search_resulttop > h2').toArray().map((line) => $(line))

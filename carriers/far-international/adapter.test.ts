@@ -106,7 +106,8 @@ describe('FAR International HTTP adapter', () => {
     const departed = row('2026-03-06 10:00:00', '【Shenzhen,GD,CN】', '', 'International flight has departed');
     expect(parseFar(rows(departed), PARCEL)).not.toHaveProperty('destination_country');
     for (const [place, wording, country] of [['EZE', 'Picked up by Customs clearance company', 'AR'], ['EZE', 'Handover To Last Mile', 'AR'],
-      ['EZE', 'Received by Last Mile Provider', 'AR'], ['London,GB', 'In clearance processing-import', 'GB']] as const) {
+      ['EZE', 'Received by Last Mile Provider', 'AR'], ['London,GB', 'In clearance processing-import', 'GB'],
+      ['Sampleton,CA,US', 'Delivered, Front Door/Porch', 'US']] as const) {
       expect(parseFar(rows(row('2026-03-09 16:27:40', `【${place}】`, '', wording), departed), PARCEL)).toMatchObject({ destination_country: country });
     }
     // A place without its country names none.
