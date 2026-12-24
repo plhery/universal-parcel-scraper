@@ -302,6 +302,7 @@ describe('TopYou HTTP adapter', () => {
       ['2026/04/18 08:56:08', 'Out for delivery (On the way)'],
       ['2026/04/18 14:35:33', 'Delivery failed, type: Recipient absent or address unreachable. We will redeliver as soon as possible.'],
       ['2026/04/18 14:43:00', 'Shipment ready for collection from PACKSTATION.'],
+      ['2026/04/18 15:48:33', 'Delivered by Hand to Recipient.'],
       ['2026/04/19 09:04:01', 'Delivered .'],
     ];
     const relayed = changed('in-transit', (track) => {

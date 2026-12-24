@@ -106,6 +106,11 @@ describe('ED POST tracking adapter', () => {
       return parseEdPostTrack(reply, GOFO_LINE, READ_AT)!;
     };
     const DATA = 'Your package is being prepared by the sender and will be handed over to us soon';
+    const FAILED = 'Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.';
+    expect(record([['2026-11-24 14:27:50', FAILED], ['2026-11-24 05:44:10', 'The driver is out for delivery'], ['2026-11-23 14:10:40', 'Arrived at GOFO Regional Destination Facility'],
+      ['2026-11-13 06:47:20', DATA]]).events!.map(({ time, stage, stage_source }) => [time, stage, stage_source])).toEqual([
+      ['2026-11-24T14:27:50+01:00', 'failed_attempt', 'carrier_map'], ['2026-11-24T05:44:10+01:00', 'out_for_delivery', 'carrier_map'],
+      ['2026-11-23T14:10:40+01:00', 'in_transit', 'carrier_map'], ['2026-11-13T06:47:20+01:00', 'registered', 'carrier_map']]);
     const result = record([['2026-11-24 04:06:40', 'Arrived at sorting center'], ['2026-11-23 20:08:20', 'The package left sorting center'],
       ['2026-11-23 04:18:50', 'Arrived at sorting center'], ['2026-11-22 21:17:50', 'Sent to warehouse, waiting for scanning'],
       ['2026-11-13 13:47:20', 'Package?details?received'], ['2026-11-13 06:47:20', DATA]]);

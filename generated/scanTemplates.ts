@@ -2223,9 +2223,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "ed-post": {
     wordings: {
+      "arrived at gofo regional destination facility": ["arrived_facility","en"],
       "arrived at sorting center": ["arrived_sorting_center","en"],
       "departed the operations centre": ["departed_facility","en"],
       "shipment not yet received or processed": ["awaiting_delivery_company","en"],
+      "the driver is out for delivery": ["out_for_delivery","en"],
       "the package left sorting center": ["departed_sorting_center","en"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
@@ -7099,6 +7101,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at airport of the original country": ["arrived_origin_airport","en"],
       "arrived at the first mile sorting center": ["received_by_carrier","en"],
       "carrier received the shipment": ["received_by_carrier","en"],
+      "delivered by hand to recipient.": ["delivered_to_recipient","en"],
       "delivery, delivery attempt finished,return to local logistics company warehouse.": ["delivery_failed","en"],
       "delivery, our delivery associate is out for delivery.": ["out_for_delivery","en"],
       "delivery, your order has assigned delivery driver.": ["driver_assigned","en"],

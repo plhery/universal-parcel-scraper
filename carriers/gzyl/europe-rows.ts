@@ -7,7 +7,7 @@ import type { HualeiRow, HualeiZoneClock } from './hualei.js';
 // GOFO France's data row, in GOFO's English, without a place, and its scans at the towns that make them.
 const GOFO_FRANCE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier' };
 const GOFO_FRANCE_DATA = /^your package is being prepared by the sender and will be handed over to us soon\.?$/i;
-const GOFO_FRANCE_SCAN = /^(?:arrived at sorting center|the package left sorting center|arrived at gofo regional destination facility|the driver is out for delivery|delivered by\b.*)$/i;
+const GOFO_FRANCE_SCAN = /^(?:arrived at sorting center|the package left sorting center|arrived at gofo regional destination facility|the driver is out for delivery|delivery failed, type: .*|your package has been back to the sorting center, type: .*|delivered by\b.*)$/i;
 
 /**
  * GOFO France's clock for a row a tracker copies from it, null for another row: GOFO France's own reply gives the

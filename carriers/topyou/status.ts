@@ -95,11 +95,12 @@ export function readAttemptEnds(events: readonly CarrierEvent[]): void {
 export const isImileRelay = (wording: string): boolean => imileRelayStage(wording) !== undefined;
 
 // GOFO's scans TopYou relays in English, in France, Italy and the Netherlands: its regional depot,
-// sorting centre, local depot and delivery round. TopYou's own first-mile sorting scans name the first mile.
+// sorting centre, local depot, delivery round and delivery ("Delivered by Hand to Recipient."). TopYou's own first-mile sorting scans name the first mile.
 const GOFO_RELAY = new RegExp(`^(?:${[
   'arrived at gofo\\b.*', 'arrived at sorting center', '(?:the package left|package departed from|departed from the) sorting center',
   '(?:arrived at|departed from) the local depot', 'arrived in your region', 'preparing for delivery', 'the driver is out for delivery',
   'courier is out for delivery', 'delivery failed, type: .*', 'your package has been back to the sorting center, type: .*',
+  'delivered by .*',
 ].join('|')})$`, 'i');
 
 /** Whether TopYou relays the scan from GOFO, by GOFO's English wording. */
