@@ -46,7 +46,13 @@
       "location",
       "offset_timestamps",
       "failed_delivery_reason",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -56,7 +62,13 @@
       "offset_timestamps",
       "delivered_at",
       "failed_delivery_reason",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

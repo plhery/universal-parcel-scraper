@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MONGOL_INFINITY_POST_CUSTOMS_API, MONGOL_INFINITY_POST_SEARCH_API, MongolInfinityPostTracker } from './adapter.js';
 import {
   normalizeMongolInfinityPostNumber, parseMongolInfinityPostCustoms, parseMongolInfinityPostCustomsRefusal, parseMongolInfinityPostHistory,
@@ -71,9 +72,23 @@ describe('Mongol Infinity Post HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps nobody’s name, phone, address, position, signature or goods', () => {
+  it('names the shop, the recipient with the address, the courier of the last mile and who took the parcel', () => {
+    const result = parseMongolInfinityPostHistory(fixture('delivered'), DELIVERED);
+    expect(result).toMatchObject({ sender_name: 'Synthetic Shop', receiver_name: 'Synthetic Receiver Person', signed_by: 'Synthetic Recipient',
+      receiver_address: 'Synthetic Receiver street 1\n00000 Synthetic bag, Synthetic district, Synthetic city',
+      courier_name: 'Synthetic Courier', courier_phone: '00000000' });
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Re|bag|Courier)|0000/);
+    // A parcel still between branches has no courier on its round, and nobody took it.
+    const riding = parseMongolInfinityPostHistory(fixture('in-transit'), IN_TRANSIT);
+    expect(riding.receiver_name).toBe('Synthetic Receiver Person');
+    for (const field of ['courier_name', 'courier_phone', 'signed_by']) expect(riding).not.toHaveProperty(field);
+    const unsold = changed('delivered', (hits) => { for (const hit of hits) (hit._source.order as Row).customerName = ''; });
+    expect(parseMongolInfinityPostHistory(unsold, DELIVERED).sender_name).toBe('Synthetic Sender Person');
+  });
+
+  it('keeps no sender’s address, position, staff member, signature or goods', () => {
     const text = JSON.stringify(parseMongolInfinityPostHistory(fixture('delivered'), DELIVERED));
-    for (const kept of ['Synthetic', '00000000', '0000 0000', 'street', '47.9', 'signature', 'example.invalid', 'Жижиг', 'SYNTHETIC-REF']) {
+    for (const kept of ['Sender', 'Staff', '0000 0000', '47.9', 'signature', 'example.invalid', 'Жижиг', 'SYNTHETIC-REF']) {
       expect(text, kept).not.toContain(kept);
     }
   });

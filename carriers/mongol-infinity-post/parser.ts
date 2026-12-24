@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -55,6 +56,9 @@ function instant(value: unknown): { iso: string; timestamp: number } {
   if (!parsed) throw new SchemaError(PROVIDER, 'Mongol Infinity Post returned an invalid scan time');
   return parsed;
 }
+
+// The scans of the last mile, which the courier it names makes.
+const ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 interface Scan {
   at: number;
@@ -129,14 +133,51 @@ function projectRow(source: Record<string, unknown>): Scan {
   } };
 }
 
+/** A person's names as one, the given name first as the reply lists them. */
+function person(value: unknown): string {
+  return isRecord(value) ? clean([value.fname, value.lname].filter((part) => typeof part === 'string').join(' '), 120) : '';
+}
+
+/** An address's own words: the street, then the postcode, the khoroo or bag, the district and the city or province. */
+function addressOf(receiver: unknown, zip: unknown): string {
+  if (!isRecord(receiver)) return '';
+  const address = isRecord(receiver.address) ? receiver.address : {};
+  const town = [address.bag, address.sum, address.aimag].map((part) => (typeof part === 'string' ? clean(part, 80) : '')).filter(Boolean).join(', ');
+  const code = [zip, receiver.zipcode, address.zipcode].map((part) => cleanScalar(part, 10)).find((part) => /^\d{5}$/.test(part)) ?? '';
+  return [typeof address.detail === 'string' ? clean(address.detail, 200) : '', [code, town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+}
+
+/**
+ * The people of the parcel, from its rows newest first: the shop or the sender, the recipient and the address, the
+ * courier of the last mile once the parcel is with them, and who took it, which the delivery's own row names.
+ */
+function people(rows: readonly { source: Record<string, unknown>; scan: Scan }[]): Partial<CarrierResult> {
+  const [newest] = rows;
+  if (!newest) return {};
+  const { source } = newest;
+  const order = isRecord(source.order) ? source.order : {};
+  const sender = clean(order.customerName, 120) || person(source.sender) || person(order.sender);
+  const receiver = person(source.receiver) || person(order.receiver);
+  const address = addressOf(source.receiver, source.receiverZipcode) || addressOf(order.receiver, '');
+  const stage = rows.find(({ scan }) => scan.event.stage)?.scan.event.stage;
+  const taken = stage === 'delivered' ? rows.map((row) => (row.scan.event.stage === 'delivered' ? clean(row.source.recipent, 120) : '')).find(Boolean) : '';
+  const round = rows.filter(({ scan }) => ROUND.has(String(scan.event.stage))).map((row) => {
+    const member = isRecord(row.source.lastDeliveryMan) && isRecord(row.source.lastDeliveryMan.member) ? row.source.lastDeliveryMan.member : {};
+    const phone = cleanScalar(member.phone, 20);
+    return { name: person(member), ...(/^\+?\d{6,15}$/.test(phone) ? { phone } : {}) };
+  });
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(taken ? { signed_by: taken } : {}), ...courierFields(round) };
+}
+
 /**
  * The reply of the home page's search, `core_api/api/order/history?q=`: the
  * search's hits, each one scan of a parcel with the whole order around it.
  * No hit is the page's own not-found answer. The search can hit other
  * parcels, so a row counts only when its barcode is the number asked, or its
  * order id for a seven-digit number; an order id that names several barcodes
- * is several parcels. Names, phones, addresses, coordinates, couriers, staff,
- * signatures and contents in the rows are never read.
+ * is several parcels. The sender's address, the phones of the sender and the
+ * recipient, coordinates, staff, signatures and contents in the rows are never read.
  */
 export function parseMongolInfinityPostHistory(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMongolInfinityPostNumber(raw);
@@ -153,7 +194,11 @@ export function parseMongolInfinityPostHistory(payload: unknown, raw: string): C
   const barcodes = new Set(own.map(({ barcode }) => barcode).filter(Boolean));
   if (barcodes.size > 1) throw new IndeterminateError(PROVIDER, 'Mongol Infinity Post lists several parcels under the order', { reason: 'several_parcels' });
   const [barcode] = barcodes;
-  return result(own.map(({ source }) => projectRow(source)), barcode && barcode !== number ? { canonical_tracking_number: barcode } : {});
+  const rows = own.map(({ source }) => ({ source, scan: projectRow(source) }));
+  return result(rows.map(({ scan }) => scan), {
+    ...(barcode && barcode !== number ? { canonical_tracking_number: barcode } : {}),
+    ...people([...rows].sort((left, right) => right.scan.at - left.scan.at)),
+  });
 }
 
 /** A customs status's wording, without the code the reply repeats in brackets. */

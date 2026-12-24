@@ -33,14 +33,16 @@ for online shops. Tracked through the search its home page makes.
 - A scan's location is its branch, town and country, in English when the reply has it. The page
   leaves the branch out once the parcel is with the courier, delivered or sent back, and so
   does the adapter.
-- Each hit also carries the sender, the recipient with their phones, address and position, the
-  couriers, the staff member, the recipient's signature and the declared goods. None of it is
-  read. The scan's own note repeats its status and is not shown.
+- Each hit also carries the order. The shop or the sender's name, the recipient's name and
+  address, the last mile's courier with their phone once the parcel is out for delivery, and who
+  took a delivered parcel are read. The sender's address, the phones of the sender and the
+  recipient, positions, the staff member, the signature and the declared goods are not, nor is
+  the scan's own note, which repeats its status.
 - The customs reply's mail, order, bag and bill-of-lading references are not kept.
 
 ## Limitations
 
-- No estimate, weight or proof of delivery.
+- No estimate. The weights come without a unit and are not read.
 - The search returns its hits in one page whose size the adapter cannot change.
 
 ## Numbers
