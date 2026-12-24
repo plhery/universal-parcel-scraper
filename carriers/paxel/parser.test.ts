@@ -4,6 +4,7 @@ import { resolveResult } from '../../core/result/resolve.js';
 import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { normalizePaxelNumber, parsePaxel, sourceClock } from './parser.js';
 import { paxelScan } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'TSPX-12345678901';
 const pair = (index = 0, wording = 'Paketmu telah berhasil diantar oleh Hero SYNTHETIC STAFF', clock = 'Nov 06 | 21:08'): string =>
@@ -26,7 +27,9 @@ describe('Paxel whole-bound HTML', () => {
       && event.local_time === undefined && event.time_zone === undefined)).toBe(true);
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|0987654321|pod\.invalid|2026|_token/);
+    expect(result.courier_name).toBe('SYNTHETIC STAFF');
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC (?:POD|RECIPIENT)|0987654321|pod\.invalid|2026|_token/);
   });
 
   it('accepts printed/compact whole forms without partial or mixed-format equivalences', () => {

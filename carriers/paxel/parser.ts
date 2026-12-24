@@ -1,9 +1,10 @@
 import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
-import { paxelScan } from './status.js';
+import { paxelHero, paxelScan } from './status.js';
 
 export const PROVIDER = 'Paxel';
 export const PAGE = 'https://paxel.co/id/lacak-pengiriman';
@@ -66,7 +67,7 @@ export function parsePaxel(html: string, raw: string): CarrierResult {
   const children = timelines.children();
   if (!children.length || children.length % 2 || children.length > MAX_SCANS * 2
     || timelines.contents().toArray().some(node => node.nodeType === 3 && 'data' in node && compact(node.data))) return schema('timeline_pair_schema');
-  const events: CarrierEvent[] = [];
+  const events: CarrierEvent[] = [], couriers: NamedCourier[] = [];
   for (let index = 0; index < children.length; index += 2) {
     const row = children.eq(index), description = children.eq(index + 1);
     if (!row.hasClass('row') || !description.hasClass('description')) return schema('timeline_pair_schema');
@@ -75,7 +76,8 @@ export function parsePaxel(html: string, raw: string): CarrierResult {
     const clock = sourceClock(compact(clocks.text())), wording = compact(description.text()), location = compact(places.text());
     if (!wording || wording.length > 500 || location.length > 200
       || /@|https?:|\b(?:tel|phone|whatsapp)\b|\d{7}/i.test(location)) return schema('scan_fields_schema');
-    const scan = paxelScan(wording);
+    const scan = paxelScan(wording), hero = paxelHero(wording);
+    couriers.push(hero && hero.length <= 80 && !/[*\d]/.test(hero) ? { name: hero } : {});
     events.push({ provider_time_text: clock, description: scan.description, ...(location ? { location } : {}),
       ...(scan.stage ? { stage: scan.stage, stage_source: 'carrier_map' } : {}) });
   }
@@ -84,5 +86,5 @@ export function parsePaxel(html: string, raw: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, expected_delivery: null,
-    history_truncated: true, events };
+    ...courierFields(couriers), history_truncated: true, events };
 }

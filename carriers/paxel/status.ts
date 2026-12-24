@@ -33,6 +33,11 @@ export function paxelScan(wording: string): PaxelScan {
   return { description: 'Tracking update' };
 }
 
+/** The courier, a "Hero", the wording of a delivery or of their arrival names. */
+export function paxelHero(wording: string): string {
+  return (/^Paketmu telah berhasil diantar oleh Hero\s+(.+?)[.!]?$/i.exec(wording) ?? /^Yay! Hero\s+(.+?) sudah sampai di tujuanmu[.!]?$/i.exec(wording))?.[1] ?? '';
+}
+
 /** The map reads the wording the parser keeps for a scan. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => paxelScan(wording).stage,
