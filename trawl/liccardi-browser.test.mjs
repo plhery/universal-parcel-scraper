@@ -9,9 +9,9 @@ const lookup = `${LICCARDI_API}${number}?geocode=true&t=v1.1700000000.c3ludGhldG
 const capture = { captureResponses: [LICCARDI_API] };
 const reply = { status: { code: 200, message: 'OK' }, tracking: {
   ldv: 90000002, courierLdv: '6609000000200', codEvento: 3, dateTimeEv: '2026-03-29T08:00:00Z', descEvento: 'IN CONSEGNA',
-  mittente: 'PRIVATE', rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1', capDest: '00000', localitaDest: 'Prova', provinciaDest: 'XX', latitudine: 40.8, estimatedArrivalDate: '2026-03-30', externalCourierCode: null,
+  rifMittente: 'PRIVATE', rsm: 'Sample Shop', rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1', capDest: '00000', localitaDest: 'Prova', provinciaDest: 'XX', latitudine: 40.8, estimatedArrivalDate: '2026-03-30', externalCourierCode: null,
   colli: [{ barcode: 'PRIVATE', esiti: [{ eventDateTime: '2026-03-29T08:00:00Z', codEsito: 3, descEsito: 'IN CONSEGNA', descFiliale: 'NAPOLI',
-    filiale: 'NA', autista: 'PRIVATE', note: 'Lasciato in portineria' }] }],
+    filiale: 'NA', autistaId: 'PRIVATE', autista: 'Sample Driver', note: 'Lasciato in portineria' }] }],
   ritiro: { colli: ['PRIVATE'] } } };
 const body = JSON.stringify(reply);
 const mainFrame = {};
@@ -67,9 +67,9 @@ test('keeps only the fields the adapter reads', () => {
   assert.deepEqual(projected, { status: { code: 200 }, tracking: {
     ldv: 90000002, courierLdv: '6609000000200', codEvento: 3, dateTimeEv: '2026-03-29T08:00:00Z', descEvento: 'IN CONSEGNA',
     estimatedArrivalDate: '2026-03-30', externalCourierCode: null,
-    rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1', capDest: '00000', localitaDest: 'Prova', provinciaDest: 'XX',
+    rsm: 'Sample Shop', rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1', capDest: '00000', localitaDest: 'Prova', provinciaDest: 'XX',
     colli: [{ esiti: [{ eventDateTime: '2026-03-29T08:00:00Z', codEsito: 3, descEsito: 'IN CONSEGNA', descFiliale: 'NAPOLI', filiale: 'NA',
-      note: 'Lasciato in portineria' }] }] } });
+      note: 'Lasciato in portineria', autista: 'Sample Driver' }] }] } });
   assert.deepEqual(JSON.parse(projectLiccardiReply({ status: 404, message: 'Shipment not found', path: '/PRIVATE' })),
     { status: 404, message: 'Shipment not found' });
   assert.equal(projectLiccardiReply([]), 'null');

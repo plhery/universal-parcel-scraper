@@ -169,6 +169,8 @@ export function parseTntItaly(xml: string, raw: string, readAt = Date.now()): Ca
   const signedBy = stage === 'delivered' ? field(consignment, 'CollectionName', 160) : '';
   const details = children(consignment, 'ConsignmentDetails')[0];
   const service = details ? field(details, 'ServiceType', 80) : '';
+  const from = children(consignment, 'SenderDetails')[0];
+  const sender = from ? field(from, 'SendName', 160) : '';
   const point = stage === 'ready_for_pickup' ? heldAt(consignment, latest.location) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -180,6 +182,7 @@ export function parseTntItaly(xml: string, raw: string, readAt = Date.now()): Ca
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(service ? { service_name: service } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(/\p{L}/u.test(sender) && !sender.includes('*') ? { sender_name: sender } : {}),
     ...recipient(consignment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

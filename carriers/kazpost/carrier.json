@@ -37,7 +37,10 @@
     "provider_code",
     "pickup_point",
     "weight",
-    "destination_country"
+    "destination_country",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://post.kz/services/postal/{trackingNumber}",
@@ -68,10 +71,10 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "sender_address",
       "item_category",
       "delivery_method"

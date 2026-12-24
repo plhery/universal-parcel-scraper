@@ -85,6 +85,7 @@ interface Summary {
   /** The receiver's name, and their address with its postcode. */
   name: string;
   address: string;
+  sender: string;
   /** The clock of the receiver's area, in a country of several. */
   zone?: string;
 }
@@ -110,13 +111,14 @@ function postcodeOf(value: unknown): string {
 /**
  * The item's summary: its status and the code behind it, its weight in
  * kilograms, the receiver with their address and, in the United States, the
- * clock their ZIP code gives. The sender's details are left out.
+ * clock their ZIP code gives. Of the sender's details only the name is kept.
  */
 function summaryOf(reply: unknown, number: string): Summary {
   const summary = replyFor(reply, number, 'summary');
   const weight = summary.weight;
   const receiver = isRecord(summary.receiver) ? summary.receiver : {};
   const country = countryCode(receiver.country);
+  const sender = isRecord(summary.sender) ? clean(summary.sender.name, 120) : '';
   const zone = receiverZone(country, receiver.x_postindex);
   return {
     status: clean(summary.status, 200),
@@ -125,6 +127,7 @@ function summaryOf(reply: unknown, number: string): Summary {
     ...(country ? { country } : {}),
     name: clean(receiver.name, 120),
     address: [clean(receiver.address, 240), postcodeOf(receiver.x_postindex)].filter(Boolean).join(', '),
+    sender: /\p{L}/u.test(sender) && !sender.includes('*') ? sender : '',
     ...(zone ? { zone } : {}),
   };
 }
@@ -263,6 +266,7 @@ export function parseKazpost(summaryReply: unknown, historyReply: unknown, rawNu
   const details = {
     ...(summary.weight !== undefined ? { weight_kg: summary.weight } : {}),
     ...(summary.country ? { destination_country: summary.country } : {}),
+    ...(summary.sender ? { sender_name: summary.sender } : {}),
     ...(summary.name ? { receiver_name: summary.name } : {}),
     ...(summary.address ? { receiver_address: summary.address } : {}),
   };

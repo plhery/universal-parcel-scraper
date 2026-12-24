@@ -40,7 +40,8 @@
     "signed_by",
     "receiver_name",
     "receiver_address",
-    "courier_name"
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://my.liccarditrasporti.com/segui?ldv={trackingNumber}",
@@ -75,7 +76,8 @@
       "delivery_detail",
       "driver_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
@@ -86,7 +88,6 @@
     "unavailable": [
       "weight",
       "service_name",
-      "sender_name",
       "pickup_point"
     ]
   },

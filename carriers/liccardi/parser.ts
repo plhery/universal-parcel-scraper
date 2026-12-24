@@ -222,7 +222,8 @@ export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
   const parcels = parcelScans(tracking);
   const scans = history(parcels);
   const waybill = partnerWaybill(tracking, [number, label, String(shipment)]);
-  const handoff = { ...(waybill ? { delivery_tracking_number: waybill } : {}), ...recipient(tracking) };
+  const sender = clean(tracking.rsm, 160);
+  const handoff = { ...(/\p{L}/u.test(sender) && !sender.includes('*') ? { sender_name: sender } : {}), ...(waybill ? { delivery_tracking_number: waybill } : {}), ...recipient(tracking) };
   if (!scans.length) {
     // A shipment whose parcels have no scan yet still has its summary's event.
     const summary = summaryScan(tracking);

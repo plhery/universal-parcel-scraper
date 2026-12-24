@@ -58,7 +58,7 @@ describe('Kazpost tracking adapter', () => {
     const delivery = 'Отделение доставки Образцово';
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Вручено', last_update: null, last_update_local: '2026-02-03T16:11:19', expected_delivery: null,
-      weight_kg: 1.25, destination_country: 'KZ', receiver_name: 'Тестовый Получатель',
+      weight_kg: 1.25, destination_country: 'KZ', sender_name: 'Example Sender', receiver_name: 'Тестовый Получатель',
       receiver_address: 'Город Образцово, улица Вымышленная, дом 9, квартира 9, 000009' });
     expect(result.events!.map(event => [event.local_time, event.location, event.description, event.stage, event.provider_code])).toEqual([
       // The handover and the courier's delivery at the same second keep the order they were made in.
@@ -75,7 +75,7 @@ describe('Kazpost tracking adapter', () => {
     expect(result).not.toHaveProperty('pickup_point');
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Example Sender|Example Street|\+7 000|000000|Авиа|Обыкновенное/);
+    expect(JSON.stringify(result)).not.toMatch(/Example Street|\+7 000|000000|Авиа|Обыкновенное/);
   });
 
   it('names the office an item waits at as its pickup point, also once collected there, and none for an item that moved on', () => {
@@ -198,7 +198,7 @@ describe('Kazpost tracking adapter', () => {
     const result = parseKazpost(...replies('summary-only'), SUMMARY_ONLY);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier_map',
       last_status_text: 'Зарегистрирован', provider_code: 'RCP', last_update: null, expected_delivery: null,
-      weight_kg: 0.325, destination_country: 'PL', receiver_name: 'Тестовый Получатель',
+      weight_kg: 0.325, destination_country: 'PL', sender_name: 'Example Sender', receiver_name: 'Тестовый Получатель',
       receiver_address: 'Город Образцово, улица Вымышленная, дом 9, квартира 9, 000009', summary_only: true, events: [] });
     const [summary, events] = replies('summary-only');
     const hidden = history(SUMMARY_ONLY, [{ date: '01.02.2026', activity: [scan('10:00:00', 'TRN'), scan('09:00:00', 'Act_G')] }]);

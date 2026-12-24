@@ -77,7 +77,9 @@ describe('Liccardi HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.description)).toBe(true);
     // References, the pickup and the proof of delivery stay out.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:SENDER|PARCEL)|SAMPLE-REF|Ritiro|podId|101|102/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PARCEL|SAMPLE-REF|Ritiro|podId|101|102/);
+    expect(result.sender_name).toBe('SAMPLE SENDER');
+    expect(parseLiccardi(changed('delivered', (tracking) => Object.assign(tracking, { rsm: null })), DELIVERED)).not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('local_time');
   });
 
@@ -200,7 +202,7 @@ describe('Liccardi HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(registered).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'DATI SPEDIZIONE TRASMESSI A LICCARDI', provider_code: '50', last_update: '2026-05-18T09:39:51+02:00',
-      expected_delivery: '2026-05-23', receiver_address: '00000 Sample Town, SC', summary_only: true, events: [] });
+      expected_delivery: '2026-05-23', sender_name: 'SAMPLE SENDER', receiver_address: '00000 Sample Town, SC', summary_only: true, events: [] });
     expect(() => parseLiccardi(changed('in-transit', (tracking) => {
       tracking.colli = [];
       Object.assign(tracking, { codEvento: null, descEvento: null, dateTimeEv: null });
