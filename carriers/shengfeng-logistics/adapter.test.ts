@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ShengfengTracker } from './adapter.js';
 import { normalizeShengfengNumber, parseShengfeng, SHENGFENG_PAGE, shengfengJson, shengfengLookupUrl, shengfengWording } from './parser.js';
 import { statusMap } from './status.js';
@@ -35,7 +36,7 @@ describe('Shengfeng Logistics guest adapter', () => {
       last_status_text: '【福建盛丰运营部】已签收', last_update: null, last_update_local: '2026-11-24T16:35:00' });
   });
 
-  it('keeps wall clocks, towns and sites without the signer, the recipient\'s mobile, staff or phones', () => {
+  it('keeps wall clocks, towns, sites and the waybill\'s signer without the recipient\'s mobile, staff or phones', () => {
     const result = parseShengfeng(fixture('delivered.json'), DELIVERED);
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-24T16:35:00', '签收', '【福建盛丰运营部】已签收', '安庆', 'delivered'],
@@ -43,7 +44,9 @@ describe('Shengfeng Logistics guest adapter', () => {
       ['2026-11-06T20:49:00', '提货', '【福建盛丰运营部】已录单，目的地【安徽.安庆】', '福州', 'accepted'],
     ]);
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/测试签收人|测试员工|13000000009|0591|电话|签收人|漆包线|1551/);
+    expect(result).toMatchObject({ signed_by: '测试签收人一', receiver_address: '安庆' });
+    expect(viewerText(result)).not.toMatch(/测试签收人/);
+    expect(JSON.stringify(result)).not.toMatch(/测试签收人二|测试员工|13000000009|0591|电话|漆包线|1551/);
   });
 
   it('cuts the signer and phones from any trace', () => {

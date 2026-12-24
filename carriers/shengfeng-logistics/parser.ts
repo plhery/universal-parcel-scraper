@@ -96,8 +96,8 @@ function trace(item: unknown, number: string): CarrierEvent | undefined {
 /**
  * The reply of `GET /Search/GetTrackInfo`: `state` true with `data`, a JSON string of the waybills
  * under the number with their traces, or `state` false with a notice. Only the waybill that is the
- * whole number asked is read. Its signer (`signName`), the recipient's mobile (`odr_reveiveMobile`),
- * the customer's reference and the goods are never read.
+ * whole number asked is read, with its destination town and, once delivered, its signer (`signName`).
+ * The recipient's mobile (`odr_reveiveMobile`), the customer's reference and the goods are never read.
  */
 export function parseShengfeng(payload: unknown, raw: string): CarrierResult {
   const number = normalizeShengfengNumber(raw);
@@ -139,12 +139,16 @@ export function parseShengfeng(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? text(matching[0]!, 'signName', 80) : '';
+  const town = text(matching[0]!, 'dstCity', 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
+    ...(signer ? { signed_by: signer } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

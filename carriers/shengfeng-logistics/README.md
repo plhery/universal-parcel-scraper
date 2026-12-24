@@ -15,7 +15,8 @@ the waybill whose `sheetNo` is the whole number asked is read. A trace's status,
 its code, its city the location, and its remark the wording, without the signer and the inquiry
 phone. The rows the page itself hides, 下线跟踪 and GPS, and those whose clock is unset
 (`0001-01-01 00:00:00`) are left out. Clocks are China's wall clock, kept as local times. The
-signer, the recipient's mobile, the staff who traced each row and the goods are never read.
+waybill's signer is kept once it is delivered, and its destination town. The recipient's mobile, the
+staff who traced each row, the goods and their weight, which has no unit, are never read.
 
 The tracker searches the last six months only. A number it does not hold there gets the notice
 仅支持近6个月的运单查询。, read as not found; any other notice is inconclusive. Kuaidi100's sample

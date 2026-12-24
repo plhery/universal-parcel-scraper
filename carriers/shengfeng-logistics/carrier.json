@@ -37,18 +37,20 @@
       "location",
       "staff_details",
       "office_contact_details",
-      "signatory"
+      "signatory",
+      "destination"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "staff_details",
-      "office_contact_details",
-      "signatory"
+      "office_contact_details"
     ],
     "unavailable": [
       "eta",
