@@ -713,7 +713,9 @@ the link rules, or, on a page of the carrier's own host no rule reads, by a numb
 carrier issues; a shop platform's link is resolved as above, and, when it names no parcel yet,
 comes back as the resolution's `link`, to resolve later in the redirect's place; any other page
 is unsupported.
-Amazon SES, the `/lnk/` links and parcelLab's counter write the address into the link, which is
+bpost's emails link its tracker with the barcode encrypted (`itemCode2`): the resolver asks the
+tracker for that item and reads its barcode alone.
+Amazon SES, on `awstrack.me` or the sender's own host (`/CL0/<address>/`), the `/lnk/` links and parcelLab's counter write the address into the link, which is
 read with no request; a shop platform's page written so is that platform's link, words or not.
 `carriedLink` hands that address back, up to two levels in (an SES link that carries a `/lnk/`
 link), for an email's reader to read in the link's place like any link, words or not. Following a

@@ -81,7 +81,10 @@
         "evri.com",
         "www.evri.com"
       ],
-      "path": "^/track/parcel/([A-Za-z0-9]{16})/details/?$"
+      "params": [
+        "barcode"
+      ],
+      "path": "^/track/parcel/([A-Za-z0-9]{16})(?:/|$)"
     }
   ],
   "detection": [

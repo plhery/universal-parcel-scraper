@@ -85,6 +85,15 @@
         "tracknumbers",
         "trackingnumber"
       ]
+    },
+    {
+      "domains": [
+        "fedex.com"
+      ],
+      "pathPattern": "^/(?:apps/)?fedextrack/?$",
+      "params": [
+        "t"
+      ]
     }
   ],
   "detection": [

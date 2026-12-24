@@ -83,6 +83,12 @@
     },
     {
       "domains": [
+        "my.dpd.fr"
+      ],
+      "path": "^/(\\d{14})/?$"
+    },
+    {
+      "domains": [
         "dpdgroup.com",
         "dpd.com"
       ],

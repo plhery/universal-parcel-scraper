@@ -85,9 +85,10 @@
         "dpd.co.uk",
         "dpdlocal.co.uk"
       ],
-      "pathPattern": "^/(?:service/tracking|v1/track)/?$",
+      "pathPattern": "^/(?:service/tracking|v1/track|apps/tracking)/?$",
       "params": [
-        "parcel"
+        "parcel",
+        "reference"
       ]
     }
   ],

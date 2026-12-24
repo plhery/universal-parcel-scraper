@@ -2,7 +2,7 @@
  * Mailing tools' click redirects. A shipping email's "Track your parcel" button often opens the mailing tool's own
  * address, which counts the click and redirects to the carrier's or the shop platform's page: Emarsys' `nrd.php`,
  * SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com/track/click`, Klaviyo's `klclick`, Salesforce
- * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
+ * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me` and `/CL0/`, Shopify's `/_t/c/`,
  * Attentive's `/e/c/` on its `attentivemail.com` hosts, Narvar's `cta.narvar.com/f/a/`, the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
  * counter, `parcel-api.versand-status.de/click/<id>/forward`.
  * Such a link is taken only with its words, and only when they read like tracking or like viewing the order and
@@ -13,6 +13,7 @@
  * A carrier's short link that writes its parcel's code, as Airmee's `airm.ee`, is read the same way (shortLinks.ts).
  * One that redirects to the parcel's page, as Budbee's `bdb.ee`, is followed like a click redirect, words or not.
  */
+import { pathCarriedAddress } from '../detection/carriedAddress.js';
 import { parcelLabClickDestination } from './parcellab.js';
 import { redirectingShortLink, shortLinkDestination } from './shortLinks.js';
 import type { ShopLinkFailure, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
@@ -43,18 +44,17 @@ function clickRedirect(url: URL): boolean {
 const BASE64_CARRIED = /^\/lnk\/[\w-]+\/\d+\/[\w-]+\/(aHR0[\w-]+)=*\/?$/;
 
 /**
- * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, a `/lnk/`
+ * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, or `/CL0/…` on the sender's host, a `/lnk/`
  * link's, in base64 as its last segment, parcelLab's counter's, in its `to`, and the parcel page of a carrier's short
  * link, as Airmee's.
  */
 export function carriedDestination(url: URL): URL | undefined {
-  const escaped = under(url.hostname.toLowerCase(), 'awstrack.me') ? /^\/L0\/([^/]+)\//.exec(url.pathname)?.[1] : undefined;
-  const encoded = escaped ? undefined : BASE64_CARRIED.exec(url.pathname)?.[1];
-  if (!escaped && !encoded) return parcelLabClickDestination(url) ?? shortLinkDestination(url);
   try {
+    const escaped = pathCarriedAddress(url);
+    const encoded = escaped ? undefined : BASE64_CARRIED.exec(url.pathname)?.[1];
+    if (!escaped && !encoded) return parcelLabClickDestination(url) ?? shortLinkDestination(url);
     const address = escaped
-      ? decodeURIComponent(escaped)
-      : new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(encoded!.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)));
+      ?? new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(encoded!.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)));
     const destination = new URL(address);
     return destination.protocol === 'https:' || destination.protocol === 'http:' ? destination : undefined;
   } catch {

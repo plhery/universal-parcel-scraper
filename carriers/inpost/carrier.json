@@ -78,9 +78,10 @@
       "domains": [
         "inpost.pl"
       ],
-      "pathPattern": "^/(?:en/find-parcel|sledzenie-przesylek)/?$",
+      "pathPattern": "^/(?:en/find-parcel|sledzenie-przesylek|kontakt)/?$",
       "params": [
-        "number"
+        "number",
+        "parcelNumber"
       ]
     },
     {
@@ -90,9 +91,10 @@
       ],
       "params": [
         "parcel_code",
-        "parcel_id"
+        "parcel_id",
+        "trackingNumber"
       ],
-      "path": "^/track(?:ing)?/([A-Za-z0-9]{10,30})/?$"
+      "path": "^/(?:track(?:ing)?|inpost-pm-web)/([A-Za-z0-9]{10,30})/?$"
     }
   ],
   "detection": [

@@ -3,7 +3,7 @@
  *
  * What it is: recognizes the links shops put in shipping emails to their own tracking page, run by a platform such as
  * parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel, Manhattan Active Omni, Shipup, Karla, Track123 or ShipStation,
- * Shopify's order pages, Amazon's short links to a Share tracking page, Budbee's short links, and a mailing tool's
+ * Shopify's order pages, Amazon's short links to a Share tracking page, Budbee's short links, bpost's mailed links, and a mailing tool's
  * click redirect worded like tracking or like viewing the order, and resolves one to the carrier and tracking number
  * of each parcel it names.
  * What it is not: no tracking. Recognition reads only the string. A link that carries its numbers resolves with no
@@ -12,13 +12,14 @@
  * order and two requests to the customer account API, Shipup's links their redirect to the shop's page, the page and
  * the order, Karla's, Track123's and ParcelPanel's order links the shop's page and the order (the page once per shop),
  * an Amazon short link one, whose redirect is read, a click redirect a few to the mailing tool and a Budbee short link
- * the same to Budbee, through the caller's fetch. Of the order, only its parcels, its number, when it was placed and where the shop says it and each
+ * the same to Budbee, and a link bpost mails one to bpost's tracker, through the caller's fetch. Of the order, only its parcels, its number, when it was placed and where the shop says it and each
  * parcel stand (`order`, `stage`) are read, before the shop ships as after; no address, name or item is kept. The
  * shop's stage is its own word and clock, kept apart from the carrier's tracking.
  * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads and keeps no cookie of its
  * own answers, so click redirects, Amazon's, Budbee's and Shipup's short links and Shopify's order pages stay unresolved there.
  */
 import { amazonShortLink, resolveAmazonShortLink } from './amazon.js';
+import { bpostMailedLink, resolveBpostMailedLink } from './bpost.js';
 import { karlaLink, resolveKarlaLink } from './karla.js';
 import { carrierLinkParcel } from './parcel.js';
 import { parcelLabLink, resolveParcelLabLink } from './parcellab.js';
@@ -52,7 +53,7 @@ function webAddress(raw: string): URL | undefined {
 }
 
 /**
- * The address a link writes into itself, read with no request and whatever its words: Amazon SES' `awstrack.me`,
+ * The address a link writes into itself, read with no request and whatever its words: Amazon SES' `awstrack.me` and `/CL0/`,
  * a `/lnk/` link's base64, as DHL eCommerce's notifications write it, parcelLab's click counter's, and the parcel page
  * of Airmee's `airm.ee` short links, up to two levels in, as an SES link that carries a `/lnk/` link. It is the address
  * the link opens, to be read in its place like any link the email holds; a link that writes no address into itself
@@ -71,7 +72,7 @@ export function carriedLink(raw: string): string | undefined {
 /** The shop platform's page an address is, or a short link that opens a parcel: Amazon's, to its Share tracking page, or a carrier's own. */
 function platformPage(url: URL): ShopTrackingLink | undefined {
   return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url) ?? shipupLink(url) ?? karlaLink(url) ?? track123Link(url)
-    ?? parcelPanelLink(url) ?? amazonShortLink(url) ?? carrierShortLink(url);
+    ?? parcelPanelLink(url) ?? amazonShortLink(url) ?? carrierShortLink(url) ?? bpostMailedLink(url);
 }
 
 /**
@@ -119,6 +120,8 @@ export async function resolveShopTrackingLink(link: ShopTrackingLink | string, o
   if (known.platform === 'track123') return resolveTrack123Link(known, options);
   if (known.platform === 'parcelpanel') return resolveParcelPanelLink(known, options);
   if (known.platform !== 'redirect') return resolvePlatformLink(known);
+  const mailed = await resolveBpostMailedLink(known, options);
+  if (mailed) return mailed;
   const started = Date.now();
   const followed = await followRedirectLink(known, options);
   if ('reason' in followed) return { platform: 'redirect', status: 'unresolved', reason: followed.reason };

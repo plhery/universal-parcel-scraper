@@ -1199,6 +1199,15 @@
           "tracknumbers",
           "trackingnumber"
         ]
+      },
+      {
+        "domains": [
+          "fedex.com"
+        ],
+        "pathPattern": "^/(?:apps/)?fedextrack/?$",
+        "params": [
+          "t"
+        ]
       }
     ],
     "detectionRules": [
@@ -1537,6 +1546,12 @@
       },
       {
         "domains": [
+          "my.dpd.fr"
+        ],
+        "path": "^/(\\d{14})/?$"
+      },
+      {
+        "domains": [
           "dpdgroup.com",
           "dpd.com"
         ],
@@ -1831,7 +1846,8 @@
         "params": [
           "listeNumerosLT",
           "listeNumeros",
-          "numeroLT"
+          "numeroLT",
+          "numLt"
         ]
       }
     ],
@@ -2533,7 +2549,7 @@
           "trackingNumber",
           "sendungsId"
         ],
-        "fragment": "^([A-Z0-9]{8,20})(?:$|[?&])"
+        "fragment": "^([A-Z0-9]{8,20})(?:$|[?&/])"
       }
     ],
     "detectionRules": [
@@ -2895,9 +2911,10 @@
         "domains": [
           "inpost.pl"
         ],
-        "pathPattern": "^/(?:en/find-parcel|sledzenie-przesylek)/?$",
+        "pathPattern": "^/(?:en/find-parcel|sledzenie-przesylek|kontakt)/?$",
         "params": [
-          "number"
+          "number",
+          "parcelNumber"
         ]
       },
       {
@@ -2907,9 +2924,10 @@
         ],
         "params": [
           "parcel_code",
-          "parcel_id"
+          "parcel_id",
+          "trackingNumber"
         ],
-        "path": "^/track(?:ing)?/([A-Za-z0-9]{10,30})/?$"
+        "path": "^/(?:track(?:ing)?|inpost-pm-web)/([A-Za-z0-9]{10,30})/?$"
       }
     ],
     "detectionRules": [
@@ -4077,7 +4095,7 @@
           "searchFor"
         ],
         "path": "^/track-reperage/(?:en|fr)/details/([A-Za-z0-9]{11,16})/?$",
-        "fragment": "^/details/([A-Za-z0-9]{11,16})/?$"
+        "fragment": "^/(?:details/|[a-z]+\\?(?:.*&)?(?:searchFor|rechercher)=)([A-Za-z0-9]{11,16})(?=/?$|&)"
       }
     ],
     "detectionRules": [
@@ -42866,9 +42884,10 @@
           "dpd.co.uk",
           "dpdlocal.co.uk"
         ],
-        "pathPattern": "^/(?:service/tracking|v1/track)/?$",
+        "pathPattern": "^/(?:service/tracking|v1/track|apps/tracking)/?$",
         "params": [
-          "parcel"
+          "parcel",
+          "reference"
         ]
       }
     ],
@@ -49418,7 +49437,10 @@
           "evri.com",
           "www.evri.com"
         ],
-        "path": "^/track/parcel/([A-Za-z0-9]{16})/details/?$"
+        "params": [
+          "barcode"
+        ],
+        "path": "^/track/parcel/([A-Za-z0-9]{16})(?:/|$)"
       }
     ],
     "detectionRules": [
@@ -72597,7 +72619,8 @@
       {
         "domains": [
           "intelcom.ca",
-          "dragonflyshipping.ca"
+          "dragonflyshipping.ca",
+          "dragonflyinternational.com"
         ],
         "params": [
           "tracking-id"

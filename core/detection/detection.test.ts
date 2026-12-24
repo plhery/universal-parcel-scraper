@@ -1451,6 +1451,21 @@ describe('the detection engine', () => {
     expect(parseTrackingInput(`https://shop.example/track/${hash}?return=${shop}`)).toMatchObject({ trackingNumber: hash, carrier: 'ups', source: 'link' });
   });
 
+  it("reads an Amazon SES click link through the address its path carries, on SES' host or the sender's own", () => {
+    const page = (host: string, address: string) => `https://${host}${encodeURIComponent(address).replace('%3A', ':')}/1/0102018c-0a1b-000000/0a1b2c=345`;
+    const intelcom = 'https://intelcom.ca/fr/suivre-un-colis/?tracking-id=TESTA000000001&utm_medium=email';
+    const evri = 'https://www.evri.com/track/parcel/TESTA00000000001/details?utm_medium=email';
+    for (const [link, trackingNumber, carrier] of [
+      [page('notifications.shop.example/CL0/', intelcom), 'TESTA000000001', 'intelcom'],
+      [page('0a1b2c.r.eu-west-1.awstrack.me/L0/', evri), 'TESTA00000000001', 'evri-uk'],
+      [`https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent(evri)}/1/x/y=1`, 'TESTA00000000001', 'evri-uk'],
+    ] as const) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber, carrier, confidence: 'high', source: 'link' });
+      expect(parseTrackingInput(`Your parcel is on its way.\n${link}\nThank you.`), link).toMatchObject({ trackingNumber, carrier });
+    }
+    expect(parseTrackingInput(page('notifications.shop.example/CL0/', 'https://shop.example/orders'))).toMatchObject({ trackingNumber: '', source: 'none' });
+  });
+
   it('reads the number a redirect names in its own query, beside the shop page it leads to', () => {
     // parcelLab's delivery survey links write the parcel this way; the rest of the address is made up.
     const number = '00340434161094042557';
@@ -1949,6 +1964,19 @@ describe('tracking pages that name a number their own way', () => {
     ['crane-worldwide', 'TESTA00001', 'https://cview.craneww.com/track/TESTA00001'],
     ['ziegler', '00000000001TESTABCD', 'https://www.tzg-infocenter.com/easytrack/?nttd=00000000001TESTABCD'],
     ['haypost', 'TESTA00001', 'https://www.haypost.am/en/track-trace#TESTA00001'],
+    ['dpd-fr', '00000000000001', 'https://my.dpd.fr/00000000000001'],
+    ['hermes-de', '00000000000001', 'https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation/?wt_mc=x#00000000000001/paketshop'],
+    ['evri-uk', 'TESTA00000000001', 'https://www.evri.com/track/parcel/TESTA00000000001/details/diversions/accessibility?utm_medium=email'],
+    ['evri-uk', 'TESTA00000000001', 'https://www.evri.com/contact-us?barcode=TESTA00000000001'],
+    ['intelcom', 'TESTA000000001', 'https://dragonflyinternational.com/en-ca/track-your-parcel/?tracking-id=TESTA000000001'],
+    ['inpost', '000000000000000000000001', 'https://inpost.pl/kontakt?parcelNumber=000000000000000000000001&chat=open'],
+    ['inpost', 'TESTA00000000001', 'https://www.inpost.co.uk/tracking/result/?trackingNumber=TESTA00000000001'],
+    ['inpost', 'TESTA00000000001', 'https://manage.inpost.co.uk/inpost-pm-web/TESTA00000000001'],
+    ['chronopost', 'TESTA00000001', 'https://www.chronopost.fr/fclV2/authentification.html?numLt=TESTA00000001&profil=DEST'],
+    ['canada-post', '0000000000000001', 'https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=0000000000000001'],
+    ['canada-post', '0000000000000001', 'https://www.canadapost-postescanada.ca/track-reperage/fr#/chercher?rechercher=0000000000000001'],
+    ['fedex', '000000000001', 'https://www.fedex.com/fedextrack?t=000000000001&l=en_US'],
+    ['dpd-uk', '0000000001', 'https://www.dpdlocal.co.uk/apps/tracking/?reference=0000000001'],
   ])('%s', (carrier, trackingNumber, link) => {
     expect(parseTrackingInput(link)).toMatchObject({ trackingNumber, carrier, confidence: 'high', source: 'link' });
   });

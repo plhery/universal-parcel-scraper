@@ -3,7 +3,8 @@ import type { DetectionConfidence } from '../detection/types.js';
 
 /**
  * The shop tracking-page platforms whose links name a parcel, Shopify's order pages among them, `redirect`, a
- * mailing tool's click redirect to a carrier's or such a platform's page, and `amazon`, Amazon's short link to a
+ * mailing tool's click redirect to a carrier's or such a platform's page or a carrier's own link that takes a request
+ * to name its parcel, and `amazon`, Amazon's short link to a
  * parcel's Share tracking page.
  */
 export type ShopTrackingPlatform =

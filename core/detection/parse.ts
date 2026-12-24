@@ -12,6 +12,7 @@ import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../catalog/postcode.js';
 import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isDateToken, keywordNumberMatchInText, numberBesideName, numberOfNamed, recognizedNumberInScan, type CandidateScan } from './candidates.js';
+import { pathCarriedAddress } from './carriedAddress.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
@@ -330,8 +331,8 @@ const NUMBER_PARAM = /^(?:tno|track(?:ing)?[_-]?(?:no|nr|num|numbers?|codes?))$/
 
 /**
  * The number one link names, by its host's link rules or else by the candidates it holds. A link that carries the
- * address it leads to in a query value, as a click redirect does (`/gp/r.html?…&U=<address>&H=<hash>`), is read
- * through that address: its other values are the redirect's own hashes and ids, which no carrier issued, unless a
+ * address it leads to in a query value, as a click redirect does (`/gp/r.html?…&U=<address>&H=<hash>`), or in its
+ * path, as Amazon SES' do, is read through that address: its other values are the redirect's own hashes and ids, which no carrier issued, unless a
  * query name says one is the parcel's number, as on parcelLab's `/vote-mail/up?courier=…&tno=<number>&redirect=<shop page>`.
  */
 function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): TrackingInputMatch | undefined {
@@ -390,7 +391,7 @@ function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): Tracking
     }
 
     const isAddress = (value: string) => /^https?:\/\/\S+$/i.test(value);
-    const carried = [...url.searchParams.values()].filter(isAddress);
+    const carried = [...url.searchParams.values(), pathCarriedAddress(url) ?? ''].filter(isAddress);
     if (carried.length === 0) {
       const trackingNumber = recognizedNumberInScan(decodeURIComponent(url.href), scan, { link: true });
       return trackingNumber ? trackingMatch(trackingNumber, 'link') : undefined;

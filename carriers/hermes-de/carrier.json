@@ -83,7 +83,7 @@
         "trackingNumber",
         "sendungsId"
       ],
-      "fragment": "^([A-Z0-9]{8,20})(?:$|[?&])"
+      "fragment": "^([A-Z0-9]{8,20})(?:$|[?&/])"
     }
   ],
   "detection": [

@@ -60,6 +60,10 @@ the `etr/light` search on track.bpost.cloud, names bpost. Other pages of
 track.bpost.cloud name no one: Landmark Global's portal there tracks the parcels
 of every postal partner.
 
+bpost's own emails link the tracker with the barcode encrypted, as `itemCode2`.
+Its API takes that code with `enc=true` and gives the barcode, which
+[the shop link resolver](../../core/shopLinks/bpost.ts) reads.
+
 The reply's `deliveryPoint` is the pickup point or locker itself, apart from
 the receiver: bpost's tracker shows it with opening hours and directions from
 its own coordinates. While the parcel waits there, and once it is delivered
