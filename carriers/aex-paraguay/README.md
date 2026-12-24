@@ -30,8 +30,8 @@ for shops and other senders. Tracked through its tracking page.
   not know goes to the shared wording rules. The reception at an AEX office can be listed before
   the collection from the sender; both accept the parcel.
 - The progress rail above the events repeats what they say, and is not read.
-- A comment under an event names whoever took a delivery and their ID number. Comments are not
-  read, and events lose phone and ID numbers.
+- A comment under a delivery names whoever took it ("Recibido por"), which is read, and their ID
+  number, which is not. Other comments are not read, and events lose phone and ID numbers.
 
 ## Limitations
 

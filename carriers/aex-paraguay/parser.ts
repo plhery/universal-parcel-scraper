@@ -28,6 +28,8 @@ const PROMPT = /Ingres[aá] el n[uú]mero de gu[ií]a de transporte para ver los
 const BLOCKED = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access denied|Request Rejected)|g-recaptcha|hcaptcha/i;
 // A run of seven or more digits, as phone and ID numbers are written.
 const DIGITS = /\+?\d(?:[\s().-]{0,2}\d){6,}/g;
+// The comment under a delivery: "Recibido por: <name>", then "Nro. doc: <ID number>" on its own line.
+const RECEIVED_BY = /^Recibido por:\s*(\D{2,120}?)\s*(?:Nro\.?\s*(?:de\s*)?doc|$)/iu;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
@@ -61,8 +63,8 @@ function wallClock(day: string, text: string): string {
   return `${day}T${text}`;
 }
 
-/** One `.tracking-event-row`: its clock, the guía's state and the event. Its comment is not read. */
-function rowOf(row: Cheerio<AnyNode>): { clock: string; state: string; event: string } {
+/** One `.tracking-event-row`: its clock, the guía's state, the event and whoever its comment says took the parcel. */
+function rowOf(row: Cheerio<AnyNode>): { clock: string; state: string; event: string; receivedBy: string } {
   const clock = row.children('.tracking-hour');
   const content = row.children('.tracking-content');
   const state = content.children('.tracking-status');
@@ -70,7 +72,8 @@ function rowOf(row: Cheerio<AnyNode>): { clock: string; state: string; event: st
   if (clock.length !== 1 || content.length !== 1 || state.length > 1 || event.length > 1) {
     throw new SchemaError(PROVIDER, 'AEX event layout changed');
   }
-  return { clock: clean(clock.text(), 20), state: clean(state.text(), 200), event: clean(event.text(), 400) };
+  const receivedBy = RECEIVED_BY.exec(clean(content.children('.tracking-comment').text(), 300))?.[1] ?? '';
+  return { clock: clean(clock.text(), 20), state: clean(state.text(), 200), event: clean(event.text(), 400), receivedBy };
 }
 
 /** The heading of the history card, "Historial de eventos - Guía {guía}". */
@@ -116,6 +119,7 @@ export function parseAex(html: string, raw: string): CarrierResult {
   let rows = 0;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const receivers = new Map<CarrierEvent, string>();
   for (const node of timeline.children().toArray()) {
     const child = $(node);
     if (child.is('.tracking-date-title')) {
@@ -135,7 +139,9 @@ export function parseAex(html: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = aexStage(event, state);
-    events.push({ local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    const scan: CarrierEvent = { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    if (row.receivedBy) receivers.set(scan, row.receivedBy);
+    events.push(scan);
   }
   // The timeline exists once AEX holds the guía; it is empty only until the first event.
   if (!events.length) throw new NoHistoryError(PROVIDER);
@@ -145,6 +151,7 @@ export function parseAex(html: string, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? receivers.get(scanned!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -152,6 +159,7 @@ export function parseAex(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

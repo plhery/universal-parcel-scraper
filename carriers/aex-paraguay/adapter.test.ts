@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AEX_ENDPOINT, AexTracker } from './adapter.js';
 import { aexWording, parseAex } from './parser.js';
 import { aexMappedStage, aexStage, statusMap } from './status.js';
@@ -37,11 +38,11 @@ describe('AEX tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery as wall clocks under their day, newest first, once each and without the comment naming the receiver', () => {
+  it('reads a delivery as wall clocks under their day, newest first, once each, and who took it without their ID number', () => {
     const result = parseAex(page('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Entrega Realizada',
-      last_update: null, last_update_local: '2026-03-13T11:42:00', expected_delivery: null,
+      last_update: null, last_update_local: '2026-03-13T11:42:00', expected_delivery: null, signed_by: 'Juana Inventada',
       events: [
         { local_time: '2026-03-13T11:42:00', description: 'Entrega Realizada', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-03-13T08:05:00', description: 'Asignado a repartidor para entrega', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -53,7 +54,8 @@ describe('AEX tracking adapter', () => {
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+    for (const kept of PRIVATE) expect(viewerText(result), kept).not.toContain(kept);
+    expect(JSON.stringify(result)).not.toMatch(/1234567|doc/);
     expect(result.delivered_at).toBeUndefined();
   });
 
