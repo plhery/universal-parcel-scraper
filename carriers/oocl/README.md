@@ -39,7 +39,9 @@ and a browser passes its check.
 - The weight is the containers' gross weight together, when each has one in kilograms. The route's last country is
   the destination, unless it is China, under which OOCL files Taiwan. The final destination's date is the
   container's arrival there, not a delivery.
-- Vessels, voyages, customs and the parties are not read.
+- The shipper and the consignee are read when every leg of the route names the same one, though the
+  tracker's page does not show them. A bill made out "to order" names no consignee.
+- Vessels, voyages, customs, the notify party and the booking's office and forwarder are not read.
 
 ## Limitations
 

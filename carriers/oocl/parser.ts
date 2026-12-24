@@ -264,6 +264,19 @@ function kilograms(value: string): number | null {
   return weight > 0 ? weight : null;
 }
 
+// A bill made out "to order" names whoever holds it, not who receives the cargo.
+const TO_ORDER = /\bto (?:the )?order\b/i;
+
+/** The shipper and the consignee, each when every leg of the shipments names the same one. */
+function partiesOf(legs: readonly Record<string, unknown>[]): Pick<CarrierResult, 'sender_name' | 'receiver_name'> {
+  const named = (key: string): string => {
+    const names = new Set(legs.map(leg => text(leg, key)));
+    return names.size === 1 ? [...names][0]! : '';
+  };
+  const [shipper, consignee] = [named('shipper'), named('consignee')];
+  return { ...(shipper ? { sender_name: shipper } : {}), ...(consignee && !TO_ORDER.test(consignee) ? { receiver_name: consignee } : {}) };
+}
+
 /**
  * The shipments a summary reply holds for the number it was asked about, or null when it
  * holds none. A bill of lading or booking reads every container's milestones; a container
@@ -282,6 +295,7 @@ export function ooclResult(reply: Record<string, unknown>, query: OoclQuery, loo
   const planned: CarrierEvent[] = [];
   const loads: (number | null)[] = [];
   const ends = new Set<string>();
+  const legs: Record<string, unknown>[] = [];
   for (const summary of summaries) {
     const containers = rowsOf(summary, 'containerList');
     const routes = rowsOf(summary, 'routes');
@@ -299,6 +313,7 @@ export function ooclResult(reply: Record<string, unknown>, query: OoclQuery, loo
     for (const container of read) events.push(...milestones(container, stops));
     loads.push(...read.map(container => kilograms(text(container, 'grossWeight', 40))));
     ends.add(stops.at(-1)?.country ?? '');
+    legs.push(...routes.flatMap(route => rowsOf(route, 'serviceInfoList')));
     planned.push(...vesselPlans(routes, stops));
   }
   const steps = plannedEvents(planned);
@@ -324,7 +339,7 @@ export function ooclResult(reply: Record<string, unknown>, query: OoclQuery, loo
     last_status_text: newest.description ?? null,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
     expected_delivery: null, ...(weight > 0 ? { weight_kg: weight } : {}),
-    ...(country && country !== 'CN' ? { destination_country: country } : {}), events: history, ...(steps.length ? { planned_events: steps } : {}),
+    ...(country && country !== 'CN' ? { destination_country: country } : {}), ...partiesOf(legs), events: history, ...(steps.length ? { planned_events: steps } : {}),
   };
 }
 

@@ -49,7 +49,9 @@
       "location",
       "eta",
       "weight",
-      "destination_country"
+      "destination_country",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
@@ -58,8 +60,6 @@
       "customs_status"
     ],
     "unavailable": [
-      "sender_name",
-      "recipient_name",
       "proof_of_delivery"
     ]
   },

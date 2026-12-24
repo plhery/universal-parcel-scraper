@@ -10,6 +10,7 @@ import { fetchOoclInBrowser } from './browser.js';
 import { containerCheckDigit, decryptOoclReply, OOCL_REPLY_KEY, ooclLinkUrl, ooclLookups, ooclQuery, ooclResult, type OoclLookup } from './parser.js';
 import { ooclStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 vi.mock('./browser.js', () => ({ fetchOoclInBrowser: vi.fn() }));
 
@@ -51,6 +52,24 @@ describe('OOCL cargo tracking replies', () => {
     expect(twice('18000 LB')).not.toHaveProperty('weight_kg');
     const taiwan = read(BILL, 'blNumber', reply => { reply.result.summaryList[0]!.routes.at(-1)!.countryCode = 'CN'; });
     expect(taiwan).not.toHaveProperty('destination_country');
+  });
+
+  it('names the shipper and the consignee every leg names, and no consignee for a bill made out to order', () => {
+    const named = (...parties: Row[]) => read(BILL, 'blNumber', reply => {
+      const [route] = reply.result.summaryList[0]!.routes;
+      reply.result.summaryList[0]!.routes = parties.map(party => ({ ...route!, serviceInfoList: [party] }));
+    })!;
+    const both = { shipper: 'SAMPLE EXPORTS LTD', consignee: 'EXAMPLE IMPORTS INC' };
+    const result = named(both, both);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE EXPORTS LTD', receiver_name: 'EXAMPLE IMPORTS INC' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE IMPORTS/);
+    const apart = named(both, { shipper: 'OTHER EXPORTS LTD', consignee: null });
+    expect(apart).not.toHaveProperty('sender_name');
+    expect(apart).not.toHaveProperty('receiver_name');
+    for (const consignee of ['TO ORDER OF SAMPLE BANK', 'TO THE ORDER OF SAMPLE BANK', 'To order', null]) {
+      expect(named({ ...both, consignee })).toMatchObject({ sender_name: 'SAMPLE EXPORTS LTD' });
+      expect(named({ ...both, consignee })).not.toHaveProperty('receiver_name');
+    }
   });
 
   it('reads every milestone of a bill\'s containers, newest first, on the clocks OOCL names', () => {
