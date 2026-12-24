@@ -382,6 +382,7 @@
       "scanTemplate",
       "scanWords",
       "scopedWordingStage",
+      "senderMayBePrivate",
       "sentBack",
       "statusMapAnswer",
       "timetabled",

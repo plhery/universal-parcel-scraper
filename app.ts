@@ -5,9 +5,9 @@
  * what a carrier's status map and the wording rules scoped to one carrier say about a scan the app reviews, whether a
  * scan sends the parcel back with a carrier that never says when its sender has it, the template that tells a common
  * scan in every reader's language, whether a forwarder writes a step by its timetable, Swiss Post's status codes that a
- * status-only answer carries as its text, the country a scan's location names, and the tracking link that keeps a typed
- * delivery address. They change with that app and carry no stability promise; the tracking contract is the other entry
- * points.
+ * status-only answer carries as its text, the country a scan's location names, whether a carrier's sender may be a
+ * private person, and the tracking link that keeps a typed delivery address. They change with that app and carry no
+ * stability promise; the tracking contract is the other entry points.
  */
 export * from './core/catalog/parcel.js';
 export * from './core/catalog/hints.js';
@@ -16,6 +16,7 @@ export { sameInstantIdentityPolicy, type SameInstantIdentityPolicy, type SameIns
 export { universalCarrierHints } from './providers/shared/hints.js';
 export { capabilityUrlAddress, capabilityUrlFromAddress, capabilityUrlTakesAddress, type LinkAddress } from './core/catalog/inputs.js';
 export { recognitionAskedCarriers } from './core/catalog/recognition.js';
+export { senderMayBePrivate } from './core/catalog/senders.js';
 export { relayedWordingStage, statusMapAnswer, type ObservedStatus, type StatusMapAnswer } from './core/catalog/statusMaps.js';
 export { normalizeStatusWording } from './core/status/statusMap.js';
 export { returnState, type ReturnScan, type ReturnState } from './core/status/returnState.js';
