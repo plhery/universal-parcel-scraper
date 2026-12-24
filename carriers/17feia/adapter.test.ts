@@ -220,9 +220,9 @@ describe('17FEIA HTTP adapter', () => {
     expect(place({ city: '' })).toBe('FR');
     expect(place({ location: 'Exampletown (NL)' })).toBe('Exampletown (NL), FR');
     const scan = (location: string) => ({ stage: 'delivered', description: 'Votre colis est livré.', location, providerCode: '成功签收' });
-    expect(sameInstantIdentityPolicy.matches(scan('Sampleville, FR'), scan('FR'))).toBe(true);
-    expect(sameInstantIdentityPolicy.matches(scan('Sampleville, FR'), scan('DE'))).toBe(false);
-    expect(sameInstantIdentityPolicy.matches(scan('Sampleville, FR'), scan('Otherville, FR'))).toBe(false);
+    expect(sameInstantIdentityPolicy.matches!(scan('Sampleville, FR'), scan('FR'))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!(scan('Sampleville, FR'), scan('DE'))).toBe(false);
+    expect(sameInstantIdentityPolicy.matches!(scan('Sampleville, FR'), scan('Otherville, FR'))).toBe(false);
   });
 
   it('reads the hand-in at the partner’s depot as transit, on its wall clock', () => {
