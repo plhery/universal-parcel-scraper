@@ -164,10 +164,7 @@ export function parseDoorDash(html: string, raw: string): CarrierResult {
   const recipient = text(consumer.name, 120);
   const address = addressOf(consumer.address);
   const events = timelineOf(data.timelineDetails);
-  // The Dasher is named by a first name and an initial while they bring the parcel; their position is left out.
-  const dasher = stage === 'out_for_delivery' && isRecord(order.dasherDetails) ? order.dasherDetails : {};
-  const first = text(dasher.firstName, 60);
-  const courier = first ? [first, text(dasher.lastInitial, 4)].filter(Boolean).join(' ') : '';
+  // The courier's position is left out, and the first name beside it, which no wording of the page carries.
   const opens = expected ? instant(eta.minEstimatedDeliveryTime) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -182,7 +179,6 @@ export function parseDoorDash(html: string, raw: string): CarrierResult {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...(courier ? { courier_name: courier } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

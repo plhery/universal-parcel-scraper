@@ -28,7 +28,7 @@ const row = (index: number, date: string, time: string, area: string, status: st
   + `<td>${date}</td><td>${time}</td><td>${area}</td><td>${status}</td><td>${korean}</td><td>${remark}</td></tr>\n`;
 
 describe('EFS Asia pages', () => {
-  it('reads the scans newest first on their wall clocks, with the names, the weight and who signed', () => {
+  it('reads the scans newest first on their wall clocks, with the names and the weight', () => {
     const result = parseEfsReply(found, NUMBER.toLowerCase());
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage ?? null])).toEqual([
       ['2026-03-07T13:20:00', 'Delivered', 'Japan', 'delivered'],
@@ -41,9 +41,9 @@ describe('EFS Asia pages', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
       last_update_local: '2026-03-07T13:20:00', expected_delivery: null });
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(result).toMatchObject({ sender_name: 'Syn*****Shop', receiver_name: 'Exa*****Recipient', signed_by: 'Ta***', weight_kg: 0.85 });
-    expect(viewerText(result)).not.toMatch(/Exa\*|Ta\*/);
-    expect(JSON.stringify(result)).not.toMatch(/SHOP-ORDER|wgt|Osaka|Signed/);
+    expect(result).toMatchObject({ sender_name: 'Syn*****Shop', receiver_name: 'Exa*****Recipient', weight_kg: 0.85 });
+    expect(viewerText(result)).not.toMatch(/Exa\*/);
+    expect(JSON.stringify(result)).not.toMatch(/SHOP-ORDER|wgt|Osaka|Signed|Ta\*/);
   });
 
   it('numbers only the shown rows of cells that have no id, as Doora’s install numbers them', () => {

@@ -40,5 +40,6 @@
   "weight": "A weight without a unit.",
   "*.id": "The service's key for the record.",
   "*_id": "The service's key for the record.",
-  "id": "The service's key for the record."
+  "id": "The service's key for the record.",
+  "observations": "A remark on the whole shipment: no recorded reply holds one and the page draws only the remarks of the history's rows."
 }

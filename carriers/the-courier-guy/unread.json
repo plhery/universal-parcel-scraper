@@ -5,5 +5,8 @@
   "shipments[].shipment_time_modified": "When the record last changed.",
   "shipments[].tracking_events[].id": "The key of the scan.",
   "shipments[].tracking_events[].message": "A free text that can hold a driver's phone or a code to collect the parcel.",
-  "tracking_steps[].*": "The steps of the page's progress bar."
+  "tracking_steps[].*": "The steps of the page's progress bar.",
+  "shipments[].recipient_name": "The recipient's name by its key alone: no recorded reply holds it and the page's script does not read it.",
+  "shipments[].has_ready_for_pickup_status": "Whether a scan says it is ready for pickup: the scan is read.",
+  "shipments[].collection_from": "Where it was collected: a sender's name in some replies, a house number or The Courier Guy's own locker in others."
 }

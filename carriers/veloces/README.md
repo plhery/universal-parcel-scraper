@@ -29,9 +29,9 @@ lookup its tracker makes.
   reciba.`, which is appended to the status name. The driver's free-text remark is not kept.
 - The page shows the destination-warehouse statuses once per delivery attempt; so does the
   adapter.
-- The record's sender, recipient, recipient's address and delivery note (`observations`) are kept, and
-  the driver's name and phone while the parcel is out for delivery or delivered. The sender's and the
-  recipient's phones, e-mails and identity numbers, proof-of-delivery photos, payment and
+- The record's sender, recipient and recipient's address are kept, and the driver's name and phone
+  while the parcel is out for delivery or delivered. The sender's and the recipient's phones, e-mails
+  and identity numbers, the record's `observations`, proof-of-delivery photos, payment and
   cash-on-delivery amounts are not.
 - No recognition: no detection rule claims Veloces guides.
 

@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CourierGuyTracker } from './adapter.js';
 import { normalizeCourierGuyNumber, normalizeCourierGuyRecognitionNumber, parseCourierGuy } from './parser.js';
 import { courierGuyStatus } from './status.js';
@@ -97,9 +96,9 @@ describe('The Courier Guy shipment projection', () => {
   it('keeps aggregate history, explicit scan instants and pickup readiness without private messages', () => {
     const result = normalizeCarrierResult(parseCourierGuy(payload(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-06T12:00:00.123Z',
-      delivered_at: '2026-01-06T12:00:00.123Z', expected_delivery: null, service_name: 'Economy', receiver_name: 'PRIVATE recipient' });
+      delivered_at: '2026-01-06T12:00:00.123Z', expected_delivery: null, service_name: 'Economy' });
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'ready_for_pickup', 'accepted', 'registered']);
-    expect(viewerText(result)).not.toMatch(/PRIVATE|recipient|shipment_time|estimated_delivery|message/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|recipient|shipment_time|estimated_delivery|message/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location), delivered_at: Boolean(result.delivered_at),
       service_name: Boolean(result.service_name), eta: Boolean(moving('2026-01-07T08:00:00Z', '2026-01-08T16:00:00Z').expected_delivery) };

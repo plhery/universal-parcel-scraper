@@ -45,8 +45,7 @@
       "status",
       "history",
       "location",
-      "eta",
-      "recipient_name"
+      "eta"
     ],
     "scraped": [
       "status",
@@ -54,8 +53,7 @@
       "location",
       "eta",
       "delivered_at",
-      "service_name",
-      "recipient_name"
+      "service_name"
     ],
     "discarded": [
       "messages",

@@ -65,17 +65,17 @@ describe('CBL Logística HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
   });
 
-  it('reads the parties, the address, the weight and who took the shipment into their own fields', () => {
+  it('reads the parties, the address and the weight into their own fields', () => {
     const result = parseCbl(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ sender_name: 'REMITENTE DE MUESTRA SL', receiver_name: 'DESTINATARIO DE MUESTRA',
-      receiver_address: 'CALLE DE MUESTRA 1\n00000 VILLAMUESTRA', weight_kg: 12.5, signed_by: 'DESTINATARIO DE MUESTRA' });
+      receiver_address: 'CALLE DE MUESTRA 1\n00000 VILLAMUESTRA', weight_kg: 12.5 });
+    expect(result).not.toHaveProperty('signed_by');
     expect(viewerText(result)).not.toMatch(/DESTINATARIO|CALLE|VILLAMUESTRA/);
     const moving = parseCbl(changed('in-transit', (data) => { data.datos_expedicion.F_ENTREGA = '04/11/2026 0:00:00'; }), IN_TRANSIT);
     expect(moving).toMatchObject({ sender_name: 'TIENDA DE MUESTRA SA', weight_kg: 3, unread_estimates: ['F_ENTREGA'] });
-    expect(moving).not.toHaveProperty('signed_by');
   });
 
-  it('keeps no other comment, contact, ID, reference, remark or proof of delivery', () => {
+  it('keeps no comment, contact, ID, reference, remark or proof of delivery', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       const result = JSON.stringify(parseCbl(fixture(name), number));
       expect(result, name).not.toMatch(/example|REPARTIDOR|DNI|AVISADO|PEDIDO|00000000T|000 000|00 00 00|https?:|Albar|LLAMAR|0000-4000/);

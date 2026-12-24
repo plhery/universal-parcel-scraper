@@ -31,9 +31,8 @@ Spain and Portugal. Tracked through the lookup its public locator page makes.
 - Each scan's `Fecha` is a wall clock without a zone, and the network spans two time zones, so
   the clocks stay `local_time`. The adapter reads the ISO form the reply's serializer writes and
   the page's `dd/MM/yyyy H:mm:ss` form.
-- The comment beside each scan is free text. A delivery's names who took the parcel, which is
-  `signed_by`; no other comment is kept. Scan wording loses phone numbers, email addresses and ID
-  numbers.
+- The comment beside each scan is free text that can name who took the parcel, so it is not
+  kept. Scan wording loses phone numbers, email addresses and ID numbers.
 - The sender, the recipient's name and address, and the weight are read. The customer reference,
   the remarks, the origin branch and its contacts, the volume and parcel count, the pickup date and
   the document links are not kept. The delivery date is named as an unread estimate until the

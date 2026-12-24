@@ -43,15 +43,14 @@ New South Wales. Tracked through the lookups its Track & Trace page makes.
 - The sender, the receiver and the delivery address are read. The pickup address, the account
   code, delivery-proof flags, item barcodes and the depots' handling notes are not kept: an item
   scanned without its label gets a barcode past the items counted.
-- A booking gives the town the consignment goes to, read as the recipient's address. The day it is
-  to be delivered by is only named in `unread_estimates`, as nothing seen says whether deliveries
-  keep to it. The pickup's suburb and dates, the zones and the item count are not kept.
+- The day a booking is to be delivered by is only named in `unread_estimates`, as nothing seen says
+  whether deliveries keep to it. Its suburbs, zones, pickup dates and item count are not kept.
 - No recognition: no detection rule offers Followmont's numbers.
 
 ## Limitations
 
 - The page shows the current status only, with the origin, destination, pickup date and item
-  count; only the destination is kept, within the delivery address.
+  count, which are not kept.
 - Sender references are not tracked: neither reply repeats a reference.
 - A booking the freight system does not hold yet has no event, and the bookings search finds it
   only within the page's pickup window.

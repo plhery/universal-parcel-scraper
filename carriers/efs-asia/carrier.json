@@ -45,8 +45,7 @@
       "delivery_partner",
       "delivery_tracking_number",
       "office_contact_details",
-      "weight",
-      "signatory"
+      "weight"
     ],
     "scraped": [
       "history",
@@ -55,8 +54,7 @@
       "recipient_name",
       "delivery_partner",
       "delivery_tracking_number",
-      "weight",
-      "signatory"
+      "weight"
     ],
     "discarded": [
       "customer_reference",

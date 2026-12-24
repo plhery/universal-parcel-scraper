@@ -201,9 +201,9 @@ export function parseFollowmontTrace(payload: unknown, raw: string): CarrierResu
  *
  * The search also takes references, so a consignment must name the whole
  * number asked; the reply does not repeat a reference, so one it found for
- * one is inconclusive. The town it goes to is read, and the day it is to be
- * delivered by is named, as nothing seen says whether a delivery keeps to it.
- * The pickup's suburb and dates, the zones and the count of items are not read.
+ * one is inconclusive. The day it is to be delivered by is named, as nothing
+ * seen says whether a delivery keeps to it. The suburbs, the zones, the pickup's
+ * dates and the count of items are not read.
  */
 export function parseFollowmontBooking(payload: unknown, raw: string): CarrierResult {
   const number = normalizeFollowmontNumber(raw);
@@ -220,12 +220,10 @@ export function parseFollowmontBooking(payload: unknown, raw: string): CarrierRe
   const own = items.filter((item) => names(item.ConnoteNumber_c, number)
     && (item.ConsignmentNumber_c == null || names(item.ConsignmentNumber_c, number)));
   if (!own.length) throw new IndeterminateError(PROVIDER, 'Followmont answered for another consignment');
-  // Two bookings under one number could differ in their town and day.
+  // Two bookings under one number could differ in their day.
   const booking = own.length === 1 ? own[0]! : {};
-  const town = cleanScalar(booking.City_c, 80);
   const due = cleanScalar(booking.DeliverByDate_c, 40);
-  return { ...booked(null), ...(town ? { receiver_address: town } : {}),
-    ...unreadEstimates({ DeliverByDate_c: due.startsWith('1899-') ? '' : due }) };
+  return { ...booked(null), ...unreadEstimates({ DeliverByDate_c: due.startsWith('1899-') ? '' : due }) };
 }
 
 /** The pickup window the page asks the bookings search for: from a month ago to tomorrow, as UTC days. */

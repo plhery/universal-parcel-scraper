@@ -45,8 +45,6 @@ function errors(payload: Record<string, unknown>, key: string): string[] {
 const PHONE = /(?<![A-Z\d])(?:(?:\+|00)?3(?:4|51)[\s.-]?)?[2-9](?:[\s.-]?\d){8}(?![A-Z\d])/gi;
 const EMAIL = /\S+@\S+\.\S+/g;
 const NATIONAL_ID = /\b(?:DNI|NIF|NIE)\b\s*:?\s*[A-Z\d-]*/gi;
-// The comment of a delivery that names who took it: "RECIBE <name>".
-const TAKER = /^(?:RECIBE|RECIBIDO POR|RECIBI[OÓ])\s*:?\s+(.+)$/i;
 
 /** A scan's wording without phone numbers, email addresses or IDs. */
 export function cblWording(raw: unknown): string {
@@ -85,7 +83,7 @@ function rows(data: Record<string, unknown>, key: string): Record<string, unknow
 
 /**
  * A scan: its clock and its description. The comment beside it is free text
- * that can name people, so it is not kept with the scan.
+ * that can name people, and is not kept.
  */
 function scanOf(row: Record<string, unknown>, incident: boolean): CarrierEvent | null {
   if (row.Descripcion !== undefined && row.Descripcion !== null && typeof row.Descripcion !== 'string') {
@@ -146,7 +144,6 @@ export function parseCbl(payload: unknown, raw: string): CarrierResult {
   if (!sameNumber(own, number)) throw new IndeterminateError(PROVIDER, 'CBL answered for another shipment');
 
   const seen = new Set<string>();
-  const comments = new Map<CarrierEvent, string>();
   const events: CarrierEvent[] = [];
   for (const [key, incident] of [['eventos', false], ['incidencias', true]] as const) {
     for (const row of rows(data, key)) {
@@ -155,7 +152,6 @@ export function parseCbl(payload: unknown, raw: string): CarrierResult {
       const identity = JSON.stringify([event.local_time, event.description]);
       if (seen.has(identity)) continue;
       seen.add(identity);
-      comments.set(event, clean(row.Ampliacion, 300));
       events.push(event);
     }
   }
@@ -171,8 +167,6 @@ export function parseCbl(payload: unknown, raw: string): CarrierResult {
   const stage = (situation?.stage ?? scanned?.stage) as Stage | undefined;
   const source = situation ? 'carrier_map' : scanned?.stage_source;
   const newest = ordered[0];
-  const delivery = stage === 'delivered' ? ordered.find((event) => event.stage === 'delivered') : undefined;
-  const taker = cblWording(TAKER.exec((delivery && comments.get(delivery)) ?? '')?.[1]);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -184,7 +178,6 @@ export function parseCbl(payload: unknown, raw: string): CarrierResult {
     // The delivery's day: nothing says whether it is the one planned.
     ...unreadEstimates({ F_ENTREGA: stage === 'delivered' ? null : shipment.F_ENTREGA }),
     ...factsOf(shipment),
-    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
     events: ordered.slice(0, MAX_EVENTS),
     ...(ordered.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

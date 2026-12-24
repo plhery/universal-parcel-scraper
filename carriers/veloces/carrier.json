@@ -60,7 +60,6 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "remarks",
       "driver_name",
       "driver_phone"
     ],
@@ -70,7 +69,8 @@
       "sender_address",
       "contact_details",
       "coordinates",
-      "payment_details"
+      "payment_details",
+      "remarks"
     ],
     "unavailable": [
       "location",

@@ -13,11 +13,12 @@
   "Consignments[].Events[].iltBarcode": "The item's barcode: one scanned without its label gets a number past the items counted, so the list is not surely the consignment's own.",
   "count": "The number of bookings found.",
   "items[].DateSubmitted_c": "The day the consignment was booked.",
-  "items[].EndZone_c": "The zone the consignment goes to: its town is read.",
+  "items[].EndZone_c": "The zone the consignment goes to.",
   "items[].Id": "The key of the booking.",
   "items[].PickupDate_c": "The day the pickup is planned for, for which a result has no field.",
   "items[].PickupSuburb_c": "The town the consignment comes from, for which a result has no field.",
   "items[].Pieces_c": "The number of pieces, for which a result has no field.",
   "items[].StartZone_c": "The zone the consignment comes from.",
-  "items[].Status_c": "Whether the booking is approved."
+  "items[].Status_c": "Whether the booking is approved.",
+  "items[].City_c": "The town the booking seems to go to: no recorded reply or page code shows what it holds."
 }

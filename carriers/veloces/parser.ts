@@ -85,19 +85,18 @@ function rowOf(value: unknown, index: number): Row {
   };
 }
 
-/** The sender, the recipient with their address, the shipment's note, and the driver while they have the parcel. */
+/** The sender, the recipient with their address, and the driver while they have the parcel. */
 function peopleOf(payload: Record<string, unknown>, stage: Stage | undefined): Partial<CarrierResult> {
   const [origin, destination, driver] = [payload.shipment_origin, payload.shipment_destination, payload.driver].map((one) => (isRecord(one) ? one : {}));
   const city = isRecord(destination!.city) ? clean(destination!.city.name, 80) : '';
   const street = [clean(destination!.address, 200), clean(destination!.address_line, 200)].filter(Boolean).join(', ');
   const address = [street, [clean(destination!.zip_code, 16), city].filter(Boolean).join(' ')].filter(Boolean).join('\n');
-  const [sender, receiver, note] = [clean(origin!.full_name, 160), clean(destination!.full_name, 160), clean(payload.observations, 300)];
+  const [sender, receiver] = [clean(origin!.full_name, 160), clean(destination!.full_name, 160)];
   const onRound = stage === 'out_for_delivery' || stage === 'delivered';
   return {
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...(note ? { delivery_note: note } : {}),
     ...(onRound ? courierFields([{ name: clean(driver!.full_name, 120), phone: clean(driver!.phone_number, 40) }]) : {}),
   };
 }
@@ -106,8 +105,8 @@ function peopleOf(payload: Record<string, unknown>, stage: Stage | undefined): P
  * The reply of the tracker's `GET /veloces/shipments/{guide}/tracking`: the
  * shipment record with its current status and its history, oldest first. The
  * record must be the guide asked. The sender's name, the recipient's name and
- * address, the shipment's delivery note and, on the round, the driver are read;
- * the phones of both, the proof of delivery, payment and collection are not.
+ * address and, on the round, the driver are read; the phones of both, the
+ * proof of delivery, payment and collection are not.
  */
 export function parseVeloces(payload: unknown, raw: string): CarrierResult {
   const number = normalizeVelocesNumber(raw);

@@ -7,7 +7,7 @@
  * number the LMS does not hold the table has the single row "Unregistered or Incorrect Tracking Number".
  *
  * EFS Asia's tracker runs the same LMS script, so the reading takes the provider's name. The masked shipper and
- * consignee names above the table are read, with the weight and the signatory a remark gives and the delivery partner
+ * consignee names above the table are read, with the weight a remark gives and the delivery partner
  * the page's `showHandedOverInfo` call names; the remarks' towns and the partner's phone are not.
  */
 import { carrierIdFromName } from '../../core/catalog/hints.js';
@@ -51,7 +51,6 @@ const HANDED_OVER = /<script\b[^>]*>\s*showHandedOverInfo\(\s*'([^']*)'\s*,\s*'(
 const PARTNERS: ReadonlyMap<string, string> = new Map([['RAF', 'raf-ph']]);
 // "Act. wgt 2.11 kg", the weight measured at the pickup.
 const WEIGHT = /^Act\. wgt (\d{1,4}(?:\.\d{1,3})?) kg$/i;
-const SIGNED = /^Signed by (.*\p{L}.*)$/iu;
 
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
 
@@ -139,7 +138,7 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
   const hidden = new Map(rows.filter((row) => /^remark_\d+$/i.test(idOf(row))).map((row) => [idOf(row).slice(7), cellsOf(row, 'td')[0] ?? '']));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  let weight: number | undefined, signer: string | undefined;
+  let weight: number | undefined;
   for (const row of scans) {
     // The page draws a flagged row in red, as its staff tools mark a deleted scan.
     const flag = /<input\b[^>]*\bname\s*=\s*["']?change_tr_(?:color|val)\b[^>]*>/i.exec(row)?.[0];
@@ -159,7 +158,6 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
     const stage = lmsStage(description);
     const remark = hidden.get(idOf(row).slice(2)) ?? (remarkColumn! >= 0 ? cells[remarkColumn!]! : '');
     weight = Number(WEIGHT.exec(remark)?.[1]) || weight;
-    if (stage?.stage === 'delivered') signer = SIGNED.exec(remark)?.[1] ?? signer;
     events.push({ local_time: local, description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }
@@ -179,7 +177,6 @@ export function parseLmsTrackingPage(body: string, number: string, provider: str
     expected_delivery: null,
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
-    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...handedOver(body, number),
     events,

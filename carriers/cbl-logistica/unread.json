@@ -17,5 +17,7 @@
   "data.datos_expedicion.TELEFONO_*": "The phone of a branch.",
   "data.datos_expedicion.VOL": "The volume, for which a result has no field.",
   "data.imagenes[].Tipo*": "The kind of document, such as a signed delivery note.",
-  "data.imagenes[].ViewURL": "The link to a signed document."
+  "data.imagenes[].ViewURL": "The link to a signed document.",
+  "data.eventos[].Ampliacion": "The comment beside a scan, free text that can name a person. No recorded reply shows what a delivery's holds.",
+  "data.incidencias[].Ampliacion": "The comment beside an incident, free text that can hold a phone."
 }
