@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, EXLINE_API, ExlineTracker } from './adapter.js';
 import { normalizeExlineNumber, parseExline } from './parser.js';
@@ -66,7 +67,10 @@ describe('Exline tracking adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     const kept = new Set(['local_time', 'location', 'description', 'provider_code', 'stage', 'stage_source']);
     expect(result.events!.flatMap((event) => Object.keys(event)).filter((key) => !kept.has(key))).toEqual([]);
-    expect(JSON.stringify(result)).not.toMatch(/Образцов(?! город|о)|Тестов|80000000000|KZ0000000000|12345|1234\.50/);
+    expect(result).toMatchObject({ signed_by: 'Образцов', receiver_address: 'Примерск город', courier_name: 'Тестов Тест Тестович',
+      courier_phone: '80000000000' });
+    expect(viewerText(result)).not.toMatch(/Образцов(?! город|о)|Тестов|80000000000/);
+    expect(JSON.stringify(result)).not.toMatch(/KZ0000000000|12345|1234\.50/);
   });
 
   it('reads a parcel between branches as in transit, with its planned day, and keeps a repeated scan once', async () => {
@@ -75,7 +79,10 @@ describe('Exline tracking adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Отправлено со склада', last_update_local: '2026-05-18T18:02:13', expected_delivery: '2026-05-20', weight_kg: 0.3 });
     expect(result.events!.map((event) => event.provider_code)).toEqual(['DEPARTURE', 'DEPARTURING', 'ACCEPTED', 'NEW']);
-    expect(JSON.stringify(result)).not.toMatch(/Позвонить|Тестов|80000000000|000000"|1\.234567|12\.345678|Образец Pay|1234\.00/);
+    // The courier named before the parcel is out for delivery may be the one who collected it.
+    expect(result).toMatchObject({ receiver_address: '000000 Примерск город', delivery_note: 'Позвонить Образцовой за час' });
+    expect(viewerText(result)).not.toMatch(/Позвонить|000000/);
+    expect(JSON.stringify(result)).not.toMatch(/Тестов|80000000000|1\.234567|12\.345678|Образец Pay|1234\.00/);
   });
 
   it('takes the order’s current status over the scans, and the newest staged scan when the status moves nothing', () => {

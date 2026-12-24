@@ -72,8 +72,8 @@ interface Scan { event: CarrierEvent; index: number }
 
 /**
  * A scan's clock, branch, town and status. Its `message` is left out: it
- * names the branch a transfer goes to, and on the delivery the day and the
- * person who took the parcel.
+ * names the branch a transfer goes to, and on the delivery repeats the order's
+ * day and the person who took the parcel.
  */
 function scanOf(row: unknown, index: number): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Exline returned an invalid scan');
@@ -105,6 +105,29 @@ function weight(data: Record<string, unknown>): number | null {
   if (!WEIGHT.test(raw)) return null;
   const kilograms = Number(raw);
   return kilograms > 0 ? kilograms : null;
+}
+
+// The codes of the parcel's round: before them the courier named may be the one who collected it.
+const ROUND = new Set<Stage | undefined>(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+
+/**
+ * The order's people: the recipient's postcode and town, their instruction to the courier, the courier once
+ * the parcel has been out for delivery, and who took it. `deliveredto` puts the day before the person.
+ */
+function people(data: Record<string, unknown>, stage: Stage | undefined, events: readonly CarrierEvent[]): Partial<CarrierResult> {
+  const town = text(data, 'receiver_town', 120);
+  const address = town ? [text(data, 'receiver_zipcode', 20), town].filter(Boolean).join(' ') : '';
+  const signer = stage === 'delivered' ? text(data, 'deliveredto', 160).replace(/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?\s*/, '') : '';
+  const onRound = stage !== 'returned' && events.some((event) => ROUND.has(event.stage as Stage | undefined));
+  const [name, phone] = onRound ? [text(data, 'courier_name', 120), text(data, 'courier_phone', 40)] : ['', ''];
+  const note = text(data, 'instruction', 300);
+  return {
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(name ? { courier_name: name } : {}),
+    ...(name && phone ? { courier_phone: phone } : {}),
+    ...(note ? { delivery_note: note } : {}),
+  };
 }
 
 /**
@@ -171,6 +194,7 @@ export function parseExline(payload: unknown, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: expected,
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
+    ...people(payload, stage, events),
     events,
   };
 }

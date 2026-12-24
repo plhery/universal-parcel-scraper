@@ -33,10 +33,12 @@ lookup its tracking page makes.
 - The courier's report of a delivery, `COURIERDELIVERED`, is a delivery; a manager's
   confirmation, `COMPLETE`, follows it. A courier bringing a parcel back, `COURIERRETURN`, is a
   failed attempt.
-- A scan's note is not kept: it names the branch a transfer goes to, and on the delivery the day
-  and the person who took the parcel. Nor are the delivery details, the courier's name, phone
-  and position, the recipient's town, postcode and instructions, the prices and payment link,
-  the piece count, the delivery mode and the order's internal codes.
+- The order names who took the parcel, the recipient's postcode and town, their instruction to the
+  courier, and a courier with a phone, read once the parcel has been out for delivery: before
+  that it can be the one who collected it.
+- A scan's note is not kept: it names the branch a transfer goes to, and on the delivery repeats
+  who took the parcel. Nor are the courier's position, the prices and payment link, the piece
+  count, the delivery mode and the order's internal codes.
 
 ## Limitations
 
