@@ -1,0 +1,8 @@
+{
+  "body": "The message of a server error made up by a test.",
+  "script": "The script of a robot check made up by a test, whose presence is what counts.",
+  "title": "The title of a page made up by a test, which is not OCA's dataset.",
+  "diffgram.OtherDataSet.*": "A dataset under another name made up by a test, refused whole.",
+  "diffgram.NewDataSet.Row.*": "A row under another name made up by a test, refused whole.",
+  "diffgram.NewDataSet.Table.SUC.b": "A branch with markup in it made up by a test, refused whole."
+}
