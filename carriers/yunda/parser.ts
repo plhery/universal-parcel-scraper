@@ -45,11 +45,12 @@ const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*[0-9A-Za-z][0-9A-Za-z-]{0,3
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
 // The same with its hours, then its address in brackets: "您的快件已暂存至<station>(08点00-19点00)(<address>)，请及时领取签收".
 const WAITING_WITHIN = /已暂存至\s*([^，,。；;：:()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^()（）]{2,160})[)）]\s*[，,]\s*请/u;
-// Where it was collected, in its delivery's: "收件人凭取件码在【<station>(<address>)】领取".
-const COLLECTED_AT = /在【([^【】()（）]{2,80})[(（]([^【】]{2,160})[)）]】领取/u;
+// Where it was collected, in its delivery's, with its hours or not: "收件人凭取件码在【<station>(<address>)】领取".
+const COLLECTED_AT = /在【([^【】()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^【】]{2,160})[)）]】领取/u;
 
-// A station's own notice in place of its address: "快件已暂存至<address>如有疑问请联系<phone>".
-const NOTICE = /^快件已暂存至\s*|\s*如有疑问.*$/gu;
+// A station's own notice in place of its address: "快件已暂存至<address>如有疑问请联系<phone>", or how the parcel was signed for:
+// "已签收签收人凭取货码签收".
+const NOTICE = /^快件已暂存至\s*|\s*如有疑问.*$|^已签收.*$/gu;
 
 /** The station or locker a scan's sentence names, then its address on the next line when it is not the name again. */
 function pickupPoint(sentence: string, ...layouts: RegExp[]): string {
@@ -121,7 +122,11 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     // On the way back the point holds the parcel for its sender.
     if (returning) point = '';
     else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT, WAITING_WITHIN);
-    else if (stage === 'delivered') point = pickupPoint(sentence, COLLECTED_AT) || point;
+    else if (stage === 'delivered') {
+      // The name alone says no more than the wait's own scan.
+      const collected = pickupPoint(sentence, COLLECTED_AT);
+      if (!point.startsWith(collected)) point = collected;
+    }
     const location = /^【([\p{Script=Han}]{1,30}(?:市|县|区))】/u.exec(detail)?.[1];
     events.push({ description, ...(sentence && sentence !== description ? { original_description: sentence } : {}), provider_code: label,
       ...(time ? { time } : clock ? { provider_time_text: clock } : {}),

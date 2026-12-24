@@ -63,6 +63,14 @@ describe('Yunda domestic history', () => {
     expect(point()).toBe('示例驿站\n示例路1号');
     last().trackRecord = '【代收点】您的快件已投递，收件人凭取件码在【另一驿站(示例路2号)】领取，如有疑问请电联代收点：13000000002，快递员：示例员(13000000001)';
     expect(point()).toBe('另一驿站\n示例路2号');
+    // How it was signed for, in place of the address: the wait's own scan has it, and another station is named alone.
+    const collectedAt = (place: string) => { last().trackRecord = `【代收点】您的快件已投递，收件人凭取件码在【${place}】领取，如有疑问请电联代收点：13000000002`; };
+    collectedAt('示例驿站(已签收签收人凭取货码签收)');
+    expect(point()).toBe('示例驿站\n示例路1号');
+    collectedAt('示例驿站（18点00-20点00）(已签收签收人是本人)');
+    expect(point()).toBe('示例驿站\n示例路1号');
+    collectedAt('另一驿站(已签收签收人凭取货码签收)');
+    expect(point()).toBe('另一驿站');
     // While it waits; a locker whose address is its name again is named once.
     rows(value).pop();
     expect(point()).toBe('示例驿站\n示例路1号');
