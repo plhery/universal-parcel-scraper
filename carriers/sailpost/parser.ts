@@ -2,7 +2,7 @@ import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isPosteItalianeTrackingNumber } from '../../core/detection/posteItaliane.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -21,6 +21,8 @@ const NOT_FOUND = 'nessun risultato';
 const POSTE_HANDOFF = '903';
 // A position that names a party instead of a place.
 const PARTY = /^(?:mittente|destinatario)$/i;
+// Scans made on the round: a position of theirs could be the recipient's door.
+const ROUND = new Set<string | undefined>(['out_for_delivery', 'failed_attempt', 'delivered']);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -78,6 +80,14 @@ function scanClock(row: Record<string, unknown>): Pick<CarrierEvent, 'time'> & {
   return { local_time: day, order: local.millis };
 }
 
+/** The town the item goes to, with its province: "PADOVA (PD)". */
+function destination(payload: Record<string, unknown>): string {
+  const town = clean(payload.LocalitaDestinazione, 80);
+  const province = clean(payload.ProvinciaDestinazione, 4);
+  if (!/\p{L}{2}/u.test(town)) return '';
+  return /^[A-Z]{2}$/i.test(province) ? `${town} (${province})` : town;
+}
+
 interface Scan { key: string; order: number; event: CarrierEvent; handoff: string | null }
 
 function projectRow(row: Record<string, unknown>, number: string): Scan {
@@ -91,9 +101,12 @@ function projectRow(row: Record<string, unknown>, number: string): Scan {
   const location = PARTY.test(position) ? '' : position;
   const { order, ...clock } = scanClock(row);
   const staged = sailpostStage(status, family, description);
+  // An office's scans repeat the office's position; a sorting centre's give 0,0.
+  const point = location && !ROUND.has(staged?.stage) ? eventPoint(row.Lat, row.Long) : null;
   const event: CarrierEvent = {
     ...clock,
     ...(location ? { location } : {}),
+    ...(point ? { point } : {}),
     description,
     provider_code: status,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
@@ -148,6 +161,7 @@ export function parseSailpost(payload: unknown, raw: string): CarrierResult {
   const handoff = scans.find((scan) => scan.handoff)?.handoff;
 
   const newest = events[0]!;
+  const town = destination(payload);
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   return {
@@ -157,6 +171,7 @@ export function parseSailpost(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(handoff ? { delivery_carrier: 'poste-italiane', delivery_tracking_number: handoff } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -9,6 +9,7 @@ import { normalizeSailpostNumber, parseSailpost } from './parser.js';
 import { sailpostStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const RETURNED = '9000000000000017';
 const IN_TRANSIT = '9000000000000025';
@@ -60,9 +61,23 @@ describe('Sailpost HTTP adapter', () => {
       // Half past midnight in Rome is the evening before in UTC, on the day the page shows.
       ['2026-10-12T00:30:00+02:00', '15', 'in_transit', 'SAMPLE HUB - CENTRO SERVIZI'],
     ]);
-    expect(result.events!.every((event) => event.local_time === undefined && event.point === undefined)).toBe(true);
-    // The office's phone, email and coordinates, the destination, the item's category and the contacts are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/000 0000000|example\.invalid|45\.0001|SAMPLE TOWN|\+39 000|Sample Vettore|100001/);
+    expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
+    // An office's position, on its own scans: not on the round's, nor where a centre gives 0,0.
+    expect(result.events!.map((event) => event.point)).toEqual([undefined, { latitude: 45.0001, longitude: 9.0001 }, undefined, undefined]);
+    // The office's phone and email, the item's category and the contacts are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/000 0000000|example\.invalid|\+39 000|Sample Vettore|100001/);
+  });
+
+  it('gives the destination town, for the owner alone', () => {
+    const result = parseSailpost(fixture('in-transit'), IN_TRANSIT);
+    expect(result.receiver_address).toBe('SAMPLE TOWN (ZZ)');
+    expect(viewerText(result)).not.toContain('SAMPLE TOWN');
+    const to = (LocalitaDestinazione: unknown, ProvinciaDestinazione: unknown) =>
+      parseSailpost(changed('in-transit', (item) => { Object.assign(item, { LocalitaDestinazione, ProvinciaDestinazione }); }), IN_TRANSIT);
+    expect(to('SAMPLE TOWN', '').receiver_address).toBe('SAMPLE TOWN');
+    // A town or province that is no text is left out, without failing the lookup.
+    expect(to('SAMPLE TOWN', 7).receiver_address).toBe('SAMPLE TOWN');
+    for (const none of ['', '-', '0', 7]) expect(to(none, 'ZZ')).not.toHaveProperty('receiver_address');
   });
 
   it('follows a held item back to its sender, keeping a scan dated by its day alone as that day', () => {
@@ -85,7 +100,7 @@ describe('Sailpost HTTP adapter', () => {
       ['2026-02-26T12:17:33+01:00', '911', 'in_transit', 'DS SAMPLE CITY 2'],
       ['2026-02-23T09:43:47+01:00', '15', 'in_transit', 'SAMPLE HUB - CENTRO SERVIZI'],
     ]);
-    expect(result.events![4]).toEqual({ local_time: '2026-08-30', location: 'DS SAMPLE CITY 2', description: 'Compiuta Giacenza',
+    expect(result.events![4]).toEqual({ local_time: '2026-08-30', location: 'DS SAMPLE CITY 2', point: { latitude: 45.0001, longitude: 9.0001 }, description: 'Compiuta Giacenza',
       provider_code: '600', stage: 'exception', stage_source: 'carrier_map' });
     // The newest scan dated by its day alone gives the day.
     const held = parseSailpost(changed('returned', (body) => { body.Events.splice(0, 4); }), RETURNED);

@@ -32,9 +32,10 @@ asks.
   into storage while the item stays at the office, so that scan has no stage.
 - The app links a scan with status 903 to Poste Italiane's tracker under the scan's `TrackVett`.
   The adapter names Poste Italiane and that number when Poste's own detection takes it whole.
-- Each scan carries the office's phone, email and coordinates, and the summary the destination
-  town, the item's category and Sailpost's contacts. None of them are kept. A position that
-  names a party, such as `Mittente`, is not a location.
+- The summary's destination town and province are the recipient's address, the only part of it
+  the service gives. An office's coordinates are the point of its scans, except of those made on
+  the round. Its phone and email, the item's category and Sailpost's contacts are not kept. A
+  position that names a party, such as `Mittente`, is not a location.
 - HR Parcel, the group's e-commerce parcel service, has its own tracker and entry. The
   `/cerca-spedizione/` page on `sailpost.it` is HR Parcel's lookup.
 
@@ -42,7 +43,7 @@ asks.
 
 - No delivered reply was seen, so the delivery's status code is unmapped and the delivery is
   staged by its family and wording.
-- No weight, sender, recipient or proof of delivery.
+- No weight, sender, recipient's name or proof of delivery.
 
 ## Numbers
 

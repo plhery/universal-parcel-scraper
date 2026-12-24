@@ -31,7 +31,8 @@
     "provider_code",
     "offset_timestamps",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.sailpost.it/traccia-il-pacco/?codice={trackingNumber}",
@@ -51,10 +52,11 @@
       "history",
       "location",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "coordinates",
+      "destination"
     ],
     "discarded": [
-      "destination",
       "item_category",
       "contact_details"
     ],

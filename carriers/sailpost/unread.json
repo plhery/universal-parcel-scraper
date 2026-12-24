@@ -1,0 +1,11 @@
+{
+  "CategoriaProdotto": "A letter for the kind of product, whose meaning the reply doesn't say.",
+  "ContattiTelefono": "Sailpost's own telephone.",
+  "Events[].CodiceUnivoco": "The row's record key.",
+  "Events[].CodiceUnivocoOrigine": "The row's record key.",
+  "Events[].Desc[]": "A changed reply made up by a test.",
+  "Events[].Email": "The office's e-mail address.",
+  "Events[].Stato": "The scan's state in a coarser word; its own wording is read.",
+  "Events[].Vett": "The number of the scan's carrier, Sailpost itself.",
+  "Events[].VettDesc": "The name of the scan's carrier, Sailpost itself; a hand-over to Poste Italiane is read from its code."
+}
