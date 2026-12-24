@@ -52,10 +52,10 @@
       "history",
       "location",
       "scan_times",
-      "offset_timestamps"
+      "offset_timestamps",
+      "driver_name"
     ],
     "discarded": [
-      "driver_name",
       "coordinates"
     ],
     "unavailable": []

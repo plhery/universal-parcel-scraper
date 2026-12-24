@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { parseTranspressPage } from './parser.js';
 import { statusMap } from './status.js';
@@ -14,7 +15,7 @@ const withTrack = (fields: Record<string, unknown>) => found.replace(TRACK, () =
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Transpress', () => {
-  it('reads the steps newest first at their instants, staged by their codes, and drops the courier\'s note', () => {
+  it('reads the steps newest first at their instants, staged by their codes, and names the courier of the round to the owner alone', () => {
     const parsed = parsePageFor(found);
     expect(parsed.events!.map(({ time, location, description, provider_code, stage }) => [time, location, description, provider_code, stage])).toEqual([
       ['2026-06-02T06:23:00.000Z', 'd. Varna', 'Delivered - without objections', 'FFFFA', 'delivered'],
@@ -26,7 +27,9 @@ describe('Transpress', () => {
     expect(parsed).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered - without objections', last_update: '2026-06-02T06:23:00.000Z', expected_delivery: null });
     expect(parsed.events!.every((event) => !event.local_time && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(parsed)).not.toMatch(/courier:|Примерен|"lat"|"lng"/u);
+    expect(JSON.stringify(parsed)).not.toMatch(/courier:|0000|"lat"|"lng"/u);
+    expect(parsed.courier_name).toBe('Примерен Куриер');
+    expect(viewerText(parsed)).not.toMatch(/Примерен|Куриер/u);
   });
 
   it('reads the delivery from the page\'s last step, an unknown code by its wording, and a step without an instant at its wall clock', () => {
@@ -41,7 +44,12 @@ describe('Transpress', () => {
     ]);
     expect(delivered).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-06-03T11:15:00' });
     const moving = parseTranspressPage(withTrack({ delivered: false, steps: track.steps.slice(0, 4) }), '14173543');
-    expect(moving).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Being delivered to client' });
+    expect(moving).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Being delivered to client', courier_name: 'Примерен Куриер' });
+    // Off the round, or with a note that names nobody, there is no courier.
+    const back = [...track.steps.slice(0, 4), { ...track.steps[2], ts: 1780389426000 }];
+    expect(parseTranspressPage(withTrack({ delivered: false, steps: back }), '14173543').courier_name).toBeUndefined();
+    const unnamed = track.steps.map((step: Record<string, unknown>) => ({ ...step, description: step.description ? 'Delivery courier: 0000' : '' }));
+    expect(parseTranspressPage(withTrack({ steps: unnamed }), '14173543').courier_name).toBeUndefined();
     const pending = parseTranspressPage(withTrack({ delivered: false, steps: [steps[1]] }), '14173543');
     expect(pending.events![0]!.stage).toBeUndefined();
     expect(pending.status).toBe('unknown');

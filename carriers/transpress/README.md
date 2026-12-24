@@ -32,8 +32,9 @@ gets one more try.
   keeps its Sofia date and time as a wall clock.
 - When the shipment is delivered, the page reads its last step as the delivery, and so does the
   adapter.
-- A step's note, which the page shows in place of the depot, can name the courier, so the adapter
-  keeps the depot instead. The route map's points are left out.
+- A step's note, which the page shows in place of the depot, can name the courier of the delivery
+  round after their staff number: the scan keeps the depot, and the name is `courier_name` while the
+  shipment is on its round and once it is delivered. The route map's points are left out.
 - The found reply is the tracker's answer for the tracking form's own example, with the courier's
   name replaced.
 

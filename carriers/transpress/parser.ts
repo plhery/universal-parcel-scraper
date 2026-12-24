@@ -24,6 +24,8 @@ const TRACK = /\bconst TRACK = (\{[^\n]*\})[ \t\r]*$/mu;
 // A step's date and time on the page, "01/06/2026" and "09:58".
 const DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const TIME = /^(\d{2}):(\d{2})$/;
+// A delivery round's note, "Delivery courier: " with the courier's staff number and name.
+const COURIER = /^Delivery courier:\s*(?:\d+\s+)?(\p{L}[\p{L}.'’ -]{1,79})$/iu;
 // From 2000 to 2100.
 const MIN_TS = 946_684_800_000;
 const MAX_TS = 4_102_444_800_000;
@@ -77,6 +79,8 @@ export function parseTranspressPage(html: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  // The courier of the newest delivery round: a step's note, which the page shows in place of the depot.
+  let courier: string | undefined;
   // The page's last step is the delivery when the shipment is delivered.
   let last: CarrierEvent | undefined;
   for (const [index, step] of steps.entries()) {
@@ -85,7 +89,6 @@ export function parseTranspressPage(html: string, raw: string): CarrierResult {
     if (!description) continue;
     const clock = stepClock(step);
     const code = text(step.state, 20);
-    // The page shows the note in place of the depot, and the note can name the courier, so only the depot is kept.
     const location = text(step.place, 160);
     const key = JSON.stringify([clock, code, description, location]);
     if (seen.has(key)) continue;
@@ -96,6 +99,7 @@ export function parseTranspressPage(html: string, raw: string): CarrierResult {
       ...(coded ? { stage: coded, stage_source: 'carrier_map' as const }
         : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
     events.push(event);
+    courier = COURIER.exec(text(step.description, 200))?.[1]?.trim() ?? courier;
     if (index === steps.length - 1) last = event;
   }
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned steps without wording`);
@@ -114,6 +118,7 @@ export function parseTranspressPage(html: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(courier && (stage === 'out_for_delivery' || stage === 'failed_attempt' || stage === 'delivered') ? { courier_name: courier } : {}),
     events,
   };
 }

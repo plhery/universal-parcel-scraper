@@ -1,0 +1,5 @@
+{
+  "addresses[].city": "A point of the page's route map; nothing says which end is the recipient's town.",
+  "addresses[].lat": "The position of a point of the page's route map.",
+  "addresses[].lng": "The position of a point of the page's route map."
+}
