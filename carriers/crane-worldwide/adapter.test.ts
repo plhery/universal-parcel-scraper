@@ -29,7 +29,8 @@ describe('Crane Worldwide', () => {
       ['2026-10-10T00:00:00.000Z', 'OHOS', 'On-hand at Origin Station', 'accepted'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered to Consignee', last_update: '2026-11-06T19:25:00.000Z', expected_delivery: null });
+      last_status_text: 'Delivered to Consignee', last_update: '2026-11-06T19:25:00.000Z', expected_delivery: null,
+      service_name: 'FCL, Bulk & FCL+ Ocean Freight', weight_kg: 1250, destination_country: 'US' });
     expect(result).not.toHaveProperty('shipment_number');
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('location' in event) && !('local_time' in event))).toBe(true);
   });
@@ -52,7 +53,9 @@ describe('Crane Worldwide', () => {
       // A code Crane's map does not know, in words the shared rules do not stage either: no stage.
       { local_time: '2026-09-30', description: 'Booking confirmed', provider_code: 'BKGCONF' },
     ]);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for delivery' });
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for delivery',
+      expected_delivery: '2026-11-06' });
+    expect(parseCraneShipment(withShipment({ cargo: { weight: 100, weightUnit: 'LBS' } }), NUMBER, listing).weight_kg).toBe(45.359);
     expect(JSON.stringify(result)).not.toContain('Example remark');
   });
 

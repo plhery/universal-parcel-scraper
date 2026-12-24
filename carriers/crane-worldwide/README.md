@@ -30,10 +30,11 @@ hangs gets one more try.
 - Milestones carry Crane's codes, which stage them; an unknown code is staged by its wording. The
   shipment's status sets the current stage when it says delivered.
 - Milestone times carry the offset Crane states and are kept as instants; one without an offset is kept
-  as a wall clock. The shipment's summary dates are not read: they give the delivery milestone's local
-  time with a `+00:00` offset.
+  as a wall clock. The shipment's summary dates give the delivery milestone's local time with a `+00:00`
+  offset, so only the day of the estimated delivery is read there, while the shipment is on its way.
+- The service, the weight and the country of destination come from the shipment.
 - Milestones with only an estimated date are still to come and are left out, as are remarks, references,
-  invoices, the booking and the cargo details.
+  invoices, the booking, the chargeable weight and the number of pieces.
 - The found fixture is the public sample's reply with its references, invoices, booking and remarks
   removed.
 
