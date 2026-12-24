@@ -19,6 +19,7 @@ import { namesEmail, withoutEmail } from './email.js';
 import { jAndTGermanyTowns } from './jAndTSites.js';
 import { shownPlace, warehouseCode } from './noPlace.js';
 import { isAddressProblem } from '../status/address.js';
+import { isAppointmentNeeded } from '../status/appointment.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
@@ -80,6 +81,11 @@ export interface CarrierEvent extends JsonObject {
    * the sender only.
    */
   address_problem?: true;
+  /**
+   * The scan says that the parcel waits until its recipient books a day for the delivery (`isAppointmentNeeded`). Only
+   * `true`. Absent where the next round comes by itself, even if the carrier offers another day.
+   */
+  appointment_needed?: true;
   /**
    * The scan's place among the answer's scans at its instant, from the oldest: the carrier's
    * own order of scans it dates alike (`withTieOrder`).
@@ -475,9 +481,11 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     const action = isRecipientAction(event.recipient_action) ? event.recipient_action : recipientAction(event.description);
     if (action) event.recipient_action = action;
     else delete event.recipient_action;
-    // On the way back the address no longer matters.
+    // On the way back neither the address nor a day for the delivery matters any more.
     if (!isReturnState(event.return_state) && (event.address_problem === true || isAddressProblem(event.description))) event.address_problem = true;
     else delete event.address_problem;
+    if (!isReturnState(event.return_state) && (event.appointment_needed === true || isAppointmentNeeded(event.description))) event.appointment_needed = true;
+    else delete event.appointment_needed;
     if (event.timed_position !== true) delete event.timed_position;
     if (!isReturnState(event.return_state)) delete event.return_state;
     return event;

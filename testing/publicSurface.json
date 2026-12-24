@@ -80,6 +80,7 @@
       "inferStage",
       "isAddressProblem",
       "isAmazonTrackingNumber",
+      "isAppointmentNeeded",
       "isCpfNumber",
       "isPartialAnswer",
       "isPhoneNumber",

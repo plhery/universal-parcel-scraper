@@ -334,6 +334,20 @@ describe('wrong addresses', () => {
   });
 });
 
+describe('a delivery day to book', () => {
+  it('flags a scan after which the parcel waits for its recipient to book a day, or an adapter that knows, unless it is on its way back', () => {
+    const events = normalizeCarrierResult({ status: 'in_transit', events: [
+      { time: '2026-01-03T10:00:00Z', description: 'Livraison reportée, prise de rendez-vous nécessaire' },
+      { time: '2026-01-03T09:00:00Z', description: 'Not delivered, code 14', appointment_needed: true },
+      { time: '2026-01-03T08:00:00Z', description: 'Livraison reportée, prise de rendez-vous nécessaire', return_state: 'under_way' },
+      { time: '2026-01-03T07:00:00Z', description: 'Sorted', appointment_needed: 'no' as unknown as true },
+    ] }).events!;
+    expect(events.map((event) => event.appointment_needed ?? null)).toEqual([true, true, null, null]);
+    expect(events[0]).not.toHaveProperty('recipient_action');
+    expect(events[3]).not.toHaveProperty('appointment_needed');
+  });
+});
+
 describe('a summary without a stage', () => {
   const scans = [
     { time: '2026-01-05T10:00:00+01:00', description: 'Synthetic customs step the carrier left unstaged' },

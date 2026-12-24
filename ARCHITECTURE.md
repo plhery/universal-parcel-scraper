@@ -424,7 +424,9 @@ A scan's `address_problem` says that the carrier could not deliver because the a
 still holds the parcel, read from a list of whole wordings the same way
 ([core/status/address.ts](core/status/address.ts)). It is no `recipient_action`: some carriers take the right address
 from the recipient, others from the sender only, which no scan says, so a consumer tells the reader what works at that
-carrier.
+carrier. A scan's `appointment_needed` says that the parcel waits until its recipient books a day for the delivery
+([core/status/appointment.ts](core/status/appointment.ts)); a missed delivery whose next round comes by itself sets
+nothing, even where the carrier offers another day. Neither is set on a scan of the way back.
 
 Scans dated alike, to the second or by the same day alone, carry `tie_order`, their place among
 them from the oldest: a carrier lists two scans of one second in the order they happened, which

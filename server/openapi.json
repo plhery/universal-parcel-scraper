@@ -931,6 +931,13 @@
                   ],
                   "description": "Set when the scan says that the carrier could not deliver because the address is wrong or incomplete and it still holds the parcel. Some carriers take the right address from the recipient, others from the sender only."
                 },
+                "appointment_needed": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ],
+                  "description": "Set when the scan says that the parcel waits until its recipient books a day for the delivery. Absent where the next round comes by itself, even if the carrier offers another day."
+                },
                 "tie_order": {
                   "type": "integer",
                   "minimum": 0,
