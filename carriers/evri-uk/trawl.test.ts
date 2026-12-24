@@ -106,6 +106,11 @@ describe('Evri UK configured TRAWL recovery', () => {
       { ...entry(), body: 'changed JSON' }, { ...entry(), base64Encoded: true }, entry(searchUrl, { invalid: true })]) {
       await expect(site([row, ...entries()]).instance.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'schema' });
     }
+    const lost = [{ ...entry(), error: 'response-unreadable', body: null }, { ...entry(), body: null }];
+    for (const row of lost) {
+      await expect(site([row]).instance.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'transport' });
+      expect(await site([row, ...entries()]).instance.track({ number: NUMBER })).toEqual(parseEvriUk(history(), NUMBER, URN));
+    }
     await expect(site([]).instance.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'transport' });
   });
 

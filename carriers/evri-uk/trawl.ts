@@ -76,6 +76,10 @@ export async function readEvriUkTrawl(number: string, trawl: TrawlClient, option
     if (search) parcelId = undefined;
     if (entry.status !== 200) { failure = httpFailure(entry.status, entry.headers['retry-after']); continue; }
     if (awsWafAction(entry.headers) || entry.error === 'verification-required') { failure = new ChallengeError('Evri UK'); continue; }
+    // A reply whose body never came through says nothing about its contents.
+    if (entry.error === 'response-unreadable' || entry.body === null && !entry.error && !entry.truncated) {
+      failure = new TransportError('Evri UK', 'Evri UK tracking reply did not arrive whole'); continue;
+    }
     if (entry.truncated || entry.error || entry.base64Encoded || typeof entry.body !== 'string'
       || new TextEncoder().encode(entry.body).byteLength > (search ? 200_000 : 2_000_000)) {
       throw new SchemaError('Evri UK', 'Evri UK returned unreadable tracking data');

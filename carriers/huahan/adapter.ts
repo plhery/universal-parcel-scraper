@@ -35,12 +35,13 @@ function json(bytes: Uint8Array): unknown {
 /**
  * The browser service's run of the same form, which reads the picture's characters itself. Its
  * helper returns the tracking reply bound to the waybill, the widget's refusal in the reply's
- * shape, or nothing when no picture passed.
+ * shape, a status of 0 for a connection that broke, or nothing when no picture passed.
  */
 export function parseHuahanCapture(captured: readonly TrawlCapturedResponse[], number: string): CarrierResult {
   const reply = captured.filter((row) => row.url === HUAHAN_TRACKING && row.trackingNumberSubmitted === number).at(-1);
   if (!reply) throw new ChallengeError(PROVIDER, 'HuaHan did not accept the picture verification', { reason: 'click_captcha' });
   if (reply.status === 429 || reply.status >= 500) throw new UpstreamHttpError(PROVIDER, reply.status);
+  if (reply.status === 0) throw new TransportError(PROVIDER, 'HuaHan did not answer the browser service');
   if (reply.status !== 200 || reply.error === VERIFICATION_PAGE) throw new ChallengeError(PROVIDER, 'HuaHan returned a verification page');
   if (reply.error === NOT_JSON || reply.truncated || reply.base64Encoded || reply.body === null && !reply.error) {
     throw new SchemaError(PROVIDER, 'HuaHan returned unreadable tracking JSON');

@@ -41,6 +41,9 @@ export class EasyshipTracker {
         throw new TransportError(PROVIDER, 'Easyship returned no matching tracking response');
       }
       httpFailure(reply.status, reply.headers);
+      if (reply.error === 'challenge-html' || reply.error === 'recaptcha-refused') {
+        throw new ChallengeError(PROVIDER, 'Easyship refused browser verification', { status: reply.status });
+      }
       if (replies.length > 4 || reply.error || reply.truncated || reply.base64Encoded || reply.body === null) throw new TransportError(PROVIDER, 'Easyship returned an incomplete tracking response');
       if (new TextEncoder().encode(reply.body).byteLength > EASYSHIP_MAX_BYTES) throw new SchemaError(PROVIDER, 'Easyship returned excessive tracking data');
       return parseEasyshipBody(reply.body, number);

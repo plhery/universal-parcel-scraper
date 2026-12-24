@@ -79,6 +79,10 @@ describe('Easyship browser tracking', () => {
     await expect(run([capture(absent, { status: 404 }), capture({ status: 'Something went wrong. Please refresh the page and try again' }, { status: 404 })]))
       .rejects.toMatchObject({ kind: 'challenge' });
     await expect(run([capture('', { status: 403 })])).rejects.toMatchObject({ kind: 'challenge' });
+    for (const error of ['challenge-html', 'recaptcha-refused']) {
+      await expect(run([capture('', { error })])).rejects.toMatchObject({ kind: 'challenge' });
+    }
+    await expect(run([capture(null, { error: 'body-read' })])).rejects.toMatchObject({ kind: 'transport' });
     await expect(run([capture('', { status: 429, headers: { 'Retry-After': '30' } })])).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(run([capture('', { status: 500 })])).rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });
     await expect(run([], { html: '<title>Just a moment...</title>' })).rejects.toMatchObject({ kind: 'challenge' });

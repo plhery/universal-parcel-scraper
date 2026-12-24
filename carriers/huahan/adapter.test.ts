@@ -127,6 +127,8 @@ describe('HuaHan guest tracking', () => {
         .toThrow(expect.objectContaining({ kind: 'not_found' }));
       expect(() => parseHuahanCapture([captured({ status: 403, body: null, error: 'HuaHan verification returned a page' })], NUMBER))
         .toThrow(expect.objectContaining({ kind: 'challenge' }));
+      expect(() => parseHuahanCapture([captured({ status: 0, body: null, error: 'HuaHan did not answer' })], NUMBER))
+        .toThrow(expect.objectContaining({ kind: 'transport' }));
       expect(() => parseHuahanCapture([captured({ body: null, error: 'HuaHan tracking reply is not JSON' })], NUMBER))
         .toThrow(expect.objectContaining({ kind: 'schema' }));
       expect(() => parseHuahanCapture([captured({ body: null, truncated: true })], NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
