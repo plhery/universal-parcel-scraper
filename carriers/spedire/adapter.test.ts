@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPEDIRE_LOOKUPS } from './adapter.js';
 import { normalizeSpedireNumber, parseSpedire } from './parser.js';
 import { statusMap } from './status.js';
@@ -79,10 +80,12 @@ describe('Spedire replies', () => {
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', provider_code: 'S',
       last_status_text: 'La spedizione risulta in viaggio verso il destinatario.', last_update: null,
       last_update_local: '2025-11-29T14:02:16', expected_delivery: null, destination_country: 'DE',
-      delivery_tracking_number: SAMPLE_LABEL,
+      delivery_tracking_number: SAMPLE_LABEL, sender_name: 'Sender name', receiver_name: 'Receiver name', receiver_address: '00000 Receiver city',
+      service_name: 'SPEDIRE PRIORITY',
       events: [{ local_time: '2025-11-29T14:02:16', description: 'Spedizione creata', location: 'Spedire.com', stage: 'registered', stage_source: 'carrier_map' }],
     });
-    expect(JSON.stringify(result)).not.toMatch(/name|city|00000|CP0/i);
+    expect(viewerText(result)).not.toMatch(/Receiver (?:name|city)|00000/);
+    expect(JSON.stringify(result)).not.toMatch(/Sender city|CP0/);
     // Asked by its label number, the reply hands over nothing new.
     expect(parseSpedire(fixture(`reference-${SAMPLE.slice(2)}`), SAMPLE_LABEL)).not.toHaveProperty('delivery_tracking_number');
   });

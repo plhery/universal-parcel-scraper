@@ -23,8 +23,10 @@ businesses. Its tracker takes Spedire's shipment reference or the courier's labe
 - The rows are Spedire's and the courier's, relayed in Italian. They are staged by the shared
   wording rules and keep their Italian wall clock: the reply gives no zone.
 - The courier's label number is passed on as `delivery_tracking_number` when the code was the
-  reference. The reply names the courier only by Spedire's own service, so no `delivery_carrier`.
-- Names, cities, postcodes, the sender's country and pickup bookings are left out.
+  reference. The reply names the courier only by Spedire's own service, which is the service name,
+  so no `delivery_carrier`.
+- The sender's name and the recipient's name, postcode and town are read. The sender's town and
+  country and the pickup bookings are left out.
 
 ## Limitations
 

@@ -55,8 +55,8 @@ export function spedireShipment(payload: unknown): Record<string, unknown> | und
 }
 
 /**
- * Reads the reply for one shipment. Its names, cities, postcodes and pickup
- * bookings stay behind, as does the sender's country; the rows keep their Italian wall clock.
+ * Reads the reply for one shipment. The sender's town and pickup
+ * bookings stay behind; the rows keep their Italian wall clock.
  */
 export function parseSpedire(payload: unknown, number: string): CarrierResult {
   const shipment = spedireShipment(payload);
@@ -94,6 +94,10 @@ export function parseSpedire(payload: unknown, number: string): CarrierResult {
   const stage = (coded ?? staged?.stage) as Stage | undefined;
   if (!newest && !coded) return invalid('Spedire returned a shipment without a status or rows');
   const destination = text(shipment, 'receiver_country', 4);
+  const plainText = (key: string) => { const written = text(shipment, key, 120); return written.includes('*') ? '' : written; };
+  const [sender, recipient, service] = [plainText('sender'), plainText('receiver'), plainText('courier')];
+  const town = plainText('receiver_city');
+  const address = town ? [plainText('receiver_postcode'), town].filter(Boolean).join(' ') : '';
   const handoff = tracker && tracker !== number && PARTNER_NUMBER.test(tracker) ? tracker : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -105,6 +109,10 @@ export function parseSpedire(payload: unknown, number: string): CarrierResult {
     expected_delivery: null,
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
     ...(handoff ? { delivery_tracking_number: handoff } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
