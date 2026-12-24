@@ -55,24 +55,26 @@
       "remarks",
       "proof_of_delivery",
       "origin",
-      "office_contact_details"
+      "office_contact_details",
+      "signatory"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "event_details",
       "customer_reference",
-      "sender_name",
       "parcel_count",
-      "weight",
       "volume",
       "departure_date",
       "delivery_date",
-      "recipient_name",
-      "recipient_address",
       "postcodes",
       "remarks",
       "proof_of_delivery",
