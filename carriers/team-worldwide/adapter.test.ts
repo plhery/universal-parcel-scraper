@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TEAM_TRAC, teamLookupBody, TeamTracker } from './adapter.js';
 import { normalizeTeamNumber, parseTeam } from './parser.js';
@@ -90,6 +91,7 @@ describe('Team Worldwide HTTP adapter', () => {
       const dock = parseTeam(fixture('delivered').replaceAll('PAT SAMPLETON', place), DELIVERED);
       expect(dock.delivery_note).toBe(place);
       expect(dock).not.toHaveProperty('signed_by');
+      expect(viewerText(dock)).not.toContain(place);
     }
     // How the station heard of the receipt, which stays the row's wording alone.
     const receipt = parseTeam(fixture('delivered').replaceAll('PAT SAMPLETON', 'BWI/ REC PER FWD AIR'), DELIVERED);
