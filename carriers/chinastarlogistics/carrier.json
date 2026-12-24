@@ -45,11 +45,11 @@
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory"
     ],
     "discarded": [
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

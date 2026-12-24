@@ -38,8 +38,9 @@ between businesses. Its site is chinastarlogistics.com. Tracked through the serv
   after its last 状态：, without the brackets, such as 已运抵收货单位待签收 or the warehouses a transfer names; a
   text with no status, or one that names a person or a phone, shows the node's name instead.
 - `operationPosition`, a city or district, is the location.
-- `operationMan`, `signMan` and `signPic` (the operator, the signer and a picture of the signature) are never
-  read. The shipper's order is not kept.
+- `signMan` is who signed, read once the parcel is delivered; the tracker often gives a lone `*` for it, which
+  is no name. `operationMan` and `signPic` (the operator and a picture of the signature) are never read. The
+  shipper's order is not kept.
 
 ## Limitations
 

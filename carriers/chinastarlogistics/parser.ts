@@ -82,6 +82,7 @@ interface Node {
   readonly name: string;
   readonly description: string;
   readonly location: string;
+  readonly signer: string;
 }
 
 function node(value: unknown): Node {
@@ -96,6 +97,7 @@ function node(value: unknown): Node {
     waybill, order, local: wallClock(value.operationTime), code, name,
     description: chinastarStatusText(text(value.contentDescription, 300)) || name,
     location: text(value.operationPosition, 80),
+    signer: text(value.signMan, 80),
   };
 }
 
@@ -166,6 +168,8 @@ export function parseChinastar(payload: unknown, raw: string, readAt = Date.now(
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
+  // The delivery node names who signed; the tracker writes "*" for a name it hides.
+  const signer = stage === 'delivered' ? nodes.map((entry) => entry.signer).find((name) => /\p{L}/u.test(name)) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -173,6 +177,7 @@ export function parseChinastar(payload: unknown, raw: string, readAt = Date.now(
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     ...(waybill !== number ? { canonical_tracking_number: waybill } : {}),
     events,
   };

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CHINASTAR_API, ChinastarTracker, chinastarLookupUrl } from './adapter.js';
 import { chinastarStatusText, normalizeChinastarNumber, parseChinastar } from './parser.js';
 import { chinastarStage, statusMap } from './status.js';
@@ -55,6 +56,16 @@ describe('Huaxin Supply Chain tracking lookup', () => {
       local_time: '2023-04-17T18:31:31', location: '包头市', description: '签收', provider_code: '110', stage: 'delivered', stage_source: 'carrier_map' });
     expect(events[7]).not.toHaveProperty('location');
     expect(JSON.stringify(result)).not.toMatch(/\*|操作人|调度员|signMan|operationMan/);
+  });
+
+  it('reads who signed once the parcel is delivered, and no name the tracker hides', () => {
+    const payload = json('delivered') as { data: Record<string, unknown>[] };
+    const signed = (name: string, rows = payload.data) => parseChinastar({ ...payload, data: rows.map((row, index) => (index ? row : { ...row, signMan: name })) }, NUMBER, READ_AT);
+    const result = signed('示例签');
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '示例签' });
+    expect(viewerText(result)).not.toMatch(/示例签/);
+    expect(signed('*')).not.toHaveProperty('signed_by');
+    expect(signed('示例签', payload.data.filter((row) => row.linkNodeCode !== '110'))).not.toHaveProperty('signed_by');
   });
 
   it('finds a waybill by the shipper\'s order and names the waybill as the canonical number', () => {
