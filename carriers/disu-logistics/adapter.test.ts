@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { DisuTracker } from './adapter.js';
 import { DISU_ENDPOINT, DISU_PAGE, normalizeDisuNumber, parseDisu } from './parser.js';
@@ -25,7 +26,7 @@ describe('Disu Logistics guest adapter', () => {
       last_update_local: '2026-11-01T21:52:29', last_status_text: '您的包裹已送达签收 · 深圳市' });
   });
 
-  it('keeps local clocks, scans and places without the courier, the signatory, phones or notices', () => {
+  it('keeps local clocks, scans and places without the courier, the signatory, phones or notices in their words', () => {
     const result = parseDisu(page('delivered.html'), DELIVERED);
     expect(result.events).toHaveLength(16);
     expect(result.events!.slice(0, 4).map(event => [event.local_time, event.provider_code, event.location, event.stage, event.description])).toEqual([
@@ -38,7 +39,9 @@ describe('Disu Logistics guest adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-10-31T02:04:48', provider_code: '分拣', location: '广州市' });
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
     expect(result.delivery_tracking_number).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/井慧|本人|客服|物流问题|956160|\d{7,}/);
+    const [, courier, phone] = /快递员【([^、】]+)、(\d+)】/.exec(page('delivered.html'))!;
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: courier, courier_phone: phone });
+    expect(viewerText(result)).not.toMatch(/井慧|本人|客服|物流问题|956160|\d{7,}/);
   });
 
   it('keeps a pickup station and the delivering partner\'s waybill without its phones', () => {
@@ -47,6 +50,9 @@ describe('Disu Logistics guest adapter', () => {
       description: '快件已由树仔快递喵站(多客隆客旁10米，上班9点-18.30分)暂存，可凭取件码到站取件 代派单号:621253193194029' });
     expect(result.events!.find(event => event.provider_code === '预计到达')).toMatchObject({ location: '山东济宁转运中心', stage: 'in_transit' });
     expect(result).toMatchObject({ status: 'delivered', last_status_text: '已签收，签收人凭取件码签收', delivery_tracking_number: '621253193194029' });
+    // The bracket after 快递员 holds a shop's complaint line there, which names nobody.
+    expect(result.pickup_point).toBe('树仔快递喵站\n多客隆客旁10米');
+    for (const field of ['signed_by', 'courier_name', 'courier_phone']) expect(result).not.toHaveProperty(field);
     expect(JSON.stringify(result)).not.toMatch(/树仔-|投诉|19388257273|16611305457/);
     expect(parseDisu(page('in-transit.html'), IN_TRANSIT)).toMatchObject({ status: 'in_transit', last_update_local: '2026-11-03T02:42:59' });
   });

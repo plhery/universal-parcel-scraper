@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
@@ -79,6 +80,7 @@ export function parseDisu(html: string, raw: string): CarrierResult {
   if (rows.length > 500 || rows.length !== (html.match(/<li[ >]/g)?.length ?? 0)) throw new SchemaError(PROVIDER, 'Disu returned an invalid scan row');
   if (!rows.length) throw new NotFoundError(PROVIDER);
   const events: CarrierEvent[] = [], seen = new Set<string>();
+  const sentences = new Map<CarrierEvent, string>();
   let delivery: string | undefined;
   for (const [, year, month, day, hour, minute, second, body] of rows) {
     const date = calendarDay(+year!, +month!, +day!);
@@ -91,7 +93,7 @@ export function parseDisu(html: string, raw: string): CarrierResult {
     const event: CarrierEvent = { local_time: `${date}T${hour!.padStart(2, '0')}:${minute}:${second}`, description,
       ...(type ? { provider_code: type } : {}), ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); sentences.set(event, text); events.push(event); }
   }
   if (!events.length) throw new NotFoundError(PROVIDER);
   // The reply lists rows newest first; rows on the same clock keep its order.
@@ -100,5 +102,6 @@ export function parseDisu(html: string, raw: string): CarrierResult {
   const stage = newest.stage as ReturnType<typeof disuStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.location ? `${newest.description} · ${newest.location}` : newest.description,
-    last_update: null, last_update_local: newest.local_time, ...(delivery ? { delivery_tracking_number: delivery } : {}), events: events.slice(0, 200) };
+    last_update: null, last_update_local: newest.local_time, ...(delivery ? { delivery_tracking_number: delivery } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)), events: events.slice(0, 200) };
 }

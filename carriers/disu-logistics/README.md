@@ -16,8 +16,9 @@ The reply is an HTML fragment: a heading naming the waybill, then its scans newe
 wall clocks. The heading must name the whole waybill asked; an unknown waybill comes back with the
 heading and no scans. A row's leading bracket is its place, the city of a 省-市 pair or a transfer
 centre, and its scan is matched from the wording. The wording leaves out the customer service
-notices, the courier's name and phones, the signatory and other phone numbers. A pickup point and
-the delivering partner's waybill (代派单号) stay; the newest such waybill is also the result's
+notices, the courier's name and phones, the signatory and other phone numbers; the
+courier of the round, who signed and the pickup point are result fields. A pickup point and the
+delivering partner's waybill (代派单号) stay in the wording; the newest such waybill is also the result's
 `delivery_tracking_number`.
 
 A redelivery at the recipient's request (再次派送) is a failed attempt.
