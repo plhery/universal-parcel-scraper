@@ -43,7 +43,8 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "parcel_count"
     ],
     "scraped": [
       "status",
@@ -51,7 +52,8 @@
       "location",
       "delivered_at",
       "provider_code",
-      "event_details"
+      "event_details",
+      "parcel_count"
     ],
     "discarded": [],
     "unavailable": [

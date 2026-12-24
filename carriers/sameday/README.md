@@ -34,7 +34,8 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   and digits that way. None of these shapes carries a check, so all stay low confidence.
 - The reply holds the AWB's own history, newest first, and each parcel's scans, oldest
   first. A parcel number (the AWB and a three-digit suffix) is answered with the whole AWB:
-  the adapter reads that parcel's scans and reports the AWB as `canonical_tracking_number`.
+  the adapter reads that parcel's scans and reports the AWB as `canonical_tracking_number`. The AWB
+  is the `shipment_number` and all its parcels are the `piece_numbers`, whichever number was asked.
   An AWB with one parcel reads that parcel's scans, as the site shows them. An AWB with
   several reads the AWB's history.
 - Clocks carry their offset. `provider_code` is the state, a slash and the status,

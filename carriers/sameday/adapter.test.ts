@@ -26,6 +26,7 @@ describe('Sameday history', () => {
       delivered_at: '2026-01-07T16:54:30+02:00', expected_delivery: null,
     });
     expect(result).not.toHaveProperty('canonical_tracking_number');
+    expect(result).toMatchObject({ shipment_number: AWB, piece_numbers: [PARCEL] });
     expect(result.events).toHaveLength(10);
     expect(result.events?.[0]).toEqual({ time: '2026-01-07T16:54:30+02:00', description: 'The parcel has been successfully delivered.',
       location: 'Southvale, Exampleland', provider_code: '5/9', stage: 'delivered', stage_source: 'carrier_map' });
@@ -54,7 +55,8 @@ describe('Sameday history', () => {
     const value = fixture();
     value.parcelsList[`${AWB}002`] = parcelRows(value).slice(0, 3).map((row: object) => ({ ...row, parcelAwbNumber: `${AWB}002` }));
     const result = parseSamedayHistory(value, PARCEL);
-    expect(result).toMatchObject({ canonical_tracking_number: AWB, current_stage: 'delivered' });
+    expect(result).toMatchObject({ canonical_tracking_number: AWB, current_stage: 'delivered',
+      shipment_number: AWB, piece_numbers: [PARCEL, `${AWB}002`] });
     expect(result.events).toHaveLength(10);
     expect(parseSamedayHistory(value, `${AWB}002`)).toMatchObject({ canonical_tracking_number: AWB, current_stage: 'registered' });
   });

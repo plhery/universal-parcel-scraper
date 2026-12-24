@@ -1,0 +1,8 @@
+{
+  "awbHistory[].transitLocation": "The depot the parcel goes to next, not where it is; no field holds the next stop.",
+  "parcelsList.*[].transitLocation": "The depot the parcel goes to next, not where it is; no field holds the next stop.",
+  "awbHistory[].reasonId": "The code of the reason whose words the scan already gives.",
+  "parcelsList.*[].reasonId": "The code of the reason whose words the scan already gives.",
+  "parcelsList.*[].createdBy": "A code for Sameday's own system that recorded the scan.",
+  "error.message": "The words of the not-found reply, whose code is read."
+}

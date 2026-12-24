@@ -134,6 +134,8 @@ export function parseSamedayHistory(payload: Record<string, unknown>, requested:
     ...(settled.stage === 'delivered' && current ? { delivered_at: current.scan.event.time ?? null } : {}),
     expected_delivery: null,
     ...(awb !== number ? { canonical_tracking_number: awb } : {}),
+    shipment_number: awb,
+    piece_numbers: Object.keys(parcels),
     events: unique.slice(0, MAX_EVENTS).map(({ event }) => event),
   };
 }
