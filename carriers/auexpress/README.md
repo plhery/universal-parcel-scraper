@@ -18,8 +18,11 @@ parcels and freight between Australia and China. Its site is auexpress.com.
 - The page draws the shipment's rows newest first: a time, a process centre and a status, which may be a link to the
   domestic courier. The adapter reads the link's text, and the rows take the shared wording rules.
 - After customs the rows are the domestic courier's own. The adapter reads who signed, the pickup point and the courier
-  with their phone from its sentences (`core/result/relayed.ts`). The reply names China Post beside its number, which
-  the adapter hands on, and the destination as a province and a town, which it reads as the address.
+  with their phone from its sentences (`core/result/relayed.ts`), and the destination, a province and a town, as the
+  address.
+- The reply names China Post beside its number. The adapter gives the number alone: all of China Post's rows are here,
+  and asking it would list them twice. It gives no destination country either, as Yunda's numbers share the layout and
+  a parcel to China under such a number would be looked up at Yunda.
 - The page writes "Australia" after every origin town, so an origin gives Australia as the country.
 - Rows give no zone and are written in Australia and China: each keeps its wall clock in `local_time`.
 

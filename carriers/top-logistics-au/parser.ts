@@ -28,6 +28,8 @@ const REFERENCE = /^Details \(Reference Number: ([^()]{1,64})\)$/;
 const DAY = /^(\d{2})-(\d{2})-(\d{4}) (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/;
 // A day of the indicative schedule: "12-06-2026".
 const SCHEDULED = /^(\d{2})-(\d{2})-(20\d{2})$/;
+// The route above the history, which ends with the country: "Shipment Summary From: Shekou Pt Melbourne Australia".
+const TO_AUSTRALIA = /^Shipment Summary From: \S.{0,200} Australia$/;
 // A scan under its day: "20:35 Shipment info received", or "N/A" for a scan without a time.
 const SCAN = /^(?:([01]\d|2[0-3]):([0-5]\d)|N\/A) (.{1,300})$/;
 // The courier's line under "Website to track": "ALLIED:".
@@ -139,6 +141,7 @@ export function parseTla(body: string, raw: string): CarrierResult {
       reason: 'listed', deliveryCarrier: handoff.delivery_carrier, deliveryTrackingNumber: handoff.delivery_tracking_number,
     });
   }
+  const route = $('h3').toArray().map((heading) => clean($(heading).parent().text(), 300));
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   // A day the scans have passed is stale.
@@ -150,6 +153,7 @@ export function parseTla(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: scheduled && scheduled >= newest.local_time!.slice(0, 10) ? scheduled : null,
+    ...(route.some((line) => TO_AUSTRALIA.test(line)) ? { destination_country: 'AU' } : {}),
     ...handoff,
     events,
   };

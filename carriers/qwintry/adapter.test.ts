@@ -93,12 +93,9 @@ describe('Qwintry HTTP adapter', () => {
       { local_time: '2026-07-25T21:29:16', location: 'Примерск', description: 'Arrival scan: Примерск [ZZ1]', provider_code: 'arrival_scan', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
     expect(result.events!.find((event) => event.provider_code === 'departure_scan' && event.location === 'Newark, Delaware, US')).toBeDefined();
-    // DPD is linked by its home page: the number shown has to be one DPD Russia writes.
-    expect(result).toMatchObject({ delivery_carrier: 'dpd-ru', delivery_tracking_number: '00000000001' });
-    expect(deliveryHandoff('qwintry', IN_TRANSIT, result)).toEqual({ carrier: 'dpd-ru', number: '00000000001', basis: 'partner' });
-    const other = parseQwintry(fixture('in-transit').replace('tracking number: 00000000001', 'tracking number: 0000001'), IN_TRANSIT);
-    expect(other).not.toHaveProperty('delivery_carrier');
-    expect(other).not.toHaveProperty('delivery_tracking_number');
+    // The page already lists DPD Russia's scans: it names DPD, but nothing is handed off.
+    expect(result).not.toHaveProperty('delivery_carrier');
+    expect(result).not.toHaveProperty('delivery_tracking_number');
     // A scan already names the destination.
     expect(result).not.toHaveProperty('receiver_address');
     // Before the first planned day, the notice to the recipient gives one.
@@ -265,15 +262,7 @@ describe('Qwintry HTTP adapter', () => {
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'qwintry' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'qwintry', source: 'qwintry', result: { current_stage: 'in_transit' } });
     await expect(tracker.track({ number: IN_TRANSIT }, { budgetMs: 3000 })).resolves.toMatchObject({ carrier: 'qwintry', source: 'qwintry' });
-    // DPD Russia is asked for the number handed to it; Qwintry's own number goes to Qwintry alone.
-    const [own, onward] = [true, false].map((qwintry) => fetcher.mock.calls.filter(([url]) => String(url).startsWith(QWINTRY_TRACKING) === qwintry));
-    expect(own).toHaveLength(2);
-    expect(onward!.length).toBeGreaterThan(0);
-    for (const [url, init] of onward!) {
-      expect(String(url)).toMatch(/^https:\/\/mydpd\.dpd\.(?:kz|by)\//);
-      expect(String(init?.body)).toContain('orderNum=00000000001');
-      expect(`${String(url)} ${String(init?.body)}`).not.toContain(IN_TRANSIT);
-    }
+    expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(QWINTRY_TRACKING))).toBe(true);
     expect(detectCarrierMatch(IN_TRANSIT)).toMatchObject({ carrier: 'qwintry', confidence: 'high' });
     expect(parseTrackingInput(`https://logistics.qwintry.com/track?tracking=${IN_TRANSIT}`)).toMatchObject({ trackingNumber: IN_TRANSIT, carrier: 'qwintry' });
   });

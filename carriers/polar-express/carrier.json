@@ -34,9 +34,7 @@
     "weight",
     "service_name",
     "signed_by",
-    "receiver_address",
-    "delivery_partner",
-    "delivery_tracking_number"
+    "receiver_address"
   ],
   "portal": {
     "url": "https://the-tracking.com/{trackingNumber}/",
@@ -67,11 +65,11 @@
       "destination_town",
       "receiver",
       "recipient_address",
-      "signatory",
-      "partner_tracking_number"
+      "signatory"
     ],
     "discarded": [
-      "ship_date"
+      "ship_date",
+      "partner_tracking_number"
     ],
     "unavailable": [
       "offset_timestamps",

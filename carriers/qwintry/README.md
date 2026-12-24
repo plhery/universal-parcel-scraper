@@ -39,9 +39,9 @@ delivery service takes over. Tracked through the lookup its tracking page makes.
   recipient's address unless a scan names it.
 - Once the parcel is booked with a local carrier, a notice names it and its number and links
   its tracker. The hand-off is set only when that link is CDEK's or Russian Post's tracker and
-  carries the number shown. DPD's link is its home page, so its hand-off needs a number DPD Russia
-  writes. IML is not in the catalog, and Boxberry, now Yandex Delivery, has no link rule for its
-  old tracker, so their notices give none.
+  carries the number shown. DPD Russia's scans are already on the page, to the second, and its own
+  tracker gives them by day alone, so asking it would list them twice. IML is not in the catalog,
+  and Boxberry, now Yandex Delivery, has no link rule for its old tracker. Their notices give none.
 - Phone numbers are removed from scans. The delivery type, a bare `courier` in the pages seen,
   the batch and the delivery time in days are not kept.
 

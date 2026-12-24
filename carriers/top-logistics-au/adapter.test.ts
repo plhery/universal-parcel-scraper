@@ -94,6 +94,13 @@ describe('Top Logistics Australia replies', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('gives Australia as the destination only when the route ends there', () => {
+    const country = /(<span class="willDo">Melbourne<\/span><\/span>\s*)Australia/;
+    expect(parseTla(DELIVERED, SAMPLE)).toMatchObject({ destination_country: 'AU' });
+    expect(parseTla(DELIVERED.replace(country, '$1'), SAMPLE)).not.toHaveProperty('destination_country');
+    expect(parseTla(DELIVERED.replace(country, '$1New Zealand'), SAMPLE)).not.toHaveProperty('destination_country');
+  });
+
   it('takes the delivery day of the indicative schedule as the estimate until the delivery or a later scan', () => {
     const schedule = (delivery: string) => `<table id="indicative"><thead><tr><th></th><th>Departure</th><th>Arrival to Australia</th><th>Delivery Complete</th></tr></thead>
       <tbody><tr><td>SEA FREIGHT</td><td>22-05-2026</td><td>07-06-2026</td><td>${delivery}</td></tr></tbody></table>`;

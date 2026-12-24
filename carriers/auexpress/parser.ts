@@ -4,8 +4,9 @@
  * answers one shipment: `Code`, 0 when the page draws it; its order number (`OrderId`), departure date, origin,
  * destination, weight, ID upload, service, transfer number (`TransferOrderId`) and duration; and its rows (`TrackList`:
  * `StatusTime`, `Location`, `StatusDetail`, which the page draws as HTML when it is a link), newest first. The rows, the
- * service, the domestic courier (`TransferVendor`) with its number, the origin's country and the destination are read.
- * China Post's rows follow the firm's own, and their sentences name the courier, the signer and the pickup point.
+ * service, the domestic courier's number, the origin's country and the destination are read. China Post's rows follow
+ * the firm's own, and their sentences name the courier, the signer and the pickup point. China Post itself
+ * (`TransferVendor`) is not named as the partner: all its rows are here, and asking it would list them twice.
  *
  * The service answers a number it does not hold in one of two ways, by the number's layout. Twelve digits, or two
  * letters and eleven digits, get HTTP 400 with `Code` 1, no rows and the warning "Shipment Order does not exist.".
@@ -35,8 +36,6 @@ const MISSING_ORDER = /^Shipment Order does not exist\.?$/i;
 const MISSING_ROW = /^(?:Order does not exist\.?|运单不存在。?)$/i;
 // A row the page draws as HTML, as its script tests it.
 const LINK = /^<a.*http/i;
-// A town in mainland China, as "广东省-珠海市" names it.
-const CHINA = /^\p{Script=Han}{2,}(?:省|市|自治区)-/u;
 // No wording of the firm's own has been seen: rows take the shared wording rules alone.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
@@ -134,10 +133,10 @@ export function parseAuExpressReply(body: string, raw: string, status = 200): Ca
     // The page writes "Australia" after every origin.
     ...(text(reply.Origin, 80) ? { origin_country: 'AU' } : {}),
     ...(/\p{L}{2}/u.test(service) ? { service_name: service } : {}),
+    // A province and a town, "广东省-珠海市". No country beside it: with China, the courier's number, whose layout Yunda
+    // shares, would be taken for Yunda's.
     ...(/\p{L}{2}/u.test(destination) ? { receiver_address: destination } : {}),
-    ...(CHINA.test(destination) ? { destination_country: 'CN' } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
-    ...(onward && text(reply.TransferVendor, 40) === '中国邮政' ? { delivery_carrier: 'china-post' } : {}),
     ...relayedFields(events, stage),
     events,
   };

@@ -29,7 +29,8 @@
     "history",
     "delivery_partner",
     "delivery_tracking_number",
-    "eta"
+    "eta",
+    "destination_country"
   ],
   "portal": {
     "url": "https://toplogistics.com.au/?s={trackingNumber}",
@@ -42,6 +43,7 @@
       "scan_times",
       "vessel",
       "summary_route",
+      "destination_country",
       "eta",
       "delivery_partner",
       "delivery_tracking_number"
@@ -53,7 +55,8 @@
       "vessel",
       "delivery_partner",
       "delivery_tracking_number",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "discarded": [
       "summary_route",

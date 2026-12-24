@@ -15,8 +15,9 @@ export const ZHENNA_MAX_BYTES = RTB56_MAX_BYTES;
 // ZN and twelve digits, the one layout seen.
 const NUMBER = /^ZN\d{12}$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
-// GOFO's delivered row ends with where the parcel was left, as in "Delivered, Door/Yard."
-const LEFT_AT = /^Delivered, (?!signed\b)([^.,]{2,60})(?:\.|$)/i;
+// GOFO's delivered row ends with where the parcel was left, as in "Delivered, Door/Yard.", not with who fetched it or
+// whom it went to.
+const LEFT_AT = /^Delivered, (?!signed\b|individual picked up|to )([^.,]{2,60})(?:\.|$)/i;
 
 /** A Zhenna waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeZhennaNumber(raw: string): string {

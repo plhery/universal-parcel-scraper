@@ -3,5 +3,6 @@
   "Duration": "The days the shipment has been under way, counted by the service: no field holds them.",
   "ReturnResult": "The service's own word on whether the lookup worked.",
   "TrackList[].id_OrderStatus": "The service's own number for the row's status, whose meaning neither the reply nor the page gives: the row's wording is read.",
+  "TransferVendor": "China Post, whose rows are all here: asking it would list them twice.",
   "Weight": "A weight without a unit."
 }

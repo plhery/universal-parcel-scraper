@@ -87,7 +87,8 @@ describe('Zhenna Supply Chain tracking lookup', () => {
     const result = parseZhenna(fixture('delivered'), NUMBER);
     expect(result.delivery_note).toBe('Door/Yard');
     expect(viewerText(result)).not.toContain('Door/Yard');
-    for (const [wording, left] of [['Delivered, Mail Room.', 'Mail Room'], ['Delivered, signed by Synthetic Signer.', undefined], ['Delivered.', undefined]] as const) {
+    for (const [wording, left] of [['Delivered, Mail Room.', 'Mail Room'], ['Delivered, signed by Synthetic Signer.', undefined], ['Delivered.', undefined],
+      ['Delivered, Individual Picked Up at Post Office.', undefined], ['Delivered, To Agent for Final Delivery.', undefined]] as const) {
       expect(parseZhenna(changed((item) => { item.details[0]!.track_description_en = wording; }), NUMBER).delivery_note, wording).toBe(left);
     }
     const returned = parseZhenna(changed((item) => { item.details[0]!.track_description_en = 'Out for Delivery'; }), NUMBER);

@@ -74,7 +74,7 @@ The recipient's office is the pickup point while the order waits there and once 
 site's reply gives that office no name, so its address stands alone. The office's country, or the
 address's in the site's reply, is the destination. The sender's address and office,
 the offices' phones, hours and coordinates and payments are not read. The site's reply gives no
-pickup code; its weight and notes are not read either.
+pickup code, and its weight is not read either.
 
 While the order is on its way, the expected delivery is the slot agreed with the recipient for the
 courier, on the recipient's clock (the newest scan's city's when the reply names no office), or else the

@@ -33,6 +33,8 @@ Australian delivery carriers. Its site is toplogistics.com.au.
   the same number.
 - Until the delivery, the day the indicative schedule gives under "Delivery Complete" is the estimate,
   unless a scan is dated after it. The schedule's other days are the shipment's.
+- The route above the history ends with the country, read as the destination country. Its towns are the
+  freight's ports, which are no scans.
 - The page's script holds the recipient's postcode to check an enquiry. It is never read.
 
 ## Limitations

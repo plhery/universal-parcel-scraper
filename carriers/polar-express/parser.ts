@@ -1,4 +1,4 @@
-import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -26,8 +26,6 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 const TITLE = /^(?:\[[A-Z][A-Z0-9 ]{0,20}\]\s*)?(.*)$/;
 // Emirates Post's delivery names whoever took the parcel after it.
 const RECEIVER = /\s*-\s*Received\s+by\s*:\s*(.*)$/i;
-// The number Emirates Post gives a parcel it carries on by EMS.
-const EMIRATES = /^E[A-Z]\d{9}AE$/;
 const WEIGHT = /^(\d{1,4}(?:\.\d{1,3})?) kg\.?$/;
 const MAX_TIMELINE_CHARS = 200_000;
 const MAX_ROWS = 300;
@@ -153,8 +151,8 @@ function countryOf(name: string): string | null {
 
 /**
  * Reads the-tracking.com's page for one number: the parcel information table and the travel
- * history its script draws. Rows keep their wall clock, as the page gives no zone. A partner's
- * number is read only for Emirates Post, and only while the page has none of the post's rows.
+ * history its script draws. Rows keep their wall clock, as the page gives no zone; the
+ * partners' numbers stay behind.
  */
 export function parsePolarExpress(html: string, number: string): CarrierResult {
   if (CHALLENGE.test(html)) throw new ChallengeError(PROVIDER, 'the-tracking.com returned a verification page');
@@ -201,9 +199,6 @@ export function parsePolarExpress(html: string, number: string): CarrierResult {
   const destination = country && country !== '--' ? countryOf(country) : null;
   const weight = WEIGHT.exec(fields.get('Weight (kg)') ?? '');
   const service = fields.get('Service type') ?? '';
-  const ems = normalizeTrackingNumber(fields.get('EMS tracking number') ?? '');
-  // A partner's row names its place, Polar Express's own never does.
-  const onward = EMIRATES.test(ems) && isValidS10TrackingNumber(ems) && !events.some((event) => event.location);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -216,7 +211,6 @@ export function parsePolarExpress(html: string, number: string): CarrierResult {
     ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     ...(weight && Number(weight[1]) > 0 ? { weight_kg: Number(weight[1]) } : {}),
     ...(service && service !== '--' ? { service_name: service } : {}),
-    ...(onward ? { delivery_carrier: 'emirates-post', delivery_tracking_number: ems } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
