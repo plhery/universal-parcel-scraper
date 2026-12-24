@@ -23,6 +23,7 @@ const column = (head: string) => COLUMNS.indexOf(head);
 const SERVICE = column('Servicio');
 const CODE = column('Código de Envío');
 const OFFICE = column('Oficina de Destino');
+const ADDRESSEE = column('Destinatario');
 const ENTERED = column('Fecha de Entrada');
 const STATUS = column('Estatus');
 const ADDRESS = column('Direccion');
@@ -70,7 +71,7 @@ function dayOf(text: string): string | undefined {
  * A record holds one status, not a history. A search that finds nothing gets
  * a warning that the code is wrong or has not entered the country, which does
  * not repeat the code: the request that posted it binds the answer to it.
- * The weight has no unit, and the addressee and the monitor are not read.
+ * The weight has no unit, and it and the monitor are not read.
  */
 export function parseInposdom(html: string, rawNumber: string): CarrierResult {
   const number = normalizeInposdomNumber(rawNumber);
@@ -112,6 +113,7 @@ export function parseInposdom(html: string, rawNumber: string): CarrierResult {
   const office = cell(OFFICE, 80);
   const address = cell(ADDRESS, 200);
   const service = cell(SERVICE, 80);
+  const addressee = cell(ADDRESSEE);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -120,6 +122,7 @@ export function parseInposdom(html: string, rawNumber: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     destination_country: 'DO',
+    ...(addressee ? { receiver_name: addressee } : {}),
     // The destination office is where the item waits once its status says it is ready for collection.
     ...(staged?.stage === 'ready_for_pickup' && office ? { pickup_point: [office, address].filter(Boolean).join('\n') } : {}),
     // The record gives the current status and the entry date, not the item's scans.

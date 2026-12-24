@@ -26,8 +26,8 @@ asked; another record alone, or several for it, is inconclusive. It reads the en
 scan, `Entrada`, the day the item entered the country, and the status as the current status
 without a date. The answer is marked `summary_only`, so a lookup asks the fallbacks for the
 item's scans. The service is the service name; the destination office and its address become
-the pickup point once the status says the item is ready for collection. The addressee, the
-weight, which carries no unit, and the monitor field are left out.
+the pickup point once the status says the item is ready for collection. The addressee is the
+recipient. The weight, which carries no unit, and the monitor field are left out.
 
 A code it holds no record for gets a warning that the code is wrong or has not entered the
 Dominican Republic, which does not repeat the code. It is read as not found because the reply

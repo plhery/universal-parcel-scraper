@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, INPOSDOM_FORM, INPOSDOM_SEARCH, InposdomTracker } from './adapter.js';
 import { normalizeInposdomNumber, parseInposdom } from './parser.js';
 import { inposdomStage } from './status.js';
@@ -44,14 +45,15 @@ describe('INPOSDOM tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the sample\'s status and its entry day, without the addressee, the weight or a clock', () => {
+  it('reads the sample\'s status and its entry day and the addressee, without the weight or a clock', () => {
     const result = parseInposdom(page('processing'), ITEM);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'PROCESANDO EN LA SEDE CENTRAL', last_update: null, expected_delivery: null,
-      service_name: 'BULTO POSTAL', destination_country: 'DO', summary_only: true, events: [
+      service_name: 'BULTO POSTAL', destination_country: 'DO', receiver_name: 'RECIPIENT NAME', summary_only: true, events: [
         { local_time: '2025-07-01', description: 'Entrada', stage: 'in_transit', stage_source: 'carrier_map' },
       ] });
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT NAME|0\.25|Ninguno/);
+    expect(JSON.stringify(result)).not.toMatch(/0\.25|Ninguno/);
+    expect(viewerText(result)).not.toMatch(/RECIPIENT/);
   });
 
   it('names the destination office as the pickup point once the status says the item is ready there', () => {

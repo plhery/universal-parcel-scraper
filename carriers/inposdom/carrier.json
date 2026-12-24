@@ -49,11 +49,11 @@
       "scan_times",
       "service_name",
       "delivery_office",
-      "office_addresses"
+      "office_addresses",
+      "recipient_name"
     ],
     "discarded": [
       "weight",
-      "recipient_name",
       "remarks"
     ],
     "unavailable": [
