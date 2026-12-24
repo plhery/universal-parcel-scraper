@@ -79,7 +79,7 @@ describe('HR Parcel HTTP adapter', () => {
 
   it('reads the size of an only parcel and the recipient\'s town', () => {
     const result = parseHrParcel(changed('delivered', (body) => {
-      Object.assign((body.response as { ShipmentData: object }).ShipmentData, { WeightKg: 0, DimXcm: 30, DimYcm: 20, DimZcm: 10 });
+      Object.assign((body.response as unknown as { ShipmentData: object }).ShipmentData, { WeightKg: 0, DimXcm: 30, DimYcm: 20, DimZcm: 10 });
       (body.shipment as { recipient: object }).recipient = { town: 'Borgo Esempio (RM)', province: 'RM' };
     }), DELIVERED);
     expect(result).toMatchObject({ dimensions_text: '30 × 20 × 10 cm', receiver_address: 'Borgo Esempio (RM)' });

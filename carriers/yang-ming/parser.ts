@@ -92,7 +92,7 @@ function routeZones(item: Row): Map<string, string> {
 }
 
 /** What a bill says of its cargo: where it is received, where it goes and its gross weight. */
-export type YangMingCargo = Pick<CarrierResult, 'origin_country' | 'destination_country' | 'weight_kg'>;
+export type YangMingCargo = Pick<CarrierResult, 'destination_country' | 'weight_kg'> & { origin_country?: string };
 
 function cargoOf(item: Row): YangMingCargo {
   const basic = isRecord(item.basicInfo) ? item.basicInfo : {};
