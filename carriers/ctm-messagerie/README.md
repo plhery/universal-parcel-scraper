@@ -18,7 +18,7 @@ and time, its French status and the agency that wrote it.
 
 - The result must name the number asked.
 - A row's time is Morocco's wall clock without an offset, and is kept as `local_time`.
-- The recipient's name and town and the date of dispatch are not read. The page also carries
+- The recipient's name and town are read; the date of dispatch is not. The page also carries
   commented-out sample rows, which are not history.
 - Only the page's alert that no parcel matches the search is not found. It mentions parcels sent in
   the last 60 days, but the tracker answers older ones. A block page is a challenge, and any other

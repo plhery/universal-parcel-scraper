@@ -42,12 +42,12 @@
       "status",
       "history",
       "location",
-      "scan_times"
-    ],
-    "discarded": [
-      "ship_date",
+      "scan_times",
       "recipient_name",
       "destination_city"
+    ],
+    "discarded": [
+      "ship_date"
     ],
     "unavailable": [
       "eta",

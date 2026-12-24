@@ -73,7 +73,7 @@ function row(block: string): CarrierEvent {
  * town, and a history of rows, newest first, each with its wall clock in Morocco, its status
  * and the agency that wrote it. A number it holds no parcel under gets an alert instead.
  *
- * The recipient's name is never read. The page's commented-out sample rows are not history.
+ * The page's commented-out sample rows are not history.
  */
 export function parseCtm(body: string, raw: string): CarrierResult {
   const number = normalizeCtmNumber(raw);
@@ -103,6 +103,8 @@ export function parseCtm(body: string, raw: string): CarrierResult {
   if (!newest) return invalid('CTM Messagerie returned a parcel without history');
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const recipient = fields.get('nom du destinataire');
+  const town = fields.get('ville du destinataire');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -110,6 +112,8 @@ export function parseCtm(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

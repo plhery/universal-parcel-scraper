@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CTM_LOOKUP } from './adapter.js';
 import { normalizeCtmNumber, parseCtm } from './parser.js';
 import { statusMap } from './status.js';
@@ -70,13 +71,15 @@ describe('CTM Messagerie replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Livré - Conforme',
       last_update: null, last_update_local: '2024-08-17T10:42:00', expected_delivery: null,
+      receiver_name: 'RECIPIENT NAME', receiver_address: 'MARRAKECH',
       events: [
         { local_time: '2024-08-17T10:42:00', description: 'Livré - Conforme', location: 'Marrakech', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2024-08-17T10:42:00', description: 'Expédié - Expédition conforme', location: 'Siège -centre de tri', stage: 'in_transit', stage_source: 'carrier_map' },
       ],
     });
-    // The recipient's name is never read, and the commented-out sample rows are not history.
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|2018|16h15/);
+    expect(viewerText(result)).not.toMatch(/RECIPIENT|MARRAKECH/);
+    // The commented-out sample rows are not history.
+    expect(JSON.stringify(result)).not.toMatch(/2018|16h15/);
   });
 
   it('reads a result for another number as an open answer', () => {
