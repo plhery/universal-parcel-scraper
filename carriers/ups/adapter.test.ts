@@ -784,6 +784,18 @@ describe('UPS structured response', () => {
     expect(read(`${documents} / Resolved`, 'EU')).not.toHaveProperty('recipient_action');
   });
 
+  it('stops for an apartment number UPS is still trying to get, and at customs while it has yet to reach the customer', () => {
+    const read = (code: string, description: string) => parseUPSTrackingResponse(withScans([
+      scan('WH', 'Warehouse Scan', '20260808 04:20:00'), scan(code, description, '20260807 13:10:00'), scan('IP', 'Import Scan', '20260807 10:30:00'),
+    ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY);
+    expect(read('A8', "The apartment number is either missing or incorrect. This may delay delivery. We're attempting to update the address."))
+      .toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(read('A8', "We've corrected the apartment number, and the package is on its way to the updated address.")).toMatchObject({ current_stage: 'in_transit' });
+    const waiting = read('EU', "We'll contact the sender or receiver about this delivery.");
+    expect(waiting).toMatchObject({ current_stage: 'customs', current_stage_source: 'carrier_map' });
+    expect(waiting.events?.map((event) => event.stage)).toEqual(['customs', 'customs', 'in_transit']);
+  });
+
   it("reads the sender's request to have the parcel back, which UPS first lists without a code, as its return", () => {
     const result = parseUPSTrackingResponse(withScans([
       scan('AR', 'Arrived at Facility', '20260808 10:00:00'),

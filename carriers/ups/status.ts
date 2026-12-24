@@ -337,6 +337,11 @@ const PROCESSING_DELAY = /^a ups processing error has delayed delivery\b/i;
 
 // UPS's published words for a refusal or a lost label, under codes its scans reuse for an arrival (AR) or a facility (DS).
 const REFUSED_OR_UNLABELLED = /\brefused this delivery\b|\baddress label is missing or illegible\b/i;
+// The postal code (AL) or apartment number (A8) UPS found wrong and is still trying to get: the delivery waits on it, as under AE.
+const ADDRESS_AWAITED = /\b(?:missing|incorrect)\b.*\battempting to update\b/i;
+// EU's wait for the customer's documents, told by its second sentence alone: the parcel stays at customs, days of
+// warehouse scans long, until UPS has reached them.
+const CUSTOMER_TO_BE_REACHED = /^we(?:['’]|&#39;)ll contact the sender or receiver about this delivery\b/i;
 // UPS's later scan once it has corrected an address, as it words it under A8: the parcel goes on there.
 const ADDRESS_CORRECTED = /\bcorrected the\b.*\bupdated address\b/i;
 
@@ -360,6 +365,8 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
     return CUSTOMS_CONTACT.test(text) ? 'customs' : undefined;
   }
   if (normalized === 'EU' && DOCUMENTS_RECEIVED.test(description.trim())) return 'in_transit';
+  if (normalized === 'EU' && CUSTOMER_TO_BE_REACHED.test(description.trim())) return 'customs';
+  if ((normalized === 'AL' || normalized === 'A8') && ADDRESS_AWAITED.test(description)) return 'exception';
   if (normalized === 'VM' && HELD_FOR_PICKUP.test(description.trim())) return 'ready_for_pickup';
   if ((normalized === 'AR' || normalized === 'DS') && REFUSED_OR_UNLABELLED.test(description)) return 'exception';
   const stage = ACTIVITY_STAGES.get(normalized);
