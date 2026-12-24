@@ -158,7 +158,7 @@ function driverOf(tracking: XmlNode): Pick<CarrierResult, 'courier_name'> {
 /** Every parcel of a shipment of several, when the order lists as many as it counts, this one among them. */
 function shipmentOf(order: XmlNode, number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
   const shipment = spare(order, 'MPSID', 40);
-  const pieces = spare(order, 'ParcelNoList', 5000).match(/\b\d{14}\b/g) ?? [];
+  const pieces: string[] = spare(order, 'ParcelNoList', 5000).match(/\b\d{14}\b/g) ?? [];
   return shipment && pieces.length > 1 && pieces.length === Number(spare(order, 'Collis', 8)) && pieces.includes(number)
     ? { shipment_number: shipment, piece_numbers: pieces } : {};
 }
