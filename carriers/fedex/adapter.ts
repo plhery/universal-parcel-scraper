@@ -59,8 +59,9 @@ import { fedexDateRequest, fedexScanStage, fedexStage, fedexStartsReturn, fedexS
  * Response shape provenance: the page bundle's package model (`trackingNbr`,
  * `keyStatus`/`keyStatusCD`, `scanEventList` items with
  * `date`/`time`/`gmtOffset`/`scanLocation`/`status`/`statusCD`/`scanDetails`,
- * the hold location's `halCmpnyName`/`halAddress`, and the delivery window's
- * `estDelTimeWindow` `estDelTmWindowStart`/`estDelTmWindowEnd`).
+ * the hold location's `halCmpnyName`/`halAddress`, the delivery window's
+ * `estDelTimeWindow` `estDelTmWindowStart`/`estDelTmWindowEnd`, and the "shipment facts"
+ * `serviceDesc`, `pkgKgsWgt`/`totalKgsWgt`, `totalPieces`, `dimensions`, `delToDesc` and `shipperCmpnyName`).
  */
 const TRACKING_BASE = 'https://www.fedex.com/fedextrack/';
 const TRACK_API = 'https://api.fedex.com/track/v2/shipments';
@@ -492,6 +493,13 @@ interface FedExShipment {
   receiverAddress: string;
   destination: string | null;
   signedBy: string;
+  /** Where the parcel was handed over, as FedEx words it: "Receptionist/Front Desk". */
+  handedAt: string;
+  /** The company that sent the parcel. */
+  sender: string;
+  service: string;
+  weightKg: number | null;
+  dimensions: string | null;
   /** The carrier FedEx names for the last leg, with its number. */
   partner?: { carrier: string; number: string } | undefined;
 }
@@ -644,11 +652,58 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     ...(shipment.receiverAddress ? { receiver_address: shipment.receiverAddress } : {}),
     ...(shipment.destination ? { destination_country: shipment.destination } : {}),
     ...(delivered && shipment.signedBy ? { signed_by: shipment.signedBy } : {}),
+    ...(delivered && shipment.handedAt ? { delivery_note: shipment.handedAt } : {}),
+    ...(shipment.sender ? { sender_name: shipment.sender } : {}),
+    ...(shipment.service ? { service_name: shipment.service } : {}),
+    ...(shipment.weightKg ? { weight_kg: shipment.weightKg } : {}),
+    ...(shipment.dimensions ? { dimensions_text: shipment.dimensions } : {}),
     ...(shipment.partner ? { delivery_carrier: shipment.partner.carrier, delivery_tracking_number: shipment.partner.number }
       : postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     ...(trimmed.length === 0 ? { summary_only: true } : {}),
     events: trimmed,
   };
+}
+
+/** Where the parcel was handed over, in FedEx's words; none for "Other", which names no place. */
+function handedAt(value: unknown): string {
+  const place = clean(value, 120);
+  return /^other$/i.test(place) ? '' : place;
+}
+
+function kilograms(value: unknown, factor = 1): number | null {
+  const amount = Number(cleanScalar(value, 16) || NaN) * factor;
+  return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 1000) / 1000 : null;
+}
+
+function measured(sides: readonly unknown[], unit: string): string | null {
+  const lengths = sides.map((side) => Number(cleanScalar(side, 16) || NaN));
+  return ['cm', 'in'].includes(unit) && lengths.length === 3 && lengths.every((side) => Number.isFinite(side) && side > 0)
+    ? `${lengths.join(' × ')} ${unit}` : null;
+}
+
+/** The parcel's own weight. The shipment's total stands for it only when the shipment is that one parcel. */
+function pageWeight(shipment: JsonObject): number | null {
+  const alone = !(Number(cleanScalar(shipment.totalPieces, 8)) > 1);
+  return kilograms(shipment.pkgKgsWgt) ?? (alone ? kilograms(shipment.totalKgsWgt) : null);
+}
+
+/** The page's "20x14x14 in.". */
+function pageDimensions(value: unknown): string | null {
+  const [, sides = '', unit = ''] = /^([\d.]+(?:\s*x\s*[\d.]+){2})\s*(in|cm)\b\.?$/i.exec(clean(value, 60)) ?? [];
+  return measured(sides.split(/\s*x\s*/i), unit.toLowerCase());
+}
+
+/** The API lists a weight and a size per unit it knows, kilograms and centimetres or pounds and inches: the metric one, else the first. */
+function apiWeight(value: unknown): number | null {
+  const weights = Array.isArray(value) ? value.filter(isRecord) : [];
+  const unit = (entry: JsonObject) => cleanScalar(entry.unit, 8).toUpperCase();
+  return kilograms(weights.find((entry) => unit(entry) === 'KG')?.value) ?? kilograms(weights.find((entry) => unit(entry) === 'LB')?.value, 0.45359237);
+}
+
+function apiDimensions(value: unknown): string | null {
+  const sizes = (Array.isArray(value) ? value.filter(isRecord) : [])
+    .map((size) => measured([size.length, size.width, size.height], cleanScalar(size.units, 8).toLowerCase())).filter(Boolean);
+  return sizes.find((size) => size?.endsWith('cm')) ?? sizes[0] ?? null;
 }
 
 /** The structured answer of the tracking page's own API call. */
@@ -706,7 +761,14 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     receiverAddress: recipientAddress(shipment.recipientAddress, shipment.recipientCity),
     destination: countryCode(shipment.recipientCntryCD) ?? countryCode(isRecord(shipment.recipientAddress) ? shipment.recipientAddress.countryCode : null),
     signedBy: clean(shipment.receivedByNm, 160),
-    partner: namedPartner(shipment.lastMileOptimizationInformation),
+    handedAt: handedAt(shipment.delToDesc),
+    // A shipper can ask FedEx to hide its name.
+    sender: shipment.maskShipper === true ? '' : clean(shipment.shipperCmpnyName, 160),
+    service: clean(shipment.serviceDesc, 80),
+    weightKg: pageWeight(shipment),
+    dimensions: pageDimensions(shipment.dimensions),
+    partner: namedPartner(shipment.lastMileOptimizationInformation)
+      ?? namedPartner(isRecord(shipment.additionalInformation) ? shipment.additionalInformation.lastMileOptimizationInformation : undefined),
   }, number);
 }
 
@@ -754,8 +816,8 @@ function apiEstimate(result: JsonObject): Estimate {
 /**
  * The official Track API's answer (`POST /track/v1/trackingnumbers`). It reads
  * the scans, the latest status, the delivery dates, the hold location, the
- * recipient or else the address delivered to, and who signed; the shipper, package and
- * service blocks are never read.
+ * recipient or else the address delivered to, who signed and where, the sending company,
+ * the service, and the parcel's weight and size.
  */
 export function parseFedExApiResponse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeFedExTrackingNumber(trackingNumber);
@@ -794,6 +856,10 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
   const recipient: JsonObject = isRecord(result.recipientInformation) ? result.recipientInformation : {};
   const contact: JsonObject = isRecord(recipient.contact) ? recipient.contact : {};
   const delivery: JsonObject = isRecord(result.deliveryDetails) ? result.deliveryDetails : {};
+  const shipperBlock: JsonObject = isRecord(result.shipperInformation) ? result.shipperInformation : {};
+  const shipper: JsonObject = isRecord(shipperBlock.contact) ? shipperBlock.contact : {};
+  const packageBlock: JsonObject = isRecord(result.packageDetails) ? result.packageDetails : {};
+  const size: JsonObject = isRecord(packageBlock.weightAndDimensions) ? packageBlock.weightAndDimensions : {};
   return shipmentResult({
     scans: scans.slice(0, MAX_EVENTS_TO_INSPECT).map((raw) => ({
       description: scanDescription(clean(raw.eventDescription), clean(raw.exceptionDescription)),
@@ -813,6 +879,11 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
     receiverAddress: recipientAddress(recipient.address) || recipientAddress(delivery.actualDeliveryAddress),
     destination: countryCode(isRecord(recipient.address) ? recipient.address.countryCode : null),
     signedBy: clean(delivery.signedByName, 160) || clean(delivery.receivedByName, 160),
+    handedAt: handedAt(delivery.locationDescription),
+    sender: clean(shipper.companyName, 160),
+    service: clean(isRecord(result.serviceDetail) ? result.serviceDetail.description : undefined, 80),
+    weightKg: apiWeight(size.weight),
+    dimensions: apiDimensions(size.dimensions),
   }, number);
 }
 

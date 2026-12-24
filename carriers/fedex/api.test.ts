@@ -7,7 +7,7 @@ import { FEDEX_API_URL, fedexApiCredentials, type FedExApiCredentials } from './
 
 // 999999999999 and 999999999998 are made-up numbers in FedEx's published
 // format, and the keys and token below are placeholders. The fixture carries
-// PRIVATE … values where FedEx returns recipient, shipper and package details.
+// PRIVATE … values where FedEx returns recipient and shipper details.
 const DELIVERED_NUMBER = '999999999999';
 const OTHER_NUMBER = '999999999998';
 const CREDENTIALS: FedExApiCredentials = { key: 'test-api-key', secret: 'test-secret-key', url: FEDEX_API_URL };
@@ -106,11 +106,26 @@ describe('FedEx official API reply', () => {
     expect(result).toMatchObject({ signed_by: 'JANE EXAMPLE', receiver_address: '1 EXAMPLE STREET\nEXAMPLE TOWN, TX 99999' });
   });
 
-  it('keeps the shipper, package and service details out of the result', () => {
-    const serialized = JSON.stringify(parseFedExApiResponse(apiFixture(), DELIVERED_NUMBER));
-    for (const value of ['PRIVATE SHIPPER', 'PRIVATE PHONE', 'INTERNATIONAL_PRIORITY', 'International Priority', 'weight', 'dimensions']) {
-      expect(serialized).not.toContain(value);
-    }
+  it('keeps the person at the shipper, telephones and the service code out of the result', () => {
+    const serialized = JSON.stringify(parseFedExApiResponse(apiFixture((shipment) => {
+      (shipment.shipperInformation as { contact: Record<string, unknown> }).contact.companyName = '';
+    }), DELIVERED_NUMBER));
+    for (const value of ['PRIVATE SHIPPER', 'PRIVATE PHONE', 'INTERNATIONAL_PRIORITY']) expect(serialized).not.toContain(value);
+  });
+
+  it('reads the weight and size in the metric unit when the API gives both, and where the parcel was handed over', () => {
+    const read = (weight: unknown, dimensions: unknown) => {
+      const result = parseFedExApiResponse(apiFixture((shipment) => {
+        shipment.packageDetails = { weightAndDimensions: { weight, dimensions } };
+        Object.assign(shipment.deliveryDetails as Record<string, unknown>, { locationDescription: 'Receptionist/Front Desk' });
+      }), DELIVERED_NUMBER);
+      expect(result.delivery_note).toBe('Receptionist/Front Desk');
+      return [result.weight_kg, result.dimensions_text];
+    };
+    const inches = { length: 20, width: 14, height: 14, units: 'IN' };
+    expect(read([{ value: '2.0', unit: 'LB' }, { value: '0.9', unit: 'KG' }], [inches, { length: 51, width: 36, height: 36, units: 'CM' }])).toEqual([0.9, '51 × 36 × 36 cm']);
+    expect(read([{ value: '2.0', unit: 'LB' }], [inches])).toEqual([0.907, '20 × 14 × 14 in']);
+    expect(read([{ value: '0.0', unit: 'KG' }], [{ ...inches, height: 0 }])).toEqual([undefined, undefined]);
   });
 
   it('places a scan by its town and its state or province, else its country', () => {
@@ -209,12 +224,13 @@ describe('FedEx official API reply', () => {
     expect(() => parseFedExApiResponse(apiFixture(), OTHER_NUMBER))
       .toThrow(expect.objectContaining({ name: 'SchemaError', message: expect.stringMatching(/^FedEx did not return the requested parcel \(it returned /) }));
     const duplicated = apiFixture();
-    const results = (duplicated.output as { completeTrackResults: { trackResults: unknown[] }[] }).completeTrackResults[0]!.trackResults;
-    results.push(structuredClone(results[0]));
+    const resultsOf = (payload: Record<string, unknown>) => (payload.output as { completeTrackResults: { trackResults: unknown[] }[] }).completeTrackResults[0]!.trackResults;
+    const results = resultsOf(duplicated);
+    results.push(resultsOf(apiFixture())[0]);
     expect(() => parseFedExApiResponse(duplicated, DELIVERED_NUMBER, Date.parse('2026-09-10T00:00:00Z')))
       .toThrow(expect.objectContaining({ name: 'SchemaError', message: 'FedEx returned several shipments for this number' }));
     // A reused number: the shipment a year before is set aside for the one tracked now.
-    results[1] = JSON.parse(JSON.stringify(results[1]).replaceAll('2026-', '2025-'));
+    results[1] = resultsOf(JSON.parse(JSON.stringify(apiFixture()).replaceAll('2026-', '2025-')) as typeof duplicated)[0];
     expect(parseFedExApiResponse(duplicated, DELIVERED_NUMBER, Date.parse('2026-09-10T00:00:00Z')))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     for (const payload of [null, {}, { output: {} }, { errors: [{ code: 'SYSTEM.UNAVAILABLE.EXCEPTION' }] }]) {

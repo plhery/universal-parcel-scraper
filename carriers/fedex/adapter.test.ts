@@ -17,6 +17,7 @@ import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { FEDEX_CODE_STAGE, fedexScanStage, fedexStage, fedexStatus, statusMap } from './status.js';
 import { readInBrowser } from './browser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 vi.mock('./browser.js', () => ({ readInBrowser: vi.fn() }));
 
@@ -577,20 +578,44 @@ describe('FedEx structured response', () => {
     }
   });
 
-  it('keeps the shipper, phone and service blocks out of the result', () => {
+  it('tells the sending company, the service, and the weight and size of the parcel', () => {
+    const read = (change: (shipment: Record<string, unknown>) => void = () => {}) => {
+      const fixture = deliveredFixture() as { output: { packages: Record<string, unknown>[] } };
+      change(fixture.output.packages[0]!);
+      return parseFedExTrackingResponse(fixture, DELIVERED_NUMBER);
+    };
+    expect(read()).toMatchObject({
+      sender_name: 'PRIVATE SHIPPER', service_name: 'FedEx International Priority', weight_kg: 3.5, dimensions_text: '20 × 14 × 14 in',
+    });
+    // The shipment's total is not one parcel's weight, and a shipper can have its name hidden.
+    const piece = read((shipment) => Object.assign(shipment, { totalPieces: '3', dimensions: '0x0x0 in.', maskShipper: true }));
+    for (const field of ['weight_kg', 'dimensions_text', 'sender_name']) expect(piece).not.toHaveProperty(field);
+    expect(read((shipment) => Object.assign(shipment, { totalPieces: '3', pkgKgsWgt: '1.17' })).weight_kg).toBe(1.17);
+  });
+
+  it('tells where a delivered parcel was handed over, and hides it from people it is shared with', () => {
+    const read = (delToDesc: string, fixture = deliveredFixture(), number = DELIVERED_NUMBER) => {
+      Object.assign((fixture as { output: { packages: Record<string, unknown>[] } }).output.packages[0]!, { delToDesc });
+      return parseFedExTrackingResponse(fixture, number);
+    };
+    expect(read('Receptionist/Front Desk').delivery_note).toBe('Receptionist/Front Desk');
+    expect(viewerText(read('Receptionist/Front Desk'))).not.toContain('Receptionist');
+    expect(read('Other')).not.toHaveProperty('delivery_note');
+    expect(read('Residence', inTransitFixture(), IN_TRANSIT_NUMBER)).not.toHaveProperty('delivery_note');
+  });
+
+  it('keeps phone numbers and the service code out of the result', () => {
     const serialized = JSON.stringify(parseFedExTrackingResponse(deliveredFixture(), DELIVERED_NUMBER));
-    for (const value of [
-      'PRIVATE SHIPPER', 'PRIVATE PHONE',
-      'receivedByNm', 'shipperCmpnyName', 'recipientPhoneNbr',
-      'serviceDesc', 'INTERNATIONAL_PRIORITY', 'totalKgsWgt', 'dimensions',
-    ]) {
+    for (const value of ['PRIVATE PHONE', 'receivedByNm', 'shipperCmpnyName', 'recipientPhoneNbr', 'INTERNATIONAL_PRIORITY']) {
       expect(serialized).not.toContain(value);
     }
   });
 
   it('produces every capability carrier.json declares', () => {
     const result = parseFedExTrackingResponse(deliveredFixture(), DELIVERED_NUMBER);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'delivery_partner', 'delivery_tracking_number', 'destination_country']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'delivery_partner', 'delivery_tracking_number', 'destination_country',
+      'sender_name', 'service_name', 'weight', 'dimensions']);
+    for (const field of ['sender_name', 'service_name', 'weight_kg', 'dimensions_text'] as const) expect(result[field]).toBeTruthy();
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.delivered_at).toBeTruthy();
@@ -645,11 +670,14 @@ describe('FedEx structured response', () => {
   });
 
   it('names the partner FedEx gives the last leg to, with its number', () => {
-    const handedOver = (partner: Record<string, unknown>) => {
+    const handedOver = (partner: Record<string, unknown>, apart = false) => {
       const payload = inTransitFixture();
-      (payload.output as { packages: Record<string, unknown>[] }).packages[0]!.lastMileOptimizationInformation = partner;
+      Object.assign((payload.output as { packages: Record<string, unknown>[] }).packages[0]!,
+        apart ? { additionalInformation: { lastMileOptimizationInformation: partner } } : { lastMileOptimizationInformation: partner });
       return parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER);
     };
+    // The page looks for the block in two places.
+    expect(handedOver({ partnerName: 'InPost', partnerTrackingNumber: 'JJD0000000000000000' }, true)).toMatchObject({ delivery_carrier: 'inpost' });
     expect(handedOver({ partnerName: 'InPost', partnerTrackingNumber: 'JJD0000000000000000', partnerUrl: 'https://inpost.co.uk/tracking/result' }))
       .toMatchObject({ delivery_carrier: 'inpost', delivery_tracking_number: 'JJD0000000000000000' });
     // The page sends the block empty beside other parcels, and a name the catalog lacks gives no carrier to ask.
@@ -741,26 +769,27 @@ describe('FedEx structured response', () => {
     expect(accepted).not.toHaveProperty('pickup_point');
   });
 
-  it('reads the recipient of a held parcel and their country, and keeps its shipper and the address FedEx sends it to out', () => {
+  it('reads the recipient of a held parcel, their country and the sending company, and keeps the rest of its shipper and the address FedEx sends it to out', () => {
     const result = parseFedExTrackingResponse(heldFixture(), HELD_NUMBER);
     expect(result).toMatchObject({
       receiver_name: 'PRIVATE RECIPIENT',
       receiver_address: 'PRIVATE RECIPIENT STREET\nPRIVATE RECIPIENT CITY, TN PRIVATE POSTCODE',
       destination_country: 'US',
+      sender_name: 'PRIVATE SHIPPER',
     });
     expect(result).not.toHaveProperty('signed_by');
-    const serialized = JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined });
+    const serialized = JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, sender_name: undefined });
     expect(serialized).not.toContain('PRIVATE');
     expect(serialized).not.toContain('XMEMA');
   });
 
   it("reads a reused number's current shipment, and none while every one under it has ended", () => {
     const packageOf = (payload: Record<string, unknown>) => ((payload.output as Record<string, unknown>).packages as Record<string, unknown>[])[0]!;
+    const reply = (...packages: Record<string, unknown>[]) => ({ output: { packages } });
     const aged = (shipment: Record<string, unknown>, from: string, to: string) =>
-      JSON.parse(JSON.stringify(shipment).replaceAll(from, to)) as Record<string, unknown>;
+      packageOf(JSON.parse(JSON.stringify(reply(shipment)).replaceAll(from, to)) as Record<string, unknown>);
     const delivered = packageOf(deliveredFixture());
     const current: Record<string, unknown> = { ...packageOf(inTransitFixture()), trackingNbr: DELIVERED_NUMBER };
-    const reply = (...packages: Record<string, unknown>[]) => ({ output: { packages } });
     const readAt = Date.parse('2026-10-01T00:00:00Z');
     // A delivery a year before, beside a shipment scanned this week: the one tracked now.
     const reused = parseFedExTrackingResponse(reply(aged(delivered, '2026-', '2025-'), current), DELIVERED_NUMBER, readAt);

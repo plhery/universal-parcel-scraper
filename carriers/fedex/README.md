@@ -176,8 +176,8 @@ fallback')`.
   or 15-digit number, or a 20-digit one whose check fails, gets a partner only when a scan
   names the USPS number. Most Ground Economy parcels say instead that FedEx Ground delivers
   them, and name no partner.
-- The page names the partner that delivers other parcels in `lastMileOptimizationInformation`,
-  with the number it tracks them under, as InPost's for a parcel into the United Kingdom. A
+- The page names the partner that delivers other parcels in `lastMileOptimizationInformation`, on the
+  package or in its `additionalInformation`, with the number it tracks them under, as InPost's for a parcel into the United Kingdom. A
   partner the catalog has becomes `delivery_carrier` and `delivery_tracking_number`. FedEx's
   estimate stays its own service's day, which the partner can beat.
 - Delivered scans keep FedEx's line, which names the signatory. The signatory comes from
@@ -186,6 +186,12 @@ fallback')`.
   only `recipientCity`, and from `recipientInformation` in the API, or its
   `actualDeliveryAddress` when that has no address. The destination is the recipient's
   country: `recipientCntryCD` on the page, the address's `countryCode` in the API.
+- Where a delivered parcel was handed over ("Receptionist/Front Desk") is `delivery_note`: `delToDesc` on
+  the page, `locationDescription` in the API.
+- The sender is the shipping company alone, `shipperCmpnyName` or `companyName`: people a parcel is shared
+  with see it, so the person FedEx names beside it, their telephone and their address stay out. The service,
+  weight and size are the page's "shipment facts". The weight of a shipment of several parcels
+  (`totalKgsWgt` beside `totalPieces`) is not one parcel's.
 - Scan times come from `date` + `time` + `gmtOffset`. FedEx sends its pickup (`PU`) with a
   00:00:00 time and no offset. That scan keeps its day in `local_time`, and in
   `last_update_local` when it is the newest, instead of an invented midnight. It sorts by the
@@ -251,8 +257,7 @@ application identifiers and issued tokens stay outside the repository.
 
 - Cold browser sessions often get 403, and a retained session can lose acceptance at any
   time.
-- Sender, phone numbers, service description, weight and dimensions are in the reply but
-  never read; a test asserts it.
+- No recorded guest reply shows how often FedEx fills the shipper's company and the shipment facts.
 - The API parser and its fixture follow FedEx's published Track API schema.
 - The anonymous reply carries the hold-location fields, but no held parcel's reply has been
   captured, so their parsing follows the page bundle. For a hold arranged after shipping
