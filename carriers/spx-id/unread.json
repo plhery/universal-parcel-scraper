@@ -1,0 +1,11 @@
+{
+  "data.sls_tracking_info.records[].seller_description": "The scan's wording for the seller.",
+  "data.sls_tracking_info.records[].description[]": "A reply spoiled on purpose by a test.",
+  "data.sls_tracking_info.records[].milestone_*": "The step of the page's progress bar, which the scan's own code decides more closely.",
+  "data.sls_tracking_info.records[].display_flag_v2": "A display setting of SPX's own pages; `display_flag` is the one that hides a row.",
+  "data.sls_tracking_info.records[].reason_code": "The code of the reason that `reason_desc` words, which is read.",
+  "data.sls_tracking_info.records[].next_location.*": "The station a scan heads for, which no scan field holds; its own scan names it on arrival.",
+  "data.sls_tracking_info.client_order_id": "Shopee's internal key of the order.",
+  "data.fulfillment_info.deliver_type": "SPX's internal number for the kind of delivery.",
+  "detail": "The text of an error page, the same whatever went wrong: `retcode` and `message` are read."
+}
