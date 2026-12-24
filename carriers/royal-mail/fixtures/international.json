@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "mailPieces": {
+      "mailPieceId": "SG999999997GB",
+      "status": "HTTP/1.1 200",
+      "carrierShortName": "RM",
+      "summary": {
+        "uniqueItemId": "0A9999999000000000009",
+        "oneDBarcode": "SG999999997GB",
+        "productId": "036",
+        "productName": "International Tracked",
+        "productDescription": "International Tracked service. ",
+        "lastEventCode": "EVHOE",
+        "lastEventName": "**Item Leaving the UK**",
+        "lastEventDateTime": "2026-03-16T04:12:09+00:00",
+        "lastEventLocationName": "LANGLEY HWDC",
+        "statusDescription": "**In Transit**",
+        "statusCategory": "In Transit",
+        "statusHelpText": "Please contact the sender for any further queries.",
+        "summaryLine": "Your item is on its way to its destination country. More information will be available when it arrives."
+      }
+    }
+  },
+  "events": {
+    "mailPieces": {
+      "mailPieceId": "SG999999997GB",
+      "carrierShortName": "RM",
+      "carrierFullName": "Royal Mail Group Ltd",
+      "summary": {
+        "uniqueItemId": "0A9999999000000000009",
+        "oneDBarcode": "SG999999997GB",
+        "productId": "036",
+        "productName": "International Tracked",
+        "productDescription": "International Tracked service. ",
+        "productCategory": "INTERNATIONAL",
+        "destinationCountryCode": "DE",
+        "destinationCountryName": "Germany",
+        "originCountryCode": "GB",
+        "originCountryName": "United Kingdom",
+        "lastEventCode": "EVHOE",
+        "lastEventName": "**Item Leaving the UK**",
+        "lastEventDateTime": "2026-03-16T04:12:09+00:00",
+        "lastEventLocationName": "LANGLEY HWDC",
+        "statusDescription": "**In Transit**",
+        "statusCategory": "In Transit",
+        "statusHelpText": "Please contact the sender for any further queries.",
+        "summaryLine": "Your item is on its way to its destination country. More information will be available when it arrives.",
+        "internationalPostalProvider": {
+          "url": "https://www.deutschepost.de/sendung/simpleQuery.html?locale=en_GB",
+          "title": "Delivery partner",
+          "description": "There may be more information on our delivery partner's website. "
+        },
+        "deliveredInfo": null
+      },
+      "proofOfDeliveryData": null,
+      "greenCredentials": {
+        "totalCO2e": 0,
+        "dataAccuracy": "Unavailable"
+      },
+      "links": {
+        "summary": {
+          "href": "/mailpieces/v3/SG999999997GB/summary",
+          "title": "Summary",
+          "description": "Get summary"
+        },
+        "photo": {
+          "href": "/mailpieces/v3/SG999999997GB/photo",
+          "title": "Photo",
+          "description": "Get photo"
+        },
+        "photoimage": {
+          "href": "/mailpieces/v3/SG999999997GB/photoImage",
+          "title": "Photo Image",
+          "description": "Get photo image"
+        }
+      },
+      "deliveryInfo": {
+        "enableEDWMap": false
+      },
+      "events": [
+        {
+          "eventCode": "EVHOE",
+          "eventName": "**Item Leaving the UK**",
+          "eventDateTime": "2026-03-16T04:12:09+00:00",
+          "locationName": "LANGLEY HWDC"
+        },
+        {
+          "eventCode": "EVDAV",
+          "eventName": "**Item Received**",
+          "eventDateTime": "2026-03-14T21:40:31+00:00",
+          "locationName": "Heathrow International LC"
+        },
+        {
+          "eventCode": "EVPPA",
+          "eventName": "**Accepted at Post Office**",
+          "eventDateTime": "2026-03-13T15:02:11+00:00",
+          "locationName": "EXAMPLE [ZZ9 9ZZ]"
+        }
+      ]
+    },
+    "integrationFooter": {
+      "Info": [
+        {
+          "InfoCode": "E1234",
+          "InfoDescription": "To view proof of delivery, please enter the delivery postcode."
+        }
+      ]
+    }
+  }
+}

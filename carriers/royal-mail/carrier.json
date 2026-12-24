@@ -38,7 +38,8 @@
     "location",
     "eta",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.royalmail.com/portal/rm/track?trackNumber={trackingNumber}",
@@ -51,7 +52,8 @@
       "eta",
       "location",
       "destination",
-      "signatory"
+      "signatory",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -63,7 +65,8 @@
       "provider_code",
       "signatory",
       "postcodes",
-      "pickup_point"
+      "pickup_point",
+      "service_name"
     ],
     "discarded": [
       "proof of delivery extras",

@@ -97,7 +97,7 @@ describe('Royal Mail browser response capture', () => {
   it('retains only the destination country from the details summary', async () => {
     const h = harness('events');
     await expect(h.capture(() => h.respond({ mailPieces: { mailPieceId: NUMBER, events: [], summary: {
-      destinationCountryCode: 'US', destinationCountryName: 'PRIVATE', deliveredInfo: 'PRIVATE', productName: 'PRIVATE' } } })))
+      destinationCountryCode: 'US', destinationCountryName: 'PRIVATE', deliveredInfo: 'PRIVATE' } } })))
       .resolves.toEqual({ mailPieceId: NUMBER, events: [], summary: { destinationCountryCode: 'US' } });
     const other = harness('events');
     await expect(other.capture(() => other.respond({ mailPieces: { mailPieceId: NUMBER, events: [], summary: { destinationCountryCode: 'PRIVATE' } } })))

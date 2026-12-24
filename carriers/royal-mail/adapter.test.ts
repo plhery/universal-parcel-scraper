@@ -39,6 +39,9 @@ const DELIVERED = JSON.parse(
 const IN_TRANSIT = JSON.parse(
   readFileSync(new URL('./fixtures/in-transit.json', import.meta.url), 'utf8'),
 ) as Record<string, unknown>;
+const INTERNATIONAL = JSON.parse(
+  readFileSync(new URL('./fixtures/international.json', import.meta.url), 'utf8'),
+) as Record<'summary' | 'events', Record<string, unknown>>;
 const CAPABILITIES = (JSON.parse(
   readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'),
 ) as { capabilities: string[] }).capabilities;
@@ -94,6 +97,29 @@ describe('Royal Mail structured response', () => {
     }}, DELIVERED_NUMBER);
     expect(result.status).toBe(status);
     expect(result.current_stage).toBe(stage);
+  });
+
+  it('names the service the item was sent with, without its trademark sign', () => {
+    const international = parseRoyalMailTrackingResponse(INTERNATIONAL.events, 'SG999999997GB');
+    expect(international).toMatchObject({ current_stage: 'in_transit', destination_country: 'DE', service_name: 'International Tracked' });
+    // The summary alone names it too, but not the country.
+    expect(parseRoyalMailTrackingResponse(INTERNATIONAL.summary, 'SG999999997GB')).toMatchObject({ service_name: 'International Tracked' });
+    const domestic = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: 'Delivered', statusDescription: 'Your parcel was delivered', productName: 'Royal Mail Tracked 48™' } } }, DELIVERED_NUMBER);
+    expect(domestic.service_name).toBe('Royal Mail Tracked 48');
+    expect(parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER)).not.toHaveProperty('service_name');
+  });
+
+  it.each([
+    ['Your item is currently with Customs in the destination country.', 'EVJBA', 'Item Presented to Customs', 'customs', 'in_transit'],
+    ['Delivery Attempted - Address Inaccessible', 'EVNDN', 'Delivery Attempted - Address Inaccessible', 'failed_attempt', 'exception'],
+    ['Item Prepared for Redelivery', 'EVNSR', 'Item Prepared for Redelivery', 'in_transit', 'in_transit'],
+    ['Pending', 'EVAIP', 'Sender has despatched item', 'pending', 'pending'],
+  ])('reads where an item of the category "Pending" is from its words or its newest scan: %s', (statusDescription, eventCode, eventName, stage, status) => {
+    const result = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: 'Pending', statusDescription, lastEventCode: eventCode, lastEventName: eventName, lastEventDateTime: '2026-03-14T08:00:00+00:00' },
+      events: [{ eventCode, eventName, eventDateTime: '2026-03-14T08:00:00+00:00', locationName: 'Example DO' }] } }, DELIVERED_NUMBER);
+    expect(result).toMatchObject({ current_stage: stage, status });
   });
 
   it('distinguishes completed collection from an earlier carrier collection scan', () => {
@@ -989,13 +1015,14 @@ describe('Royal Mail structured response', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'provider_code']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'provider_code', 'service_name']);
     const result = parseRoyalMailTrackingResponse(structuredClone(DELIVERED), DELIVERED_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.delivered_at).toBeTruthy();
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
     expect(parseRoyalMailTrackingResponse(structuredClone(IN_TRANSIT), IN_TRANSIT_NUMBER).expected_delivery).toBeTruthy();
+    expect(parseRoyalMailTrackingResponse(INTERNATIONAL.events, 'SG999999997GB').service_name).toBeTruthy();
   });
 
   it('rejects wrong identities, arrays, empty replies and gateway 404s', () => {

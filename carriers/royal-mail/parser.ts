@@ -367,8 +367,12 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   // receipt and the day's round, "We've got it" the acceptance and the mail centre's receipt after
   // a drop-off. When it repeats the newest scan, a round, customs or receipt scan's code places the
   // parcel further along. Receipts after a first receipt, the acceptance itself, stay under it.
-  const summaryStage = (wordless ? newest?.stage as Stage | undefined ?? royalMailEventStage(cleanScalar(summary.lastEventCode, 64)) : null)
-    ?? royalMailSummaryStage(summaryCategory, statusText) ?? undefined;
+  // "Pending" is also the category of an item at customs abroad, one whose address the round could not reach and one
+  // readied for another round: its own words, or else its newest scan, say where it is.
+  const category = royalMailSummaryStage(summaryCategory, statusText) ?? undefined;
+  const worded = category !== 'pending' ? category
+    : royalMailStage(statusText) ?? (MOVED.has(newest?.stage ?? '') ? newest?.stage as Stage : category);
+  const summaryStage = (wordless ? newest?.stage as Stage | undefined ?? royalMailEventStage(cleanScalar(summary.lastEventCode, 64)) : null) ?? worded;
   const repeated = newest?.stage_source === 'carrier_map' && !(receiptAccepted && newest.stage === 'in_transit')
     && (Boolean(lastTime) && lastTime === newest.time
       || events.every(event => event.time) && cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
@@ -413,6 +417,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const signer = !delivered ? '' : cleanScalar(SIGNER.exec(trimmed.find(event => event.stage === 'delivered')?.description ?? '')?.[1]
     ?? SIGNER.exec(statusText)?.[1], 120);
   const point = pickupPoint(stage ?? undefined, trimmed);
+  const service = cleanScalar(summary.productName, 80).replace(/\s*[™®]/gu, '').trim();
   return {
     status: stage ? statusForStage(stage) : 'unknown',
     ...(stage ? { current_stage: stage } : {}),
@@ -423,6 +428,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     ...(estimate?.expected_delivery_from ? { expected_delivery_from: estimate.expected_delivery_from } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(destinationCountry ? { destination_country: destinationCountry } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(point ? { pickup_point: point } : {}),
     events: trimmed,

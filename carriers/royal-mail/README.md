@@ -146,8 +146,14 @@ errors and confirmed answers. An unavailable browser fails fast.
   the reworded scan take over its stored row by instant and provider code.
 - Delivered wording is kept as Royal Mail writes it. The name after "Signed for by", on the
   delivered scan or else the summary, becomes the signer. "Delivered by" can name the office
-  that delivered, so it gives no signer. The photo, address, GPS and issued credentials are
-  not read.
+  that delivered, so it gives no signer. The page names who signed, and shows the photo and the
+  place on a map, only for the recipient's postcode; none of it is asked for. Issued credentials
+  are not read.
+- "Pending" is also the category of an item at customs abroad, one whose address the round could
+  not reach and one readied for another round. Its own words, or else its newest scan, then give
+  the stage.
+- The history's summary links the post of the destination before the item has left the UK. It names
+  no delivery partner: the country and the number already propose that post.
 - Royal Mail's unable-to-confirm answer (E1142), its reply for a reference it cannot locate,
   remains inconclusive and carries `portal_not_found`: an item can be unknown until its first
   scan. Its answer that the reference's service is not tracked (E1283) is inconclusive too.

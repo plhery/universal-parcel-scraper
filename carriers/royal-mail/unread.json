@@ -1,0 +1,23 @@
+{
+  "*apiSession": "Credentials the page issues, which are not read.",
+  "*carrierFullName": "Royal Mail's own name.",
+  "*carrierShortName": "Royal Mail's own name.",
+  "*deliveryInfo.*": "Whether the page offers its live map, and a delivery's details, which are not read.",
+  "*estimatedDelivery.private": "A field a test adds, to prove that only the estimate's day and window pass.",
+  "*greenCredentials.*": "The parcel's carbon footprint.",
+  "*integrationFooter.Info[].*": "That the proof of delivery asks for the recipient's postcode.",
+  "*links.*": "Addresses of the summary, the proof of delivery and its photo, which ask for the recipient's postcode.",
+  "*mailPieces.recipient": "The recipient, whom the page names only for their postcode.",
+  "*mailPieces.status": "The HTTP status of the reply.",
+  "*mailPieces[].mailPieceId": "The number in a reply that lists several parcels, which is refused.",
+  "*summary.deliveredInfo": "Empty in every live reply.",
+  "*summary.destinationCountryName": "The country in words; its code is read.",
+  "*summary.internationalPostalProvider.*": "A link to the post of the destination, which the country names already, before the item has left the UK.",
+  "*summary.originCountry*": "The country the item comes from, which its number names.",
+  "*summary.productCategory": "Whether the service is an international one, which its name tells.",
+  "*summary.productDescription": "What the service promises, whose name is read.",
+  "*summary.productId": "The code of the service, whose name is read.",
+  "*summary.statusHelpText": "General advice on the status, with a link to Royal Mail's help.",
+  "*summary.summaryLine": "The status in a longer sentence, with what Royal Mail does next; its short form is read.",
+  "*summary.uniqueItemId": "Royal Mail's inner number of the item."
+}
