@@ -32,6 +32,7 @@
     "history",
     "location",
     "provider_code",
+    "eta",
     "service_name",
     "weight"
   ],
@@ -44,6 +45,8 @@
       "progress_rail",
       "history",
       "location",
+      "eta",
+      "eta_window",
       "service_name",
       "weight",
       "volume",
@@ -59,6 +62,8 @@
       "history",
       "location",
       "provider_code",
+      "eta",
+      "eta_window",
       "service_name",
       "weight",
       "postcodes",
@@ -74,7 +79,6 @@
     ],
     "unavailable": [
       "offset_timestamps",
-      "eta",
       "delivery_partner"
     ]
   },

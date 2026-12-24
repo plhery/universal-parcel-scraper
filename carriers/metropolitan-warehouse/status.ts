@@ -32,7 +32,7 @@ const QUIET: Readonly<Record<string, string>> = {
   157: 'The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come.',
   39: 'The delivery address was changed while the order waited at the hub that delivers it: a delivery still to come.',
   143: 'The first delivery date offered to the recipient, in the minute the order became ready to schedule: a delivery still to come.',
-  55: 'The proof of delivery, filed with the name of whoever signed for the order the minute after the delivery: paperwork, it moves nothing.',
+  55: 'POD Attached: the crew\'s paperwork was attached to the order, after a delivery or after a missed one. It names nobody and moves nothing.',
 };
 
 /** The stage the map gives an event code, if it knows it. */

@@ -18,7 +18,7 @@
     {"code": "86", "wording": "Arrived at Delivery Location", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The delivery crew is at the address, before the delivery is completed."},
     {"code": "48", "wording": "Missed Delivery Appointment", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Minutes after the crew arrived at the address (86): nobody took the delivery, which is rescheduled."},
     {"code": "54", "wording": "Delivery Completed, No Exceptions", "stage": "delivered", "language": "en", "confirmedBy": "portal"},
-    {"code": "55", "wording": "POD {name}", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The proof of delivery, filed with the name of whoever signed for the order the minute after the delivery: paperwork, it moves nothing."},
+    {"code": "55", "wording": "POD Attached", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The crew's paperwork was attached to the order, after a delivery or after a missed one. It names nobody and moves nothing."},
     {"code": "39", "wording": "Delivery Address Changed", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The delivery address was changed while the order waited at the hub that delivers it: a delivery still to come."}
   ]
 }
