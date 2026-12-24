@@ -229,6 +229,18 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('suggests China Post beside La Poste for NE numbers with eleven digits that pass the S10 serial check', () => {
+    // China Post's app asks for a contact phone's digits about such a number, and 17TRACK files it under China Post.
+    for (const number of ['NE00000000500', 'ne 0000 0000 500']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['la-poste', 'china-post'] });
+      expect(recognitionAskedCarriers(number)).toEqual(['china-post', 'la-poste']);
+    }
+    expect(detectCarrierMatch('NE00000000001').candidates).toEqual(['la-poste']);
+    for (const number of ['NE0000000050', 'NE000000005000', 'NF00000000500']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('china-post');
+    }
+  });
+
   it('suggests China Post for domestic parcel waybills of thirteen digits starting 98', () => {
     // Thirteen digits are shared with several carriers, so China Post is only a candidate that recognition asks.
     const match = detectCarrierMatch('9899999999980');

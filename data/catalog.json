@@ -5924,6 +5924,11 @@
         "checksum": "s10-serial"
       },
       {
+        "pattern": "^NE\\d{11}$",
+        "confidence": "low",
+        "checksum": "s10-serial"
+      },
+      {
         "pattern": "^98\\d{11}$",
         "confidence": "low",
         "servedCountriesOnly": true

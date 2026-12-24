@@ -132961,6 +132961,19 @@
     ]
   },
   {
+    "input": "NE19999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "la-poste",
+      "china-post"
+    ],
+    "asked": [
+      "china-post",
+      "la-poste"
+    ]
+  },
+  {
     "input": "NE30087870",
     "carrier": "unknown",
     "confidence": "low",

@@ -228,6 +228,28 @@ describe('TopYou HTTP adapter', () => {
     ]);
   });
 
+  it('reads Cainiao’s label and sentence it relays stated +08:00 on a UTC wall clock', () => {
+    // Cainiao dates its departure from the sorting centre 22:40:11Z; TopYou relays it as 22:40:11 "+08:00".
+    const rows: Array<[string, string]> = [
+      ['2026/04/17 12:03:20', 'Sorting Center Inbound, Your shipment has arrived at sorting center'],
+      ['2026/04/17 22:40:11', 'Sorting Center Outbound, Your shipment has been processed at sorting center and ready for shipping'],
+      ['2026/04/18 05:10:32', 'Accepted by Last Mile, Your shipment has been accepted by delivery carrier'],
+      ['2026/04/18 07:01:18', 'Out for Delivery, Your shipment is out for delivery'],
+      ['2026/04/18 16:20:27', 'Delivery Attempt Failure, Your shipment delivery attempt failed [Recipient not at home]'],
+    ];
+    const relayed = changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(...rows.map(([changeDate, record], index) => ({ ...last, id: `90007${index}`, changeDate, location: null, record, status: '20' })));
+    });
+    expect(scans(parseTopyou(relayed, IN_TRANSIT)).slice(0, 5)).toEqual([
+      ['2026-04-18T16:20:27Z', '20', 'failed_attempt'],
+      ['2026-04-18T07:01:18Z', '20', 'out_for_delivery'],
+      ['2026-04-18T05:10:32Z', '20', 'in_transit'],
+      ['2026-04-17T22:40:11Z', '20', 'in_transit'],
+      ['2026-04-17T12:03:20Z', '20', 'in_transit'],
+    ]);
+  });
+
   it('reads GOFO’s scans it relays stated +08:00 on UTC wall clocks, and its own first-mile sorting scans on China’s', () => {
     // GOFO dates its arrival in the recipient's region 04:47:57Z; TopYou relays it as 04:47:57 "+08:00".
     const relayed = changed('in-transit', (track) => {

@@ -2407,6 +2407,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "On JRT's road line to Europe: the region of Russia the parcel has reached."
+    },
+    {
+      "wording": "Departed from export center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The parcel on its way out of China, days after the hand-over to the airline."
     }
   ]
 }

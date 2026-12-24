@@ -106,12 +106,13 @@ const GOFO_RELAY = new RegExp(`^(?:${[
 export const isGofoRelay = (wording: string): boolean => GOFO_RELAY.test(wording.trim());
 
 // Other delivery carriers' scans TopYou relays: DHL's sentences in English or German, La Poste's in French,
-// CTT Express's label and sentence in Spanish, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
+// CTT Express's label and sentence in Spanish, Cainiao's label and sentence in Spain, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
 // pickup point's notice. TopYou's own say "Shipment …", without an article.
 const CARRIER_RELAY = new RegExp(`^(?:${[
   '(?:the|your) shipment\\b.*', 'the (?:item|parcel)\\b.*', 'consignment received at the postnl acceptance centre', 'item is nested to commercial bag',
   'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
   '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', '(?:enviado|en reparto|entregado), (?:tu|el) envío\\b.*',
+  '[a-z][a-z ]{2,40}, your shipment\\b.*',
   'grouped at landmark facility', 'outgoing scan at facility', 'in transit', 'out for delivery \\(on the way\\)',
 ].join('|')})$`, 'i');
 // The delivery carrier's delivery, with an empty place before the full stop.

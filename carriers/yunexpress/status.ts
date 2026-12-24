@@ -29,6 +29,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['International flight has departed', { status: 'in_transit', stage: 'in_transit' }],
   // The flight leaving the origin's airport, after the export release.
   ['Departed from AIRPORT', { status: 'in_transit', stage: 'in_transit' }],
+  // The landing in the destination country two days after it, on that country's clock.
+  ['Arrived at airport', { status: 'in_transit', stage: 'in_transit' }],
   // The connecting flight's departure delayed, days after the international flight left: still on its way.
   ['International connecting flight departure delay', { status: 'in_transit', stage: 'in_transit' }],
   ['International flight has arrived', { status: 'in_transit', stage: 'in_transit' }],
