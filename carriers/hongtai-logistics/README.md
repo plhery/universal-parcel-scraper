@@ -14,8 +14,9 @@ one `retry` in the rest of the budget. An unknown waybill comes back with no row
 Every row must be the whole waybill asked. A row's node name, such as 卸货入库, is its code and its
 branch the location. Rows state their instant in epoch milliseconds beside a China wall clock; the
 adapter returns the instant after checking that the two agree. The wording comes from the row's
-log, without the phone numbers, plates, drivers, load numbers and signatory it carries. A transfer
-to a partner carrier keeps the partner's name, waybill and station.
+log, without the phone numbers, plates, linehaul drivers, load numbers and signatory it carries. The
+signatory a delivery names (`货物已由【…】签收`) is who signed. A transfer to a partner carrier keeps the
+partner's name, waybill and station.
 
 整车签收 is the destination branch signing for the whole truck, not the recipient, so it stays in
 transit.

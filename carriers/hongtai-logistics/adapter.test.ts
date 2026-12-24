@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { HongtaiTracker } from './adapter.js';
 import { HONGTAI_ENDPOINT, HONGTAI_PAGE, hongtaiJson, normalizeHongtaiNumber, parseHongtai } from './parser.js';
 import { statusMap } from './status.js';
@@ -28,7 +29,7 @@ describe('Hongtai Logistics guest adapter', () => {
       last_update: '2026-11-16T15:44:35+08:00' });
   });
 
-  it('keeps instants, nodes and branches without phones, plates, drivers, load numbers or the signatory', () => {
+  it('keeps instants, nodes and branches without phones, plates, drivers or load numbers', () => {
     const result = parseHongtai(fixture('delivered.json'), DELIVERED);
     expect(result.events!.map(event => [event.time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-16T15:44:35+08:00', '客户签收', '货物已签收', '长治', 'delivered'],
@@ -43,7 +44,18 @@ describe('Hongtai Logistics guest adapter', () => {
       ['2026-11-13T12:04:07+08:00', '收货开单', '货物已由【丁栾镇】揽收，信息已录入系统', '丁栾镇', 'accepted'],
     ]);
     expect(result.events!.every(event => event.time && !event.local_time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/电话|车牌|驾驶员|编号|测试签收一|测试司机三|豫A0000|\d{7,}/);
+    expect(JSON.stringify(result)).not.toMatch(/电话|车牌|驾驶员|编号|测试司机三|豫A0000|\d{7,}/);
+    expect(result.signed_by).toBe('测试签收一');
+    expect(JSON.stringify(result.events)).not.toContain('测试签收一');
+    expect(viewerText(result)).not.toContain('测试签收一');
+  });
+
+  it('names a signatory only on a delivery that gives one', () => {
+    const signer = (eventLog: string, eventNodeValue = '客户签收') => parseHongtai(edited(reply => { Object.assign(reply.rows.at(-1)!, { eventLog, eventNodeValue }); }), DELIVERED).signed_by;
+    expect(signer('货物已由【测试签收二】签收')).toBe('测试签收二');
+    for (const log of ['货物已由【】签收', '货物已由【-】签收', '货物已签收', '运单整车签收-【长治】【长治】']) expect(signer(log), log).toBeUndefined();
+    expect(signer('货物已由【测试签收二】签收', '整车签收')).toBeUndefined();
+    expect(parseHongtai(fixture('transferred.json'), TRANSFERRED)).not.toHaveProperty('signed_by');
   });
 
   it('keeps a transfer\'s partner, its waybill and station without its phone', () => {

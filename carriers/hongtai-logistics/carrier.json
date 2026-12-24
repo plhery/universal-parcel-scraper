@@ -26,7 +26,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.ht56.com/orderSearch.html",
@@ -45,13 +46,13 @@
       "history",
       "location",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "office_contact_details",
       "driver_name",
-      "vehicle",
-      "signatory"
+      "vehicle"
     ],
     "unavailable": [
       "weight",

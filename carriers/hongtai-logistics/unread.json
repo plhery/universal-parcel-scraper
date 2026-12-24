@@ -1,0 +1,16 @@
+{
+  "rows[].eventNode": "The code of the row's node, whose name is read.",
+  "rows[].eventTimeLong": "The scan's clock again, written without separators.",
+  "rows[].eventType": "The code of the kind of record.",
+  "rows[].eventTypeValue": "The kind of record, which says that the system wrote the row, nothing of the shipment.",
+  "rows[].ipAddress": "The network address of the computer the row was typed on.",
+  "rows[].ipHost": "The network address of the server that took the row.",
+  "rows[].relationData1": "The code of the kind of device the row was made on.",
+  "rows[].relationData1Value": "The kind of device the row was made on, a computer or a phone.",
+  "rows[].relationData2": "The code of how the row was entered.",
+  "rows[].relationData2Value": "How the row was entered, by hand or by a scan.",
+  "rows[].relationData3": "The key of the truck load the row belongs to.",
+  "rows[].relationData4": "The hardware address of the device the row was made on.",
+  "rows[].userCode": "The login of whoever made the row.",
+  "rows[].userName": "The staff member or the branch that made the row, whose branch is read."
+}

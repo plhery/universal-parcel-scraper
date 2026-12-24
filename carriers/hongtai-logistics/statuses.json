@@ -71,7 +71,7 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Node 16118: signed for; the adapter leaves the signatory out."
+      "note": "Node 16118: signed for; the signatory is read as the signer, not in the words."
     }
   ]
 }
