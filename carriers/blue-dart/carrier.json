@@ -28,7 +28,11 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://www.bluedart.com/trackdartresultthirdparty?trackFor=0&trackNo={trackingNumber}",
@@ -38,15 +42,23 @@
     "shows": [
       "status",
       "history",
-      "eta"
+      "eta",
+      "recipient",
+      "recipient_address",
+      "delivered_at"
     ],
     "scraped": [
       "status",
       "history",
       "eta",
-      "recipient"
+      "recipient",
+      "recipient_address",
+      "delivered_at"
     ],
-    "discarded": [],
+    "discarded": [
+      "origin",
+      "shipper_reference"
+    ],
     "unavailable": []
   },
   "links": [

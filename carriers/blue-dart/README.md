@@ -37,7 +37,9 @@ under way, and its delivery is the return, not the recipient's. A new waybill wi
 continues the journey as it is. Any other second shipment on the page is a schema failure.
 
 The summary's recipient is who took a delivered shipment (`signed_by`), or who the page names
-for one on its way. Reference-number rows, feedback forms and page scripts are excluded.
+for one on its way, and its `To` is the town the shipment goes to: the new waybill's for one sent
+elsewhere, the recipient's for one sent back. Its days and clock of pickup and delivery repeat
+scans. Reference-number rows, feedback forms and page scripts are excluded.
 
 The no-information panel exists hidden in successful pages too. Only its server-provided
 activation marker makes a missing summary a confirmed negative.

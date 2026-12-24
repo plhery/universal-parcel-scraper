@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { BlueDartTracker, adapter } from './adapter.js';
 import { parseBlueDart } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -16,9 +17,12 @@ describe('Blue Dart direct tracking', () => {
     const result = parseBlueDart(html, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-01-03T14:00:00+05:30', timezone: 'Asia/Kolkata' });
     expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit']);
-    expect(result.signed_by).toBe('Private Recipient');
-    expect(JSON.stringify(result)).not.toMatch(/private-reference|no information/);
-    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'eta']);
+    expect(result).toMatchObject({ signed_by: 'Private Recipient', receiver_address: 'Example Town' });
+    expect(viewerText(result)).not.toMatch(/Private Recipient|Example Town/);
+    expect(JSON.stringify(result)).not.toMatch(/private-reference|no information|Example Origin/);
+    expect(parseBlueDart(html.replace('<td>Example Town</td>', '<td> - </td>'), NUMBER)).not.toHaveProperty('receiver_address');
+    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities)
+      .toEqual(['history', 'eta', 'signed_by', 'receiver_name', 'receiver_address', 'delivered_at']);
   });
   it('maps a pickup run, the pickup and a shipment back with its shipper', () => {
     const value = html
@@ -72,7 +76,7 @@ describe('Blue Dart direct tracking', () => {
   it('follows a refused shipment back under its new waybill', () => {
     const result = parseBlueDart(returning, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Shipment Arrived',
-      last_update: '2026-12-22T06:29:00+05:30', expected_delivery: null });
+      last_update: '2026-12-22T06:29:00+05:30', expected_delivery: null, receiver_address: 'Example Town' });
     expect(result.events?.map(e => [e.stage, e.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'], ['exception', 'return'],
       ['exception', undefined], ['failed_attempt', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined], ['in_transit', undefined], ['accepted', undefined]]);
     // Its delivery there is the return done, not the recipient's delivery.
@@ -84,7 +88,8 @@ describe('Blue Dart direct tracking', () => {
   });
   it('goes on under the new waybill of a shipment sent elsewhere, with its expected day', () => {
     const result = parseBlueDart(returning.replaceAll("Returned To Origin At Shipper'S Request", 'Shipment Redirected On Fresh Awb'), NUMBER);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Arrived', expected_delivery: '2026-12-24' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Arrived', expected_delivery: '2026-12-24',
+      receiver_address: 'Example Origin' });
     expect(result.events?.slice(0, 3).map(e => [e.stage, e.provider_leg])).toEqual([['in_transit', undefined], ['in_transit', undefined], ['in_transit', undefined]]);
   });
   it('refuses a second shipment the one asked for does not name', () => {

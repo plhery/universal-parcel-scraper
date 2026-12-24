@@ -110,6 +110,8 @@ export function parseBlueDart(html: string, number: string): CarrierResult {
   const mapped = classifyBlueDartStatus(current);
   // The summary's recipient of a delivered shipment is who took it.
   const recipient = fields.get('Recipient') ?? '';
+  // The town it goes to: a redirected shipment's is on its new waybill, and one sent back keeps the recipient's.
+  const town = (back ? undefined : onward?.get('To')) || fields.get('To') || '';
   const stage = back && onwardTable ? stageOnTheWayBack(current) : mapped?.stage;
   const status = back && onwardTable && stage ? 'exception' : mapped?.status ?? 'unknown';
   // The way back's estimate is the sender's, not the recipient's.
@@ -118,5 +120,6 @@ export function parseBlueDart(html: string, number: string): CarrierResult {
     last_status_text: current || latest.description, last_update: latest.time ?? null, timezone: 'Asia/Kolkata',
     ...(status === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/\p{L}/u.test(recipient) ? { [status === 'delivered' ? 'signed_by' : 'receiver_name']: recipient } : {}),
+    ...(/\p{L}{2}/u.test(town) ? { receiver_address: town } : {}),
     expected_delivery: expected, events: events.slice(0, 100) };
 }
