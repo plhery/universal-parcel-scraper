@@ -9,6 +9,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, fetchSunYou, parseSunYouTrackingResponse, SunYouTracker } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { statusMap } from './status.js';
 
 const folder = path.dirname(fileURLToPath(import.meta.url));
@@ -298,6 +299,23 @@ describe('SunYou declared capabilities and privacy', () => {
 describe('SunYou scan codes and last-mile handoff', () => {
   const coded = fixture('coded.json') as { data: [Record<string, unknown>] };
   const withItem = (changes: Record<string, unknown>) => ({ data: [{ ...coded.data[0], ...changes }] });
+
+  it('reads the postcode as the address where the reply has no other, which no viewer of a shared parcel reads', () => {
+    const read = (changes: Record<string, unknown>) => parseSunYouTrackingResponse(withItem(changes), 'SYGB000000001');
+    const result = read({ postalCode: 'ZZ9 9ZZ' });
+    expect(result.receiver_address).toBe('ZZ9 9ZZ');
+    expect(viewerText(result)).not.toContain('ZZ9 9ZZ');
+    expect(read({ postalCode: 'ZZ9 9ZZ', receiverAddress: 'Example Street 1, ZZ9 9ZZ Example City' }).receiver_address).toBe('Example Street 1\nZZ9 9ZZ Example City');
+    for (const postalCode of ['', '-', 'N/A', '00000', null]) expect(read({ postalCode }), String(postalCode)).not.toHaveProperty('receiver_address');
+  });
+
+  it('keeps the oldest scans of a long history', () => {
+    const items = Array.from({ length: 60 }, (_, index) => (
+      { createTime: `2026-08-01 10:${String(index).padStart(2, '0')}:00`, timeZone: '+08:00', content: `Example scan ${index}` }));
+    const { events } = parseSunYouTrackingResponse(withItem({ result: { origin: { items } } }), 'SYGB000000001');
+    expect(events).toHaveLength(60);
+    expect(events!.at(-1)).toMatchObject({ description: 'Example scan 0', time: '2026-08-01T10:00:00+08:00' });
+  });
   const scan = (eventCode: string, content: string) => ({
     result: { origin: { items: [{ createTime: '2026-08-15 22:41:52', timeZone: '+01:00', eventCode, content }] } },
   });

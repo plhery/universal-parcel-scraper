@@ -223,7 +223,10 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   const receiver = isRecord(shipment.receiver_details) ? shipment.receiver_details : {};
   const country = typeof receiver.country === 'string' ? receiver.country.trim().toUpperCase() : '';
   const address = [clean(receiver.zip_code, 20), clean(receiver.city, 120)].filter(Boolean).join(' ');
-  const destination = { ...(COUNTRY.test(country) ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}) };
+  // The page shows a locker delivery's receiver as its "Locker Location".
+  const locker = shipment.service_type === 'locker_delivery' && !context.returnOrder ? text(receiver.name, 120) : '';
+  const destination = { ...(COUNTRY.test(country) ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(locker) ? { pickup_point: locker } : {}) };
   const open = !CLOSED.has(courier) && !context.returnOrder;
 
   const newest = events[0];
@@ -248,6 +251,7 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time!,
     ...(open && !finished ? estimate(shipment) : { expected_delivery: null }),
+    ...(stage === 'delivered' ? { delivered_at: lead!.time! } : {}),
     ...sender,
     ...destination,
     events,

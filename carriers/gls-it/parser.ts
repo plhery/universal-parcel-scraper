@@ -6,7 +6,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
-import { zonedTime } from '../../core/time/index.js';
+import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { glsItalyEnglish, glsItalyPlannedDelivery, glsItalyRailStage, glsItalyScanStage, glsItalySentence, withGLSItalyNote, type GLSItalyLocale } from './status.js';
@@ -21,6 +21,8 @@ const NUMBER = /^[A-Z][A-Z0-9]\d{1,9}$/;
 const ABSENT = /^(?:Unfortunately there are no results\.|Non sono stati trovati risultati\.)/;
 // The note of a parcel left at a GLS Point: "Shop - Street 1 - 00100 - TOWN - (RM)". A postcode loses its leading zeros.
 const POINT_NOTE = /^(.+?) - (.+) - (\d{3,5}) - (.+?)(?: - \((\p{L}{2})\))?$/u;
+// The scans the depot of the parcel's destination makes.
+const AT_DESTINATION: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 const MAX_ROWS = 50;
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
@@ -101,10 +103,10 @@ function scanClock(row: JsonObject): { time: string } | { local_time: string } {
   return zoned?.iso.startsWith(local) ? { time: zoned.iso } : { local_time: local };
 }
 
-/** The shipment's weight as the page prints it ("0,8 Kg"). */
+/** The shipment's weight as the page prints it ("0,8 Kg"), a parcel sent abroad with a point ("0.80 kg"). */
 function weight(row: JsonObject): number | null {
   const info = records(row.infos).find((entry) => entry.type === 'WEIGHT');
-  const match = /^(\d{1,5}(?:,\d{1,3})?) ?kg$/i.exec(clean(info?.value, 32));
+  const match = /^(\d{1,5}(?:,\d{1,3}|\.\d{1,2})?) ?kg$/i.exec(clean(info?.value, 32));
   const kilograms = match ? Number(match[1]!.replace(',', '.')) : Number.NaN;
   return Number.isFinite(kilograms) && kilograms > 0 ? kilograms : null;
 }
@@ -128,16 +130,17 @@ function reasonNote(scan: JsonObject, stage: string | undefined): string {
   return /\p{L}/u.test(note) && !note.includes('*') && !PHONE.test(note) ? note : '';
 }
 
-/** The consignee's town and province, as the reply's delivery address names them ("Town - PR"). */
+/** The consignee's postcode, town and province, the last two as the reply's delivery address names them ("Town - PR"). */
 function consigneeTown(row: JsonObject): string {
   const delivery = records(row.addresses).find((address) => address.type === 'DELIVERY');
-  return delivery && isRecord(delivery.value) ? textFromHtml(delivery.value.name1, 160) : '';
+  const postcode = /^(?!0{5})\d{5}$/.exec(clean(row.postalCode, 16))?.[0];
+  return [postcode, delivery && isRecord(delivery.value) ? textFromHtml(delivery.value.name1, 160) : ''].filter(Boolean).join(' ');
 }
 
 /**
  * The tracker's reply for one national shipment: its scans, newest first as
  * the page lists them, each with its sentence, town and wall clock, the
- * consignee's town, the point it was left at and who signed. The depots, the sender's town, the
+ * consignee's postcode and town, the point it was left at and who signed. The depots, the sender's town, the
  * departure date and the customer's references are never read.
  */
 /** A scan's sentence in the locale asked for, when the tracker answered with the other locale's. */
@@ -189,6 +192,8 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   let deliveryNote = '';
   // The note beside the newest scan that leaves the parcel at a point.
   let point = '';
+  // The country of the newest round, which only a parcel sent abroad names.
+  let destination: string | null = null;
   const forwarded = forwardedDays(row.history, locale);
   for (const scan of row.history) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'GLS Italy returned an invalid scan');
@@ -206,6 +211,7 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     const description = withGLSItalyNote(sentence, reasonNote(scan, stage?.stage));
     if (!deliveryNote && stage?.stage === 'delivered') deliveryNote = textFromHtml(scan.note, 160);
     if (!point && stage?.stage === 'ready_for_pickup') point = pickupPoint(textFromHtml(scan.note, 300));
+    if (!destination && stage && AT_DESTINATION.has(stage.stage) && isRecord(scan.address)) destination = countryCode(scan.address.countryCode);
     events.push({ ...clock, description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }
@@ -219,6 +225,8 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     : latest.stage ? { stage: latest.stage as ClassifiedWording['stage'], source: latest.stage_source! }
       : rail ? { stage: rail, source: 'carrier_map' } : null;
   const kilograms = weight(row);
+  // The GLS network's own number of a parcel sent abroad.
+  const international = reference(row, 'RifInternazionale');
   const town = consigneeTown(row);
   // Who signed, masked as the page shows them: the shipment's signature, else the delivery's note.
   const signature = isRecord(row.signature) ? textFromHtml(row.signature.value, 160) : '';
@@ -233,9 +241,12 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     ...(current?.stage === 'in_transit' ? glsItalyPlannedDelivery(latest.description!, (latest.local_time ?? latest.time!).slice(0, 10)) : { expected_delivery: null }),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(town ? { receiver_address: town } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(current?.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(point && (current?.stage === 'ready_for_pickup' || (current?.stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')) ? { pickup_point: point } : {}),
     ...(labelled ? { canonical_tracking_number: number } : {}),
+    ...(/^\d{11,12}$/.test(international) ? { international_tracking_number: international } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

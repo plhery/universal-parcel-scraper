@@ -101,9 +101,10 @@ const CODES: Readonly<Record<string, Stage>> = {
   1: 'in_transit', 2: 'in_transit', 3: 'delivered', 5: 'customs', 6: 'exception',
   7: 'exception', 8: 'returned', 9: 'exception', 10: 'exception',
 };
-// Last-mile suppliers, by CNE's code, that the catalog tracks directly under a name or a site it cannot place.
+// Last-mile suppliers, by CNE's code, that the catalog holds under a name or a site it cannot place, or whose numbers
+// no rule claims.
 const PARTNERS: Readonly<Record<string, string>> = {
-  'DE DHL': 'dhl', 'Royal Mail': 'royal-mail', USPS: 'usps',
+  'DE DHL': 'dhl', 'Royal Mail': 'royal-mail', USPS: 'usps', Redpack: 'redpack', 'IE Fastway': 'fastway-ie',
 };
 // CNE's own labels for the destination network's arrival and hand-over, which it
 // writes on Beijing time: read so, they fall in the minute of that network's own
@@ -191,6 +192,12 @@ function scan(raw: unknown, portugal: boolean, imile: boolean): CarrierEvent {
     ...(code ? { provider_code: code } : {}) };
 }
 
+/** The summary's delivery date, "2026-06-19 18:03", which is Beijing's clock wherever the parcel went. */
+function deliveredAt(raw: unknown): string | null {
+  const [, day, clock] = /^(20\d{2}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(clean(raw, 32)) ?? [];
+  return day ? isoTime(`${day}T${clock}`, BEIJING)?.iso ?? null : null;
+}
+
 // CTT Express's transit scan in Spain can name the day of the delivery: "Enviado,Te entregaremos tu envío en el día lunes, 7 de diciembre de 2026."
 const CTT_DAY = /\bte entregaremos tu envío en el día \p{L}+, (\d{1,2}) de (\p{L}+) de (\d{4})\.?$/iu;
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -273,13 +280,14 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const handoff = supplier && echoed === transfer && transfer !== number && /^[A-Z0-9]{4,40}$/.test(transfer) ? transfer : '';
   const partner = PARTNERS[supplier] ?? (handoff ? namedPartner('cne', clean(named.enName, 80) || supplier, clean(named.website, 200), handoff, country) : undefined);
   const expected = stage === 'in_transit' || stage === 'out_for_delivery' ? announcedDay(events) : null;
+  const delivered = stage === 'delivered' ? (latest.stage === 'delivered' && latest.time) || deliveredAt(identity.deliveryDate) : null;
   // The supplier tracks its transfer number, not CNE's: without one, nobody is named to ask.
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),
     ...(expected ? { expected_delivery: expected } : {}),
-    ...(stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(delivered ? { delivered_at: delivered } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(partner && handoff ? { delivery_carrier: partner } : {}), ...(handoff ? { delivery_tracking_number: handoff } : {}),
     events: events.slice(0, 100) };

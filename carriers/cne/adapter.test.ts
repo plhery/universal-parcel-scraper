@@ -92,7 +92,8 @@ describe('CNE response projection', () => {
       ['accepted', 'carrier_map'], ['registered', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-02-10T12:00:00' });
-    expect(result.delivered_at).toBeUndefined();
+    // The summary's delivery date is the last scan's clock in Britain turned into Beijing's.
+    expect(result.delivered_at).toBe('2026-02-10T20:00:00+08:00');
   });
 
   it('reads its own labels in any capitalisation, the arrival in the destination country and at its sorting centre as transit', () => {
@@ -287,15 +288,30 @@ describe('CNE response projection', () => {
     expect(parseCne(payload, HANDOFF_NUMBER)).not.toHaveProperty('delivery_carrier');
   });
 
-  it('takes a delivered summary over a history that stops at the hand-off, without dating the delivery', () => {
+  it('names Redpack and Fastway Ireland, whose numbers no rule claims, by their codes', () => {
+    for (const [supplier, transfer, country, carrier] of [
+      [{ enName: 'Redpack', code: 'Redpack', website: 'https://www.redpack.com.mx/' }, '900000001', 'MX', 'redpack'],
+      [{ enName: 'IE Fastway', code: 'IE Fastway', website: 'https://www.fastway.ie/' }, 'EM0000000001', 'IE', 'fastway-ie'],
+    ] as const) {
+      const payload = handoffFixture(); payload.lastMileSupplier = supplier;
+      Object.assign(payload.Response_Info, { transNbr: transfer, Number_t: transfer, Destination: country });
+      expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ delivery_carrier: carrier, delivery_tracking_number: transfer });
+    }
+  });
+
+  it('takes a delivered summary over a history that stops at the hand-off, and dates the delivery by its date', () => {
     const payload = handoffFixture(); payload.trackingEventList.splice(6);
     payload.trackingEventList.at(-1).date = '2026-02-06T07:00:00+08:00';
     const result = parseCne(payload, HANDOFF_NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Arrived At The Delivery Company', last_update: '2026-02-06T07:00:00+08:00' });
-    expect(result.delivered_at).toBeUndefined();
+      last_status_text: 'Arrived At The Delivery Company', last_update: '2026-02-06T07:00:00+08:00', delivered_at: '2026-02-10T20:00:00+08:00' });
+    for (const date of ['', '0001-01-01 00:00', '2026-02-30 12:00', undefined]) {
+      const undated = structuredClone(payload); undated.Response_Info.deliveryDate = date;
+      expect(parseCne(undated, HANDOFF_NUMBER), date).not.toHaveProperty('delivered_at');
+    }
     payload.Response_Info.status = '2';
     expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(parseCne(payload, HANDOFF_NUMBER)).not.toHaveProperty('delivered_at');
   });
 
   it.each([['5', 'customs'], ['7', 'exception'], ['8', 'returned']])('reads summary code %s as %s', (code, stage) => {

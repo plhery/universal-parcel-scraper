@@ -57,9 +57,9 @@ for the last mile. This folder covers the journey up to that handoff.
 
 ## Limitations
 
-- Scans before the last mile name no place, and the endpoint has no ETA. At most 20 scans are kept.
+- Scans before the last mile name no place, and the endpoint has no ETA. At most 100 scans are kept.
 - Recent replies put every scan in the origin leg, the last-mile ones included.
-- The recipient's name and address are read when the reply has them; the signature image is not.
+- The recipient's name and address are read when the reply has them, or the postcode alone; the signature image is not.
 
 ## Testing
 

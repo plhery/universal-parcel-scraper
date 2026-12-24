@@ -7,6 +7,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GLSItalyTracker, glsItalyLookupUrl } from './adapter.js';
 import { normalizeGLSItalyNumber, parseGLSItaly, parseGLSItalyReply } from './parser.js';
 import { glsItalyEnglish, glsItalyItalian, glsItalyScanStage } from './status.js';
@@ -33,7 +34,7 @@ describe('GLS Italy direct tracking', () => {
     const result = normalizeCarrierResult(parseGLSItaly(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered.', last_update: '2026-03-05T11:42:00+01:00', expected_delivery: null, weight_kg: 1.4,
-      receiver_address: 'Secretville - YY', signed_by: 'PR**** RE********' });
+      receiver_address: 'Secretville - YY', signed_by: 'PR**** RE********', delivered_at: '2026-03-05T11:42:00+01:00' });
     expect(result).not.toHaveProperty('last_update_local');
     // The repeated scan is kept once.
     expect(result.events).toHaveLength(9);
@@ -47,13 +48,14 @@ describe('GLS Italy direct tracking', () => {
     // A scan with a date and no time keeps its day.
     expect(result.events?.at(-1)).toMatchObject({ local_time: '2026-03-01', stage: 'registered', location: 'Sample Depot Town' });
     expect(result.events?.slice(0, -1).every((event) => event.time && !('local_time' in event))).toBe(true);
-    expect(result).not.toHaveProperty('delivered_at');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Pr\*{4}|Privatetown|SAMPLE DEPOT|EXAMPLE DEPOT|Departure|02\/03\/2026|Volume|2,0/);
     // Without the shipment's signature, the note beside the delivery names who took it; before the delivery, nobody signed.
     expect(parseGLSItaly(shipment((row) => { delete row.signature; }), NUMBER).signed_by).toBe('Pr**** Re********');
-    expect(parseGLSItaly(shipment((row) => { row.history.shift(); }), NUMBER)).not.toHaveProperty('signed_by');
+    const before = parseGLSItaly(shipment((row) => { row.history.shift(); }), NUMBER);
+    expect(before).not.toHaveProperty('signed_by');
+    expect(before).not.toHaveProperty('delivered_at');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'weight', 'pickup_point']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'pickup_point']);
     expect(metadata.tracking).toMatchObject({ adapter: 'gls-it', steps: ['direct', 'retry'], localClocks: true });
   });
 
@@ -191,6 +193,8 @@ describe('GLS Italy direct tracking', () => {
       expect(result, value).not.toHaveProperty('weight_kg');
     }
     expect(parseGLSItaly(shipment((row) => { (row.infos as Record<string, unknown>[])[1]!.value = '12 kg'; }), NUMBER).weight_kg).toBe(12);
+    // A parcel sent abroad has its weight with a decimal point.
+    expect(parseGLSItaly(shipment((row) => { (row.infos as Record<string, unknown>[])[1]!.value = '2.35 kg'; }), NUMBER).weight_kg).toBe(2.35);
   });
 
   it('maps every recorded sentence, and the status map answers as the parser stages', () => {
@@ -333,13 +337,14 @@ describe('GLS Italy direct tracking', () => {
     expect(() => parseGLSItalyReply(404, fixture('not-found'), LABEL)).toThrow(expect.objectContaining({ kind: 'not_found' }));
   });
 
-  it('binds a parcel listed under its GLS international number by the national number it names', () => {
+  it('binds a parcel listed under its GLS international number by the national number it names, and gives that number', () => {
     const international = (references: { type: string; value: string }[]) => shipment((row) => {
       row.tuNo = '90000000001';
       row.references = references;
     });
     const named = [{ type: 'RifInternazionale', value: '90000000001' }, { type: 'UNITNO', value: 'ZZ 900000001' }];
-    expect(parseGLSItaly(international(named), NUMBER)).toMatchObject({ status: 'delivered' });
+    expect(parseGLSItaly(international(named), NUMBER)).toMatchObject({ status: 'delivered', international_tracking_number: '90000000001' });
+    expect(parseGLSItaly(fixture(), NUMBER)).not.toHaveProperty('international_tracking_number');
     // The international number must be the row's own, and the parcel number the one asked.
     for (const references of [
       [named[1]!],
@@ -349,6 +354,25 @@ describe('GLS Italy direct tracking', () => {
     ]) {
       expect(() => parseGLSItaly(international(references), NUMBER), JSON.stringify(references)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
+  });
+
+  it("reads the consignee's postcode before the town, which no viewer of a shared parcel reads", () => {
+    const result = parseGLSItaly(shipment((row) => { row.postalCode = '09999'; }), NUMBER);
+    expect(result.receiver_address).toBe('09999 Secretville - YY');
+    expect(viewerText(result)).not.toMatch(/09999|Secretville/);
+    for (const postalCode of ['', '-', '00000', null]) {
+      expect(parseGLSItaly(shipment((row) => { row.postalCode = postalCode; }), NUMBER).receiver_address, String(postalCode)).toBe('Secretville - YY');
+    }
+  });
+
+  it('gives the country of the round, which the scans of a parcel sent abroad name', () => {
+    const abroad = (code: unknown, evtDscr = 'Delivered.') => parseGLSItaly(shipment((row) => {
+      row.history[0]!.evtDscr = evtDscr;
+      row.history = row.history.map((scan, index) => ({ ...scan, address: { city: 'Sample Village', ...(index ? {} : { countryCode: code }) } }));
+    }), NUMBER);
+    expect(abroad('DE')).toMatchObject({ destination_country: 'DE' });
+    expect(abroad('DE', 'Shipment in transit.')).not.toHaveProperty('destination_country');
+    for (const code of ['', undefined, 7]) expect(abroad(code), String(code)).not.toHaveProperty('destination_country');
   });
 
   it('validates the reply and its scans', () => {

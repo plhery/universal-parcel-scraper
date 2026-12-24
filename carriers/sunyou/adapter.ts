@@ -34,7 +34,7 @@ const JSONP_ENVELOPE = /^\s*\w+\(([\s\S]*)\)\s*;?\s*$/;
 const EXPLICIT_OFFSET = /(?:Z|[+-]\d{2}:?\d{2})$/;
 const LEG_OFFSET = /^([+-])(\d{2}):?(\d{2})$/;
 const DEFAULT_TIMEOUT_MS = 15_000;
-const MAX_EVENTS_TO_RETURN = 20;
+const MAX_EVENTS_TO_RETURN = 100;
 const BASE_HEADERS = {
   Accept: 'application/json, text/plain, */*',
   'Accept-Language': 'en-US,en;q=0.9',
@@ -52,10 +52,11 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** The recipient's name and address; a street before the postcode and town goes on its own line. */
+/** The recipient's name and address, else the postcode alone; a street before the postcode and town goes on its own line. */
 function recipient(item: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const name = cleanScalar(item.receiverName, 200);
-  const address = cleanScalar(item.receiverAddress, 300).replace(/,\s*(?=[^,]*$)/, '\n');
+  const postcode = cleanScalar(item.postalCode, 20);
+  const address = cleanScalar(item.receiverAddress, 300).replace(/,\s*(?=[^,]*$)/, '\n') || (/[1-9]/.test(postcode) ? postcode : '');
   return { ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}), ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}) };
 }
 

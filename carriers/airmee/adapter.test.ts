@@ -108,7 +108,7 @@ describe('Airmee replies', () => {
   it('reads the delivered sample: its rows as the page words them, its warehouses and the retailer', () => {
     expect(parseAirmee(fixture('delivered'), DELIVERED)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered (unattended)', last_update: '2024-12-03T21:05:25Z', expected_delivery: null,
+      last_status_text: 'Delivered (unattended)', last_update: '2024-12-03T21:05:25Z', expected_delivery: null, delivered_at: '2024-12-03T21:05:25Z',
       sender_name: 'Amazon', destination_country: 'SE', receiver_address: '00000 Exampletown',
       events: [
         // The courier's reason follows the page's label.
@@ -129,12 +129,26 @@ describe('Airmee replies', () => {
     });
   });
 
+  it("gives a locker delivery's locker, which its page shows in place of the receiver", () => {
+    const base = shipmentOf('delivered');
+    const read = (changes: Record<string, unknown>, name: unknown = 'Example Locker 1') => parseAirmee(
+      replyOf({ ...base, service_type: 'locker_delivery', receiver_details: { ...base.receiver_details as object, name }, ...changes }), DELIVERED);
+    expect(read({})).toMatchObject({ pickup_point: 'Example Locker 1', receiver_address: '00000 Exampletown' });
+    // At the door, at a service point and on a return the name may be a person's or the shop's.
+    for (const changes of [{ service_type: 'home_delivery' }, { service_type: 'point_delivery' }, { order_metadata: 'return' }]) {
+      const result = read(changes, 'Ann Example');
+      expect(JSON.stringify(result), JSON.stringify(changes)).not.toContain('Ann Example');
+    }
+    for (const name of ['', '-', null]) expect(read({}, name), String(name)).not.toHaveProperty('pickup_point');
+  });
+
   it('reads the returned sample: the trip back after the attempts ran out, and no estimate', () => {
     const result = parseAirmee(fixture('returned'), RETURNED);
     expect(result).toMatchObject({
       status: 'exception', current_stage: 'returned', last_status_text: 'Returned', last_update: '2025-09-08T12:23:53Z',
       expected_delivery: null, sender_name: 'Amazon', destination_country: 'SE',
     });
+    expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.slice(0, 5).map(({ description, location, stage }) => [description, location, stage])).toEqual([
       ['Returned', undefined, 'returned'],
       // A warehouse scan that names no leg, after the return began, is on the way back.
