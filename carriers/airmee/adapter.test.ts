@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AIRMEE_LOOKUP, AirmeeTracker, airmeeLookupUrl } from './adapter.js';
 import { normalizeAirmeeNumber, parseAirmee } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -127,6 +128,7 @@ describe('Airmee replies', () => {
         { time: '2024-11-29T01:47:57Z', description: 'Shipment Booked', provider_code: 'UNASSIGNED', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
+    expect(viewerText(parseAirmee(fixture('delivered'), DELIVERED))).not.toMatch(/unattended|Exampletown/);
   });
 
   it("gives a locker delivery's locker, which its page shows in place of the receiver", () => {

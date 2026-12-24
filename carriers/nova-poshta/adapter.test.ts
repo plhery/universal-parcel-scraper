@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NovaPoshtaTracker } from './adapter.js';
 import { parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
 import { statusMap } from './status.js';
@@ -28,6 +29,7 @@ describe('Nova Poshta summary parser', () => {
       CityRecipient: 'Sample Town ', ScheduledDeliveryDate: '03-01-2026 17:00:00', DateScan: '19:02 02.01.2026' });
     expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-03T17:00:00+02:00',
       weight_kg: 0.61, receiver_address: 'Sample Town' });
+    expect(viewerText(parseNovaPoshta(value, NUMBER))).not.toContain('Sample Town');
     value.data[0].DateScan = '08:00 04.01.2026';
     expect(parseNovaPoshta(value, NUMBER)).not.toHaveProperty('expected_delivery');
     Object.assign(value.data[0], { StatusCode: '9', RecipientDateTime: '03.01.2026 12:00:00' });

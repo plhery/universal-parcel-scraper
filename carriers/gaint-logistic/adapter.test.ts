@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GAINT_CAPTCHA_API, GAINT_TRACK_API, GaintTracker } from './adapter.js';
 import { normalizeGaintNumber, parseGaint, readGaintCode } from './parser.js';
 import { gaintStage } from './status.js';
@@ -51,6 +52,7 @@ describe('Gaint Logistic HTTP adapter', () => {
         last_status_text: 'Booking Received', last_update: '2026-10-10T09:36:56.625Z', expected_delivery: null, service_name: 'Gaint 10Kg Courier',
         receiver_address: 'Sonepat',
         events: [{ time: '2026-10-10T09:36:56.625Z', description: 'Booking Received', stage: 'registered', stage_source: 'carrier_map' }] });
+      expect(viewerText(parseGaint(fixture('booked'), number))).not.toContain('Sonepat');
     }
     expect(() => parseGaint(fixture('booked'), '600011853')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });

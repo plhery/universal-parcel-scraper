@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EkartTracker } from './adapter.js';
 import { parseEkart } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -26,6 +27,7 @@ describe('Ekart parser', () => {
   });
   it('gives the town the parcel goes to as its address', () => {
     expect(parseEkart(fixture(), NUMBER).receiver_address).toBe('Example destination');
+    expect(viewerText(parseEkart(fixture(), NUMBER))).not.toContain('Example destination');
     for (const destinationCity of [undefined, null, ' ', '-', 7]) {
       const value = fixture(); value[NUMBER].destinationCity = destinationCity;
       expect(parseEkart(value, NUMBER)).not.toHaveProperty('receiver_address');

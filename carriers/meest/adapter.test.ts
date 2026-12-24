@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MEEST_DETAILS, MEEST_LOOKUP, MEEST_PAGE, meestLookupUrl, meestPageSalt, MeestTracker } from './adapter.js';
 import { parseMeest, withMeestDetails } from './parser.js';
 import { statusMap } from './status.js';
@@ -240,6 +241,7 @@ describe('Meest HTTP adapter', () => {
     // A private sender has no name, and a parcel without a weight comes with a zero.
     expect(add({ weight: 0 })).toEqual({ ...moving, receiver_address: 'Житомир', canonical_tracking_number: 'ZZ987654321UA' });
     expect(add({ service_id: 1, address: 'вул. Умовна, 1' }).receiver_address).toBe('вул. Умовна, 1\nЖитомир');
+    expect(viewerText(add({ service_id: 1, address: 'вул. Умовна, 1' }))).not.toContain('Умовна');
     expect(add({ service_id: 1, address: 'Житомир, вул. Умовна, 1' }).receiver_address).toBe('Житомир, вул. Умовна, 1');
     expect(add({ pdd: '20.03.2026' }).expected_delivery).toBe('2026-03-20');
     expect(add({ pdd: '2026-03-20' }).expected_delivery).toBe('2026-03-20');
