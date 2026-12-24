@@ -92,6 +92,15 @@ describe('Border Express HTTP adapter', () => {
       for (const row of entry.statusHistory) row.statusEvents = row.statusEvents.slice(0, 1);
     }), DELIVERED);
     expect(single).not.toHaveProperty('piece_numbers');
+    // A unit label asked for must be one of the units.
+    expect(parseBorderExpress(fixture('in-transit'), LABEL).piece_numbers).toContain(LABEL);
+    expect(parseBorderExpress(fixture('in-transit'), 'ZZZZBX00000000001007')).not.toHaveProperty('piece_numbers');
+  });
+
+  it('keeps the signatory without the comma the terminal leaves behind, and reads on when it is not text', () => {
+    expect(parseBorderExpress(changed('delivered', (entry) => { entry.signedBy = 'Sample Person,'; }), DELIVERED).signed_by).toBe('Sample Person');
+    expect(parseBorderExpress(changed('delivered', (entry) => { Object.assign(entry, { signedBy: [] }); }), DELIVERED))
+      .toMatchObject({ current_stage: 'delivered' });
   });
 
   it('keeps each state’s offset, and the estimate, while the consignment is on its way', () => {

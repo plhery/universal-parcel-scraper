@@ -147,8 +147,11 @@ export function parseBorderExpress(payload: unknown, raw: string): CarrierResult
     ? explicitOffsetTime(entry.deliveredDate)?.iso ?? events.find((event) => event.stage === 'delivered')?.time ?? null
     : null;
   const pieces = [...new Set(units)];
+  // The rows only name the units scanned so far, so the list is whole when it has as many as the consignment counts and
+  // the unit asked is one of them.
+  const whole = pieces.length > 1 && pieces.length === entry.totalItems && (!barcode || pieces.includes(barcode));
   const receiver = receiverOf(entry);
-  const signer = stage === 'delivered' ? text(entry, 'signedBy', 120) : '';
+  const signer = stage === 'delivered' ? clean(entry.signedBy, 120).replace(/[\s,;]+$/, '') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -159,8 +162,7 @@ export function parseBorderExpress(payload: unknown, raw: string): CarrierResult
     ...(receiver ? { receiver_address: receiver } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(barcode ? { canonical_tracking_number: consignment } : {}),
-    // The rows only name the units scanned so far, so the list is whole when it has as many as the consignment counts.
-    ...(pieces.length > 1 && pieces.length === entry.totalItems ? { shipment_number: consignment, piece_numbers: pieces } : {}),
+    ...(whole ? { shipment_number: consignment, piece_numbers: pieces } : {}),
     events,
   };
 }
