@@ -1257,6 +1257,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "under aircargo transportation": ["on_the_way","en"],
       "votre colis a été livré": ["delivered","fr"],
       "votre colis est en cours de distribution par le livreur": ["out_for_delivery","fr"],
+      "your colissimo is being processed at the local sorting site.": ["at_sorting_center","en"],
+      "your parcel has arrived at its delivery hub. we are preparing its delivery.": ["preparing_delivery","en"],
+      "your parcel has been delivered in your letter box.": ["delivered_mailbox","en"],
     },
     patterns: {
       "【.+】delivered, receiver type:【mail box】\\.": ["delivered_mailbox","en"],

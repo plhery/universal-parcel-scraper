@@ -35,6 +35,11 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Your shipment is out for delivery': 'out_for_delivery',
   // The French last mile's sentence in English, before its round.
   'Your parcel is transiting through our logistics platforms.': 'in_transit',
+  // La Poste's next steps in the same English: its local sorting site, the delivery site getting the parcel ready for the
+  // round, as La Poste's own map reads it, and the letter box.
+  'Your Colissimo is being processed at the local sorting site.': 'in_transit',
+  'Your parcel has arrived at its delivery hub. We are preparing its delivery.': 'out_for_delivery',
+  'Your parcel has been delivered in your letter box.': 'delivered',
   // A delivery that found no one at home, under CNE's exception code: the delivery is tried again.
   'Your shipment delivery attempt failed [Recipient not at home]': 'failed_attempt',
   // Arrival in the destination country, before its sorting and customs, not at the delivery office.
@@ -246,8 +251,9 @@ function markReturnLeg(events: CarrierEvent[]): boolean {
   return events.find((event) => event.stage)?.stage !== 'returned';
 }
 
-// Where a partner's delivery says it left the parcel: "Delivered, Receiver Type:【Mail box】.", "… delivered.(Front door)", "Delivered - left as authorised".
-const LEFT = /\bReceiver Type:\s*【([^】]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[^】]*)】|\bdelivered\.?\s*\(([\p{L} ]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[\p{L} ]*)\)|\bdelivered\s*-\s*(left as authorised)\b/iu;
+// Where a partner's delivery says it left the parcel: "Delivered, Receiver Type:【Mail box】.", "… delivered.(Front door)", "Delivered - left as authorised",
+// "Your parcel has been delivered in your letter box.".
+const LEFT = /\bReceiver Type:\s*【([^】]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[^】]*)】|\bdelivered\.?\s*\(([\p{L} ]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[\p{L} ]*)\)|\bdelivered\s*-\s*(left as authorised)\b|\bdelivered in your (letter box)\b/iu;
 
 export function parseCne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCneNumber(raw);

@@ -57,6 +57,11 @@ const BRANCH_NOTICES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^此单换新单号退回/u, 'returned'],
 ];
 
+// FAILED is a parcel its recipient refused at the door and Deppon says it sends back ("客户拒签，货物退回中"). Beside a
+// branch's notice of the same second that the parcel is sent on (此单转寄) it can close the first address alone, so the
+// scans after it are not read as the way back.
+const REFUSED: ReadonlyArray<readonly [RegExp, Stage]> = [[/^客户拒签/u, 'exception']];
+
 // LDP_TRACK_DELIVER also carries the end of the partner's round without a delivery ("派送,【Delivery attempt was
 // unsuccessful 派送失败】…").
 const PARTNER_ATTEMPT = /派送失败|delivery attempt was unsuccessful/iu;
@@ -65,7 +70,7 @@ function mapped(code: string, wording: string): Stage | undefined {
   const value = wording.trim();
   if (code === 'LDP_TRACK_DELIVER' && PARTNER_ATTEMPT.test(value)) return 'failed_attempt';
   if (code === 'IMPORT_CLEARANCE' && IMPORT_RELEASE.test(value)) return 'in_transit';
-  const worded = code === 'ERROR' ? ROUND_ENDS : code === 'OPERATETRACK' ? BRANCH_NOTICES : undefined;
+  const worded = code === 'ERROR' ? ROUND_ENDS : code === 'OPERATETRACK' ? BRANCH_NOTICES : code === 'FAILED' ? REFUSED : undefined;
   if (worded) return worded.find(([pattern]) => pattern.test(value))?.[1];
   if (code === 'FLIGHT_ARRIVAL') return PENDING_CLEARANCE.test(value) ? 'customs' : 'in_transit';
   return CODES.get(code) ?? (code === 'CROSSBORDERDELIVER' && CROSS_BORDER_TRANSIT.test(value) ? 'in_transit' : undefined);

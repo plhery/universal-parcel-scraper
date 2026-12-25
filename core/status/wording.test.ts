@@ -2048,6 +2048,9 @@ it.each([
   ['RTO delivered to hub', 'in_transit'], ['Return delivered to courier', 'in_transit'], ['Return delivered to post office', 'in_transit'],
   ['Return delivered to the original sender', 'returned'], ['RTO Delivered on 12 Dec', 'returned'],
   ['Not delivered to return address', 'exception'], ['Could not be delivered to the return address', 'exception'], ['Being delivered to return address', 'exception'],
+  // A parcel handed to an Italian carrier is not with its recipient; one at that carrier's Fermopoint waits there.
+  ['Delivered to BRT', 'in_transit'], ['Shipment delivered to SDA', 'in_transit'], ['Consegnata a BRT', 'in_transit'], ['Spedizione consegnata a Poste Italiane', 'in_transit'],
+  ['Consegnata a BRT-Fermopoint', 'ready_for_pickup'], ['Spedizione consegnata a Example Rossi', 'delivered'], ['Shipment delivered to Example Brtek', 'delivered'],
   // A parcel the sender still has to hand over, or one to ask about if it does not come.
   ['The shipment has not been delivered to DHL yet', 'in_transit'], ['The parcel has not been delivered to the carrier by the sender', 'in_transit'],
   ['Out for delivery. If your parcel has not been delivered by 8pm, please contact us', 'out_for_delivery'],

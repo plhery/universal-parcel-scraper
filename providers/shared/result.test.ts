@@ -118,6 +118,13 @@ describe('shared provider result', () => {
     expect(classifyEvent('Package checked in at warehouse')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
   });
 
+  it("reads the parcel handed to BRT as BRT's collection, in its Italian and in English, not as the delivery", () => {
+    for (const wording of ['Spedizione consegnata a BRT', 'Shipment delivered to BRT', 'Shipment delivered to BRT.']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
+    }
+    expect(classifyEvent('Shipment delivered')).toMatchObject({ stage: 'delivered' });
+  });
+
   it("reads an airline's load device broken down at the destination airport in transit, the parcels awaiting the forwarder", () => {
     for (const wording of ['ULD breakdown completed, awaiting pick\u2011up in Sampletown', 'ULD breakdown completed, awaiting pick-up in Sampletown']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
