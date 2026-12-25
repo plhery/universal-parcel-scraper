@@ -41,7 +41,9 @@ reads as a delivery, so the codes decide; a code the map does not know goes to t
 rules. A delivery the service flags as a return is the sender's.
 
 A Serbian office comes with its five-digit number, which is its postcode: the place is the
-office's name, then that postcode, and its events are dated on Belgrade's clock. A foreign post's
+office's name, then that postcode, and its events are dated on Belgrade's clock. The exchange office,
+`IZMENIČNA POŠTA`, and the customs office, `POŠTA CARINJENJA`, name no town, so their country follows:
+there is a town of Posta in Italy. `B2B`, where a business sender's data came in, is no place. A foreign post's
 events name its country and an office code; the country is kept, after the code when it is a
 postcode. They come on that country's wall clock, so they are dated on its clock when it keeps one
 and otherwise stay local times. A Serbian office of exchange given by its UPU code is placed in

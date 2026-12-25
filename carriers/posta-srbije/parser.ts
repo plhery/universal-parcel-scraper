@@ -20,6 +20,11 @@ const CODE = /^[A-Z0-9]{1,8}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 // A Serbian office: its five-digit number, which is its postcode, then its name.
 const OFFICE = /^(\d{5})\s+(\S.*)$/;
+// Pošta Srbije's customs and exchange offices, named by their work. Without the country a map takes them for the town
+// of Posta in Italy.
+const NAMELESS_OFFICE = /^(?:IZMENIČNA POŠTA|POŠTA CARINJENJA)$/i;
+// The way a business sender's data came in, given where an office belongs.
+const NO_OFFICE = /^B2B$/i;
 // A foreign post's office: its country, a dash and the office's code or, in digits alone, its postcode.
 const FOREIGN = /^([A-Z]{2})-(?:(\d{3,10})$)?/;
 // A Serbian office of exchange by its UPU code.
@@ -61,7 +66,10 @@ interface Place { readonly location: string; readonly zone: string | null; reado
 function placeOf(value: unknown): Place {
   const place = clean(value, 120);
   const office = OFFICE.exec(place);
-  if (office) return { location: `${office[2]!}, ${office[1]!}`, zone: ZONE, country: 'RS' };
+  if (office) {
+    const location = [office[2]!, office[1]!, ...(NAMELESS_OFFICE.test(office[2]!) ? [ENGLISH_REGIONS.of('RS')] : [])].join(', ');
+    return { location, zone: ZONE, country: 'RS' };
+  }
   const foreign = FOREIGN.exec(place) ?? (EXCHANGE.test(place) ? ['', 'RS'] : null);
   if (foreign) {
     const code = countryCode(foreign[1]);
@@ -70,7 +78,7 @@ function placeOf(value: unknown): Place {
     return { location, zone: code === 'RS' ? ZONE : countryTimeZone(code), country: code };
   }
   // Any other place keeps its name and its wall clock.
-  return { location: place, zone: null };
+  return { location: NO_OFFICE.test(place) ? '' : place, zone: null };
 }
 
 /**

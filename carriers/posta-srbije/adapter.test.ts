@@ -86,6 +86,16 @@ describe('Pošta Srbije tracking adapter', () => {
     expect(home.events![0]).toMatchObject({ location: 'PRIMERNO SELO, 29998' });
   });
 
+  it('keeps the customs and exchange offices in Serbia, and no place where a sender’s data came in', () => {
+    const result = parsePostaSrbije(answer('abroad', events => {
+      events[3]!.Mesto = '11999 IZMENIČNA POŠTA';
+      events[4]!.Mesto = '11998 POŠTA CARINJENJA';
+      events.at(-1)!.Mesto = 'B2B';
+    }), ABROAD);
+    expect(result.events!.map(event => event.location)).toEqual(['Germany', 'Germany', 'Germany',
+      'IZMENIČNA POŠTA, 11999, Serbia', 'POŠTA CARINJENJA, 11998, Serbia', 'PRIMEROVO, 29999', undefined]);
+  });
+
   it('names the last country abroad to scan an item sent from Serbia', () => {
     expect(parsePostaSrbije(answer('abroad'), ABROAD).destination_country).toBe('DE');
     expect(parsePostaSrbije(answer('abroad', events => { events.splice(0, 3); }), ABROAD).destination_country).toBeUndefined();
