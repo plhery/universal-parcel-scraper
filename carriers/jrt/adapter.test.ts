@@ -369,8 +369,8 @@ describe('JRT tracking adapter', () => {
     expect(read('IT', ['2026-02-14 07:20:00', 'in facility', 'it'], ['2026-02-13 18:43:32', 'repacked', 'münchen'],
       ['2026-02-13 19:54:00', 'not delivered', 'it'], ['2026-02-09 08:54:29', 'shipment information received', ''],
       ['2026-02-09 11:19:00', 'Shipment information received', ''], ['2026-02-09 21:00:00', 'Customs clearance completed', 'NL'])).toEqual([
-      ['2026-02-14T07:20:00+01:00', 'Europe/Rome', 'destination', 'in facility', undefined, 'in_transit'],
-      ['2026-02-13T19:54:00+01:00', 'Europe/Rome', 'destination', 'not delivered', undefined, 'failed_attempt'],
+      ['2026-02-14T07:20:00+01:00', 'Europe/Rome', 'place', 'in facility', 'IT', 'in_transit'],
+      ['2026-02-13T19:54:00+01:00', 'Europe/Rome', 'place', 'not delivered', 'IT', 'failed_attempt'],
       ['2026-02-13T18:43:32+01:00', 'Europe/Berlin', 'place', 'repacked', 'münchen', 'in_transit'],
       ['2026-02-09T21:00:00+08:00', undefined, undefined, 'Customs clearance completed', 'NL', 'in_transit'],
       ['2026-02-09T08:54:29Z', undefined, undefined, 'shipment information received', undefined, 'registered'],

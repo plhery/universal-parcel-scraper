@@ -2230,7 +2230,7 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Delivered",
+      "last_status_text": "Entregado",
       "last_update": null,
       "last_update_local": "2026-01-16",
       "service_name": "TEST SERVICE",
@@ -2238,7 +2238,7 @@
       "delivery_note": "LLAMAR ANTES DE ENTREGAR",
       "events": [
         {
-          "description": "Delivered",
+          "description": "Entregado",
           "provider_status": "Entregado",
           "local_time": "2026-01-16",
           "stage": "delivered",
