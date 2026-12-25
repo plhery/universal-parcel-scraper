@@ -4,6 +4,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { CARRIERS } from '../../core/catalog/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JAndTMyTracker, JT_MY_LOOKUP, jtMyPageUrl } from './adapter.js';
 import { normalizeJtMyNumber, parseJtMy } from './parser.js';
 import { statusMap } from './status.js';
@@ -80,6 +81,7 @@ describe('J&T Express Malaysia replies', () => {
     expect(masked).toMatchObject({ status: 'out_for_delivery', last_update_local: '2026-03-06T12:05:00', courier_name: 'Synthetic Person' });
     expect(masked.courier_phone).toBeUndefined();
     expect(JSON.stringify(masked)).not.toContain('*');
+    expect(viewerText(masked)).not.toContain('Synthetic Person');
     expect(parseJtMy(reply([['2026-03-06, Friday', [round('0100000017')]]]), WANTED)).toMatchObject({ courier_name: 'Synthetic Person', courier_phone: '0100000017' });
   });
 

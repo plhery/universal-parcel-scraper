@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, COURIE_API, PHANTOM_COURIER_ID, PhantomTracker, phantomTrackingUrl } from './adapter.js';
 import { normalizePhantomNumber, parsePhantom } from './parser.js';
 import { phantomShipmentStage } from './status.js';
@@ -48,6 +49,7 @@ describe('Phantom Couriers HTTP adapter', () => {
     const result = parsePhantom(fixture('delivered'), SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2024-12-03T17:27:39Z', provider_code: 'COMPLETED', receiver_address: 'Vancouver, BC' });
+    expect(viewerText(result)).not.toContain('Vancouver, BC');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2024-12-03T17:27:39Z', 'DROP_OFF', 'Delivered', 'Vancouver, BC', 'delivered'],
       ['2024-12-03T17:26:04Z', 'PICK_UP', 'Picked up', 'Vancouver, BC', 'accepted'],

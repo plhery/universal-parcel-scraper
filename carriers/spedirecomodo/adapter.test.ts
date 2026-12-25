@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPEDIRECOMODO_PAGE, SPEDIRECOMODO_TRACKING, SpedireComodoTracker } from './adapter.js';
 import { normalizeSpedireComodoNumber, parseSpedireComodo, parseSpedireComodoForm } from './parser.js';
 import { spedireComodoStage, statusMap } from './status.js';
@@ -58,6 +59,7 @@ describe('SpedireComodo HTTP adapter', () => {
       last_status_text: 'LA SPEDIZIONE E\' STATA CONSEGNATA AL DESTINATARIO', last_update: null, last_update_local: '2021-06-21T12:48',
       expected_delivery: null, service_name: 'Servizio Espresso Nazionale', receiver_address: '00000 Destinatario (XX)', weight_kg: 1,
     });
+    expect(viewerText(result)).not.toContain('00000 Destinatario');
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
       ['2021-06-21T12:48', 'LA SPEDIZIONE E\' STATA CONSEGNATA AL DESTINATARIO', 'delivered'],
       ['2021-06-21T08:00', 'LA SPEDIZIONE E\' STATA MESSA IN CONSEGNA', 'out_for_delivery'],
