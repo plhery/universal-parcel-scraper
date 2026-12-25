@@ -12,8 +12,8 @@
             {
               "state": "En preparación",
               "ifowState": "Registrado",
-              "dateSort": "2026-11-07T23:29:00.000Z",
-              "date": "07/11/2026 20:29",
+              "dateSort": "2026-11-02T23:00:00.000Z",
+              "date": "02/11/2026 20:00",
               "details": "Tu pedido está siendo preparado por el vendedor",
               "reason": null,
               "showDate": false
@@ -21,8 +21,8 @@
             {
               "state": "En preparación",
               "ifowState": "Retirado",
-              "dateSort": "2026-11-10T21:36:00.000Z",
-              "date": "10/11/2026 18:36",
+              "dateSort": "2026-11-05T21:00:00.000Z",
+              "date": "05/11/2026 18:00",
               "details": "Ya retiramos tu pedido y se encuentra camino a nuestro centro de distribución",
               "reason": null,
               "showDate": false
@@ -36,8 +36,8 @@
             {
               "state": "En camino",
               "ifowState": "Descargado",
-              "dateSort": "2026-11-10T23:41:00.000Z",
-              "date": "10/11/2026 20:41",
+              "dateSort": "2026-11-05T23:30:00.000Z",
+              "date": "05/11/2026 20:30",
               "details": "Tu pedido llegó a nuestro centro de distribución",
               "reason": null,
               "showDate": true
@@ -45,8 +45,8 @@
             {
               "state": "En camino",
               "ifowState": "Recibido en CD",
-              "dateSort": "2026-11-12T13:21:00.000Z",
-              "date": "12/11/2026 10:21",
+              "dateSort": "2026-11-07T13:00:00.000Z",
+              "date": "07/11/2026 10:00",
               "details": "Tu pedido comenzó el circuito de distribución",
               "reason": null,
               "showDate": true
@@ -54,8 +54,8 @@
             {
               "state": "En camino",
               "ifowState": "Despachado a Nodo Interno",
-              "dateSort": "2026-11-12T15:13:00.000Z",
-              "date": "12/11/2026 12:13",
+              "dateSort": "2026-11-07T15:00:00.000Z",
+              "date": "07/11/2026 12:00",
               "details": "Tu pedido se encuentra en camino a la sucursal más cercana a tu domicilio",
               "reason": null,
               "showDate": true
@@ -69,8 +69,8 @@
         }
       ],
       "estimatedDeliveryDate": {
-        "min": "18/11",
-        "max": "20/11"
+        "min": "13/11",
+        "max": "15/11"
       },
       "printPngUrl": "",
       "printUrl": "https://example.com/synthetic-label.pdf"
@@ -85,8 +85,8 @@
             {
               "state": "En preparación",
               "ifowState": "Registrado",
-              "dateSort": "2026-11-08T12:00:00.000Z",
-              "date": "08/11/2026 09:00",
+              "dateSort": "2026-11-03T12:00:00.000Z",
+              "date": "03/11/2026 09:00",
               "details": "Tu pedido está siendo preparado por el vendedor",
               "reason": null,
               "showDate": false
@@ -95,8 +95,8 @@
         }
       ],
       "estimatedDeliveryDate": {
-        "min": "19/11",
-        "max": "19/11"
+        "min": "14/11",
+        "max": "14/11"
       },
       "printPngUrl": "",
       "printUrl": ""

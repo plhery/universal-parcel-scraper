@@ -20,9 +20,9 @@ const TRACKING_ID = /^[A-Z0-9]{1,24}$/i;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required!|Access Denied)|g-recaptcha|h-captcha/i;
 // `dateSort`: an instant with its offset.
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/;
-// `date`: "07/11/2026 20:29", the wall clock the tracker shows.
+// `date`: "02/11/2026 20:00", the wall clock the tracker shows.
 const WALL = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))?$/;
-// `estimatedDeliveryDate`'s ends: "18/11", a day without its year.
+// `estimatedDeliveryDate`'s ends: "13/11", a day without its year.
 const DAY_MONTH = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/;
 // Argentina keeps UTC-03:00 all year.
 const ARGENTINA_MS = -3 * 3_600_000;
@@ -189,7 +189,7 @@ function dayNear(text: string, near: string, within: number, onOrAfter: boolean)
 }
 
 /**
- * The shipment's delivery window, `{"min":"18/11","max":"20/11"}`, which the tracker shows only
+ * The shipment's delivery window, `{"min":"13/11","max":"15/11"}`, which the tracker shows only
  * with both ends. The ends carry no year: the start is the day nearest the newest state's
  * Argentine day, within 90 days, and the end the first such day from the start, within 45. A
  * window that cannot be placed so is left unread.

@@ -137,7 +137,7 @@ describe('iFLOW tracking adapter', () => {
     const answer = await createTracker({ fetcher: found(), env: {}, providers: [] }).track({ carrier: 'iflow', number: NUMBER });
     expect(answer).toMatchObject({ carrier: 'iflow', source: 'iflow' });
     expect(answer.result.events).toHaveLength(5);
-    await expect(carrier(found()).recognize!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-11-12T15:13:00.000Z' });
+    await expect(carrier(found()).recognize!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-11-07T15:00:00.000Z' });
     // The rule offers the public sample's TRI code.
     const sample = numbers.records[0]!.number;
     expect(detectCarrierMatch(sample)).toMatchObject({ confidence: 'low', candidates: expect.arrayContaining(['iflow']) });
@@ -150,19 +150,19 @@ describe('iFLOW replies', () => {
     const result = parseIflowOrder(fixture('synthetic-order'), NUMBER, ID);
     expect(result).toMatchObject({ status: languageStageStatus('in_transit'), current_stage: 'in_transit', current_stage_source: 'carrier_map',
       provider_code: 'Despachado a Nodo Interno', last_status_text: 'Tu pedido se encuentra en camino a la sucursal más cercana a tu domicilio',
-      last_update: '2026-11-12T12:13:00.000-03:00', expected_delivery: '2026-11-20', expected_delivery_from: '2026-11-18',
+      last_update: '2026-11-07T12:00:00.000-03:00', expected_delivery: '2026-11-15', expected_delivery_from: '2026-11-13',
       sender_name: 'Tienda Sintética', receiver_name: 'Persona Inventada Prueba' });
     expect(viewerText(result)).not.toContain('Persona Inventada');
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage])).toEqual([
-      ['2026-11-12T12:13:00.000-03:00', 'Despachado a Nodo Interno', 'in_transit'],
-      ['2026-11-12T10:21:00.000-03:00', 'Recibido en CD', 'in_transit'],
-      ['2026-11-10T20:41:00.000-03:00', 'Descargado', 'in_transit'],
-      ['2026-11-10T18:36:00.000-03:00', 'Retirado', 'accepted'],
-      ['2026-11-07T20:29:00.000-03:00', 'Registrado', 'registered'],
+      ['2026-11-07T12:00:00.000-03:00', 'Despachado a Nodo Interno', 'in_transit'],
+      ['2026-11-07T10:00:00.000-03:00', 'Recibido en CD', 'in_transit'],
+      ['2026-11-05T20:30:00.000-03:00', 'Descargado', 'in_transit'],
+      ['2026-11-05T18:00:00.000-03:00', 'Retirado', 'accepted'],
+      ['2026-11-02T20:00:00.000-03:00', 'Registrado', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
-    expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-12T15:13:00.000Z'));
+    expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-07T15:00:00.000Z'));
     expect(JSON.stringify(result)).not.toMatch(/654321|synthetic-label|Paso sint/);
     // A return pickup comes from the customer, not from the shop.
     const collected = parseIflowOrder(changed((order) => { Object.assign(order, { delivery_mode: 'Inversa' }); }), NUMBER, ID);
@@ -171,8 +171,8 @@ describe('iFLOW replies', () => {
 
   it('reads only the shipment asked of an order that holds several', () => {
     const result = parseIflowOrder(fixture('synthetic-order'), OTHER, ID);
-    expect(result).toMatchObject({ current_stage: 'registered', provider_code: 'Registrado', last_update: '2026-11-08T09:00:00.000-03:00',
-      expected_delivery: '2026-11-19' });
+    expect(result).toMatchObject({ current_stage: 'registered', provider_code: 'Registrado', last_update: '2026-11-03T09:00:00.000-03:00',
+      expected_delivery: '2026-11-14' });
     expect(result.expected_delivery_from).toBeUndefined();
     expect(result.events).toHaveLength(1);
     expect(() => parseIflowOrder(fixture('synthetic-order'), 'ABC0000009999999', ID)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -185,20 +185,20 @@ describe('iFLOW replies', () => {
   });
 
   it('keeps the shown wall clock when it is not the instant’s, and fails without a clock', () => {
-    const shifted = changed((order) => { order.shippings[0].steps[1].states[2].dateSort = '2026-11-12T12:13:00.000Z'; });
-    expect(parseIflowOrder(shifted, NUMBER, ID).events![0]).toMatchObject({ local_time: '2026-11-12T12:13:00', provider_code: 'Despachado a Nodo Interno' });
-    expect(parseIflowOrder(shifted, NUMBER, ID)).toMatchObject({ last_update: null, last_update_local: '2026-11-12T12:13:00' });
+    const shifted = changed((order) => { order.shippings[0].steps[1].states[2].dateSort = '2026-11-07T12:00:00.000Z'; });
+    expect(parseIflowOrder(shifted, NUMBER, ID).events![0]).toMatchObject({ local_time: '2026-11-07T12:00:00', provider_code: 'Despachado a Nodo Interno' });
+    expect(parseIflowOrder(shifted, NUMBER, ID)).toMatchObject({ last_update: null, last_update_local: '2026-11-07T12:00:00' });
     const shownOnly = changed((order) => { order.shippings[0].steps[1].states[2].dateSort = null; });
-    expect(parseIflowOrder(shownOnly, NUMBER, ID).events![0]).toMatchObject({ local_time: '2026-11-12T12:13:00' });
+    expect(parseIflowOrder(shownOnly, NUMBER, ID).events![0]).toMatchObject({ local_time: '2026-11-07T12:00:00' });
     const sortOnly = changed((order) => { order.shippings[0].steps[1].states[2].date = ''; });
-    expect(parseIflowOrder(sortOnly, NUMBER, ID).events![0]).toMatchObject({ time: '2026-11-12T12:13:00.000-03:00' });
-    const neither = changed((order) => { Object.assign(order.shippings[0].steps[1].states[2], { dateSort: '2026-11-12 15:13', date: '12/13/2026 12:13' }); });
+    expect(parseIflowOrder(sortOnly, NUMBER, ID).events![0]).toMatchObject({ time: '2026-11-07T12:00:00.000-03:00' });
+    const neither = changed((order) => { Object.assign(order.shippings[0].steps[1].states[2], { dateSort: '2026-11-07 15:00', date: '12/13/2026 12:00' }); });
     expect(() => parseIflowOrder(neither, NUMBER, ID)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('reads Entregado as delivered, whose wording names no delivery', () => {
     const delivered = changed((order) => {
-      order.shippings[0].steps[2].states.push(state('Entregado', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', '¡Entregamos tu pedido! ¡Que lo disfrutes!'));
+      order.shippings[0].steps[2].states.push(state('Entregado', '2026-11-14T17:00:00.000Z', '14/11/2026 14:00', '¡Entregamos tu pedido! ¡Que lo disfrutes!'));
     });
     const result = parseIflowOrder(delivered, NUMBER, ID);
     expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'Entregado',
@@ -209,15 +209,15 @@ describe('iFLOW replies', () => {
 
   it('reads a state the map does not know by its wording, with the reason the tracker shows', () => {
     const delivered = changed((order) => {
-      order.shippings[0].steps[2].states.push(state('Sintético', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'Tu pedido fue entregado'));
+      order.shippings[0].steps[2].states.push(state('Sintético', '2026-11-14T17:00:00.000Z', '14/11/2026 14:00', 'Tu pedido fue entregado'));
     });
     expect(parseIflowOrder(delivered, NUMBER, ID)).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language', provider_code: 'Sintético' });
     const failed = changed((order) => {
-      order.shippings[0].steps[2].states.push(state('Visita', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'No pudimos entregar tu pedido', 'Destinatario ausente'));
+      order.shippings[0].steps[2].states.push(state('Visita', '2026-11-14T17:00:00.000Z', '14/11/2026 14:00', 'No pudimos entregar tu pedido', 'Destinatario ausente'));
     });
     expect(parseIflowOrder(failed, NUMBER, ID)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'No pudimos entregar tu pedido - Destinatario ausente' });
     const unread = changed((order) => {
-      order.shippings[0].steps[2].states.push(state('Sintético', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'Novedad sintética'));
+      order.shippings[0].steps[2].states.push(state('Sintético', '2026-11-14T17:00:00.000Z', '14/11/2026 14:00', 'Novedad sintética'));
     });
     expect(parseIflowOrder(unread, NUMBER, ID)).toMatchObject({ current_stage: 'in_transit', provider_code: 'Sintético' });
     expect(parseIflowOrder(unread, NUMBER, ID).events![0]!.stage).toBeUndefined();
@@ -225,7 +225,7 @@ describe('iFLOW replies', () => {
 
   it('keeps the names and phone numbers of the wording, without identity and tax numbers', () => {
     for (const kept of ['Entregado a Persona Inventada Prueba', 'Llamamos al +54 9 11 5555-0000 sin respuesta, reprogramado',
-      'Llamamos al 1155550000', 'Tel. 55550000 sin respuesta', 'Tel: 5555-0000', 'Devuelto a Tienda Sintética el 19/11/2026',
+      'Llamamos al 1155550000', 'Tel. 55550000 sin respuesta', 'Tel: 5555-0000', 'Devuelto a Tienda Sintética el 14/11/2026',
       'Tu pedido llegó a nuestro centro de distribución']) expect(withoutIdentity(kept)).toBe(kept);
     expect(withoutIdentity('Recibió: Persona Inventada Prueba DNI 12.345.678')).toBe('Recibió: Persona Inventada Prueba');
     expect(withoutIdentity('Recibió: Persona Inventada Prueba, D.N.I. N° 12345678, en portería')).toBe('Recibió: Persona Inventada Prueba, en portería');
@@ -233,7 +233,7 @@ describe('iFLOW replies', () => {
       expect(withoutIdentity(`Entregado a Persona Inventada Prueba ${number}`), number).toBe('Entregado a Persona Inventada Prueba');
     }
     const named = changed((order) => {
-      order.shippings[0].steps[2].states.push(state('Visita', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'No pudimos entregar tu pedido',
+      order.shippings[0].steps[2].states.push(state('Visita', '2026-11-14T17:00:00.000Z', '14/11/2026 14:00', 'No pudimos entregar tu pedido',
         'Persona Inventada Prueba no respondió al 1155550000'));
     });
     expect(parseIflowOrder(named, NUMBER, ID)).toMatchObject({ receiver_name: 'Persona Inventada Prueba',
@@ -246,11 +246,11 @@ describe('iFLOW replies', () => {
       order.shippings[0].estimatedDeliveryDate = { min: '30/12', max: '02/01' };
     });
     expect(parseIflowOrder(atYearEnd, NUMBER, ID)).toMatchObject({ expected_delivery: '2027-01-02', expected_delivery_from: '2026-12-30' });
-    for (const window of [{ min: '18/05', max: '20/05' }, { min: '31/11', max: '02/12' }, { min: 'pronto', max: '20/11' }, { min: '18/11', max: '10/03' }, 'pronto']) {
+    for (const window of [{ min: '18/05', max: '20/05' }, { min: '31/11', max: '02/12' }, { min: 'pronto', max: '15/11' }, { min: '13/11', max: '10/03' }, 'pronto']) {
       const result = parseIflowOrder(changed((order) => { order.shippings[0].estimatedDeliveryDate = window; }), NUMBER, ID);
       expect(result, JSON.stringify(window)).toMatchObject({ expected_delivery: null, unread_estimates: ['estimatedDeliveryDate'] });
     }
-    for (const window of [null, {}, { min: '18/11', max: '' }]) {
+    for (const window of [null, {}, { min: '13/11', max: '' }]) {
       const result = parseIflowOrder(changed((order) => { order.shippings[0].estimatedDeliveryDate = window; }), NUMBER, ID);
       expect(result.expected_delivery).toBeNull();
       expect(result.unread_estimates).toBeUndefined();
