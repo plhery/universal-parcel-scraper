@@ -126,6 +126,38 @@ describe('GLS Germany', () => {
     for (const detail of [round, door, atShop('FI01')]) expect((await track(detail, spain)).asked).toEqual([]);
   });
 
+  it('reads a parcel nobody took: the missed round, the wait at the ParcelShop, the collection, and the way back when it is not collected', async () => {
+    const place = { countryName: 'Germany', city: 'Example Town', postalArea: { postalCodeDisplay: '01067' } };
+    const row = (date: string, time: string, evtDscr: string): JsonObject => ({ date, time, evtDscr, address: place });
+    const missed = [
+      row('07-Sep-2026', '14:36', 'The parcel could not be delivered as the consignee was absent.'),
+      row('07-Sep-2026', '08:12', 'The parcel is expected to be delivered during the day.'),
+      row('07-Sep-2026', '04:05', 'The parcel has reached the parcel center.'),
+      row('05-Sep-2026', '19:48', 'The parcel was handed over to GLS.'),
+    ];
+    const waiting = [row('07-Sep-2026', '17:20', 'The parcel has been delivered at the Parcelshop (see Parcelshop information).'), ...missed];
+    const track = async (statusInfo: string, history: JsonObject[], more: JsonObject = {}) => {
+      const detail = { ...parcel(), signature: undefined, progressBar: { statusInfo, statusText: statusInfo }, history, ...more };
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ tuStatus: [overview()] })).mockResolvedValueOnce(Response.json(detail));
+      return new GLSGermanyTracker({ fetcher }).fetch(NUMBER, '01067');
+    };
+    const absent = await track('NOTDELIVERED', missed);
+    expect(absent).toMatchObject({ current_stage: 'failed_attempt', last_update: '2026-09-07T14:36:00+02:00', receiver_name: 'Jane Example' });
+    expect(absent.events?.map((event) => [event.stage, event.location])).toEqual(
+      ['failed_attempt', 'out_for_delivery', 'in_transit', 'accepted'].map((stage) => [stage, '01067 Example Town, Germany']));
+    expect(absent).not.toHaveProperty('delivered_at');
+    const ready = await track('DELIVEREDPS', waiting);
+    expect(ready).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(ready).not.toHaveProperty('delivered_at');
+    const collected = await track('DELIVERED', [row('09-Sep-2026', '11:02', 'The parcel has been delivered.'), ...waiting]);
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-09-09T11:02:00+02:00' });
+    const back = await track('NOTDELIVERED', [row('18-Sep-2026', '09:30', 'The parcel has been returned to sender.'), ...waiting]);
+    expect(back.events?.map((event) => event.stage)).toEqual(['exception', 'ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'in_transit', 'accepted']);
+    const unaddressed = await track('NOTDELIVERED', [row('08-Sep-2026', '07:10',
+      'The parcel is stored in the parcel center. It cannot be delivered as further address information is needed.'), ...missed]);
+    expect(unaddressed.events?.[0]).toMatchObject({ stage: 'exception', time: '2026-09-08T07:10:00+02:00' });
+  });
+
   it('retains the Swiss delivery owner from the overview when detail omits it', async () => {
     const overview = parcel();
     (overview.owners as JsonObject[]).push({ type: 'DELIVERY', code: 'CH01' });
