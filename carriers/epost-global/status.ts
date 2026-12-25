@@ -236,6 +236,27 @@ const USPS_RELAYED = /^(?:ARRIVED SHIP PTNR SITE, USPS AWAITS ITEM|DEPARTED SHIP
 /** The clock of a row ePost Global relays from USPS in the United States; null for any other row. */
 export const epostGlobalUspsZone = (wording: string): string | null => USPS_RELAYED.test(wording.trim()) ? 'America/Chicago' : null;
 
+// Maersk's label (70001), and the last mile's receipt of its data after it (77538): Maersk's own reply gives the label in UTC.
+const MAERSK_LABEL_ROW = /^(?:70001|77538)$/;
+// MailAmericas' label for its leg and its checks of the buyer's details a minute later (OC-1, SM-2).
+const MAILAMERICAS_LABEL_ROW = /^(?:OC-1|SM-\d{1,2})$/;
+
+/**
+ * The clock of a partner's label, which the partner creates in the minute ePost Global's processing center receives the
+ * parcel: Maersk's on UTC and MailAmericas' on Eastern time, the readings on which they come in that minute. On the
+ * processing center's clock a label came hours after the parcel. Null for any other row.
+ */
+export function epostGlobalLabelZone(code: string): string | null {
+  if (MAERSK_LABEL_ROW.test(code)) return 'UTC';
+  return MAILAMERICAS_LABEL_ROW.test(code) ? 'America/New_York' : null;
+}
+
+/** The day of USPS's label data, when ePost Global stamps it at midnight: USPS's own tracker gives the day alone. */
+export function epostGlobalLabelDay(wording: string, stamp: string): { local_time: string } | null {
+  const day = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?$/.exec(stamp)?.[1];
+  return day && normalizeStatusWording(wording) === 'pre-shipment info sent to usps' ? { local_time: day } : null;
+}
+
 // The handover to GLS's European network: "In transit to GLSEU tracking #: …".
 const GLS_HANDED_OVER = /^in transit (?:to|via) gls ?eu(?:rope)? tracking ?#:/;
 // The handover to a Royal Mail service: "In transit to ROYALMAIL 48 TRACKED tracking #: …", "… to RM48 DDP …".

@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, EPOST_GLOBAL_ENDPOINT, EpostGlobalTracker } from './adapter.js';
 import { normalizeEpostGlobalNumber, parseEpostGlobal } from './parser.js';
 import { osmStage } from '../osm-worldwide/status.js';
@@ -133,6 +134,13 @@ describe('ePost Global HTTP adapter', () => {
   });
 
   it('dates the records Spring’s PostNL service keeps without a country on PostNL’s clock, and no other partner’s', () => {
+    // Two of PostNL's customs stamps have Amsterdam's digits since August 2026; the clearance keeps UTC's.
+    const customs = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      const stamp = details.Events[0]!;
+      details.Events = [['6061', 'Duties and Taxes confirmed by customs', '15:10:00'], ['6060', 'Item is cleared by Customs', '14:09:00'],
+        ['6010', 'Information sent to Customs', '09:20:00']].map(([ECode, Event, at]) => ({ ...stamp, ECode, Event, EventDT: `2026-12-03T${at}`, Loc: 'NL' }));
+    }), SPRING);
+    expect(customs.events!.map((event) => event.time)).toEqual(['2026-12-03T15:10:00+01:00', '2026-12-03T14:09:00Z', '2026-12-03T09:20:00+01:00']);
     const spring = parseEpostGlobal(rewrite('spring-delivered', (details) => {
       const advice = details.Events[8]!;
       details.Events.splice(8, 0,
@@ -208,6 +216,7 @@ describe('ePost Global HTTP adapter', () => {
       ['EPGS01', null, null, null],
       ['11', null, null, null],
     ]);
+    expect(result.events![1]!.location).toBe('AMSTERDAM, NL');
   });
 
   it('reads DPD’s way back to the sender once a parcel sent back leaves the depot', () => {
@@ -267,13 +276,52 @@ describe('ePost Global HTTP adapter', () => {
       ['2026-03-04T21:05:00-06:00', '2026-03-04T21:05:00', 'America/Chicago']]);
   });
 
+  it('dates one USPS arrival it relays under two names of the center at one instant', () => {
+    const result = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      const row = (EventDT: string, Loc: string, Zip: string) => ({ ...details.Events[0]!, EventDT, Event: 'ARRIVED AT INTERNATIONAL SERVICE CENTER', Loc, ECode: 'BB', Zip });
+      details.Events = [row('2026-12-07T11:20:31', 'LOS ANGELES CA DISTRIBUTION CENTER', ''), row('2026-12-07T09:20:00', 'ISC LOS ANGELES CA (USPS)', '90009')];
+    }), SPRING);
+    expect(result.events!.map((event) => event.time)).toEqual(['2026-12-07T11:20:31-06:00', '2026-12-07T09:20:00-08:00']);
+  });
+
+  it('dates a partner’s label in the minute the processing center receives the parcel, on the partner’s clock', () => {
+    const row = (ECode: string, Event: string, EventDT: string, Loc = '') => ({ ECode, Event, EventDT, Loc, Zip: '' });
+    const read = (Vendor: string, ...rows: Record<string, unknown>[]) => dateLocalClocks('epost-global', parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      Object.assign(details, { Vendor, VendorTrackingUrl: '', VendorBaseUrl: '' });
+      details.Events = [...rows, row('30', 'Parcel Received and Processing', '2026-12-07T09:12:20', 'Sampleton IL')];
+    }), SPRING)).events!.map((event) => [event.provider_code, new Date(event.time!).toISOString().slice(5, 16), event.location ?? null]);
+    // Maersk's in UTC, and the last mile's notice a minute later on the clock of the country it names.
+    expect(read('MAERSK', row('77099', 'Waiting for parcel to enter network', '2026-12-07T16:13:00', 'Sampleton, DNK'),
+      row('77538', 'Shipment Data Received', '2026-12-07T15:30:00'), row('70001', 'Maersk Shipping Label Created', '2026-12-07T15:13:00'))).toEqual([
+      ['77099', '12-07T15:13', 'Sampleton, DNK'], ['77538', '12-07T15:30', null], ['70001', '12-07T15:13', null], ['30', '12-07T15:12', 'Sampleton IL']]);
+    // MailAmericas' on Eastern time.
+    expect(read('MAIL AMERICAS ECOMM', row('SM-2', 'Incorrect CUIL', '2026-12-07T10:13:30'), row('OC-1', 'Order created - Label generated.', '2026-12-07T10:12:20')))
+      .toEqual([['SM-2', '12-07T15:13', null], ['OC-1', '12-07T15:12', null], ['30', '12-07T15:12', 'Sampleton IL']]);
+  });
+
+  it('dates the airline’s arrival at Amsterdam, before any other Dutch scan, on the Netherlands’ clock', () => {
+    const result = dateLocalClocks('epost-global', parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      Object.assign(details, { Vendor: 'MAERSK', VendorTrackingUrl: '', VendorBaseUrl: '' });
+      const row = (ECode: string, Event: string, EventDT: string, Loc: string) => ({ ECode, Event, EventDT, Loc, Zip: '' });
+      details.Events = [row('CC', 'Cleared Customs', '2026-12-08T10:20:30', 'AMSTERDAM'),
+        row('EPGAR16', 'Shipment has been received at the destination airport facility', '2026-12-07T09:40:00', 'Amsterdam, NLD'),
+        row('EPGAR15', 'Shipment has been assigned to an upcoming transit route', '2026-12-06T17:00:00', 'Philadelphia, USA')];
+    }), SPRING));
+    expect(result.events!.map((event) => event.time)).toEqual(['2026-12-08T10:20:30+01:00', '2026-12-07T09:40:00+01:00', '2026-12-06T17:00:00-05:00']);
+  });
+
   it('keeps USPS’s relayed label data, after the hand-over to USPS, on the stage before it', () => {
     const label = { ECode: 'MA', Event: 'Pre-Shipment Info Sent to USPS', EventDT: '2026-07-14T00:00:00', Loc: '' };
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
       details.Events.splice(0, 0, { ...details.Events[0]!, ...label });
     }), ROYAL);
     const before = result.events![1]!.stage;
-    expect(result.events![0]).toMatchObject({ description: 'Pre-Shipment Info Sent to USPS', stage: before, stage_source: 'none' });
+    // Midnight is the day alone, as USPS's own tracker gives it; an hour is kept.
+    expect(result.events![0]).toMatchObject({ description: 'Pre-Shipment Info Sent to USPS', stage: before, stage_source: 'none', local_time: '2026-07-14' });
+    const timed = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      details.Events.splice(0, 0, { ...details.Events[0]!, ...label, EventDT: '2026-07-14T10:05:00' });
+    }), ROYAL);
+    expect(timed.events![0]!.local_time).toBe('2026-07-14T10:05:00');
     expect(result).toMatchObject({ current_stage: before, last_status_text: 'Pre-Shipment Info Sent to USPS' });
     expect(statusMap.stage('MA', normalizeStatusWording('Pre-Shipment Info Sent to USPS'))).toBeUndefined();
     expect(statusMap.gaps.map((gap) => gap.wording)).toContain('pre-shipment info sent to usps');

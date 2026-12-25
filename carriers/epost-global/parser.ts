@@ -7,12 +7,15 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
-import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
+import { firstOccurrence, sharedClockZone, usStateTimeZone } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { alpha3Country } from '../../places/alpha3.js';
+import { countryZones } from '../../places/zones.js';
 import { mailamericasWayBack } from '../mailamericas/status.js';
 import { postnlRecordZone } from '../spring-gds/adapter.js';
-import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalOwnRow, epostGlobalScansBeforeReturn, epostGlobalStage, epostGlobalUspsZone } from './status.js';
+import { postnlCustomsZone } from '../spring-gds/clock.js';
+import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalLabelDay, epostGlobalLabelZone, epostGlobalOwnRow, epostGlobalScansBeforeReturn, epostGlobalStage, epostGlobalUspsZone } from './status.js';
 
 export const PROVIDER = 'ePost Global';
 // A delivered parcel's reply is up to a hundred kilobytes: its history twice,
@@ -64,7 +67,8 @@ const UK_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
 /**
  * A scan's place up to its first word holding a digit, where partners put a
  * postcode, a depot number or a street address. A dash is no place, and a
- * country named twice is named once.
+ * country named twice is named once. The customs release at "AMSTERDAM" is its European
+ * gateway's, which the name alone could put in New York State, so its country follows.
  */
 function placeOf(raw: string): string {
   const words: string[] = [];
@@ -74,7 +78,17 @@ function placeOf(raw: string): string {
   }
   const parts = words.join(' ').split(',').map((part) => part.trim()).filter(Boolean);
   const place = parts.filter((part, index) => part !== parts[index - 1]).join(', ');
+  if (/^amsterdam$/i.test(place)) return `${place}, NL`;
   return /^[-.\s]*$/.test(place) ? '' : place;
+}
+
+// Maersk's rows and the airline's before them name the country by its three-letter code ("Almere, NLD").
+const THREE_LETTER_COUNTRY = /, ([A-Z]{3})$/;
+
+/** The clock of a row whose place ends in a country's three-letter code, when the whole country keeps one at the time. */
+function countryZone(place: string, stamp: string): string | null {
+  const country = alpha3Country(THREE_LETTER_COUNTRY.exec(place)?.[1] ?? '');
+  return country ? sharedClockZone(countryZones(country), stamp) : null;
 }
 
 /** The zone of a processing center's scan: the clock of the center's state. */
@@ -84,11 +98,25 @@ function facilityZone(description: string, place: string): string | null {
   return state && !SPLIT_STATES.has(state) ? usStateTimeZone(state) : null;
 }
 
+// USPS's international service center as its own feed of these scans names it ("ISC LOS ANGELES CA (USPS)").
+const USPS_SERVICE_CENTER = /^ISC [A-Z .'-]{1,60} ([A-Z]{2}) \(USPS\)$/;
+
+/**
+ * The zone of a USPS scan in the United States: Central time, except for a row that names the international service center,
+ * which has the center's own digits. The same arrival comes under both names, and USPS's own row agrees with both so.
+ */
+function uspsZone(description: string, place: string): string | null {
+  const central = epostGlobalUspsZone(description);
+  const state = central && USPS_SERVICE_CENTER.exec(place)?.[1];
+  return state && !SPLIT_STATES.has(state) ? usStateTimeZone(state) : central;
+}
+
 type ScanClock = Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'>;
 
 /**
  * A scan's clock: an instant in the center's zone, or in the partner's for a
- * row on its clock (PostNL's own records, GLS's, DPD's and Royal Mail's rows, USPS's in the United States), else the wall clock as stamped.
+ * row on its clock (PostNL's own records, GLS's, DPD's and Royal Mail's rows, USPS's in the United States, Maersk's and
+ * MailAmericas' labels, a row that names its country), else the wall clock as stamped.
  */
 function clockOf(stamp: string, zone: string | null, partner: string | null): ScanClock {
   const wall = WALL_CLOCK.exec(stamp)?.[1];
@@ -102,17 +130,22 @@ function clockOf(stamp: string, zone: string | null, partner: string | null): Sc
   return zone ? { time } : { local_time: wall, time, time_zone: reading, time_zone_basis: 'carrier' };
 }
 
-// PostNL's customs stamps (data sent, cleared, duties confirmed), which its own feed gives as UTC instants. ePost Global
-// places them in the Netherlands and keeps the digits.
-const POSTNL_CUSTOMS = new Set(['6010', '6060', '6061']);
+// PostNL's customs stamps by code, in its own feed's words, which name their clock (`postnlCustomsZone`). ePost Global
+// words them its own way, places them in the Netherlands and keeps the digits.
+const POSTNL_CUSTOMS: ReadonlyMap<string, string> = new Map([
+  ['6010', 'Pre-declaration of the item has been received by customs'],
+  ['6060', 'Item is cleared by customs'],
+  ['6061', 'Duties and Taxes confirmed by customs'],
+]);
 
 /**
  * The zone of a record Spring's PostNL service keeps without a country, which
  * ePost Global places in the shipper's country or nowhere: PostNL's own clock.
  */
-function postnlZone(code: string, place: string, origin: string | null, description: string): string | null {
+function postnlZone(code: string, place: string, origin: string | null, description: string, stamp: string): string | null {
   if (!origin) return null;
-  if (POSTNL_CUSTOMS.has(code)) return 'UTC';
+  const customs = POSTNL_CUSTOMS.get(code);
+  if (customs) return postnlCustomsZone(customs, stamp);
   return (!place || place === origin) && /^\d{1,8}$/.test(code) && !epostGlobalOwnRow(description) ? postnlRecordZone(code) : null;
 }
 
@@ -127,9 +160,11 @@ function projectScan(row: unknown, origin: string | null, partnerZone: string | 
   const location = [place, postcode].filter(Boolean).join(', ');
   const code = text(row, 'ECode', 32);
   const staged = epostGlobalStage(description, code);
+  const zone = postnlZone(code, place, origin, description, stamp)
+    ?? (epostGlobalOwnRow(description) ? null : partnerZone)
+    ?? uspsZone(description, place) ?? epostGlobalLabelZone(code) ?? countryZone(place, stamp);
   const event: CarrierEvent = {
-    ...clockOf(stamp, facilityZone(description, place),
-      postnlZone(code, place, origin, description) ?? (partnerZone && !epostGlobalOwnRow(description) ? partnerZone : epostGlobalUspsZone(description))),
+    ...epostGlobalLabelDay(description, stamp) ?? clockOf(stamp, facilityZone(description, place), zone),
     description,
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),

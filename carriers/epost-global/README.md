@@ -48,7 +48,8 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   split between zones gives none. Records Spring's PostNL service keeps without a country (the
   pre-advice, the manifest) are placed in the shipper's country or nowhere; they take the clock
   spring-gds reads them on, Amsterdam or UTC by code, with `time_zone_basis` `carrier`. PostNL's
-  customs stamps, placed in the Netherlands, have UTC digits as in PostNL's own feed. GLS's European
+  customs stamps, placed in the Netherlands, have the digits of PostNL's own feed: the clearance UTC's, the
+  declaration and the duties Amsterdam's ([spring-gds](../spring-gds/README.md)). GLS's European
   network runs its tracking on Central European time, as [GLS Germany's](../gls-de/README.md)
   notes, so the rows ePost Global relays from it take Berlin's clock, even at GLS's gateway in the
   United States, whose zone would date its departure after the lookup. DPD's European network's
@@ -62,7 +63,13 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   not the scan: "Arrived in customs" comes as ISMI, a misrouted shipment. USPS's scans in the United
   States, relayed in capitals ("ARRIVED SHIP PTNR SITE, USPS AWAITS ITEM"), are on Central time wherever
   the facility is: beside USPS's own rows, the same scans in Utah, Arizona and California agree to the
-  minute on that reading. Its flight and scans abroad have their places' digits. Every other row keeps its
+  minute on that reading. A row that names the international service center ("ISC LOS ANGELES CA (USPS)") repeats the
+  arrival in the center's own digits. Its flight and scans abroad have their places' digits. USPS's label data stamped at
+  midnight is told by its day, as USPS's own tracker tells it. A partner's label is created in the minute the processing
+  center receives the parcel: on that evidence Maersk's label and its last mile's data (70001, 77538) are in UTC, as in
+  [Maersk's own reply](../maersk-ecommerce/README.md), and MailAmericas' label and checks (OC-1, SM) on Eastern time.
+  A row that names its country by three letters ("Almere, NLD"), as Maersk's and the airline's do, is on that country's
+  clock when it keeps one. Every other row keeps its
   wall clock: the data rows carry no place, and partners' rows are copied from the partner's feed
   in its own zone.
 - The delivering partner is named for Spring's PostNL service, which spring-gds tracks under the
@@ -71,7 +78,8 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   through the group's service, once the recipient's postcode is given for a parcel number, and for partners the catalog knows by name whose link, if any, is their
   own. The partner's number is the delivery tracking number.
 - Places are cut at their first word holding a digit, where partners put postcodes, depot
-  numbers or street addresses; the scan's ZIP code, or a British postcode at the end, follows as
+  numbers or street addresses; ePost Global's gateway "AMSTERDAM", where customs release the shipment, is given its
+  country, since the name alone also stands for a town in New York State; the scan's ZIP code, or a British postcode at the end, follows as
   its own part. The recipient's postcode is `receiver_address`. The master air waybill and the
   shipper's reference are never read.
 
@@ -95,8 +103,7 @@ number at the end of a shop's `/t/{shop}/{number}` page.
 ## Limitations
 
 - No delivery estimate, delivery time, weight, service or sender, and no recipient beyond their postcode.
-- Partners' scans keep the wall clocks ePost Global copies from them, except PostNL's own records,
-  GLS's rows and Royal Mail's.
+- Partners' scans keep the wall clocks ePost Global copies from them, except the rows whose clock the notes name.
 
 ## Testing
 
