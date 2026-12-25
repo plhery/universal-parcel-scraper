@@ -293,7 +293,8 @@ The scans that handle the parcel in a town say where it is. A scan of paperwork 
 - the handling scans around it are in other countries, and the parcel only comes to its
   country later. Before the first handling scan, only in the country the parcel ends in: any
   other can be where it started. For a scan that registers the parcel, handling scans that name only
-  their country count too: a label made in New Jersey between two scans in China;
+  their country count too: a label made in New Jersey between two scans in China. In the
+  destination's country such a scan is away without a later one there: the parcel is on its way;
 - it registers the parcel (`registered` or `pending`) in a country it names alone, after the
   parcel was handled elsewhere and before it was handled there;
 - it registers, in the country the parcel ends in, a parcel one of whose `carriers` is based in China, before

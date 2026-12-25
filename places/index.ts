@@ -469,7 +469,8 @@ function instant(time: string | null | undefined): number | null {
  *   handling scan before or after it;
  * - the handling scans around it are in other countries, and the parcel
  *   only comes to its country later. For a scan that registers the parcel, those that
- *   name only a country tell it too: a label made in New Jersey between two in China;
+ *   name only a country tell it too: a label made in New Jersey between two in China. One in the
+ *   destination's country needs no later scan there: the parcel is still on its way;
  * - it registers the parcel in a country it names alone, after the parcel
  *   was handled elsewhere and before it was handled there;
  * - it registers a parcel of a carrier based in China (`chinese`) in the country it
@@ -510,17 +511,18 @@ function awayScans(
       return then !== null && reach(place, places[other!]!) > PLANE_KMH * (Math.abs(at! - then) / 3_600_000 + CLOCK_SLACK_HOURS);
     };
     const elsewhere = (other: number | undefined) => other === undefined || places[other]!.country !== place.country;
+    const registers = REGISTRATION_STAGES.has(stages[index] ?? '');
     // Before any handling scan, the first country is where the parcel started, unless it is the one it ends in.
+    // Scans read without their times (`dateLocalClocks`) keep the office of a label there: its clock dates that record.
     const ahead = (scans: readonly number[]) => {
       const [last, next] = [scans.filter((at) => at < index).at(-1), scans.find((at) => at > index)];
       return next !== undefined && elsewhere(last) && elsewhere(next) && (last !== undefined || place.country === end)
-        && places.some((later, at) => at > next && later?.country === place.country && !paperwork(at));
+        && ((registers && at !== null && place.country === destination) || places.some((later, at) => at > next && later?.country === place.country && !paperwork(at)));
     };
-    const registers = REGISTRATION_STAGES.has(stages[index] ?? '');
     const unreached = () => place.precision === 'country' && registers && before !== undefined
       && !handled.some((at) => at < index && places[at]!.country === place.country);
     // Yanwen's parcels to the US, which YWE's hub in Texas records before Yanwen has them, and whose way there names no place.
-    // Scans read without their times (`dateLocalClocks`) keep the office: its clock dates that record.
+    // They too keep the office where they are read without their times.
     const beforeSetting = () => {
       const next = stages.findIndex((stage, at) => at > index && Boolean(stage) && !paperwork(at));
       return registers && at !== null && chinese && place.country === end && !CHINA.has(place.country) && met.every((at) => at > index)
