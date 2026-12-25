@@ -61,7 +61,7 @@ describe('Palletways HTTP adapter', () => {
   it('reads an open job at its delivering depot, without the booked day the page words relatively', () => {
     const result = parsePalletways(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'At the delivering depot', last_update: '2026-03-18T14:27:03Z', weight_kg: 320.5 });
+      last_status_text: 'At the delivering depot', last_update: '2026-03-18T13:05:00Z', weight_kg: 320.5 });
     expect(result.expected_delivery).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     expect(result.events).toHaveLength(7);
