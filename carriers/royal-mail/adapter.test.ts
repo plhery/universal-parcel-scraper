@@ -1026,7 +1026,7 @@ describe('Royal Mail structured response', () => {
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
     expect(result.signed_by).toBeTruthy();
     const waiting = structuredClone(IN_TRANSIT);
-    Object.assign(waiting.mailPieces, {
+    Object.assign(waiting.mailPieces as object, {
       events: [{ eventCode: 'EVPLA', eventName: 'Available for collection', eventDateTime: '2026-01-14T11:00:00Z', locationName: 'Example Post Office' }],
       summary: { statusCategory: 'Ready for collection', lastEventCode: 'EVPLA', lastEventDateTime: '2026-01-14T11:00:00Z' },
     });
