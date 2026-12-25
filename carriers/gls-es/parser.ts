@@ -164,7 +164,8 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const note = text(destination, 'notes', 300);
   const country = isRecord(destination.address) ? countryCode(destination.address.country) : null;
   const receivedBy = stage === 'delivered' ? text(state, 'receiverName', 160) : '';
-  const pin = isRecord(state.parcelShop) ? text(state.parcelShop, 'pin', 32) : '';
+  // The page draws the PIN only while the parcel waits at the point.
+  const pin = stage === 'ready_for_pickup' && isRecord(state.parcelShop) ? text(state.parcelShop, 'pin', 32) : '';
   const lastText = newest?.description ?? stateText;
   if (!lastText) throw new SchemaError(PROVIDER, 'GLS Spain returned a shipment without wording');
   return {

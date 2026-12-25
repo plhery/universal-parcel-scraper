@@ -86,6 +86,14 @@ describe('GLS Spain direct tracking', () => {
     expect(waiting).not.toHaveProperty('delivered_at');
     expect(waiting).not.toHaveProperty('signed_by');
     expect(JSON.stringify(waiting)).not.toMatch(/PRIVATEQR/);
+    // The code is no use once the parcel was collected, or after it left the point for another round.
+    const pin = (tracking: { description: string; code: string; at: string }[]) => parseGLSSpain(shipment((found) => {
+      found.tracking = [...tracking, ...found.tracking.slice(1)];
+      found.state = { code: 'receivedOnParcel', description: 'Received in GLS Point', parcelShop: { pin: '4821' } };
+    }), NUMBER);
+    expect(pin([])).toMatchObject({ current_stage: 'ready_for_pickup', pickup_code: '4821' });
+    expect(pin([{ description: 'Delivered', code: 'delivered', at: '2026-03-06T10:21:00Z' }])).not.toHaveProperty('pickup_code');
+    expect(pin([{ description: 'Out for delivery', code: 'onDelivery', at: '2026-03-05T08:21:00Z' }])).not.toHaveProperty('pickup_code');
     const otherPoint = parseGLSSpain(shipment((found) => { (found.parcelShop as Record<string, unknown>).name = 'Another Shop'; }), NUMBER);
     expect(otherPoint).not.toHaveProperty('pickup_point');
     // Before the parcel reaches a point, the reply's point is the destination depot.
