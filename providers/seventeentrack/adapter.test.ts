@@ -110,6 +110,10 @@ describe('17TRACK result parsing', () => {
     // An airport is a gateway to the rest of Europe, not so in the United States.
     expect(to([['Arrive at the destination international airport', 'US']])).toBe('US');
     expect(to([['Arrive at the destination international airport', 'NL']])).toBeUndefined();
+    // The line's hub, which the parcel left for another country, is no destination.
+    expect(to([['Out for delivery', 'Berlin, DE'], ['Arrived at the delivery depot', 'Berlin, DE'], ['Arrive in the destination country', 'BE']])).toBeUndefined();
+    expect(to([['Out for delivery', 'Utrecht, NL'], ['Arrive in the destination country', 'NL'], ['Handed over to the airline', 'Liege, BE']])).toBe('NL');
+    expect(to([['Out for delivery', 'Los Angeles, CA'], ['Arrive in the destination country', 'US']])).toBe('US');
     // A town, another step's country, or two countries say nothing certain.
     for (const scans of [[['Arrive in the destination country', 'Schiphol']], [['Send it to the next stop', 'NL']],
       [['Arrive in the destination country', 'CN'], ['Arrive in the destination country', 'NL']]] as [string, string][][]) expect(to(scans)).toBeUndefined();
