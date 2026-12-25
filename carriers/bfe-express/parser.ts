@@ -21,6 +21,11 @@ const LEGS = ['firstLegTrackingDetails', 'supplierTrackingDetails'] as const;
 const MAX_ITEMS = 10;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
+/** BFE's tracker writes a row of its own this long after a parcel's last scan, to the second, when no scan followed. */
+const SILENCE_MS = 5 * 24 * 3_600_000;
+const FILLER = /^En (?:tránsito|transporte)$/i;
+/** Stages such a row has as it is, or would tell again days later: a round five days before is over. */
+const PASSING: ReadonlySet<Stage> = new Set(['in_transit', 'out_for_delivery']);
 /** Stages after which BFE's estimated day no longer applies. */
 const ENDED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'ready_for_pickup']);
 
@@ -77,7 +82,21 @@ function eventsOf(item: Record<string, unknown>): CarrierEvent[] {
   });
   // The page shows each list by its order numbers, newest first; rows numbered alike keep the reply's order.
   rows.sort((left, right) => right.at[0]! - left.at[0]! || right.at[1]! - left.at[1]! || right.at[2]! - left.at[2]!);
-  return rows.map(({ event }) => event);
+  return throughSilence(rows.map(({ event }) => event));
+}
+
+/**
+ * The scans, newest first, with the rows BFE's tracker writes by itself after five silent days ("En tránsito") in the
+ * stage the parcel had: nobody scanned it, so a failed delivery stays the last thing that happened.
+ */
+function throughSilence(events: CarrierEvent[]): CarrierEvent[] {
+  const at = (event: CarrierEvent) => Date.parse(event.time ?? `${event.local_time}Z`);
+  for (let index = events.length - 2; index >= 0; index--) {
+    const [event, before] = [events[index]!, events[index + 1]!];
+    if (!FILLER.test(event.description!) || at(event) - at(before) !== SILENCE_MS) continue;
+    if (before.stage && !PASSING.has(before.stage as Stage)) Object.assign(event, { stage: before.stage, stage_source: 'none' });
+  }
+  return events;
 }
 
 /** BFE's planned day, while the parcel is on its way and no scan is later than it. */
@@ -109,7 +128,8 @@ export function parseBfe(payload: unknown, raw: string): CarrierResult {
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'BFE Express lists the shipment without a scan', { reason: 'listed' });
 
-  const decider = events.find(event => event.stage);
+  const scans = events.filter(event => event.stage_source !== 'none');
+  const decider = scans.find(event => event.stage);
   let stage = decider?.stage as Stage | undefined;
   let lastText = (decider ?? events[0]!).description!;
   // BFE's status for the shipment says when it is delivered, whatever its last scan's wording.
@@ -119,7 +139,7 @@ export function parseBfe(payload: unknown, raw: string): CarrierResult {
     lastText = state;
   }
   const latest = events[0]!;
-  const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
+  const delivered = stage === 'delivered' ? scans.find(event => event.stage === 'delivered')?.time : undefined;
   const country = text(item.destinctCountry, 'destination country', 20);
   const postcode = text(item.destinctPostCode, 'destination postcode', 20);
   return {

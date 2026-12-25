@@ -77,6 +77,29 @@ describe('BFE Express tracking', () => {
     }
   });
 
+  it("leaves the stage as it was on the row BFE's tracker writes by itself after five silent days", () => {
+    // Synthetic history, oldest scan first.
+    const stages = (...scans: [string, string][]) => {
+      const value = reply();
+      value[0].orderStatus = 'InTransit';
+      value[0].supplierTrackingDetails[0].trackingDetails = scans.map(([description, clock], index) =>
+        ({ description, dateTimeString: `${clock} (GMT-03:00)`, viewOrder: index + 1 }));
+      const result = parseBfe(value, NUMBER);
+      return { stage: result.current_stage, text: result.last_status_text, delivered: result.delivered_at, rows: result.events?.map(event => event.stage) };
+    };
+    const round: [string, string] = ['AR, Reparto en curso', '2026-01-07 09:40:00'];
+    const failed: [string, string] = ['AR, Fallo en la entrega', '2026-01-07 15:02:11'];
+    expect(stages(round, failed, ['AR, En tránsito', '2026-01-12 15:02:11'])).toEqual({ stage: 'failed_attempt', text: 'Fallo en la entrega',
+      delivered: undefined, rows: ['failed_attempt', 'failed_attempt', 'out_for_delivery'] });
+    expect(stages(round, failed, ['AR, En tránsito', '2026-01-12 15:02:11'], ['AR, En transporte', '2026-01-17 15:02:11']))
+      .toMatchObject({ stage: 'failed_attempt', rows: ['failed_attempt', 'failed_attempt', 'failed_attempt', 'out_for_delivery'] });
+    expect(stages(['AR, Entregado', '2026-01-07 15:02:11'], ['AR, En tránsito', '2026-01-12 15:02:11']))
+      .toMatchObject({ stage: 'delivered', delivered: '2026-01-07T15:02:11-03:00' });
+    // A second later it is a scan, and after a round, which is over by then, the parcel is on its way again.
+    expect(stages(round, failed, ['AR, En tránsito', '2026-01-12 15:02:12'])).toMatchObject({ stage: 'in_transit', text: 'En tránsito' });
+    expect(stages(round, ['AR, En tránsito', '2026-01-12 09:40:00'])).toMatchObject({ stage: 'in_transit', rows: ['in_transit', 'out_for_delivery'] });
+  });
+
   it('orders scans by their numbers, and a clock without its offset stays a wall clock', () => {
     const value = reply();
     rows(value).reverse();
