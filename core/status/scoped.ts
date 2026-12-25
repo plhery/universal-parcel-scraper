@@ -424,6 +424,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'far-international', wording: 'your parcel is with one of our drivers for delivery (due between … - …)', stage: 'out_for_delivery',
     note: 'The same round with the two hours the parcel is due between.',
   },
+  {
+    carrier: 'geodis', wording: 'delivery in progress', stage: 'out_for_delivery',
+    note: "GEODIS's round, as GEODIS's own map reads it. Lines from China, JS Express and Huayutong among them, write the words when the "
+      + 'delivering network takes the parcel over, days before its round.',
+  },
 ];
 
 // A rule whose wording has ellipses reads any wording that fills each of them with a short run.

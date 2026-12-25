@@ -65,8 +65,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['customs', /^(?:到达海关指定机构|境外海关批准进口[，,]但需转关清关|regulatory warehouse inbound)$/u],
   // DPD's courier in the Baltics and Finland scanning the parcel on the way out of the terminal, as YunExpress's map reads it.
   ['out_for_delivery', /^parcel was scanned by courier before going out of terminal for delivery to consignee$/],
-  // GEODIS's round, with the day it planned, and NZ Post's courier.
-  ['out_for_delivery', /^(?:delivery in progress|on delivery(?:\. scheduled delivery date: \S{1,12})?|your item is with our courier for delivery\. it should be with you today)$/],
+  // GEODIS's round with the day it planned, and NZ Post's courier.
+  ['out_for_delivery', /^(?:on delivery(?:\. scheduled delivery date: \S{1,12})?|your item is with our courier for delivery\. it should be with you today)$/],
   // YTO's overseas station sending it out, and DPD France's word to the recipient, minutes after the round starts, that the
   // parcel comes today, as those carriers' maps read both.
   ['out_for_delivery', /^[^,，【】]{1,60}[,，] ?派送扫描$/u],
