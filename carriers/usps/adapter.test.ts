@@ -551,6 +551,21 @@ describe('USPS rendered page', () => {
     expect(read('Departed Shipping Partner Facility, USPS Awaiting Item', '2026-11-03T05:00:00Z').last_update).toBe('2026-11-03T04:40:00-08:00');
   });
 
+  it("reads a label of the service that writes at UTC-4 there, whatever facility the row names", () => {
+    // 9200090416420000000005 is made up: a serial of zeros after that service's Mailer ID.
+    const at = (number: string, description: string, place: string) => parseUSPSTrackingHtml(TIMELINE_PAGE.replaceAll(DELIVERED_NUMBER, number)
+      .replace(/(<p class="tb-status-detail">)[^<]*/, `$1${description}`).replace('EXAMPLE CITY, NY 00000', place)
+      .replace('March 14, 2025', 'December 14, 2025'), number, Date.parse('2026-01-02T00:00:00Z')).events?.[0]?.time;
+    const label = 'Shipping Label Created, USPS Awaiting Item';
+    for (const place of ['EXAMPLE CITY, CA 90001', 'EXAMPLE CITY, TX 75001', 'EXAMPLE CITY, NY 10001']) {
+      expect(at('9200090416420000000005', label, place), place).toBe('2025-12-14T12:17:00-04:00');
+    }
+    // USPS's own scans of the parcel are on the place's clock, as is another mailer's label.
+    expect(at('9200090416420000000005', 'Arrived at USPS Regional Facility', 'EXAMPLE CITY, CA 90001')).toBe('2025-12-14T12:17:00-08:00');
+    expect(at(DELIVERED_NUMBER, label, 'EXAMPLE CITY, CA 90001')).toBe('2025-12-14T12:17:00-08:00');
+    expect(uspsPartnerZone('420900019200090416420000000005', 'Shipping Label Created', [])).toBe('Etc/GMT+4');
+  });
+
   it('reads the estimate banner, whose date parts sit apart, and not its tooltips as the verdict', () => {
     const result = parseUSPSTrackingHtml(ESTIMATE_PAGE, IN_TRANSIT_NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'In Transit, Arriving On Time',

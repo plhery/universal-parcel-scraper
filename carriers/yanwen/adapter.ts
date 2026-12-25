@@ -19,6 +19,7 @@ import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { isEmileScan, relaysEmile } from '../js-express/clock.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
+import { uspsPartnerZone } from '../usps/clock.js';
 import { isYanwenPlaceholder } from './app.js';
 import { yanwenTrackingUrl } from './number.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenSentBack, yanwenStatus, yanwenWording } from './status.js';
@@ -240,6 +241,15 @@ const POSTING_CLOSED = /^closure posting list$/i;
 // +00:00 with the digits PostNL's own tracker gives on Amsterdam's clock. Not all of them name PostNL, so another one of
 // the history has to.
 const POSTNL_NOTICE = /^(?:(?:the item|consignment) .*\bpostnl\b.*|the item is ready for shipment|the freight handler .+|the shipment is handed over in bulk\b.*)$/i;
+
+// USPS's row for the label Yanwen had made, seconds after Yanwen's own "shipping label created".
+const USPS_LABEL = /^shipping label created, usps awaiting item$/i;
+
+/** USPS's label row on the clock its mailer keeps, which the last mile's number names, not at the destination's offset. */
+function onLabelClock(event: CarrierEvent, lastMile: string): CarrierEvent {
+  const zone = USPS_LABEL.test(event.description ?? '') ? uspsPartnerZone(lastMile, event.description!, []) : null;
+  return zone ? { ...event, time: DateTime.fromISO(event.time!, { setZone: true }).setZone(zone, { keepLocalTime: true }).toISO({ suppressMilliseconds: true })! } : event;
+}
 
 /**
  * Rows without a place on the clock the scans beside them came to: a row stated at the instant of a scan that
@@ -473,7 +483,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
     const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(onUpsHubClock(local), country), country, lastMile), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
     // The page lists its rows by their digits, whatever their offsets: a Canadian evening under Beijing's morning.
-    const ordered = [...clocked].sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
+    const ordered = clocked.map((event) => onLabelClock(event, lastMile)).sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
     const events = withNotices(ordered.map(onDayAlone));
     // USPS sending the parcel back moves it on, and delivers it to the sender, with the words of the way out.
     const back = readReturnLeg(events, (event) => yanwenSentBack(event.description ?? ''));

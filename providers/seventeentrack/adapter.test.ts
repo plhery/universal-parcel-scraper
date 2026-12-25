@@ -1851,6 +1851,11 @@ describe('17TRACK result parsing', () => {
     const arrival = row('2026-05-04', '01:35:00', '-07:00', 'EXAMPLE CITY, AZ 00000', 'Arrived Shipping Partner Facility, USPS Awaiting Item');
     expect(parse17TrackResponse({ ...reply(21051, [partner, arrival]), shipments: [{ ...(reply(21051, [partner, arrival]).shipments)[0],
       number: upsNumber }] }, upsNumber).events?.map((scan) => scan.time)).toEqual(['2026-05-04T13:20:00.000Z', '2026-05-04T08:35:00.000Z']);
+    // The label of the service that writes at UTC-4 is read there, which its Mailer ID says.
+    const label = row('2026-12-04', '06:20:00', '-08:00', 'EXAMPLE CITY, CA 00000', 'Shipping Label Created, USPS Awaiting Item');
+    const labelNumber = '9200090416420000000005';
+    expect(parse17TrackResponse({ ...reply(21051, [label]), shipments: [{ ...(reply(21051, [label]).shipments)[0],
+      number: labelNumber }] }, labelNumber).events?.[0]).toMatchObject({ time: '2026-12-04T10:20:00.000Z', time_zone: 'Etc/GMT+4', time_zone_basis: 'carrier' });
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, [indiana]), number).events?.[0]?.time).toBe('2026-05-08T01:16:00.000Z');
     // A row to the second that names USPS's zone keeps it, wherever the place is.

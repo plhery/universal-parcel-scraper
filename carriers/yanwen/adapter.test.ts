@@ -636,6 +636,25 @@ describe('Yanwen result projection', () => {
     expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'exception']);
   });
 
+  it("reads USPS's row of the label Yanwen had made on its mailer's clock, beside Yanwen's own", () => {
+    const rows: Row[] = [
+      ['2026-12-03', '20:10:12 [GMT+08]', '', 'Yanwen facility - Outbound'],
+      ['2026-12-03', '06:41:00 [GMT-08]', 'EXAMPLE TOWN,ZZ', 'Shipping Label Created, USPS Awaiting Item'],
+      ['2026-12-03', '18:41:33 [GMT+08]', '', 'shipping label created'],
+      ['2026-12-03', '18:39:30 [GMT+08]', '', 'Yanwen Pickup Scan'],
+    ];
+    // Made up, a serial of zeros after the label service's Mailer ID.
+    const read = (lastMile: string) => history(rows, '运输途中', 'US', lastMile).events?.map((event) => [event.description, event.stage, event.time]);
+    expect(read('9200090416420000000005')).toEqual([
+      ['Yanwen facility - Outbound', 'in_transit', '2026-12-03T20:10:12+08:00'],
+      ['shipping label created', 'accepted', '2026-12-03T18:41:33+08:00'],
+      ['Shipping Label Created, USPS Awaiting Item', 'accepted', '2026-12-03T06:41:00-04:00'],
+      ['Yanwen Pickup Scan', 'accepted', '2026-12-03T18:39:30+08:00'],
+    ]);
+    // Another mailer's label keeps the offset Yanwen states.
+    expect(read('9400100000000000000000')?.[0]).toEqual(['Shipping Label Created, USPS Awaiting Item', 'in_transit', '2026-12-03T06:41:00-08:00']);
+  });
+
   it("keeps USPS's label notice on the stage before it, without its US place, and USPS's day-only step on its day", () => {
     const result = history([
       ['2026-03-07', '00:00:00 [GMT-05]', '', 'In Transit to Next Facility, Arriving On Time'],
