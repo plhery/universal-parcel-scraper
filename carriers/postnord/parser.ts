@@ -99,7 +99,8 @@ interface RelayedScan { country: string; wall: string }
  *
  * Letter mail's scans (`OTHER`, and the sender's drop-off) keep the digits of their country's wall clock: Poczta
  * Polska's posting at 08:23 UTC came as 10:23Z, a Danish item's transport at 03:09 and 03:12 UTC as 05:09Z and
- * 05:12Z, and an airport letter terminal's scans were answered before their labelled time.
+ * 05:12Z, and an airport letter terminal's scans were answered before their labelled time. So does every scan of such
+ * a terminal, whatever its code: bpost's record of the arrival and the departure there has these digits at `+01:00`.
  *
  * The others had their wall clock taken for Sweden's and turned to UTC. That is the instant wherever the clock is
  * Sweden's: Deutsche Post's scans have the minute of its own tracker's, and no parcel terminal's scan was ever
@@ -130,7 +131,7 @@ function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string
   const letter = code === 'OTHER' || DROPPED_OFF.test(description);
   if (place) {
     if (location.locationType !== 'HUB' || !own) return null;
-    if (letter && /\bBREVTERMINAL\b/i.test(place)) return { country, wall: digits };
+    if (/\bBREVTERMINAL\b/i.test(place)) return { country, wall: digits };
   } else {
     if (location.locationType !== 'UNDEF' || !(own || destination)) return null;
     if (!own && country === destination) return swedish(country);
