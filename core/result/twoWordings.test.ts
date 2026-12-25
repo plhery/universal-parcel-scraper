@@ -42,6 +42,12 @@ describe('one scan told in two sentences', () => {
     ['ePost Global, in its own words', 'Parcel Shipped', 'In transit via PostNL tracking#: TEST0000000000'],
     ['iMile', 'Your order has been received.', 'Your order has arrived at SAMPLETOWN Center'],
     ['iMile, in Spanish', 'Su paquete ha sido recibido en SAMPLETOWN Center.', 'Su paquete ha llegado a SAMPLETOWN Center'],
+    ['YunExpress, the release', 'Clearance processing completed - Import', 'Customs released - Import'],
+    ['YunExpress, the landing', 'ARRIVED AT DESTINATION AIRPORT', 'International flight has arrived'],
+    ['YunExpress, the terminal', 'COLLECTED FROM AIRPORT TERMINAL', 'Collected at Cargo Terminal'],
+    ['PostNord, a loading', 'The shipment item is under transportation.', 'The shipment item has been loaded.'],
+    ['PostNord, a departure', 'The shipment item is under transportation.', 'The shipment item has left the country of the sender.'],
+    ['PostNord, a sort', 'The shipment item is under transportation.', 'Your item is being processed at our sorting center.'],
     ['a leg before its step', 'In transit to destination country. Flight', 'Flight'],
   ])('keeps the sentence that says more: %s', (_name, less, more) => {
     expect(lines(scan('08:20:11', less), scan('08:20:08', more))).toEqual([more]);

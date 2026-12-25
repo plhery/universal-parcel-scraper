@@ -69,6 +69,16 @@ const TWO_WORDINGS: readonly TwoWordings[] = [
   // iMile: a centre that receives the parcel, and the parcel's arrival at it.
   { left: /^(?:【[^【】]+】\s*)?Your order has been received\.?$/i, kept: /^Your order has arrived at \S/i },
   { left: /^Su paquete ha sido recibido en \S/i, kept: /^Su paquete ha llegado a \S/i },
+  // YunExpress: the import release under two names, and its line into Canada, whose postal feed repeats the landing and
+  // the collection at the terminal.
+  { left: /^Clearance processing completed - Import$/i, kept: /^Customs released - Import$/i },
+  { left: /^Arrived at destination airport$/i, kept: /^International flight has arrived$/i },
+  { left: /^Collected from airport terminal$/i, kept: /^Collected at Cargo Terminal$/i },
+  // PostNord: the parcel on its way, and the step that takes it there.
+  {
+    left: /^The shipment item is under transportation\.?$/i,
+    kept: /^(?:The shipment item has (?:been loaded|left the country of the sender)|Your item is being processed at our sorting center)\.?$/i,
+  },
 ];
 
 // A line's own step with its leg in front of it, "In transit to destination country. Flight", beside the step alone.
