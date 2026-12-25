@@ -25,10 +25,10 @@ describe('ShipGlobal US history', () => {
   });
 
   it('reads the shipment data before the pickup, whose summary gives the wording instead of the code', () => {
-    const data = { response: 'success', data: [{ 0: { date: '2026-07-01 21:28:02', description: 'Data Received', location: null, status: 'Information Recieved' },
+    const data = { response: 'success', data: [{ 0: { date: '2026-07-01 20:40:00', description: 'Data Received', location: null, status: 'Information Recieved' },
       CurrentStatus: 'Data Received', waybill: NUMBER, 'Shipment Date': '0000-00-00', Destination: 'LONDON United Kingdom', pod: '' }] };
     expect(parseShipglobalUs(data, NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', provider_code: 'Information Recieved',
-      last_status_text: 'Data Received', last_update_local: '2026-07-01T21:28:02', events: [{ local_time: '2026-07-01T21:28:02', description: 'Data Received', stage: 'registered' }] });
+      last_status_text: 'Data Received', last_update_local: '2026-07-01T20:40:00', events: [{ local_time: '2026-07-01T20:40:00', description: 'Data Received', stage: 'registered' }] });
     data.data[0]!.CurrentStatus = 'In Transit';
     expect(() => parseShipglobalUs(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
