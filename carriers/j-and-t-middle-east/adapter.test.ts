@@ -213,6 +213,11 @@ describe('J&T Express Middle East HTTP adapter', () => {
       'Abnormal Parcel (Customer not home)', 'Abnormal Parcel (Unclear address, Sample remark)', 'Abnormal Parcel']);
     expect(reasons.map((result) => [result.current_stage, result.expected_delivery])).toEqual(reasons.map(() => ['failed_attempt', null]));
 
+    // The courier's next try without a new round is a failed attempt too where nobody was met; another problem is one with the parcel.
+    const again = (['[No answer]-[]', '[Customer not home]', '[Unclear address]', '[]-[]'] as const).map((reason) =>
+      told([round, ['2026-07-02 14:30:50', 'Abnormal Parcel', problem('[No answer]-[]')], ['2026-07-02 18:30:50', 'Abnormal Parcel', problem(reason)]]).current_stage);
+    expect(again).toEqual(['failed_attempt', 'failed_attempt', 'exception', 'exception']);
+
     const putOff = ['2026-07-02 18:30:50', 'Abnormal Parcel', problem('[Customer not home]', 'Scheduled to [2026-07-03 09:00-12:00，')] as const;
     expect(told([round, putOff])).toMatchObject({ last_status_text: 'Abnormal Parcel (Customer not home)', expected_delivery_from: '2026-07-03T09:00:00+03:00',
       expected_delivery: '2026-07-03T12:00:00+03:00' });

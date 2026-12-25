@@ -215,6 +215,8 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
 }
 
 const isProblem = (event: CarrierEvent): boolean => PROBLEM_PARCEL.has(normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')));
+// Nobody met at the door or on the phone: after a failed attempt, the courier's next try, though no new round was scanned.
+const NOBODY_MET = /\((?:No answer|Customer not home)\b/i;
 
 /** The refusal or failure a reply that is not a success stands for. */
 function failure(payload: Record<string, unknown>, provider: string): Error {
@@ -277,7 +279,8 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   let previous: Stage | undefined;
   for (const event of [...newestFirst].reverse()) {
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
-    if (event.stage === 'exception' && previous === 'out_for_delivery' && isProblem(event)) event.stage = 'failed_attempt';
+    if (event.stage === 'exception' && isProblem(event)
+      && (previous === 'out_for_delivery' || (previous === 'failed_attempt' && NOBODY_MET.test(event.description ?? '')))) event.stage = 'failed_attempt';
     if (event.stage && event.stage !== 'registered') moved = true;
     if (event.stage && normalizeStatusWording(event.description ?? '') !== SHELVED) previous = event.stage as Stage;
   }
