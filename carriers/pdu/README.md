@@ -32,7 +32,8 @@ offset PDU states for that clock, and a Beijing clock.
 - Moovin, the last mile in Costa Rica, sends bare codes such as `INMOOVIN` (at its hub) and `INROUTE`
   (on a courier's round) with no wording. They are shown in the words they stand for, with the code kept
   as the original description, and a scan stored under its code keeps its row once worded. `FAILED`
-  after a round is a failed attempt, and the parcel goes back to the hub for the next round.
+  after a round is a failed attempt, and the parcel goes back to the hub for the next round. `CANCEL` ends the
+  rounds, a problem although PDU files it as in transit: the parcel's return (`RETURN`) comes next.
 - A delivered, returned or problem state of the parcel sets its stage when no scan carries it. A failed
   attempt carries the problem state.
 - The page files a number without a state under "not found". A record with no state and no scan,

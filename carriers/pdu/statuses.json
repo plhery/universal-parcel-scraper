@@ -8,7 +8,7 @@
     {"code": "DELIVERY_EXCEPTION", "wording": "Delivery Exception", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A state in the tracking page's script."},
     {"code": "SIGNED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script."},
     {"code": "TO_BE_RETURN", "wording": "Awaiting Return", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A state in the tracking page's script: to be sent back, not yet on its way."},
-    {"code": "RETURNED", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "A state in the tracking page's script."},
+    {"code": "RETURNED", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script, and the words of Moovin's bare code RETURN under it."},
     {"wording": "Shipment information sent to PDU.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "PDU's own scan, under TRANSIT, when the sender's data arrives."},
     {"wording": "Package not found in last mile or customs process.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The first scan, under TRANSIT, after the code Pending: no last-mile record yet. The shared wording rules would read customs."},
     {"wording": "Recogida en Aduanas", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Colombian last mile, code REA, under COLLECTING."},
@@ -26,6 +26,6 @@
     {"code": "DELIVERY", "wording": "Out for delivery with the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Moovin's bare code INROUTE, under DELIVERY: the parcel with a Moovin courier on the round."},
     {"code": "TRANSIT", "wording": "Delivery being arranged", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Moovin's bare code COORDINATE, under TRANSIT, between the round and its failure a minute later."},
     {"code": "DELIVERY_EXCEPTION", "wording": "Delivery attempt failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Moovin's bare code FAILED, under DELIVERY_EXCEPTION, after the round; the parcel goes back to the hub (INMOOVIN) and out again (INROUTE). The parcel's DELIVERY_EXCEPTION state reads the same then."},
-    {"code": "TRANSIT", "wording": "Delivery cancelled", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Moovin's bare code CANCEL, under TRANSIT, hours after a second failed round."}
+    {"code": "TRANSIT", "wording": "Delivery cancelled", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Moovin's bare code CANCEL, under TRANSIT, hours after a second failed round. The parcel does not go back to the hub as after the first one: its next scan is its return."}
   ]
 }
