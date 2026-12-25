@@ -154,6 +154,28 @@ describe('CTT response parsing', () => {
       expect(scanAt('2026-08-01T10:13:58Z', '', 'EMO', 'IT')).toBe('2026-08-01T10:13:58+01:00');
     });
 
+    it("reads a scan placed by a town and its country on that country's clock, whatever its event code", () => {
+      expect(scanAt('2026-11-10T02:15:00Z', 'Koeln - DE', 'EMB', 'FR')).toBe('2026-11-10T02:15:00+01:00');
+      expect(scanAt('2026-11-10T08:05:00Z', 'Lyon - FR', 'EMB', 'FR')).toBe('2026-11-10T08:05:00+01:00');
+      expect(scanAt('2026-11-09T21:40:00Z', 'Evora - PT', 'EMF', 'FR')).toBe('2026-11-09T21:40:00+00:00');
+      expect(scanAt('2026-11-09T21:40:00Z', 'Ponta Delgada - PT', 'EMF', 'FR')).toBe('2026-11-09T21:40:00-01:00');
+      // A country of several clocks gives none, and one of CTT's own sites stays in Portugal.
+      expect(scanAt('2026-11-10T08:05:00Z', 'Example - US', 'EMF', 'US')).toBe('2026-11-10T08:05:00Z');
+      expect(scanAt('2026-11-10T08:05:00Z', 'Loja CTT Example - ES')).toBe('2026-11-10T08:05:00+00:00');
+    });
+
+    it("reads every scan at a site of the destination post on that post's clock", () => {
+      const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ RecipientCountryCode: 'ES',
+        Events: { List: [
+          { DateTime: '2026-11-12T12:30:00Z', StateId: 12, Event: 'Delivered', EventCode: 'EMI', Local: 'Example Nord' },
+          { DateTime: '2026-11-12T10:20:00Z', StateId: 7, Event: 'Out for delivery', EventCode: 'EMZ', Local: 'Example Nord' },
+          { DateTime: '2026-11-12T05:10:00Z', StateId: 11, Event: 'Arrived', EventCode: 'EMB', Local: 'Example Nord' },
+          { DateTime: '2026-11-11T19:00:00Z', StateId: 11, Event: 'Left', EventCode: 'EMB', Local: 'CO Example' },
+        ] } }) } }, TRACKING_NUMBER);
+      expect(result.events?.map(event => event.time)).toEqual(['2026-11-12T12:30:00+01:00', '2026-11-12T10:20:00+01:00',
+        '2026-11-12T05:10:00+01:00', '2026-11-11T19:00:00+00:00']);
+    });
+
     it("reads the origin post's scans of mail from abroad on the origin's clock", () => {
       /** The clock of one scan of an inbound item issued in `issuer`, as the result keeps it. */
       function inboundAt(DateTime: string, Local: string, EventCode: string, issuer: string, SenderCountryCode = '') {
@@ -286,6 +308,18 @@ describe('CTT response parsing', () => {
       expect(result.events?.map(event => event.time)).toEqual(['2026-11-11T15:02:47+00:00', '2026-11-11T15:02:46+00:00']);
     });
 
+    it("tells no place for the data record, which names the office that filed it, but keeps that office's clock", () => {
+      const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ RecipientCountryCode: 'PT',
+        Events: { List: [
+          { DateTime: '2026-11-20T19:12:27Z', State: 'X', StateId: 11, Event: 'Chegou ao centro operacional', EventCode: 'EMB', Local: '009999 - (PL) CENTRO DE TRATAMIENTO ADUANERO' },
+          { DateTime: '2026-11-08T09:55:27Z', State: 'X', StateId: 1, Event: 'A informação sobre o envio foi recebida.', EventCode: 'EMO', Local: 'Madrid' },
+        ] } }) } }, TRACKING_NUMBER);
+      expect(result.events?.map((event) => [event.stage, event.location, event.time])).toEqual([
+        ['in_transit', 'CENTRO DE TRATAMIENTO ADUANERO', '2026-11-20T19:12:27+01:00'],
+        ['registered', '', '2026-11-08T09:55:27+01:00'],
+      ]);
+    });
+
     it('drops a bare office code as a place but keeps it for the clock', () => {
       const number = 'LT000000005ES';
       const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ ObjectCode: number, RecipientCountryCode: 'PT',
@@ -293,8 +327,10 @@ describe('CTT response parsing', () => {
           { DateTime: '2026-10-24T03:46:00Z', State: 'X', StateId: 11, Event: 'Forwarded', EventCode: 'EMC', Local: 'ESEXAA - (OUTRO) EXAMPLE AP' },
           { DateTime: '2026-10-23T18:22:00Z', State: 'X', StateId: 2, Event: 'Accepted', EventCode: 'EMA', Local: '9999999' },
           { DateTime: '2026-10-25T10:00:00Z', State: 'X', StateId: 11, Event: 'Arrived', EventCode: 'EMD', Local: '9500' },
+          { DateTime: '2026-10-25T12:00:00Z', State: 'X', StateId: 12, Event: 'Delivered', EventCode: 'EMI', Local: '0000 0000' },
         ] } }) } }, number);
       expect(result.events?.map((event) => [event.description, event.location, event.time])).toEqual([
+        ['Delivered', '', '2026-10-25T12:00:00+00:00'],
         // An Azores postcode still sets the clock.
         ['Arrived', '', '2026-10-25T10:00:00-01:00'],
         ['Forwarded', 'EXAMPLE AP', '2026-10-24T03:46:00+02:00'],
@@ -358,6 +394,14 @@ describe('CTT response parsing', () => {
       .toThrow(SchemaError);
     expect(() => parseCttTrackingResponse({ data: {} }, TRACKING_NUMBER)).toThrow(SchemaError);
     expect(() => parseCttTrackingResponse(null, TRACKING_NUMBER)).toThrow(SchemaError);
+  });
+
+  it("keeps the first scans of a long history", () => {
+    const List = Array.from({ length: 24 }, (_, hour) => ({ DateTime: `2026-11-10T${String(hour).padStart(2, '0')}:00:00Z`,
+      StateId: hour ? 11 : 2, Event: hour ? 'Chegou ao centro operacional' : 'O envio foi aceite.', EventCode: hour ? 'EMB' : 'EMA', Local: '' }));
+    const events = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ Events: { List } }) } }, TRACKING_NUMBER).events!;
+    expect(events).toHaveLength(24);
+    expect(events.at(-1)).toMatchObject({ stage: 'accepted', time: '2026-11-10T00:00:00+00:00' });
   });
 
   it('skips unusable rows without losing the shipment', () => {

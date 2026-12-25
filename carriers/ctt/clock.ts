@@ -15,6 +15,8 @@ import { countryTimeZone, regionHasTown, townKey } from '../../core/time/index.j
 const OFFICE = /^([A-Z]{2})[A-Z0-9]{4}(?=\s+-\s)/;
 /** CTT's own sites: a sorting centre, also written C.O., a delivery centre (CDP), a shop or a postal point. */
 const CTT_SITE = /\b(?:CTT|CDP|centro operacional|centro de distribui[cç][aã]o)\b|\bC\.O\.(?!\S)/i;
+/** A town and its country, as CTT places the scans of an express network that carries the parcel abroad: "EXAMPLE - DE". */
+const TOWN_COUNTRY = /^([\p{L} .'-]+) - ([A-Z]{2})$/u;
 /** A Portuguese postcode; 9500 to 9999 are the Azores. */
 const POSTCODE = /(?<!\d)(\d{4})(?:-\d{3})?(?!\d)/;
 
@@ -114,6 +116,13 @@ export function agencyIntake(at: number, scans: readonly { at: number; zone: str
   return zone;
 }
 
+/** The clock of a location that ends with its town's country, unless it is one of CTT's own sites. */
+function townCountryZone(location: string): string | null {
+  const [, town, country] = CTT_SITE.test(location) ? [] : TOWN_COUNTRY.exec(location) ?? [];
+  if (!town || !country) return null;
+  return country === 'PT' ? portugalZone(town) : countryTimeZone(country);
+}
+
 /** The country of the office of exchange leading a location, if one does. */
 export function officeCountry(location: string): string | null {
   return OFFICE.exec(location)?.[1] ?? null;
@@ -122,7 +131,7 @@ export function officeCountry(location: string): string | null {
 /**
  * The clock a CTT scan's location itself names: the country of the office of
  * exchange leading it, when that is Portugal or one of `countries` (the
- * parcel's), Madrid's for one of CTT Express's agencies, a Spanish provincial
+ * parcel's), the country after its town, Madrid's for one of CTT Express's agencies, a Spanish provincial
  * capital's or hub town's, else Portugal's for one of CTT's own sites. Null when the location
  * does not say. Providers' copies of CTT's scans keep CTT's digits, so they take
  * the same clocks.
@@ -132,6 +141,8 @@ export function cttSiteZone(location: string, countries: readonly (string | null
   if (office === 'PT' || (office && countries.includes(office))) {
     return office === 'PT' ? portugalZone(location) : countryTimeZone(office);
   }
+  const named = townCountryZone(location);
+  if (named) return named;
   if (isCttExpressAgency(location)) return 'Europe/Madrid';
   if (CTT_CENTRE_UNDER_EXPRESS.test(location)) return portugalZone(location.replace(CTT_CENTRE_UNDER_EXPRESS, ''));
   return spanishTownZone(location, countries) ?? (CTT_SITE.test(location) ? portugalZone(location) : null);

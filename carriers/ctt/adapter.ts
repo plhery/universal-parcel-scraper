@@ -53,7 +53,7 @@ const BROWSER_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Appl
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
 const MAX_SCRIPT_BYTES = 2_000_000;
-const MAX_EVENTS_TO_RETURN = 20;
+const MAX_EVENTS_TO_RETURN = 100;
 /** The pauses before a shipment CTT answers not found is asked again. */
 const RECHECK_PAUSES_MS = [1_000, 2_000];
 /** What a recheck needs left of the budget once its pause is over. */
@@ -190,6 +190,12 @@ const ON_HOLD = 8;
 /** The states of a parcel left for its recipient to collect, and of one delivered. */
 const TO_RECIPIENT: ReadonlySet<string> = new Set(['14', '12']);
 
+/**
+ * The record of a parcel's data, which the office that files it can send while the parcel is still abroad: CTT Express's
+ * names its customs hall in Madrid days before the parcel lands there.
+ */
+const DATA_RECORD = /^a informação sobre o envio foi recebida\b/i;
+
 /** The scans of state 14 whose place is the shop or the locker the parcel waits at. */
 const AT_POINT = /disponível para levantamento|cacifo/i;
 
@@ -241,6 +247,9 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
   // towns, and the acceptance CTT records with no place as the parcel reaches
   // one, are on Spain's clock (clock.ts).
   const agencyScans = rows.map(row => ({ at: wallMillis(row.DateTime), zone: agencyZone(clean(row.Local, 160), [abroad, origin]) }));
+  // A site where the destination's post has a scan of its own is in that country: the site's other scans can carry codes of
+  // CTT's own steps.
+  const sitesAbroad = new Set(rows.filter(row => abroad && DESTINATION_EVENT.test(clean(row.EventCode, 8))).map(row => clean(row.Local, 160)).filter(Boolean));
   const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number; index: number; back: boolean; row: JsonObject }> = [];
   const seen = new Set<string>();
   rows.forEach((rawEvent, index) => {
@@ -248,7 +257,7 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     const description = clean(rawEvent.Event, 500) || clean(rawEvent.State, 200);
     const location = clean(rawEvent.Local, 160);
     const code = clean(rawEvent.EventCode, 8);
-    const partner = abroad && DESTINATION_EVENT.test(code) ? abroad : origin && ORIGIN_EVENT.test(code) ? origin : null;
+    const partner = abroad && (DESTINATION_EVENT.test(code) || sitesAbroad.has(location)) ? abroad : origin && ORIGIN_EVENT.test(code) ? origin : null;
     const at = wallMillis(rawEvent.DateTime);
     const intakeZone = location ? null : agencyIntake(at, agencyScans);
     const clock = scanClock(rawEvent.DateTime, location, partner, [abroad, origin], intakeZone);
@@ -260,14 +269,15 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     const reason = classified && stateId !== CANCELLED ? reasonOf(rawEvent) : '';
     parsed.push({
       // Local mixes depot codes and point names (operational locations, kept
-      // coarse), a site's number and kind before its name left out. A bare
-      // number, such as the Spanish post office code on the acceptance CTT
-      // relays from Correos, names no place.
+      // coarse), a site's number and kind before its name left out. Bare
+      // numbers, such as the Spanish post office code on the acceptance CTT
+      // relays from Correos, name no place, and the data record's is the office
+      // that filed it.
       // An unmapped state keeps no stage: the sync classifies the wording and
       // records where the stage came from instead of assuming movement here.
       event: {
         ...(clock.time ? { time: clock.time } : { local_time: clock.local_time }),
-        location: /^\d+$/.test(location) ? '' : withoutSiteNumber(location),
+        location: /^\d[\d ]*$/.test(location) || DATA_RECORD.test(description) ? '' : withoutSiteNumber(location),
         description: [description, reason].filter(Boolean).join(' '),
         ...(classified ? { stage: classified.stage } : {}),
         ...(Number.isSafeInteger(stateId) ? { provider_code: String(stateId) } : {}),

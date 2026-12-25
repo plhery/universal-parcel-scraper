@@ -69,6 +69,11 @@ carrier.
     destination's zone. When it has several they keep CTT's `Z`, the last guess: hours off,
     but the reply keeps its instants. CTT relays them unconverted: an Italian delivery
     comes at the Italian office's time.
+  - A site where the destination post has a scan of its own is in that country: the site's
+    other scans are on the same clock, whatever their event code.
+  - A scan placed by a town and its country (`EXAMPLE - DE`), as an express network that
+    carries the parcel abroad places them, is on that country's clock, whatever its event
+    code: read otherwise, a town's departure would come before its last arrival there.
   - On mail from abroad, the origin post's events (UPU `EMA`–`EMC`, `EXA`–`EXD`) keep that
     post's wall clock: they are read in the zone of the sender's country, else of the country
     that issued the number, unless the location names a Portuguese office or CTT site. An
@@ -100,9 +105,11 @@ carrier.
   `matchWallClock` lets a scan read on another zone take over the row showing its wall clock.
 - Event `Local` mixes depot codes and point names. It is kept as a coarse location. The number and kind CTT writes before a site's name
   (`009999 - (PL) `, `9999999 - (CO) `) go, in providers' copies too, and so does the UPU code
-  before an office of exchange's (`PTLISA - (OUTRO) `), which clocks read first. A bare
-  number, such as the Spanish post office code on the acceptance CTT relays from Correos, is no
-  place and is dropped.
+  before an office of exchange's (`PTLISA - (OUTRO) `), which clocks read first. Bare
+  numbers, such as the Spanish post office code on the acceptance CTT relays from Correos, are no
+  place and are dropped. So is the place of the data record ("A informação sobre o envio foi
+  recebida."): it is the office that filed it, CTT Express's customs hall in Madrid for a parcel
+  still abroad, and only sets the record's clock.
 - The recipient's name (`Recipient`) and address (`RecipientAddress`, else the town of
   `RecipientPostalCodeAndTown`) are read, and on a delivered parcel who received it
   (`ReceptorName`, on the delivery's scan; "RECETOR COM PIN", a delivery released with the PIN CTT sends, reads as the recipient). A Portuguese postcode and town after the
@@ -127,7 +134,7 @@ carrier.
 - A scan's `Reason` and `Situation`, why a delivery failed, follow its wording as on the
   tracker's page. State 3, read by its wording, goes without. "O envio foi recolhido." under
   state 1 is CTT taking the parcel, `accepted`.
-- At most 20 events are returned, newest first.
+- At most 100 events are returned, newest first.
 - The user-facing link is the legacy `objectSearch.jspx?objects=` page: CTT links it from
   its own site and it survives `appserver` host changes.
 
