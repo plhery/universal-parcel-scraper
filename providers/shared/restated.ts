@@ -37,6 +37,7 @@ const ALIBABA_STEPS: readonly (readonly [relayed: string, english: string])[] = 
   ['末端承运商已提取', 'The last-mile carrier has picked up the package'],
   ['末端承运商已提取，待送达', 'The last-mile carrier has picked up the package, which awaits delivery'],
   ['安排投递', 'Arranged for delivery'],
+  ['快件已签收', 'Delivered'],
 ];
 
 const ESCAPED = /[.*+?^${}()|[\]\\]/g;
