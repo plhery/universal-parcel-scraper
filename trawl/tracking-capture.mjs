@@ -242,7 +242,7 @@ export function requestAustraliaPostMainWorld({ number, budgetMs, clients, sourc
   });
 }
 
-/** LBC's XML-shaped JSON, without contacts, proof links, nonces or recipient prose. */
+/** LBC's XML-shaped JSON with the consignee's name and the scans' own words, without contacts, proof links or nonces. */
 export function projectLbcTracking(raw) {
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   if (!record(raw) || typeof raw.success !== 'boolean') return {};
@@ -261,18 +261,12 @@ export function projectLbcTracking(raw) {
     : record(value) ? Object.keys(value).length ? project(value) : {} : null;
   const details = record(status.TrackingDetails)
     ? { TrackingDetails: elements(status.TrackingDetails.TrackingDetails, 2,
-      row => ({ TrackingNo: scalar(row.TrackingNo, 4096) })) } : scalar(status.TrackingDetails, 0);
+      row => ({ TrackingNo: scalar(row.TrackingNo, 4096), ConsigneeName: scalar(row.ConsigneeName, 200) })) } : scalar(status.TrackingDetails, 0);
   const history = record(status.TrackingHistory)
-    ? { TrackingHistory: elements(status.TrackingHistory.TrackingHistory, 500, row => {
-      const code = scalar(row.StatusId, 32);
-      const original = scalar(row.StatusandLocation, 1000);
-      const wording = typeof original !== 'string' ? original : code === '1' ? 'Delivered'
-        : /^Delivered to\b/i.test(original) ? 'Delivery update'
-        : /^Released to authorized representative\b/i.test(original) ? 'Released to authorized representative'
-        : /^Released to\b/i.test(original) ? 'Release update' : original;
-      return { StatusId: code, StatusandLocation: wording, DatePosted: scalar(row.DatePosted, 64),
-        DatePostedTime: scalar(row.DatePostedTime, 64), CityName: scalar(row.CityName, 120), ProvinceName: scalar(row.ProvinceName, 120) };
-    }) } : scalar(status.TrackingHistory, 0);
+    // The adapter reads who took the parcel from a delivery's words and shows the row without the name.
+    ? { TrackingHistory: elements(status.TrackingHistory.TrackingHistory, 500, row => ({ StatusId: scalar(row.StatusId, 32),
+      StatusandLocation: scalar(row.StatusandLocation, 1000), DatePosted: scalar(row.DatePosted, 64),
+      DatePostedTime: scalar(row.DatePostedTime, 64), CityName: scalar(row.CityName, 120), ProvinceName: scalar(row.ProvinceName, 120) })) } : scalar(status.TrackingHistory, 0);
   return { success: true, data: { Body: { LBCTrackAndTraceResponse: { LBCTrackAndTraceResult: {
     TrackingStatus: { StatusCode: scalar(status.StatusCode, 16), TrackingDetails: details, TrackingHistory: history },
   } } } } };

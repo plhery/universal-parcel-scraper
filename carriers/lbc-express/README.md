@@ -6,7 +6,7 @@ The optional TRAWL service recovers from a refused key, transport failure or inc
 
 The mobile gateway's explicit [Cloudflare origin error](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1000/) is a transport failure, including when it arrives with HTTP 403. It does not establish key rejection.
 
-TRAWL binds the page's main-frame POST to the complete tracking number, decodes its compressed reply and retains the bounded response sequence. An earlier refusal can recover through the page's automatic verification; a later refusal or mismatched identity cannot be hidden by an older success. The capture returns selected shipment and scan fields without contacts, nonces, cookies or the rendered page.
+TRAWL binds the page's main-frame POST to the complete tracking number, decodes its compressed reply and retains the bounded response sequence. An earlier refusal can recover through the page's automatic verification; a later refusal or mismatched identity cannot be hidden by an older success. The capture returns selected shipment and scan fields, with the consignee's name and the scans' own words, and without contacts, nonces, cookies or the rendered page.
 
 A configured local Chromium remains available after the service. That local context is fresh for each lookup. The browser completes the website's automatic JavaScript protection; verification and automatic retries remain inside the lookup budget. The result must name the requested number before any history is projected. A remittance number's answer and empty history are inconclusive in all paths: neither establishes that a parcel is missing.
 
