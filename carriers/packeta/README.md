@@ -59,9 +59,9 @@ after nine digits is CDL's order number.
   carrier's branch, such as "PL Home Delivery HD" or "HU Fox Post Box", which Packeta's page does
   not link to. The code that branch opens with is the destination country; the address of
   Packeta's own points names none. Such a parcel has no pickup point at any stage. Neither has a
-  returned one: its branch is then a depot or the point it no longer waits at. A delivered parcel
-  keeps the pickup point only when its last movement before the delivery made it ready for pickup
-  there.
+  returned, cancelled or closed one: its branch is then a depot or the point it no longer goes to
+  or waits at. A delivered parcel keeps the pickup point only when its last movement before the
+  delivery made it ready for pickup there.
 - `storedUntil` stays in the reply after the collection, so it is the pickup deadline only while the parcel waits.
 - At most 20 events are returned, newest first.
 - The reception, the notice of a parcel ready for pickup and the micro-depot arrival end with

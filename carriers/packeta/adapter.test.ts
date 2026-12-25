@@ -291,6 +291,10 @@ describe('Packeta response parsing', () => {
     // On its way back, the branch is the point it no longer waits at.
     expect(parsePacketaTrackingResponse({ item: packet({ packetStatusId: '21', packetStatus: 'Return (on the way back)' }) }, TRACKING_NUMBER))
       .not.toHaveProperty('pickup_point');
+    // Cancelled, closed or to be disposed of, it goes to no point any more.
+    for (const packetStatusId of ['4', '22', '33']) {
+      expect(parsePacketaTrackingResponse({ item: packet({ packetStatusId }) }, TRACKING_NUMBER), packetStatusId).not.toHaveProperty('pickup_point');
+    }
   });
 
   it('reads the scans after an uncollected parcel\'s storage period as the way back to its sender', () => {

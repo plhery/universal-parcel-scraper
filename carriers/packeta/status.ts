@@ -64,6 +64,9 @@ const PACKET_STATUS: Record<string, ClassifiedStatus> = {
 const RETURNS: ReadonlySet<string> = new Set(['5', '20', '21', '24', '998']);
 export const isPacketaReturn = (code: string): boolean => RETURNS.has(code);
 
+/** Whether a parcel with this id goes to its point no more: on its way back, cancelled, closed or to be disposed of. */
+export const leftPacketaPoint = (code: string): boolean => RETURNS.has(code) || ['4', '22', '33'].includes(code);
+
 const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['aware of your parcel and are waiting for the sender', 'registered'],
   ['assigned a tracking number', 'registered'],

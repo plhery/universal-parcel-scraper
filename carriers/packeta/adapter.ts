@@ -13,7 +13,7 @@ import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { classifyPacketaStatus, isPacketaReturn, packetaEventStage, restatesRegistration, startsReturn } from './status.js';
+import { classifyPacketaStatus, isPacketaReturn, leftPacketaPoint, packetaEventStage, restatesRegistration, startsReturn } from './status.js';
 import { packetaEventLinks, packetaEventText, packetaPlacedText, type PacketaEventLink } from './text.js';
 
 // Protocol provenance:
@@ -192,8 +192,8 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   // The branch (Z-BOX/partner shop) is the only pickup signal — Packeta exposes no ETA.
   // For a parcel another carrier delivers, courierId is "1" and branchAddress
   // names that carrier's branch and its country, no point's address, which
-  // Packeta's own page does not link to. A returned parcel's branch is a depot or the point it no
-  // longer waits at, and a delivered one keeps its branch only when its last
+  // Packeta's own page does not link to. The branch of a parcel returned, cancelled or closed is a depot or
+  // the point it no longer goes to or waits at, and a delivered one keeps its branch only when its last
   // movement made it ready for pickup there.
   const sender = clean(item.sender, 200) || null;
   const byPartner = cleanScalar(item.courierId, 8) === '1';
@@ -202,7 +202,7 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     ...deliveryPartner(deliveringLinks(parsed, country)),
     ...(country ? { destination_country: country } : {}),
   };
-  const atPoint = !byPartner && !isPacketaReturn(code)
+  const atPoint = !byPartner && !leftPacketaPoint(code)
     && (current?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const pickupPoint = atPoint ? branchPoint(item) : null;
   const deliveredAt = current?.status === 'delivered' ? events[0]?.time ?? null : null;
