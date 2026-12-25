@@ -2103,11 +2103,15 @@ function officeCountries(text: string, carriers: readonly string[]): readonly st
   return [];
 }
 
+// Countries of a carrier's catalog entry that no scan of its tracker is in: Andreani's reads Argentina's network, whose
+// branches in Paraná, Río Grande and Flores have namesakes in Brazil.
+const UNREAD_COUNTRIES: Readonly<Record<string, readonly string[]>> = { andreani: ['BR'] };
+
 /** The countries a carrier delivers in under its own name, home first, and its clock's. */
 function carrierHomes(carrier: string): string[] {
   const definition = (CARRIER_DEFINITIONS as Record<string, { countries?: readonly string[]; timezone?: string } | undefined>)[carrier];
   if (!definition) return [];
-  const countries = definition.countries ?? [];
+  const countries = (definition.countries ?? []).filter((country) => !UNREAD_COUNTRIES[carrier]?.includes(country));
   const clock = definition.timezone ? timeZoneCountry(definition.timezone) : null;
   return [...(countries.length <= HOME_COUNTRIES_MAX ? countries : []), ...(clock ? [clock] : [])];
 }

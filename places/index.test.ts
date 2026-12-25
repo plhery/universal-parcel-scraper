@@ -1344,6 +1344,9 @@ describe('placesForEvents', () => {
     // Royal Mail is British, whatever clock its scans keep: Langley by Heathrow, not Langley in Canada.
     expect(route(['Norwich MC', 'LANGLEY', 'Roissy'], { carriers: ['royal-mail'] })).toEqual(['Norwich, GB', 'Langley, GB', 'Roissy, FR']);
     expect(placesForEvents(['Rothenburg, CH', 'Buchs, CH'], { carriers: ['dpd'] })[1]).toMatchObject({ latitude: 47.452, longitude: 8.43 });
+    // Andreani's tracker reads Argentina's branches, though its company is in Brazil too, where the names are towns as well.
+    expect(route(['RIO GRANDE', 'PARANA (AV. CHURRUARIN)', 'Flores (Receptoría)', 'VICENTE LOPEZ (AV MAIPU)'], { carriers: ['andreani'] }))
+      .toEqual(['Río Grande, AR', 'Paraná, AR', 'Flores, AR', 'Vicente López, AR']);
     // A carrier the catalog does not know adds nothing.
     expect(route(['Dintikon'], { carriers: ['example-carrier'] })).toEqual([null]);
   });
