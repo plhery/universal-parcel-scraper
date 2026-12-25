@@ -155,6 +155,16 @@ describe('SMSA Express app service', () => {
     expect(smsaBranch(scans(['Delivered', 'delivered'], ['Out for Delivery', 'out_for_delivery'], [waiting, 'ready_for_pickup']))).toBe('');
   });
 
+  it('reads a collection from a retail centre as the acceptance before the parcel moves, and as a step on the way after it', () => {
+    const collected = (from: string) => parseSmsaApp(app('in-transit').replace(`<a:EventDesc>${from}`, '<a:EventDesc>Collected from Retail'), TRANSIT);
+    const later = collected('Attempted Delivery - Consignee No Response');
+    expect(later.current_stage).toBe('in_transit');
+    expect(later.events![0]).toMatchObject({ description: 'Collected from Retail', stage: 'in_transit' });
+    expect(collected('Shipment Picked up from the shipper').events!.at(-1)).toMatchObject({ stage: 'accepted' });
+    const listed = parseSmsa(page('in-transit').replace('Attempted Delivery - Consignee No Response', 'Collected from Retail'), TRANSIT);
+    expect(listed.events![0]).toMatchObject({ description: 'Collected from Retail', stage: 'in_transit' });
+  });
+
   it('binds the reply to the requested airway bill and rejects replies it cannot read', () => {
     expect(() => parseSmsaApp(app('delivered'), TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'SMSA answered for another airway bill' }));
     const delivered = app('delivered');

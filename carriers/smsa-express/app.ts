@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
-import { normalizeSmsaNumber, PROVIDER, SMSA_BLOCKED, SMSA_MAX_SCANS, smsaBranch, smsaEstimate, smsaScanStageOf, smsaSignedBy, smsaWording } from './parser.js';
+import { normalizeSmsaNumber, PROVIDER, SMSA_BLOCKED, SMSA_MAX_SCANS, smsaBranch, smsaEstimate, smsaScanStageOf, smsaSignedBy, smsaWording, stageRetailCollections } from './parser.js';
 
 /** The tracking service of SMSA's Android app, which answers plain HTTP only. */
 export const SMSA_APP_ENDPOINT = 'http://strack.cloudapp.net/trackSMSA.svc';
@@ -125,6 +125,7 @@ export function parseSmsaApp(xml: string, raw: string): CarrierResult {
   }
   // Newest first, as the app lists them; scans at the same minute keep its order.
   const events = dated.sort((left, right) => right.timestamp - left.timestamp).map(({ event }) => event);
+  stageRetailCollections(events);
 
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);

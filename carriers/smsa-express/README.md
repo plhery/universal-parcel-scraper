@@ -34,6 +34,8 @@ its tracking page as a fallback.
   as well. Its events keep `local_time` with no offset, and the result `last_update_local`.
 - The service's codes, such as `HOP` or `BTRO`, are the events' `provider_code`. The map reads the
   wording, which the page shares, since a code comes in variants such as `DEX93-5`.
+- `Collected from Retail` is the parcel's acceptance before its first facility, and a step on the way once it has moved,
+  as from the branch it waited at when the recipient asked for another address.
 - The delivery scan goes on with `Signed by:` and the signer. The scan keeps that wording, is
   staged without it, and gives `signed_by`. The app's reply gives the shipper and the
   recipient's name and town. Its reference and delivery code are not kept, nor the scans' comments,

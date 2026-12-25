@@ -76,6 +76,21 @@ export function smsaBranch(events: readonly CarrierEvent[]): string {
   return moved?.stage === 'ready_for_pickup' ? clean(BRANCH.exec(moved.description ?? '')?.[1] ?? '', 240) : '';
 }
 
+const FROM_RETAIL = /^collected from retail$/i;
+
+/**
+ * SMSA's collection from one of its retail centres is the parcel's acceptance before its first facility. Once the parcel
+ * has moved, as from the branch it waited at when the recipient asked for another address, the same words are a step on
+ * the way. Scans come newest first, and are changed in place.
+ */
+export function stageRetailCollections(events: CarrierEvent[]): void {
+  let moved = false;
+  for (const event of [...events].reverse()) {
+    if (moved && event.stage === 'accepted' && FROM_RETAIL.test(event.description ?? '')) event.stage = 'in_transit';
+    if (event.stage && event.stage !== 'registered' && event.stage !== 'accepted') moved = true;
+  }
+}
+
 /** The date in a `05-Oct-2026` heading, as `2026-10-05`, or null. */
 function calendarDay(text: string): string | null {
   const match = DATE.exec(text);
@@ -182,6 +197,7 @@ export function parseSmsa(html: string, raw: string): CarrierResult {
     }
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
+  stageRetailCollections(events);
 
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
