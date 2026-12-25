@@ -187,7 +187,7 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
     ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     events,
   };
-  const dated = evriPartner(carrierLabel) === 'paack' ? paackLegInstants(result) : result;
+  const dated = evriPartner(carrierLabel) === 'paack' ? utcLegInstants(result) : result;
   return { system, carrierTracking, carrierLabel, destination: /\p{L}{3}/u.test(receiver) ? receiver : '', result: { ...dated, events: dated.events!.slice(0, 100) } };
 }
 
@@ -214,12 +214,11 @@ export function deliveryPartner(shipment: EvriInternationalShipment): { carrier:
 }
 
 /**
- * The newest-first reply of a parcel Paack delivers. Paack's scans, from
- * "Arrived In Country" on, carry the digits of Paack's own UTC instants to the
- * second, so they become instants and the newest gives `last_update`. Evri's
- * scans before them keep their wall clocks.
+ * The newest-first reply of a parcel Paack or Exelot delivers. The partner's scans, from
+ * "Arrived In Country" on, carry the digits of its own UTC instants, so they become
+ * instants and the newest gives `last_update`. Evri's scans before them keep their wall clocks.
  */
-function paackLegInstants(result: CarrierResult): CarrierResult {
+function utcLegInstants(result: CarrierResult): CarrierResult {
   const events = result.events ?? [];
   const arrival = events.findIndex((event) => event.description === 'Arrived In Country');
   if (arrival < 0) return result;
@@ -235,14 +234,29 @@ function paackLegInstants(result: CarrierResult): CarrierResult {
   return instants;
 }
 
+// The scans of the last leg, which are made in the destination country.
+const LAST_LEG = /^(?:At the local depot|Out for delivery|Delivery Attempted|Delivery awaiting collection|Delivered)\b/;
+
+/**
+ * The newest-first reply of a parcel Spring takes abroad. Its scans often name no place: those without one, from the
+ * first of the last leg on, are in the destination country and on its clock.
+ */
+function placeSpringLeg(result: CarrierResult): CarrierResult {
+  const country = result.destination_country, events = result.events ?? [];
+  if (!country || events.some((event) => event.stage === 'returned')) return result;
+  const first = events.reduce((last, event, index) => LAST_LEG.test(event.description ?? '') ? index : last, -1);
+  return { ...result, events: events.map((event, index) => index <= first && !event.location ? { ...event, location: country } : event) };
+}
+
 /** Evri's own lookup: the reply must be the parcel with this Evri barcode. */
 export function parse(html: string, trackingNumber: string): CarrierResult {
   const number = normalizeEvriNumber(trackingNumber);
   const shipment = parseEvriInternational(html, number);
   if (shipment.system !== number) throw new SchemaError(PROVIDER, 'Evri returned a different shipment');
   const partner = deliveryPartner(shipment);
+  const line = evriPartner(shipment.carrierLabel);
   return {
-    ...shipment.result,
+    ...(line === 'exelot' ? utcLegInstants(shipment.result) : line === 'spring-gds' ? placeSpringLeg(shipment.result) : shipment.result),
     ...(shipment.destination ? { receiver_address: shipment.destination } : {}),
     ...(partner ? { delivery_carrier: partner.carrier, delivery_tracking_number: partner.number } : {}),
   };

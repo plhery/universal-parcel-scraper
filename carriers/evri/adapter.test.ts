@@ -6,6 +6,7 @@ import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 
 const NUMBER = 'H000000000000001';
 const UNKNOWN = 'H000000000000000';
@@ -207,6 +208,26 @@ describe('Evri International delivery partners', () => {
     }
     expect(evriPartner('paack 48h ')).toBe('paack');
     expect(evriPartner('Evri 48H Courier')).toBeUndefined();
+  });
+
+  it('dates Exelot\'s scans as UTC instants from its arrival in the country, and Evri\'s before them on their wall clocks', () => {
+    const page = partner('Exelot Expedite Lite PUDO', 'XLT999999980').replace('<td>Customs cleared</td>', '<td>Arrived In Country</td>');
+    const result = parse(page, NUMBER);
+    expect(result.events?.map(({ time, local_time }) => time ?? local_time)).toEqual(['2026-06-08T12:08:00.000Z', '2026-06-08T11:51:00.000Z',
+      '2026-06-07T18:50:00.000Z', '2026-06-07T18:49:00', '2026-06-06T08:08:58', '2026-06-02T10:10:31', '2026-06-02T09:34:33']);
+    expect(result).toMatchObject({ last_update: '2026-06-08T12:08:00.000Z', delivery_carrier: 'exelot' });
+  });
+
+  it('puts the delivery of a Spring parcel in the destination country, on its clock, where Evri names no place', () => {
+    const page = partner('Spring Tracked', 'CI000000005NL').replaceAll('<td>ET</td>', '<td></td>').replace('Example Town, ET', 'Example Town, MX');
+    const placed = (reply: string) => parse(reply, NUMBER).events!.map(({ description, location }) => [description, location ?? '']);
+    expect(placed(page).slice(0, 5)).toEqual([['Delivery Attempted (No answer at the door)', 'MX'], ['At the local depot', 'MX'],
+      ['Customs cleared', ''], ['In customs', ''], ['Cross Docked', 'NL']]);
+    expect(dateLocalClocks('evri', parse(page, NUMBER)).events!.slice(0, 2).map(({ time }) => time))
+      .toEqual(['2026-06-08T12:08:00-06:00', '2026-06-08T11:51:00-06:00']);
+    // Not a parcel sent back, nor another partner's.
+    expect(placed(page.replace('<td>At the local depot</td>', '<td>Returned to sender</td>'))[0]![1]).toBe('');
+    expect(placed(page.replace('Spring Tracked', 'GLS Italy'))[0]![1]).toBe('');
   });
 
   it('dates Paack\'s scans as UTC instants from its arrival in the country, as Paack\'s own lookup of the reply does', () => {

@@ -54,10 +54,12 @@ International first for a `C` in the sixth place.
   `receiver_address` and the code `destination_country`: the scans after the export's clearance,
   which name no place, are the destination's ("In customs", "At the local depot"), and
   the host dates them on its clock rather than the origin's.
-- Paack's scans are the exception. When the Carrier field names Paack, its
-  scans from "Arrived In Country" on carry the digits of Paack's own UTC
-  instants to the second, so they become instants and the newest gives
-  `last_update`, as in [Paack](../paack/README.md)'s lookup of the same reply.
+- Paack's and Exelot's scans are the exception. When the Carrier field names one of them, its
+  scans from "Arrived In Country" on carry the digits of its own UTC instants, so they become
+  instants and the newest gives `last_update`, as in [Paack](../paack/README.md)'s lookup of
+  the same reply.
+- Spring's scans of the delivery often name no place. They are on the destination's clock, hours
+  from the Dutch hub's, so from the local depot on they are placed in the Destination field's country.
 - Because of that, the host first checks universal providers for a dated
   timeline and uses this result as the fallback. It can establish initial
   progress but can't overwrite a richer summary, and it doesn't feed the
