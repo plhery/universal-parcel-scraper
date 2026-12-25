@@ -318,6 +318,7 @@ it("leaves no place for a GOFO hub's code or the country alone, and keeps a Fren
   expect(placeOf('fr', 'ST-LO')).toBe('St-Lo');
   for (const town of ['PAU', 'DAX', 'NICE']) expect(placeOf('fr', town)).toBe(town[0] + town.slice(1).toLowerCase());
   expect(gofoPlace('MSL', 'IT')).toBe('MSL');
+  expect(gofoPlace('GOFO Netherlands Regional Destination Facility', 'NL')).toBe('');
 });
 
 it('writes a space after the comma between a delivery town and its department or province', () => {

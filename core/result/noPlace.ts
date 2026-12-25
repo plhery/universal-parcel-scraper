@@ -13,10 +13,11 @@ const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb)
 // in Poland give themselves, DPD France's kind of point, the systems that book Aramex's, Chronopost's and Latvijas
 // Pasts's notices, Lietuvos pastas's counter without a clerk, "the carrier" ahead of the country it is in, J&T Express
 // Germany's code for a site whose town the reply does not give (`jAndTGermanyTowns`) and J&T Express Australia's for a depot
-// ("D.MEL000"), whose rows never name the town, and JCEX's steps of customs in Pinyin ("clearance abroad finished").
+// ("D.MEL000"), whose rows never name the town, JCEX's steps of customs in Pinyin ("clearance abroad finished"), and
+// Thailand Post's office for a parcel in the air ("Air carrier").
 const LABEL = new RegExp('^(?:null|undefined|unknown|n/a|system|delivery location|linehaul agent|inpost|available after logging in'
   + '|destination country|centro operativo postale|yto global|dhl parcel service|postnord|relais pickup|aramex update'
-  + '|www\\.chronopost\\.fr(?: small)?|data import from mans pasts|self-service|the carrier'
+  + '|www\\.chronopost\\.fr(?: small)?|data import from mans pasts|self-service|the carrier|air carrier'
   + '|(?:[cd]\\.[a-z]{3}|bay)\\d{3}|(?:deng dai chu kou qing guan|(?:mu de guo|chu kou) qing guan wan cheng))$', 'i');
 // SwiftX's code for one of its sites, alone, beside its town or ahead of it without a comma: "LA_IRV Warehouse",
 // "EWR_BOS Warehouse, Example Town". An airport's code ("CVG Warehouse") says where the site is and stays.
@@ -39,6 +40,8 @@ const BETWEEN_NAMES = /^】/;
 const LEADING_LABEL = /^delivery location\s+(?=\S)/i;
 // A dash left where the place's second part is missing: "Example Airport -".
 const TRAILING_DASH = /\s+[-–]\s*$/;
+// The brackets a line writes for a state, left empty: "EXAMPLE TOWN()".
+const EMPTY_BRACKETS = /\s*\(\s*\)$/;
 // The state FedEx's page writes as a zero where a country has none: "EXAMPLE TOWN 0 SE".
 const NO_STATE = /(?<=\p{L}) 0(?= [A-Z]{2}$)/u;
 // A state and postcode a line writes twice: "Example Town, NJ 00000 NJ 00000".
@@ -131,7 +134,7 @@ export function shownPlace(location: string): string | undefined {
   const parts = whole.split(/[,，]/), read = parts.map(part => part.trim().replace(SITE, ''));
   const named = parts.flatMap((part, index) => !read[index] || LABEL.test(read[index]) ? [] : [read[index] === part.trim() ? part : read[index]]);
   const place = (named.length === parts.length && named.every((part, index) => part === parts[index]) ? whole : named.join(',').trim())
-    .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(NO_STATE, '').replace(TWICE, '$1')
+    .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(EMPTY_BRACKETS, '').replace(NO_STATE, '').replace(TWICE, '$1')
     .replace(AMERICAN, (_, town: string, state?: string) => `${town}, ${state ? `${state}, ` : ''}US`)
     .replace(CANADIAN, '$2, $1').replace(ILE_DE_FRANCE, 'Île-de-France').replace(PLACE_TWICE, '$1').replace(COPIED_PLACE, '$1')
     .replace(PEOPLES_REPUBLIC, '').replace(CHINA_VR, 'China').replace(MAINLAND, 'China');

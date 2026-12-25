@@ -86,6 +86,8 @@ const HUB_CODES: Record<GofoRegion, RegExp> = {
 // A French regional agency can be named by its station's three or four letters, which have no vowel ("MSL" in
 // Marseille, "MTP" in Montpellier, "TLS" in Toulouse); no town's name is written without one.
 const FRENCH_STATION = /^[B-DF-HJ-NP-TV-XZ]{3,4}$/i;
+// The network's own name for its site in a country, "GOFO Netherlands Regional Destination Facility", tells no town.
+const OWN_SITE = /^GOFO [\p{L} ]+ Facility$/u;
 // Lowercase between the words of a French town's name: "Champagne-sur-Seine", "L'Isle-d'Abeau".
 const FRENCH_PARTICLES = new Set(['au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'lès', 'lez', 'sous', 'sur']);
 
@@ -97,7 +99,7 @@ const FRENCH_PARTICLES = new Set(['au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et
  */
 export function gofoPlace(location: string, region: GofoRegion): string {
   const place = location.trim().replace(/\s*,\s*/g, ', ');
-  if (place === region || HUB_CODES[region].test(place) || region === 'FR' && FRENCH_STATION.test(place)) return '';
+  if (place === region || HUB_CODES[region].test(place) || OWN_SITE.test(place) || region === 'FR' && FRENCH_STATION.test(place)) return '';
   if (region !== 'FR' || /\p{Ll}/u.test(place)) return place;
   return place.toLocaleLowerCase('fr-FR').replace(/\p{L}+/gu, (word: string, offset: number, lower: string) => (
     FRENCH_PARTICLES.has(word) && !/(?:^|,)\s*$/.test(lower.slice(0, offset)) ? word : word[0]!.toLocaleUpperCase('fr-FR') + word.slice(1)));
