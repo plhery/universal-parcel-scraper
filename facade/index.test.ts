@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { adapter as chinaPostAdapter } from '../carriers/china-post/adapter.js';
 import { CHINA_POST_CHECK_PATH } from '../carriers/china-post/app.js';
-import { AdapterRegistry, type AdapterEnvironment, type AdapterFactory, type CarrierAdapter } from '../core/adapter/index.js';
+import { AdapterRegistry, type AdapterEnvironment, type AdapterFactory, type CarrierAdapter, type TrackingContext } from '../core/adapter/index.js';
 import { trackCarrier } from '../core/adapter/track.js';
 import { normalizeCarrierInputs } from '../core/catalog/inputs.js';
 import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, UpstreamNetworkError } from '../core/errors/index.js';
@@ -346,6 +346,19 @@ describe('standalone tracker', () => {
     for (const error of [new NotFoundError('Belpost'), new IndeterminateError('Belpost', 'No history', { reason: 'portal_not_found' })]) {
       await expect(failure(error)).resolves.toMatchObject({ hint: { kind: 'not_found' } });
     }
+  });
+
+  it.each([
+    ['ignores its deadline', hung],
+    ['ends on it', (_number: string, context?: TrackingContext) => new Promise<never>((_, reject) => {
+      context!.signal!.addEventListener('abort', () => { reject(context!.signal!.reason as Error); }, { once: true });
+    })],
+  ])('tells no parcel unknown while the carrier its number names has not answered in time, and %s', async (_name, recognize) => {
+    const clock = fakeBudgetClock();
+    const failure: unknown = await clock.settle(createTracker({
+      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => Response.json([])), registry: recognizers({ belpost: recognize }),
+    }).track({ number: 'RR123456799BY' }, { budgetMs: 30_000 }).catch((reason: unknown) => reason));
+    expect(failure).toMatchObject({ hint: { kind: 'budget' }, attempts: [{ source: 'UPU', kind: 'not_found' }] });
   });
 
   it('asks the next five carriers only when none of the first five knows the number', async () => {

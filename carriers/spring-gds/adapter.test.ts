@@ -1413,6 +1413,14 @@ describe('PostNL domestic tracker', () => {
       : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(notFound)));
     await expect(new PostNLTracker({ fetcher: absent }).fetch(barcode, {}, '1234AB'))
       .rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    // A maintenance page or an empty reply in place of the domestic answer says nothing of the parcel.
+    for (const body of ['<html><h1>Example maintenance page</h1></html>', '']) {
+      const down = vi.fn<typeof fetch>().mockImplementation(async (url) => (domesticUrl(url) ? new Response(body)
+        : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(notFound)));
+      const failure: unknown = await new PostNLTracker({ fetcher: down }).fetch(barcode, {}, '1234AB').catch((error: unknown) => error);
+      expect(failure).toBeInstanceOf(Error);
+      expect(failure).not.toMatchObject({ reason: 'portal_not_found' });
+    }
 
     const failing = vi.fn<typeof fetch>().mockImplementation(async (url) => (domesticUrl(url) ? new Response('', { status: 500 })
       : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(notFound)));

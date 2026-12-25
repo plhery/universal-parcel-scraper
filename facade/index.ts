@@ -231,32 +231,36 @@ export function createTracker(options: TrackerOptions = {}) {
         (_, index) => group.slice(index * MAX_RECOGNITIONS, (index + 1) * MAX_RECOGNITIONS));
     });
     const hints = new Map<string, FailureHint>();
+    /** The carriers that had not answered when their time was up. */
+    const late = new Set<string>();
     const ask = () => lookupSignals.run(signal, async () => {
       const outcomes: RecognitionOutcome[] = [];
       // A round's timer runs on the event loop's cached clock and can end it a little before
       // `end`; a lookup still in flight when a round ends shows the budget is spent.
-      let inFlight = 0;
+      const inFlight = new Set<string>();
       for (const [index, round] of rounds.entries()) {
         const left = Math.ceil(end - performance.now());
         const settled = settleRecognition(outcomes);
-        if (index > 0 && (inFlight > 0 || left <= 0 || settled.carrier || settled.choices.length)) break;
+        if (index > 0 && (inFlight.size > 0 || left <= 0 || settled.carrier || settled.choices.length)) break;
         outcomes.push(...await recognizeAll(round, async carrier => {
-          inFlight += 1;
+          inFlight.add(carrier);
           try {
             return await registry.for(carrier)!.recognize!(number, { signal, budgetMs: left });
           } catch (error) {
             hints.set(carrier, failureHint(error));
+            if (signal.aborted) late.add(carrier);
             throw error;
           } finally {
-            inFlight -= 1;
+            inFlight.delete(carrier);
           }
         }, left));
+        for (const carrier of inFlight) late.add(carrier);
       }
       // The budget's signal only aborts once the event loop runs its timer, which can be after a
       // round's timer or a stalled loop has spent the budget. Waiting for it lets `track` see the
       // budget spent rather than ask a source with none left. That timer does not keep the
       // process alive, so a timer of the whole budget, set after it, does until it fires.
-      if (!signal.aborted && (inFlight > 0 || performance.now() >= end)) {
+      if (!signal.aborted && (inFlight.size > 0 || performance.now() >= end)) {
         await new Promise<void>(resolve => {
           const alive = setTimeout(resolve, ms);
           signal.addEventListener('abort', () => { clearTimeout(alive); resolve(); }, { once: true });
@@ -267,9 +271,9 @@ export function createTracker(options: TrackerOptions = {}) {
     const outcomes = await (context.signal ? bounded(ask, context.signal) : ask());
     const failed = outcomes.filter(outcome => outcome.status === 'failed');
     const unheard = new Map(failed.flatMap(({ carrier, preferred, failure }) => {
-      const hint = hints.get(carrier);
-      return hint && failure && (preferred || candidates.length === 1) && !ANSWERS.has(hint.kind)
-        && !UNKNOWN_ITEM_REASONS.has(failure.reason ?? '') ? [[carrier, hint] as const] : [];
+      const hint: FailureHint | undefined = late.has(carrier) ? { kind: 'budget' } : failure && hints.get(carrier);
+      return hint && (preferred || candidates.length === 1) && !ANSWERS.has(hint.kind)
+        && !UNKNOWN_ITEM_REASONS.has(failure?.reason ?? '') ? [[carrier, hint] as const] : [];
     }));
     return { unheard, answer: { ...settleRecognition(outcomes), asked: outcomes.map(outcome => outcome.carrier),
       unanswered: failed.map(outcome => outcome.carrier) } };
