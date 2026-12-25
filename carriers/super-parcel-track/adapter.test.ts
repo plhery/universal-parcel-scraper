@@ -37,6 +37,8 @@ describe('Super Parcel Track', () => {
       ['Arrived at origin facility', 'in_transit'],
       ['Shipment information received', 'registered'],
     ]);
+    // DPD's data record is stamped as its scans are, though it stands among the line's first rows.
+    expect(result.events?.find(({ description }) => description === 'Sender goods issue')?.time).toBe('2026-11-20T20:00:00+01:00');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'At parcel delivery centre.',
       last_update: '2026-11-29T02:57:00+01:00', delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER, destination_country: 'DE' });
     expect(result.canonical_tracking_number).toBeUndefined();

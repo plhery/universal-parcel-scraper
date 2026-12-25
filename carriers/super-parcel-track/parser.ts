@@ -31,6 +31,8 @@ export const SUPER_PARCEL_PARTNERS: Readonly<Record<string, string>> = { DEDPD: 
 /** The zone of each delivery carrier's scans, which the tracker relays on its wall clock. */
 const PARTNER_ZONES: Readonly<Record<string, string>> = { 'dpd-de': 'Europe/Berlin' };
 const HANDOVER = /^delivered to local carrier$/i;
+// DPD's own data record, which comes among the line's first rows.
+const DATA_RECORD = /^sender goods issue$/i;
 const SHANGHAI_OFFSET_MS = 8 * 3_600_000;
 
 /** A Super Parcel Track number; anything else is a number its tracker is not asked for. */
@@ -126,7 +128,7 @@ export function parseSuperParcelTracking(payload: unknown, number: string, confi
   const partner = handoff(result.lastMileDetail);
   // The delivery carrier's scans, listed above the hand-over row, keep that carrier's wall clock but are stamped
   // as if it were Shanghai's: DPD Germany's round at eight in the morning comes as eight in Shanghai, seven hours
-  // early in winter. They are read again in the delivery carrier's zone.
+  // early in winter. They are read again in the delivery carrier's zone, and so is DPD's data record further down.
   const zone = partner ? PARTNER_ZONES[partner.delivery_carrier] : undefined;
   const relayed = zone ? result.trackingList.findIndex((row) => isRecord(row) && typeof row.msg === 'string' && HANDOVER.test(row.msg.trim())) : -1;
 
@@ -137,9 +139,10 @@ export function parseSuperParcelTracking(payload: unknown, number: string, confi
       throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     }
     const stamped = (row.timeint as number) * 1000;
-    const rezoned = index < relayed ? isoTime(new Date(stamped + SHANGHAI_OFFSET_MS).toISOString().slice(0, 19), zone!) : null;
-    const at = rezoned?.timestamp ?? stamped;
     const description = text(row.msg);
+    const rezoned = zone && (index < relayed || DATA_RECORD.test(description))
+      ? isoTime(new Date(stamped + SHANGHAI_OFFSET_MS).toISOString().slice(0, 19), zone) : null;
+    const at = rezoned?.timestamp ?? stamped;
     // A row dated after the read is not a scan yet.
     if (!description || at > readAt) continue;
     const key = `${at} ${description}`;
