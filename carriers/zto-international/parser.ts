@@ -18,8 +18,12 @@ const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 const HOME_ZONE = 'Asia/Shanghai';
 // The image code the page asks for when the tracker refuses a lookup.
 const CHALLENGE_CODES = new Set(['19001', '19002', '50003', '60005']);
-// The English line of a parcel taken in for the recipient says "Delivered".
+// English lines that say something else than their Chinese one, by code: a parcel taken in for the recipient is
+// "Delivered", and every arrival and departure at a hub or station in China is at an office of exchange, which
+// a copied round abroad says too.
+const OFFICE = /^(?:arrival at|departure from) inward office of exchange\.?$/i;
 const WORDING = new Map([['16', 'Received on the recipient\'s behalf']]);
+const OFFICE_WORDING = new Map([['2', 'Departed from facility'], ['3', 'Arrived at facility'], ['100', 'Out for delivery']]);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -65,13 +69,17 @@ function unwrap(value: string): string {
   return clean(value.replace(BRACKET, ' $1 ')).replace(/\s+([,.，。:：])/g, '$1').replace(/[\s,，;；:：]+$/, '');
 }
 
+/** The adapter's words for a scan whose English line says something else than its Chinese one. */
+const ownWording = (code: string, english: string) => WORDING.get(code)
+  ?? (OFFICE.test(clean(english.replace(LEAD, ''))) ? OFFICE_WORDING.get(code) : undefined);
+
 /**
  * The scan's own sentence without the people in it, which stages it. The
  * English line is read first; a line that opens with its place in brackets
  * loses it, since the place is kept apart.
  */
 function stepOf(code: string, english: string, chinese: string): string {
-  const own = WORDING.get(code);
+  const own = ownWording(code, english);
   if (own) return own;
   const fromEnglish = unwrap(english.replace(PERSONAL_EN, '').replace(LEAD, '').replace(CONTACT, ' '));
   if (fromEnglish) return fromEnglish;
@@ -85,7 +93,7 @@ function stepOf(code: string, english: string, chinese: string): string {
  * Chinese line in brackets.
  */
 function descriptionOf(code: string, english: string, chinese: string): string {
-  const own = WORDING.get(code);
+  const own = ownWording(code, english);
   if (own) return own;
   const fromEnglish = unwrap(english.replace(NUMBERS, '').replace(LEAD, ''));
   if (!fromEnglish) return unwrap(chinese.replace(NUMBERS, '').replace(LEAD, '').replace(THANKS, ''));

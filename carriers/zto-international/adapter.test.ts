@@ -64,9 +64,9 @@ describe('ZTO International HTTP adapter', () => {
       // The English line says Delivered; the parcel waits at a station for its pickup code.
       ['2026-05-19T15:07:57', '16', 'ready_for_pickup', 'Received on the recipient\'s behalf', '样例市'],
       ['2026-05-19T13:46:38', '4', 'out_for_delivery', 'Physical delivery scheduled (张样例, 13000000003)', '样例东区'],
-      ['2026-05-19T13:46:32', '3', 'in_transit', 'Arrival at inward office of exchange.', '样例东区'],
-      ['2026-05-19T08:29:17', '2', 'in_transit', 'Departure from inward office of exchange.', '样例中转部'],
-      ['2026-05-19T08:29:17', '3', 'in_transit', 'Arrival at inward office of exchange.', '样例中转部'],
+      ['2026-05-19T13:46:32', '3', 'in_transit', 'Arrived at facility', '样例东区'],
+      ['2026-05-19T08:29:17', '2', 'in_transit', 'Departed from facility', '样例中转部'],
+      ['2026-05-19T08:29:17', '3', 'in_transit', 'Arrived at facility', '样例中转部'],
       // ZTO's domestic pickup, after the flight and customs.
       ['2026-05-18T19:58:11', '1', 'in_transit', 'Parcel scanned by site', '样例口岸部'],
       ['2026-05-18T14:32:27', '371', 'in_transit', 'clearance finish', '中国'],
@@ -143,7 +143,7 @@ describe('ZTO International HTTP adapter', () => {
     ]);
     expect(result.last_update).toBe('2026-06-05T14:08:56+08:00');
     // Code 100 copies the last-mile carrier's round under an arrival's English words; its Chinese line says 派件中.
-    expect(result).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out for delivery' });
   });
 
   it('reads a pickup as the acceptance only before the parcel has moved', () => {

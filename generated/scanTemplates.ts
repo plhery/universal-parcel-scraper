@@ -8232,7 +8232,6 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "zto-international": {
     wordings: {
-      "arrival at inward office of exchange.": ["arrived_destination_country","en"],
       "import customs in progress.": ["import_customs_started","en"],
       "parcel entered the warehouse": ["received_by_carrier","en"],
       "parcel left the warehouse": ["departed_facility","en"],

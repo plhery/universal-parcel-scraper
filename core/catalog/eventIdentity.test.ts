@@ -1401,6 +1401,14 @@ describe('same-instant identity policies', () => {
       { ...stored, providerCode: '220' },
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
     expect(policy?.matches?.({ ...incoming, description: '' }, { ...stored, description: '' })).toBe(false);
+    // A hub's scan the adapter words itself takes over the row stored under ZTO's English line.
+    for (const [code, line, own] of [['2', 'Departure', 'Departed from facility'], ['3', 'Arrival', 'Arrived at facility'], ['100', 'Arrival', 'Out for delivery']] as const) {
+      const hub = { ...stored, description: `${line} ${line === 'Arrival' ? 'at' : 'from'} inward office of exchange.`, providerCode: code };
+      expect(policy?.matches?.({ ...hub, description: own }, hub)).toBe(true);
+      expect(policy?.matches?.({ ...hub, description: own }, { ...hub, location: 'Sample City02' })).toBe(false);
+    }
+    expect(policy?.matches?.({ ...stored, description: 'Arrived at facility', providerCode: '3' },
+      { ...stored, description: 'Departure from inward office of exchange.', providerCode: '2' })).toBe(false);
   });
 
   it('lets a CNE row read on Beijing time take over the row stored on its place’s zone, by wall clock, place, wording and code', () => {

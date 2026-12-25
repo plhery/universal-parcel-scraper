@@ -1,7 +1,16 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesDroppedLocation } from '../../core/catalog/locationIdentity.js';
 
-const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
+// Earlier releases kept ZTO's English line at a hub, an office of exchange, for a scan the adapter words itself.
+const OFFICE_WORDS: Record<string, string> = {
+  '2 departure from inward office of exchange.': 'departed from facility',
+  '3 arrival at inward office of exchange.': 'arrived at facility',
+  '100 arrival at inward office of exchange.': 'out for delivery',
+};
+const wording = (scan: SameInstantScan) => {
+  const words = scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
+  return OFFICE_WORDS[`${scan.providerCode} ${words}`] ?? words;
+};
 
 /** One scan, by its wording and place, and its code when both carry one. */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
