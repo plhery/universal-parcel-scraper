@@ -163,7 +163,7 @@ function scanClock(value: string, description: string, location: string, portuga
     if (INPOST_UK_SITE.test(location)) return { time: isoTime(local, INPOST_UK_CLOCK)!.iso };
     const packstation = PACKSTATION.test(description) ? isoTime(local, GERMANY) : null;
     if (packstation) return { time: packstation.iso };
-    return { local_time: value.endsWith(' 00:00:00') ? local!.slice(0, 10) : local };
+    return { local_time: value.endsWith(' 00:00:00') ? local.slice(0, 10) : local };
   }
   return value ? { provider_time_text: value } : {};
 }
