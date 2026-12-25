@@ -32,7 +32,7 @@
     {"wording": "邮件离开【广东省深圳市国际互换局】，正在发往下一站", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left a China Post office for the next, relayed; any office name, and the next can be named."},
     {"wording": "送交出口海关", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Presented to export customs, relayed from China Post."},
     {"wording": "Sent to Export Customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Relayed from China Post."},
-    {"wording": "出口海关/留存待验", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Held by export customs for inspection, relayed from China Post."},
+    {"wording": "出口海关/留存待验", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Held by export customs for inspection, relayed from China Post.", "template": "customs_inspection"},
     {"wording": "Item held by customs for documents /information", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Relayed from China Post."},
     {"wording": "出口海关/放行", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by export customs, relayed from China Post.", "template": "export_customs_cleared"},
     {"wording": "Out of Export Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from China Post."},

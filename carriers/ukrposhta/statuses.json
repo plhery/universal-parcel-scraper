@@ -334,6 +334,15 @@
       "template": "departed_origin_country"
     },
     {
+      "code": "4001",
+      "wording": "The container has been received in the transit country.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_transit_country"
+    },
+    {
       "code": "60700",
       "wording": "Arrival at inward office of exchange",
       "language": "en",

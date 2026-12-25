@@ -196,6 +196,16 @@
       "note": "Same category: being released from customs, waiting for a customs officer to inspect it."
     },
     {
+      "code": "2",
+      "wording": "הפריט נשלח.",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same without the office, as other posts' histories relay it.",
+      "template": "shipped"
+    },
+    {
       "code": "33",
       "wording": "הפריט חזר מבדיקת היבוא",
       "stage": "in_transit",

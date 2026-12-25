@@ -518,6 +518,15 @@
       "note": "State label from the app's own state table (arranging delivery); consulted only for scan codes without a mapping. The English is a plain rendering."
     },
     {
+      "code": "EXA",
+      "wording": "Item presented to export Customs/Security",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "in_customs"
+    },
+    {
       "wording": "派件异常",
       "language": "zh",
       "english": "Delivery problem",
@@ -624,7 +633,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "in_customs"
+      "template": "customs_inspection"
     },
     {
       "code": "954",
@@ -706,7 +715,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
-      "template": "in_customs"
+      "template": "customs_inspection"
     },
     {
       "wording": "承运商接收",

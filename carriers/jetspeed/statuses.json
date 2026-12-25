@@ -237,7 +237,8 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Off its pallet, held for the import's inspection."
+      "note": "Off its pallet, held for the import's inspection.",
+      "template": "customs_preparing"
     },
     {
       "wording": "Customs clearance is in progress",
@@ -251,7 +252,7 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "template": "in_customs"
+      "template": "customs_data_sent"
     },
     {
       "wording": "The customs clearance is in good condition",
@@ -721,7 +722,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "in_customs"
+      "template": "customs_preparing"
     },
     {
       "wording": "The cargo is being unloaded from its pallets",

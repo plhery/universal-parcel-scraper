@@ -19,7 +19,8 @@
       "wording": "Shipment Loaded",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Departed CNE Facility",
@@ -437,6 +438,15 @@
       "stage": "exception",
       "confirmedBy": "documentation",
       "note": "Labelled on CNE's tracking page; not yet seen live."
+    },
+    {
+      "wording": "EN TRANSITO = EN TRANSIT",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "Relayed from the last mile in Spain.",
+      "template": "on_the_way"
     },
     {
       "code": "10",

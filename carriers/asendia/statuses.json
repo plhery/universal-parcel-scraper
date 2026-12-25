@@ -766,6 +766,23 @@
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
     },
     {
+      "code": "PROSUB",
+      "wording": "Processed in facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "Check-in at Asendia Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
+    },
+    {
       "code": "DELFAILUNKN",
       "language": "en",
       "stage": "failed_attempt",

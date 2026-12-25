@@ -1190,7 +1190,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: its receipt of the parcel YunExpress handed to it, a hand-over between carriers."
+      "note": "Relayed from China Post: its receipt of the parcel YunExpress handed to it, a hand-over between carriers.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "邮件到达【示例市国际互换局】",
@@ -1585,6 +1586,8 @@
     {"wording": "Arrived at USPS Regional Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from USPS: its regional facilities, before the one near the recipient."},
     {"wording": "Departed USPS Regional Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from USPS: its regional facilities, before the one near the recipient."},
     {"wording": "Processing at USPS Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from USPS: its facilities on the last mile."},
+    {"wording": "Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "Relayed from China Post, at its collection sites and exchange offices.", "template": "arrived_facility"},
+    {"wording": "China Post has received the mail", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The English of 中国邮政已收取邮件: a hand-over between carriers.", "template": "handed_to_carrier"},
     {"wording": "Held at Post Office, At Customer Request", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from USPS: the post office holding the parcel for the recipient to collect, as the recipient asked, after the round."},
     {"wording": "【…】【…】¡Recolección exitosa!. El mensajero de J&T asignado … recolectó tu envío.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Copied from J&T Express Mexico: its courier collecting the parcel from YunExpress's hand-over point, after the scans that brought it there."},
     {"wording": "【…】Tu envío ha salido de【…】con destino a【…】", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Copied from J&T Express Mexico: the parcel leaving one of its sites for the next."},

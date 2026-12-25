@@ -114,7 +114,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "Held for the import’s inspection."
+      "note": "Held for the import’s inspection.",
+      "template": "customs_preparing"
     },
     {
       "wording": "customs clearance is in progress",
@@ -128,7 +129,8 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-03"
+      "firstSeen": "2026-12-03",
+      "template": "customs_data_sent"
     },
     {
       "wording": "The customs clearance is in good condition",

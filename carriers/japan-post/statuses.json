@@ -65,7 +65,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The same hold without \"Item\", relayed for an item sent to Japan: twice, days apart, between the origin's office of exchange and its dispatch."
+      "note": "The same hold without \"Item\", relayed for an item sent to Japan: twice, days apart, between the origin's office of exchange and its dispatch.",
+      "template": "in_customs"
     },
     {
       "wording": "Item returned from export Customs",
@@ -261,7 +262,8 @@
       "stage": "customs",
       "confirmedBy": "portal",
       "firstSeen": "2026-10-20",
-      "note": "Seen in an archived capture of Japan Post's tracker, after the arrival at the inward office of exchange."
+      "note": "Seen in an archived capture of Japan Post's tracker, after the arrival at the inward office of exchange.",
+      "template": "in_customs"
     },
     {
       "wording": "Import stopped",

@@ -55,7 +55,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Chinese wording 货物已通关送往机场. \"Cleared and sent to the airport\"."
+      "note": "Chinese wording 货物已通关送往机场. \"Cleared and sent to the airport\".",
+      "template": "to_airport"
     },
     {
       "code": "FD",

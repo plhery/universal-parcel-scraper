@@ -9,7 +9,7 @@
     {"wording": "SHIPMENT ARRIVED AT DISTRIBUTION CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages."},
     {"wording": "The shipment is in domestic transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages."},
     {"wording": "Export customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages: export clearance in China."},
-    {"wording": "The shipment has cleared customs and is en route to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages."},
+    {"wording": "The shipment has cleared customs and is en route to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages.", "template": "to_airport"},
     {"wording": "The flight is waiting to take off", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages."},
     {"wording": "Flight Departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages: the flight leaves China."},
     {"wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages, placed in the United States."},

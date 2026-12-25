@@ -1010,6 +1010,15 @@
       "firstSeen": "2026-12-23"
     },
     {
+      "code": "LETTER.*.106.1001",
+      "wording": "Arrivée à l'office de retrait /à l'office de distribution",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_delivery_depot"
+    },
+    {
       "code": "9106",
       "wording": "Inquiry complete - Consignment delivered",
       "language": "en",

@@ -1818,7 +1818,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The shipment collected at the airport after the flight, under the milestone icon LH30: on the way."
+      "note": "The shipment collected at the airport after the flight, under the milestone icon LH30: on the way.",
+      "template": "collected_from_terminal"
     },
     {
       "wording": "begin cleance",
@@ -2553,7 +2554,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
-      "note": "China Post taking the parcel from Yanwen's batch, at the minute of China Post's own acceptance, days after Yanwen's pickup: on its way."
+      "note": "China Post taking the parcel from Yanwen's batch, at the minute of China Post's own acceptance, days after Yanwen's pickup: on its way.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Return to Sender",
