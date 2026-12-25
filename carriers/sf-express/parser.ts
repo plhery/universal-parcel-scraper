@@ -63,6 +63,8 @@ const FLIGHT_PLACES: Readonly<Record<string, string>> = {
   安克雷奇: 'Anchorage', 罗克福德: 'Rockford', 奇姆肯特: 'Shymkent',
   安克雷奇国际机场: 'Anchorage International Airport', 中国香港国际机场: 'Hong Kong International Airport',
   迈阿密国际机场: 'Miami International Airport', 阿姆斯特丹机场: 'Amsterdam Airport', 樟宜机场: 'Changi Airport',
+  洛杉矶国际机场: 'Los Angeles International Airport', 仁川国际机场: 'Incheon International Airport',
+  列日机场: 'Liège Airport', 特拉维夫本古里安机场: 'Tel Aviv Ben Gurion Airport',
 };
 const FLIGHT_AIRPORT = new RegExp(Object.keys(FLIGHT_PLACES).sort((a, b) => b.length - a.length).join('|'), 'gu');
 // A flight's take-off: "a flight from <airport> to <airport>, with a stopover at <airport>", where SF can leave the

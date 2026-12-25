@@ -398,6 +398,13 @@ describe('SF Express public route parsing', () => {
       ['The package is on a flight and has already taken off.', undefined],
       ['The shipment flight temporary stopped in【Anchorage】, and it will departure to 【Rockford】 soon.', 'Anchorage'],
     ]);
+    routes[3]!.remark = 'The package is on 【a flight from 洛杉矶国际机场 to 样本国际机场, with a stopover at 仁川国际机场 】and has already taken off.';
+    routes[4]!.remark = 'The package is on 【a flight from 样本国际机场 to 列日机场, with a stopover at 特拉维夫本古里安机场 】and has already taken off.';
+    expect(parse(value, NUMBER).events!.slice(1, 3).map((event) => [event.description, event.location])).toEqual([
+      ['The package is on 【a flight from 样本国际机场 to Liège Airport, with a stopover at Tel Aviv Ben Gurion Airport 】and has already taken off.', '样本国际机场'],
+      ['The package is on 【a flight from Los Angeles International Airport to 样本国际机场, with a stopover at '
+        + 'Incheon International Airport 】and has already taken off.', 'Los Angeles International Airport'],
+    ]);
   });
 
   it("keeps a courier's name and number and a service point's address in the remark, and places it without them", () => {
