@@ -81,6 +81,17 @@ function parsedTime(value: unknown): ParsedTime | null {
   return iso ? { iso, timestamp: parsed.toMillis() } : null;
 }
 
+/**
+ * When an event happened: its reference time, or the time it was recorded where there is none. A
+ * dispatch of the evening is filed under the coming midnight, and was scanned when it was recorded.
+ */
+function scanTime(raw: JsonObject): ParsedTime | null {
+  const reference = parsedTime(raw.datereference);
+  const recorded = parsedTime(raw.datecreation);
+  if (!reference || !recorded) return reference ?? recorded;
+  return reference.iso.slice(11, 19) === '00:00:00' && recorded.timestamp < reference.timestamp ? recorded : reference;
+}
+
 function expectedDelivery(value: unknown): string | null {
   return parsedTime(value)?.iso.slice(0, 10) ?? null;
 }
@@ -154,7 +165,7 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
       ?? metadata?.description;
   // An instruction is given nowhere: the depot beside it is only the one that delivers.
   const depot = instruction ? undefined : DEPOTS[cleanScalar(raw.codelieuEvenement, 8).toLocaleUpperCase('en-US')];
-  const time = parsedTime(raw.datereference) ?? parsedTime(raw.datecreation);
+  const time = scanTime(raw);
   if (!code && !time) return null;
   return {
     timestamp: time?.timestamp ?? Number.NEGATIVE_INFINITY,
@@ -485,7 +496,7 @@ export const adapter: AdapterFactory = (environment) => {
   const tracker = new GLSFranceTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });
   return {
     id: 'gls-fr',
-    // A departure can be entered at its planned time, such as the coming midnight.
+    // A departure is filed under the coming midnight, and is held back until then where the reply does not say when it was scanned.
     plannedScans: true,
     steps: ['direct'],
     track: (input, context) => tracker.fetch(input.number, context),

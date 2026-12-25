@@ -334,6 +334,21 @@ describe('GLS France response normalization', () => {
     expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER).events!.map((event) => event.provider_code)).toEqual(['TRV', 'REC', 'CON']);
   });
 
+  it('dates an evening dispatch filed under the coming midnight when it was recorded', () => {
+    const fixture = deliveredFixture();
+    const scan = (datecreation: string, datereference: string, typeEvenement: string, statutEvenement = 'EXP') =>
+      ({ datecreation, datereference, statutEvenement, typeEvenement, codelieuEvenement: DEPOT_CODE });
+    fixture.evenements = [
+      // The driver's delivery, sent again as information hours later, stays at the delivery's time.
+      scan('2026-08-29 13:19:13.0', '2026-08-29 08:59:00.0', 'INF', 'LIV'),
+      scan('2026-08-28 22:41:02.0', '2026-08-29 00:00:00.0', 'TRA'),
+      scan('2026-08-28 00:06:44.0', '2026-08-28 00:06:44.0', 'TRA'),
+      scan('2026-08-27 18:15:37.0', '2026-08-27 18:15:37.0', 'EXP'),
+    ];
+    expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER).events!.map((event) => event.time)).toEqual([
+      '2026-08-29T08:59:00+02:00', '2026-08-28T22:41:02+02:00', '2026-08-28T00:06:44+02:00', '2026-08-27T18:15:37+02:00']);
+  });
+
   it('dates the delivery only once the parcel is delivered', () => {
     expect(parseGLSFranceTrackingResponse(outForDeliveryFixture(), TRACKING_NUMBER)).not.toHaveProperty('delivered_at');
   });

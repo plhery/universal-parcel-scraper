@@ -61,9 +61,9 @@ this confirmation before they can identify the French network.
   offset, SQL-style wall clock, bare day. An explicit offset is honoured;
   everything else is read in `Europe/Paris`. Empty values arrive as year `0001`
   and are dropped. No single `core/time` policy covers this, so parsing is local.
-- GLS France can enter a departure at its planned time, such as an evening dispatch dated the
-  coming midnight. A scan dated more than five minutes after the lookup is held back until it
-  is due (`plannedScans`).
+- An event's time is `datereference`, as the portal shows it. GLS France files an evening's dispatch
+  under the coming midnight, and that scan takes `datecreation`, when it was recorded. Without one, a
+  scan dated more than five minutes after the lookup is held back until it is due (`plannedScans`).
 - A scan names its depot by a code only. [depots.ts](depots.ts) gives the town and coordinates
   of the depots whose record was read; the code's digits are not always the department's, so an
   unlisted depot stays without a place. `FR9900`, the shipment data, is no depot.
