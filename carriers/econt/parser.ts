@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
@@ -159,8 +160,8 @@ export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
   if (stage === 'ready_for_pickup' && store && newest === store.event) store.event.stage = 'ready_for_pickup';
   const delivery = stage === 'delivered' ? ordered.find(scan => !scan.receipt && scan.code === 'client') : undefined;
   const pickupPoint = stage === 'ready_for_pickup' ? store?.event.location : undefined;
-  // The courier of the newest round to the recipient; the one who took the parcel from the sender brings it to nobody.
-  const courier = ordered.find(scan => scan.courier && scan.event.stage === 'out_for_delivery')?.courier;
+  // The courier of the round the parcel is on or was delivered in; the one who took it from the sender brings it to nobody.
+  const courier = ordered.slice(0, sinceLastMove(events).length).find(scan => scan.courier && scan.event.stage === 'out_for_delivery')?.courier;
   const sender = clean(track.senderName, 120);
   const recipient = clean(track.receiverName, 120);
 

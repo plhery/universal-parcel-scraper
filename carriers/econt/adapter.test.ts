@@ -81,6 +81,20 @@ describe('Econt HTTP adapter', () => {
     expect(bare.events!.at(-1)!.description).toBe('Submitted to courier: Primeren Kurier');
   });
 
+  it('names the courier of the round until the parcel is back at an office', () => {
+    const undelivered = (...later: Track['trace']) => {
+      const payload = fixture('delivered');
+      const shipment = track(payload);
+      Object.assign(shipment, { shortDeliveryStatus: null, storage: null });
+      shipment.trace = [...shipment.trace.filter((row) => row.event !== 'client' && !row.isReceipt), ...later];
+      return parseEcont(payload, DELIVERED);
+    };
+    expect(undelivered()).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Drug Kurier' });
+    const back = undelivered({ event: 'office', time: '2026-03-04 18:00:00' });
+    expect(back.current_stage).toBe('in_transit');
+    expect(back).not.toHaveProperty('courier_name');
+  });
+
   it('names the storing office as the pickup point in summer time, only when one of its scans names it', () => {
     const ready = parseEcont(fixture('ready'), READY);
     expect(ready).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'At office',
