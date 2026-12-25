@@ -127,10 +127,10 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['wrong address', 'failed_attempt'],
   // The same reason with iMile's detail in brackets, after the round out for delivery.
   ['wrong address(insufficient address details)', 'failed_attempt'],
-  // Its wrong-address reasons opening with "WA-": the postal code, the street or the house number is wrong.
-  ['wa-incorrect postal code', 'failed_attempt'],
-  ['wa-incorrect street name', 'failed_attempt'],
-  ['wa-incorrect house number', 'failed_attempt'],
+  // Its wrong-address reasons, which it heads with "WA-": the postal code, the street or the house number is wrong.
+  ['incorrect postal code', 'failed_attempt'],
+  ['incorrect street name', 'failed_attempt'],
+  ['incorrect house number', 'failed_attempt'],
   ['<bad address>', 'failed_attempt'],
   // The recipient refused the parcel at the door.
   ['refuse to accept', 'failed_attempt'],
@@ -204,11 +204,11 @@ export const RECEIVER_TYPE = /\s*[,，;；]?\s*\breceiver type\b[^.。]*/i;
 
 /**
  * A wording as the phrases list it: lower case, without the 【】 names, the receiver type a
- * delivery names or the driver's phone, single spaces, no closing full stop.
+ * delivery names, the driver's phone or the heading of a wrong-address reason, single spaces, no closing full stop.
  */
 export function imilePhrase(wording: string): string {
   return respelled(withoutContacts(wording)).replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(IMILE_SUPPORT, '').toLocaleLowerCase('en-US')
-    .replace(/\s+/g, ' ').trim().replace(/\s*\.$/, '');
+    .replace(/\s+/g, ' ').trim().replace(/\s*\.$/, '').replace(/^wa-(?=incorrect )/, '');
 }
 
 /** Drivers' reasons iMile also gives a parcel held up before its delivery run. */

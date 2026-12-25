@@ -257,6 +257,9 @@ const QUALIFIER = /(?<=[a-z.])_[a-z]{2,8}$/i;
 // NZ Post's own record that names no step, relayed with its event code leading the sentence as its other rows are
 // ("Cbin internal code only"). It is no scan: left out, so it never stands as the parcel's last status.
 const INTERNAL_ONLY = /^(?:[a-z][a-z0-9]{1,7} )?internal code only\.?$/i;
+// Rows without a code that tell a reader nothing: a partner's placeholder, in its spelling, and GLS Spain's proof of
+// delivery filed at its agency. They stay when the history holds nothing else.
+const DESK_ROW = /^(?:common pracel status|pod anotado en dst)$/i;
 
 /**
  * A partner's pickup-shop record relayed as a scan's wording: the shop's
@@ -320,6 +323,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (!Array.isArray(item.tracks) || item.tracks.length === 0) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
   if (item.tracks.length > 500) throw new SchemaError('4PX', '4PX returned excessive tracking history');
   const events: CarrierEvent[] = [];
+  const desk: CarrierEvent[] = [];
   const seen = new Set<string>();
   let pickupPoint: { name: string; at: number } | undefined;
   let signer: { name: string; at: number } | undefined;
@@ -371,10 +375,10 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const classified = point && DELIVERED.has(code) ? AT_POINT : fourPxStatus(code, description);
-    events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
+    (!code && DESK_ROW.test(description) ? desk : events).push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
-  const scans = collectedByPartner(onOwnWinterClock(events, country));
+  const scans = collectedByPartner(onOwnWinterClock(events.length ? events : desk, country));
   readImileStationReturns(scans);
   const latest = scans[0];
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');

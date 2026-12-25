@@ -2,11 +2,12 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { skypostalStage } from './status.js';
+import { isSkypostalBilling, skypostalStage } from './status.js';
 
 export const PROVIDER = 'SkyPostal';
 // A thirty-scan history is about thirty kilobytes sealed.
@@ -176,8 +177,8 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
   if (waybills.size > 1) throw new IndeterminateError(PROVIDER, 'SkyPostal answered with several shipments');
   const waybill = [...waybills][0]!;
 
-  // Newest first, as the page lists them.
-  const events = scans.map((scan) => scan.event)
+  // Newest first, as the page lists them, without its charges.
+  const events = withoutInternalRows(scans.map((scan) => scan.event), isSkypostalBilling)
     .sort((a, b) => (b.local_time as string).localeCompare(a.local_time as string));
   const newest = events[0]!;
   // A customs step written down after the partner received the parcel is late paperwork.

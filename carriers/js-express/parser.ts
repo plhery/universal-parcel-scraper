@@ -280,6 +280,8 @@ function destinationInstant(local: string, offset: string, country: string | nul
 const usStepZone = (offset: string, location: string, country: string | null): string | null =>
   country === 'US' && location.toUpperCase() === 'US' && offset === '-04:00' ? 'America/New_York' : null;
 
+// The origin hub printing the label a second time, in the minute it processes and weighs the parcel.
+const REPRINTED = /^reprint label$/i;
 // The steps of the courier abroad that JS Express adds 72, 144, … hours after the hand-over (`is_add`), scanned or not.
 const COURIER_STEPS = /^(?:local courier (?:has received the parcel|in transshipment)|being processed at local sorting center|sorting completed, awaiting transshipment|arrived at local delivery point|en route to delivery point)\.?$/i;
 // The steps it writes at origin and in the customs warehouse the same way, without a place: the departure from origin, the
@@ -521,8 +523,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   if (!listed.length) throw new NoHistoryError(PROVIDER);
   // The steps JS Express writes for the courier abroad on its own clock, which that courier's first scan can follow by days.
   // Its steps at origin and in customs stay unless the parcel's own scans contradict them.
-  const kept = listed.filter((scan) => (scan.location && scan.location.toUpperCase() !== country)
-    || !(scan.added && COURIER_STEPS.test(scan.description)) && !contradicted(scan, listed));
+  const kept = listed.filter((scan) => !REPRINTED.test(scan.description) && ((scan.location && scan.location.toUpperCase() !== country)
+    || !(scan.added && COURIER_STEPS.test(scan.description)) && !contradicted(scan, listed)));
   const known = kept.length ? kept : listed;
   // A flight can be listed twice at the same second, at the airport's code and at the country's name alone: the airport's row stays.
   const scans = known.filter((scan) => !countryCode(scan.location) || !known.some((other) => other.local === scan.local

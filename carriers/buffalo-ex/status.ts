@@ -38,8 +38,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   // A depot leaving the parcel for the courier's hand-over: "Outbound and start the next transfer phase".
   [/^outbound and start the next transfer phase$/u, 'in_transit'],
   // The local courier's rows, its depot named after "Site:": its collection from BUFFALO, its depot's scan, its round
-  // and a delivery that failed, with the courier's reason after it.
-  [/^the parcel has been picked up from buffalo\. site: .{1,80}$/u, 'in_transit'],
+  // and a delivery that failed, with the courier's reason after it. An empty field for the depot is left out of results.
+  [/^the parcel has been picked up from buffalo\.(?: site: .{1,80})?$/u, 'in_transit'],
   [/^the parcel has been scanned into depot\. site: .{1,80}$/u, 'in_transit'],
   [/^the parcel out ?bound for delivery\. site: .{1,80}$/u, 'out_for_delivery'],
   [/^delivery failed\. site: .{1,80}, failure reason ?[:：] ?.{1,80}$/u, 'failed_attempt'],

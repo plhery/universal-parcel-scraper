@@ -29,8 +29,9 @@ through the requests the tracker on gomwd.com makes.
 - Clocks are wall clocks without an offset, so they stay `local_time`. The page names a display
   zone, Central time, and an older version of it named Eastern time; it is a setting of the
   page, not the place of a scan, so no offset is derived from it. The catalog names Central.
-- A row's stage comes from its event code. The paperwork code and the delivery appointment's
-  codes move nothing; a code the map does not know takes the shared wording rules.
+- A row's stage comes from its event code. The delivery appointment's codes move nothing, and the
+  paperwork codes, a document attached for the pickup or after the delivery, are left out; a code the
+  map does not know takes the shared wording rules.
 - The last appointment row gives the expected delivery: its day, or the seven days of a `WEEK OF` one. A cancelled or
   missed appointment leaves none until a new one is scheduled, as do a scan after its last day and a refusal, a failed
   visit or a cancelled order that follows it. The first date offered to the recipient is only an offer,

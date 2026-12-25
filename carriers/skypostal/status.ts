@@ -64,8 +64,11 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['OMH', 'in_transit'], // OUT OF MISC HOLD: released from a hold at the hub, minutes after its X-ray scan and before it is bagged.
 ]);
 
-// Billing steps at the hub (CUT, PAY) and the fuel surcharge (FSC) move nothing.
+// Billing steps at the hub (CUT, PAY) and the fuel surcharge (FSC) move nothing and tell the recipient nothing.
 const BILLING = new Set(['CUT', 'PAY', 'FSC']);
+
+/** Whether a row is a charge between SkyPostal and its client, which its page lists among the scans. */
+export const isSkypostalBilling = (event: { provider_code?: string | null }): boolean => BILLING.has((event.provider_code ?? '').toUpperCase());
 
 /** The stage SkyPostal's codes give a scan code. */
 export function skypostalMappedStage(code: string): Stage | undefined {

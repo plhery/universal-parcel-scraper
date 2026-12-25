@@ -64,17 +64,14 @@ describe('RAM HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('keeps the delivery with its receiver and the staff notes, without the reference', () => {
+  it('keeps the delivery with its receiver and the staff notes, without the reference or the filing of the proof', () => {
     const result = parseRam(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      // The proof of delivery, filed hours later, leaves the delivery the status line.
       last_status_text: 'DELIVERED, RECEIVED BY SAMPLE PERSON', last_update_local: '2026-03-05T10:30:00', expected_delivery: null,
       signed_by: 'SAMPLE PERSON' });
     expect(result).not.toHaveProperty('sender_name');
     expect(viewerText(result)).not.toContain('SAMPLE PERSON');
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage ?? null])).toEqual([
-      ['2026-03-05T19:30:00', 'POD CAPTURED', null],
-      ['2026-03-05T17:30:00', 'POD RETURNED', null],
       ['2026-03-05T10:30:00', 'DELIVERED, RECEIVED BY SAMPLE PERSON', 'delivered'],
       ['2026-03-05T10:30:00', 'RAMMobile Delivered - RECEIVED BY SAMPLE PERSON', 'delivered'],
       ['2026-03-05T07:20:00', 'Outgoing SMS - Consignment has been dispatched for delivery attempt', null],
@@ -92,7 +89,7 @@ describe('RAM HTTP adapter', () => {
       ['2026-03-02T11:20:00', 'INTO CONTAINER', 'in_transit'],
       ['2026-03-02T09:10:00', 'CONSIGNED', 'accepted'],
     ]);
-    expect(result.events![8]).toMatchObject({ location: 'Exampleville Hub, Sampleton' });
+    expect(result.events![6]).toMatchObject({ location: 'Exampleville Hub, Sampleton' });
     expect(JSON.stringify(result)).not.toContain('SAMPLEREF');
     // The map reads each line as the parser does, whatever follows its wording.
     for (const event of result.events!) {
@@ -171,7 +168,6 @@ describe('RAM HTTP adapter', () => {
       last_update_local: '2026-06-12T18:00:00' });
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => [event.description, event.location ?? null, event.stage ?? null])).toEqual([
-      ['POD CAPTURED', null, null],
       ['DELIVERED, RECEIVED BY SAMPLE SENDER', null, 'returned'],
       ['DEPARTED BY ROAD TO Client Site', 'Exampleville, Sampleton', 'exception'],
       ['CONSIGNED', 'Exampleville, Sampleton', 'exception'],
@@ -254,7 +250,7 @@ describe('RAM HTTP adapter', () => {
         body.groups[0]!.waybill = DELIVERED;
       })));
     // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-05T19:30:00', finished: true });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-05T10:30:00', finished: true });
     await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('RAM-0')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);

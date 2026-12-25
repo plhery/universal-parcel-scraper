@@ -16,8 +16,9 @@ const BOOKED_DAY_EN = /\b(the )\d{1,2}(?:st|nd|rd|th)\b/g;
 // The page writes some accented letters as "?": "Din leverans ?r bokad med Early Bird.".
 const ACCENTED = /[\u00C0-\u024F]/g;
 // The Greek courier's rows open with its station, the row's place: "ABC DEF STATION Δημιουργία ΣΥ.ΔΕ.ΤΑ.". The page,
-// in GBK, has no accented Greek letters and writes a space in their place ("Δημιουργ α").
-const GREEK_STATION = /^[a-z]{2,8}(?: [a-z]{2,8}){0,3} station (?=\p{Script=Greek})/u;
+// in GBK, has no accented Greek letters and writes a space in their place ("Δημιουργ α"). Results leave out the courier's
+// own system where a station stands, so a Greek row without one reads the same.
+const GREEK_STATION = /^(?:[a-z]{2,8}(?: [a-z]{2,8}){0,3} station )?(?=\p{Script=Greek})/u;
 const GREEK_ACCENTED = /[\u0386\u0388-\u038F\u0390\u03AA-\u03B0\u03CA-\u03CE]/gu;
 // A US partner's facility named by its code: "Parcel received by ORD01.".
 const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;

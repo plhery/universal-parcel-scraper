@@ -40,8 +40,9 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   tracking number is …"). A number GOFO's own high-confidence rule claims whole becomes the
   delivery carrier's number, so GOFO can be asked for the last leg. Sunyou's departure names its last mile's number the same
   way (`Carrier Tracking Number: …`), Speedaf's in Nigeria. A row can also be a
-  waybill alone, written when the parcel is labelled for the last mile: it moves nothing, and it
-  hands the parcel to GOFO, SpeedX or USPS only when that carrier's rule claims it, since nothing else names the carrier.
+  waybill alone, written when the parcel is labelled for the last mile. It hands the parcel to GOFO,
+  SpeedX or USPS when that carrier's rule claims it, since nothing else names the carrier, and is then left out;
+  any other stays, without a stage.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. USPS's rows carry the facility's wall clock, with its offset after the place

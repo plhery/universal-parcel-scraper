@@ -68,8 +68,7 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
         ['2026-03-03T01:05:00', 'Furniture Received by Metro-Hub', 'Sample Hub, CA', '23', 'in_transit'],
         ['2026-03-03T01:05:00', 'Pickup completed, No exceptions', 'EXAMPLE CITY, CA', '18', 'accepted'],
         ['2026-03-03T01:05:00', 'Pickup scheduled for 03/03/2026', 'EXAMPLE CITY, CA', '10', 'registered'],
-        // Paperwork moves nothing.
-        ['2026-03-02T04:10:00', 'Pickup document attached', 'EXAMPLE CITY, CA', '92', null],
+        // The pickup's document, attached in between, is paperwork: left out.
         ['2026-02-24T15:40:00', 'Order registered', 'EXAMPLE CITY, CA', '1', 'registered'],
       ]);
     expect(transit.events!.every((event) => event.time === undefined)).toBe(true);

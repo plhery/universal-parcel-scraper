@@ -142,6 +142,11 @@ describe('plainWords', () => {
     ['Unsuccessful Unable to attempt delivery due to operational issues', 'Unable to attempt delivery due to operational issues'],
     ['Unsuccessful Delivery attempt failed(No response from customer)', 'Delivery attempt failed(No response from customer)'],
     ['Marked RTO: ORDER_REJECT', 'Return to the seller: order refused'],
+    // Partners' keys beside their words, a heading only iMile's staff reads, an empty field and a system in a station's place.
+    ['Delivered,handed_to_customer', 'Delivered, handed to customer'], ['Delivered,pod_upload', 'Delivered, proof of delivery uploaded'],
+    ['WA-Incorrect Postal Code', 'Incorrect Postal Code'], ['DI-Código Postal Incorrecto', 'Código Postal Incorrecto'],
+    ['The parcel has been picked up from Buffalo. Site: NULL', 'The parcel has been picked up from Buffalo.'],
+    ['WEB API STATION Δημιουργία ΣΥ.ΔΕ.ΤΑ.', 'Δημιουργία ΣΥ.ΔΕ.ΤΑ.'],
     // What an empty field leaves at the end.
     ['Arrived at the designated destination,', 'Arrived at the designated destination'],
     ['Delivered .', 'Delivered.'],
@@ -350,6 +355,8 @@ describe('an answer whose words hold HTML', () => {
     ['17feia', 'in_transit', 'Export cleared & released. 2026-12-01 14:34:00', 'Export cleared & released.'],
     ['dtdc', 'in_transit', 'On its way between SAMPLE and SAMPLE', 'On its way within SAMPLE'],
     ['yunexpress', 'ready_for_pickup', 'DELIVERED_TO_LOCKER', 'Delivered to the parcel locker'],
+    ['yunexpress', 'delivered', 'Delivered,handed_to_customer', 'Delivered, handed to customer'],
+    ['yanwen', 'in_transit', 'preparing_customer_collection', 'Preparing your parcel for collection'],
     ['unknown', 'in_transit', 'HEAD_SIGN', 'Received at the warehouse'],
     ['unknown', 'in_transit', '邮件到达处理中心【GB Arriyal at Processin】', '邮件到达处理中心【GB】'],
     ['js-express', 'failed_attempt', '【Sample 01】 Back To DS.', '【Sample 01】 Back at the delivery station.'],
