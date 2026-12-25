@@ -7219,6 +7219,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "9.0": ["arrived_destination_country","en"],
     },
     wordings: {
+      "acceptance is rejected": ["not_accepted","en"],
       "arrived at the customs of russia": ["in_customs","en"],
       "arrived at the local distribution center": ["arrived_facility","en"],
       "arrived at the post office": ["received_by_carrier","en"],
@@ -10152,6 +10153,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "about to be sent to the [france] warehouse": ["ready_for_transport","en"],
   "absent recipient. another delivery attempt will be made": ["recipient_absent","en"],
   "absent recipient. the shipment will be available for collection the next working day after the date of the notice in the relevant post office": ["failed_to_pickup_point","en"],
+  "acceptance is rejected": ["not_accepted","en"],
   "acceptance refused": ["delivery_refused","en"],
   "accepté par le service postal": ["handed_to_local_carrier","fr"],
   "accepted at facility": ["arrived_facility","en"],

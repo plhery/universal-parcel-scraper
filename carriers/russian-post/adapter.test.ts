@@ -351,6 +351,26 @@ describe('Russian Post anonymous tracking', () => {
     // By courier to the addressee, then to the sender against a code; a cancelled operation keeps the stage before it.
     expect(stages([row(2, 8, 'Delivered', at)])).toEqual(['delivered']);
     expect(stages([row(26, 2, 'Unknown label', at), row(2, 31, 'Delivered', at)])).toEqual(['returned', 'returned']);
+    // No courier will bring it; refused release; an item missing.
+    expect(stages([row(35, 3, 'Unknown label', at), row(8, 2, 'Available for pickup', at)])).toEqual(['ready_for_pickup', 'ready_for_pickup']);
+    expect(stages([row(40, 3, 'Customs control', at), row(1027, 1, 'Unknown label', at)])).toEqual(['exception', 'exception']);
+  });
+
+  it('reads a refusal at the acceptance as a problem until the post takes the item', () => {
+    const read = (rows: ReturnType<typeof row>[]) => {
+      const body = fixture();
+      Object.assign(body[0]!.trackingItem, { trackingHistoryItemList: rows });
+      return parseRussianPost(body, NUMBER);
+    };
+    const assigned = row(28, 0, 'Tracking number assigned', '2026-12-07T10:00:00.000+03:00');
+    const refused = row(44, 0, 'Acceptance is rejected', '2026-12-08T11:29:00.000+03:00');
+    expect(read([refused, assigned])).toMatchObject({ current_stage: 'exception', last_status_text: 'Acceptance is rejected' });
+    // Any reason but a barcode scanned already, which moves nothing.
+    expect(read([row(44, 5, 'Acceptance is rejected', '2026-12-08T11:29:00.000+03:00'), assigned]).current_stage).toBe('exception');
+    expect(read([row(44, 7, 'Acceptance is rejected', '2026-12-08T11:29:00.000+03:00'), assigned]).current_stage).toBe('registered');
+    // Given back to its sender, or taken after all.
+    expect(read([row(62, 0, 'Unknown label', '2026-12-08T12:00:00.000+03:00'), refused, assigned]).current_stage).toBe('returned');
+    expect(read([row(1, 0, 'Accepted by post', '2026-12-09T09:00:00.000+03:00'), refused, assigned]).current_stage).toBe('accepted');
   });
 
   it('honors cancellation before any request starts', async () => {
