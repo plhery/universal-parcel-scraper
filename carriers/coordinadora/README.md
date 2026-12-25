@@ -29,6 +29,8 @@ points. Tracked through the lookup its tracker at `rastreo.coordinadora.com` mak
 - The first state, `A RECIBIR POR COORDINADORA`, is dated without a time of day, or not dated at
   all; its date stays a date. A guide whose only state is undated is a summary without scans,
   which recognition does not count: the service answers some made-up numbers that way.
+- A state the tracker just wrote can come without a time of day and dated before the state it follows. That date is
+  dropped: the state is where the parcel stands, and it becomes a scan once the tracker gives its clock.
 - A scan's description is Coordinadora's Spanish wording and its code stages it. States are
   one digit and incidents three, as the tracker's script maps them. A route delay and the
   notice that a delivery will take longer move nothing.

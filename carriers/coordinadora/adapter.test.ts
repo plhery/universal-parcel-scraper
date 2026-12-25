@@ -81,6 +81,28 @@ describe('Coordinadora HTTP adapter', () => {
     ]);
   });
 
+  it('takes a newest state dated before the one it follows as where the parcel stands, with no scan of its own', () => {
+    // The tracker dates the state it just wrote without a time of day, here the day before the terminal had the parcel.
+    const moved = (fecha: string, change: (guide: Guide) => void = () => {}) => parseCoordinadora(changed('in-transit', (guide) => {
+      Object.assign(guide, { estado: guide.estado.slice(1), novedad: [] });
+      Object.assign(guide.estado[0]!, { hora: null, fecha });
+      change(guide);
+    }), IN_TRANSIT);
+    for (const fecha of ['2026-05-31', '2026-06-01']) {
+      const result = moved(fecha);
+      expect(result, fecha).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+        last_status_text: 'EN TRANSPORTE', last_update: '2026-06-01T11:04:33-05:00' });
+      expect(result.events!.map((event) => event.provider_code), fecha).toEqual(['2']);
+    }
+    // A date after the state it follows stands, and so does the first state's.
+    expect(moved('2026-06-02').events!.map((event) => [event.local_time ?? event.time, event.provider_code]))
+      .toEqual([['2026-06-02', '3'], ['2026-06-01T11:04:33-05:00', '2']]);
+    // An incident newer than the dated states comes after the undated one too.
+    const missed = { hora: '17:25:08', fecha: '2026-06-03', codigo: '701', descripcion: 'Se visita, no se logra entrega' };
+    expect(moved('2026-05-31', (guide) => { guide.novedad = [missed]; }))
+      .toMatchObject({ current_stage: 'failed_attempt', last_status_text: missed.descripcion });
+  });
+
   it('reads a closed guide as an exception, and a delivery over an incident reported after it', () => {
     const closed = parseCoordinadora(changed('in-transit', (guide) => {
       guide.estado.unshift({ hora: '08:00:00', fecha: '2026-06-09', codigo: '8', descripcion: 'CERRADO POR INCIDENCIA, VER CAUSA', internacional: false });

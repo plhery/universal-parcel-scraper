@@ -95,6 +95,15 @@ function readRow(row: Record<string, unknown>, order: number): Row | null {
 }
 
 /**
+ * Whether a state's date is not when it happened: the tracker can list a new state without a time of day and date it
+ * before the state it follows, "EN TRANSPORTE" the day before the origin terminal had the parcel, and give its clock
+ * later. `older` are the states listed under it.
+ */
+function isPlaceholderDate(state: Row, older: readonly (Row | null)[]): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(state.event.local_time ?? '') && older.some((row) => row && row.at > state.at);
+}
+
+/**
  * The reply of the tracker's `tracking/rastreo` for one guide. `estado`
  * holds the guide's states, the newest of each step, and `novedad` its
  * incidents, both newest first. A guide Coordinadora does not know has the
@@ -129,8 +138,11 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
   if (states.length + incidents.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Coordinadora returned an oversized history');
 
   const seen = new Set<string>();
+  const dated = [...states, ...incidents].map((row, order) => readRow(row, order));
+  // A newest state whose date is a placeholder is where the parcel stands, with no scan of its own yet.
+  const undated = dated[0] && isPlaceholderDate(dated[0], dated.slice(1, states.length)) ? dated[0].event : undefined;
   // Newest first; equal clocks keep the reply's order, which is newest first too.
-  const ordered = [...states, ...incidents].map((row, order) => readRow(row, order))
+  const ordered = dated.filter((row, order) => !row || order >= states.length || !isPlaceholderDate(row, dated.slice(order + 1, states.length)))
     .filter((row): row is Row => {
       if (!row) return false;
       const { event } = row;
@@ -165,12 +177,15 @@ export function parseCoordinadora(payload: unknown, raw: string): CarrierResult 
   // A delivery stands over an incident reported after it, as the newest state.
   const latestState = ordered.find(({ order, event }) => order < states.length && event.stage)?.event;
   const delivery = latestState?.provider_code === DELIVERED && latestState.stage === 'delivered' ? latestState : undefined;
-  const current = delivery ?? events.find((event) => event.stage);
+  // An incident is written on the parcel's way, so one newer than every dated state comes after the undated one too.
+  const latest = ordered.find(({ event }) => event.stage);
+  const standing = undated?.stage && !(latest && latest.order >= states.length) ? undated : undefined;
+  const current = delivery ?? standing ?? latest?.event;
   const stage = current?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
-    last_status_text: (delivery ?? newest).description!,
+    last_status_text: (delivery ?? standing ?? newest).description!,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
