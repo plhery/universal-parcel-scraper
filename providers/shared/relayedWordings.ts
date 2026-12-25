@@ -26,6 +26,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // Correo Uruguayo's and Correo Argentino's intake; China Post's receipt with its name cut; and a post's collection in UPU's French.
   ['accepted', /^揽收员\S{1,20}?已取件(?:[(（].*[)）])?$/u],
   ['accepted', /^国邮政已收取邮件$/u],
+  // La Poste's drop-off at one of its points, in ParcelsApp's English.
+  ['accepted', /^your package has been dropped off at a postal point$/],
   ['accepted', /^(?:the item was received for shipping|ingreso a(?:l correo| correo uruguayo)|recevoir les envois du client \(otb\))$/],
   // The line's pickup at the sender's warehouse, with the place Ship24 adds after four dashes.
   ['accepted', /^pick up at shipper['’]s warehouse(?:-{4}.{1,60})?$/],
@@ -41,6 +43,9 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['in_transit', /^(?:the item is tied to a mawb and ready for shipment|received noa|inbound|local courier pickup|hub scan)$/],
   // POS Indonesia's step with the scan after it: the parcel leaving, reaching or handled at a hub or a branch.
   ['in_transit', /^on shipping \| paket (?:keluar dari|tiba di|diproses di) \S.{0,60}$/],
+  // La Poste's way to its platform in ParcelsApp's English, New Zealand's release of an import, FAR International's hand-over
+  // to the local post after it, CLA's wait for the flight, and JS Express's Austrian depots, which name themselves first.
+  ['in_transit', /^(?:your package is being sent to the logistics platform|your item has been cleared for import into its destination country|delivery to local carrier|this shipment is waiting flight(?:-已出货[,，]等待航班起飞)?|at\d{2} your order has been received)$/u],
   // The line haul, the release at the border and the carrier that takes over: FedEx International Connect's hand-over in
   // the destination country and its hub, 17FEIA's truck in the EU, FedEx's release with the place after a dash, and a
   // sender's dispatch from the United States that Meest relays.
@@ -60,6 +65,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['customs', /^(?:到达海关指定机构|境外海关批准进口[，,]但需转关清关|regulatory warehouse inbound)$/u],
   // DPD's courier in the Baltics and Finland scanning the parcel on the way out of the terminal, as YunExpress's map reads it.
   ['out_for_delivery', /^parcel was scanned by courier before going out of terminal for delivery to consignee$/],
+  // GEODIS's round, with the day it planned, and NZ Post's courier.
+  ['out_for_delivery', /^(?:delivery in progress|on delivery(?:\. scheduled delivery date: \S{1,12})?|your item is with our courier for delivery\. it should be with you today)$/],
   // YTO's overseas station sending it out, and DPD France's word to the recipient, minutes after the round starts, that the
   // parcel comes today, as those carriers' maps read both.
   ['out_for_delivery', /^[^,，【】]{1,60}[,，] ?派送扫描$/u],
@@ -84,6 +91,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // Held at an Italian depot for the sender's instructions, Ciblex's wait for the rest of the address, and Veho's delivery
   // issue before its adapter worded it.
   ['exception', /^(?:in giacenza|complement adresse|packagehaddeliveryissue)$/],
+  // La Poste putting an address right before the parcel goes on, as its own map reads it.
+  ['exception', /^the address on your package is incomplete or incorrect\. we are correcting it to ensure proper delivery of your package$/],
 ];
 
 /** The stage of a sentence providers relay, or undefined when this list doesn't know it. */

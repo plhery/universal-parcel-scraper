@@ -34,6 +34,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['tax id. address not found', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
   ['buyer info. tax id ok', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
   ['buyer info. tn validation ok', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
+  ['zipcode validation', "SkyPostal's check of the postcode, as ParcelsApp relays it in the second of the order data and before Miami has the parcel: not a scan."],
   // An ocean line's schedule and paperwork, as Ship24 relays them beside the vessel's departure and arrival.
   ['customer documentation cut-off', "An ocean line's deadline for the shipper's documents, dated when it is due: no scan, and the providers leave it out."],
   ['all import documents received', "An ocean line's record that the import paperwork arrived, while the cargo was at sea: it moves nothing, so it keeps the stage the parcel already had."],
@@ -48,6 +49,10 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['receiver notified', 'A note that the receiver was notified, after the terminal scans, of a delivery to come or of a parcel waiting at a service point: the wording does not say which.'],
   ['address updated', "Cainiao's note of a changed address, at the minute of a failed attempt, as Ship24 relays it without its code: it moves nothing, so it keeps the stage the parcel already had."],
   ['in progress', 'A heading that names no step.'],
+  ['on going', "GEODIS's heading for a shipment on its way, as ParcelsApp relays it, which GEODIS's own map reads: the words alone name no step."],
+  ['on-going', "The same heading, hyphenated."],
+  ['handled', "GEODIS's scan at an agency, as ParcelsApp relays it, which GEODIS's own map reads: the word alone does not say by whom or on which leg."],
+  ['quick pickup', "SF Express's collection: from the sender, or from a line's warehouse on the way, as CJ's and JS Express's: the wording does not say which."],
   ['you can view the recipient information in the "waybill data" section on the official website.',
     "Alibaba.com's pointer to the recipient's details on its own site, as ParcelsApp relays it beside the line warehouse's signature: not a scan."],
   ['在官网“运单资料”，可查看签收人信息',
@@ -71,6 +76,10 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['we have received the authority to leave your parcel without a signature.',
     "A note of the recipient's authority to leave the parcel without a signature, as ParcelsApp relays it: not a scan."],
   ['the recipient has selected a retail outlet as the new delivery address.', "DHL's note of a retail outlet the recipient chose for the delivery, as Ship24 relays it: a choice, not a movement."],
+  ['the recipient has selected a packstation as the new delivery address', "DHL's note of a Packstation the recipient chose for the delivery, relayed without its full stop: a choice, not a movement."],
+  ['the shipment item will be delivered according to arrangement with the recipient.', "PostNord's note of a delivery agreed with the recipient, as ParcelsApp relays it: an arrangement, not a movement."],
+  ['suggested delivery time.', "PostNord's proposal of a delivery time to the recipient, as ParcelsApp relays it: not a scan."],
+  ['information to the driver added by the recipient.', "PostNord's record of the recipient's word to the driver, as ParcelsApp relays it: not a scan."],
   ['pios notice', "PostNL's notice, as ParcelsApp relays it beside its receipt of the shipment, without its content: no step of its own."],
   ['update on your parcel', 'A heading that names no step.'],
   ['carrier update', "Cainiao's placeholder wording, which ParcelsApp relays for its notices and its transit sorting centers' scans alike: it names no movement."],
@@ -129,6 +138,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['shipping paid online', "The same payment in the words results show for the code: not a scan."],
   ['center_charge_confirm_success', "A Chinese consolidator's code for the freight charge confirmed, in the minute of its centre's dispatch: a payment, not a scan."],
   ['shipping charge confirmed', "The same confirmation in the words results show for the code: not a scan."],
+  ['confirm', "A Chinese consolidator's key for the order confirmed, in the minute its freight is paid: paperwork, not a scan."],
   ['line_order_confirm_success', "A Chinese consolidator's code for the line's order confirmed, in the minute of its centre's dispatch: paperwork, not a scan."],
   ['order confirmed by the shipping line', "The same confirmation in the words results show for the code: not a scan."],
   ['parcel manifested to carrier', "A forwarder's manifest of the parcel to the next carrier, after its own transit scans: data sent, not a scan."],
@@ -151,6 +161,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['estimated pickup', 'A forecast of the collection, relayed without its date: not a scan.'],
   ['delivery expected today', "A delivery forecast for the day, before the round: not a scan."],
   ['delivery postponed, delivery date changed', "DHL's note that the delivery day moved, as Track123 relays it in the minute the hub plans the delivery: not a scan."],
+  ['delivery postponed', "GEODIS's note that the delivery day moved, as ParcelsApp relays it: not a scan of its own."],
   ['pickup exception: the delivery time has been changed with customer approval.',
     "SF Express's note that its collection from the sender moved to another time, as ParcelsApp relays it for an Alibaba.com parcel: a new time, not a scan."],
   ['airline handover exception', "A forwarder's hand-over to the airline that did not go through, between its warehouse and the sorting facility that handled the parcel the next day: no step was taken."],
@@ -359,6 +370,14 @@ export const statusMap: CarrierStatusMap = {
     // Chunghwa Post's expected arrival in the destination country ("預計抵達寄達國"), as ParcelsApp relays it.
     if (/^[预預][计計]抵[达達][寄][达達][国國]$/.test(wording)) {
       return "Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
+    }
+    // Alibaba.com's first leg, whose steps are read once the parcel is known to be Alibaba.com's (core/status/scoped.ts).
+    if (/^(?:courier information is expected to be provided at \d{1,2}:\d{2} on \d{4}-\d{2}-\d{2}|carrier_pickup|first mile pickup: (?:carrier starts delivery|a courier has been assigned to pick up the goods\..{0,200}))$/.test(wording)) {
+      return "A step of Alibaba.com's first leg, from the supplier to the line's warehouse, which is read once the parcel is known to be Alibaba.com's: the words alone could be another carrier's round.";
+    }
+    // GEODIS's planned delivery with its day, as ParcelsApp relays it.
+    if (/^scheduled delivery\. estimated delivery date: \S{1,12}$/.test(wording)) {
+      return "GEODIS's planned delivery with its day, as ParcelsApp relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
     }
     // An air waybill booked on a flight, before the cargo is on hand, as ParcelsApp relays it with the flight's number.
     if (/^booked\. flight [a-z0-9]{2}\s?\d{1,4}[a-z]?$/.test(wording)) {

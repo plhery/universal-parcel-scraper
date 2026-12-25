@@ -55,6 +55,16 @@ describe('whole sentences providers relay', () => {
     ['CUSTOMER FAILED TO PICK UP PACKAGE', 'exception'],
     ['Importação não autorizada', 'exception'],
     ['Carrier received the shipment ,last mile number 6100000000000', 'registered'],
+    ['Your package has been dropped off at a postal point', 'accepted'],
+    ['Your package is being sent to the logistics platform', 'in_transit'],
+    ['Your item has been cleared for import into its destination country', 'in_transit'],
+    ['Delivery to local carrier', 'in_transit'],
+    ['This shipment is waiting flight-已出货,等待航班起飞', 'in_transit'],
+    ['AT01 Your order has been received.', 'in_transit'],
+    ['Delivery in progress', 'out_for_delivery'],
+    ['On delivery. Scheduled delivery date: 01/22/2026', 'out_for_delivery'],
+    ['Your item is with our courier for delivery. It should be with you today', 'out_for_delivery'],
+    ['The address on your package is incomplete or incorrect. We are correcting it to ensure proper delivery of your package.', 'exception'],
   ])('reads %s as %s', (wording, stage) => {
     expect(classifyEvent(wording)).toEqual({ stage, stage_source: 'wording:provider' });
     expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording })).toMatchObject({ stage });
@@ -84,6 +94,12 @@ describe('whole sentences providers relay', () => {
     'Delivery Delay, Local Weather Issue, Sample City, UT 00000', 'Hold at location', 'Collection',
     'Recipient’s decision: shipment to be picked up in person in DHL ServicePoint',
     "We'll apply your My Account preferences to this parcel delivery",
+    'Courier information is expected to be provided at 16:03 on 2026-01-04', 'First Mile Pickup: Carrier starts delivery', 'CARRIER_PICKUP',
+    "First Mile Pickup: A courier has been assigned to pick up the goods. The courier's name is Sam Example, and contact information is 00000",
+    'ZIPCODE VALIDATION', 'CONFIRM', 'On going', 'On-going', 'Handled', 'Delivery postponed', 'Quick Pickup',
+    'Scheduled delivery. Estimated delivery date: 01/22/2026', '(Estimate) Gate Out from Outbound Terminal',
+    'The recipient has selected a Packstation as the new delivery address', 'Suggested delivery time.',
+    'The shipment item will be delivered according to arrangement with the recipient.', 'Information to the driver added by the recipient.',
   ])('leaves %s without a step, with the reason', (wording) => {
     expect(classifyEvent(wording).stage_source).toBe('none');
     const answer = statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording });

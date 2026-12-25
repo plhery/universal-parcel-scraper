@@ -757,7 +757,7 @@ describe('shared provider result', () => {
 
   it("leaves out a carrier's schedule, dated when it is due: a vessel's estimated departure and arrival, the cut-off, a flight's ETD or ETA", () => {
     for (const label of ['Estimated Vessel Departure', 'Estimated Vessel Departure (Last Updated)', 'Estimated Vessel Arrival',
-      'Estimated Vessel Arrival (Last Updated)', 'CFS/CY Cut-Off Date', 'Customer Documentation Cut-off', 'Flight ETD Sep 23.', 'Flight ETA Sep 25.',
+      'Estimated Vessel Arrival (Last Updated)', '(Estimate) Gate In to Outbound Terminal', 'CFS/CY Cut-Off Date', 'Customer Documentation Cut-off', 'Flight ETD Sep 23.', 'Flight ETA Sep 25.',
       'Flight Schedule ETD【<>】<2026-01-10 08:00:00>, ETA【<AMS>】<2026-01-11 06:00:00>.']) {
       expect(event('2026-12-10T11:00:00Z', label, 'InTransit')).toBeNull();
     }
