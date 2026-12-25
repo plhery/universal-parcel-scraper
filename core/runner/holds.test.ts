@@ -46,6 +46,28 @@ describe('adapter holds', () => {
     expect(() => new HoldKind('Example Kind', () => undefined)).toThrow(TypeError);
   });
 
+  it('saves a key once at a time, then its newest hold, so an older one never lands last', async () => {
+    const sent: AdapterHold[] = [];
+    const landing: Array<() => void> = [];
+    const save = (hold: AdapterHold) => { sent.push(hold); return new Promise<void>((land, fail) => landing.push(sent.length === 2 ? () => fail(new Error('down')) : land)); };
+    await keepAdapterHolds({ load: async () => [], save });
+    const kind = new HoldKind('example-order', () => undefined);
+    kind.save('a', 1, 'read');
+    kind.save('a', 2, 'skipped');
+    kind.save('a', 3, 'pause');
+    // Another key does not wait.
+    kind.save('b', 4);
+    expect(sent.map(({ until }) => until)).toEqual([1, 4]);
+    landing[0]!();
+    await vi.waitFor(() => expect(sent.map(({ until }) => until)).toEqual([1, 4, 3]));
+    // A save that fails lets the next one go too.
+    kind.save('b', 5);
+    landing[1]!();
+    await vi.waitFor(() => expect(sent.map(({ until }) => until)).toEqual([1, 4, 3, 5]));
+    landing[2]!();
+    await vi.waitFor(() => { kind.save('a', 6); expect(sent.at(-1)).toMatchObject({ key: 'example-order/a', until: 6 }); });
+  });
+
   it('tags a service the same way each time, without its address', () => {
     expect(serviceTag('https://user:secret@browser.example.test/a')).toBe(serviceTag('https://user:secret@browser.example.test/a'));
     expect(serviceTag('https://browser.example.test/a')).not.toBe(serviceTag('https://browser.example.test/b'));

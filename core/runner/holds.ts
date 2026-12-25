@@ -19,7 +19,10 @@ export interface AdapterHold {
 export interface AdapterHoldStore {
   /** The holds saved whose `until` has not passed, in any order. */
   load(): Promise<readonly AdapterHold[]>;
-  /** Saves a hold, replacing what was saved under its key. The adapters carry on when it fails. */
+  /**
+   * Saves a hold, replacing what was saved under its key. The adapters carry on when it fails. A key has one save
+   * under way at a time: the next one waits until this one settles, so it must settle.
+   */
   save(hold: AdapterHold): Promise<void>;
 }
 
@@ -29,6 +32,8 @@ const kinds = new Map<string, Restore>();
 /** Holds taken up before their kind's module registered, by kind. */
 const waiting = new Map<string, AdapterHold[]>();
 let store: AdapterHoldStore | null = null;
+/** The keys with a save under way, each with the newest hold saved since it started. */
+const underway = new Map<string, AdapterHold | undefined>();
 
 /** A kind of hold: its module saves each one through it, and puts saved ones back in place. */
 export class HoldKind {
@@ -42,12 +47,24 @@ export class HoldKind {
 
   /** Saves a hold that ends at `until`, when the host keeps holds. */
   save(key: string, until: number, value?: unknown): void {
-    const saving = store;
-    if (!saving || !Number.isFinite(until)) return;
-    try {
-      void saving.save({ key: `${this.kind}/${key}`, until, ...(value === undefined ? {} : { value }) }).catch(() => undefined);
-    } catch { /* The host's store is its own to log; the hold stays in the process. */ }
+    if (!store || !Number.isFinite(until)) return;
+    const hold = { key: `${this.kind}/${key}`, until, ...(value === undefined ? {} : { value }) };
+    if (underway.has(hold.key)) underway.set(hold.key, hold);
+    else void write(hold);
   }
+}
+
+/**
+ * Saves a hold, then the newest one saved under its key meanwhile. Two saves sent at once can land in either order: a
+ * pause that starts milliseconds after the read it answers would be replaced by that read's own hold.
+ */
+async function write(first: AdapterHold): Promise<void> {
+  for (let hold: AdapterHold | undefined = first; hold; hold = underway.get(first.key)) {
+    underway.set(first.key, undefined);
+    try { await store?.save(hold); }
+    catch { /* The host's store is its own to log; the hold stays in the process. */ }
+  }
+  underway.delete(first.key);
 }
 
 function take(restore: Restore, hold: AdapterHold): void {
@@ -87,4 +104,5 @@ export function serviceTag(address: string): string {
 export function resetAdapterHolds(): void {
   store = null;
   waiting.clear();
+  underway.clear();
 }

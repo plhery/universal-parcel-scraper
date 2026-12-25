@@ -235,7 +235,8 @@ the page again. A refusal is never an answer about the number.
 Such pauses and pacing live in the process. A long-lived host that restarts often can keep them
 with `keepAdapterHolds(store)` from `universal-parcel-scraper/node`
 ([holds](core/runner/holds.ts)): each hold is saved as it starts, with its kind, a key holding no
-address or secret, and when it ends, and the holds still running are taken up at start. The
+address or secret, and when it ends, and the holds still running are taken up at start. A key's
+saves go out one at a time, so that its newest hold is the one that stands. The
 direct-step rest, the refused page's rest, USPS's outage pause and its private Chrome's rest, DPD Romania's rest from its tracker page,
 PasarEX's rests of the browser service's address and of its Chrome's audio, Correios's read window and the numbers Cainiao had no record of for iMile are kept this way. A saved hold is never longer than its rule allows, and a
 store that fails leaves the adapters as they are without one.
