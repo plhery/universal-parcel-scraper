@@ -1,7 +1,7 @@
 {
   "data[].event_code.code": "A changed reply made up by a test.",
   "data[].event_group_name": "The name of the scan's step, whose number is read.",
-  "data[].next_office_code": "The code of the next office, whose name is read.",
-  "data[].office_code": "The code of the office, whose name is read.",
+  "data[].next_office": "The office the item goes to next: it isn't there yet, and a courier may bring it from there.",
+  "data[].next_office_code": "The code of that next office.",
   "status": "Whether the service answered."
 }

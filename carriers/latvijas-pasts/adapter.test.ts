@@ -18,7 +18,7 @@ const text = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, i
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json; charset=UTF-8' } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
-interface Row { event_timestamp?: unknown; event_code?: unknown; event?: unknown; office?: string; country?: string; country_code?: string; event_group_sequence_number?: unknown;
+interface Row { event_timestamp?: unknown; event_code?: unknown; event?: unknown; office?: string; office_code?: string; country?: string; country_code?: string; event_group_sequence_number?: unknown;
   non_delivery_reason?: string; non_delivery_action?: string }
 interface Reply { status?: number; data?: Row[]; info?: string }
 const edited = (name: string, change: (payload: Reply) => void): Reply => {
@@ -103,6 +103,18 @@ describe('Latvijas Pasts tracking adapter', () => {
     // Out of order in the reply, newest first in the result.
     const shuffled = edited('abroad', payload => { payload.data!.reverse(); });
     expect(rows(parseLatvijasPasts(shuffled, ABROAD))).toEqual(rows(result));
+  });
+
+  it("gives an office in Riga its town, which its name leaves out and its code, a postcode, tells", () => {
+    const at = (code: string, office: string) => parseLatvijasPasts(edited('collected', payload => {
+      for (const row of payload.data!) if (row.office?.startsWith('Customer centre')) Object.assign(row, { office_code: code, office });
+    }), COLLECTED);
+    const damme = at('LV1067', 'Customer centre: Damme');
+    expect([damme.pickup_point, damme.events![0]!.location]).toEqual(Array(2).fill('Customer centre: Damme, Rīga'));
+    // Another town's office is named after the town, and a parcel locker has a number of its own.
+    expect(at('LV4101', 'Customer centre: Cēsis').events![0]!.location).toBe('Customer centre: Cēsis');
+    expect(at('LV1050', 'Customer centre: Rīga Central').events![0]!.location).toBe('Customer centre: Rīga Central');
+    expect(at('LV1067', 'Parcel locker: Example Damme').events![0]!.location).toBe('Parcel locker: Example Damme');
   });
 
   it('names the country whose office of exchange took an item in last, unless that post sent it on', () => {

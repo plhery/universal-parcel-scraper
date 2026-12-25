@@ -32,6 +32,10 @@ const EXCHANGE_ARRIVAL = '30';
 const SENT_ABROAD = '8';
 // An office's postcode, which the Latvian names carry.
 const POSTCODE = /,?\s*\b(LV-?\d{4})\b/i;
+// A post office's code is its postcode, and LV-10 is Riga, whose offices go by their quarter's name alone ("Customer
+// centre: Damme"), which the map finds in another country or not at all.
+const RIGA_OFFICE = /^LV10\d{2}$/;
+const NAMED_BY_QUARTER = /^Customer centre: (?!.*\bR[iī]ga)/iu;
 
 /** Latvijas Pasts tracks UPU S10 items, its own and those it delivers for other posts. */
 export function normalizeLatvijasPastsNumber(raw: string): string {
@@ -63,12 +67,15 @@ function clockOf(wall: string, zone: string | null): { time: string } | { local_
   return { local_time: wall };
 }
 
-/** The office the scan names, its postcode last, else the country a foreign post's event comes from. */
+/** The office the scan names, with its town where its code gives it and its postcode last, else the country a foreign post's event comes from. */
 function placeOf(row: Record<string, unknown>): { name: string; office: boolean } {
   const written = clean(row.office, 200);
   const office = written.replace(POSTCODE, '').replace(/^,\s*/, '').trim();
   const postcode = POSTCODE.exec(written)?.[1];
-  if (office) return { name: NO_PLACE.test(office) ? '' : [office, postcode].filter(Boolean).join(', '), office: true };
+  if (office) {
+    const town = RIGA_OFFICE.test(cleanScalar(row.office_code, 20)) && NAMED_BY_QUARTER.test(office) ? 'Rīga' : '';
+    return { name: NO_PLACE.test(office) ? '' : [office, town, postcode].filter(Boolean).join(', '), office: true };
+  }
   return { name: clean(row.country, 100), office: false };
 }
 
