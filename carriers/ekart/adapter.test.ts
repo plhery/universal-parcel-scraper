@@ -24,6 +24,11 @@ describe('Ekart parser', () => {
     // The last second of a day in India is that day, at no hour.
     moving[NUMBER].expectedDeliveryDate = Date.parse('2026-01-04T23:59:59+05:30');
     expect(parseEkart(moving, NUMBER).expected_delivery).toBe('2026-01-04');
+    // A scan after the delivery brings no estimate back.
+    const after = fixture();
+    after[NUMBER].shipmentTrackingDetails.push({ date: Date.parse('2026-01-03T17:00:00Z'), city: 'Example hub', statusDetails: 'Received at Example Hub' });
+    expect(parseEkart(after, NUMBER)).toMatchObject({ current_stage: 'in_transit' });
+    expect(parseEkart(after, NUMBER).expected_delivery).toBeUndefined();
   });
   it('gives the town the parcel goes to as its address', () => {
     expect(parseEkart(fixture(), NUMBER).receiver_address).toBe('Example destination');

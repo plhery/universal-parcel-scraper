@@ -89,9 +89,9 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
   const status: CarrierStatus = latest.stage === 'delivered' ? 'delivered' : latest.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['returned', 'exception', 'failed_attempt'].includes(latest.stage ?? '') ? 'exception'
       : ['registered', 'pending'].includes(latest.stage ?? '') ? 'pending' : latest.stage ? 'in_transit' : 'unknown';
-  // The website shows the estimate until a delivery row exists. A return or
+  // The website shows the estimate until a delivery row exists, whatever follows it. A return or
   // a cancelled pickup ends the outward delivery it estimated.
-  const active = !returning && !['delivered', 'returned', 'exception'].includes(latest.stage ?? '');
+  const active = !returning && !unique.some(row => row.stage === 'delivered') && !['returned', 'exception'].includes(latest.stage ?? '');
   const eta = active ? estimate(shipment.expectedDeliveryDate, rescheduledDay(unique)) : undefined;
   // The town the parcel goes to, in the page's reply but not on the page.
   const town = clean(shipment.destinationCity, 80);
