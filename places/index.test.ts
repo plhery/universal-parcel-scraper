@@ -1546,7 +1546,9 @@ describe('nameExchangeOffices', () => {
   it('shows the town a UPU office of exchange is in, not its code', () => {
     for (const [code, town] of [['DEFRAA', 'Frankfurt am Main, DE'], ['USJFKA', 'New York, US'], ['RUMOWV', 'Moscow, RU'], ['MXMEX4', 'Mexico City, MX'],
       ['CNSHAD', 'Shanghai, CN'], ['CNBJSA', 'Beijing, CN'], ['CAYTOA', 'Toronto, CA'], ['KRSELB', 'Seoul, KR'], ['JPOSAA', 'Osaka, JP'], ['UAIEVD', 'Kyiv, UA'],
-      ['NLHAGA', 'The Hague, NL'], ['NLHFDW', 'Hoofddorp, NL'], ['ARBUEA', 'Buenos Aires, AR'], ['USJECS', 'Jersey City, US']] as const) {
+      ['NLHAGA', 'The Hague, NL'], ['NLHFDW', 'Hoofddorp, NL'], ['ARBUEA', 'Buenos Aires, AR'], ['USJECS', 'Jersey City, US'],
+      // By UN/LOCODE's code of the city, whose airports have others.
+      ['ITMILR', 'Milan, IT'], ['GBLONA', 'London, GB'], ['JPTYOA', 'Tokyo, JP'], ['SESTOA', 'Stockholm, SE'], ['BABNXA', 'Banja Luka, BA'], ['RUMRVA', 'Mineralnye Vody, RU']] as const) {
       expect(named(code), code).toBe(town);
     }
   });

@@ -1942,6 +1942,12 @@ const OFFICE_LOCATIONS = new Map([
   ['JEJER', 'Saint Helier'], ['USCHI', 'Chicago'], ['USNYC', 'New York'], ['BRSAO', 'São Paulo'], ['RUMOW', 'Moscow'],
   ['ARBUE', 'Buenos Aires'], ['CAYTO', 'Toronto'], ['CNBJS', 'Beijing'], ['JPOSA', 'Osaka'], ['KRSEL', 'Seoul'], ['NLHAG', 'The Hague'],
   ['NLHFD', 'Hoofddorp'], ['UAIEV', 'Kyiv'], ['USJEC', 'Jersey City'],
+  ['ADALV', 'Andorra la Vella'], ['ALTIA', 'Tirana'], ['AZBAK', 'Baku'], ['BABNX', 'Banja Luka'], ['BRRIO', 'Rio de Janeiro'], ['CAMTR', 'Montréal'],
+  ['CAVAN', 'Vancouver'], ['FJSUV', 'Suva'], ['FRPAR', 'Paris'], ['GBLON', 'London'], ['IDJKT', 'Jakarta'], ['ITMIL', 'Milan'], ['ITROM', 'Rome'],
+  ['JPTYO', 'Tokyo'], ['KGFRU', 'Bishkek'], ['KHPNH', 'Phnom Penh'], ['KZAST', 'Astana'], ['LIVDZ', 'Vaduz'], ['LYTIP', 'Tripoli'], ['MACAS', 'Casablanca'],
+  ['MDKIV', 'Chisinau'], ['MNULN', 'Ulaanbaatar'], ['MWLLW', 'Lilongwe'], ['ROBUH', 'Bucharest'], ['RUMRV', 'Mineralnye Vody'], ['RUYEK', 'Yekaterinburg'],
+  ['SESTO', 'Stockholm'], ['SILJU', 'Ljubljana'], ['SMSAI', 'San Marino'], ['SNDKR', 'Dakar'], ['UGKLA', 'Kampala'], ['USDTT', 'Detroit'],
+  ['USWAS', 'Washington'], ['UYMVD', 'Montevideo'],
   // The city of an airport that lies in another town.
   ['AREZE', 'Buenos Aires'], ['BELGG', 'Liège'], ['CNPVG', 'Shanghai'], ['CNSHA', 'Shanghai'], ['GRATH', 'Athens'], ['ITLIN', 'Milan'],
   ['ITMXP', 'Milan'], ['MYKUL', 'Kuala Lumpur'], ['PKISB', 'Islamabad'], ['ROOTP', 'Bucharest'], ['TWTPE', 'Taipei'], ['VNHAN', 'Hanoi'],
