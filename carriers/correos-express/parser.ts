@@ -627,6 +627,9 @@ export function correosExpressFeedResult(feed: CorreosExpressFeed, raw: string, 
   // Oldest first; of two scans in the same second the later one is newer.
   const ordered = [...distinct.values()].sort((left, right) => (left.scan.local_time < right.scan.local_time ? 1
     : left.scan.local_time > right.scan.local_time ? -1 : right.index - left.index));
-  const events = ordered.map(({ scan }) => described(feedScan(scan, language)));
+  // Beside its other scans the localizador lists some without a code or a word. They tell nothing, and the form's row of the
+  // same minute has its label: only the newest, which says that something followed the scan before it, is told.
+  const events = ordered.filter(({ scan: { code, explanation, note } }, index) => !index || code || explanation || note)
+    .map(({ scan }) => described(feedScan(scan, language)));
   return project(events, { ...(feed.shipment === number ? {} : canonical(feed.shipment)), ...shipmentFacts(feed) });
 }

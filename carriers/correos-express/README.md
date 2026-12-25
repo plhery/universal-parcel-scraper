@@ -41,7 +41,9 @@ localizador gives alone and the form's row of its situation, less than a
 minute apart, are one scan whichever was stored first, so an answer from
 either source does not repeat the other's scans. A scan stored under the
 neutral wording takes a label only at its own place, since the localizador
-also lists scans the form leaves out.
+also lists scans the form leaves out. Some of its scans have neither a code
+nor a word where the form has a label: alone, it tells such a scan only when it
+is the newest.
 
 ## Notes
 

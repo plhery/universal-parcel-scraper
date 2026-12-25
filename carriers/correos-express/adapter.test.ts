@@ -646,13 +646,16 @@ describe('Correos Express history from the Correos localizador', () => {
       ['2026-01-03T08:30:12', `EN DESTINO. ${EXPLAINED.EN_DESTINO}`],
       ['2026-01-02T10:01:33', `EN ALMACÉN. ${EXPLAINED.ADDRESS}`],
       ['2026-01-02T09:00:18', `EN REPARTO. ${EXPLAINED.EN_REPARTO}`],
-      ['2026-01-01T12:00:58', 'Tracking update'],
       ['2026-01-01T12:00:51', `EN DESTINO. ${EXPLAINED.EN_DESTINO}`],
       ['2026-01-01T06:03:27', `EN RUTA A LOCALIDAD DE DESTINO. ${EXPLAINED.EN_RUTA}`],
-      ['2025-12-31T13:15:09', 'Tracking update'],
       ['2025-12-30T13:15:42', 'INFORMADO. Ya hemos recibido la información de su envío, en breve dispondremos de su mercancía. Si necesita más información por favor contacte con su remitente.'],
     ]);
     expect(result.events?.every(event => !event.time && !event.location)).toBe(true);
+    // A scan without a code or a word is told only when it is the newest: no older status stands as the current one then.
+    expect(feed.scans.filter(({ code, explanation, note }) => !code && !explanation && !note)).toHaveLength(2);
+    const wordless = correosExpressFeedResult({ ...feed, scans: [...feed.scans, { local_time: '2026-01-05T19:00:00', explanation: '' }] }, NUMBER);
+    expect(wordless).toMatchObject({ status: 'unknown', last_status_text: 'Tracking update', last_update_local: '2026-01-05T19:00:00' });
+    expect(wordless.events).toHaveLength(result.events!.length + 1);
     expect(correosExpressFeedResult({ ...feed, shipment: SHIPMENT }, LABEL).canonical_tracking_number).toBe(SHIPMENT);
     // The localizador serves the whole Correos group: a history without Correos Express codes is not taken.
     for (const scans of [[{ local_time: '2026-01-01T10:00:00', code: 'A010000V', explanation: '' }, ...feed.scans],
@@ -672,16 +675,14 @@ describe('Correos Express history from the Correos localizador', () => {
     const alone = normalizeCarrierResult(correosExpressFeedResult(feed, NUMBER)).events!;
     const pairs = (incoming: CarrierEvent[], stored: CarrierEvent[]) => incoming.map(event => [event.time ?? event.local_time,
       stored.filter(row => Math.abs(instant(event) - instant(row)) < 60_000 && policy.matches!(scan(event), scan(row))).map(row => row.time ?? row.local_time)]);
-    // Each coded scan has its form row, uniquely; the uncoded updates, Tracking update here, take over nothing.
+    // Each scan has its form row, uniquely.
     expect(pairs(alone, form)).toEqual([
       ['2026-01-05T18:27:05', ['2026-01-05T18:27:00+01:00']],
       ['2026-01-03T08:30:12', ['2026-01-03T08:30:12']],
       ['2026-01-02T10:01:33', ['2026-01-02T10:01:00+01:00']],
       ['2026-01-02T09:00:18', ['2026-01-02T09:00:00+01:00']],
-      ['2026-01-01T12:00:58', []],
       ['2026-01-01T12:00:51', ['2026-01-01T12:00:00+01:00']],
       ['2026-01-01T06:03:27', ['2026-01-01T06:03:00+01:00']],
-      ['2025-12-31T13:15:09', []],
       ['2025-12-30T13:15:42', ['2025-12-30T13:15:00+01:00']],
     ]);
     // A neutral row takes a label only at its own place, so the form's admission, which the localizador leaves out, takes over
