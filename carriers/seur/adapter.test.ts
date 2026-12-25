@@ -170,6 +170,20 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(result.events?.map(e => e.stage)).toEqual(['ready_for_pickup', 'in_transit', 'in_transit']);
   });
 
+  it('reads a delivery the shop\'s wait follows as the hand-over to the shop, and the collection after it as the delivery', () => {
+    const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
+      descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });
+    const read = (...rows: ReturnType<typeof scan>[]) => parseSeur({ ...copy(), situaciones: rows }, NUMBER);
+    const rows = [scan('LL003', '2026-01-24T12:00:00Z'), scan('LI523', '2026-01-24T11:55:00Z'), scan('LC003', '2026-01-24T08:00:00Z')];
+    expect(read(...rows)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    const waiting = read(scan('LI574', '2026-01-24T15:00:00Z'), ...rows);
+    expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
+    expect(waiting.events?.map(e => e.stage)).toEqual(['ready_for_pickup', 'in_transit', 'failed_attempt', 'out_for_delivery']);
+    const collected = read(scan('LL010', '2026-01-25T10:00:00Z'), scan('LI574', '2026-01-24T15:00:00Z'), ...rows);
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(collected.events?.map(e => e.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'failed_attempt', 'out_for_delivery']);
+  });
+
   it('reads a parcel left in a Citibox locker as ready for pickup, and its recipient collecting it as the delivery', () => {
     const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
       descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });

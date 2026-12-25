@@ -27,7 +27,8 @@ agreed again before that, with a recipient who still collects the parcel, ends t
 scans of that trip alone: such an answer tells of no return, and only a consumer that kept the earlier scans knows of it.
 At a SEUR Pickup shop, LI569 says the parcel can soon be collected, with the details still to
 come, so it reads as transit; LI574 or LI530 then makes it ready for pickup. Filed after the
-arrival, the notice keeps the parcel ready. A Citibox locker
+arrival, the notice keeps the parcel ready. SEUR can record the hand-over to the shop as delivered:
+with the shop's wait after it, that scan reads as transit. A Citibox locker
 works the same way with LI589 and LI590, and the recipient's collection, LL040, is the delivery.
 A collection from the sender has codes of its own. Booked, changed or taken on the courier's
 round, it registers the shipment, and so does a collection that failed: the parcel is still

@@ -88,6 +88,15 @@ function readWayBack(events: CarrierEvent[]): void {
   }
 }
 
+/** A delivery a shop's or locker's wait follows is the hand-over there, not to the recipient: the parcel is on its way to be collected. */
+function readShopHandOver(events: CarrierEvent[]): void {
+  let waited = false;
+  for (const event of events) {
+    if (event.stage === 'ready_for_pickup') waited = true;
+    else if (waited && event.stage === 'delivered') event.stage = 'in_transit';
+  }
+}
+
 export function parseSeur(value: unknown, raw: string): CarrierResult {
   const number = normalizeSeurNumber(raw);
   if (!isRecord(value) || !Object.hasOwn(value, 'codigo_error')) throw new SchemaError('SEUR', 'SEUR tracking response changed');
@@ -128,6 +137,7 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
     return event;
   });
   readWayBack(events);
+  readShopHandOver(events);
   const delay = (event: CarrierEvent) => isSeurDelay(event.provider_code!, String(event.provider_group), String(event.provider_status));
   // Oldest first: a delay notice keeps the stage of the scan before it. SEUR delays a shipment on
   // its way, so a notice with no stage before it, which may be all SEUR lists, is in transit.
