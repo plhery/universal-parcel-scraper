@@ -13,7 +13,8 @@ shows one also shows the recipient, so it is not cited and there is no rule.
 
 ## Why there is no adapter
 
-The tracking page shows the sender's and recipient's names and addresses with the scans.
+The tracking form shows nothing even for LetterTrack's own numbers. The page that holds the scans opens only with
+the mailing's batch number beside the tracking number, and readers have the tracking number alone.
 
 ## Links
 
