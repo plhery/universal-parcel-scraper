@@ -33,6 +33,8 @@ const CHINESE_FIRST = /^[^a-z]*\p{Script=Han}[^a-z]*?(?:\s*[/,，;；。！]\s*|
 const ENGLISH_FIRST = /^([a-z][^\p{Script=Han}/]*?)\s*(?:\/\s*[^a-z]*\p{Script=Han}[^a-z]*|[(（][^a-z]*\p{Script=Han}[^a-z]*[)）])$/iu;
 // The companies the Chinese names, ahead of the English: "货物已交UPS/USPS,The goods have been delivered to UPS/USPS".
 const NAMED_COMPANIES = /^[A-Z]{2,}[\w/]*[,，](?=[A-Z][a-z]+ )/;
+// The airport's code that ends the Chinese half, "续飞 SYD Second leg has departed, continuing to SYD": the English names it again.
+const CODE_BEFORE = /^([A-Z]{3}) (?=[A-Z][a-z].*\b\1\b)/;
 const THREE_WORDS = /^[a-z]+(?:[^a-z]+[a-z]+){2}/i;
 const TWO_WORDS = /^[a-z]+[^a-z]+[a-z]+/i;
 // A town and its country after a Chinese row: "深圳集散中心 已收货, Sample Town, CN".
@@ -47,7 +49,8 @@ const latinStops = (half: string): string => half.replace(/\s*，\s*/g, ', ').re
 export function englishHalf(wording: string): string | undefined {
   const trimmed = wording.trim();
   const after = CHINESE_FIRST.exec(trimmed);
-  const half = (after?.[1] ?? after?.[2] ?? after?.[3] ?? ENGLISH_FIRST.exec(trimmed)?.[1])?.trim().replace(NAMED_COMPANIES, '');
+  const half = (after?.[1] ?? after?.[2] ?? after?.[3] ?? ENGLISH_FIRST.exec(trimmed)?.[1])?.trim()
+    .replace(CODE_BEFORE, '').replace(NAMED_COMPANIES, '');
   if (!half || !(after && !after[2] ? THREE_WORDS : TWO_WORDS).test(half) || PLACE_END.test(half)) return undefined;
   // A bracket the Chinese opened, "已装柜(船名航次：EXAMPLE SHIP 014E)", is no translation; one of two the English opened and the
   // row closes once, "预计配载航班（Estimated flight departure time (ETD:May 3)", is its own.
