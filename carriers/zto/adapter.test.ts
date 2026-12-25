@@ -57,6 +57,24 @@ describe('ZTO', () => {
       { description: 'Held at a collection point for the recipient', original_description: '快件已送达【示例驿站，电话：13800000000】，取件地址：示例路一号，请及时取件' },
     ]);
   });
+  it('tells neither the station a parcel has left nor who signed before it moved on', () => {
+    const scans = (...rows: [code: string, label: string, sentence: string][]) => {
+      const told = found();
+      told.result.items[0]!.traces = rows.map(([traceTypeCode, traceTypeDesc, traceDescText], hour) => ({
+        traceTime: Date.UTC(2031, 3, 17, hour), traceTypeCode, traceTypeDesc, traceSiteName: 'Example hub', traceDescText })).reverse();
+      return parseZto(told, number);
+    };
+    const waits: [string, string, string] = ['ARRIVED', '已代收', '快件已送达【示例驿站，电话：13800000000】，取件地址：示例路一号，请及时取件'];
+    const signed: [string, string, string] = ['SIGNED', '已签收', '您的快件已送达。签收人：示例收件人'];
+    const round: [string, string, string] = ['DISPATCHING', '派件中', '示例网点正在为您派件'];
+    const unsigned: [string, string, string] = ['SIGNED', '已签收', '您的快件已送达'];
+    expect(scans(waits, unsigned)).toMatchObject({ current_stage: 'delivered', pickup_point: '示例驿站\n示例路一号' });
+    expect(scans(waits, round, unsigned)).not.toHaveProperty('pickup_point');
+    expect(scans(waits, round, ['ARRIVED', '已代收', '快件已暂放'])).not.toHaveProperty('pickup_point');
+    const later = scans(signed, ['TRANSITING', '运输中', '快件离开示例网点'], round, unsigned);
+    expect(later).toMatchObject({ current_stage: 'delivered' });
+    expect(later).not.toHaveProperty('signed_by');
+  });
   it('preserves epoch clocks and allows provider completion', () => {
     const result = parseZto(found(), number);
     expect(result).toMatchObject({ current_stage: 'delivered', history_truncated: true,

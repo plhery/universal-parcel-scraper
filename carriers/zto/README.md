@@ -27,6 +27,7 @@ the English of its type, and takes over the row stored in Chinese. A reader of C
 ZTO's own label instead, which takes over the row stored in English. A trace's sentence
 (`traceDescText`) names the courier with a mobile (`courier_name`, `courier_phone`), who signed (`signed_by`)
 and the station or locker where the parcel waits (`pickup_point`); it is kept beside the label as `original_description`.
+The signer and the station end once the parcel moves on or goes out again.
 A signature whose sentence says that a transit warehouse puts a new waybill on the parcel and sends it
 on ("将由中转仓换单发往目的地") is in transit under that wording: ZTO's part is over, the parcel's trip is not.
 A warehouse that signs without that clause is the parcel's address, and the parcel is delivered there.
