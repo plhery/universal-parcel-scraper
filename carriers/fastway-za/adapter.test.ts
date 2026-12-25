@@ -49,6 +49,15 @@ describe('Fastway South Africa tracking', () => {
     expect(statusMap.stage('PRY', 'Your parcel is at our depot.')).toBeUndefined();
   });
 
+  it('reads a depot taking the parcel in by its wording, since its code is that depot', () => {
+    for (const [code, depot] of [['O01', 'Pretoria'], ['O41', 'Klerksdorp'], ['O99', 'Example Town']] as const) {
+      expect(statusMap.stage(code, `your parcel has been received in the ${depot.toLowerCase()} depot.`), depot).toBe('in_transit');
+      const taken = delivered.replace('Your parcel has been delivered and signed for.', `Your parcel has been received in the ${depot} depot.`)
+        .replace(/data-scanstatus=(\\?["'])YES\1/, `data-scanstatus=$1${code}$1`);
+      expect(parseFastwayReply(taken, 'D60012157810').events?.[0], depot).toMatchObject({ provider_code: code, stage: 'in_transit', stage_source: 'carrier_map' });
+    }
+  });
+
   it('preserves a regional signature wording without calling it delivered', () => {
     const signed = delivered.replace('Your parcel has been delivered and signed for.', 'Signature obtained');
     expect(parseFastwayReply(signed, 'D60012157810').events?.[0]).toMatchObject({ description: 'Signature obtained', provider_code: 'YES' });

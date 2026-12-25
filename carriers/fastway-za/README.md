@@ -9,7 +9,8 @@ The public tracking page uses `/tracking-api21/`. Its JSONP envelope carries ser
 rows. The adapter reads the envelope as data and checks the complete label in the result heading.
 The separate customer reference in the header is left out.
 
-Scans keep the franchise's local clock, code, wording and location. A second pickup after a depot
+Scans keep the franchise's local clock, code, wording and location. A linehaul's code is the depot it
+goes to and a receipt's the depot that takes the parcel in, so the map reads both by their wording. A second pickup after a depot
 scan is a handoff in transit. A signature can be from a regional on-forwarder, so the delivered
 stage also requires the explicit delivery wording, and only then is the name in the row who signed.
 The tracker uses the same no-scans reply for

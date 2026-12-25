@@ -122,6 +122,27 @@ describe('Lingdong International tracking adapter', () => {
       scan('Departed USPS Facility', 'SAMPLE DISTRIBUTION CENTER'))).toBe(false);
   });
 
+  it('keeps one row of a scan it lists in both languages and again in Chinese alone, and shows a Chinese one alone in English', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, date: string) => ({ ...details[0]!, track_content: content, track_kind: '', track_location: 'SYNTHETIC HUB',
+      track_date: date, track_createdate: date });
+    details.unshift(row('快件离开作业中心', '2026-03-05 11:00:00'),
+      row('快件离开作业中心', '2026-03-05 10:00:00'), row('Shipment departed from facility(中文:快件离开作业中心)', '2026-03-05 10:00:00'),
+      row('Shipment arrived at facility(中文:快件到达作业中心)', '2026-03-05 09:00:00'), row('快件到达作业中心', '2026-03-05 09:00:00'));
+    const events = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-05T06:00:00Z'))!.events ?? [];
+    expect(events.map(({ time, description, stage }) => [time, description, stage]).slice(0, -2)).toEqual([
+      ['2026-03-05T11:00:00+08:00', 'Shipment departed from facility', 'in_transit'],
+      // The brackets go once the result is cleaned.
+      ['2026-03-05T10:00:00+08:00', 'Shipment departed from facility(中文:快件离开作业中心)', 'in_transit'],
+      ['2026-03-05T09:00:00+08:00', 'Shipment arrived at facility(中文:快件到达作业中心)', 'in_transit'],
+    ]);
+    // A row stored in Chinese is the scan now shown in English.
+    const scan = (description: string) => ({ stage: 'in_transit', description, location: 'SYNTHETIC HUB', providerCode: '' });
+    expect(sameInstantIdentityPolicy.matches!(scan('Shipment arrived at facility'), scan('快件到达作业中心'))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!(scan('Shipment departed from facility'), scan('快件到达作业中心'))).toBe(false);
+  });
+
   it('shows the English half of a row worded in Chinese and then in English, staged by the whole row', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

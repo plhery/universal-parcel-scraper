@@ -122,14 +122,15 @@ const NEXT_FACILITY_SENTENCE = / -> your (?:item|package)\b.*\bcurrently in tran
  * transito") or an arrow ("Departed USPS Facility" and "Departed USPS Facility -> Your item departed
  * …"), or after the partner's category ("Arrived at Facility" and "On the Way, Arrived at Facility").
  * USPS's "In Transit to Next Facility" comes with USPS's sentence after its status for the parcel's
- * schedule, which names the move. The headline alone is that scan again when both give one stage;
+ * schedule, which names the move. The line's own scan comes in Chinese alone beside the row in both languages
+ * ("快件到达作业中心" and "Shipment arrived at facility(中文:快件到达作业中心)"). The headline alone is that scan again when both give one stage;
  * the fuller row stays. Two statuses alone are two rows.
  */
 export function repeatsLingdongRow(wording: string, other: string): boolean {
   const [headline, fuller] = [normalizeStatusWording(wording), normalizeStatusWording(other)];
   const stage = lingdongStage(null, headline);
   return stage !== undefined && lingdongStage(null, fuller) === stage && (fuller.startsWith(`${headline}, `)
-    || fuller.endsWith(`, ${headline}`) || fuller.startsWith(`${headline} -> `)
+    || fuller.endsWith(`, ${headline}`) || fuller.endsWith(`(中文:${headline})`) || fuller.startsWith(`${headline} -> `)
     || headline === 'in transit to next facility' && NEXT_FACILITY_SENTENCE.test(fuller));
 }
 
