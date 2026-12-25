@@ -294,7 +294,9 @@ The scans that handle the parcel in a town say where it is. A scan of paperwork 
   other can be where it started. For a scan that registers the parcel, handling scans that name only
   their country count too: a label made in New Jersey between two scans in China;
 - it registers the parcel (`registered` or `pending`) in a country it names alone, after the
-  parcel was handled elsewhere and before it was handled there.
+  parcel was handled elsewhere and before it was handled there;
+- it registers, in the country the parcel ends in, a parcel one of whose `carriers` is based in China, before
+  scans that name no place: YWE's hub in Texas records Yanwen's parcels before Yanwen has them.
 
 A country between two handling scans abroad can be the way through: a Hong Kong hub between
 Shenzhen and Leipzig stays.
@@ -397,6 +399,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   word, the words of one airport's name that no town has place it alone ("O Hare Airport"),
   when they are two words or six letters. The place keeps the town as its name and returns
   the airport as `site`.
+- The airport of a code takes the name of the city it serves where it lies in another town: "PVG" is
+  Shanghai, not Pudong.
 - A code with an airport word ("JFK Airport") or the airport's country or state ("BNE, AU")
   is that airport, whatever town elsewhere has its letters, unless a town of 100,000 people
   in that country has them ("POA, BR" is Poá). An operator in brackets does not change that
