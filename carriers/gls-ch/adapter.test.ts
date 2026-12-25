@@ -119,6 +119,17 @@ describe('GLS Switzerland tracking input', () => {
 });
 
 describe('GLS Switzerland response normalization', () => {
+  it('tells a row at midnight to the second by its day alone', () => {
+    const customs = { date: '02-Feb-2026', time: '00:00:00', evtDscr: 'The customs documents are being prepared.', evtNo: '13.0' };
+    const parsed = (...history: JsonObject[]) => parseGLSParcel({ ...movingFixture(''), history });
+    const handedOver = { date: '03-Feb-2026', time: '11:22:33', evtDscr: 'The parcel was handed over to GLS.', evtNo: '0.0' };
+    const { events } = parsed(handedOver, customs);
+    expect(events![0]).toMatchObject({ time: '2026-02-03T11:22:33+01:00' });
+    expect(events![1]).toMatchObject({ local_time: '2026-02-02', stage: 'customs' });
+    expect(events![1]).not.toHaveProperty('time');
+    expect(parsed(customs)).toMatchObject({ last_update: null, last_update_local: '2026-02-02' });
+  });
+
   it('parses a privacy-safe provider-shaped response for official test identifiers', () => {
     for (const identifier of [OFFICIAL_TEST_PARCEL_NUMBER, OFFICIAL_TEST_TRACK_ID]) {
       expect(parseGLSSwitzerlandTrackingResponse(deliveredOverviewFixture(), identifier)).toEqual({

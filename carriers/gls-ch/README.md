@@ -138,7 +138,8 @@ upstream error.
   a drop at a parcel station, a parcel box or a post office waits for the recipient, a parcel forwarded to a partner is in
   transit, and a collection that failed or was called off is an exception. No event says a parcel sent back reached its sender.
 - Scan date and time arrive as separate offset-less fields and are read in
-  `Europe/Zurich` (gls-de relabels the timezone only).
+  `Europe/Zurich` (gls-de relabels the timezone only). A time of `00:00:00` is a record GLS keeps
+  the day of, such as its customs documents': the row tells its day alone.
 - The estimate is the `arrivalTime` text: a day, that day's slot ("20-Jun-2026, 09:30 - 11:45")
   or a range of days. It is dropped once the parcel is delivered, in exception or at a
   ParcelShop, where the same field holds the moment it came there. Without the postcode GLS lists

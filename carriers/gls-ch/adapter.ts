@@ -319,10 +319,12 @@ export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): Js
  * field, neither carrying an offset, in a list of formats that includes
  * `dd-MMM-yyyy`. They are wall-clock values at the scan facility and are read
  * in Europe/Zurich; the German folder relabels the result's timezone only.
+ * Scans are to the second: one at midnight to the second is a record GLS keeps the day of, its `day`.
  */
 function parseEventTime(dateValue: unknown, timeValue: unknown): {
   iso: string;
   timestamp: number;
+  day?: string;
 } | null {
   const date = text(dateValue, 64);
   const time = text(timeValue, 32);
@@ -345,7 +347,7 @@ function parseEventTime(dateValue: unknown, timeValue: unknown): {
     }
   }
   const iso = parsed.toISO({ suppressMilliseconds: true });
-  return parsed.isValid && iso ? { iso, timestamp: parsed.toMillis() } : null;
+  return parsed.isValid && iso ? { iso, timestamp: parsed.toMillis(), ...(time === '00:00:00' ? { day: parsed.toISODate() } : {}) } : null;
 }
 
 /**
@@ -459,7 +461,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
       timestamp: time.timestamp,
       status: classified.status,
       event: {
-        time: time.iso,
+        ...(time.day ? { local_time: time.day } : { time: time.iso }),
         location,
         description,
         stage: classified.stage,
@@ -706,6 +708,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     ...(goesBack && stage === 'exception' ? { return_state: 'under_way' as const } : {}),
     last_status_text: headingAlone ? headingText : newestDescription,
     last_update: events[0]?.time ?? null,
+    ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     ...(missed || !estimate ? { expected_delivery: null } : openEstimate(estimate, events[0]?.time ?? undefined)),
     ...(missed ? { expected_delivery_withdrawn: true as const } : {}),
     ...unreadArrival(parcel),
