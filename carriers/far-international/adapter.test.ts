@@ -143,7 +143,7 @@ describe('FAR International HTTP adapter', () => {
     expect(out).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-10 10:00–12:00', destination_country: 'GB' });
     // 11:15 in Britain, within those hours.
     expect(read(row('2026-03-10 19:15:00', DEPOT, '', 'Your parcel has been delivered to a safe place'), ...british, notice))
-      .toMatchObject({ status: 'delivered', delivered_at: '2026-03-10T19:15:00+08:00' });
+      .toMatchObject({ status: 'delivered', delivered_at: '2026-03-10T19:15:00+08:00', destination_country: 'GB' });
     // Another page without zones keeps its wall clocks, and one that states a zone is read by it.
     expect(parseFar(rows(row('2026-03-08 18:00:00', '【GB】', '', 'Delivery to local carrier')), PARCEL).events![0]).toMatchObject({ local_time: '2026-03-08T18:00:00' });
     expect(parseFar(rows(notice, row('2026-03-01 10:00:00', '【HKG】', 'GMT+08:00', 'Pickup completed, scanned')), PARCEL).events![0]).toMatchObject({ local_time: '2026-03-02T02:10:05' });
