@@ -561,6 +561,11 @@ describe('USPS rendered page', () => {
     const delivered = ESTIMATE_PAGE.replace('<p class="tb-status">On the Way</p>', '<p class="tb-status">Delivered</p>')
       .replace('In Transit, Arriving On Time', 'Delivered, In/At Mailbox');
     expect(parseUSPSTrackingHtml(delivered, IN_TRANSIT_NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
+    // Nor does one that waits at the office or goes back, whatever day the banner keeps.
+    for (const [detail, stage] of [['Available for Pickup', 'ready_for_pickup'], ['Return to Sender Processed', 'exception']] as const) {
+      expect(parseUSPSTrackingHtml(ESTIMATE_PAGE.replace('In Transit, Arriving On Time', detail), IN_TRANSIT_NUMBER), detail)
+        .toMatchObject({ current_stage: stage, expected_delivery: null });
+    }
     // An impossible date is no estimate.
     expect(parseUSPSTrackingHtml(ESTIMATE_PAGE.replace(/(<strong class="date"><span class="eta_snip">\s*)17/, '$131')
       .replace(/(<span>\s*)March(\s*<\/span>)/, '$1February$2'), IN_TRANSIT_NUMBER).expected_delivery).toBeNull();

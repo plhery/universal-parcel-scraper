@@ -554,7 +554,8 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   const delivery = delivered ? events.find((event) => event.stage === 'delivered')?.description : undefined;
   const signer = signerOf(delivery ?? '');
   // A delivery's sentence that says where the item was left, as in a mailbox, names no post office it was collected at.
-  const collected = stage === 'ready_for_pickup' || (delivered && /^delivered$|\bpicked up\b/i.test((delivery ?? '').trim()));
+  const waits = stage === 'ready_for_pickup';
+  const collected = waits || (delivered && /^delivered$|\bpicked up\b/i.test((delivery ?? '').trim()));
   return {
     status,
     ...(stage ? { current_stage: stage } : {}),
@@ -563,7 +564,8 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(pickup && collected ? { pickup_point: pickup } : {}),
-    expected_delivery: delivered ? null : estimateOf(expectedDelivery(`${estimateArea} ${banner}`)
+    // The banner can keep the day first expected: no delivery is to come for an item that waits at its office or goes back.
+    expected_delivery: delivered || waits || events[0]?.provider_leg === 'return' ? null : estimateOf(expectedDelivery(`${estimateArea} ${banner}`)
       ?? (BETWEEN_SCANS.test(statusText) ? null : bannerEstimate(estimate)), roundEstimate(events[0])),
     events,
   };
