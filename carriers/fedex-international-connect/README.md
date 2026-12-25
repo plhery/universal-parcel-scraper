@@ -37,14 +37,13 @@ Recognition makes the same request.
   hub, keeps it customs.
 - Scans give a wall clock and no zone. FIC's own scans are on the clock of the hub that made them.
   They stay in `local_time`, and Node lookups date them on the zone of their place or leg.
-  The rows from Canada Post's customs facility ("CANADA POST CORPORATION FACILITY, TORONTO-A") are in UTC:
-  providers listed them before Toronto's clock reached them, and Canada Post's own scans agree with them only in UTC.
-  `ARRIVAL AT DESTINATION HUB` is posted ahead of the flight, eighteen minutes before Montreal's clock
-  on one parcel, so it keeps its place's clock up to half an hour after the read. Other rows keep the
-  shared limit of five minutes, beyond which the zone is taken for a wrong one.
+  The rows from Canada Post's customs facility ("CANADA POST CORPORATION FACILITY, TORONTO-A") and from
+  Montreal's airport, where `ARRIVAL AT DESTINATION HUB` stands, are in UTC: FIC and providers listed them
+  before the town's clock reached them, and Canada Post's own scans agree with the facility's only in UTC.
 - From `RECEIVED BY PARTNER CARRIER` on, the scans without a place are the partner's, on its clock.
   The British hub's London time put a Dutch post's scans for Hungary an hour late, so they are read
-  in the destination's zone when it keeps one clock, and otherwise stay local. Node lookups then read
+  in the destination's zone when it keeps one clock, and otherwise stay local. Up to the arrival in the
+  destination country, Spring's rows are PostNL's scans in the Netherlands, on Dutch time. Node lookups then read
   `CUSTOMS CLEARED` after `DEPARTED TO DESTINATION COUNTRY` as the parcel's arrival, so the rows from
   it on take the destination's main clock rather than the US hub's, which put a delivery in Australia
   after the read.

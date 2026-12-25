@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/index.js';
-import { adapter, datePostedArrivals, FIC_TRACKER, FicTracker } from './adapter.js';
+import { adapter, FIC_TRACKER, FicTracker } from './adapter.js';
 import { normalizeFicNumber, parseFic } from './parser.js';
 import { ficStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -88,6 +88,27 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(parseFic(value('UNITED STATES'), DELIVERED).events!.every((event) => !('time' in event))).toBe(true);
   });
 
+  it('reads Spring\'s rows on Dutch time until the parcel lands, and what follows on the destination\'s', () => {
+    const row = (clock: string, description: string, code: string) => `<tr  valign=top>\n\t<td>${clock}</td>\n`
+      + `\t<td><span class='description'>${description}</span></td>\n\t<td>${code}</td>\n\t<td></td>\n</tr>\n`;
+    const partnerPage = (link: string) => page('delivered').replaceAll('<td nowrap>UNITED KINGDOM</td>', '<td nowrap>CHILE</td>')
+      .replaceAll(String.raw`https:\/\/www.royalmail.com\/track-your-item#\/tracking-results\/OJ000000014GB`, link)
+      .replace("<tr class='delivered' valign=top>", `${row('5th Mar 2026 04:30:00', 'RECEIVED INTO CUSTOMS', '432')}${row('4th Mar 2026 15:50:00', 'ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS', '204')}${
+        row('28th Feb 2026 13:50:00', 'IN TRANSIT', '106')}${row('28th Feb 2026 11:00:00', 'RECEIVED BY PARTNER CARRIER', '212')}<tr class='delivered' valign=top>`);
+    const spring = parseFic(partnerPage(String.raw`https:\/\/mailingtechnology.com\/tracking\/?tn=OJ000000014GB`), DELIVERED);
+    expect(spring.delivery_carrier).toBe('spring-gds');
+    const rows = (result: ReturnType<typeof parseFic>) => dateLocalClocks('fedex-international-connect', result).events!.slice(0, 4)
+      .map((event) => [event.time, event.time_zone_basis]);
+    expect(rows(spring)).toEqual([
+      ['2026-03-05T04:30:00-03:00', 'destination'],
+      ['2026-03-04T15:50:00-03:00', 'destination'],
+      ['2026-02-28T13:50:00+01:00', 'carrier'],
+      ['2026-02-28T11:00:00+01:00', 'carrier'],
+    ]);
+    // Another partner's rows keep the clock of the scans around them.
+    expect(rows(parseFic(partnerPage(String.raw`https:\/\/example.com\/OJ000000014GB`), DELIVERED))[2]).toEqual(['2026-02-28T13:50:00+00:00', 'neighbour']);
+  });
+
   it('reads the rows after the customs clearance of a parcel sent to its destination country on that country\'s clock', () => {
     const result = {
       status: 'delivered' as const,
@@ -113,47 +134,23 @@ describe('FedEx International Connect HTTP adapter', () => {
     ]);
   });
 
-  it('reads the rows of Canada Post\'s customs facility in UTC, and the shared dating leaves them so', () => {
-    const row = (clock: string, description: string, code: string) => `<tr  valign=top>\n\t<td>${clock}</td>\n`
-      + `\t<td><span class='description'>${description}</span></td>\n\t<td>${code}</td>\n\t<td>CANADA POST CORPORATION FACILITY, TORONTO-A</td>\n</tr>\n`;
+  it('reads the rows of Canada Post\'s customs facility and of the airport before it in UTC, and the shared dating leaves them so', () => {
+    const row = (clock: string, description: string, code: string, location = 'CANADA POST CORPORATION FACILITY, TORONTO-A') => `<tr  valign=top>\n\t<td>${clock}</td>\n`
+      + `\t<td><span class='description'>${description}</span></td>\n\t<td>${code}</td>\n\t<td>${location}</td>\n</tr>\n`;
     const value = page('in-transit').replace('<tr  valign=top>\n\t<td>20th Mar 2026 21:11:00</td>',
-      `${row('21st Mar 2026 01:37:00', 'RECEIVED INTO CUSTOMS', '432')}${row('21st Mar 2026 01:35:00', 'ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS', '204')}`
+      `${row('21st Mar 2026 01:37:00', 'RECEIVED INTO CUSTOMS', '432')}${row('21st Mar 2026 01:35:00', 'ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS', '204')}${
+        row('20th Mar 2026 22:34:00', 'ARRIVAL AT DESTINATION HUB', '247', 'MONTREAL / PIERRE ELLIOTT TRUDEAU INTERNATIONAL AIRPORT, MONTREAL')}`
       + '<tr  valign=top>\n\t<td>20th Mar 2026 21:11:00</td>');
     const result = parseFic(value, TRANSIT);
     expect(result).toMatchObject({ last_update: '2026-03-21T01:37:00Z' });
     expect(result).not.toHaveProperty('last_update_local');
     const dated = dateLocalClocks('fedex-international-connect', result, Date.parse('2026-03-21T04:10:00Z'));
-    expect(dated.events!.slice(0, 3).map((event) => [event.time, event.time_zone, event.time_zone_basis, event.local_time])).toEqual([
+    expect(dated.events!.slice(0, 4).map((event) => [event.time, event.time_zone, event.time_zone_basis, event.local_time])).toEqual([
       ['2026-03-21T01:37:00Z', 'UTC', 'carrier', undefined],
       ['2026-03-21T01:35:00Z', 'UTC', 'carrier', undefined],
+      ['2026-03-20T22:34:00Z', 'UTC', 'carrier', undefined],
       ['2026-03-20T21:11:00+09:00', 'Asia/Seoul', 'place', '2026-03-20T21:11:00'],
     ]);
-  });
-
-  it('keeps the place\'s clock of an arrival at the destination hub posted up to half an hour ahead, and of no other row', () => {
-    const readAt = Date.parse('2026-12-21T03:16:00Z');
-    const result = {
-      status: 'in_transit' as const,
-      events: [
-        // Montreal's 22:34 is 03:34Z, 18 minutes after the read; 23:00 there would be 44 minutes after it.
-        { local_time: '2026-12-20T23:00:00', description: 'ARRIVAL AT DESTINATION HUB', location: 'MONTREAL / PIERRE ELLIOTT TRUDEAU' },
-        { local_time: '2026-12-20T22:34:00', description: 'ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS', location: 'MONTREAL / PIERRE ELLIOTT TRUDEAU' },
-        { local_time: '2026-12-20T22:34:00', description: 'ARRIVAL AT DESTINATION HUB', location: 'MONTREAL / PIERRE ELLIOTT TRUDEAU' },
-        { local_time: '2026-12-20T10:35:00', description: 'IN TRANSIT - HUB SCAN', location: 'NEWARK' },
-      ],
-    };
-    const posted = datePostedArrivals(result, readAt);
-    expect(posted.events!.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
-      [undefined, undefined, undefined],
-      [undefined, undefined, undefined],
-      ['2026-12-20T22:34:00-05:00', 'America/Toronto', 'place'],
-      [undefined, undefined, undefined],
-    ]);
-    // The shared dating then dates the rest with its own limit: the customs row ahead of the read keeps its wall clock.
-    expect(dateLocalClocks('fedex-international-connect', posted, readAt).events!.map((event) => event.time)).toEqual([
-      undefined, undefined, '2026-12-20T22:34:00-05:00', '2026-12-20T10:35:00-05:00',
-    ]);
-    expect(datePostedArrivals({ ...result, events: result.events.slice(3) }, readAt)).toEqual({ ...result, events: result.events.slice(3) });
   });
 
   it('names Canada Post by its details link for another post\'s number, which its tracker follows too', () => {

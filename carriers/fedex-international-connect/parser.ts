@@ -26,17 +26,21 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 // "22nd Nov 2025 15:10:00", on the clock of the place that scanned it.
 const CLOCK = /^(\d{1,2})(?:st|nd|rd|th) ([A-Za-z]{3}) (\d{4}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 const HANDOVER = /^RECEIVED BY PARTNER CARRIER$/i;
+// Spring is PostNL's service abroad: its rows are PostNL's scans in the Netherlands until the parcel lands.
+const DUTCH_PARTNER = 'spring-gds';
+const DUTCH_CLOCK = 'Europe/Amsterdam';
 // "ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS": an arrival, or goods from outside the Union shown to customs.
 const ARRIVED_IN_COUNTRY = '204';
 const EUROPEAN_UNION: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
   'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
-// Canada Post's customs facility, where FIC presents the parcel to Canadian customs: "CANADA POST CORPORATION
-// FACILITY, TORONTO-A". Its rows come in UTC. Providers listed them before Toronto's clock reached them, and they
-// match Canada Post's own scans of the parcel only in UTC.
-const CANADIAN_CUSTOMS = /^CANADA POST CORPORATION FACILITY\b/i;
+// Canada Post's customs facility, where FIC presents the parcel to Canadian customs, "CANADA POST CORPORATION
+// FACILITY, TORONTO-A", and the airport it lands at before, "MONTREAL / PIERRE ELLIOTT TRUDEAU INTERNATIONAL
+// AIRPORT". Their rows come in UTC. FIC and providers listed them before the town's clock reached them, and the
+// facility's match Canada Post's own scans of the parcel only in UTC.
+const CANADIAN_ENTRY = /^(?:CANADA POST CORPORATION FACILITY\b|MONTREAL \/ PIERRE ELLIOTT TRUDEAU\b)/i;
 
-/** Whether an FIC scan's place is Canada Post's facility, whose rows FIC gives in UTC. */
-export const ficUtcPlace = (location: string): boolean => CANADIAN_CUSTOMS.test(location.trim());
+/** Whether an FIC scan's place is one whose rows FIC gives in UTC: Canada Post's facility or Montreal's airport. */
+export const ficUtcPlace = (location: string): boolean => CANADIAN_ENTRY.test(location.trim());
 
 /** An FIC tracking number, the one recognition asks about. */
 export function normalizeFicNumber(raw: string): string {
@@ -70,17 +74,22 @@ function wallClock(value: string): string {
  * Dutch post's scans for Hungary came on Central European summer time, and the
  * London time of FIC's British hub before them put them an hour late. They are
  * read in the destination's zone when it keeps one clock, and otherwise stay
- * local.
+ * local. Spring's are on PostNL's clock up to the arrival in the country, where
+ * Spring's own page has the same scans.
  */
-function partnerClocks(events: CarrierEvent[], destination: string | null): CarrierEvent[] {
+function partnerClocks(events: CarrierEvent[], destination: string | null, partnerId: string | undefined): CarrierEvent[] {
   const zone = countryTimeZone(destination);
-  const handover = events.filter((event) => HANDOVER.test(event.description!))
+  const first = (scan: (event: CarrierEvent) => boolean) => events.filter(scan)
     .map((event) => event.local_time ?? event.time!.slice(0, 19)).sort()[0];
-  if (!zone || !handover) return events;
+  const handover = first((event) => HANDOVER.test(event.description!));
+  if (!handover) return events;
+  const landed = first((event) => event.provider_code === ARRIVED_IN_COUNTRY);
   return events.map((event) => {
     if (event.location || event.local_time! < handover) return event;
-    const time = firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toISO({ suppressMilliseconds: true });
-    return time ? { ...event, time, time_zone: zone, time_zone_basis: 'destination' } : event;
+    const dutch = partnerId === DUTCH_PARTNER && (!landed || event.local_time! < landed);
+    const kept = dutch ? DUTCH_CLOCK : zone;
+    const time = kept && firstOccurrence(DateTime.fromISO(event.local_time!, { zone: kept })).toISO({ suppressMilliseconds: true });
+    return time ? { ...event, time, time_zone: kept, time_zone_basis: dutch ? 'carrier' : 'destination' } : event;
   });
 }
 
@@ -191,13 +200,13 @@ export function parseFic(html: string, raw: string): CarrierResult {
   });
   if (!parsed.length) throw new NoHistoryError(PROVIDER);
   const country = countryCode(clean(fields.get('Destination')?.text() ?? '', 60));
+  const delivery = partner(fields);
   // The number's two letters are the country the shipper sends from.
-  const events = partnerClocks(arrivalsInsideUnion(parsed, fic.slice(7, 9), country), country);
+  const events = partnerClocks(arrivalsInsideUnion(parsed, fic.slice(7, 9), country), country, delivery.delivery_carrier);
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const service = clean(fields.get('Service')?.text() ?? '', 80);
   const weight = /^(\d{1,4}(?:\.\d{1,3})?) kg$/i.exec(clean(fields.get('Weight')?.text() ?? '', 20))?.[1];
-  const delivery = partner(fields);
   const international = field('Tracking Number').toUpperCase();
   const sender = shipper(events);
   return {
