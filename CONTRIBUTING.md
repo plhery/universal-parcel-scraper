@@ -39,8 +39,8 @@ npm run build
 npm run test:package     # packs the tarball, installs it and imports every entry point
 ```
 
-`npm test` and `npm run test:scripts` run at most four test files at once, so several checkouts
-can test side by side. `--maxWorkers` changes it for one `npm test`.
+`npm test` runs at most four test files at once, so several checkouts can test side by side.
+`--maxWorkers` changes it for one run. `npm run test:scripts` runs eight, which mostly wait.
 
 Test files share the modules their worker has loaded, since many of them load every adapter. A test
 therefore leaves things as it found them: `testing/worker/setup.ts` puts back timers, spies and stubbed
