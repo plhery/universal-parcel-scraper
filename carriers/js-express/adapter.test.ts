@@ -1493,6 +1493,14 @@ describe('JS Express tracking adapter', () => {
     expect(at('', { country: 'BE' })).toBeUndefined();
     expect(at('', { country: 'NL', city: 'Sample Town' })).toBeUndefined();
     expect(at('', {})).toBeUndefined();
+    // The sorting at origin states no country and is China's; to a parcel for China it is the destination's.
+    const sorting = (status: string, country: string, fields: Record<string, string> = {}) => parseJsExpress(waybill([
+      { ...row('2026-12-06 03:14:00', '', status), timeZone: '+08:00', code: 'OIT', ...fields } as Row], { country }), DELIVERED).events?.[0]?.location;
+    expect(['Domestic sorting has begun', 'Domestic sorting is in progress', 'Domestic sorting is complete.'].map((status) => sorting(status, 'Netherlands')))
+      .toEqual(['China', 'China', 'China']);
+    expect(sorting('Domestic sorting has begun', 'China')).toBeUndefined();
+    expect(sorting('Domestic sorting has begun', 'Netherlands', { country: 'NL' })).toBeUndefined();
+    expect(sorting('Arrive at transit center', 'Netherlands')).toBeUndefined();
     // SwiftX's delivery names the recipient's door in place of a town.
     expect(at('Delivery Location', { country: 'US' })).toBeUndefined();
   });

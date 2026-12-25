@@ -160,14 +160,19 @@ function wallClock(stamp: string): string {
 
 // Hong Kong as JS Express's rows without an address name it: China's town "xianggang", in the province "香港".
 const HONG_KONG = /^(?:xianggang|香港)$/i;
+// The sorting at origin as JS Express words it on a row that states no country: the scans around it are in China.
+const ORIGIN_SORTING = /^Domestic sorting (?:has begun|is in progress|is complete)\b/i;
 
 /**
  * The place of a row without an address: the town and country the reply gives beside it, as JS Express's own rows
  * at origin have them ("Quanzhou", CN), or China alone. The province is left out: it can be the wrong one, as
- * Guangzhou for Dongguan. A row of the destination's country names no town but the parcel's own.
+ * Guangzhou for Dongguan. A row of the destination's country names no town but the parcel's own. "Domestic sorting"
+ * is China's, which a reader abroad would take for their own country's.
  */
-function statedTown(city: string, state: string, stated: string | null, destination: string | null): string {
-  if (!stated || stated === destination) return '';
+function statedTown({ city, state, country: stated, description }: { city: string; state: string; country: string | null; description: string },
+  destination: string | null): string {
+  if (!stated) return destination !== 'CN' && ORIGIN_SORTING.test(description) ? 'China' : '';
+  if (stated === destination) return '';
   if (stated === 'CN' && [city, state].some((name) => HONG_KONG.test(name))) return 'Hong Kong';
   // A town in one case, or in two words run together, as "chengdu" and "GuangZhou".
   if (/\p{L}/u.test(city)) return `${/^[a-z]+$/i.test(city) ? city[0]!.toUpperCase() + city.slice(1).toLowerCase() : city}, ${stated}`;
@@ -576,7 +581,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     // depot rather than its code. The destination's code alone is none: the destination courier's waybill, made in
     // China, gives it as its address. SwiftX's "Delivery Location" names none either.
     const shown = J_AND_T_GERMANY_DEPOT.test(location) ? depots.get(location.toUpperCase())
-      : location ? (placeless || SWIFTX_DOOR.test(location) ? '' : location) : statedTown(scan.city, scan.state, scan.country, country);
+      : location ? (placeless || SWIFTX_DOOR.test(location) ? '' : location) : statedTown(scan, country);
     const event: CarrierEvent = {
       // A clock at midnight to the second is a day the tracker had no hour for.
       ...(time ? { time } : { local_time: local.endsWith('T00:00:00') ? local.slice(0, 10) : local }),
