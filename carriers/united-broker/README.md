@@ -4,15 +4,13 @@ United Broker parcels use enabled universal providers. There is no dedicated ada
 
 United Broker was a Copenhagen platform for booking and paying for shipments. Its site no longer answers.
 
-ParcelsApp lists it as United Broker.
-
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+The page known for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
 
 ## Testing
 

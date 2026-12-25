@@ -2,7 +2,7 @@
 
 airBaltic Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-airBaltic Cargo is the cargo service of the Latvian airline airBaltic, shipping cargo worldwide, per its page at www.airbaltic.com/en/cargo. Parcels App and Track123 list it as Air Baltic Cargo.
+airBaltic Cargo is the cargo service of the Latvian airline airBaltic, shipping cargo worldwide, per its page at www.airbaltic.com/en/cargo. Track123 lists it as Air Baltic Cargo.
 
 ## Numbers
 

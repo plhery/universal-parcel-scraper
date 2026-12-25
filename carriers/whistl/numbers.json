@@ -147,40 +147,6 @@
         ]
       },
       "note": "Looked up on Whistl's own tracker, as an archived address shows; the shape is an Evri parcel barcode, so Whistl may have handed it over."
-    },
-    {
-      "number": "L11324110MBJ108284",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://parcelsapp.com/en/carriers/whistl",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
-      },
-      "note": "ParcelsApp's Whistl page prints it as a Whistl tracking number; it is not described as a live shipment."
-    },
-    {
-      "number": "011B004A41000415204001",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://parcelsapp.com/en/carriers/whistl",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
-      },
-      "note": "ParcelsApp's Whistl page prints it as a Whistl tracking number; it is not described as a live shipment."
     }
   ]
 }

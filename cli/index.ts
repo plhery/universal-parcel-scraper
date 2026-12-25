@@ -21,8 +21,8 @@ const help = `Universal Parcel Scraper
   parcel-scraper devtools-browser
 
 SCRAPER_PROVIDERS selects comma-separated providers; default: UPU. --source asks one alone,
-without the carrier: Ship24, ParcelsApp, 17TRACK, Ordertracker (the --carrier's feeds),
-Postal Ninja, Track718 (Juxi only), Track123 (the --carrier's courier page) or UPU.
+without the carrier: Ship24, 17TRACK, Ordertracker (the --carrier's feeds), Postal Ninja,
+Track718 (Juxi only), Track123 (the --carrier's courier page) or UPU.
 FLARESOLVERR_URL and TRACKING_CHROMIUM_PATH enable browser transports; TRACKING_CHROMIUM_CDP_URL
 connects to a Chromium that runs elsewhere instead of launching one.
 SCRAPER_USER_AGENT replaces the client name adapters send to carriers.

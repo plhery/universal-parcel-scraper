@@ -26,9 +26,8 @@ lookup.
   may know other numbers than its waybills, so it asks any number of six to forty letters and digits with a digit.
 - A scan keeps its wall clock. Some tenants of the platform state China's offset on scans abroad
   too, so this tenant's offsets are not trusted. The forwarder's own scan at its warehouse in the US
-  ("Shipment Arrived at Facility") is on China's clock: ParcelsApp relays it at its UTC digits, and on
-  the warehouse's clock it would come after ParcelsApp listed it. The delivering network's scans are on
-  their place's clock.
+  ("Shipment Arrived at Facility") is on China's clock: on the warehouse's it would come after the
+  lookup that found it. The delivering network's scans are on their place's clock.
 - `channel_hawbcode` is given as the delivering network's number, without naming the network.
 - `signatory_name` is `signed_by` once the parcel is delivered. The merchant's reference and the
   proof of delivery are never read; places keep their postcodes.

@@ -91,7 +91,7 @@ function labeledDigits(value: unknown, maxLength: number): DateTime | null {
 
 /**
  * Wall-clock times a provider labels as UTC (or with an offset of its own)
- * although they are the scan's local time: ParcelsApp and PostNL do this. The
+ * although they are the scan's local time, as PostNL does. The
  * digits of the labeled instant, read in UTC, are re-read in `zone`.
  * Offset-less values are read in `zone` directly.
  */

@@ -1,17 +1,15 @@
 # Muser International Logistics
 
 Muser (Shenzhen Muser International Logistics) is a Shenzhen cross-border forwarder.
-[17TRACK](https://www.17track.net/en/carriers/muser) and
-[ParcelsApp](https://parcelsapp.com/en/carriers/muser-cn) list it, with www.muserxm.com as its site.
-The adapter reads its tracker's own lookup for numbers of MS, fourteen digits and YD.
+[17TRACK](https://www.17track.net/en/carriers/muser) lists it, with www.muserxm.com as its site. The
+adapter reads its tracker's own lookup for numbers of MS, fourteen digits and YD.
 
 ## How it works
 
-1. `direct`: ParcelsApp hands Muser parcels to `http://msgyl.rtb56.com/track_query.aspx`, a tenant
-   of the rtb56 platform, which answers the platform's `GET /webservice/Service.ashx` lookup
-   without a cookie, account or CAPTCHA. The adapter sends the same request as
-   [YYpost's](../yypost/README.md), through the module the platform's adapters share. The host
-   answers plain HTTP only.
+1. `direct`: Muser's tracker is `http://msgyl.rtb56.com/track_query.aspx`, a tenant of the rtb56
+   platform, which answers the platform's `GET /webservice/Service.ashx` lookup without a cookie,
+   account or CAPTCHA. The adapter sends the same request as [YYpost's](../yypost/README.md),
+   through the module the platform's adapters share. The host answers plain HTTP only.
 2. `retry`: one more read when the first fails to connect or hangs. The first gets half of the
    budget.
 

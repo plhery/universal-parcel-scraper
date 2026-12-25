@@ -2,7 +2,7 @@
 
 Xuansi parcels use enabled universal providers. There is no dedicated adapter.
 
-Xuansi (广州炫思速运国际物流有限公司) is a cross-border logistics company in Baiyun, Guangzhou. 17TRACK, ParcelsApp and Track123 list it as XUANSI, with its site, www.xuansiexpress.com.
+Xuansi (广州炫思速运国际物流有限公司) is a cross-border logistics company in Baiyun, Guangzhou. 17TRACK and Track123 list it as XUANSI, with its site, www.xuansiexpress.com.
 
 ## Numbers
 

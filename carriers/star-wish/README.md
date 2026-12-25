@@ -2,7 +2,7 @@
 
 StarWish parcels use enabled universal providers. There is no dedicated adapter.
 
-StarWish (深圳市星希望供应链有限公司) is a Shenzhen forwarder with teams in Hong Kong and the United States, selling small-parcel lines to the United States, including channels for TikTok Shop and Temu sellers, with USPS delivering at the end. 17TRACK, AfterShip, Ship24 and Track123 list it as Star-Wish, TrackingMore as StarWish and ParcelsApp as Star Wish, with its site, www.star-wish.cn.
+StarWish (深圳市星希望供应链有限公司) is a Shenzhen forwarder with teams in Hong Kong and the United States, selling small-parcel lines to the United States, including channels for TikTok Shop and Temu sellers, with USPS delivering at the end. 17TRACK, AfterShip, Ship24 and Track123 list it as Star-Wish and TrackingMore as StarWish, with its site, www.star-wish.cn.
 
 ## Numbers
 

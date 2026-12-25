@@ -2,7 +2,7 @@
 
 QYSC parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24 and Track123 list it as QYSC.
+Ship24 and Track123 list it as QYSC.
 
 ## Numbers
 

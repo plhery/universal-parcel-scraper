@@ -97,9 +97,8 @@ them, so that shape only suggests Paack as well.
   their code as the provider code.
   `additionalDeliveryAttemptScheduled` follows it and stays a failed attempt, so the stage does
   not fall back to registered while the new attempt waits. Written at the failed attempt's
-  instant, it is part of that step and left out; so is ParcelsApp's "We scheduled a new delivery
-  attempt." beside the failure it relays. `driverAssigned` reads "Courier
-  assigned", once per run. `inProgress`, "being processed by Paack", is in transit.
+  instant, it is part of that step and left out. `driverAssigned` reads "Courier assigned", once per
+  run. `inProgress`, "being processed by Paack", is in transit.
 - Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
   `appointmentScheduled`, `integrationError`) as its registration, so it is read by its place.
   From the first courier run or failed attempt on, the run brought no delivery: it reads
@@ -123,9 +122,8 @@ them, so that shape only suggests Paack as well.
   that seems wrong and cash on delivery not paid are failed attempts, since the page promises
   another. `integrationError` is a delivery slot Paack corrected, not a failure. Unknown identifiers read "Shipment update" with no stage, so they are no step, and
   keep the identifier as the provider code so the next one can be mapped.
-- Aggregators relay the page's English labels instead of identifiers, or ParcelsApp's French
-  ones for a French lookup. `paackScan` maps those exact labels, accents dropped, and stores
-  the same wording as the direct lookup.
+- Aggregators relay the page's labels instead of identifiers, in English or in French. `paackScan`
+  maps those exact labels, accents dropped, and stores the same wording as the direct lookup.
 - Event times are parsed locally, not with `core/time`: the loader mixes epoch seconds,
   epoch milliseconds and ISO strings with offsets in one field, and the result keeps
   millisecond precision.

@@ -2,7 +2,7 @@
 
 CRED parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp and TrackingMore list it as CRED.
+17TRACK and TrackingMore list it as CRED.
 
 ## Numbers
 

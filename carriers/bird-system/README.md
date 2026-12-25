@@ -2,7 +2,7 @@
 
 Bird System parcels use enabled universal providers. There is no dedicated adapter.
 
-Bird System (飞鸟国际) runs overseas warehouses in the UK, the US and France, with UK air, sea and road freight, per its site, www.birdsystemgroup.com. 17TRACK, ParcelsApp and Track123 list it as Bird System, with its site.
+Bird System (飞鸟国际) runs overseas warehouses in the UK, the US and France, with UK air, sea and road freight, per its site, www.birdsystemgroup.com. 17TRACK and Track123 list it as Bird System, with its site.
 
 ## Numbers
 

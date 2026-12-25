@@ -2,7 +2,7 @@
 
 Park N Parcel parcels use enabled universal providers. There is no dedicated adapter.
 
-Park N Parcel is a Singapore delivery company that delivers parcels for shops and lets recipients collect them at its network of Parker pickup points. AfterShip and Track123 list it as Park N Parcel and ParcelsApp as Park and Parcel, with its site, www.parknparcel.com.sg.
+Park N Parcel is a Singapore delivery company that delivers parcels for shops and lets recipients collect them at its network of Parker pickup points. AfterShip and Track123 list it as Park N Parcel, with its site, www.parknparcel.com.sg.
 
 ## Numbers
 

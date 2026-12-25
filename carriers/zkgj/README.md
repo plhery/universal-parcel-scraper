@@ -2,7 +2,7 @@
 
 ZKGJ parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as ZKGJ.
+17TRACK lists it as ZKGJ.
 
 ## Numbers
 

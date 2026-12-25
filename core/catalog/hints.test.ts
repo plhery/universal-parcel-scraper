@@ -45,7 +45,7 @@ describe('brand networks', () => {
     // Providers name Colombia's post after the country, sometimes misspelt.
     expect(carrierIdFromName('Columbia Post')).toBe('4-72');
     expect(carrierIdFromName('Colombia Post')).toBe('4-72');
-    // ParcelsApp names South Africa's post after the country.
+    // A provider names South Africa's post after the country.
     expect(carrierIdFromName('South Africa Post Office')).toBe('south-african-post-office');
     // Universal providers name Z-Leading after its Chinese name.
     expect(carrierIdFromName('Zhongling')).toBe('z-leading');
@@ -53,12 +53,12 @@ describe('brand networks', () => {
     expect(carrierIdFromName('Jifan')).toBe('jifan');
     expect(carrierIdFromName('YBWL')).toBe('youbang-express');
     expect(carrierIdFromName('FASTBOX')).toBe('fastbox');
-    // ParcelsApp and Ship24 name North Macedonia's post as Macedonia Post.
+    // Providers name North Macedonia's post as Macedonia Post.
     expect(carrierIdFromName('Macedonia Post')).toBe('posta-north-macedonia');
-    // ParcelsApp names Chunghwa Post after both its names, and Slovak Post after the country.
+    // A provider names Chunghwa Post after both its names, and Slovak Post after the country.
     expect(carrierIdFromName('Taiwan Post - Chunghwa Post')).toBe('chunghwa-post');
     expect(carrierIdFromName('Slovakia Post')).toBe('slovenska-posta');
-    // ParcelsApp names MHI by its tracker, Mondial Relay's Spanish network by its shop
+    // A provider names MHI by its tracker, Mondial Relay's Spanish network by its shop
     // brand, and JD Logistics and Sky Express International by their other names.
     expect(carrierIdFromName('Trackmail')).toBe('mhi');
     expect(carrierIdFromName('Punto Pack')).toBe('mondial-relay');
@@ -389,7 +389,7 @@ describe('carrier names reported by universal providers', () => {
   it('reads FedEx International Connect by its name, its abbreviation and the Cross Border name P2P traded under, never its Plus service', () => {
     expect(carrierIdFromName('FedEx® International Connect (FIC)')).toBe('fedex-international-connect');
     expect(carrierIdFromName('FedEx International Connect')).toBe('fedex-international-connect');
-    // ParcelsApp files TrakPak as "FedEx Cross Border".
+    // A provider files TrakPak as "FedEx Cross Border".
     for (const name of ['FedEx Cross Border', 'FedEx® Cross Border (UK)']) expect(carrierIdFromName(name), name).toBe('fedex-international-connect');
     for (const name of ['FedEx International Connect Plus', 'FIC']) {
       expect(carrierIdFromName(name), name).not.toBe('fedex-international-connect');
@@ -440,7 +440,7 @@ describe('carrier names reported by universal providers', () => {
     expect(carrierIdFromName('myKN')).toBe('kuehne-nagel');
   });
 
-  it("reads ParcelsApp's names for MBE Italy, in English, and for Benben International, in capitals", () => {
+  it("reads a provider's names for MBE Italy, in English, and for Benben International, in capitals", () => {
     expect(carrierIdFromName('Mail Boxes Etc. Italy')).toBe('mbe-it');
     expect(carrierIdFromName('BENBEN')).toBe('benben');
   });
@@ -495,7 +495,7 @@ describe('zones implied by carrier names', () => {
   });
 
   it('lists the zones of a bare brand only when all of its carriers keep a local clock', () => {
-    // ParcelsApp reads brand-only scans in these zones. A catalog change here moves
+    // Providers' brand-only scans are read in these zones. A catalog change here moves
     // stored scan instants, and so event ids: plan a re-key before updating the sets.
     // London never shares the others' clock, so DPD's brand zone stays off whatever networks join.
     expect(new Set(brandTimeZones('DPD Group'))).toEqual(new Set(['Europe/Zurich', 'Europe/Paris', 'Europe/Berlin', 'Europe/Warsaw', 'Europe/London', 'Europe/Dublin', 'Africa/Johannesburg', 'Europe/Brussels', 'Europe/Amsterdam', 'Europe/Lisbon', 'Europe/Vienna', 'Europe/Bucharest', 'Europe/Budapest', 'Europe/Athens', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Europe/Moscow', 'Europe/Minsk', 'America/Argentina/Buenos_Aires']));

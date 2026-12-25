@@ -2,7 +2,7 @@
 
 ANA Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-ANA Cargo is the freight arm of All Nippon Airways, the Tokyo airline, carrying air cargo on its flights. parcelsapp and track123 list it as ANA Cargo All Nippon Airways, with its site, www.anacargo.jp.
+ANA Cargo is the freight arm of All Nippon Airways, the Tokyo airline, carrying air cargo on its flights. Track123 lists it as ANA Cargo All Nippon Airways, with its site, www.anacargo.jp.
 
 ## Numbers
 

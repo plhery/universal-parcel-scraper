@@ -80,7 +80,7 @@
           "asendia"
         ]
       },
-      "note": "Published eBay International Shipping number attributed to Asendia; A1 had no data for it on 2026-09-22. On 2026-09-30 ParcelsApp filed its Asendia scans under EasyShip on local clocks, matching Ship24's instants and Swiss Post's own scan when read in each place's zone."
+      "note": "Published eBay International Shipping number attributed to Asendia; A1 had no data for it on 2026-09-22."
     },
     {
       "number": "EEUS027988469JP0",
@@ -127,7 +127,7 @@
         "carrier": "swiss-post",
         "confidence": "high"
       },
-      "note": "Publicly reported Asendia USA shipment returned from Germany through Switzerland; detection selects Swiss Post. On 2026-09-30 ParcelsApp listed its Asendia USA scans in both countries at the UTC instants A1 returned."
+      "note": "Publicly reported Asendia USA shipment returned from Germany through Switzerland; detection selects Swiss Post."
     },
     {
       "number": "LS244428589CH",
@@ -174,7 +174,7 @@
         "carrier": "la-poste",
         "confidence": "high"
       },
-      "note": "Publicly reported Asendia USA shipment; detection selects La Poste / Colissimo. On 2026-09-30 ParcelsApp listed its Asendia USA scans at the UTC instants A1 returned."
+      "note": "Publicly reported Asendia USA shipment; detection selects La Poste / Colissimo."
     },
     {
       "number": "LN242142606US",

@@ -2,7 +2,7 @@
 
 Clevy Links parcels use enabled universal providers. There is no dedicated adapter.
 
-Clevy Links is a cross-border logistics company based in Shenzhen that collects e-commerce parcels from sellers in China and Europe and sends them by postal and express services with customs clearance. AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as Clevy Links, with its site, clevylinks.com.
+Clevy Links is a cross-border logistics company based in Shenzhen that collects e-commerce parcels from sellers in China and Europe and sends them by postal and express services with customs clearance. AfterShip, Ship24, Track123 and TrackingMore list it as Clevy Links, with its site, clevylinks.com.
 
 ## Numbers
 

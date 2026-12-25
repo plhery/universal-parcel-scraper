@@ -2,7 +2,7 @@
 
 ESE parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24 and Track123 list it as ESE.
+17TRACK, Ship24 and Track123 list it as ESE.
 
 ## Numbers
 

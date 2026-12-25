@@ -2,7 +2,7 @@
 
 Post Fiji parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as Fiji Post and Post Fiji.
+17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as Fiji Post and Post Fiji.
 
 ## Numbers
 

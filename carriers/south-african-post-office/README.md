@@ -26,9 +26,9 @@ lookup its tracking page makes.
   only the item number is read from it.
 - A scan's date and time are the office's wall clock to the minute, with no zone. Every scan is
   the Post Office's own, made in South Africa, which keeps one civil time all year, so the adapter
-  reads them on South Africa's clock. Royal Mail's tracker and ParcelsApp give an item's scans in
-  South Africa the same instants. The newest scan is the last update, and a delivered item's
-  delivery scan its delivery time.
+  reads them on South Africa's clock. Royal Mail's tracker gives an item's scans in South Africa the
+  same instants. The newest scan is the last update, and a delivered item's delivery scan its
+  delivery time.
 - The office that sent the notice to collect the item is its pickup point, and stays so for an
   item collected there.
 - The page lists some scans twice; the adapter keeps them once.

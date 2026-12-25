@@ -185,6 +185,6 @@ describe('FTD New Zealand eligibility', () => {
     expect(recognitionAskedCarriers(NUMBER, { countryHint: 'NZ' })).not.toContain('ftd-nz');
     expect(hasDirectHandoffAdapter('ftd-nz', NUMBER)).toBe(true);
     expect(hasDirectHandoffAdapter('ftd-nz', PARTNER)).toBe(false);
-    expect(universalPlan({ carriers: ['ftd-nz'], trackingNumber: NUMBER }).sources).toEqual(expect.arrayContaining(['ParcelsApp', 'Ship24', '17TRACK']));
+    expect(universalPlan({ carriers: ['ftd-nz'], trackingNumber: NUMBER }).sources).toEqual(expect.arrayContaining(['Ship24', '17TRACK']));
   });
 });

@@ -2,7 +2,7 @@
 
 Jiabeida parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as JBD and Jiabeida.
+17TRACK lists it as JBD and Jiabeida.
 
 ## Numbers
 

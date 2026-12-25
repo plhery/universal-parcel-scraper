@@ -2,7 +2,7 @@
 
 Connected Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-Connected Logistics is a Dutch parcel delivery company whose track-and-trace page asks for a shipment number and the digits of a postcode. ParcelsApp lists it as Connected Logistics, with its tracker at track.connected-logistics.nl.
+Connected Logistics is a Dutch parcel delivery company whose track-and-trace page asks for a shipment number and the digits of a postcode.
 
 ## Numbers
 

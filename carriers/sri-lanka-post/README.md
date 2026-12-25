@@ -29,8 +29,7 @@ bitmap font matcher can preserve its case and submit `barcode`, `input` and `Sub
 Its item-list form asks for the counter receipt's number and passcode instead. The Cash on
 Delivery tracker on bepost.lk needs no picture code, only the page's CSRF token, but holds only COD
 items, so its "No record found" says nothing about other mail. For mail abroad, Sri Lanka Post's
-site links UPU's Global Track & Trace and its PostMate app opens ParcelsApp, both universal
-providers here.
+site links UPU's Global Track & Trace, a universal provider here.
 
 ## Testing
 

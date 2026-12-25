@@ -2,7 +2,7 @@
 
 Air New Zealand Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air New Zealand Cargo is the cargo division of Air New Zealand, the country's flag carrier, based in Auckland. It sells cargo space on Air New Zealand flights. ParcelsApp lists it as Air New Zealand Cargo, with its site, www.airnewzealandcargo.com, and Track123 as 新西兰航空 (Air New Zealand).
+Air New Zealand Cargo is the cargo division of Air New Zealand, the country's flag carrier, based in Auckland. It sells cargo space on Air New Zealand flights. Track123 lists it as 新西兰航空 (Air New Zealand).
 
 ## Numbers
 

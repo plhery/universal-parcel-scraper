@@ -2,7 +2,7 @@
 
 Whizzar parcels use enabled universal providers. There is no dedicated adapter.
 
-Whizzar is a Milan delivery company that brings goods to homes with its own staff and runs groupage, full and part loads, and night and weekend deliveries across Italy. ParcelsApp lists it as Whizzar / QHD, with its site, www.whizzar.it.
+Whizzar is a Milan delivery company that brings goods to homes with its own staff and runs groupage, full and part loads, and night and weekend deliveries across Italy.
 
 ## Numbers
 

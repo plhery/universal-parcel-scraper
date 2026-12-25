@@ -2,7 +2,7 @@
 
 South African Airways Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-South African Airways Cargo is the freight arm of South African Airways, the Johannesburg national carrier. parcelsapp and track123 list it as South African Airways Cargo, with its site, www.flysaa.com.
+South African Airways Cargo is the freight arm of South African Airways, the Johannesburg national carrier. Track123 lists it as South African Airways Cargo, with its site, www.flysaa.com.
 
 ## Numbers
 

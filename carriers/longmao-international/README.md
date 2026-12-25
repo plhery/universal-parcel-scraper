@@ -38,7 +38,7 @@ A track without the partner's number is the tracker's answer for a waybill it do
 Its numbers have `LONGM`, ten digits and `YQ`: the ending and ten digits are those of the Chinese
 platform its peers' numbers share, and the five-letter prefix names the forwarder, as JS Express's
 `JSE` and FAR International's `FAR` do. Rule `longmao-international-1` claims that layout. No
-public page shows one; the sample is made up in the shape of a parcel the app tracked. ParcelsApp
+public page shows one; the sample is made up in the shape of a parcel the app tracked. A provider
 names the carrier Longmao International Logistics.
 
 ## Links

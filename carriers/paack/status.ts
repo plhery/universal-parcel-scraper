@@ -132,10 +132,10 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   ['inpaacksdistributioncentre', ACCEPTED], // scannedAtOrigin
   ['outfordelivery', OUT_FOR_DELIVERY], // inDelivery
   ['delivered', DELIVERED], // delivered
-  // ParcelsApp's words for two of Paack's steps: driverAssigned, at each round, and inProgress.
+  // A provider's words for two of Paack's steps: driverAssigned, at each round, and inProgress.
   ['driverassigned', COURIER_ASSIGNED],
   ['inprogress', IN_TRANSIT],
-  // ParcelsApp's words for additionalDeliveryAttemptScheduled.
+  // A provider's words for additionalDeliveryAttemptScheduled.
   ['wescheduledanewdeliveryattempt', NEW_ATTEMPT],
   // The failures, and the PaackGo Point's steps.
   ['customerabsent', withReason(DELIVERY_ISSUE, REASONS.get('absent'))],
@@ -147,7 +147,7 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   ['faileddeliveryattempt', DELIVERY_ISSUE], // attemptedOther
   ['hasbeenrescheduled', DELIVERY_ISSUE], // logisticIssueOpen
   ['atpaackgopoint', READY_FOR_PICKUP], // droppedInPudo
-  // The French labels ParcelsApp relays for a French lookup, accents dropped.
+  // The French labels a provider relays for a French lookup, accents dropped.
   ['detailsdelacommanderecus', REGISTERED], // manifested
   ['danslecentrededistributiondepaack', ACCEPTED], // scannedAtOrigin
   ['encoursdelivraison', OUT_FOR_DELIVERY], // inDelivery
@@ -172,12 +172,10 @@ function labelKey(label: string): string {
 
 /**
  * The stage and stored wording of a Paack timeline label an aggregator relays.
- * The new attempt is written at the instant of the failed attempt it follows,
- * and is part of that step.
  */
-export function paackScan(label: string): { stage: Stage; wording: string; partOf?: Stage } | undefined {
+export function paackScan(label: string): { stage: Stage; wording: string } | undefined {
   const entry = RELAYED.get(labelKey(label));
-  return entry && { stage: entry.stage, wording: entry.description, ...(entry === NEW_ATTEMPT ? { partOf: entry.stage } : {}) };
+  return entry && { stage: entry.stage, wording: entry.description };
 }
 
 /** The stage of a step, and its wording with the reason or the place its label gives. */

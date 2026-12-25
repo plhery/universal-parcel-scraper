@@ -32,8 +32,8 @@ through the lookup its tracker page makes.
 - A scan's location is a country code with the offset of its clock, as `CA (UTC-4)`. The scan's
   date and minute are read with that offset, unless the country keeps one zone whose clock had
   another offset then, and the location keeps the code. Hub and flight scans name no place and
-  keep their wall clock in `local_time`. ParcelsApp keeps these places, and its copies are read
-  the same way ([clock.ts](clock.ts)).
+  keep their wall clock in `local_time`. A provider's copies that keep these places are read the
+  same way ([clock.ts](clock.ts)).
 - Scans carry their status and a description that repeats it; a description that says more is
   added after the status, or stands alone when it opens with it. A signatory clause and a phone
   number stay. The statuses stage the scans. The former tracking API gave each a code; the current reply has none.

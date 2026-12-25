@@ -1,7 +1,7 @@
 /**
  * The browser capture the two TRAWL-backed providers share.
  *
- * ParcelsApp and 17TRACK both render their history from an in-page API call,
+ * 17TRACK and Postal Ninja both render their history from an in-page API call,
  * so the browser service loads the public tracking page and hands back the
  * responses it saw for that one API URL. This module performs that call,
  * yields the readable bodies newest first, and turns the service's own answers

@@ -35,16 +35,14 @@ Universal providers relay Juxi's rows with Beijing's clock. Its own rows, in Chi
 place, with a place named by a region's and a country's codes, or at the destination's airport
 and customs placed by the country's code alone, are on that clock. The scans
 of the carrier that delivers abroad, which Juxi relays at each facility's wall clock, are read
-on their place's clock by the
-[17TRACK](../../providers/seventeentrack/README.md) and
-[ParcelsApp](../../providers/parcelsapp/README.md) adapters
+on their place's clock by the [17TRACK](../../providers/seventeentrack/README.md) adapter
 ([clock.ts](clock.ts)). A delivery with no place is the delivering carrier's, since Juxi delivers
 nothing abroad, and takes the destination's clock where that country keeps one. So does the
 delivering carrier's announcement that the parcel will be handed over to it. "Customs Clearance
-Completed" at Kennedy, on the line to Canada, is on UTC, as [OCK's](../ock-cn/README.md) is.
-Some 17TRACK histories also relay the delivering carrier's own feed: rows without the Chinese copy
-Juxi writes after the rows it keys in, placed by a town, a state's code and a ZIP code. Those come
-at their instant under Beijing's offset, and keep it.
+Completed" at Kennedy, on the line to Canada, is on UTC, as [OCK's](../ock-cn/README.md) is. Some
+17TRACK histories also relay the delivering carrier's own feed: rows without the Chinese copy Juxi
+writes after the rows it keys in, placed by a town, a state's code and a ZIP code. Those come at
+their instant under Beijing's offset, and keep it.
 
 ## Links
 

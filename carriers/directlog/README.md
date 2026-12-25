@@ -2,7 +2,7 @@
 
 Directlog parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp and Ship24 list it as Directlog, Americanas Entrega and Direct Log.
+17TRACK, AfterShip and Ship24 list it as Directlog, Americanas Entrega and Direct Log.
 
 ## Numbers
 

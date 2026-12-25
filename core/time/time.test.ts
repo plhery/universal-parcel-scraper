@@ -58,7 +58,7 @@ describe('time policies', () => {
     expect(mislabeledLocalTime('2026-06-10T09:15:00Z', 'Europe/Zurich')).toEqual({
       iso: '2026-06-10T09:15:00+02:00', timestamp: Date.parse('2026-06-10T07:15:00Z'),
     });
-    // ParcelsApp: the same local clock re-labeled "+00:00" or shifted into "+02:00".
+    // Another provider: the same local clock re-labeled "+00:00" or shifted into "+02:00".
     expect(mislabeledLocalTime('2026-06-10T14:05:00+00:00', 'Europe/Zurich')?.iso).toBe('2026-06-10T14:05:00+02:00');
     expect(mislabeledLocalTime('2026-06-10T13:30:00+02:00', 'Europe/Zurich')?.iso).toBe('2026-06-10T11:30:00+02:00');
     expect(mislabeledLocalTime('2026-01-15T09:30:00', 'Asia/Kolkata')?.iso).toBe('2026-01-15T09:30:00+05:30');

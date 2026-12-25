@@ -2,7 +2,7 @@
 
 Uniserve parcels use enabled universal providers. There is no dedicated adapter.
 
-Uniserve is a British freight forwarder whose Dutch unit, Uniserve Netherlands, is the former OTX Logistics B.V., with a distribution centre near Schiphol Airport. ParcelsApp lists it as OTX Logistics, with its old site, www.otxlogistics.com, which now opens Uniserve's rebrand notice.
+Uniserve is a British freight forwarder whose Dutch unit, Uniserve Netherlands, is the former OTX Logistics B.V., with a distribution centre near Schiphol Airport.
 
 ## Numbers
 

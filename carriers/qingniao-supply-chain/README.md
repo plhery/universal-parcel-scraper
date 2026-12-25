@@ -2,7 +2,7 @@
 
 Qingniao Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
 
-Qingniao Supply Chain (浙江青鸟供应链管理有限公司) is a Zhejiang forwarder whose main business is global small parcels, with US and Mexico DDP lines and European small-parcel lines, per its site, www.shop-qn.com. 17TRACK, ParcelsApp, Track123 and TrackingMore list it as Bluebird, with its site.
+Qingniao Supply Chain (浙江青鸟供应链管理有限公司) is a Zhejiang forwarder whose main business is global small parcels, with US and Mexico DDP lines and European small-parcel lines, per its site, www.shop-qn.com. 17TRACK, Track123 and TrackingMore list it as Bluebird, with its site.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 BoxFleet parcels use enabled universal providers. There is no dedicated adapter.
 
-BoxFleet is an international courier, air and sea freight company with customs clearance and last-mile delivery across Pakistan, Canada, the USA, the UK and the UAE. ParcelsApp lists it as Boxfleet, with its site, boxfleet.ca, which now redirects to boxfleet.com.
+BoxFleet is an international courier, air and sea freight company with customs clearance and last-mile delivery across Pakistan, Canada, the USA, the UK and the UAE.
 
 ## Numbers
 

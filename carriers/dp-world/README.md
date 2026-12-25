@@ -2,7 +2,7 @@
 
 DP World parcels use enabled universal providers. There is no dedicated adapter.
 
-DP World is a port operator and logistics company based in Dubai; its logistics arm, which took in the contract logistics company syncreon, forwards freight by sea, air and road. 17TRACK, AfterShip and ParcelsApp list it as DP World, DP World Logistics and syncreon, with its site, www.dpworld.com.
+DP World is a port operator and logistics company based in Dubai; its logistics arm, which took in the contract logistics company syncreon, forwards freight by sea, air and road. 17TRACK and AfterShip list it as DP World, DP World Logistics and syncreon, with its site, www.dpworld.com.
 
 ## Numbers
 

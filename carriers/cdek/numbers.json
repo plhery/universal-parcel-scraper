@@ -341,37 +341,6 @@
       "note": "A review on crmindex.ru's CDEK page gives it as the CDEK waybill of an AliExpress parcel."
     },
     {
-      "number": "1153800108",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://parcelsapp.com/carriers/cdek",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dhl",
-          "mondial-relay",
-          "relais-colis",
-          "estafeta",
-          "packeta",
-          "bosta",
-          "box-now",
-          "cargus",
-          "dhl-ecommerce-es",
-          "dhl-freight",
-          "dpd-ie",
-          "dpd-uk"
-        ]
-      },
-      "note": "ParcelsApp's CDEK page gives it as an example of a ten-digit CDEK tracking number; it is not described as a live shipment."
-    },
-    {
       "number": "1458812484",
       "role": "shipment",
       "evidence": "public_shipment_report",

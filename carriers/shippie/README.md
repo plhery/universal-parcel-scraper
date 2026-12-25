@@ -2,7 +2,7 @@
 
 Shippie parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp and TrackingMore list it as Shippie.
+AfterShip and TrackingMore list it as Shippie.
 
 ## Numbers
 

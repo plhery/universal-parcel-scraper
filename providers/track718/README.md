@@ -18,7 +18,7 @@ report no available history. A challenge, rate limit, busy service or unfinished
 a failure; the last two are inconclusive with the reasons `provider_busy` and `lookup_pending`. Explicit scan offsets are preserved; clocks without an offset stay local and do
 not acquire the carrier's default zone. An undated history can therefore need another provider.
 
-The provider plan leaves Track718 out: ParcelsApp and 17TRACK answer for most Juxi parcels,
+The provider plan leaves Track718 out: 17TRACK answers for most Juxi parcels,
 and Track718 found none of them ([COVERAGE.md](../COVERAGE.md)). It answers only a request
 that names it, with Track718 enabled by the consumer.
 

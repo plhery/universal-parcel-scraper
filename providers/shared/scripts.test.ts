@@ -44,8 +44,8 @@ describe('provider copies of a one-batch script', () => {
     expect(withoutScriptCopies(handed, '17TRACK').events!.map((event) => event.description)).toEqual(['Delivered', 'Order information received']);
     // Rows without a carrier's name are the parcel's carrier's, unless the provider names several.
     const unnamed = relayed({ discovered_carrier: 'gzyl', events: relayed().events!.map((event) => ({ ...event, reporting_carrier: undefined })) });
-    expect(withoutScriptCopies(unnamed, 'ParcelsApp').events).toHaveLength(1);
-    expect(withoutScriptCopies({ ...unnamed, reported_carriers: ['GZYL', 'Swiss Post'] }, 'ParcelsApp').events).toHaveLength(3);
+    expect(withoutScriptCopies(unnamed, 'Ship24').events).toHaveLength(1);
+    expect(withoutScriptCopies({ ...unnamed, reported_carriers: ['GZYL', 'Swiss Post'] }, 'Ship24').events).toHaveLength(3);
     // Another carrier's answer is untouched.
     const other = relayed({ events: relayed().events!.map((event) => ({ ...event, reporting_carrier: 'Swiss Post' })) });
     expect(withoutScriptCopies(other, '17TRACK')).toBe(other);

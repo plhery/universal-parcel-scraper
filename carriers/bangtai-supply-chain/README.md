@@ -2,7 +2,7 @@
 
 Bangtai Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
 
-Bangtai Supply Chain (深圳邦太供应链管理有限公司) is a Shenzhen forwarder that ships parcels from China abroad. ParcelsApp lists it as Fafalux, with its site, www.fafalux56.com.
+Bangtai Supply Chain (深圳邦太供应链管理有限公司) is a Shenzhen forwarder that ships parcels from China abroad.
 
 ## Numbers
 

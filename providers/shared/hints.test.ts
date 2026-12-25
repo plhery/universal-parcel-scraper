@@ -55,11 +55,11 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['DPD Group', 'DPD Group ', 7, null], '06080000000002').discovered_carrier).toBe('dpd');
     // 17TRACK's country for a DPD parcel can be another network's: recognition names it.
     expect(universalCarrierHints(['DPD (BE)'], '06080000000002').discovered_carrier).toBeUndefined();
-    // ParcelsApp's short name for CN Express.
+    // A provider's short name for CN Express.
     expect(universalCarrierHints(['CN Express Intl'], 'CN991231999999')).toEqual({
       reported_carriers: ['CN Express Intl'], discovered_carrier: 'cn-express-za',
     });
-    // ParcelsApp's slug for YITU, named beside YWE, the carrier YITU hands the parcel to.
+    // A provider's slug for YITU, named beside YWE, the carrier YITU hands the parcel to.
     expect(universalCarrierHints(['ytgyl-cn', 'YWE'], 'Y000000000017T')).toEqual({
       reported_carriers: ['ytgyl-cn', 'YWE'], discovered_carrier: 'yitu',
     });
@@ -100,7 +100,7 @@ describe('carrier names reported by universal providers', () => {
       reported_carriers: ['DHLink', 'SwiftX'], discovered_carrier: 'dhlink',
     });
     expect(universalCarrierHints(['DHLink', 'Nova Poshta'], 'EYT0000000000HZ').discovered_carrier).toBe('dhlink');
-    // DHLink's CYS rule fits a line UniUni delivers, which ParcelsApp names beside both.
+    // DHLink's CYS rule fits a line UniUni delivers, which a provider names beside both.
     expect(universalCarrierHints(['DHLink', 'UNI Express'], 'CYS00000000001').discovered_carrier).toBe('dhlink');
     // Juxi Express's waybills are its own, on the lines DHLink carries too: named beside DHLink, Juxi is the hint, and
     // recognition asks DHLink. Named without Juxi, DHLink, whose numbers have no layout of their own, is left.
@@ -298,14 +298,14 @@ describe('carrier names reported by universal providers', () => {
   });
 
   it('proposes Boxtal for its own references only', () => {
-    // Synthetic: ParcelsApp names Boxtal, whose scans it shows, for a parcel under Mondial Relay's eight digits.
+    // Synthetic: a provider names Boxtal, whose scans it shows, for a parcel under Mondial Relay's eight digits.
     expect(universalCarrierHints(['Mondial Relay', 'Boxtal'], '10000001').discovered_carrier).toBe('mondial-relay');
     expect(universalCarrierHints(['Boxtal'], '10000001')).toEqual({ reported_carriers: ['Boxtal'] });
     expect(universalCarrierHints(['Chronopost', 'Boxtal'], '2601010001CHRPAAAAFR').discovered_carrier).toBe('boxtal');
   });
 
   it('keeps DPD France for the eighteen-digit 1660 numbers its adapter takes', () => {
-    // Synthetic: ParcelsApp files these numbers under DPD France, which tracks them.
+    // Synthetic: a provider files these numbers under DPD France, which tracks them.
     expect(universalCarrierHints(['DPD France'], '166000000000000017').discovered_carrier).toBe('dpd-fr');
   });
 

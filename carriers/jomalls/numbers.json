@@ -11,7 +11,7 @@
         "carrier": "jomalls",
         "confidence": "high"
       },
-      "note": "Made-up number in the shape of a parcel the app tracked from China to France, which ParcelsApp filed under Jomall with a scan at Jomalls' export centre in Guangzhou: JMWL, ten digits and YQ. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of a parcel the app tracked from China to France, which a provider filed under Jomall with a scan at Jomalls' export centre in Guangzhou: JMWL, ten digits and YQ. Its serial sits far beyond the range in use."
     }
   ]
 }

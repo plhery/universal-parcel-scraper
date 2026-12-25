@@ -1,6 +1,6 @@
 # Air India Cargo
 
-Air India Cargo is the cargo division of Air India, India's flag carrier in the Tata group, headquartered in Gurugram. It sells cargo space on Air India flights, Vistara's included since the two airlines merged. ParcelsApp lists it as Air India Cargo and Air Vistara Cargo, and Track123 as 印度快运航空 and 塔拉航空 (Vistara), with the sites airindia.in and airvistara.com.
+Air India Cargo is the cargo division of Air India, India's flag carrier in the Tata group, headquartered in Gurugram. It sells cargo space on Air India flights, Vistara's included since the two airlines merged. Track123 lists it as 印度快运航空 and 塔拉航空 (Vistara), with the sites airindia.in and airvistara.com.
 
 ## How it works
 

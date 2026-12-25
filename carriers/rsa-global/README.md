@@ -2,7 +2,7 @@
 
 RSA Global parcels use enabled universal providers. There is no dedicated adapter.
 
-RSA Global is an integrated logistics and supply-chain company in the UAE offering freight, warehousing and distribution, per its site, www.rsa.global. 17TRACK, AfterShip and Parcels App list it as RSA Global.
+RSA Global is an integrated logistics and supply-chain company in the UAE offering freight, warehousing and distribution, per its site, www.rsa.global. 17TRACK and AfterShip list it as RSA Global.
 
 ## Numbers
 

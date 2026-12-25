@@ -352,7 +352,7 @@ export function spxBrHubWording(line: string): string {
 // The longest a hub's unloading runs before the hub's own scan takes the parcel in.
 const UNLOADING_MS = 24 * 60 * 60 * 1000;
 
-// Statuses the feed sends with an empty message in Portuguese, in SPX's own English as ParcelsApp relays them.
+// Statuses the feed sends with an empty message in Portuguese, in SPX's own English as a provider relays them.
 const UNWORDED: ReadonlyMap<string, string> = new Map([
   ['START_CONFISCATION', 'Parcel has entered confiscation process'],
 ]);

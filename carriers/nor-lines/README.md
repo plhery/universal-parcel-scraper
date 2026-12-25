@@ -2,7 +2,7 @@
 
 Nor Lines parcels use enabled universal providers. There is no dedicated adapter.
 
-Nor Lines is a Norwegian freight carrier, NOR Lines Norway AS of the Samskip group, moving goods along the coast by cargo ship, on the Havila and Hurtigruten coastal route and to Svalbard, and by road and rail. ParcelsApp lists it as Norlines, with its site, norlines.no.
+Nor Lines is a Norwegian freight carrier, NOR Lines Norway AS of the Samskip group, moving goods along the coast by cargo ship, on the Havila and Hurtigruten coastal route and to Svalbard, and by road and rail.
 
 ## Numbers
 

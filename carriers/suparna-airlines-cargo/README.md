@@ -2,7 +2,7 @@
 
 Suparna Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Suparna Airlines (金鹏航空有限责任公司) is a Shanghai-based airline, formerly the cargo airline Yangtze River Express, that carries passengers and air cargo on Chinese domestic and regional routes. ParcelsApp lists it as Suparna Airlines Cargo and Track123 as 金鹏航空, with its site, www.yzr.com.cn.
+Suparna Airlines (金鹏航空有限责任公司) is a Shanghai-based airline, formerly the cargo airline Yangtze River Express, that carries passengers and air cargo on Chinese domestic and regional routes. Track123 lists it as 金鹏航空, with its site, www.yzr.com.cn.
 
 ## Numbers
 

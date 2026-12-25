@@ -2,7 +2,7 @@
 
 Yunhui Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as YunHui Logistics, YunHui, YunHui Express and Yunhuipost.
+17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as YunHui Logistics, YunHui, YunHui Express and Yunhuipost.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Porter Express parcels use enabled universal providers. There is no dedicated adapter.
 
-Porter Express is a courier and last-mile delivery company covering Kuwait, Qatar, the United Arab Emirates and Bahrain, per its site, porterex.com, whose tracker looks up an air waybill or an order number. AfterShip, ParcelsApp and Track123 list it as Porter Express, with its site.
+Porter Express is a courier and last-mile delivery company covering Kuwait, Qatar, the United Arab Emirates and Bahrain, per its site, porterex.com, whose tracker looks up an air waybill or an order number. AfterShip and Track123 list it as Porter Express, with its site.
 
 ## Numbers
 

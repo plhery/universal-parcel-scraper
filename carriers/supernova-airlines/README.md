@@ -2,7 +2,7 @@
 
 Supernova Airlines parcels use enabled universal providers. There is no dedicated adapter.
 
-Supernova Airlines is a Ukrainian cargo airline of the NOVA group, which owns Nova Poshta. ParcelsApp lists it as Supernova Airlines, with its site, supernova.aero.
+Supernova Airlines is a Ukrainian cargo airline of the NOVA group, which owns Nova Poshta.
 
 ## Numbers
 

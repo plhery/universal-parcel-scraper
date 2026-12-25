@@ -2,7 +2,7 @@
 
 Avianca Cargo waybills are tracked through the lookup of its own e-Tracking page.
 
-Avianca Cargo, formerly Tampa Cargo, is the Avianca group's cargo airline, based in Colombia and flying freight across the Americas. ParcelsApp lists it as Avianca Airlines Cargo - Tampa Cargo.
+Avianca Cargo, formerly Tampa Cargo, is the Avianca group's cargo airline, based in Colombia and flying freight across the Americas.
 
 ## Numbers
 

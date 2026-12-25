@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { countryTimeZone, explicitOffsetTime, isoTime, mislabeledLocalTime } from '../../core/time/index.js';
+import { countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 
 /** France, Monaco, whose post La Poste runs, and the overseas places where La Poste scans items itself. */
 export const LA_POSTE_COUNTRIES: ReadonlySet<string> = new Set(['FR', 'MC', 'GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF']);
@@ -46,20 +46,4 @@ export function partnerClock(raw: string, country: string, product: string, expo
  */
 export function numberProduct(number: string): string {
   return /^L[A-Z]\d{9}[A-Z]{2}$/.test(number) ? IMPORT : /^C[A-Z]\d{9}[A-Z]{2}$/.test(number) ? 'colissimo' : '';
-}
-
-/**
- * The clock of a scan abroad or overseas in a copy that turns La Poste's instant into the wall clock of the country it
- * names and labels it UTC, as ParcelsApp does: a deposit in China at 10:13 there, which La Poste shows as 10:13 UTC on a
- * tracked letter, comes as 18:13. The digits go back to that instant, then to the partner post's wall clock
- * (`partnerWall`), as the wall time to read in `zone`. La Poste's own scan overseas keeps its instant, on that place's
- * clock. A country of several clocks leaves the digits as they are, with no zone: which clock the copy took is unknown.
- */
-export function copiedAbroadClock(digits: unknown, country: string, number: string): { zone: string | null; wall: string } | null {
-  const zone = countryTimeZone(country);
-  const shown = mislabeledLocalTime(digits, zone ?? 'UTC');
-  if (!shown) return null;
-  const labelled = DateTime.fromMillis(shown.timestamp, { zone: 'Europe/Paris' });
-  const partner = zone && !LA_POSTE_COUNTRIES.has(country) ? partnerWall(labelled.toISO()!, numberProduct(number), false) : null;
-  return { zone, wall: partner ?? labelled.setZone(zone ?? 'UTC').toISO({ includeOffset: false, suppressMilliseconds: true })! };
 }

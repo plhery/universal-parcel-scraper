@@ -2,7 +2,7 @@
 
 Cayman Airways parcels use enabled universal providers. There is no dedicated adapter.
 
-Cayman Airways is the national airline of the Cayman Islands, and its cargo service ships freight from offices on the islands. ParcelsApp lists it as Cayman Airways Cargo, with its site, caymanairways.com/cargo.
+Cayman Airways is the national airline of the Cayman Islands, and its cargo service ships freight from offices on the islands.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Air Menzies International parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Menzies International, known as AMI, is an air freight forwarder and wholesaler with offices in the UK, Australia, New Zealand and the USA, as its site says. ParcelsApp lists it as Air Menzies International, with its site, airmenzies.com.
+Air Menzies International, known as AMI, is an air freight forwarder and wholesaler with offices in the UK, Australia, New Zealand and the USA, as its site says.
 
 ## Numbers
 

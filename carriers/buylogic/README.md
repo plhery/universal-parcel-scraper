@@ -2,7 +2,7 @@
 
 Buylogic parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24, Track123 and TrackingMore list it as Buylogic and Buy Logic.
+Ship24, Track123 and TrackingMore list it as Buylogic and Buy Logic.
 
 ## Numbers
 

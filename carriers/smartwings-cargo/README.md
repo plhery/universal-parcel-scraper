@@ -2,7 +2,7 @@
 
 Smartwings Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Smartwings Cargo is the freight service of Smartwings, the Prague airline group that also runs Czech Airlines, whose cargo site, csacargo.cz, now leads to cargo.smartwings.com. ParcelsApp and Track123 list it as Smartwings, and ParcelsApp lists Czech Airlines Cargo too.
+Smartwings Cargo is the freight service of Smartwings, the Prague airline group that also runs Czech Airlines, whose cargo site, csacargo.cz, now leads to cargo.smartwings.com. Track123 lists it as Smartwings.
 
 ## Numbers
 

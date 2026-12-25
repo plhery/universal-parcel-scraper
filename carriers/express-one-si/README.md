@@ -2,7 +2,7 @@
 
 Express One Slovenia parcels use enabled universal providers. There is no dedicated adapter.
 
-Express One Slovenia delivers parcels to homes and pickup points in Slovenia. Its site is expressone.si. 17TRACK and ParcelsApp list it as Express One (SI) and ExpressOne Slovenia.
+Express One Slovenia delivers parcels to homes and pickup points in Slovenia. Its site is expressone.si. 17TRACK lists it as Express One (SI) and ExpressOne Slovenia.
 
 ## Numbers
 

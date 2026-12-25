@@ -32,7 +32,8 @@ rerun every source on the replacement.
 A source has history for a carrier when it returned scans for at least one of its
 numbers. Direct is the carrier's dedicated adapter, or for an alias the adapter of the
 carrier it names; all fallbacks enabled counts a carrier when the adapter or any provider
-has history.
+the library asks has history. The library doesn't use ParcelsApp: its answers are the ones
+recorded on the dates shown.
 
 A history is partial when it has a third of the rows of the fullest answer or fewer, when
 most of its rows have no instant, or when its latest scan is more than a day older than
@@ -63,7 +64,7 @@ to enter, and its no history stands.
 ```sh
 export COVERAGE_PROBE_TRAWL_URL=http://localhost:8191   # TRAWL: 17TRACK, Postal Ninja, browser-backed adapters
 export TRACKING_CHROMIUM_PATH=/path/to/chromium          # Ship24's recovery, local-browser adapters
-node scripts/benchmark.mjs probe                          # every number through every source, about three and a half hours
+node scripts/benchmark.mjs probe                          # every number through every source the library asks
 node scripts/benchmark.mjs probe --carriers dhl,ups       # some carriers
 node scripts/benchmark.mjs probe --unrun                  # numbers or sources never asked
 node scripts/benchmark.mjs probe --sources 17TRACK --retry  # errors and challenges again
@@ -77,11 +78,6 @@ taken and the date checked. No event text is kept. A failed lookup does not repl
 earlier answer, and neither does one with fewer scans than an earlier history, no history,
 a summary alone or a postcode prompt: carriers delete a parcel's history some weeks after
 delivery. An adapter's answer counts while the carrier still has the adapter.
-
-ParcelsApp's lookups start a minute apart, in a lane of their own: asked faster, it blocks
-the address and then answers `NO_DATA` to every number (see its
-[limitations](../providers/parcelsapp/README.md#limitations)). Ten of those in a row stop
-its lane and are recorded as blocked, which `--retry` asks again.
 
 Provider order follows the routing evidence in
 [providers/coverage.json](../providers/coverage.json), described in
@@ -97,7 +93,7 @@ source follows any more is marked stale there.
 
 | Source | Carriers with history | Full | Partial | Undated only | Median answer |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| This project, all fallbacks enabled | 95 | | | | |
+| This project, all fallbacks enabled | 94 | | | | |
 | This project, dedicated adapters alone | 92 | 88 | 4 | 0 | 0.4 s |
 | Ship24 | 59 | 49 | 10 | 3 | 0.9 s |
 | ParcelsApp | 72 | 70 | 2 | 0 | 1.7 s |

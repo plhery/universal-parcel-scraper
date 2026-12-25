@@ -402,7 +402,7 @@ describe('tracking HTTP API', () => {
     expect((await post(url)).status).toBe(429);
     expect(track).toHaveBeenCalledTimes(1);
     track.mockRejectedValue(new TrackingError(
-      [{ source: 'ParcelsApp', kind: 'input_required', durationMs: 1 }, { source: 'Ship24', kind: 'budget', durationMs: 9 }],
+      [{ source: '17TRACK', kind: 'input_required', durationMs: 1 }, { source: 'Ship24', kind: 'budget', durationMs: 9 }],
       { kind: 'input_required', field: 'postcode' }));
     const asking = { ...input, postcode: '0000' };
     expect((await post(url, asking)).status).toBe(400);
@@ -511,7 +511,7 @@ describe('tracking HTTP API', () => {
   it('answers a lookup a source needs an input for as the input request it is, held but without a wait to advertise', async () => {
     let time = 0;
     const gated = new TrackingError([{ source: 'ups', kind: 'rate_limited', durationMs: 1, retryAfterMs: 120_000 },
-      { source: 'ParcelsApp', kind: 'input_required', durationMs: 1 }, { source: 'UPU', kind: 'not_found', durationMs: 1 }],
+      { source: 'Ship24', kind: 'input_required', durationMs: 1 }, { source: 'UPU', kind: 'not_found', durationMs: 1 }],
     { kind: 'input_required', field: 'postcode', carrier: 'ups', retryAfterMs: 120_000 });
     const track = vi.fn().mockRejectedValue(gated);
     const url = await started({ tracker: tracker(track), now: () => time });

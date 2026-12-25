@@ -20,12 +20,6 @@ export function emileStage(label: string): Stage | undefined {
   return STAGES.get(wording);
 }
 
-/** The stage of one Emile status text a provider relays, with its wording unchanged. */
-export function emileScan(label: string): { stage: Stage; wording: string } | undefined {
-  const stage = emileStage(label);
-  return stage && { stage, wording: label };
-}
-
 // track_point_code identifies an operation; status_number is only its position
 // in this shipment's history. Wording distinguishes delivery from a return.
 export const statusMap: CarrierStatusMap = {

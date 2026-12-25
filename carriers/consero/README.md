@@ -4,8 +4,6 @@ Consero parcels use enabled universal providers. There is no dedicated adapter.
 
 Consero is the shipping platform of Air Business, a UK mail and logistics company.
 
-ParcelsApp lists it as Consero.
-
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.

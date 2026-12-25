@@ -35,16 +35,15 @@ After a round that did not deliver, a refused one too, GFS's call centre calls t
 lists each call as "Callcenter call - Start". The map leaves those rows without a stage, so the
 failed round stays the parcel's stage.
 
-ParcelsApp relays GFS's rows under GFS's name beside Cainiao's, at their instants under its UTC
-label, and this map reads them, as it does "Parcel received and inbound" and "Parcel sent" at
-GFS's warehouse at origin, which the shared rules leave unread.
+Providers relay GFS's rows under GFS's name beside Cainiao's, and this map reads them, as it does
+"Parcel received and inbound" and "Parcel sent" at GFS's warehouse at origin, which the shared rules
+leave unread.
 
 A parcel GFS sends by air itself has the flight's rows after its warehouse's: the airline's
 acceptance, the flight's departure and its arrival. The map reads them all as transit, where the
 shared rules would read the airline's acceptance as a first acceptance. GFS lists its estimates of
 the departure and arrival among them too, dated when it wrote them and without the times they
-estimate: they are not scans, and the history leaves them out, in ParcelsApp's relay of GFS's rows
-as well.
+estimate: they are not scans, and the history leaves them out.
 
 Dealfy's tracker runs on the same gateway, and [Dealfy's adapter](../dealfy/README.md) asks this
 host for its numbers.

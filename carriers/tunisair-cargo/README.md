@@ -2,7 +2,7 @@
 
 Tunisair Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Tunisair Cargo is the freight service of Tunisair, the Tunisian flag carrier based in Tunis, carrying air cargo on its network across Europe, Africa and the Middle East. ParcelsApp lists it as Tunisair Cargo and Track123 as 突尼斯航空, with its site, www.tunisair.com.
+Tunisair Cargo is the freight service of Tunisair, the Tunisian flag carrier based in Tunis, carrying air cargo on its network across Europe, Africa and the Middle East. Track123 lists it as 突尼斯航空, with its site, www.tunisair.com.
 
 ## Numbers
 

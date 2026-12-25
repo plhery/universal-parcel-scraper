@@ -914,7 +914,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "Asendia UK's loading at Heathrow as ParcelsApp relays it, matched exactly: between its scan to a container and to the air waybill, before the manifest to the carrier."
+      "note": "Asendia UK's loading at Heathrow as a provider relays it, matched exactly: between its scan to a container and to the air waybill, before the manifest to the carrier."
     },
     {
       "wording": "received cross-dock",

@@ -2,7 +2,7 @@
 
 Dompak parcels use enabled universal providers. There is no dedicated adapter.
 
-Dompak is a New Jersey company that ships parcels, household goods and cars from the United States to Poland, with a site in Polish. ParcelsApp lists it as Dompak, with its site, www.dompak.us.
+Dompak is a New Jersey company that ships parcels, household goods and cars from the United States to Poland, with a site in Polish.
 
 ## Numbers
 

@@ -31,12 +31,6 @@ const RETURN_STARTS: ReadonlySet<string> = new Set(['returned to sender', 'retur
 /** Whether a row starts the way back to the sender, by its `normalizeStatusWording` wording. */
 export const firstLineStartsReturn = (wording: string): boolean => RETURN_STARTS.has(wording);
 
-/** The stage of one FIRST LINE row an aggregator relays, with its wording unchanged; a partner's row is left to the shared rules. */
-export function firstLineScan(label: string): { stage: Stage; wording: string } | undefined {
-  const stage = firstLineStage(null, normalizeStatusWording(label));
-  return stage && { stage, wording: label };
-}
-
 export const statusMap: CarrierStatusMap = {
   stage: firstLineStage,
   gaps: [],

@@ -305,7 +305,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
     let refuse = false;
     const fetcher = vi.fn<typeof fetch>(async (input) => String(input).startsWith(J_AND_T_MX_API)
       ? reply(fixture(refuse ? 'digits-refused' : 'delivered')) : new Response('unavailable', { status: 503 }));
-    const tracker = createTracker({ fetcher, providers: ['ParcelsApp', 'Ship24', '17TRACK'], env: {
+    const tracker = createTracker({ fetcher, providers: ['Ship24', '17TRACK'], env: {
       SHIP24_API_KEY: 'synthetic', SEVENTEEN_TRACK_API_KEY: 'synthetic',
     } });
     await expect(tracker.track({ number: DELIVERED, phoneDigits: DIGITS })).resolves.toMatchObject({ carrier: 'j-and-t-mx', source: 'j-and-t-mx',

@@ -2,7 +2,7 @@
 
 MBE Germany parcels use enabled universal providers. There is no dedicated adapter.
 
-MBE Germany is the German network of Mail Boxes Etc. shipping, packing and print centres, selling courier shipments through its partner carriers. ParcelsApp lists it as Mail Boxes Etc. Germany, with its site, www.mbe.de.
+MBE Germany is the German network of Mail Boxes Etc. shipping, packing and print centres, selling courier shipments through its partner carriers. Its site is www.mbe.de.
 
 ## Numbers
 

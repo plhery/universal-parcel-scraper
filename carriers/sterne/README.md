@@ -2,7 +2,7 @@
 
 Groupe STERNE parcels use enabled universal providers. There is no dedicated adapter.
 
-Groupe STERNE is a French urgent and express transport company based in Bordeaux running premium courier, on-demand and dedicated deliveries. ParcelsApp lists it as Groupe Sterne, with its site, www.groupe-sterne.com.
+Groupe STERNE is a French urgent and express transport company based in Bordeaux running premium courier, on-demand and dedicated deliveries.
 
 ## Numbers
 

@@ -53,7 +53,7 @@ export function cdekStage(code: string): Stage | undefined {
   return Object.hasOwn(CODES, code) ? CODES[code] : undefined;
 }
 
-// ParcelsApp relays CDEK's scans as labels that name the leg of the trip
+// A provider relays CDEK's scans as labels that name the leg of the trip
 // rather than a code. Each keeps its relayed wording.
 const RELAYED: ReadonlyArray<readonly [label: string, stage: Stage]> = [
   ['Принят в городе отправителя', 'accepted'],

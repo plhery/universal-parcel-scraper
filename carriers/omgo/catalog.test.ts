@@ -4,7 +4,6 @@ import { carrierAdapter, carrierDefinition } from '../../core/catalog/index.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { createTracker, TrackingError } from '../../facade/index.js';
-import { withParcelsAppPage } from '../../testing/parcelsAppPage.js';
 
 const number = 'OMGO9999999999980';
 const history: unknown = JSON.parse(readFileSync(new URL('./fixtures/in-transit.json', import.meta.url), 'utf8'));
@@ -39,17 +38,17 @@ describe('OMGO catalog and tracking', () => {
       .mockResolvedValueOnce(new Response(fixture('unknown.json'))).mockResolvedValueOnce(new Response(JSON.stringify(history), {
       headers: { 'Content-Type': 'application/json' },
     }));
-    const answer = await createTracker({ providers: ['ParcelsApp'], fetcher: withParcelsAppPage(fetcher) }).track({ number });
+    const answer = await createTracker({ providers: ['Ship24'], fetcher }).track({ number });
     expect(answer).toMatchObject({
-      carrier: 'omgo', source: 'ParcelsApp', attempts: [{ source: 'omgo', kind: 'indeterminate' }, { source: 'ParcelsApp', kind: 'ok' }],
+      carrier: 'omgo', source: 'Ship24', attempts: [{ source: 'omgo', kind: 'indeterminate' }, { source: 'Ship24', kind: 'ok' }],
       result: { status: 'in_transit', current_stage: 'in_transit', discovered_carrier: 'omgo' },
     });
     expect(answer.result.events.map(event => event.time)).toEqual([
       '2026-01-04T12:00:00.000Z', '2026-01-03T09:00:00.000Z', '2026-01-02T08:00:00.000Z',
     ]);
-    expect(JSON.stringify(answer)).not.toContain('Example Sender');
+    expect(JSON.stringify(answer)).not.toContain('Example Recipient');
     expect(fetcher).toHaveBeenCalledTimes(3);
-    expect(String(fetcher.mock.calls[2]![0])).toBe('https://parcelsapp.com/api/v2/parcels');
+    expect(String(fetcher.mock.calls[2]![0])).toBe(`https://api.ship24.com/api/parcels/${number}?lang=en`);
   });
 
   it('retrieves the dedicated history with providers disabled and dates its local clocks on a deduced zone', async () => {

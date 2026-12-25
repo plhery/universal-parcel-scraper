@@ -2,7 +2,7 @@
 
 Air Serbia parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Serbia is the national airline of Serbia, based in Belgrade, and runs Air Serbia Cargo. ParcelsApp lists it as Air Serbia Cargo, with its cargo page at airserbia.com.
+Air Serbia is the national airline of Serbia, based in Belgrade, and runs Air Serbia Cargo.
 
 ## Numbers
 

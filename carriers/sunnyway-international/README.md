@@ -2,7 +2,7 @@
 
 Sunnyway International Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-Sunnyway International Logistics (星锐国际物流) is a Shenzhen logistics company for cross-border e-commerce sellers, with air and sea freight, small parcels, FBA transport, overseas warehouses and last-mile delivery, per its site, www.isunnyway.com. 17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as Sunnyway, with its site.
+Sunnyway International Logistics (星锐国际物流) is a Shenzhen logistics company for cross-border e-commerce sellers, with air and sea freight, small parcels, FBA transport, overseas warehouses and last-mile delivery, per its site, www.isunnyway.com. 17TRACK, Ship24, Track123 and TrackingMore list it as Sunnyway, with its site.
 
 ## Numbers
 

@@ -126,7 +126,7 @@ export function chinaPostStatus(code: string, state: string): ClassifiedStatus |
 // key (`chinaPostLabel`): the scan keeps its place as its location. The English
 // is China Post's own where its relayed feed gave one (17TRACK passes it on
 // where the place belongs, "Arrival at Processing Center【…】"), else
-// ParcelsApp's translation of the label, else a plain rendering.
+// a provider's translation of the label, else a plain rendering.
 const WORDINGS = statusWordings(statuses.entries.filter((entry): entry is typeof entry & WordedStatus => 'wording' in entry));
 const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   // China Post's own English.
@@ -144,14 +144,14 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['邮件在该国内转运中', 'In transit'],
   ['中转站转运中', 'In transit'],
   ['目的地转运…', 'In transit'],
-  // ParcelsApp's translations.
+  // A provider's translations.
   ['中国邮政已收取邮件', 'China Post has received the mail'],
   ['飞机进港', 'Plane has landed'],
   ['航空公司接收', 'Received by airline'],
   ['航空公司启运', 'Airline departure'],
   ['出口海关/放行', 'Export customs release'],
   ['到达寄达地', 'Arrive at the place of destination'],
-  // The departure from the office of posting, and ParcelsApp's rendering of it that keeps 收寄点 in Chinese:
+  // The departure from the office of posting, and a provider's rendering of it that keeps 收寄点 in Chinese:
   // "Departed from 收寄点【…】".
   ['离开收寄点…', 'Departed from the office of posting'],
   ['Departed from 收寄点…', 'Departed from the office of posting'],

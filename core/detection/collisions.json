@@ -1674,14 +1674,6 @@
     "shape": "PA9{11} with a valid Magyar Posta check digit",
     "carriers": [
       "la-poste",
-      "magyar-posta"
-    ],
-    "reason": "La Poste accepts any two characters followed by 11 digits, which also covers Magyar Posta numbers whose customer code is digits; both stay low-confidence suggestions."
-  },
-  {
-    "shape": "PA9{11} with a valid Magyar Posta check digit",
-    "carriers": [
-      "la-poste",
       "magyar-posta",
       "yunexpress"
     ],
@@ -12593,7 +12585,7 @@
       "boyuan",
       "dhlink"
     ],
-    "reason": "Boyuan's tracking numbers carry its initials; ParcelsApp named DHLink beside Boyuan for one on a US line. Both rules are low-confidence: recognition asks DHLink alone, so a number DHLink knows stays DHLink's, and an explicit carrier or a provider's carrier name sends the rest to Boyuan's own tracker."
+    "reason": "Boyuan's tracking numbers carry its initials; a tracking site named DHLink beside Boyuan for one on a US line. Both rules are low-confidence: recognition asks DHLink alone, so a number DHLink knows stays DHLink's, and an explicit carrier or a provider's carrier name sends the rest to Boyuan's own tracker."
   },
   {
     "shape": "JXC, YI, ZO, US or ZI, ten digits and YQ",
@@ -12633,7 +12625,7 @@
       "dhlink",
       "tuodatong"
     ],
-    "reason": "Tuodatong's tracking numbers carry its initials; ParcelsApp named DHLink beside Tuodatong for one on an air line from China. Both rules are low-confidence: recognition asks DHLink, the one with a tracker the app asks, and a provider names Tuodatong for the parcels DHLink does not know."
+    "reason": "Tuodatong's tracking numbers carry its initials; a tracking site named DHLink beside Tuodatong for one on an air line from China. Both rules are low-confidence: recognition asks DHLink, the one with a tracker the app asks, and a provider names Tuodatong for the parcels DHLink does not know."
   },
   {
     "shape": "181 and fifteen digits",
@@ -12651,7 +12643,7 @@
       "maltapost",
       "sengi-express"
     ],
-    "reason": "Sengi Express hands parcels for Malta to MaltaPost under its own number; ParcelsApp named both for one. Both rules are low-confidence: recognition asks MaltaPost, whose tracker takes foreign barcodes, and a provider names Sengi for the parcels MaltaPost does not know."
+    "reason": "Sengi Express hands parcels for Malta to MaltaPost under its own number; a tracking site named both for one. Both rules are low-confidence: recognition asks MaltaPost, whose tracker takes foreign barcodes, and a provider names Sengi for the parcels MaltaPost does not know."
   },
   {
     "shape": "P and fourteen digits",

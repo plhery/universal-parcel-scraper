@@ -19,7 +19,7 @@ export const RECIPIENT_ACTIONS: readonly RecipientAction[] = ['tax_id', 'duties'
 
 /** Each wording lowercased, without accents and final full stop. */
 const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
-  // Correios, and its English as ParcelsApp and 17TRACK relay it.
+  // Correios, and its English as 17TRACK relays it.
   [/^necessidade de informar (?:o )?cpf\/cnpj do destinatario$/, 'tax_id'],
   [/^need to inform (?:the )?recipient'?s cpf\/cnpj$/, 'tax_id'],
   // Correios, for the import's taxes and its own handling fee ("despacho postal"), and for what customs asks after its inspection.

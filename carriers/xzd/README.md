@@ -2,7 +2,7 @@
 
 XZD parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as XZD.
+17TRACK lists it as XZD.
 
 ## Numbers
 

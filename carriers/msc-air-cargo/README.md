@@ -2,7 +2,7 @@
 
 MSC Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-MSC Air Cargo is the air freight arm of the Geneva-based MSC group, carrying air cargo on its own freighter network. ParcelsApp lists it as MSC Air Cargo, with its site, www.mscaircargo.com.
+MSC Air Cargo is the air freight arm of the Geneva-based MSC group, carrying air cargo on its own freighter network.
 
 ## Numbers
 

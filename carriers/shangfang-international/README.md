@@ -2,7 +2,7 @@
 
 Shang Fang International parcels use enabled universal providers. There is no dedicated adapter.
 
-Shang Fang International (深圳市尚方国际物流有限公司) is a cross-border logistics company in Pinghu, Longgang, Shenzhen. 17TRACK, ParcelsApp, Track123 and TrackingMore list it as Shang Fang, with its site, www.shangfang56.com.
+Shang Fang International (深圳市尚方国际物流有限公司) is a cross-border logistics company in Pinghu, Longgang, Shenzhen. 17TRACK, Track123 and TrackingMore list it as Shang Fang, with its site, www.shangfang56.com.
 
 ## Numbers
 

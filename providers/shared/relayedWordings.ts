@@ -26,7 +26,7 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // Correo Uruguayo's and Correo Argentino's intake; China Post's receipt with its name cut; and a post's collection in UPU's French.
   ['accepted', /^揽收员\S{1,20}?已取件(?:[(（].*[)）])?$/u],
   ['accepted', /^国邮政已收取邮件$/u],
-  // La Poste's drop-off at one of its points, in ParcelsApp's English.
+  // La Poste's drop-off at one of its points, in a provider's English.
   ['accepted', /^your package has been dropped off at a postal point$/],
   ['accepted', /^(?:the item was received for shipping|ingreso a(?:l correo| correo uruguayo)|recevoir les envois du client \(otb\))$/],
   // The line's pickup at the sender's warehouse, with the place Ship24 adds after four dashes.
@@ -43,7 +43,7 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['in_transit', /^(?:the item is tied to a mawb and ready for shipment|received noa|inbound|local courier pickup|hub scan)$/],
   // POS Indonesia's step with the scan after it: the parcel leaving, reaching or handled at a hub or a branch.
   ['in_transit', /^on shipping \| paket (?:keluar dari|tiba di|diproses di) \S.{0,60}$/],
-  // La Poste's way to its platform in ParcelsApp's English, New Zealand's release of an import, FAR International's hand-over
+  // La Poste's way to its platform in a provider's English, New Zealand's release of an import, FAR International's hand-over
   // to the local post after it, CLA's wait for the flight, and JS Express's Austrian depots, which name themselves first.
   ['in_transit', /^(?:your package is being sent to the logistics platform|your item has been cleared for import into its destination country|delivery to local carrier|this shipment is waiting flight(?:-已出货[,，]等待航班起飞)?|at\d{2} your order has been received)$/u],
   // The line haul, the release at the border and the carrier that takes over: FedEx International Connect's hand-over in
@@ -56,7 +56,7 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['in_transit', /^(?:(?:delivery )?task assigned|[a-z]{2,5}dc received|local courier warehouse, received and ready for processing|the courier has received this parcel|your parcel is at our national hub|we have your item and will process it for delivery|your shipment is at the distribution center\. we are preparing it for delivery|the package has been received at the branch|colis controle(?: - \S.{0,60})?|colis recu par le distributeur|pesato|spedizione partita|center[ _]check[ _]weight)$/],
   // YTO's overseas centres, which name themselves before the label, receiving a parcel.
   ['in_transit', /^[^,，【】]{1,60}[,，] ?已收入$/u],
-  // JD's departure and its long haul, as `plainWords` leaves the sentences ParcelsApp cuts.
+  // JD's departure and its long haul, as `plainWords` leaves the sentences a provider cuts.
   ['in_transit', /^(?:您的(?:生鲜|医药冷链)?快件已离开|正在长途运输中，距离下一站\d+km)$/u],
   // Sameday's warehouses in Bulgarian, the local or the central one, and the way to them.
   ['in_transit', /^пратката е (?:в (?:местния|централния) склад и (?:ще бъде обработена|скоро ще бъде доставена) скоро|на път към (?:местния|централния) склад)$/u],
@@ -76,7 +76,7 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['out_for_delivery', /^(?:en poder del cartero|your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
   // A post's missed delivery in the UPU's words.
   ['failed_attempt', /^(?:second )?unsuccessful \(physical\) delivery$/],
-  // DHL eCommerce Netherlands' status codes in words, as ParcelsApp relays them: nobody home, and the recipient's wish for
+  // DHL eCommerce Netherlands' status codes in words, as a provider relays them: nobody home, and the recipient's wish for
   // another delivery, as that carrier's map reads both codes.
   ['failed_attempt', /^(?:delivery not attempted|not home new delivery)$/],
   ['in_transit', /^intervention receiver requests delivery at (?:accesspoint|another time date|different address|neighbours|parcelshop|parcelstation|preferred neighbours|safeplace)$/],

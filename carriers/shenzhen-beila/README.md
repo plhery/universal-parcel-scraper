@@ -2,7 +2,7 @@
 
 Beila Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
 
-Shenzhen 贝拉 Supply Chain runs cross-border parcel, air and sea freight to the US, Europe, Japan and other lanes, per its site, www.szbl56.com. 17TRACK, Parcels App and Track123 list it as BL or szbl.
+Shenzhen 贝拉 Supply Chain runs cross-border parcel, air and sea freight to the US, Europe, Japan and other lanes, per its site, www.szbl56.com. 17TRACK and Track123 list it as BL or szbl.
 
 ## Numbers
 

@@ -80,9 +80,9 @@ describe('Track718 for Juxi only', () => {
 
   it('is asked only on request: the plan leaves it out for Juxi and every other carrier', () => {
     const asked = (options: Parameters<typeof universalPlan>[0]) => universalPlan(options).sources.sort();
-    expect(asked({ carriers: ['juxi-express'], trackingNumber: number })).toEqual(['17TRACK', 'ParcelsApp', 'Ship24']);
-    expect(asked({ trackingNumber: number })).toEqual(['17TRACK', 'ParcelsApp', 'Ship24']);
-    expect(asked({ carriers: ['juxi-express'], trackingNumber: number, enablePostalNinja: true })).toEqual(['17TRACK', 'ParcelsApp', 'Ship24']);
+    expect(asked({ carriers: ['juxi-express'], trackingNumber: number })).toEqual(['17TRACK', 'Ship24']);
+    expect(asked({ trackingNumber: number })).toEqual(['17TRACK', 'Ship24']);
+    expect(asked({ carriers: ['juxi-express'], trackingNumber: number, enablePostalNinja: true })).toEqual(['17TRACK', 'Ship24']);
     expect(priorityUniversalSource(number)).toBeUndefined();
     expect(universalPlan({ carriers: ['ups'], trackingNumber: number }).sources).not.toContain('Track718');
     expect(universalPlan({ trackingNumber: 'YT900000000001' }).sources).toContain('17TRACK');

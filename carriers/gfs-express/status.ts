@@ -22,12 +22,6 @@ export function gfsStage(wording: string): Stage | undefined {
   return STAGES.get(wording);
 }
 
-/** A scan of GFS's as a universal provider relays it under GFS's name: its own wording, read by this map. */
-export function gfsRelayedScan(label: string): { stage: Stage; wording: string } | undefined {
-  const stage = gfsStage(normalizeStatusWording(label));
-  return stage && { stage, wording: label.trim() };
-}
-
 const CALL_NOTE = "GFS's call centre calling the customer after a round that did not deliver: a notice, not a movement, so the parcel keeps the stage it had.";
 
 export const statusMap: CarrierStatusMap = {

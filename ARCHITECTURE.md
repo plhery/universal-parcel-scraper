@@ -253,10 +253,7 @@ A carrier that limits how often one address reads it paces its reads per egress 
 host may offer named egress pools in `AdapterEnvironment.egressPools`, built in Node with
 `proxyEgressPool(urls, 'datacenter')`; an adapter then sends what its own address has no turn
 for through the pool. Pools help only where the limit is per address. Poste Italiane uses
-the `datacenter` pool. ParcelsApp reads whole lookups through it, page and API from one
-address, a cheaper and steadier route than a metered one; it rests an egress ParcelsApp
-refuses, keeps each under ParcelsApp's limit per address, and reads on its own route
-whenever the pool cannot.
+the `datacenter` pool.
 
 `createTracker()` validates the input, its optional fields before recognition asks any
 carrier. A number is four to forty letters and digits and normally holds a digit. Without
@@ -275,8 +272,8 @@ package number its hyphen when Pošta bez hranic is, since their digits
 alone do not give them back: `carrierTrackingNumber()` gives the
 number as its carrier knows it, for consumers to store, and the same shape under another carrier
 normalizes. A
-postcode the carrier does not read goes to the enabled fallbacks only, since ParcelsApp and
-17TRACK can ask for one. Phone digits and house numbers reach only a carrier whose catalog entry
+postcode the carrier does not read goes to the enabled fallbacks only, since 17TRACK can ask for
+one. Phone digits and house numbers reach only a carrier whose catalog entry
 asks for them, never a fallback, and its adapter's errors never repeat them.
 A number whose shape fits several carriers, or only
 identifies an international postal item, is settled by asking the carriers that can recognize
@@ -297,8 +294,8 @@ A direct answer marked `summary_only` or `history_truncated` asks them too. The 
 fallback with more scans that names no other carrier and is not behind the carrier's state
 replaces it; another network of the carrier's brand (`gofo` for `gofo-fr`) is not another
 carrier, and a scan relayed twice in two wordings counts once. Rows a fallback says another
-carrier reported (`reporting_carrier`) are no scans of the carrier's and are set aside first:
-ParcelsApp can file another parcel's trip under a number. A checksum-valid S10 number is
+carrier reported (`reporting_carrier`) are no scans of the carrier's and are set aside first: a
+provider can file another parcel's trip under a number. A checksum-valid S10 number is
 one postal item for every operator that carries it, so a fallback for it may name any of them.
 A clock without an offset may be any instant from 14 hours before its wall time to 12 hours
 after, so a history whose newest scan is older at every reading loses. A delivered or returned
@@ -365,11 +362,10 @@ request.
 When a result names a delivery partner, the tracker also asks that partner's adapter. Its
 answer comes back separately, checked against the number on its own and finished as a direct
 lookup's answer is. Adopting it is the consumer's choice. A provider's answer names one only
-by a number that the own rule of its newest scan's carrier claims, as ParcelsApp's next
-number for the parcel or a number Ship24 lists for that carrier. A checksum-valid
-S10 item with no partner named proposes the post of the destination country its answer
-reports, or for a DHL Paket parcel the partner that delivers DHL's there, if that partner looks up
-DHL's number. When none is reported, a consumer may give
+by a number that the own rule of its newest scan's carrier claims, as a number Ship24 lists for
+that carrier. A checksum-valid S10 item with no partner named proposes the post of the
+destination country its answer reports, or for a DHL Paket parcel the partner that delivers
+DHL's there, if that partner looks up DHL's number. When none is reported, a consumer may give
 `deliveryHandoff` the country the parcel is looked up from, which stands in unless it issued
 the item. It does not stand in for a post's own item whose first letter S10 does not give to mail
 between countries, as `D` on CTT's: that item stays at home. For An Post, Lietuvos paštas and

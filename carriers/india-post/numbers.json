@@ -426,44 +426,6 @@
       "note": "Archived MySpeedPost lookup of an India Post item. MySpeedPost has not confirmed it."
     },
     {
-      "number": "CR253610415IN",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20250930151829/https://parcelsapp.com/en/tracking/CR253610415IN",
-        "date": "2025-09-30",
-        "dateKind": "capture",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "india-post",
-        "confidence": "high"
-      },
-      "note": "Archived ParcelsApp lookup; the IN suffix names India Post. MySpeedPost has not confirmed it."
-    },
-    {
-      "number": "EG586297304IN",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20260407100718/https://parcelsapp.com/en/tracking/EG586297304IN",
-        "date": "2026-04-07",
-        "dateKind": "capture",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "india-post",
-        "confidence": "high"
-      },
-      "note": "Archived ParcelsApp lookup; the IN suffix names India Post. MySpeedPost has not confirmed it."
-    },
-    {
       "number": "EL700388315IN",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -481,25 +443,6 @@
         "confidence": "high"
       },
       "note": "Archived AfterShip lookup; the IN suffix names India Post. MySpeedPost has not confirmed it."
-    },
-    {
-      "number": "RN166688486IN",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20250804162338/https://parcelsapp.com/en/tracking/RN166688486IN",
-        "date": "2025-08-04",
-        "dateKind": "capture",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "india-post",
-        "confidence": "high"
-      },
-      "note": "Archived ParcelsApp lookup; the IN suffix names India Post. MySpeedPost has not confirmed it."
     },
     {
       "number": "CL676351958IN",

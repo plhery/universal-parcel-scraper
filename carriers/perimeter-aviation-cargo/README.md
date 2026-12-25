@@ -2,7 +2,7 @@
 
 Perimeter Aviation Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Perimeter Aviation is a Winnipeg airline whose cargo service carries groceries, parcels, medicine and equipment across its Manitoba and Ontario network. ParcelsApp lists it as Perimeter Aviation Cargo, with its site, perimeter.ca.
+Perimeter Aviation is a Winnipeg airline whose cargo service carries groceries, parcels, medicine and equipment across its Manitoba and Ontario network.
 
 ## Numbers
 

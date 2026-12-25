@@ -17,9 +17,8 @@ stays low.
 ## Why there is no adapter
 
 Neither its site nor the providers that list it name a tracker, and its FAQ says customers get
-the number and website of the carrier that takes the shipment on. When ParcelsApp names that
-carrier's number, as DPD Poland's, the carrier's own adapter tracks the last leg
-([ParcelsApp](../../providers/parcelsapp/README.md)).
+the number and website of the carrier that takes the shipment on. When a provider names that
+carrier's number, as DPD Poland's, the carrier's own adapter tracks the last leg.
 
 ## Links
 

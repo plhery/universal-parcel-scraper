@@ -464,30 +464,6 @@
       "note": "A Cainiao tracking link archived by the Wayback Machine; Cainiao's tracker returns its history, an AliExpress parcel to the Czech Republic. The MI suffix names no country."
     },
     {
-      "number": "SU020860180MI",
-      "role": "quarantined",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20240312132641/https://parcelsapp.com/en/tracking/SU020860180MI",
-        "date": "2024-03-12",
-        "dateKind": "capture",
-        "access": "full_page"
-      },
-      "quarantine": true,
-      "context": {
-        "assessment": "review"
-      },
-      "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "aliexpress",
-          "chronopost"
-        ]
-      },
-      "note": "Archived ParcelsApp lookup. ParcelsApp does not attribute a carrier, so this number ending in MI is not shown to be Cainiao's. Cainiao's tracker does not find it."
-    },
-    {
       "number": "CNUSUP00035889455",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -1497,7 +1473,7 @@
           "aliexpress"
         ]
       },
-      "note": "Made-up number in the layout of numbers readers added that Cainiao's tracker followed from China through import customs to delivery, while 17TRACK and ParcelsApp had no history for them: ZB, three digits, LGG and ten digits. Its digits are not theirs."
+      "note": "Made-up number in the layout of numbers readers added that Cainiao's tracker followed from China through import customs to delivery, while universal providers had no history for them: ZB, three digits, LGG and ten digits. Its digits are not theirs."
     },
     {
       "number": "AP00100158556036",

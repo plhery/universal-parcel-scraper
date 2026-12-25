@@ -28,30 +28,30 @@ export interface ScopedWordingRule {
 
 export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   {
-    carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'returns', stage: 'failed_attempt',
-    note: "BUFFALO's parcel back at its depot undelivered after a round, as ParcelsApp relays it: each came the evening after a "
+    carrier: 'buffalo-ex', wording: 'returns', stage: 'failed_attempt',
+    note: "BUFFALO's parcel back at its depot undelivered after a round, as BUFFALO's own map reads it: each came the evening after a "
       + "vehicle departure, the parcel left again the next morning, and after four such rounds it went back to the sender. "
       + "Elsewhere the bare word can name a return to the sender.",
   },
   {
-    carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'collected', stage: 'in_transit',
-    note: "The local courier collecting a BUFFALO parcel from BUFFALO's depot, as ParcelsApp relays it: it came after the "
+    carrier: 'buffalo-ex', wording: 'collected', stage: 'in_transit',
+    note: "The local courier collecting a BUFFALO parcel from BUFFALO's depot, as a provider relays it: it came after the "
       + "customs release and the hubs, before the courier's first round. Elsewhere the word is the acceptance from the sender.",
   },
   {
-    carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'scan vehicle departure', stage: 'out_for_delivery',
-    note: "The local courier's delivery round on a BUFFALO parcel, as ParcelsApp relays it: each departure came early in the "
+    carrier: 'buffalo-ex', wording: 'scan vehicle departure', stage: 'out_for_delivery',
+    note: "The local courier's delivery round on a BUFFALO parcel, as BUFFALO's own map reads it: each departure came early in the "
       + "morning, the parcel was back at the depot that evening, and no round ran on the Sunday. Elsewhere a vehicle can leave for another depot.",
   },
   {
-    carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'returned not verified', stage: 'failed_attempt',
-    note: "The local courier's trip back at the depot without a delivery on a BUFFALO parcel, as ParcelsApp relays it: each "
+    carrier: 'buffalo-ex', wording: 'returned not verified', stage: 'failed_attempt',
+    note: "The local courier's trip back at the depot without a delivery on a BUFFALO parcel, as a provider relays it: each "
       + "came the afternoon after an \"In trip\", and further trips followed. Elsewhere a parcel "
       + "returned can be on its way back to the sender.",
   },
   {
-    carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'in trip', stage: 'out_for_delivery',
-    note: "The local courier's delivery trip on a BUFFALO parcel, as ParcelsApp relays it: it came after the parcel was scanned "
+    carrier: 'buffalo-ex', wording: 'in trip', stage: 'out_for_delivery',
+    note: "The local courier's delivery trip on a BUFFALO parcel, as BUFFALO's own map reads it: it came after the parcel was scanned "
       + "into the vehicle's cage and before the delivery. Elsewhere a trip can run between depots.",
   },
   {
@@ -80,23 +80,18 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "relay it: not the round itself. Elsewhere a seller can be dispatching an order no carrier has.",
   },
   {
-    carrier: 'four-px', providers: ['ParcelsApp'], wording: 'waiting for pick up', stage: 'registered',
-    note: "4PX's order waiting for its driver at the sender's, as ParcelsApp relays it: it came after the parcel's data and "
-      + "hours before \"Shipment picked up\". Elsewhere a parcel can wait for its recipient at a pickup point.",
-  },
-  {
-    carrier: 'four-px', providers: ['ParcelsApp'], wording: 'pickup completed', stage: 'in_transit',
-    note: "4PX's line-haul partner collecting a parcel that had left 4PX's facility for it, as ParcelsApp relays it, a day "
+    carrier: 'four-px', wording: 'pickup completed', stage: 'in_transit',
+    note: "4PX's line-haul partner collecting a parcel that had left 4PX's facility for it, as a provider relays it, a day "
       + "before the hand-over to the airline. Elsewhere the words can be the sender's collection or the recipient's.",
   },
   {
-    carrier: 'four-px', providers: ['ParcelsApp'], wording: 'shipment picked', stage: 'in_transit',
-    note: "The same collection by 4PX's line-haul partner in ParcelsApp's other wording, hours before the hand-over to the "
+    carrier: 'four-px', wording: 'shipment picked', stage: 'in_transit',
+    note: "The same collection by 4PX's line-haul partner in another wording, hours before the hand-over to the "
       + "airline and two days after 4PX's own \"Shipment picked up\" at the sender's.",
   },
   {
-    carrier: 'wmyc', providers: ['ParcelsApp'], wording: 'delivery task assigned', stage: 'in_transit',
-    note: "The delivering partner in Canada assigning the delivery of a Yanwen parcel, as ParcelsApp relays it under WMYC: it "
+    carrier: 'wmyc', wording: 'delivery task assigned', stage: 'in_transit',
+    note: "The delivering partner in Canada assigning the delivery of a Yanwen parcel, as a provider relays it under WMYC: it "
       + "came after the arrival at the partner's transit hub and before its sorting, as JS Express, JCH and YYPost show the "
       + "same step. 4PX's partners relay the words without saying whose task it is.",
   },
@@ -175,12 +170,12 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   },
   {
     carrier: 'alibaba-com-logistics', wording: '下单成功，等待包裹全部到仓', stage: 'registered',
-    note: "The same order notice in Alibaba.com's Chinese, as ParcelsApp and 17TRACK relay it untranslated, 17TRACK under "
+    note: "The same order notice in Alibaba.com's Chinese, as 17TRACK relays it untranslated, under "
       + "generic transit: the packages have still to reach the line's warehouse.",
   },
   {
     carrier: 'alibaba-com-logistics', wording: '服务商回传面单', stage: 'in_transit',
-    note: "The same waybill notice in Alibaba.com's Chinese, as ParcelsApp relays it untranslated: the line's label for a "
+    note: "The same waybill notice in Alibaba.com's Chinese, as a provider relays it untranslated: the line's label for a "
       + "package the warehouse holds, minutes before the warehouse sends it on.",
   },
   {
@@ -188,7 +183,7 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "Alibaba.com's warehouse sending the package on to the line, as universal providers relay it: it came hours after "
       + "the warehouse's outbound and dispatch scans and before the line's receipt the next day.",
   },
-  // Alibaba.com's own status keys, which ParcelsApp relays untranslated beside the notices above. The first leg ("head")
+  // Alibaba.com's own status keys, which providers relay untranslated beside the notices above. The first leg ("head")
   // brings the supplier's packages to the line's warehouse in China.
   {
     carrier: 'alibaba-com-logistics', wording: 'head_wait_pickup', stage: 'registered',
@@ -227,7 +222,7 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   },
   {
     carrier: 'alibaba-com-logistics', wording: 'center_charge_confirm_success', stage: 'in_transit',
-    note: "The consolidation centre holding the package with its charge confirmed, as ParcelsApp relays Alibaba.com's key: "
+    note: "The consolidation centre holding the package with its charge confirmed, as a provider relays Alibaba.com's key: "
       + 'the package waits there to be sent on.',
   },
   {
@@ -236,17 +231,17 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   },
   {
     carrier: 'alibaba-com-logistics', wording: 'line_deliver_mainline_success', stage: 'in_transit',
-    note: "The line's mainline leg handing the package on, as ParcelsApp relays Alibaba.com's key: the package moves on.",
+    note: "The line's mainline leg handing the package on, as a provider relays Alibaba.com's key: the package moves on.",
   },
   {
     carrier: 'alibaba-com-logistics', wording: '航班起飞', stage: 'in_transit',
-    note: "The line's flight taking off, in Alibaba.com's Chinese as ParcelsApp relays it untranslated.",
+    note: "The line's flight taking off, in Alibaba.com's Chinese as a provider relays it untranslated.",
   },
   {
     carrier: 'alibaba-com-logistics', wording: '航班到达', stage: 'in_transit',
-    note: "The line's flight landing, in Alibaba.com's Chinese as ParcelsApp relays it untranslated.",
+    note: "The line's flight landing, in Alibaba.com's Chinese as a provider relays it untranslated.",
   },
-  // The first leg's courier, as ParcelsApp relays its Chinese untranslated around HEAD_WAIT_PICKUP and HEAD_PICKUP.
+  // The first leg's courier, as a provider relays its Chinese untranslated around HEAD_WAIT_PICKUP and HEAD_PICKUP.
   {
     carrier: 'alibaba-com-logistics', wording: '揽收异常：经客户同意,更改收派时间', stage: 'registered',
     note: "The first leg's collection moved to another time with the supplier's consent, after the order and before the "
@@ -255,7 +250,7 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   {
     carrier: 'alibaba-com-logistics', wording: 'pickup exception: the delivery time has been changed with customer approval.',
     stage: 'registered',
-    note: "The same collection moved to another time, in Alibaba.com's English as ParcelsApp relays it beside the Chinese: "
+    note: "The same collection moved to another time, in Alibaba.com's English as a provider relays it beside the Chinese: "
       + 'nothing moved yet.',
   },
   {
@@ -421,7 +416,7 @@ export interface WordingScope {
 }
 
 /**
- * The stage a rule scoped to the scan's carrier, and to its provider where the rule names one, gives its whole wording;
+ * The stage a rule scoped to the scan's carrier, and to its provider where the rule names some, gives its whole wording;
  * with `overProviderCode`, only a rule that outranks the provider's own status code answers.
  */
 export function scopedWordingStage(description: string, scope: WordingScope, overProviderCode = false): Stage | undefined {

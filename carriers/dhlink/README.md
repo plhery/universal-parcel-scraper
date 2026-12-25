@@ -22,32 +22,36 @@ page makes.
   which [its own tracker](../fsqh/README.md) knows first), `YF`, ten digits and `CN`, and `ZZ`,
   ten digits and `CN`, on US lines GOFO delivers, `EYT`, ten digits and `HZ`, and KTD's `KTDWE`
   and ten digits, on lines SwiftX delivers, and `YHKJ` and ten digits, on a line to Britain,
-  are others. Boyuan's `BY`, fourteen digits and `CN`, which ParcelsApp attributes to DHLink
-  on a US line, and Tuodatong's `TDT`, ten digits and `CN`, which it attributes to DHLink on an
-  air line from China, are asked too, as is `YLE`, two letters, ten digits and `YQ`, a line ParcelsApp names
-  YLE beside DHLink, `AUS`, two letters, ten digits and `YQ`, on a US line GOFO delivers, which
-  it names Asus International beside DHLink, `QYE`, two letters, ten digits and `YQ`, on a US line
-  17TRACK names QYEXP beside DHLink, `CYS` and eleven digits, on a US line UniUni delivers, which it names
-  beside DHLink and UniUni, `JAS`, eight digits and `CN`, on a US line, `JASING` and eight digits, on a US
-  line GOFO delivers, `XYL`, nine digits and `CH`, on a
-  line to Switzerland, `HLS` and eleven digits, on a line from Guangzhou to Germany, `SMZ`, thirteen digits and `ZQ`, on a US line
-  ParcelsApp names SMZ and GOFO beside DHLink, and `LIB`, nine digits and `YN`, LiBaoTongXu's numbers on a US line, which ParcelsApp
-  names LIB beside DHLink. YouBang Express's `YB`, ten digits and `CN` are DHLink's too: its
-  tracker holds YouBang's warehouse rows at the same clocks and the rest of the journey, so a
-  preferred rule has recognition take DHLink over [YouBang](../youbang-express/README.md) when both know a number. Juxi Express's waybills, `JXC`, two letters,
-  ten digits and `YQ`, are numbers DHLink's tracker knows when it carries the parcel. Juxi issues them and detection
-  names it, but only universal providers track Juxi, so DHLink's preferred rule still has recognition ask DHLink, on
-  the lines it has carried parcels for: `US`, `YI`, `YT`, `ZI` and `ZO`. Most Juxi parcels on those lines are not
-  DHLink's either, and their serials don't tell which are, so each costs a recognition request; the other lines have
-  given DHLink none. HGD's waybills, `HGD`, two letters, ten digits and `YQ`, are on the same platform: DHLink
-  holds HGD's rows with their China clock, and adds the last-mile carrier and its number that HGD's tracker leaves out, so a
-  preferred rule has recognition take DHLink over [HGD](../hgd/README.md) when both know a number. Their rules are low confidence, so
-  DHLink is asked before it is named, except YLUS's: every parcel seen with such a number has been
-  DHLink's, some for days before its first scan, so that rule names DHLink at once. Providers name XZG, QYEXP and Asus International for their
-  numbers, so they are aliases and their hint asks DHLink. YLE is not one: it is Yalong's code, whose own waybills [CLA's
-  tracker](../cla/README.md) follows. The two letters `YF` are too thin a mark of a
-  company to be one. LIB is not one either: LiBaoTongXu (莆田市利葆通旭供应链有限公司) is a Putian forwarder
-  with its own tracker on the Hualei platform, and DHLink carries only some of its lines.
+  are others. Boyuan's `BY`, fourteen digits and `CN`, which a provider attributes to DHLink on a US
+  line, and Tuodatong's `TDT`, ten digits and `CN`, which it attributes to DHLink on an air line
+  from China, are asked too, as is `YLE`, two letters, ten digits and `YQ`, a line a provider names
+  YLE beside DHLink, `AUS`, two letters, ten digits and `YQ`, on a US line GOFO delivers, which it
+  names Asus International beside DHLink, `QYE`, two letters, ten digits and `YQ`, on a US line
+  17TRACK names QYEXP beside DHLink, `CYS` and eleven digits, on a US line UniUni delivers, which it
+  names beside DHLink and UniUni, `JAS`, eight digits and `CN`, on a US line, `JASING` and eight
+  digits, on a US line GOFO delivers, `XYL`, nine digits and `CH`, on a line to Switzerland, `HLS`
+  and eleven digits, on a line from Guangzhou to Germany, `SMZ`, thirteen digits and `ZQ`, on a US
+  line a provider names SMZ and GOFO beside DHLink, and `LIB`, nine digits and `YN`, LiBaoTongXu's
+  numbers on a US line, which a provider names LIB beside DHLink. YouBang Express's `YB`, ten digits
+  and `CN` are DHLink's too: its tracker holds YouBang's warehouse rows at the same clocks and the
+  rest of the journey, so a preferred rule has recognition take DHLink over
+  [YouBang](../youbang-express/README.md) when both know a number. Juxi Express's waybills, `JXC`,
+  two letters, ten digits and `YQ`, are numbers DHLink's tracker knows when it carries the parcel.
+  Juxi issues them and detection names it, but only universal providers track Juxi, so DHLink's
+  preferred rule still has recognition ask DHLink, on the lines it has carried parcels for: `US`,
+  `YI`, `YT`, `ZI` and `ZO`. Most Juxi parcels on those lines are not DHLink's either, and their
+  serials don't tell which are, so each costs a recognition request; the other lines have given
+  DHLink none. HGD's waybills, `HGD`, two letters, ten digits and `YQ`, are on the same platform:
+  DHLink holds HGD's rows with their China clock, and adds the last-mile carrier and its number that
+  HGD's tracker leaves out, so a preferred rule has recognition take DHLink over
+  [HGD](../hgd/README.md) when both know a number. Their rules are low confidence, so DHLink is
+  asked before it is named, except YLUS's: every parcel seen with such a number has been DHLink's,
+  some for days before its first scan, so that rule names DHLink at once. Providers name XZG, QYEXP
+  and Asus International for their numbers, so they are aliases and their hint asks DHLink. YLE is
+  not one: it is Yalong's code, whose own waybills [CLA's tracker](../cla/README.md) follows. The
+  two letters `YF` are too thin a mark of a company to be one. LIB is not one either: LiBaoTongXu
+  (莆田市利葆通旭供应链有限公司) is a Putian forwarder with its own tracker on the Hualei platform, and DHLink
+  carries only some of its lines.
 - The parcel counts only when the number asked is its tracking number or its DHLink number:
   the search can find a parcel by its other numbers.
 - An empty parcel with state 1 is the unknown-number answer. For a DHLink number or a last

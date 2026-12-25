@@ -146,27 +146,6 @@
       "note": "Ship24's Day & Ross page gives it as an example tracking number; it is not described as a live shipment."
     },
     {
-      "number": "XTO4992747",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://parcelsapp.com/en/carriers/sameday-day-ross",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "australia-post",
-          "day-ross"
-        ]
-      },
-      "note": "ParcelsApp's Day & Ross page gives it as an example PRO number; it is not described as a live shipment."
-    },
-    {
       "number": "A13494453",
       "role": "shipment",
       "evidence": "public_shipment_report",

@@ -2,7 +2,7 @@
 
 ITA Airways Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-ITA Airways Cargo is the cargo arm of ITA Airways, Italy's flag carrier based in Rome, carrying air freight on the airline's flights. ParcelsApp lists it as ITA Airways Cargo, with its site, www.ita-airways-cargo.com.
+ITA Airways Cargo is the cargo arm of ITA Airways, Italy's flag carrier based in Rome, carrying air freight on the airline's flights.
 
 ## Numbers
 

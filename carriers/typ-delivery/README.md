@@ -2,7 +2,7 @@
 
 TYP parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip and ParcelsApp list it as TYP and TYP (To Your Place).
+17TRACK and AfterShip list it as TYP and TYP (To Your Place).
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Aeroflot Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Aeroflot Cargo is the cargo service of Aeroflot, Russia's flag carrier, based at Moscow Sheremetyevo. It sells cargo space on Aeroflot flights. ParcelsApp lists it as Aeroflot Cargo, with its site, www.aeroflot.ru, and Track123 as 俄罗斯航空公司 (Aeroflot).
+Aeroflot Cargo is the cargo service of Aeroflot, Russia's flag carrier, based at Moscow Sheremetyevo. It sells cargo space on Aeroflot flights. Track123 lists it as 俄罗斯航空公司 (Aeroflot).
 
 ## Numbers
 

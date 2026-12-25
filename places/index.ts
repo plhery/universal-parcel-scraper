@@ -1139,7 +1139,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     }
   }
   for (const match of rest.matchAll(/\b([A-Z]{2,3})\b/g)) admin.push(match[1]!);
-  // An Australian state's three letters in title case as a field of their own, as ParcelsApp relays Australia
+  // An Australian state's three letters in title case as a field of their own, as a provider relays Australia
   // Post's places: "Ipswich, Qld" is in Queensland as "Ipswich, QLD" is.
   for (const field of rest.split(/[,;]/)) {
     const state = /^\s*(Act|Nsw|Qld|Tas|Vic)(?:\s+\d{4})?\s*$/.exec(field)?.[1];

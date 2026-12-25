@@ -183,10 +183,8 @@ export function localizedCarrierUrl(
     const localizedUrl = new URL(url);
     if (carrierId === 'swiss-post') {
       localizedUrl.searchParams.set('lang', ['en', 'de', 'fr', 'it'].includes(locale) ? locale : 'en');
-    } else if (localizedUrl.hostname === 't.17track.net' || localizedUrl.hostname === 'parcelsapp.com') {
-      // Parcels supports Spanish and Portuguese, but has no Polish page.
-      const siteLocale = localizedUrl.hostname === 'parcelsapp.com' && locale === 'pl' ? 'en' : locale;
-      localizedUrl.pathname = localizedUrl.pathname.replace(/^\/[a-z]{2}(?=\/|$)/i, `/${siteLocale}`);
+    } else if (localizedUrl.hostname === 't.17track.net') {
+      localizedUrl.pathname = localizedUrl.pathname.replace(/^\/[a-z]{2}(?=\/|$)/i, `/${locale}`);
     } else {
       return url;
     }

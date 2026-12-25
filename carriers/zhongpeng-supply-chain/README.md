@@ -2,7 +2,7 @@
 
 Zhongpeng Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
 
-Zhongpeng Supply Chain (广东中鹏供应链管理有限公司) is a Guangzhou forwarder in Baiyun selling international express, its own ZP dedicated lines, SF small-parcel lines and postal small parcels. 17TRACK, ParcelsApp, TrackingMore and Track123 list it as Zhongpeng, with its site, www.zp56.com.
+Zhongpeng Supply Chain (广东中鹏供应链管理有限公司) is a Guangzhou forwarder in Baiyun selling international express, its own ZP dedicated lines, SF small-parcel lines and postal small parcels. 17TRACK, TrackingMore and Track123 list it as Zhongpeng, with its site, www.zp56.com.
 
 ## Numbers
 

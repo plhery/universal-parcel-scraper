@@ -1,9 +1,8 @@
 {
+  "data.recipient_name": "A name a test adds to a provider's answer, which no result may carry.",
   "data.tracking_data[].invoiceCode": "OMGO's own number again.",
   "data.tracking_data[].lastTrackMessage": "The newest scan's wording again.",
   "data.tracking_data[].lastTrackTime": "The newest scan's clock again.",
   "data.tracking_data[].status": "The newest scan's wording again, cut at its first sentence.",
-  "data.tracking_data[].statusClass": "The style the page gives the state.",
-  "sender": "A changed reply made up by a test.",
-  "status": "A changed reply made up by a test."
+  "data.tracking_data[].statusClass": "The style the page gives the state."
 }

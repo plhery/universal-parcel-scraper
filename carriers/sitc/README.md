@@ -2,7 +2,7 @@
 
 SITC parcels use enabled universal providers. There is no dedicated adapter.
 
-SITC (海丰国际) is a Hong Kong container shipping line, with its mainland head office in Shanghai, running intra-Asia services through 82 ports in 16 countries and regions, and a logistics arm. ParcelsApp lists it as SITC Shipping Lines, with its site, www.sitc.com.
+SITC (海丰国际) is a Hong Kong container shipping line, with its mainland head office in Shanghai, running intra-Asia services through 82 ports in 16 countries and regions, and a logistics arm.
 
 ## Numbers
 

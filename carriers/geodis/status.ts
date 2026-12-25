@@ -90,7 +90,7 @@ export const FUTURE_DELIVERY_PHRASES = [
   'livraison differee',
 ] as const;
 
-/** The English labels ParcelsApp relays for GEODIS's scans, compared whole. */
+/** The English labels a provider relays for GEODIS's scans, compared whole. */
 const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['handled', 'in_transit'],
   ['on going', 'in_transit'],
@@ -103,12 +103,6 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
 
 const relayedStage = (label: string): Stage | undefined =>
   RELAYED.get(comparableText(label.replace(/\. (?:Estimated|Scheduled) delivery date\b.*$/i, '')));
-
-/** A scan under the English label ParcelsApp relays for it, which it keeps. */
-export function geodisRelayedScan(label: string): { stage: Stage; wording: string } | undefined {
-  const stage = relayedStage(label);
-  return stage && { stage, wording: label };
-}
 
 export const DELIVERED_PHRASES = [
   'livraison effectuee',
@@ -161,7 +155,7 @@ export function classifyStatus(description: string): ClassifiedStatus {
 
 /**
  * What the map says about one scan: its French sentence, as the adapter classifies it, without the information that
- * follows in brackets, or the English label ParcelsApp relays, without the estimate it writes after it.
+ * follows in brackets, or the English label a provider relays, without the estimate it writes after it.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => classifyStatus(wording.replace(/ \(.*\)$/, '')).stage

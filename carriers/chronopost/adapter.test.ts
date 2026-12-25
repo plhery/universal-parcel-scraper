@@ -19,7 +19,7 @@ import { sameInstantIdentityPolicy } from '../../app.js';
 import { adapter, ChronopostTracker } from './adapter.js';
 import { chronopostSentence, chronopostWorded } from './language.js';
 import { normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
-import { chronopostRelayedScan, chronopostStage, statusMap } from './status.js';
+import { chronopostStage, statusMap } from './status.js';
 
 const number = 'XT123456799TS';
 const fixture = readFileSync(new URL('./fixtures/international.xml', import.meta.url), 'utf8');
@@ -354,9 +354,9 @@ describe('Chronopost direct tracking', () => {
   });
 
   it('reads a wording a provider relays without its code', () => {
-    expect(chronopostRelayedScan(" Colis déposé par l'expéditeur ")).toEqual({ stage: 'accepted', wording: "Colis déposé par l'expéditeur" });
-    expect(chronopostRelayedScan('COLIS EN RETOUR EXPÉDITEUR')).toEqual({ stage: 'exception', wording: 'COLIS EN RETOUR EXPÉDITEUR' });
-    expect(chronopostRelayedScan('Unmapped carrier message')).toBeUndefined();
+    expect(statusMap.stage(null, normalizeStatusWording(" Colis déposé par l'expéditeur "))).toBe('accepted');
+    expect(statusMap.stage(null, normalizeStatusWording('COLIS EN RETOUR EXPÉDITEUR'))).toBe('exception');
+    expect(statusMap.stage(null, normalizeStatusWording('Unmapped carrier message'))).toBeUndefined();
   });
 
   it('maps each wording a code carries on its own, and no other code\'s', () => {
@@ -365,7 +365,8 @@ describe('Chronopost direct tracking', () => {
     expect(statusMap.stage('IA', normalizeStatusWording("Tri effectué dans l'agence de distribution"))).toBeUndefined();
     expect(statusMap.stage('IA', normalizeStatusWording("Colis retardé à l'agence de distribution"))).toBeUndefined();
     expect(statusMap.stage('EA', normalizeStatusWording('Livraison reportée de 24h'))).toBeUndefined();
-    expect(statusMap.stage(null, normalizeStatusWording('Livraison reportée de 24h'))).toBeUndefined();
+    // Without a code, every code that carries it gives it the same stage.
+    expect(statusMap.stage(null, normalizeStatusWording('Livraison reportée de 24h'))).toBe('in_transit');
   });
 
   it('reads the newest appointment window or redelivery day until it passes or the parcel stops moving', () => {

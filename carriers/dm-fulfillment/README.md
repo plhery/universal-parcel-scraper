@@ -2,7 +2,7 @@
 
 DM Fulfillment parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp and Track123 list it as DMF and DM Fulfillment.
+AfterShip and Track123 list it as DMF and DM Fulfillment.
 
 ## Numbers
 

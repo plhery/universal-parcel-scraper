@@ -2,7 +2,7 @@
 
 Shypmax parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24 and Track123 list it as Shypmax and Shypmax India.
+Ship24 and Track123 list it as Shypmax and Shypmax India.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 eDeliver parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp and Track123 list it as eDeliver.
+17TRACK and Track123 list it as eDeliver.
 
 ## Numbers
 

@@ -1,8 +1,7 @@
 # SkyWorld Air Cargo
 
 SkyWorld Air Cargo is a Miami company that moves air cargo between the Americas and the rest of the world on partner
-airlines, with its own warehouse, and holds an FAA Part 135 air carrier certificate. ParcelsApp lists it as SkyWorld
-Air Cargo, with its site, www.skyworldaircargo.com.
+airlines, with its own warehouse, and holds an FAA Part 135 air carrier certificate.
 
 ## How it works
 

@@ -4,8 +4,6 @@ Dole Ocean Cargo parcels use enabled universal providers. There is no dedicated 
 
 Dole Ocean Cargo Express is the container shipping line of the Dole group.
 
-ParcelsApp lists it as Dole Ocean Cargo.
-
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.

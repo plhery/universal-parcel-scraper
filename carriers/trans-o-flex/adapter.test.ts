@@ -256,7 +256,7 @@ describe('trans-o-flex tracking adapter', () => {
     const asked = vi.spyOn(UniversalTracker.prototype, 'fetchSource');
     const fetcher = vi.fn<typeof fetch>(async (input) => String(input).startsWith(TRANS_O_FLEX_API)
       ? json(fixture('delivered')) : new Response('unavailable', { status: 503 }));
-    const tracker = createTracker({ fetcher, providers: ['ParcelsApp', 'Ship24', '17TRACK'], env: {
+    const tracker = createTracker({ fetcher, providers: ['Ship24', '17TRACK'], env: {
       SHIP24_API_KEY: 'synthetic', SEVENTEEN_TRACK_API_KEY: 'synthetic',
     } });
     await expect(tracker.track({ number: BARCODE, carrier: 'trans-o-flex', houseNumber: HOUSE })).resolves.toMatchObject({

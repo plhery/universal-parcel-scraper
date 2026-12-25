@@ -2,7 +2,7 @@
 
 MASkargo parcels use enabled universal providers. There is no dedicated adapter.
 
-MASkargo is the cargo arm of Malaysia Airlines, based at Kuala Lumpur International Airport, carrying freight on Malaysia Airlines flights and its own freighters. ParcelsApp lists it as Malaysia Airlines MASKargo and Track123 as 马来西亚航空公司, with its site, www.maskargo.com.
+MASkargo is the cargo arm of Malaysia Airlines, based at Kuala Lumpur International Airport, carrying freight on Malaysia Airlines flights and its own freighters. Track123 lists it as 马来西亚航空公司, with its site, www.maskargo.com.
 
 ## Numbers
 

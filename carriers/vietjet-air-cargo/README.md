@@ -2,7 +2,7 @@
 
 VietJet Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-VietJet Air is a low-cost airline based in Ho Chi Minh City, and its cargo line carries air freight on its flights. ParcelsApp and Track123 list it as Thai VietJet Air Cargo, with its site, th.vietjetair.com.
+VietJet Air is a low-cost airline based in Ho Chi Minh City, and its cargo line carries air freight on its flights. Track123 lists it as Thai VietJet Air Cargo, with its site, th.vietjetair.com.
 
 ## Numbers
 

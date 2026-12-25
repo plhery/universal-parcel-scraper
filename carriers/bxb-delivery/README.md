@@ -2,7 +2,7 @@
 
 BXB parcels use enabled universal providers. There is no dedicated adapter.
 
-BXB (ООО Биэксби Рус), formerly BXB by Boxberry, ships parcels into Russia from abroad and from Russia to other countries, through its own branches. ParcelsApp lists it as BXB Delivery, with its site, bxb.delivery.
+BXB (ООО Биэксби Рус), formerly BXB by Boxberry, ships parcels into Russia from abroad and from Russia to other countries, through its own branches.
 
 ## Numbers
 

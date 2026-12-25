@@ -2,7 +2,7 @@
 
 Namsung Shipping parcels use enabled universal providers. There is no dedicated adapter.
 
-Namsung Shipping is a Korean container line running intra-Asia services. ParcelsApp lists it as Namsung Shipping, with its e-business site, ebiz.namsung.co.kr, and its site, www.namsung.co.kr.
+Namsung Shipping is a Korean container line running intra-Asia services.
 
 ## Numbers
 

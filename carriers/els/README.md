@@ -2,7 +2,7 @@
 
 ELS parcels use enabled universal providers. There is no dedicated adapter.
 
-ELS is a private postal operator in North Macedonia that says it holds all domestic and international postal licences. parcelsapp lists it as ELS at els.mk.
+ELS is a private postal operator in North Macedonia that says it holds all domestic and international postal licences. Its site is els.mk.
 
 ## Numbers
 

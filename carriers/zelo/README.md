@@ -2,7 +2,7 @@
 
 Zelo parcels use enabled universal providers. There is no dedicated adapter.
 
-Zelo, a brand of SILFEL II, S.A. in Lisbon and formerly WePickUp, delivers parcels across mainland Portugal and runs ZeloZone pickup points. ParcelsApp lists it as WePickUp, with its site, zelo.pt.
+Zelo, a brand of SILFEL II, S.A. in Lisbon and formerly WePickUp, delivers parcels across mainland Portugal and runs ZeloZone pickup points.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 ASL Airlines Belgium parcels use enabled universal providers. There is no dedicated adapter.
 
-ASL Airlines Belgium is a cargo airline that flies a European and long-haul network from Liège and Paris-CDG with widebody and narrowbody freighters. ParcelsApp and Track123 list it as ASL Airlines Cargo, with its site, aslairlines.be.
+ASL Airlines Belgium is a cargo airline that flies a European and long-haul network from Liège and Paris-CDG with widebody and narrowbody freighters. Track123 lists it as ASL Airlines Cargo, with its site, aslairlines.be.
 
 ## Numbers
 

@@ -11,8 +11,8 @@
   <path d="M480.5 44V282" stroke="#3a382e"/>
   <path d="M690.5 44V282" stroke="#3a382e"/>
   <text x="0" y="65.5" fill="#fffaf0" font-weight="600">This project, all fallbacks enabled</text>
-  <path d="M270 52h395a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-395z" fill="#f3cf48"/>
-  <text x="677" y="65.5" fill="#fffaf0" font-weight="600">95</text>
+  <path d="M270 52h391a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-391z" fill="#f3cf48"/>
+  <text x="673" y="65.5" fill="#fffaf0" font-weight="600">94</text>
   <text x="0" y="99.5" fill="#fffaf0" font-weight="600">This project, dedicated adapters alone</text>
   <path d="M270 86h382a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-382z" fill="#f3cf48"/>
   <text x="664" y="99.5" fill="#fffaf0" font-weight="600">92</text>

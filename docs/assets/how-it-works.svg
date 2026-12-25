@@ -61,7 +61,7 @@
   <rect class="box" x="362.5" y="170.5" width="336" height="92" rx="10"/>
   <text class="title" x="530.5" y="208">Fallbacks you switched on</text>
   <text class="sub" x="530.5" y="229">UPU for postal numbers by default</text>
-  <text class="sub" x="530.5" y="246">ParcelsApp, Ship24, 17TRACK, Postal Ninja on request</text>
+  <text class="sub" x="530.5" y="246">Ship24, 17TRACK, Ordertracker, Postal Ninja on request</text>
 
   <path class="flow" d="M440.5 122V165" marker-end="url(#head)"/>
   <text class="sub" x="452" y="148" style="text-anchor: start">no or partial history</text>

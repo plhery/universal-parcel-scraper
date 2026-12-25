@@ -2,7 +2,7 @@
 
 Standard Forwarding Freight parcels use enabled universal providers. There is no dedicated adapter.
 
-Standard Forwarding Freight is an LTL carrier in the US Midwest that also runs cross-docking, pool distribution and freight to Canada. 17TRACK lists it as Standard Forwarding and ParcelsApp as Standard Forwarding Freight, with its site, standardforwarding.com.
+Standard Forwarding Freight is an LTL carrier in the US Midwest that also runs cross-docking, pool distribution and freight to Canada. 17TRACK lists it as Standard Forwarding, with its site, standardforwarding.com.
 
 ## Numbers
 

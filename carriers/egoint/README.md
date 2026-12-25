@@ -2,7 +2,7 @@
 
 Egoint parcels use enabled universal providers. There is no dedicated adapter.
 
-Egoint (丝路易购) is a Sichuan foreign-trade services platform whose services include international logistics. Its site is egoint.com. ParcelsApp lists it as Egoint.
+Egoint (丝路易购) is a Sichuan foreign-trade services platform whose services include international logistics. Its site is egoint.com.
 
 ## Numbers
 

@@ -1,6 +1,6 @@
 # PAL Cargo
 
-PAL Cargo is the freight business of Philippine Airlines, based at Manila's Ninoy Aquino International Airport, carrying cargo on its flights. ParcelsApp lists it as Philippine Airlines Cargo and Track123 as 菲律宾航空公司.
+PAL Cargo is the freight business of Philippine Airlines, based at Manila's Ninoy Aquino International Airport, carrying cargo on its flights. Track123 lists it as 菲律宾航空公司.
 
 ## Numbers
 

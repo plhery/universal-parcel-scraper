@@ -4,8 +4,6 @@ SBY Express parcels use enabled universal providers. There is no dedicated adapt
 
 SBY Express is the Istanbul courier brand of Sabay Lojistik.
 
-ParcelsApp lists it as SBY Express.
-
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.

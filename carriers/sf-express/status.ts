@@ -112,7 +112,7 @@ const REQUESTS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
 const LOCKER: ClassifiedStatus = { stage: 'ready_for_pickup', status: 'out_for_delivery' };
 
 // Code 657 is read by its remark when it says the parcel was handed over to an SF CVS, a partner store that
-// contacts the recipient to deliver it or to have it collected: it waits there, as ParcelsApp's English of the
+// contacts the recipient to deliver it or to have it collected: it waits there, as a provider's English of the
 // same row says ("Please go to the partner pickup point to collect your package").
 const CVS_REMARK = /^The shipment has been handed over to SF CVS\b/i;
 

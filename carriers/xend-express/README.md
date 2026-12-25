@@ -2,7 +2,7 @@
 
 Xend Express parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and TrackingMore list it as Xend Express.
+TrackingMore lists it as Xend Express.
 
 ## Numbers
 

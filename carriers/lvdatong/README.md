@@ -2,7 +2,7 @@
 
 Lvdatong Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
 
-Lvdatong Supply Chain (深圳市绿达通供应链管理有限公司) is a Shenzhen forwarder in Bao'an selling air, sea and rail freight to the United States, the European Union, Canada, the United Kingdom and Australia, including sensitive goods. ParcelsApp lists it as LDT, with its site, ldtgyl.cn.
+Lvdatong Supply Chain (深圳市绿达通供应链管理有限公司) is a Shenzhen forwarder in Bao'an selling air, sea and rail freight to the United States, the European Union, Canada, the United Kingdom and Australia, including sensitive goods.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Tracks shipments of Zhongzhou Logistics (中洲物流, 莆田市中洲物流供应链有限公司, Putian Zhongzhou
 Logistics Supply Chain), a Putian cross-border forwarder whose site is zhongzhouwuliu.com.
-[ParcelsApp](https://parcelsapp.com/en/carriers/zzwl-cn) lists it as ZZWL.
+It is also known as ZZWL.
 
 ## How it works
 

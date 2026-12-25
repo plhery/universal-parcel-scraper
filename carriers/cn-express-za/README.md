@@ -1,7 +1,7 @@
 # CN Express
 
 CN Express is a cross-border express service from China to South Africa, run by a logistics company in Shanghai. It
-carries online orders, Temu's among them, to South African buyers. ParcelsApp names it CN Express Intl.
+carries online orders, Temu's among them, to South African buyers.
 
 ## How it works
 

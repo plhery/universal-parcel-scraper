@@ -2,7 +2,7 @@
 
 Swyft Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp and TrackingMore list it as Swyft Logistics.
+17TRACK, AfterShip and TrackingMore list it as Swyft Logistics.
 
 ## Numbers
 

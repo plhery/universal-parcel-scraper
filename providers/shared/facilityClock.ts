@@ -5,8 +5,8 @@ import type { UniversalSource } from './result.js';
 
 /**
  * DHL Express dates a scan with its facility's clock and no offset, and the
- * providers relay that clock under a label of their own: UTC at ParcelsApp, one
- * offset for the whole parcel at 17TRACK. Ship24 relays it with the facility's
+ * providers relay that clock under a label of their own, such as one offset
+ * for the whole parcel at 17TRACK. Ship24 relays it with the facility's
  * offset, and DHL's mobile API gives the same clocks scan for scan (checked
  * 2026-10-06). So such a scan is read in its facility's zone, and with no zone
  * for the facility it is a wall time that no label makes an instant.

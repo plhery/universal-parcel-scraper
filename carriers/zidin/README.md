@@ -2,7 +2,7 @@
 
 Zidin parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and Track123 list it as ZIDI and Zidin.
+Track123 lists it as ZIDI and Zidin.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Sunclass Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Sunclass Airlines Cargo is the freight service of Sunclass Airlines, a Danish charter airline that sells cargo space and ad hoc flights through its cargo agents. ParcelsApp lists it as Sunclass Airlines Cargo, with its site, www.sunclassairlines.dk.
+Sunclass Airlines Cargo is the freight service of Sunclass Airlines, a Danish charter airline that sells cargo space and ad hoc flights through its cargo agents.
 
 ## Numbers
 

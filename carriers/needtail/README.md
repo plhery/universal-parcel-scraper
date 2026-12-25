@@ -2,7 +2,7 @@
 
 Needtail Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp lists it as Needtail Logistics. 17TRACK's carrier list gives Needletail Logistics, with its site ndtl.com.au, as Australian.
+17TRACK's carrier list gives Needletail Logistics, with its site ndtl.com.au, as Australian.
 
 ## Numbers
 

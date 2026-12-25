@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const coveragePath = path.join(repositoryRoot, 'providers', 'coverage.json');
-const PROVIDERS = ['Ship24', 'ParcelsApp', '17TRACK', 'Postal Ninja', 'UPU'];
+const PROVIDERS = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'];
 const DAY = 86_400_000;
 const INCONCLUSIVE = new Set(['error', 'blocked', 'unverified']);
 const [command, ...args] = process.argv.slice(2);

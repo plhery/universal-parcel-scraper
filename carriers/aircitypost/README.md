@@ -2,7 +2,7 @@
 
 AirCityPost parcels use enabled universal providers. There is no dedicated adapter.
 
-AirCityPost (ACP eCommerce Solutions) clears international e-commerce parcels through US customs, filing through its broker subsidiary National Brokers and Forwarders, and arranges their last-mile delivery across the United States. ParcelsApp lists it as ACP E-Commerce Solutions, with its site, www.aircitypost.com.
+AirCityPost (ACP eCommerce Solutions) clears international e-commerce parcels through US customs, filing through its broker subsidiary National Brokers and Forwarders, and arranges their last-mile delivery across the United States.
 
 ## Numbers
 

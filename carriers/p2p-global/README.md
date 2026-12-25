@@ -2,7 +2,7 @@
 
 Point 2 Point Global parcels use enabled universal providers. There is no dedicated adapter.
 
-Point 2 Point Global is an e-commerce parcel company in Wilmington, Massachusetts, that carries domestic US and cross-border parcels, mail and cargo and handles customs. AfterShip lists it as p2p, ParcelsApp as P2P Global and TrackingMore as P2P, with its site, www.p2pg.com.
+Point 2 Point Global is an e-commerce parcel company in Wilmington, Massachusetts, that carries domestic US and cross-border parcels, mail and cargo and handles customs. AfterShip lists it as p2p and TrackingMore as P2P, with its site, www.p2pg.com.
 
 ## Numbers
 

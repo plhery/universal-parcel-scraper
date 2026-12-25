@@ -2,15 +2,13 @@
 
 China Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp lists it as China Logistics.
-
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.
 
 ## Why there is no adapter
 
-Those lists give no site of its own, so the catalog has no live official page for it and tracks it through the universal providers only.
+No site of its own is known, so the catalog has no live official page for it and tracks it through the universal providers only.
 
 ## Testing
 

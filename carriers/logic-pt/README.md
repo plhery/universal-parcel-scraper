@@ -2,7 +2,7 @@
 
 Logic parcels use enabled universal providers. There is no dedicated adapter.
 
-Logic, Logística Integrada, is a parcel delivery company in Portugal. ParcelsApp lists it as Logic, with its order-search page, and Track123 as Logic, with its site, www.logic.pt.
+Logic, Logística Integrada, is a parcel delivery company in Portugal. Track123 lists it as Logic, with its site, www.logic.pt.
 
 ## Numbers
 

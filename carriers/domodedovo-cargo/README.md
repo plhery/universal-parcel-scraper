@@ -2,7 +2,7 @@
 
 Domodedovo Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Domodedovo Cargo handles air cargo at Moscow's Domodedovo airport. Its pages are on business.dme.ru. ParcelsApp lists it as Domodedovo Cargo.
+Domodedovo Cargo handles air cargo at Moscow's Domodedovo airport. Its pages are on business.dme.ru.
 
 ## Numbers
 

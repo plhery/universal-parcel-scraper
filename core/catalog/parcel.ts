@@ -101,7 +101,6 @@ export function parcelTrackingLinks(
     ? parcel.activeTrackingNumber ?? parcel.trackingNumber : parcel.trackingNumber);
   const provider = parcel.carrierAnswered ? undefined : parcel.trackingProvider;
   const url = provider === '17TRACK' ? `https://t.17track.net/en#nums=${number}`
-    : provider === 'ParcelsApp' ? `https://parcelsapp.com/en/tracking/${number}`
     : provider === 'Ship24' ? `https://www.ship24.com/tracking?p=${number}`
     : provider === 'Ordertracker' ? `https://www.ordertracker.com/track/${number}`
     // Postal Ninja's verified public entry point; no guessed session/private URL.

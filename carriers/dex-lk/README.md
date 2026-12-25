@@ -2,7 +2,7 @@
 
 DEX Sri Lanka parcels use enabled universal providers. There is no dedicated adapter.
 
-DEX (Daraz Logistics) is the delivery arm of the Daraz marketplace in Sri Lanka, with its office in Colombo. ParcelsApp lists it as DEX Logistics and Dataz Express, with its site, logistics.dex.lk.
+DEX (Daraz Logistics) is the delivery arm of the Daraz marketplace in Sri Lanka, with its office in Colombo.
 
 ## Numbers
 

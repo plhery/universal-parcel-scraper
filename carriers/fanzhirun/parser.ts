@@ -13,7 +13,7 @@ export const FANZHIRUN_MAX_BYTES = RTB56_MAX_BYTES;
 // No Fanzhirun International number shape is known, so any waybill-like number is asked: letters and digits, with a digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
-// The forwarder's own scan at its warehouse abroad, which its tracker writes on China's clock: ParcelsApp relays the
+// The forwarder's own scan at its warehouse abroad, which its tracker writes on China's clock: a provider relays the
 // same scan at the UTC digits eight hours before, and on the warehouse's clock it would come after it was relayed.
 const WAREHOUSE_SCAN = /^shipment arrived at facility$/i;
 const CHINA_ZONE = 'Asia/Shanghai';

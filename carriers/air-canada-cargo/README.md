@@ -2,7 +2,7 @@
 
 Air Canada Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Canada Cargo is the cargo division of Air Canada, Canada's flag carrier, headquartered in Montreal with its main cargo hub at Toronto Pearson. It carries freight on Air Canada's passenger flights and its own freighters. ParcelsApp lists it as Air Canada Cargo and Track123 as 加拿大航空公司 (Air Canada), both with the site aircanada.ca.
+Air Canada Cargo is the cargo division of Air Canada, Canada's flag carrier, headquartered in Montreal with its main cargo hub at Toronto Pearson. It carries freight on Air Canada's passenger flights and its own freighters. Track123 lists it as 加拿大航空公司 (Air Canada), with the site aircanada.ca.
 
 ## Numbers
 

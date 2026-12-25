@@ -2,7 +2,7 @@
 
 Air Macau Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Macau is Macau's airline, and its cargo is listed as Air Macau Cargo by Parcels App and Track123. Its site, www.airmacau.com.mo, is in Chinese and English.
+Air Macau is Macau's airline, and its cargo is listed as Air Macau Cargo by Track123. Its site, www.airmacau.com.mo, is in Chinese and English.
 
 ## Numbers
 

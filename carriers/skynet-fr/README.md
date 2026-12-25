@@ -2,7 +2,7 @@
 
 SkyNet France is an express carrier of the Sterne group based in Le Blanc-Mesnil near Paris, carrying
 international express shipments through the SkyNet network and national express deliveries for
-businesses. ParcelsApp lists it as SkyNet France., with its site, www.skynetfrance.fr.
+businesses.
 
 ## Numbers
 

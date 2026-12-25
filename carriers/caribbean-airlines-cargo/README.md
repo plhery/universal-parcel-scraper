@@ -2,7 +2,7 @@
 
 Caribbean Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Caribbean Airlines Cargo is the cargo product of Caribbean Airlines, the national carrier of Trinidad and Tobago. ParcelsApp lists it as Caribbean Airlines Cargo, with its site, cargo.caribbean-airlines.com.
+Caribbean Airlines Cargo is the cargo product of Caribbean Airlines, the national carrier of Trinidad and Tobago.
 
 ## Numbers
 

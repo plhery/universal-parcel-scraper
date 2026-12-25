@@ -121,8 +121,8 @@ capture failure.
   the label's creation and the processing record without a place, which PostNL stamps in UTC to
   the minute and Postal Ninja relays in PostNL's words. On a Spring GDS item it names some of
   those scans "PostNL", at the feed's digits alike, and their customs and acceptance stamps, which
-  the feed dates in UTC to the fraction of a second, keep their UTC digits and seconds, as
-  ParcelsApp gives them. An acceptance dated to the minute is a local scan. Cainiao's copy of such
+  the feed dates in UTC to the fraction of a second, keep their UTC digits and seconds. An
+  acceptance dated to the minute is a local scan. Cainiao's copy of such
   a stamp has the same digits to the second and is read as that instant. Postal Ninja used to
   read the feed's local times as UTC and show them on Amsterdam's clock, and it keeps those
   former copies beside the new ones: a sorting scan at 14:18 Dutch time came at 14:18 and at
@@ -138,14 +138,14 @@ capture failure.
   arrival came two hours late.
   Cainiao's scans keep its feed's wall clock, each at its site's, as Cainiao's own offsets
   showed on two parcels. Its steps in China, from the seller's to the departing flight, are
-  read on China's clock by their wording ([shared with ParcelsApp](../../carriers/aliexpress/clock.ts)),
+  read on China's clock by their wording ([clock.ts](../../carriers/aliexpress/clock.ts)),
   with the sorting centre's town in brackets before some, whatever the parcel's carrier: read on the Zurich clock routing passes for a Swiss Post
   item, they came six hours late. Its steps in the destination, from import customs to the
   delivering carrier's round, are read on the destination's clock when it keeps one: on a PostNL
   item to the UK, read on the Amsterdam clock routing passes for PostNL, they came an hour before
   Royal Mail's own scans. The customs' start on parcels to Australia and New Zealand is on China's
   clock, as Cainiao's feed states it. Its arrival at the linehaul office is on Central European time on
-  a parcel to Europe and on the destination's clock elsewhere, as ParcelsApp's copy is. Its scans at the
+  a parcel to Europe and on the destination's clock elsewhere. Its scans at the
   transit hub, between the two, borrow no zone from either.
   4PX's scans in China are in UTC: its pickup at 21:08:31 on 4PX's own +08:00 came at
   13:08:31, and read on the Berlin zone routing passes for the DHL Germany parcel it went on,
@@ -163,8 +163,8 @@ capture failure.
   cannot show that one service reports the whole history.
 - FedEx and UPS are also placed only in a full history they report alone, each scan by
   the US state or Canadian province its location names before the country ("Atlanta, GA,
-  United States"). A state with several zones is read in its majority zone, as Ship24
-  and ParcelsApp read theirs: FedEx's scan in Jacob City, in the Florida panhandle on
+  United States"). A state with several zones is read in its majority zone, as Ship24 reads
+  its own: FedEx's scan in Jacob City, in the Florida panhandle on
   Central time, came out an hour early. A location without a state ("United States") or
   without a country ("Chicago, IL") establishes no clock.
 - A carrier's home is no clock by itself: Poste Italiane's scans are UTC, two hours off
@@ -184,8 +184,8 @@ capture failure.
   Post, Canada Post and Correios do Brasil keep the scan's clock in countries with
   several; New Zealand Post relays China Post's scans at Chinese time; 4PX gives US scans
   twelve hours early. Russian Post's scans come with a UTC
-  suffix on the office's wall clock: an acceptance and a delivery ParcelsApp dates at
-  +03:00 and +07:00 came at the same digits. The suffix is dropped, and the scans are read
+  suffix on the office's wall clock: an acceptance and a delivery at +03:00 and +07:00 came
+  at the same digits. The suffix is dropped, and the scans are read
   as those of an unknown clock, so an office east of Moscow is read on Moscow's. On an item
   from abroad, its copies of the sending post's acceptance ("Done. Accepted at the post office")
   and despatch ("On the way. Shipped from the Netherlands") are on the clock of the country the
@@ -229,7 +229,7 @@ capture failure.
   asked, since Royal Mail's would read a redelivery request after a missed delivery as an
   acceptance. Other scans go through the wording rules every provider applies. A line's
   "Received by carrier", which those rules read as transit, is the acceptance when no scan
-  moved the parcel before it: ParcelsApp words the same step "Accepted by carrier".
+  moved the parcel before it.
 - `track.destCn` is `destination_country`. `track.toAddress` is never read. At most 1000 events.
 
 ## Rejected approaches

@@ -93,10 +93,12 @@ const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, YTO_SENT_ON_CLAUSE].m
  * What the map says about one scan by its operation code, where a signature
  * worded as the trip back is the return, a round worded so is the return under way, and one a forwarder's warehouse gave is
  * a parcel still on its way. Code 751 is read by a sign type the code does not carry, so the code alone gives it no stage.
+ * A scan without a code, as a provider relays it, is read by its label.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    const stage = code && code !== STATION ? ytoStatus(code)?.stage : undefined;
+    if (!code) return ytoScan(wording)?.stage;
+    const stage = code !== STATION ? ytoStatus(code)?.stage : undefined;
     if (stage === 'delivered' && SENT_ON.has(wording)) return 'in_transit';
     return (stage === 'delivered' && wording === normalizeStatusWording(YTO_RETURNED))
       || (stage === 'out_for_delivery' && wording.startsWith(normalizeStatusWording(YTO_ROUND_BACK))) ? returnLegStage(stage) : stage;
@@ -107,10 +109,9 @@ export const statusMap: CarrierStatusMap = {
 export interface YtoScan {
   stage: Stage;
   wording: string;
-  returnLeg?: true;
 }
 
-// English is ParcelsApp's translation of the label, where one was seen.
+// English is a provider's translation of the label, where one was seen.
 const SCANS: ReadonlyArray<readonly [chinese: string | null, english: string | null, stage: Stage, wording: string]> = [
   ['揽收扫描', 'Pickup scan', 'accepted', 'Picked up'],
   // The courier's own pickup, under the same code as the pickup scan.
@@ -143,7 +144,7 @@ function key(label: string): string {
 }
 
 const BY_LABEL = new Map(SCANS.flatMap(([chinese, english, stage, wording]) => {
-  const entry: YtoScan = { stage, wording, ...(chinese === '退回件扫描' ? { returnLeg: true } : {}) };
+  const entry: YtoScan = { stage, wording };
   return [chinese, english].filter((label) => label !== null).map((label) => [key(label), entry] as const);
 }));
 

@@ -2,7 +2,7 @@
 
 Avianca Cargo México parcels use enabled universal providers. There is no dedicated adapter.
 
-Avianca Cargo México, formerly AeroUnion, is the Mexican cargo airline of the Avianca group, based in Mexico City. ParcelsApp lists it as AeroUnion Air Cargo, with its site, www.aerounion.com.mx.
+Avianca Cargo México, formerly AeroUnion, is the Mexican cargo airline of the Avianca group, based in Mexico City.
 
 ## Numbers
 

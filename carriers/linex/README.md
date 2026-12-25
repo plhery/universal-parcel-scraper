@@ -2,7 +2,7 @@
 
 Linex parcels use enabled universal providers. There is no dedicated adapter.
 
-Linex sells Cathay Cargo's courier service and ships online orders by air. Its site is linexsolutions.com. 17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as Linex.
+Linex sells Cathay Cargo's courier service and ships online orders by air. Its site is linexsolutions.com. 17TRACK, Ship24, Track123 and TrackingMore list it as Linex.
 
 ## Numbers
 

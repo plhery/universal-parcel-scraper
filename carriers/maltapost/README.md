@@ -29,7 +29,7 @@ it, so detection keeps such codes with the generic postal carrier. A low-confide
 preflight ask MaltaPost about them.
 
 [Sengi Express](../sengi-express/README.md) hands parcels for Malta to MaltaPost under its own
-number: five letters, eight or nine digits and `MT`. ParcelsApp named MaltaPost beside Sengi for
+number: five letters, eight or nine digits and `MT`. A provider named MaltaPost beside Sengi for
 one, so a low-confidence rule shared with Sengi makes recognition ask MaltaPost about that layout
 too.
 

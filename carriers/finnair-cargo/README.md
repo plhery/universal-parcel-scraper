@@ -2,7 +2,7 @@
 
 Finnair Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Finnair Cargo is the freight arm of Finnair, the Helsinki airline, carrying air cargo on its flights. parcelsapp and track123 list it as Finnair Cargo, with its site, cargo.finnair.com.
+Finnair Cargo is the freight arm of Finnair, the Helsinki airline, carrying air cargo on its flights. Track123 lists it as Finnair Cargo, with its site, cargo.finnair.com.
 
 ## Numbers
 

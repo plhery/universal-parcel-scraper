@@ -241,7 +241,7 @@ export function fillPartialAnswer<T extends CarrierResult>(carrier: string, numb
 /**
  * A fallback's answer without the rows it says a carrier other than `carriers` reported
  * (`reporting_carrier`), another network of their brands aside (`namesOneOf`), or null when nothing
- * else remains: they are no scans of the carrier's. ParcelsApp can file another parcel's trip under
+ * else remains: they are no scans of the carrier's. A provider can file another parcel's trip under
  * a number, a YunExpress parcel's beside the notice DHL Paket gave it. A row naming a carrier the
  * catalog does not know stays; any row stays when `carriers` is null.
  */

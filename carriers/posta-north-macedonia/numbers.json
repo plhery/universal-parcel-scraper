@@ -287,44 +287,6 @@
       "note": "Item posted in North Macedonia, looked up on the post's former tracking service; the archived reply lists its acceptance and its bagging at the outward office of exchange."
     },
     {
-      "number": "RB084423377MK",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20181207235205/http://parcelsapp.com/en/tracking/RB084423377MK",
-        "date": "2018-12-07",
-        "dateKind": "capture",
-        "access": "indexed_excerpt"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "intl-post",
-        "confidence": "high"
-      },
-      "note": "Item issued in North Macedonia, as an archived address of a tracking aggregator shows; the page was not opened."
-    },
-    {
-      "number": "CA000264254MK",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20190704045900/http://parcelsapp.com/en/tracking/CA000264254MK",
-        "date": "2019-07-04",
-        "dateKind": "capture",
-        "access": "indexed_excerpt"
-      },
-      "context": {
-        "assessment": "candidate"
-      },
-      "expect": {
-        "carrier": "intl-post",
-        "confidence": "high"
-      },
-      "note": "Parcel issued in North Macedonia, as an archived address of a tracking aggregator shows; the page was not opened."
-    },
-    {
       "number": "CQ117742716DE",
       "role": "shipment",
       "evidence": "open_source_example",

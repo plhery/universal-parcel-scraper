@@ -199,7 +199,7 @@ Parsing, in order:
   second. Some mailers write it on UTC, so a label row is read on UTC when the facility's zone
   dates it after the lookup and UTC does not. Once both date it in the past, nothing tells them
   apart and it keeps the facility's zone; its row takes over the stored one by its wall clock.
-  ParcelsApp's, 17TRACK's and Postal Ninja's copies are read the same way.
+  17TRACK's and Postal Ninja's copies are read the same way.
 - A delivery keeps USPS's sentence, which says where the item was left ("Delivered, In/At Mailbox")
   and can name who signed for it (`signed_by`). A delivery back to the sender reads "Returned to the
   sender", with the sentence as its `original_description`.

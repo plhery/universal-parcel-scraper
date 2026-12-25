@@ -2,7 +2,7 @@
 
 ZYEX parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as ZYEX and 众优.
+17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as ZYEX and 众优.
 
 ## Numbers
 

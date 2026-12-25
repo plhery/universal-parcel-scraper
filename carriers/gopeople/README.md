@@ -2,7 +2,7 @@
 
 GoPeople parcels use enabled universal providers. There is no dedicated adapter.
 
-GoPeople is an Australian courier for same-day, next-day and multi-drop deliveries in Sydney, Melbourne and Brisbane. AfterShip lists it as Go People, and ParcelsApp and TrackingMore as GoPeople, with its site, www.gopeople.com.au.
+GoPeople is an Australian courier for same-day, next-day and multi-drop deliveries in Sydney, Melbourne and Brisbane. AfterShip lists it as Go People, and TrackingMore as GoPeople, with its site, www.gopeople.com.au.
 
 ## Numbers
 

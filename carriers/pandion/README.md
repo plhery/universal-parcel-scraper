@@ -2,7 +2,7 @@
 
 Pandion parcels use enabled universal providers. There is no dedicated adapter.
 
-Pandion was a US parcel network for online shops. Its site is pandionpro.com. 17TRACK, AfterShip, ParcelsApp and TrackingMore list it as Pandion and piggycars-us.
+Pandion was a US parcel network for online shops. Its site is pandionpro.com. 17TRACK, AfterShip and TrackingMore list it as Pandion and piggycars-us.
 
 ## Numbers
 

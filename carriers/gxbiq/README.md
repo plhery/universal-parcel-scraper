@@ -2,7 +2,7 @@
 
 GXBiQ parcels use enabled universal providers. There is no dedicated adapter.
 
-GXBiQ is the Citipost Group's cross-border company in the United Kingdom: it sends mail and e-commerce parcels out of the UK on its own network to Canada, Europe and the United States, where the destination's postal operator delivers them. ParcelsApp lists it as GXBiQ, with its site, gxbiq.com.
+GXBiQ is the Citipost Group's cross-border company in the United Kingdom: it sends mail and e-commerce parcels out of the UK on its own network to Canada, Europe and the United States, where the destination's postal operator delivers them.
 
 ## Numbers
 

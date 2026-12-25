@@ -41,7 +41,7 @@ label's first fifteen characters.
   the reply must also name the number asked. The recipient's name is read, and the phone, which
   the feed masks, is not. A delivery keeps the recipient's name it puts in brackets.
 - In Portuguese the feed sends `Start_Confiscation` with an empty message. The scan takes SPX's
-  English wording for it, "Parcel has entered confiscation process", as ParcelsApp relays it.
+  English wording for it, "Parcel has entered confiscation process".
 - Recognition makes the same requests.
 - A Shopee order number, six digits of the order's date and eight letters and digits, is not
   an SPX number: neither lookup holds one. Shopee's order page shows the label's number.

@@ -2,7 +2,7 @@
 
 Xiongjiu Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-Xiongjiu Logistics (深圳市雄九供应链管理有限公司) is a Shenzhen forwarder in Longgang selling small-parcel lines to Europe, the Americas, Israel, Japan, Korea, Australia and South-East Asia, and China Post and PostNL small parcels. 17TRACK, ParcelsApp and Track123 list it as XJWL and TrackingMore as xiongjiu, with its site, www.xiongjiu168.com.
+Xiongjiu Logistics (深圳市雄九供应链管理有限公司) is a Shenzhen forwarder in Longgang selling small-parcel lines to Europe, the Americas, Israel, Japan, Korea, Australia and South-East Asia, and China Post and PostNL small parcels. 17TRACK and Track123 list it as XJWL and TrackingMore as xiongjiu, with its site, www.xiongjiu168.com.
 
 ## Numbers
 

@@ -63,7 +63,7 @@ const OUTBOUND = /\((?:outbound|output|departure|received by EDI)\)$/i;
 /**
  * Carriers whose scans Postal Ninja writes with a UTC suffix on the scanning
  * office's wall clock: Russian Post's acceptance and delivery came at the
- * digits ParcelsApp dates at +03:00 and +07:00. Russia keeps several clocks
+ * digits a provider dates at +03:00 and +07:00. Russia keeps several clocks
  * and the reply names none of them, so the scans are read like those of a
  * service whose clock is unknown.
  */
@@ -98,7 +98,7 @@ const SPRING_GDS = 'Spring GDS';
  * On a Spring GDS item Postal Ninja also names PostNL's scans from that feed "PostNL", at the feed's
  * digits alike: the pre-advice at 15:49 Dutch time came at 15:49. The stamps the feed dates in UTC
  * to the fraction of a second, customs' (`postnlCustomsZone`) and the acceptance centre's, come with their UTC digits and
- * seconds, as ParcelsApp gives them: the acceptance at 07:53:24Z came at 07:53:24. An acceptance
+ * seconds: the acceptance at 07:53:24Z came at 07:53:24. An acceptance
  * dated to the minute is a local scan.
  */
 const POSTNL = 'PostNL';
@@ -240,7 +240,7 @@ const LOCAL_CLOCKS: ReadonlySet<string> = new Set([
  * Services on the scanning office's clock across zones, which only the scan's
  * location names: placed by it in a history they report alone. A US state or
  * Canadian province with several zones is read in its majority zone, as Ship24
- * and ParcelsApp read theirs.
+ * reads its own.
  */
 const LOCATED_CLOCKS: ReadonlySet<string> = new Set(['FedEx', 'UPS']);
 /**
@@ -415,7 +415,7 @@ const CAINIAO_DESTINATION_LEG = new RegExp(`^(?:${[
 
 /**
  * Cainiao's arrival at the linehaul office is on Central European time on a parcel to Europe, its hub's, and otherwise on
- * the destination's clock, as ParcelsApp's copy is read: on a parcel to Israel it came two hours after Cainiao's own row
+ * the destination's clock: on a parcel to Israel it came two hours after Cainiao's own row
  * once it was taken for UTC.
  */
 const CAINIAO_LINEHAUL = /^arrived at the linehaul office(?:\.\s.*)?$/is;

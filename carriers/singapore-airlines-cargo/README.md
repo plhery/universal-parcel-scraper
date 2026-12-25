@@ -2,7 +2,7 @@
 
 Singapore Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Singapore Airlines Cargo is the freight division of Singapore Airlines, based at Changi Airport, carrying cargo on its passenger flights and freighters. ParcelsApp lists it as Singapore Airlines Siacargo and Track123 as 新加坡航空, with its site, www.siacargo.com.
+Singapore Airlines Cargo is the freight division of Singapore Airlines, based at Changi Airport, carrying cargo on its passenger flights and freighters. Track123 lists it as 新加坡航空, with its site, www.siacargo.com.
 
 ## Numbers
 

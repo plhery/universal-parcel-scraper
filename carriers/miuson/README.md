@@ -2,7 +2,7 @@
 
 Miuson parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as MIUSON, MIUSON INTERNATIONAL and Miuson - Miao International Logistics.
+17TRACK, Ship24, Track123 and TrackingMore list it as MIUSON, MIUSON INTERNATIONAL and Miuson - Miao International Logistics.
 
 ## Numbers
 

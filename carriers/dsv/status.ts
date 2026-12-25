@@ -1,5 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
  * myDSV names each row of a shipment's history with a date type: the booking,
@@ -93,17 +93,6 @@ const LABELS = new Map<string, Stage>([
 // myDSV's labels for its planned and requested dates (ESTIMATES).
 const ESTIMATE_LABEL = /^(?:estimated|requested) (?:pickup|delivery|departure|arrival)$/;
 
-/** A myDSV row as a universal provider relays it under DSV's name: its own wording, read as DSV's code for it. */
-export function dsvRelayedScan(label: string): { stage: Stage; wording: string } | undefined {
-  const stage = LABELS.get(normalizeStatusWording(label));
-  return stage && { stage, wording: label.trim() };
-}
-
-/** Whether a relayed myDSV row is a planned or requested date, which DSV's own answer leaves out of the history. */
-export function dsvRelayedEstimate(label: string): boolean {
-  return ESTIMATE_LABEL.test(normalizeStatusWording(label));
-}
-
 export function dsvCodeStage(code: string): Stage | undefined {
   return Object.hasOwn(CODES, code) ? CODES[code] : undefined;
 }
@@ -132,6 +121,8 @@ export function dsvStage(code: string, wording: string, reasons: readonly string
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: code => (code ? dsvCodeStage(code) : undefined),
+  stage: (code, wording) => (code ? dsvCodeStage(code) : LABELS.get(wording)),
   gaps: [...ESTIMATES].map(([code, note]) => ({ code, note: `${note} An estimate, not a scan: the adapter leaves it out of the history.` })),
+  gapNote: (code, wording) => (!code && ESTIMATE_LABEL.test(wording)
+    ? 'A planned or requested date, not a scan: the adapter leaves it out of the history.' : undefined),
 };

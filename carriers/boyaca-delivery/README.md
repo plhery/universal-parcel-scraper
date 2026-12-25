@@ -2,7 +2,7 @@
 
 Boyacá Delivery parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip and ParcelsApp list it as Boyacá Delivery and Boyaca Delivery.
+17TRACK and AfterShip list it as Boyacá Delivery and Boyaca Delivery.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Jeju Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Jeju Air Cargo is the cargo service of Jeju Air, the South Korean low-cost airline, selling cargo space on its scheduled flights. ParcelsApp lists it as Jeju Air Cargo and Track123 as 济州航空, with its site, www.jejuair.net.
+Jeju Air Cargo is the cargo service of Jeju Air, the South Korean low-cost airline, selling cargo space on its scheduled flights. Track123 lists it as 济州航空, with its site, www.jejuair.net.
 
 ## Numbers
 

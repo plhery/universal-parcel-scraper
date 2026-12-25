@@ -158,7 +158,7 @@ describe('classifyWording', () => {
     expect(classifyWording('Incidencia en el reparto').stage).toBe('exception');
   });
 
-  it("reads FAN Courier's round as ParcelsApp relays it as out for delivery", () => {
+  it("reads FAN Courier's round as a provider relays it as out for delivery", () => {
     for (const wording of ['Shipment taken over for delivery', 'Delivery in process']) {
       expect(classifyWording(wording).stage, wording).toBe('out_for_delivery');
     }
@@ -168,7 +168,7 @@ describe('classifyWording', () => {
     expect(classifyWording('Send it to the next stop', 'pending')).toEqual({ stage: 'in_transit', source: 'wording:language' });
   });
 
-  it("reads ParcelsApp's German air and sea legs and its round", () => {
+  it("reads a provider's German air and sea legs and its round", () => {
     for (const wording of ['An die Fluggesellschaft übergeben', 'Abgefahren vom Ursprungsport', 'Am Zielhafen angekommen',
       'Ankunft in der Zielstadt, bereit zur Verteilung an die Poststelle']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
@@ -185,7 +185,7 @@ describe('classifyWording', () => {
     expect(trackingLanguageStage('Der Kurier hat dieses Paket zur Zustellung erhalten und wird bald eine Lieferzeit festlegen')).toBe('in_transit');
   });
 
-  it("reads ParcelsApp's Spanish relay of a consolidator's steps, and its hand-over to the last mile, as no delivery", () => {
+  it("reads a provider's Spanish relay of a consolidator's steps, and its hand-over to the last mile, as no delivery", () => {
     for (const wording of ['Escaneo en almacén, embolsado', 'Escanear el recibo', 'Número de guía aérea maestra recibido', 'Salir del almacén',
       'Llegando al aeropuerto de salida, en proceso de organizar', 'Salió a tiempo del aeropuerto de origen',
       'Entregado a la empresa de última milla', 'Received from Flight, qty: 2, weight: 328']) {
@@ -203,7 +203,7 @@ describe('classifyWording', () => {
     }
   });
 
-  it("reads the flight, customs and warehouse steps ParcelsApp relays bare, and a post's first steps as Postal Ninja relays them", () => {
+  it("reads the flight, customs and warehouse steps a provider relays bare, and a post's first steps as Postal Ninja relays them", () => {
     for (const wording of ['Documents Received, qty: 6, weight: 984', 'Flight', 'Transshipment - Transfer', 'Move in', 'Move out',
       'Scanned for bundling', 'IN THE CLASSIFICATION PROCESS']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
@@ -264,9 +264,9 @@ describe('classifyWording', () => {
       "We're sorry but we were unable to complete your delivery. Please continue to check your tracking for real time updates",
       'The driver tried to deliver the package, but the business was closed. We will reattempt up to 3 times. Contact us with any access or delivery instructions',
       'Business closed. Please provide hours',
-      // A business's goods receipt closed, as ParcelsApp relays Dachser's in English.
+      // A business's goods receipt closed, as a provider relays Dachser's in English.
       'Information - Goods receipt dept. closed. Info:concertar',
-      // Bring's missed round as ParcelsApp relays it in English.
+      // Bring's missed round as a provider relays it in English.
       'Delivery of the shipment has been attempted, but there was nobody available to receive it/the store was closed.',
       'Delivery was attempted',
       // The card a missed round leaves, as YunExpress relays Australia Post's scan.
@@ -316,7 +316,7 @@ describe('classifyWording', () => {
       .toBe('in_transit');
     // A depot's receipt with the round still to come, as Apple Express words it.
     expect(wordingStage('Parcel Received, Out for Delivery Soon')).toBe('in_transit');
-    // Evri's depot, as ParcelsApp relays it: the round is still to come.
+    // Evri's depot, as a provider relays it: the round is still to come.
     expect(wordingStage("Your parcel is at the delivery depot and we'll let you know when it's out for delivery")).toBe('in_transit');
   });
 
@@ -534,7 +534,7 @@ describe('classifyWording', () => {
       'Le message de mise à disposition en point relais a été reçu par le destinataire.',
       '5 jours restants pour retirer le colis en Locker',
       'Delivered to an access point location and awaiting customer pickup.',
-      // Algérie Poste's agency holding an EMS item, as ParcelsApp relays it, and a last mile's note.
+      // Algérie Poste's agency holding an EMS item, as a provider relays it, and a last mile's note.
       'Awaiting for you to pick-up',
       'Waiting for you to pick up',
       // A pick-up/drop-off point (PUDO) signing for the parcel, in Cainiao's last mile.
@@ -549,7 +549,7 @@ describe('classifyWording', () => {
     // So is a label waiting at the shipper's for the carrier, as YunExpress relays its American partner's.
     expect(classifyWording('Package has been created and is ready for pickup at the shippers location. This is a pre-transit status event code.'))
       .toEqual({ stage: 'registered', source: 'wording:language' });
-    // Evri's courier on the round, with the hour window it gives, as ParcelsApp relays it.
+    // Evri's courier on the round, with the hour window it gives, as a provider relays it.
     expect(classifyWording('Your friendly local courier will try to deliver between 12:30 and 14:30 today'))
       .toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     // And its round without the window, which Ship24 relays at the same minute as "Out For Delivery".
@@ -817,7 +817,7 @@ describe('classifyWording', () => {
       'The parcel is at the distribution center', 'Your package is now at the distribution centre',
       "L'envoi est dans le réseau de livraison local.",
       'The notification for delivery has been sent to the recipient',
-      // DHL eCommerce Netherlands' notice of the delivery window, as ParcelsApp relays it.
+      // DHL eCommerce Netherlands' notice of the delivery window, as a provider relays it.
       'Notification Of Time Frame Has Been Sent',
       'Item handed over to delivery partner', 'Item distributed', 'The shipment item has been loaded.',
       'Your package has been loaded onto a vehicle',
@@ -847,7 +847,7 @@ describe('classifyWording', () => {
   });
 
   it('reads the Spanish and Portuguese labels carriers send', () => {
-    // Labels from the carrier vocabularies (statuses.json) and TIPSA's history on ParcelsApp.
+    // Labels from the carrier vocabularies (statuses.json) and TIPSA's history as a provider relays it.
     for (const [wording, stage] of [
       ['ENTREGADO', 'delivered'],
       ['EL ENVÍO HA SIDO ENTREGADO A UN VECINO.', 'delivered'],
@@ -880,18 +880,18 @@ describe('classifyWording', () => {
       ['Pendiente de recepción en CTT Express', 'registered'],
       ['Pendiente de entrada en red', 'registered'],
       ['Aguarda entrada nos CTT', 'registered'],
-      // GOFO's scans in Spanish, as ParcelsApp relays them beside the English ones.
+      // GOFO's scans in Spanish, as a provider relays them beside the English ones.
       ['Etiqueta de envío creada', 'registered'],
       ['Cargado en el vehículo', 'in_transit'],
       ['En camino para entrega', 'out_for_delivery'],
       ['Cargado en el vehículo de reparto', 'out_for_delivery'],
-      // J&T Mexico's courier collecting the parcel and on the round, as ParcelsApp relays them.
+      // J&T Mexico's courier collecting the parcel and on the round, as a provider relays them.
       ['【SAMPLE.pdv】¡Recolección exitosa!. El mensajero de J&T asignado Sample Name recolectó tu envío. Si requieres mayor información, comunícate al: 000', 'accepted'],
       ['【SAMPLE】El mensajero de J&T Express Sample2.pcp está en camino a tu domicilio. Si requieres mayor información, comunícate al 000', 'out_for_delivery'],
-      // CTT's pre-advice as ParcelsApp translates it.
+      // CTT's pre-advice as a provider translates it.
       ['Waiting for entry at CTT. The information about the shipment has been received.', 'registered'],
       ['Waiting for entry at CTT', 'registered'],
-      // CTT Express's pre-advice, and its 3900 from abroad, as ParcelsApp translates them.
+      // CTT Express's pre-advice, and its 3900 from abroad, as a provider translates them.
       ['Awaiting receipt at CTT Express', 'registered'],
       ['In international transit. Awaiting receipt at CTT Express', 'in_transit'],
       ['The information about the shipment has been received.', 'registered'],
@@ -928,11 +928,11 @@ describe('classifyWording', () => {
       ['Przesyłka w drodze', 'in_transit'],
       ['Pakket is onderweg', 'in_transit'],
       ['Entregado al transportista', 'in_transit'],
-      // MailAmericas' Spanish hand-overs in the destination country, as ParcelsApp relays them.
+      // MailAmericas' Spanish hand-overs in the destination country, as a provider relays them.
       ['Arribado a país destino. Entregado por Aerolínea', 'in_transit'],
       ['Recepción correo de destino. Entregado a Distribuidor', 'in_transit'],
       ['Proceso finalizado. Entregado', 'delivered'],
-      // 360Lion's Argentine leg loading the parcel for the next station, as ParcelsApp relays it.
+      // 360Lion's Argentine leg loading the parcel for the next station, as a provider relays it.
       ['Salida(El paquete ya está cargado al vehículo a la próxima estación.)', 'in_transit'],
       ['Salida a reparto', 'out_for_delivery'],
       ['Entregue à transportadora', 'in_transit'],
@@ -1070,7 +1070,7 @@ describe('classifyWording', () => {
       ['Picked up at destination airport', 'in_transit'],
       // BUFFALO's local courier collecting a parcel from BUFFALO's depot, as Yanwen relays it.
       ['The parcel has been picked up from Buffalo. Site: CIT JHB', 'in_transit'],
-      // BUFFALO's warehouse in China taking in the seller's parcel and sending it to the airport, as ParcelsApp relays them.
+      // BUFFALO's warehouse in China taking in the seller's parcel and sending it to the airport, as a provider relays them.
       ['Scanned in at Buffalo China warehouse: [Guangzhou]', 'accepted'], ['Outbound from BUFFALO China warehouse', 'in_transit'],
       // A Shenzhen forwarder's warehouse and its wait for a flight, and SFC's collection from the shop, relayed without the carrier.
       ['scanned in Warehouse', 'accepted'], ['The Package Is Ready for Shipped Out', 'in_transit'],
@@ -1089,15 +1089,15 @@ describe('classifyWording', () => {
       ['Returned to BUFFALO warehouse[JHBDC]', 'exception'],
       // UniUni's local warehouse and driver, as Ship24 relays them before the round goes out.
       ['Parcel sent to local UniUni warehouse for delivery', 'in_transit'], ['Your parcel has been assigned to a delivery driver', 'in_transit'],
-      // Mondial Relay's English, as ParcelsApp relays it: the sender preparing the parcel, then a site taking it in and sending it on.
+      // Mondial Relay's English, as a provider relays it: the sender preparing the parcel, then a site taking it in and sending it on.
       ['Parcel in preparation at the sender', 'registered'], ['Parcel taken over by agency HUB EXAMPLE TOWN', 'in_transit'],
       ['Parcel shipped from the site HUB EXAMPLE TOWN', 'in_transit'],
-      // The sender's hand-in at a shop, as ParcelsApp relays a Nordic carrier's.
+      // The sender's hand-in at a shop, as a provider relays a Nordic carrier's.
       ['Shipment has been handed in to Example Kiosk Shop and Wine.', 'accepted'],
       ['The warehouse changed the last-mile vendor due to the weight difference, the new tracking number is GFUS0000000000', 'in_transit'],
       ['Package picked up', 'accepted'],
       ['Picked up by the carrier', 'accepted'],
-      // Colis Privé's English as ParcelsApp relays it: its takeover, its depot with the driver's round to come, and a pickup point.
+      // Colis Privé's English as a provider relays it: its takeover, its depot with the driver's round to come, and a pickup point.
       ['Your package is taken care of by Colis Privé. It will be shipped to our regional distribution center.', 'in_transit'],
       ['Your package has arrived at our regional distribution agency, it will be handed over to your delivery driver.', 'in_transit'],
       ['Your package is waiting for you at the collection point.', 'ready_for_pickup'],
@@ -1360,10 +1360,10 @@ describe('classifyWording', () => {
       ["We're expecting your parcel from your sender. We will provide updates here once we receive it.", 'registered'],
       ['The shipment was created by the sender, we are waiting for it to be entrusted to us for sending to its destination', 'registered'],
       ['The shipment has been created by the sender, we are waiting for it to be entrusted to us for dispatch to its destination.', 'registered'],
-      // Bring's pre-advice in English, as ParcelsApp relays it: the parcel is on its way to Bring, not with it.
+      // Bring's pre-advice in English, as a provider relays it: the parcel is on its way to Bring, not with it.
       ['We have received a message from the sender that a shipment is on its way.', 'registered'],
       ['The sender has let us know that a parcel is on its way.', 'registered'],
-      // Posti's pre-advice in English, as ParcelsApp relays it.
+      // Posti's pre-advice in English, as a provider relays it.
       ['We have received information about an upcoming delivery from the sender', 'registered'],
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     // A French sort still reads as one; "retrieval" is no sort, nor a notice a pickup.
@@ -1426,16 +1426,16 @@ describe('classifyWording', () => {
       ['Send item abroad (EDI-received)', 'in_transit'], ['Send item to destination country', 'in_transit'],
       ['Item received at office of exchange (Inb)', 'in_transit'], ['Receive item at office of exchange (Otb)', 'in_transit'],
       ['Send item to domestic location (Inb)', 'in_transit'],
-      // Russian Post's bagging as ParcelsApp relays it, and the despatch beside it.
+      // Russian Post's bagging as a provider relays it, and the despatch beside it.
       ['Insert item into bag (Otb)', 'in_transit'], ['Insert item into bag (Otb) and Send item abroad ', 'in_transit'],
       // Pakajo's rows before it has the parcel, and its booking with the carrier that takes it on.
       ['The Pakajo tracking number has been generated and the sender has packed the parcel. As soon as the sender hands the parcel over to Pakajo, the shipment will receive the tracking number of the selected shipping provider.', 'registered'],
       ['The booking of the shipment has been confirmed', 'registered'],
-      // Correos de El Salvador's rows as ParcelsApp translates them.
+      // Correos de El Salvador's rows as a provider translates them.
       ['Insert shipment into bag (outbound)', 'in_transit'], ['Send shipment abroad (received by EDI)', 'in_transit'],
       ['Receive shipment at exchange office (inbound)', 'in_transit'], ['Send shipment to national location (inbound)', 'in_transit'],
       ['Insert shipment into national bag', 'in_transit'], ['Receive shipment at delivery office (entrance)', 'in_transit'],
-      // Correos de México's posting, receipt, outward office of exchange and bagging, as ParcelsApp words them, and its posting as 17TRACK relays it.
+      // Correos de México's posting, receipt, outward office of exchange and bagging, as a provider words them, and its posting as 17TRACK relays it.
       ['Post Office Drop-off', 'accepted'], ['Depósito en Oficina de Correos', 'accepted'], ['Received at Post Office', 'in_transit'],
       ['In the international exchange area towards the destination country, prior to Customs', 'in_transit'],
       ['Piece deposited in a bag and sent to the destination country office.', 'in_transit'],
@@ -1448,15 +1448,15 @@ describe('classifyWording', () => {
       ["Parti de l'AÉROPORT", 'in_transit'], ['Collecté au terminal de fret', 'in_transit'],
       ['International shipment release - Export', 'in_transit'], ['LOCATION, International shipment release - Import', 'in_transit'],
       ['The package has left the Sample transfer station', 'in_transit'], ['First Mile Pickup: The package has left the Sample transfer station', 'in_transit'],
-      // DAO's hand-in at one of its shops, as ParcelsApp relays it for a parcel not filed under DAO.
+      // DAO's hand-in at one of its shops, as a provider relays it for a parcel not filed under DAO.
       ['Handed in at daoSHOP', 'accepted'],
       // YunExpress's export declaration in China, as its own map reads it.
       ['The country of origin commences customs declaration.', 'in_transit'],
-      // The hub row many forwarders' tracking platform writes, as ParcelsApp relays one.
+      // The hub row many forwarders' tracking platform writes, as a provider relays one.
       ['The shipment is being transshipped via the hub', 'in_transit'], ['Parcel is being transhipped through the hub.', 'in_transit'],
       // The destination's cargo terminal done with a post line's parcel after its clearance, as Ship24 relays TopYou's line.
       ['Cargo handling completed, awaiting final delivery', 'in_transit'], ['Cargo handling completed', 'in_transit'],
-      // SEKO's order created but not dispatched, as SEKO's map reads it and as ParcelsApp relays it.
+      // SEKO's order created but not dispatched, as SEKO's map reads it and as a provider relays it.
       ['Tracking number allocated & order ready', 'registered'], ['Tracking Number Allocated Order Ready', 'registered'],
       // An export clearance started or under way is a routine step before the flight; a hold there is customs.
       ['Export customs clearance started', 'in_transit'], ['Export declaration in progress.', 'in_transit'],
@@ -1492,18 +1492,18 @@ describe('classifyWording', () => {
       ['Received by postal carrier for delivery', 'in_transit'], ['Item received by the destination postal carrier for delivery', 'in_transit'],
       ['Shipment is tendering to third party carrier for final delivery.', 'in_transit'],
       ['Address Corrected. For Delivery Issues & Tracking Support, Contact GOFO at the number on its site', 'in_transit'],
-      // Poczta Polska's departure from Poland, as ParcelsApp words it.
+      // Poczta Polska's departure from Poland, as a provider words it.
       ['Sending the package from Poland', 'in_transit'],
       // Israel Post's English history of an EMS item from abroad, as Ship24 relays it.
       ['The EMS item was sent by the sender via the postal unit in Japan.', 'accepted'],
       ['Notification has been received regarding the EMS item being shipped to Israel', 'in_transit'],
-      // Russian Post's operations, as ParcelsApp words them.
+      // Russian Post's operations, as a provider words them.
       ['Processing: Left pickup location', 'in_transit'], ['Export of international mail', 'in_transit'],
       ['Processing: Left the international exchange location', 'in_transit'],
       ['Kept at the branch until and including December 27th', 'ready_for_pickup'], ['Kept at the branch until January 3rd', 'ready_for_pickup'],
       ['Import of international mail', 'in_transit'], ['Released from Russia', 'in_transit'],
       ['Example Forwarding has received the goods, Example Town, CN.', 'accepted'],
-      // DPD Poland's scans as ParcelsApp words them.
+      // DPD Poland's scans as a provider words them.
       ['Sending the package at the pickup point', 'accepted'], ['Handing over the package to the courier', 'accepted'],
       ['Acceptance of the package at the delivery branch abroad', 'in_transit'], ['Release for delivery abroad', 'out_for_delivery'],
       ['Acceptance of the package at the Pickup point', 'ready_for_pickup'],
@@ -1607,7 +1607,7 @@ describe('classifyWording', () => {
       ['Tracking number allocated to parcel, The sender has allocated a tracking number to your parcel.', 'registered'],
       ['Cleared for import, Your item has been cleared for import into its destination country', 'in_transit'], ['Parcel received by NJC01.', 'in_transit'],
       ['The Shipment has been mailed and is awaiting scanning', 'in_transit'], ['中国邮政已收取快件', 'in_transit'],
-      // UPS's label notice in Chinese, as ParcelsApp relays it.
+      // UPS's label notice in Chinese, as a provider relays it.
       ['发件人已创建标签，但是 UPS 尚未收到包裹。', 'registered'],
       ['邮件到达投递点【zz sample town 00000】', 'in_transit'], ['邮件到达【示例市国际互换局】', 'in_transit'], ['邮件到达处理中心【示例】', 'in_transit'],
       // China Post's arrival in the destination country, as 17TRACK relays it in Chinese.
@@ -1709,13 +1709,13 @@ describe('classifyWording', () => {
       ['Goods leave the operations center', 'in_transit'],
       ['Parcel was handed over to Pickup parcel shop', 'ready_for_pickup'], ['Takeover by Pickup parcel shop', 'ready_for_pickup'],
       ['Takeover by pickup parcel shop_shop', 'ready_for_pickup'], ['Parcel handed over to DPD at the Pickup parcel shop', 'accepted'],
-      // DPD Slovakia's English scans as ParcelsApp relays them: left at the parcel shop, then collected there.
+      // DPD Slovakia's English scans as a provider relays them: left at the parcel shop, then collected there.
       ['Delivery to parcelshop', 'ready_for_pickup'], ['Pickup from parcelshop by consignee', 'delivered'],
       ['Has been put into storage', 'accepted'], ['Has left the warehouse', 'in_transit'],
       ['Package left the warehouse', 'in_transit'], ['Parcel has been shipped out of the warehouse.', 'in_transit'],
       // Royal Mail's mail centre receipts as providers relay them.
       ['Inward MC - Handheld Acceptance', 'in_transit'], ['Outward MC - Mechanised Acceptance', 'in_transit'],
-      // PasarEX's import steps in Spanish as ParcelsApp relays them: the order on record, the cargo received for
+      // PasarEX's import steps in Spanish as a provider relays them: the order on record, the cargo received for
       // import and the warehouse after customs.
       ['Orden de pedido recibida', 'registered'], ['Orden de pedido recibida - paquete no generado', 'registered'],
       ['Carga consolidada para importación recibida', 'in_transit'], ['Ingresó a bodega', 'in_transit'],
@@ -1803,7 +1803,7 @@ describe('classifyWording', () => {
       ['快件已从示例驿站取出', 'delivered'], ['您的包裹已从【示例驿站】取出，感谢使用', 'delivered'],
       ['【示例驿站】您的快件已出库', 'delivered'], ['快件已从示例快递柜取出', 'delivered'], ['包裹已從示例驛站取出', 'delivered'],
       ['派送失敗:由自提點退件', 'exception'], ['派送失败：由自提点退件', 'exception'],
-      // Receipt confirmed on the order, as ParcelsApp relays JD's.
+      // Receipt confirmed on the order, as a provider relays JD's.
       ['已确认收货', 'delivered'], ['您的订单已确认收货，感谢您的购物', 'delivered'], ['系统已自动确认收货', 'delivered'], ['已確認收貨', 'delivered'],
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     expect(classifyWording('如果包裹已取走', 'pending').stage).not.toBe('delivered');

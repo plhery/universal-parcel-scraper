@@ -2,7 +2,7 @@
 
 EMPS Express parcels use enabled universal providers. There is no dedicated adapter.
 
-EMPS Express (深圳市快信快包货运代理有限公司) is a forwarder at Shenzhen's Bao'an airport. AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as EMPS Express, with its site, www.empsexpress.com.
+EMPS Express (深圳市快信快包货运代理有限公司) is a forwarder at Shenzhen's Bao'an airport. AfterShip, Ship24, Track123 and TrackingMore list it as EMPS Express, with its site, www.empsexpress.com.
 
 ## Numbers
 

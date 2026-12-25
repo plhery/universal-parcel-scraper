@@ -2,7 +2,7 @@
 
 Coyne Airways parcels use enabled universal providers. There is no dedicated adapter.
 
-Coyne Airways is a London cargo airline that runs scheduled freighter services to hard-to-reach markets in Africa, the Caspian region, the Middle East, Iraq and Afghanistan, with an operations office in Dubai, and carries cargo onward on partner airlines under its own air waybill. ParcelsApp lists it as Coyne Airways Cargo, with the site coyneair.info, and Track123 as Coyne Airways.
+Coyne Airways is a London cargo airline that runs scheduled freighter services to hard-to-reach markets in Africa, the Caspian region, the Middle East, Iraq and Afghanistan, with an operations office in Dubai, and carries cargo onward on partner airlines under its own air waybill. Track123 lists it as Coyne Airways.
 
 ## Numbers
 

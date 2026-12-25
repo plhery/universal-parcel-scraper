@@ -274,7 +274,7 @@ describe('ID Express HTTP adapter', () => {
     let lookup = () => reply(fixture('delivered'));
     const fetcher = vi.fn<typeof fetch>(async (input) => String(input).startsWith(IDEXPRESS_CHECK_API) ? reply(checked('valid'))
       : String(input).startsWith(IDEXPRESS_ATTEST_API) ? lookup() : new Response('unavailable', { status: 503 }));
-    const tracker = createTracker({ fetcher, providers: ['ParcelsApp', 'Ship24', '17TRACK'], env: {
+    const tracker = createTracker({ fetcher, providers: ['Ship24', '17TRACK'], env: {
       SHIP24_API_KEY: 'synthetic', SEVENTEEN_TRACK_API_KEY: 'synthetic',
     } });
     await expect(tracker.track({ number: DELIVERED, phoneDigits: DIGITS })).resolves.toMatchObject({ carrier: 'idexpress', source: 'idexpress',

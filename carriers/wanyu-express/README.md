@@ -2,7 +2,7 @@
 
 Wanyu Express parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp and Track123 list it as Wanyu and Wanyu Express, with the site www.wanyuexpress.cn. That site was
+17TRACK and Track123 list it as Wanyu and Wanyu Express, with the site www.wanyuexpress.cn. That site was
 [深圳市万宇运通供应链有限公司's](https://web.archive.org/web/20231202175650/http://www.wanyuexpress.cn/index.html), a Shenzhen
 forwarder, and its tracking link opened the XMS tracker at `120.78.220.225:8086` that TrackingMore gives for
 [Wanyu Yuntong](../wanyu-yuntong/README.md): both entries are this firm.

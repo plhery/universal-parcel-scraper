@@ -2,7 +2,7 @@
 
 TAAG Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-TAAG Cargo is the cargo service of TAAG Angola Airlines, Angola's national airline, based in Luanda, carrying freight on its passenger flights and Boeing 737 freighters. ParcelsApp lists it as TAAG Angola Airlines Cargo and Track123 as TAAG安哥拉航空, with its old site, www.taag.com, which now leads to flytaag.com.
+TAAG Cargo is the cargo service of TAAG Angola Airlines, Angola's national airline, based in Luanda, carrying freight on its passenger flights and Boeing 737 freighters. Track123 lists it as TAAG安哥拉航空, with its old site, www.taag.com, which now leads to flytaag.com.
 
 ## Numbers
 

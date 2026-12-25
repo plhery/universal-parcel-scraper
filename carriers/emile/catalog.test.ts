@@ -21,9 +21,9 @@ const endpoint = 'https://www.emileps.com/emile/track';
 describe('Emile catalog and tracking', () => {
   it('uses an enabled provider after the direct service explicitly finds no history', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async url => String(url) === endpoint ? absent() : reply());
-    const answer = await createTracker({ providers: ['ParcelsApp'], fetcher }).track({ number, carrier: 'emile' });
+    const answer = await createTracker({ providers: ['Ship24'], fetcher }).track({ number, carrier: 'emile' });
     expect(answer).toMatchObject({
-      carrier: 'emile', source: 'ParcelsApp', attempts: [{ source: 'emile', kind: 'not_found' }, { source: 'ParcelsApp', kind: 'ok' }],
+      carrier: 'emile', source: 'Ship24', attempts: [{ source: 'emile', kind: 'not_found' }, { source: 'Ship24', kind: 'ok' }],
       result: { status: 'delivered', current_stage: 'delivered' },
     });
     expect(answer.result.events.map(event => [event.time, event.description])).toEqual([
@@ -33,14 +33,13 @@ describe('Emile catalog and tracking', () => {
       ['2026-01-05T09:00:00.000Z', 'Arrived at the transit hub'],
       ['2026-01-02T08:00:00.000Z', 'Shipment information received'],
     ]);
-    // Emile, then ParcelsApp's tracking page for its ticket and its lookup.
-    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([endpoint, `https://parcelsapp.com/en/tracking/${number}`, 'https://parcelsapp.com/api/v2/parcels']);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([endpoint, `https://api.ship24.com/api/parcels/${number}?lang=en`]);
   });
 
   it('dispatches a consumer router\'s Emile lookup to its direct adapter', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => direct());
     const registry = new AdapterRegistry(REGISTRY, { fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
-    const universalFetch = vi.fn().mockResolvedValue({ status: 'in_transit', current_stage: 'in_transit', tracking_provider: 'ParcelsApp',
+    const universalFetch = vi.fn().mockResolvedValue({ status: 'in_transit', current_stage: 'in_transit', tracking_provider: 'Ship24',
       events: [{ time: '2026-01-05T09:00:00Z', description: 'ARRIVE TRANSITHUB', stage: 'in_transit' }] });
     const universal = { fetch: universalFetch } as unknown as UniversalTracker;
     const signal = new AbortController().signal;
@@ -53,8 +52,8 @@ describe('Emile catalog and tracking', () => {
   it('leaves an unconfirmed number unknown when only a provider has history', async () => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['emile'] });
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async url => String(url) === endpoint ? absent() : reply());
-    const answer = await createTracker({ providers: ['ParcelsApp'], fetcher }).track({ number });
-    expect(answer).toMatchObject({ carrier: 'unknown', source: 'ParcelsApp' });
+    const answer = await createTracker({ providers: ['Ship24'], fetcher }).track({ number });
+    expect(answer).toMatchObject({ carrier: 'unknown', source: 'Ship24' });
   });
 
   it('keeps provider fallbacks opt-in and advertises a direct adapter without an assumed scan timezone', async () => {
@@ -79,7 +78,7 @@ describe('Emile catalog and tracking', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => direct());
     const configured = new AdapterRegistry({ factories: { ...REGISTRY.factories,
       yunexpress: () => ({ id: 'yunexpress', steps: ['direct'], track }) }, carriers: REGISTRY.carriers }, { ...environment, fetcher });
-    const answer = await createTracker({ registry: configured, providers: ['ParcelsApp'], fetcher }).track({ number: consolidator, carrier: 'yunexpress' });
+    const answer = await createTracker({ registry: configured, providers: ['Ship24'], fetcher }).track({ number: consolidator, carrier: 'yunexpress' });
     expect(answer).toMatchObject({ carrier: 'yunexpress', source: 'yunexpress', result: { delivery_carrier: 'emile', delivery_tracking_number: number } });
     expect(answer.handoff).toMatchObject({ carrier: 'emile', number, confirmed: true, result: { current_stage: 'delivered' } });
     expect(track).toHaveBeenCalledOnce();

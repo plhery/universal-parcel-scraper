@@ -47,13 +47,13 @@ recipient's phone that the tracker asks for.
 ## Numbers
 
 BUFFALO's tracker calls its number the order number. Archived lookups on its tracker show
-BUFZA, ten digits and YQ; ParcelsApp names BUFFALO for BUFZA, a digit, two letters, five digits,
-two letters and YQ, with letter codes that vary (SK and BU, CL and another pair), and answers
-with BUFFALO's order confirmation when the last of those two is a digit.
-The high-confidence rule claims both layouts, the second with a letter or a digit last: the BUFZA
-prefix and YQ suffix are BUFFALO's own. The former tracker used fifteen-digit order numbers; no rule claims
-them, since many carriers print bare digit runs of that length. The tracker also takes the
-sender's number, which it calls the custom number.
+BUFZA, ten digits and YQ; universal providers name BUFFALO for BUFZA, a digit, two letters, five
+digits, two letters and YQ, with letter codes that vary (SK and BU, CL and another pair), and answer
+with BUFFALO's order confirmation when the last of those two is a digit. The high-confidence rule
+claims both layouts, the second with a letter or a digit last: the BUFZA prefix and YQ suffix are
+BUFFALO's own. The former tracker used fifteen-digit order numbers; no rule claims them, since many
+carriers print bare digit runs of that length. The tracker also takes the sender's number, which it
+calls the custom number.
 
 Domestic South African orders start `BUFEX-` and belong to BUFFALO's South African site, whose
 [tracker](https://www.buffaloex.co.za/track.html) answers HTTP 418 with Huawei Cloud's
@@ -66,15 +66,14 @@ know the parcels BUFFALO takes from other senders.
 
 ## Statuses
 
-ParcelsApp relays the local courier's round as "SCAN VEHICLE DEPARTURE" early in the morning,
-and the parcel back at the depot undelivered that evening as a bare "RETURNS"; it leaves again on
-the next round, and after rounds like these goes back to the sender. The courier collecting the
-parcel from BUFFALO's depot, after the customs release and the hubs, is "COLLECTED". A courier's
-trip after the parcel is "Scanned into cage" and before the delivery is "In trip". The map reads
-the departure and the trip as out for delivery and the return as a failed attempt; a rule scoped
-to BUFFALO and ParcelsApp reads the collection as in transit. Elsewhere a vehicle can leave for
-another depot, a trip can run between depots, the word can name a return to the sender, and a
-collection is the acceptance.
+Providers relay the local courier's round as "SCAN VEHICLE DEPARTURE" early in the morning, and the
+parcel back at the depot undelivered that evening as a bare "RETURNS"; it leaves again on the next
+round, and after rounds like these goes back to the sender. The courier collecting the parcel from
+BUFFALO's depot, after the customs release and the hubs, is "COLLECTED". A courier's trip after the
+parcel is "Scanned into cage" and before the delivery is "In trip". The map reads the departure and
+the trip as out for delivery and the return as a failed attempt; a rule scoped to BUFFALO reads the
+collection as in transit. Elsewhere a vehicle can leave for another depot, a trip can run between
+depots, the word can name a return to the sender, and a collection is the acceptance.
 
 "International Shipping" is the parcel gone from China and "Dispatching" the parcel at the depot
 before a driver takes it: both in transit. "Driver Pick the Order" is out for delivery.

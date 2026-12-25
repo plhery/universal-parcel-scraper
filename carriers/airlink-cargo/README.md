@@ -2,7 +2,7 @@
 
 Airlink Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Airlink Cargo is the air freight division of Airlink, the Johannesburg regional airline, which flies cargo to more than 40 Southern African destinations. parcelsapp and track123 list it as Airlink Cargo, with its site, www.flyairlink.com.
+Airlink Cargo is the air freight division of Airlink, the Johannesburg regional airline, which flies cargo to more than 40 Southern African destinations. Track123 lists it as Airlink Cargo, with its site, www.flyairlink.com.
 
 ## Numbers
 

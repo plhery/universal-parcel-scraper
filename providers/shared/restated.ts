@@ -7,8 +7,8 @@ import { yieldsToWording } from '../seventeentrack/status.js';
 import { classifyEvent } from './result.js';
 
 /**
- * One step of Alibaba.com's feed under the words it comes in: its Chinese or its status key, and the English ParcelsApp
- * gives for it. ParcelsApp answers with one or the other from one lookup to the next, sometimes with both, and 17TRACK
+ * One step of Alibaba.com's feed under the words it comes in: its Chinese or its status key, and the English a provider
+ * gives for it. A provider can answer with one or the other from one lookup to the next, or with both, and 17TRACK
  * relays the Chinese and the keys. An ellipsis in the Chinese is a value the English repeats in the same order.
  */
 const ALIBABA_STEPS: readonly (readonly [relayed: string, english: string])[] = [

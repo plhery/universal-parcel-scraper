@@ -1,7 +1,7 @@
 # Universal providers
 
-The universal providers follow parcels for many carriers at once: the aggregators
-ParcelsApp, Ship24, 17TRACK and Postal Ninja, and UPU, the postal union's own data. The
+The universal providers follow parcels for many carriers at once: the aggregators Ship24,
+17TRACK, Ordertracker and Postal Ninja, and UPU, the postal union's own data. The
 library uses them as fallbacks, when a carrier has no dedicated adapter or its adapter finds
 no history or only part of it. They are not carriers a user can select.
 
@@ -12,7 +12,6 @@ number. [universal.ts](universal.ts) owns the factories, the order and the provi
 | Provider | Retrieval | Steps | Strength |
 | --- | --- | --- | --- |
 | [Ship24](ship24/README.md) | Signed anonymous JSON POST, local Chromium recovery | `direct`, `browser` | Fast, broad, carrier hints |
-| [ParcelsApp](parcelsapp/README.md) | Anonymous form POST with postcode, TRAWL recovery | `direct`, `retry`, `trawl` | Fuller histories, destination legs |
 | [17TRACK](seventeentrack/README.md) | TRAWL capture (compatibility build) | `trawl` | Per-leg multi-operator histories |
 | [Ordertracker](ordertracker/README.md) | Anonymous JSON GET with the Android app's header | `direct` | Second HTTP source for a few large carriers |
 | [Postal Ninja](postal-ninja/README.md) | TRAWL widget, then results page. Local Chromium is compact-only | `trawl` or `browser` | Alternative full histories (opt-in) |
@@ -33,8 +32,7 @@ number. [universal.ts](universal.ts) owns the factories, the order and the provi
    order, the same at every lookup, and a provider leads a part of the numbers in proportion
    to its `share` in `UNIVERSAL_PROVIDERS` ([plan.ts](plan.ts)). The share is large for a
    provider whose loss would cost little and small for one that several carriers have as
-   their only source. Without a number, the largest share leads: **Ship24 → ParcelsApp →
-   17TRACK → UPU**.
+   their only source. Without a number, the largest share leads: **Ship24 → 17TRACK → UPU**.
 
 Selecting `Postal Ninja` adds it after the other aggregators, for a number no carrier is
 named for and for a carrier whose evidence shows Postal Ninja history. Selecting `Track123`
@@ -89,32 +87,31 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   the requested number. A number of letters alone is an id a reader added that no carrier's
   rule claims, never one detection read from text: it is sent only without its carrier, or with
   `unknown`, and with one `fetchSource()` throws `invalid_input` with reason `letters_only`
-  before any request. Ship24 answers a made-up one with HTTP 404 (`not_found`), ParcelsApp and
-  17TRACK (code 400, no shipment) with no history.
-  A USPS routing barcode is requested as its package identifier, without the `420`
-  prefix and the recipient's ZIP code. A number of that shape without a single package
-  identifier (a failed check digit, or a 34-digit barcode whose two readings pass it and
-  the Mailer ID layout does not settle) is never sent, as typed or as either reading:
-  `fetchSource()` throws `indeterminate` with reason `usps_routing_barcode` before any
-  request. [ARCHITECTURE.md](../ARCHITECTURE.md) has the split rule.
+  before any request. Ship24 answers a made-up one with HTTP 404 (`not_found`), 17TRACK (code
+  400, no shipment) with no history. A USPS routing barcode is requested as its package
+  identifier, without the `420` prefix and the recipient's ZIP code. A number of that shape
+  without a single package identifier (a failed check digit, or a 34-digit barcode whose two
+  readings pass it and the Mailer ID layout does not settle) is never sent, as typed or as
+  either reading: `fetchSource()` throws `indeterminate` with reason `usps_routing_barcode`
+  before any request. [ARCHITECTURE.md](../ARCHITECTURE.md) has the split rule.
   A placeholder number, such as zeros or 123456789 (`isPlaceholderNumber`), is never
   sent either: providers merge other shipments under it, so `fetchSource()` throws
   `invalid_input` with reason `placeholder_number` before any request.
   A number of seven characters or fewer is sent only with its carrier: many carriers issue
   numbers that short, and a provider's guess of the carrier can change between lookups, each
   time to another shipment's history. Without one, or with `unknown`, `fetchSource()` throws
-  `NoHistoryError` with reason `short_number` before any request. ParcelsApp guesses even
-  when given the carrier, and Ship24 and 17TRACK until they miss, so an answer that names
+  `NoHistoryError` with reason `short_number` before any request. Even when given the carrier,
+  Ship24 and 17TRACK guess until they miss, so an answer that names
   another carrier, or none, is `NoHistoryError` with reason `unattributed_history`. Another
   network of the carrier's brand counts as the carrier, and so does the partner the answer
   hands the parcel to when it names the carrier's own leg too.
-- A supplied postcode is passed to every provider; ParcelsApp and 17TRACK use it. The
+- A supplied postcode is passed to every provider; 17TRACK uses it. The
   carrier's time zone is passed too. It is used only for scans with no trustworthy zone of
   their own. So is the carrier's catalog id: 17TRACK asks again for that carrier when its own
   detection finds no history from it ([its README](seventeentrack/README.md)).
-- UI notices (postcode or country prompts, sign-in requests, "no information", ParcelsApp's
-  check of the number's length), the
-  recipient's delivery preferences and the drop-off place or delivery day they book, DHL's detail line "Keine weiteren Details
+- UI notices (postcode or country prompts, sign-in requests, "no information", a check of the
+  number's length), the recipient's delivery preferences and the drop-off place or delivery day
+  they book, DHL's detail line "Keine weiteren Details
   erforderlich" ("no further details required"), 17FEIA's estimated departure and the
   flight DHLink, Intel-Valley or Mayi Yinfu book, written before the flight, never become
   events. Neither does a bracketed time or date with no words, a language's label with nothing
@@ -142,8 +139,8 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   history of a carrier that dates its scans by the day alone (`dateOnlyScans`), as Loggi does.
 - `fetchSource()` reads one scan an answer gives twice in one minute, once to the minute and
   once to the second in the same words and place or with one place left out, as its copy to the
-  second ([ARCHITECTURE.md](../ARCHITECTURE.md)): ParcelsApp gives YFH's scans at :00 with their
-  place and Cainiao's copies of them at the second.
+  second ([ARCHITECTURE.md](../ARCHITECTURE.md)), as when YFH's scans come at :00 with their place
+  and Cainiao's copies of them at the second.
 - Carriers word one delivery each their own way, so two deliveries at one instant are copies
   of one scan in any words. The scan keeps the copy that says more than a bare "Delivered",
   else the one with a place, and a place only the other gives.
@@ -213,12 +210,12 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   full and a network the bare brand leaves to the number both fit, and no preferred rule
   backs either, the carrier named in full is the hint.
 - A brand's network none of whose rules fits the number names the brand's network the
-  number points to, as a bare brand would: ParcelsApp names DPD France for DPD UK's depot
-  numbers with their check character, which DPD France's adapter refuses.
+  number points to, as a bare brand would: a DPD UK depot number with its check character,
+  which DPD France's adapter refuses, stays DPD UK's when a provider names DPD France.
 - A carrier whose name providers also write for a sister company names the sister whose rule
   fits a number its own rules do not: Postal Ninja's "FAN Courier" is FAN Courier International
   for that tracker's numbers.
-- The names `Ship24`, `ParcelsApp`, `17TRACK`, `Ordertracker`, `Postal Ninja`, `Track718`, `Track123`
+- The names `Ship24`, `17TRACK`, `Ordertracker`, `Postal Ninja`, `Track718`, `Track123`
   and `UPU` are public, and consumers store them. Don't rename them.
 
 ## Shared implementation
@@ -227,11 +224,6 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   and privacy filters, wording classification, history projection.
 - [shared/hints.ts](shared/hints.ts): reported carrier names to catalog ids, and whether
   a name is new to the catalog.
-- [shared/scans.ts](shared/scans.ts): scan vocabularies of carriers whose labels providers
-  relay (YTO, Paack's page labels, Emile's status texts, CDEK's leg labels, FIRST LINE's and JS
-  Express's rows, Chunghwa Post's office and status, GFS Express's rows, and BRT's and GEODIS's labels): stage and stored wording of the carrier's own labels, original
-  or translated, the place a label names beside its status, the return leg that follows a return scan, and the
-  estimates a carrier lists among its scans (GFS Express's), which a copy leaves out as the carrier's own answer does.
 - [shared/capture.ts](shared/capture.ts): TRAWL response decoding and capture errors.
 - [core/runner](../core/runner/index.ts) runs steps and records telemetry.
   [core/errors](../core/errors/index.ts) holds the shared failure categories.

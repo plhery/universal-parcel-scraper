@@ -47,13 +47,12 @@ describe('command line', () => {
 
   it('asks the provider --source names alone, whatever SCRAPER_PROVIDERS enables', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
-      carriers: ['Universal Postal Union'], states: [{ date: '2026-01-02T12:00:00Z', status: 'Delivered', carrier: 0 }] }));
-    await expect(main(['track', number, '--source', 'ParcelsApp'], { SCRAPER_PROVIDERS: 'UPU' })).resolves.toBe(0);
-    expect(JSON.parse(log.mock.calls[0]![0] as string)).toMatchObject({ carrier: 'ups', source: 'ParcelsApp',
-      attempts: [{ source: 'ParcelsApp', kind: 'ok' }] });
-    // ParcelsApp's tracking page for its ticket, then its lookup.
-    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual([expect.stringContaining('parcelsapp'), expect.stringContaining('parcelsapp')]);
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ data: { tracking_number: number,
+      events: [{ timestamp: '2026-01-02T12:00:00Z', status: 'Delivered' }] } }));
+    await expect(main(['track', number, '--source', 'Ship24'], { SCRAPER_PROVIDERS: 'UPU' })).resolves.toBe(0);
+    expect(JSON.parse(log.mock.calls[0]![0] as string)).toMatchObject({ carrier: 'ups', source: 'Ship24',
+      attempts: [{ source: 'Ship24', kind: 'ok' }] });
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['api.ship24.com']);
   });
 
   it('prints those messages and keeps every other failure generic', () => {

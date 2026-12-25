@@ -2,7 +2,7 @@
 
 EPS Globe parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24 and Track123 list it as EPP, EPS and EPS Globe.
+17TRACK, Ship24 and Track123 list it as EPP, EPS and EPS Globe.
 
 ## Numbers
 

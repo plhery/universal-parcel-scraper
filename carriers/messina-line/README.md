@@ -2,7 +2,7 @@
 
 Messina Line parcels use enabled universal providers. There is no dedicated adapter.
 
-Messina Line (Ignazio Messina & C.) is a Genoa shipping line connecting the Mediterranean with Africa, the Middle East and India. ParcelsApp lists it as Messina Line, with its tracker on wpsapps.messinaline.it and its site, messinaline.it.
+Messina Line (Ignazio Messina & C.) is a Genoa shipping line connecting the Mediterranean with Africa, the Middle East and India.
 
 ## Numbers
 

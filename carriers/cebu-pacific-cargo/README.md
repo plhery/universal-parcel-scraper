@@ -1,6 +1,6 @@
 # Cebu Pacific Cargo
 
-Cebu Pacific Cargo, sold as CEB Cargo, is the cargo service of Cebu Pacific (Cebu Air, Inc.), the Philippine low-cost airline based in Pasay, Metro Manila. It carries freight on the airline's domestic and international flights and its ATR freighters. ParcelsApp lists it as Cebu Pacific Cargo, with the site www.cebupacificair.com, and Track123 as 菲律宾宿务航空公司, with the site cebupacificaircargo.com.
+Cebu Pacific Cargo, sold as CEB Cargo, is the cargo service of Cebu Pacific (Cebu Air, Inc.), the Philippine low-cost airline based in Pasay, Metro Manila. It carries freight on the airline's domestic and international flights and its ATR freighters. Track123 lists it as 菲律宾宿务航空公司, with the site cebupacificaircargo.com.
 
 ## How it works
 

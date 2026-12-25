@@ -1009,7 +1009,7 @@ test('does not finish on a demo or alter other providers and multi-number lookup
   const { capture, respond } = await fixture();
   await respond(reply(200).replace(number, 'TestNumber00017'));
   await capture.settle(1);
-  for (const url of ['https://parcelsapp.com/en/tracking/ZZ12345678900', 'https://t.17track.net/en#nums=ZZ12345,ZZ54321']) {
+  for (const url of ['https://www.ship24.com/tracking?p=ZZ12345678900', 'https://t.17track.net/en#nums=ZZ12345,ZZ54321']) {
     assert.equal(await attachTrackingCapture({}, url, { captureResponses: [api] }), undefined);
   }
 });

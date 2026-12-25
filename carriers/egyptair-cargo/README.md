@@ -2,7 +2,7 @@
 
 EGYPTAIR Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-EGYPTAIR Cargo is the air cargo company of EgyptAir, Egypt's national airline, based in Cairo. ParcelsApp and Track123 list it as Egypt Air Cargo or 埃及航空公司, with its site, www.egyptair-cargo.com.
+EGYPTAIR Cargo is the air cargo company of EgyptAir, Egypt's national airline, based in Cairo. Track123 lists it as Egypt Air Cargo or 埃及航空公司, with its site, www.egyptair-cargo.com.
 
 ## Numbers
 

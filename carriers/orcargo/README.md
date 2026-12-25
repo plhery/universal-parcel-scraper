@@ -2,7 +2,7 @@
 
 ORCARGO parcels use enabled universal providers. There is no dedicated adapter.
 
-ORCARGO is a German parcel service of DM Transport Solutions GmbH in Ahlen, delivering parcels up to 550 cm girth from 23 depots across Germany with its own fleet of about 80 vans. ParcelsApp lists it as ORCargo, with its site, www.orcargo.de.
+ORCARGO is a German parcel service of DM Transport Solutions GmbH in Ahlen, delivering parcels up to 550 cm girth from 23 depots across Germany with its own fleet of about 80 vans.
 
 ## Numbers
 

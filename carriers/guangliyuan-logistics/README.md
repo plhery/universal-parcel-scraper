@@ -2,7 +2,7 @@
 
 Guangliyuan International Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-Shenzhen 广利源 International Logistics is a freight forwarder for sea, air and land freight, customs and warehousing, per its site, gly-express.com. 17TRACK, Parcels App and Track123 list it as GLY or 广利源.
+Shenzhen 广利源 International Logistics is a freight forwarder for sea, air and land freight, customs and warehousing, per its site, gly-express.com. 17TRACK and Track123 list it as GLY or 广利源.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Pickupp Malaysia parcels use enabled universal providers. There is no dedicated adapter.
 
-Pickupp Malaysia runs its own tracking page at my.pickupp.io, the Malaysian site of the Pickupp group. 17TRACK, ParcelsApp, Track123 and TrackingMore list it as Pickupp (MY), with its site, my.pickupp.io.
+Pickupp Malaysia runs its own tracking page at my.pickupp.io, the Malaysian site of the Pickupp group. 17TRACK, Track123 and TrackingMore list it as Pickupp (MY), with its site, my.pickupp.io.
 
 ## Numbers
 

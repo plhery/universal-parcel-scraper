@@ -314,7 +314,7 @@ const RECORDER_FEEDS: ReadonlyMap<string, { zone: (recorder: string) => string |
 /**
  * wnDirect's message rows, which Ship24 relays by their heading alone, "Information": one at the minute the parcel is
  * processed down the packet line, beside the delivering carrier's pre-advice, and one at the minute Asendia sends the
- * customs data, as ParcelsApp words it. The heading names nothing, so the row is no scan.
+ * customs data. The heading names nothing, so the row is no scan.
  */
 function headingAlone(scan: Record<string, unknown>): boolean {
   return isRecord(scan.courier) && scan.courier.crawler_code === 'wndirect-tracking'
@@ -549,7 +549,7 @@ const US_ZIP = /^\d{5}(?:-\d{4})?$/;
 /**
  * A ZIP Code alone, in a postal feed's scan of an item bound for the US, is the
  * delivery office's: EMS's feed gives its "Out for delivery" there on that
- * office's wall clock. It is read in the ZIP's state, as ParcelsApp's copy is.
+ * office's wall clock. It is read in the ZIP's state.
  */
 function postalZipZone(journey: Journey, scan: Record<string, unknown>, location: string, wall: string): string | null {
   const code = isRecord(scan.courier) ? scan.courier.crawler_code : null;

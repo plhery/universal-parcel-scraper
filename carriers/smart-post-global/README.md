@@ -2,7 +2,7 @@
 
 SMART Post Global parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24 and Track123 list it as SMART Post Global.
+17TRACK, AfterShip, Ship24 and Track123 list it as SMART Post Global.
 
 ## Numbers
 

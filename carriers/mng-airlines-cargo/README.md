@@ -2,7 +2,7 @@
 
 MNG Airlines parcels use enabled universal providers. There is no dedicated adapter.
 
-MNG Airlines is a Turkish all-cargo airline based at Istanbul Airport, flying scheduled and charter Airbus freighters. ParcelsApp lists it as MNG Airlines Cargo and Track123 as MNG Airlines, with its site, www.mngairlines.com. It is not the courier [MNG Kargo](../mng-kargo/README.md).
+MNG Airlines is a Turkish all-cargo airline based at Istanbul Airport, flying scheduled and charter Airbus freighters. Track123 lists it as MNG Airlines, with its site, www.mngairlines.com. It is not the courier [MNG Kargo](../mng-kargo/README.md).
 
 ## Numbers
 

@@ -7,7 +7,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Picked up\".",
+      "note": "Relayed by a provider; stored as \"Picked up\".",
       "code": "310",
       "template": "picked_up"
     },
@@ -27,7 +27,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 揽收扫描; stored as \"Picked up\"."
+      "note": "A provider's translation of 揽收扫描; stored as \"Picked up\"."
     },
     {
       "wording": "装件入车扫描",
@@ -35,7 +35,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Loaded for transport\".",
+      "note": "Relayed by a provider; stored as \"Loaded for transport\".",
       "code": "131",
       "template": "loaded_on_vehicle"
     },
@@ -45,7 +45,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 装件入车扫描; stored as \"Loaded for transport\"."
+      "note": "A provider's translation of 装件入车扫描; stored as \"Loaded for transport\"."
     },
     {
       "wording": "下车扫描",
@@ -53,7 +53,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Unloaded at a sorting centre\".",
+      "note": "Relayed by a provider; stored as \"Unloaded at a sorting centre\".",
       "code": "171",
       "template": "arrived_sorting_center"
     },
@@ -63,7 +63,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 下车扫描; stored as \"Unloaded at a sorting centre\"."
+      "note": "A provider's translation of 下车扫描; stored as \"Unloaded at a sorting centre\"."
     },
     {
       "wording": "快件城市信息",
@@ -71,7 +71,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"In transit\".",
+      "note": "Relayed by a provider; stored as \"In transit\".",
       "code": "123",
       "template": "on_the_way"
     },
@@ -81,7 +81,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 快件城市信息; stored as \"In transit\"."
+      "note": "A provider's translation of 快件城市信息; stored as \"In transit\"."
     },
     {
       "wording": "退回件扫描",
@@ -89,7 +89,7 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Return to the sender started\". Later delivery-side scans are stored as the trip back to the sender.",
+      "note": "Relayed by a provider; stored as \"Return to the sender started\". Later delivery-side scans are stored as the trip back to the sender.",
       "code": "835"
     },
     {
@@ -98,7 +98,7 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 退回件扫描; stored as \"Return to the sender started\"."
+      "note": "A provider's translation of 退回件扫描; stored as \"Return to the sender started\"."
     },
     {
       "wording": "派件扫描",
@@ -106,7 +106,7 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Out for delivery\". After a return scan: \"Out for delivery back to the sender\"; an exception.",
+      "note": "Relayed by a provider; stored as \"Out for delivery\". After a return scan: \"Out for delivery back to the sender\"; an exception.",
       "code": "710",
       "template": "out_for_delivery"
     },
@@ -116,7 +116,7 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 派件扫描; stored as \"Out for delivery\"."
+      "note": "A provider's translation of 派件扫描; stored as \"Out for delivery\"."
     },
     {
       "wording": "入柜|入库",
@@ -124,7 +124,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"In a parcel locker or pickup station\". After a return scan: \"In a parcel locker or station on its way back\"; an exception.",
+      "note": "Relayed by a provider; stored as \"In a parcel locker or pickup station\". After a return scan: \"In a parcel locker or station on its way back\"; an exception.",
       "code": "751"
     },
     {
@@ -133,7 +133,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 入柜|入库; stored as \"In a parcel locker or pickup station\"."
+      "note": "A provider's translation of 入柜|入库; stored as \"In a parcel locker or pickup station\"."
     },
     {
       "wording": "小件员取出",
@@ -141,7 +141,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Taken out of the locker by the courier\". The courier took the parcel back out of the locker or station.",
+      "note": "Relayed by a provider; stored as \"Taken out of the locker by the courier\". The courier took the parcel back out of the locker or station.",
       "code": "756"
     },
     {
@@ -150,7 +150,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of 小件员取出; stored as \"Taken out of the locker by the courier\"."
+      "note": "A provider's translation of 小件员取出; stored as \"Taken out of the locker by the courier\"."
     },
     {
       "wording": "PDA正常签收扫描",
@@ -158,7 +158,7 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Delivered\". After a return scan it is the sender signing: \"Returned to the sender\", stage returned.",
+      "note": "Relayed by a provider; stored as \"Delivered\". After a return scan it is the sender signing: \"Returned to the sender\", stage returned.",
       "code": "745",
       "template": "delivered"
     },
@@ -168,7 +168,7 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "ParcelsApp's translation of PDA正常签收扫描; stored as \"Delivered\"."
+      "note": "A provider's translation of PDA正常签收扫描; stored as \"Delivered\"."
     },
     {
       "wording": "已验收成功，将由集运仓换单发往目的地",

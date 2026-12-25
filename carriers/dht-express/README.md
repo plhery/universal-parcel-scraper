@@ -2,7 +2,7 @@
 
 DHT Express parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24 and TrackingMore list it as DHT Express, dht-express and dhtexpress.
+Ship24 and TrackingMore list it as DHT Express, dht-express and dhtexpress.
 
 ## Numbers
 

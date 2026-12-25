@@ -2,7 +2,7 @@
 
 Flash Express Malaysia parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as Flash Express (MY), Flash Express Malaysia and Flash Express MY.
+AfterShip, Ship24, Track123 and TrackingMore list it as Flash Express (MY), Flash Express Malaysia and Flash Express MY.
 
 ## Numbers
 

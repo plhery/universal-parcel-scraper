@@ -2,7 +2,7 @@
 
 Ant eParcel parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24 and TrackingMore list it as Ant Eparcel.
+Ship24 and TrackingMore list it as Ant Eparcel.
 
 ## Numbers
 

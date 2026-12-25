@@ -2,7 +2,7 @@
 
 National Logistics Services parcels use enabled universal providers. There is no dedicated adapter.
 
-National Logistics Services stores and ships retailers' orders in Canada. Its parcel tracker is portal.nls.ca. ParcelsApp lists it as National Logistics Services.
+National Logistics Services stores and ships retailers' orders in Canada. Its parcel tracker is portal.nls.ca.
 
 ## Numbers
 

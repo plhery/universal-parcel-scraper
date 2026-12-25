@@ -27,7 +27,7 @@ const SESSION_REFUSED = /身份验证失败/;
 const NOT_FOUND = '未找到此单号信息';
 // A scan as the tracker lists it: its wall clock, its place (possibly empty) and its wording, six spaces apart.
 const ROW = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:&nbsp;){6}(.*?)(?:&nbsp;){6}(.*)$/s;
-// The shipper's order data, which names no place; 17TRACK and ParcelsApp date it on Beijing's clock.
+// The shipper's order data, which names no place; 17TRACK dates it on Beijing's clock.
 const ORDER_DATA = /^forecast has been received$/i;
 // Where the delivering partner's fixed wording says it left the parcel: "Delivered, Door/Yard.", "Delivered. Position:
 // Front Door", "Delivered — Left at front door."

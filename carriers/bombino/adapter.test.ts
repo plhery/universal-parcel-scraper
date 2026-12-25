@@ -103,7 +103,7 @@ describe('Bombino Express HTTP adapter', () => {
       ['199999999977', ''],
       ['199999999977', 'https://www.fedex.com/fedextrack/'],
       ['199999999977', 'https://www.sample-partner.invalid/track?n=199999999977'],
-      ['199999999977', 'https://parcelsapp.com/en/tracking/199999999977'],
+      ['199999999977', 'https://t.17track.net/en#nums=199999999977'],
       [IN_TRANSIT, `https://www.fedex.com/fedextrack/?trknbr=${IN_TRANSIT}`],
       ['', 'https://www.fedex.com/fedextrack/?trknbr=199999999977'],
     ]) {

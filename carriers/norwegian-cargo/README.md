@@ -2,7 +2,7 @@
 
 Norwegian Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Norwegian Cargo is the air-freight arm of Norwegian Air Shuttle, selling cargo space on Norwegian's flights. ParcelsApp lists it as Norwegian Cargo, with its site, cargo.norwegian.com.
+Norwegian Cargo is the air-freight arm of Norwegian Air Shuttle, selling cargo space on Norwegian's flights.
 
 ## Numbers
 

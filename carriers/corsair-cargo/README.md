@@ -2,7 +2,7 @@
 
 Corsair Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Corsair Cargo is the freight service of Corsair, the French airline based at Paris-Orly, carrying cargo in the holds of its flights to the French overseas departments, Africa and Canada. ParcelsApp lists it as Corsair Cargo, with its site, www.flycorsair.com.
+Corsair Cargo is the freight service of Corsair, the French airline based at Paris-Orly, carrying cargo in the holds of its flights to the French overseas departments, Africa and Canada.
 
 ## Numbers
 

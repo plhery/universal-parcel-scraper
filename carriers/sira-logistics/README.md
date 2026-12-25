@@ -2,7 +2,7 @@
 
 Sira Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-Sira Logistics is a Dutch cross-border e-commerce shipper that runs its own linehaul and hands parcels to local carriers for delivery. ParcelsApp lists it as Sira Logistics, with its site, siralogistics.nl.
+Sira Logistics is a Dutch cross-border e-commerce shipper that runs its own linehaul and hands parcels to local carriers for delivery.
 
 ## Numbers
 

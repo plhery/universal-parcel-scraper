@@ -2,7 +2,7 @@
 
 Calm Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Calm Air Cargo is the cargo service of Calm Air, a regional airline in Manitoba, carrying freight on its flights in northern Canada. ParcelsApp lists it as Calm Air Cargo, with its cargo page, www.calmair.com/cargo.
+Calm Air Cargo is the cargo service of Calm Air, a regional airline in Manitoba, carrying freight on its flights in northern Canada.
 
 ## Numbers
 

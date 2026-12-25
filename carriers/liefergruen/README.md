@@ -2,7 +2,7 @@
 
 Liefergrün parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp, Ship24 and TrackingMore list it as LIEFERGRUN, Liefergruen and Liefergrün.
+AfterShip, Ship24 and TrackingMore list it as LIEFERGRUN, Liefergruen and Liefergrün.
 
 ## Numbers
 

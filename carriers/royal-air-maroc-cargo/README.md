@@ -2,7 +2,7 @@
 
 Royal Air Maroc Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Royal Air Maroc is the flag carrier of Morocco, based in Casablanca, and its cargo line carries freight on its flights. ParcelsApp and Track123 list it as Royal Air Maroc Cargo, with its site, www.royalairmaroc.com.
+Royal Air Maroc is the flag carrier of Morocco, based in Casablanca, and its cargo line carries freight on its flights. Track123 lists it as Royal Air Maroc Cargo, with its site, www.royalairmaroc.com.
 
 ## Numbers
 

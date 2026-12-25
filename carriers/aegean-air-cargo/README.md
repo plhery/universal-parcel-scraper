@@ -2,7 +2,7 @@
 
 Aegean Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Aegean Air Cargo is the freight service of Aegean Airlines, the Athens airline, carrying cargo on its flights. ParcelsApp and Track123 list it as Aegean Air Cargo, with its site, www.aegeanair.com.
+Aegean Air Cargo is the freight service of Aegean Airlines, the Athens airline, carrying cargo on its flights. Track123 lists it as Aegean Air Cargo, with its site, www.aegeanair.com.
 
 ## Numbers
 

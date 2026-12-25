@@ -1,6 +1,6 @@
 /**
  * The words for the status keys two systems send where a scan's words belong, as the lines and providers that copy them
- * hand them on: Alibaba.com's platform, in the English ParcelsApp gives where it gives one, and Budbee's webhook, whose
+ * hand them on: Alibaba.com's platform, in the English a provider gives where it gives one, and Budbee's webhook, whose
  * locker key Posti's copies also show. Alibaba.com's first leg ("head") brings the supplier's packages to the line's
  * warehouse. CENTER_DISPATCH comes hours after "Center dispatch", another step.
  */

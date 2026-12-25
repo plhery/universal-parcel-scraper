@@ -11,7 +11,7 @@ describe('shared provider result', () => {
     const answer = result([
       event('2026-01-02T10:00:00+08:00', `您的快件已到达【示例站】，电话：${mobile}`)!,
       event('2026-01-01T10:00:00+08:00', `【示例网点】的示例（${mobile}）已取件`)!,
-    ], 'ParcelsApp');
+    ], 'Ship24');
     expect(answer.events?.map(({ description }) => description)).toEqual([`您的快件已到达【示例站】，电话：${mobile}`, `【示例网点】的示例（${mobile}）已取件`]);
     expect(answer.last_status_text).toBe(`您的快件已到达【示例站】，电话：${mobile}`);
   });
@@ -62,7 +62,7 @@ describe('shared provider result', () => {
     for (const wording of ['Forwarded', 'Forward', 'Moved']) expect(classifyEvent(wording).stage_source, wording).toBe('none');
   });
 
-  it('reads an import clearance stopped by an invalid tariff code as a problem, as ParcelsApp relays it', () => {
+  it('reads an import clearance stopped by an invalid tariff code as a problem, as a provider relays it', () => {
     for (const wording of ['Invalid HSCode', 'Invalid HS code.']) expect(classifyEvent(wording), wording).toEqual({ stage: 'exception', stage_source: 'wording:provider' });
     expect(classifyEvent('Invalid HSCode corrected').stage_source).toBe('none');
   });
@@ -100,7 +100,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('China Posting of item')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
     // Deutsche Post's posting in DHL's English, as Ship24 relays it without DHL's name.
     expect(classifyEvent('The item was posted on 17.11.2026.')).toEqual({ stage: 'accepted', stage_source: 'wording:language' });
-    // Boxtal's booking waiting for the carrier's collection, as ParcelsApp relays it.
+    // Boxtal's booking waiting for the carrier's collection, as a provider relays it.
     for (const wording of ['Waiting for pickup - Pickup request', 'Waiting for pickup - Shipment prepared']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
     }
@@ -113,7 +113,7 @@ describe('shared provider result', () => {
     for (const wording of ['CN Posting of item', 'Sample Posting of item']) expect(classifyEvent(wording).stage_source, wording).toBe('none');
   });
 
-  it("reads a first-mile warehouse's order and check-in before iMile's acceptance, as ParcelsApp relays them", () => {
+  it("reads a first-mile warehouse's order and check-in before iMile's acceptance, as a provider relays them", () => {
     expect(classifyEvent('Order is created, XX is waiting for check-in at the warehouse')).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
     expect(classifyEvent('Package checked in at warehouse')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
   });
@@ -124,7 +124,7 @@ describe('shared provider result', () => {
     }
   });
 
-  it('reads whole rows ParcelsApp relays for parcels under no carrier map, and leaves a near miss of each unread', () => {
+  it('reads whole rows providers relay for parcels under no carrier map, and leaves a near miss of each unread', () => {
     for (const [wording, stage] of [
       ['PENDING ENTRY INTO NETWORK', 'registered'],
       ['INCIDENCE. RECIPIENT DOES NOT RESPOND', 'failed_attempt'], ['INCIDENCE. LOCAL HOLIDAY', 'exception'],
@@ -205,7 +205,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('快件已在【示例市揽收部】完成分拣')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
-  it("reads InPost Italy's titles as ParcelsApp relays them: the shipment created before InPost has the parcel, then its depots and sorting centres on the way", () => {
+  it("reads InPost Italy's titles as a provider relays them: the shipment created before InPost has the parcel, then its depots and sorting centres on the way", () => {
     expect(classifyEvent('In preparazione La spedizione è stata creata ma il pacco non è ancora stato affidato alla rete InPost.'))
       .toEqual({ stage: 'registered', stage_source: 'wording:provider' });
     for (const wording of ['Pacco in deposito Il pacco si trova nel nostro deposito, da qui riprenderà il suo viaggio.',
@@ -232,7 +232,7 @@ describe('shared provider result', () => {
     expect(statusMapAnswer({ carrier: 'dhl-ecommerce-es', providerCode: null, description: wording })).toMatchObject({ stage: 'in_transit' });
   });
 
-  it("leaves out the proof of delivery a South African courier scans after the trip, as ParcelsApp relays it on BUFFALO's parcels", () => {
+  it("leaves out the proof of delivery a South African courier scans after the trip, as a provider relays it on BUFFALO's parcels", () => {
     expect(classifyEvent('POD SCANNED')).toEqual({ stage: 'pending', stage_source: 'none' });
     expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'pod scanned' })).toMatchObject({ kind: 'intentional_gap' });
   });
@@ -328,7 +328,7 @@ describe('shared provider result', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     expect(classifyEvent('Handed over to local carrier').stage).toBe('in_transit');
-    // A line's bare form, as ParcelsApp relays it.
+    // A line's bare form, as a provider relays it.
     for (const wording of ['Hand over to local carrier', 'Handover to local carrier']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -408,14 +408,14 @@ describe('shared provider result', () => {
     const scan = event(at(86_400_000), 'Arrived at sorting center')!;
     const notice = event(at(1_000), 'Example notice nobody has worded before')!;
     expect(notice.stage_source).toBe('none');
-    expect(result([notice, scan], 'ParcelsApp').events?.map(({ description }) => description)).toEqual(['Arrived at sorting center']);
+    expect(result([notice, scan], 'Ship24').events?.map(({ description }) => description)).toEqual(['Arrived at sorting center']);
     // A provider's clock can run ahead of ours.
-    expect(result([event(new Date(now + 60_000).toISOString(), notice.description)!, scan], 'ParcelsApp').events).toHaveLength(1);
+    expect(result([event(new Date(now + 60_000).toISOString(), notice.description)!, scan], 'Ship24').events).toHaveLength(1);
     // Read wording that new is a scan, and unread wording an hour old is a scan in words no rule knows yet.
-    expect(result([event(at(1_000), 'Delivered')!, scan], 'ParcelsApp').events).toHaveLength(2);
-    expect(result([event(at(3_600_000), notice.description)!, scan], 'ParcelsApp').events).toHaveLength(2);
+    expect(result([event(at(1_000), 'Delivered')!, scan], 'Ship24').events).toHaveLength(2);
+    expect(result([event(at(3_600_000), notice.description)!, scan], 'Ship24').events).toHaveLength(2);
     // A notice alone says nothing about the parcel.
-    expect(() => result([notice], 'ParcelsApp')).toThrow('No usable tracking events');
+    expect(() => result([notice], 'Ship24')).toThrow('No usable tracking events');
   });
 
   it('sets aside a timeline written to a schedule, rows a fixed time apart to the second', () => {
@@ -463,7 +463,7 @@ describe('shared provider result', () => {
       at('2026-10-28T19:13:00Z', 'Departed FedEx hub', 'EXAMPLE CITY FR'),
       at('2026-10-28T19:13:00Z', 'On the way', 'OTHER CITY FR'),
       at('2026-10-28T08:00:00Z', 'On the way', 'EXAMPLE CITY FR'),
-    ], 'ParcelsApp');
+    ], 'Ship24');
     expect(relayed.events?.map(({ description, location }) => [description, location])).toEqual([
       ['On the way', 'OTHER CITY FR'],
       ['Departed FedEx hub', 'EXAMPLE CITY FR'],
@@ -489,18 +489,18 @@ describe('shared provider result', () => {
   it("keeps no time for the seller's step or GLS's progress sentence when dated after the lookup", () => {
     const now = Date.now();
     const at = (offset: number) => new Date(now + offset).toISOString();
-    const ahead = result([event(at(22 * 3_600_000), 'Pending shipping by the seller')!], 'ParcelsApp');
+    const ahead = result([event(at(22 * 3_600_000), 'Pending shipping by the seller')!], 'Ship24');
     expect(ahead).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: null });
     expect(ahead.events).toHaveLength(1);
     expect(ahead.events?.[0]).not.toHaveProperty('time');
     // Dated before the lookup, it is the moment of the step.
-    expect(result([event(at(-3_600_000), 'Pending shipping by the seller')!], 'ParcelsApp').events?.[0]?.time).toBe(at(-3_600_000));
+    expect(result([event(at(-3_600_000), 'Pending shipping by the seller')!], 'Ship24').events?.[0]?.time).toBe(at(-3_600_000));
     // So does GLS's progress bar sentence, dated by GLS's delivery estimate.
     const summary = 'The parcel is on its way to the final parcel center. For more information, please see the detailed shipment tracking below.';
-    expect(result([event(at(60 * 3_600_000), summary, 'in_transit')!], 'ParcelsApp').events?.[0]).not.toHaveProperty('time');
-    expect(result([event(at(-3_600_000), summary, 'in_transit')!], 'ParcelsApp').events?.[0]?.time).toBe(at(-3_600_000));
+    expect(result([event(at(60 * 3_600_000), summary, 'in_transit')!], 'Ship24').events?.[0]).not.toHaveProperty('time');
+    expect(result([event(at(-3_600_000), summary, 'in_transit')!], 'Ship24').events?.[0]?.time).toBe(at(-3_600_000));
     // Another scan dated ahead keeps its time, for the parcel app to flag.
-    expect(result([event(at(22 * 3_600_000), 'Arrived at sorting center')!], 'ParcelsApp').events?.[0]?.time).toBe(at(22 * 3_600_000));
+    expect(result([event(at(22 * 3_600_000), 'Arrived at sorting center')!], 'Ship24').events?.[0]?.time).toBe(at(22 * 3_600_000));
   });
 
   it("reads GLS's ParcelShop scan by the carrier scans around it", () => {
@@ -516,9 +516,9 @@ describe('shared provider result', () => {
     // Alone, or after the label alone, the wording does not say which.
     expect(stageOf([event('2026-03-02T16:01:10Z', shop)])).toBe('pending');
     expect(stageOf([event('2026-03-01T08:00:00Z', 'Shipment information received', 'registered'), event('2026-03-02T16:01:10Z', shop)])).toBe('pending');
-    // ParcelsApp relays it with its full stop, around GLS's own wording, and reads it the same way.
+    // Relayed with its full stop, around GLS's own wording, it reads the same way.
     const relayed = 'The parcel has reached the Parcelshop.';
-    const relayedStage = (events: (ReturnType<typeof event>)[]) => result(events.map((entry) => entry!), 'ParcelsApp').events
+    const relayedStage = (events: (ReturnType<typeof event>)[]) => result(events.map((entry) => entry!), 'Ship24').events
       ?.find(({ description }) => description === relayed)?.stage;
     expect(relayedStage([event('2026-03-02T16:01:10Z', relayed), event('2026-03-04T16:43:41Z', 'The parcel was handed over to GLS.'),
       event('2026-03-05T04:00:00Z', 'The parcel has reached the parcel center.')])).toBe('accepted');
@@ -533,11 +533,11 @@ describe('shared provider result', () => {
     }
   });
 
-  it("leaves GLS's email about a missed delivery without a stage, which keeps the stage the parcel had, as ParcelsApp relays it", () => {
+  it("leaves GLS's email about a missed delivery without a stage, which keeps the stage the parcel had, as a provider relays it", () => {
     const mail = 'The consignee was informed by mail about the delivery/pickup attempt.';
     const answer = result([event('2026-03-03T07:00:00Z', 'The parcel is expected to be delivered during the day.')!,
       event('2026-03-03T12:00:09Z', mail)!, event('2026-03-03T12:00:10Z', 'The parcel could not be delivered as the consignee was absent.')!],
-    'ParcelsApp');
+    'Ship24');
     expect(answer.events?.find(({ description }) => description === mail)?.stage).toBe('pending');
     expect(answer).toMatchObject({ current_stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'unknown', description: mail }))
@@ -558,7 +558,7 @@ describe('shared provider result', () => {
       .toBe('pending');
   });
 
-  it("reads DHL Paket's export handling and ECMS Express's warehouse outbound as ParcelsApp relays them", () => {
+  it("reads DHL Paket's export handling and ECMS Express's warehouse outbound as a provider relays them", () => {
     expect(classifyEvent('Forwarded for export handling')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     expect(classifyEvent('Outbound from XYZ warehouse')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
   });
@@ -568,12 +568,12 @@ describe('shared provider result', () => {
       time, description, stage, stage_source: 'wording:language', ...(basis ? { time_zone_basis: basis } : {}) });
     const delivery = scan('2026-12-09T02:28:00.000Z', 'Final delivery', 'delivered', 'place');
     const out = scan('2026-12-09T01:34:00.000Z', 'Item out for physical delivery', 'out_for_delivery', 'place');
-    expect(result([scan('2026-12-09T05:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'ParcelsApp'))
+    expect(result([scan('2026-12-09T05:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'Ship24'))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     // A placed scan, one more than 14 hours later, or a return after the delivery still takes the parcel's stage.
-    expect(result([scan('2026-12-09T05:42:00.000Z', 'Arrived', 'in_transit', 'place'), delivery, out], 'ParcelsApp').current_stage).toBe('in_transit');
-    expect(result([scan('2026-12-09T17:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'ParcelsApp').current_stage).toBe('in_transit');
-    expect(result([scan('2026-12-09T05:42:00.000Z', 'Returned to sender', 'returned', 'label'), delivery, out], 'ParcelsApp').current_stage)
+    expect(result([scan('2026-12-09T05:42:00.000Z', 'Arrived', 'in_transit', 'place'), delivery, out], 'Ship24').current_stage).toBe('in_transit');
+    expect(result([scan('2026-12-09T17:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'Ship24').current_stage).toBe('in_transit');
+    expect(result([scan('2026-12-09T05:42:00.000Z', 'Returned to sender', 'returned', 'label'), delivery, out], 'Ship24').current_stage)
       .toBe('returned');
   });
 
@@ -595,7 +595,7 @@ describe('shared provider result', () => {
     const scan = (clock: string, description: string, stage: string) => ({
       ...(clock.length === 10 ? { local_time: clock } : { time: clock }), description, stage, stage_source: 'carrier_map',
     });
-    const order = (events: ReturnType<typeof scan>[], preserveOrder = false) => result(events, 'ParcelsApp', preserveOrder)
+    const order = (events: ReturnType<typeof scan>[], preserveOrder = false) => result(events, 'Ship24', preserveOrder)
       .events?.map(({ description }) => description);
     const history = [
       scan('2026-01-06T09:00:00-05:00', 'Departed sorting center', 'in_transit'),
@@ -621,8 +621,8 @@ describe('shared provider result', () => {
       scan('2026-01-05T20:41:00Z', 'Departed sorting center'), scan('2026-01-06T09:00:00Z', 'Arrived at delivery depot'),
     ];
     const newest = ['Arrived at delivery depot', 'Departed sorting center', 'Arrived at sorting center', 'Accepted at sorting center'];
-    expect(result(oldestFirst, 'ParcelsApp').events?.map(({ description }) => description)).toEqual(newest);
-    expect(result([...oldestFirst].reverse(), 'ParcelsApp').events?.map(({ description }) => description)).toEqual(newest);
+    expect(result(oldestFirst, 'Ship24').events?.map(({ description }) => description)).toEqual(newest);
+    expect(result([...oldestFirst].reverse(), 'Ship24').events?.map(({ description }) => description)).toEqual(newest);
   });
 
   it('keeps rows of one instant and wording apart when their stages or codes disagree, in either order', () => {
@@ -645,7 +645,7 @@ describe('shared provider result', () => {
     const step = (location: string) => ({ local_time: '2026-01-05', description: 'In transit', stage: 'in_transit', stage_source: 'wording:provider', location });
     const rows = [step('Example City, FR'), step('Other Town, FR')];
     for (const events of [rows, [...rows].reverse()]) {
-      expect(result(events, 'ParcelsApp').events?.map(({ location }) => location).sort()).toEqual(['Example City, FR', 'Other Town, FR']);
+      expect(result(events, 'Ship24').events?.map(({ location }) => location).sort()).toEqual(['Example City, FR', 'Other Town, FR']);
     }
   });
 
@@ -654,17 +654,17 @@ describe('shared provider result', () => {
       local_time: '2026-01-05', description: 'In transit', stage: 'in_transit', stage_source: 'wording:provider', ...(location ? { location } : {}),
     });
     const placed = [step('Example City, FR'), step()];
-    const forward = result(placed, 'ParcelsApp').events;
+    const forward = result(placed, 'Ship24').events;
     expect(forward).toEqual([step('Example City, FR')]);
-    expect(result([...placed].reverse(), 'ParcelsApp').events).toEqual(forward);
+    expect(result([...placed].reverse(), 'Ship24').events).toEqual(forward);
     for (const other of ['EXAMPLE  CITY FR.', 'Example City']) {
       const rows = [step('Example City, FR'), step(other)];
-      for (const events of [rows, [...rows].reverse()]) expect(result(events, 'ParcelsApp').events).toHaveLength(1);
+      for (const events of [rows, [...rows].reverse()]) expect(result(events, 'Ship24').events).toHaveLength(1);
     }
     // A timed copy without a place keeps the place of the other copy, whichever came first.
     const timed = [{ ...event('2026-01-05T09:00:00Z', 'Arrived at sorting center')!, location: 'Example City' }, event('2026-01-05T09:00:00Z', 'Arrived at sorting center')!];
-    expect(result(timed, 'ParcelsApp').events).toEqual(result([...timed].reverse(), 'ParcelsApp').events);
-    expect(result(timed, 'ParcelsApp').events?.map(({ location }) => location)).toEqual(['Example City']);
+    expect(result(timed, 'Ship24').events).toEqual(result([...timed].reverse(), 'Ship24').events);
+    expect(result(timed, 'Ship24').events?.map(({ location }) => location)).toEqual(['Example City']);
   });
 
   it("reads a copy of SunYou's departure without the last-mile number, as SunYou's own result does", () => {
@@ -752,7 +752,7 @@ describe('shared provider result', () => {
     expect(localEvent('2026-01-07T09:16:18', 'Estimated departure date: 2026-01-08 17:16:18')).toBeNull();
     const declaration = event('2026-01-07T08:20:00Z', 'Export declaration in progress.')!;
     expect(result([event('2026-01-07T09:16:18Z', 'Estimated departure date: 2026-01-08 17:16:18'), declaration]
-      .filter((scan) => scan !== null), 'ParcelsApp')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Export declaration in progress.' });
+      .filter((scan) => scan !== null), 'Ship24')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Export declaration in progress.' });
   });
 
   it("leaves out a carrier's schedule, dated when it is due: a vessel's estimated departure and arrival, the cut-off, a flight's ETD or ETA", () => {
@@ -826,14 +826,14 @@ describe('shared provider result', () => {
     }
   });
 
-  it("reads Sameday's Bulgarian steps before it has the parcel, as ParcelsApp relays them", () => {
+  it("reads Sameday's Bulgarian steps before it has the parcel, as a provider relays them", () => {
     expect(event('2026-01-07T12:45:00+02:00', 'Скоро ще вземем пратката Ви от подателя.'))
       .toMatchObject({ stage: 'registered', stage_source: 'wording:provider' });
     expect(event('2026-01-21T12:45:00+02:00', 'Подателят не предаде пратката.'))
       .toMatchObject({ stage: 'exception', stage_source: 'wording:provider' });
   });
 
-  it('reads a missed Romanian delivery, as ParcelsApp relays it', () => {
+  it('reads a missed Romanian delivery, as a provider relays it', () => {
     for (const wording of ['Avizat', 'Shipment presented without success. Addressee is informed.']) {
       expect(event('2026-01-07T12:45:00+02:00', wording)).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
     }
@@ -850,7 +850,7 @@ describe('shared provider result', () => {
     expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'INFORMATION. INFORMED BY EMAIL' }).kind).toBe('intentional_gap');
   });
 
-  it("reads Russian Post's hand-over to the addressee or the sender, as ParcelsApp relays it and Postal Ninja translates it", () => {
+  it("reads Russian Post's hand-over to the addressee or the sender, as a provider relays it and Postal Ninja translates it", () => {
     for (const wording of ['Вручение адресату', 'Вручение адресату почтальоном', 'Вручено 22 октября', 'Handed over. Delivery to the addressee by the postman']) {
       expect(event('2026-01-07T12:45:00+03:00', wording)).toMatchObject({ stage: 'delivered', stage_source: 'wording:provider' });
     }
@@ -861,7 +861,7 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00+03:00', 'Tracking number assigned')).toMatchObject({ stage: 'registered', stage_source: 'wording:provider' });
   });
 
-  it("reads Israel Post's lines on mail from abroad, as ParcelsApp translates them", () => {
+  it("reads Israel Post's lines on mail from abroad, as a provider translates them", () => {
     const stages: ReadonlyArray<readonly [string, string]> = [
       ['Received information about a package intended to be sent', 'registered'],
       [', - The item has been received for shipping', 'accepted'],
@@ -879,7 +879,7 @@ describe('shared provider result', () => {
       office('EXAMPLE INT BAG, - the item has been shipped', 'EXAMPLE INTERNATIONAL AIR BAG'),
       office('EXAMPLE 1 AB , - הפריט נשלח .'),
       office('Received information about a package intended to be sent'),
-    ], 'ParcelsApp', true);
+    ], 'Ship24', true);
     expect(events!.map((scan) => [scan.description, scan.location ?? null, scan.original_description ?? null, scan.stage])).toEqual([
       ['The item has been received for shipping', null, null, 'accepted'],
       ['The item has been shipped', 'EXAMPLE INTERNATIONAL AIR BAG', 'EXAMPLE INT BAG, - the item has been shipped', 'in_transit'],
@@ -887,7 +887,7 @@ describe('shared provider result', () => {
       ['Received information about a package intended to be sent', null, null, 'registered'],
     ]);
     // A wording with a comma and a dash further on keeps its words.
-    expect(result([office('Example Town, Custom Clearance in process - Import')], 'ParcelsApp').events![0]!.description)
+    expect(result([office('Example Town, Custom Clearance in process - Import')], 'Ship24').events![0]!.description)
       .toBe('Example Town, Custom Clearance in process - Import');
   });
 
@@ -906,7 +906,7 @@ describe('shared provider result', () => {
     ]);
   });
 
-  it("reads Russian Post's steps on mail from abroad, as 17TRACK and ParcelsApp relay them", () => {
+  it("reads Russian Post's steps on mail from abroad, as 17TRACK and other providers relay them", () => {
     const stages: ReadonlyArray<readonly [string, string]> = [
       ['Prepared for shipping', 'registered'],
       ['Прием', 'accepted'],
@@ -944,7 +944,7 @@ describe('shared provider result', () => {
     }
   });
 
-  it("reads Yanwen's scan after its pickup, as ParcelsApp relays it", () => {
+  it("reads Yanwen's scan after its pickup, as a provider relays it", () => {
     expect(event('2026-01-07T12:45:00+08:00', 'Processing information input'))
       .toMatchObject({ stage: 'accepted', stage_source: 'wording:provider' });
   });
@@ -992,7 +992,7 @@ describe('shared provider result', () => {
     }
   });
 
-  it("reads PTT's scans in ParcelsApp's English as PTT's map reads the Turkish", () => {
+  it("reads PTT's scans in a provider's English as PTT's map reads the Turkish", () => {
     for (const [wording, stage] of [['Handed to the delivery person', 'out_for_delivery'],
       ['Delivery not available at address/Closed - Notice left', 'failed_attempt'], ['Example PTT Waiting at the Workplace', 'ready_for_pickup']] as const) {
       expect(event('2026-11-11T09:45:00+03:00', wording), wording).toMatchObject({ stage, stage_source: 'wording:provider' });
@@ -1012,7 +1012,7 @@ describe('shared provider result', () => {
 
   it('reads relayed rows that name a step in a carrier\'s fixed words', () => {
     for (const [wording, stage] of [
-      // An import declaration lodged, between the customs declaration and its release, as ParcelsApp relays it.
+      // An import declaration lodged, between the customs declaration and its release, as a provider relays it.
       ['INFORMATION. IMPORT DECLARATION SENT', 'customs'],
       // ECMS's pre-alert naming the shop that sent it.
       ['Virtual Manifest has been received. 示例的发货预报已收到，正在等待货物到达我们的始发站仓库', 'registered'],
@@ -1078,7 +1078,7 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00+08:00', 'Wait for a flight to be booked')).toMatchObject({ stage_source: 'none' });
   });
 
-  it("reads a line's truck towards the airport and its hand-over to the airlines, as ParcelsApp relays them", () => {
+  it("reads a line's truck towards the airport and its hand-over to the airlines, as a provider relays them", () => {
     for (const wording of ['On truck', 'Handovered to airlines']) {
       expect(event('2026-01-07T12:45:00+08:00', wording), wording).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -1112,7 +1112,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('Re-route requested by receiver').stage).not.toBe('in_transit');
   });
 
-  it("reads 360Lion's hand-over to the last mile abroad, as ParcelsApp relays it", () => {
+  it("reads 360Lion's hand-over to the last mile abroad, as a provider relays it", () => {
     // 360Lion's own tracker words the Argentine last mile's intake "handover to lastmile" (WSD02), beside its
     // Spanish "Recibido(Ya recibió el paquete.)", a second before the station's arrival.
     for (const wording of ['Handover to LM', 'handover to lastmile', 'Hand over to last mile', 'Recibido(Ya recibió el paquete.)']) {
@@ -1122,7 +1122,7 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00-03:00', 'Recibido')).not.toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
   });
 
-  it("reads a sender's despatch to Couriers Please as the carrier's acceptance, as ParcelsApp relays it", () => {
+  it("reads a sender's despatch to Couriers Please as the carrier's acceptance, as a provider relays it", () => {
     for (const wording of ['Despatched to CouriersPlease', 'Despatched to Couriers Please']) {
       expect(event('2026-01-07T13:00:00+11:00', wording), wording).toMatchObject({ stage: 'accepted', stage_source: 'wording:language' });
     }
@@ -1130,7 +1130,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('Your parcel will be despatched to CouriersPlease').stage).not.toBe('accepted');
   });
 
-  it("reads Landmark Global's pallet for any crossing, and a destination carrier's pre-alert, as ParcelsApp relays them", () => {
+  it("reads Landmark Global's pallet for any crossing, and a destination carrier's pre-alert, as a provider relays them", () => {
     for (const wording of ['Grouped when pallet scanned to crossing (SLC INTERPOST #1)', 'Grouped when pallet scanned to crossing (DDU #1234)']) {
       expect(event('2026-01-07T12:45:00-07:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -1140,7 +1140,7 @@ describe('shared provider result', () => {
     }
   });
 
-  it("reads Venipak's terminal, with its town after a comma, as ParcelsApp relays it, as transit", () => {
+  it("reads Venipak's terminal, with its town after a comma, as a provider relays it, as transit", () => {
     for (const wording of ['At terminal', 'At terminal, EXAMPLETOWN']) {
       expect(event('2026-01-07T10:02:00+02:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -1148,7 +1148,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('Delivered to parcel terminal').stage).not.toBe('in_transit');
   });
 
-  it("reads Pro Carrier's hub putting the parcel on a pallet, as ParcelsApp relays it, as transit", () => {
+  it("reads Pro Carrier's hub putting the parcel on a pallet, as a provider relays it, as transit", () => {
     for (const wording of ['Parcel added to pallet/group. Scanned to pallet/load', 'parcel added to pallet/group']) {
       expect(event('2026-01-07T10:02:00+00:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -1170,7 +1170,7 @@ describe('shared provider result', () => {
       .toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
   });
 
-  it("reads Aramex New Zealand's courier scanning the parcel on board, as ParcelsApp relays it, as out for delivery", () => {
+  it("reads Aramex New Zealand's courier scanning the parcel on board, as a provider relays it, as out for delivery", () => {
     // Track123's heading before a postal item's last scans gives way to the scan after it.
     expect(event('2026-11-18T13:54:23+01:00', 'OUT FOR DELIVERY - ATTEMPTED DELIVERY')).toMatchObject({ stage: 'failed_attempt' });
     expect(event('2026-11-18T08:45:06+01:00', 'OUT FOR DELIVERY - ARRIVED AT DELIVERY OFFICE')).toMatchObject({ stage: 'in_transit' });
@@ -1189,7 +1189,7 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00+08:00', 'Carrier received the shipment')).toMatchObject({ stage: 'registered', stage_source: 'wording:provider' });
   });
 
-  it("reads ePost Global's pickup and tender to USPS, and USPS's export dispatch, as ParcelsApp relays them", () => {
+  it("reads ePost Global's pickup and tender to USPS, and USPS's export dispatch, as a provider relays them", () => {
     for (const wording of ['Outbound Shipment Pickup', 'Tendered to Postal Service', 'INTERNATIONAL DISPATCH READY']) {
       expect(event('2026-01-07T12:45:00-08:00', wording), wording).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -1204,7 +1204,7 @@ describe('shared provider result', () => {
     expect(event('2026-11-18T18:00:00-05:00', 'Picked Up by Shipping Partner, USPS Awaiting Item')?.stage).toBe('accepted');
   });
 
-  it("reads Interpost's import clearance by its caption, without the status code ParcelsApp heads it with", () => {
+  it("reads Interpost's import clearance by its caption, without the status code a provider heads it with", () => {
     expect(event('2026-01-07T12:45:00+01:00', 'B2C Clearance 4. Customs Import cleared'))
       .toMatchObject({ description: 'Customs Import cleared', stage: 'in_transit' });
     // The code alone has no caption to show instead.
@@ -1226,10 +1226,10 @@ describe('shared provider result', () => {
       localEvent('2026-03-05T12:23:00', 'LOCATION, International shipment release - Import')!,
       localEvent('2026-03-02T16:58:00', 'LOCATION, Custom Clearance in process - Import')!,
       event('2026-02-28T07:38:00Z', 'LOCATION, Port of departure - Departure')!,
-    ], 'ParcelsApp')).toMatchObject({ current_stage: 'in_transit' });
+    ], 'Ship24')).toMatchObject({ current_stage: 'in_transit' });
   });
 
-  it("reads DHL parcels' planned delivery as transit and leaves out the notices of its details and the recipient's order, as ParcelsApp relays them", () => {
+  it("reads DHL parcels' planned delivery as transit and leaves out the notices of its details and the recipient's order, as a provider relays them", () => {
     for (const wording of ['Delivery Planned In Route', 'Delivery planned in the route of the courier', 'Delivery planned at the CityHub']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -1248,14 +1248,14 @@ describe('shared provider result', () => {
     expect(classifyEvent('Delivery planned for Example day').stage_source).toBe('none');
   });
 
-  it("leaves a post's note that the signature can be seen, and SF Express's choice of a courier, unstaged, as ParcelsApp relays them", () => {
+  it("leaves a post's note that the signature can be seen, and SF Express's choice of a courier, unstaged, as a provider relays them", () => {
     for (const wording of ['Signature available', 'We are assigning the most suitable courier for your package, please hold on.']) {
       expect(classifyEvent(wording).stage_source, wording).toBe('none');
       expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording(wording)), wording).toBe(true);
     }
   });
 
-  it('leaves a delivery booked for a date unstaged, as ParcelsApp relays it, and names it a gap', () => {
+  it('leaves a delivery booked for a date unstaged, as a provider relays it, and names it a gap', () => {
     const wording = 'Information - Booking (Scheduled delivery date). Info:Example 2026-01-08 Example';
     expect(classifyEvent(wording).stage_source).toBe('none');
     expect(statusMap.gapNote?.(null, normalizeStatusWording(wording))).toMatch(/^A delivery booked for a date/);
@@ -1294,7 +1294,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('您的快件已签收，签收人凭取件码签收', 'delivered')).toEqual({ stage: 'delivered', stage_source: 'carrier_map' });
   });
 
-  it("reads a line's flight taken off and its warehouse release in Chinese as transit, as ParcelsApp relays them", () => {
+  it("reads a line's flight taken off and its warehouse release in Chinese as transit, as a provider relays them", () => {
     expect(classifyEvent('航班已起飞')).toEqual({ stage: 'in_transit', stage_source: 'wording:language' });
     for (const wording of ['航班已起飞，实际航班号XX0000，实际起飞时间2030-01-01，预计到达时间2030-01-02', '包裹已出库，国际快递单号 ZZ000000000000']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
@@ -1321,21 +1321,21 @@ describe('shared provider result', () => {
     expect(classifyEvent('Customs data sent, held by customs').stage).not.toBe('in_transit');
   });
 
-  it("reads DHL eCommerce's first mile through USPS, its screening and its return to the customer, as ParcelsApp relays them", () => {
+  it("reads DHL eCommerce's first mile through USPS, its screening and its return to the customer, as a provider relays them", () => {
     const answer = result([
       event('2030-01-01T10:00:00-08:00', 'Carrier label generated via Example')!,
       event('2030-01-01T12:00:00-08:00', 'Received by USPS')!,
       event('2030-01-01T14:00:00-08:00', 'Enroute')!,
       event('2030-01-02T10:00:00-08:00', 'Package screened successfully')!,
       event('2030-01-09T10:00:00-08:00', 'Returned to customer [parcels strapped]')!,
-    ], 'ParcelsApp');
+    ], 'Ship24');
     expect(answer.events?.map(({ stage }) => stage)).toEqual(['returned', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(answer.status).toBe('exception');
     // A customer service desk names no return.
     expect(classifyEvent('Returned to customer service').stage).not.toBe('returned');
   });
 
-  it("reads a Hong Kong forwarder's script, Paquetexpress's pickup rows, a post's inbound IPS events, Deutsche Post's announced posting and a container's moves, as ParcelsApp relays them", () => {
+  it("reads a Hong Kong forwarder's script, Paquetexpress's pickup rows, a post's inbound IPS events, Deutsche Post's announced posting and a container's moves, as a provider relays them", () => {
     for (const [wording, stage] of [
       ['The Hong Kong processing center has received the shipment Hong Kong', 'accepted'],
       ['The airline accepts Hong Kong', 'in_transit'],
@@ -1359,7 +1359,7 @@ describe('shared provider result', () => {
     expect(classifyEvent('Pickup').stage_source).toBe('none');
   });
 
-  it("reads DPD's goods issue and LogoiX's distribution centre as their own maps do, as ParcelsApp relays them", () => {
+  it("reads DPD's goods issue and LogoiX's distribution centre as their own maps do, as a provider relays them", () => {
     for (const [wording, stage] of [
       ['Sender goods issue', 'registered'],
       ['Goods issue at sender.', 'registered'],

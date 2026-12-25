@@ -2,7 +2,7 @@
 
 KM Malta Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-KM Malta Airlines Cargo is the cargo service of KM Malta Airlines, Malta's national airline, which replaced Air Malta in 2024; Network Airline Services sells its cargo space. ParcelsApp lists it as Air Malta Cargo and Track123 as 马耳他航空, with Air Malta's old site, www.airmalta.com.
+KM Malta Airlines Cargo is the cargo service of KM Malta Airlines, Malta's national airline, which replaced Air Malta in 2024; Network Airline Services sells its cargo space. Track123 lists it as 马耳他航空, with Air Malta's old site, www.airmalta.com.
 
 ## Numbers
 

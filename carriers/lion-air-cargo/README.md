@@ -2,7 +2,7 @@
 
 Lion Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Lion Air Cargo is the cargo service of Lion Air, the Jakarta airline of the Lion Air Group, carrying freight on its domestic and regional flights. ParcelsApp lists it as Lion Air Cargo, with the group's cargo tracker on book.aircargolion.com.
+Lion Air Cargo is the cargo service of Lion Air, the Jakarta airline of the Lion Air Group, carrying freight on its domestic and regional flights. The group's cargo tracker is on book.aircargolion.com.
 
 ## Numbers
 

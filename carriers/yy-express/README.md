@@ -2,7 +2,7 @@
 
 YY Express parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp, Track123 and TrackingMore list it as YYEXPRESS and yiyuan.
+AfterShip, Track123 and TrackingMore list it as YYEXPRESS and yiyuan.
 
 ## Numbers
 

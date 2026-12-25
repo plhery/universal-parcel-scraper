@@ -2,7 +2,7 @@
 
 Trans-Caribbean Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Trans-Caribbean Cargo Corp. (TCC) is a Miami air cargo carrier operating under a Part 135 certificate, flying scheduled cargo flights and wet-leased freighters between the United States, the Caribbean and Latin America. ParcelsApp lists it as TransCaribbean Cargo, with its tracking page.
+Trans-Caribbean Cargo Corp. (TCC) is a Miami air cargo carrier operating under a Part 135 certificate, flying scheduled cargo flights and wet-leased freighters between the United States, the Caribbean and Latin America.
 
 ## Numbers
 

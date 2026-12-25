@@ -438,7 +438,7 @@ describe('17TRACK result parsing', () => {
     expect(JSON.stringify(result)).not.toMatch(/热线|致电/u);
   });
 
-  it("writes XDP's scans as ParcelsApp does, so the two copies of a scan meet, and leaves out the emails XDP sends", () => {
+  it("writes XDP's scans as other providers do, so the two copies of a scan meet, and leaves out the emails XDP sends", () => {
     const scan = (time: string, description: string) => ({
       time_iso: `2026-11-06T${time}+00:00`, time_utc: null, time_raw: { date: '2026-11-06', time, timezone: null },
       description, location: 'Sample Depot', stage: null, sub_status: 'InfoReceived' });
@@ -2031,7 +2031,7 @@ describe('17TRACK result parsing', () => {
     ]);
     // The US's keep 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
     expect(local('US')?.[1]).toBe('2026-11-05T01:25:00.000Z');
-    // Russian Post's copies, which name no office, keep Moscow's clock, as ParcelsApp's copies of its rows do.
+    // Russian Post's copies, which name no office, keep Moscow's clock, as other copies of its rows do.
     expect(times('RU')?.[1]).toEqual(['Arrival at processing center in the destination country', '2026-11-05T06:25:00.000Z']);
   });
 

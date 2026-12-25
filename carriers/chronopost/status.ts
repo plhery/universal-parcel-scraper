@@ -190,15 +190,6 @@ for (const [, label, stage] of OBSERVED) {
   WORDED.set(key, WORDED.has(key) && WORDED.get(key) !== stage ? null : stage);
 }
 
-/**
- * A scan of Chronopost's as a universal provider relays it under Chronopost's name, without its
- * code: its own wording, read by this map when every code that carries it agrees on the stage.
- */
-export function chronopostRelayedScan(label: string): { stage: ChronopostStage; wording: string } | undefined {
-  const stage = WORDED.get(normalizeStatusWording(label));
-  return stage ? { stage, wording: label.trim() } : undefined;
-}
-
 const GAPS: readonly IntentionalStatusGap[] = [{
   code: 'SM', wording: normalizeStatusWording(NOTIFICATION),
   note: 'A notice to the recipient, not a scan: it keeps the stage the parcel already had.',
@@ -226,10 +217,14 @@ const labels = (code: string | null, wording: string): string[] => {
   return read === undefined ? chronopostLabels(wording) : [normalizeStatusWording(read)];
 };
 
-/** What the map says about one scan: a code whose observed wording it carries. */
+/**
+ * What the map says about one scan: a code whose observed wording it carries, or without a code, as a
+ * provider relays it, a wording that every code carrying it gives the same stage.
+ */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     for (const read of labels(code, wording)) {
+      if (!code && WORDED.get(read)) return WORDED.get(read)!;
       for (const [label, stage] of (code ? observed.get(code) : undefined) ?? []) {
         if (normalizeStatusWording(label) === read) return stage;
       }

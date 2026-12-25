@@ -2,7 +2,7 @@
 
 Justin parcels use enabled universal providers. There is no dedicated adapter.
 
-Justin is a Ukrainian parcel delivery network whose pick-up points sit at the checkouts of more than 300 Silpo supermarkets. ParcelsApp lists it as Justin, with its site, justin.ua.
+Justin is a Ukrainian parcel delivery network whose pick-up points sit at the checkouts of more than 300 Silpo supermarkets.
 
 ## Numbers
 

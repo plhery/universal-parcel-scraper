@@ -4,8 +4,6 @@ Atlantis Air-Link parcels use enabled universal providers. There is no dedicated
 
 Atlantis Air-Link is a Canadian trucking company that carries air cargo by road between airports, with terminals in Mississauga, Dorval and Richmond.
 
-ParcelsApp lists it as Atlantis Air-Link.
-
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.

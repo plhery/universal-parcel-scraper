@@ -2,7 +2,7 @@
 
 Mercury Americas parcels use enabled universal providers. There is no dedicated adapter.
 
-Mercury Americas sells cargo space for airlines. Its site is mercuryamericas.com. ParcelsApp and Track123 list it as Mercury Americas.
+Mercury Americas sells cargo space for airlines. Its site is mercuryamericas.com. Track123 lists it as Mercury Americas.
 
 ## Numbers
 

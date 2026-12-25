@@ -2,7 +2,7 @@
 
 SKY Airline Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-SKY Airline is a low-cost airline based in Santiago, Chile, and its cargo unit carries air freight on its flights. ParcelsApp and Track123 list it as SKY Airline Cargo, with its site, www.skyairline.com.
+SKY Airline is a low-cost airline based in Santiago, Chile, and its cargo unit carries air freight on its flights. Track123 lists it as SKY Airline Cargo, with its site, www.skyairline.com.
 
 ## Numbers
 

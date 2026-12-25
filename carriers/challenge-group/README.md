@@ -2,7 +2,7 @@
 
 Challenge Group parcels use enabled universal providers. There is no dedicated adapter.
 
-Challenge Group is an air cargo group headquartered at Malta International Airport that flies freighters as Challenge Airlines in Israel, Belgium and Malta; it grew out of CAL Cargo Air Lines of Tel Aviv. ParcelsApp lists it as Challenge Airlines Cargo, with its site, www.challenge-group.com.
+Challenge Group is an air cargo group headquartered at Malta International Airport that flies freighters as Challenge Airlines in Israel, Belgium and Malta; it grew out of CAL Cargo Air Lines of Tel Aviv.
 
 ## Numbers
 

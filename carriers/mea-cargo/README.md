@@ -2,7 +2,7 @@
 
 MEA Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-MEA Cargo is the cargo service of Middle East Airlines – Air Liban, the Beirut flag carrier. ParcelsApp lists it as Middle Eastern Airlines Cargo, with its site, www.mea.com.lb.
+MEA Cargo is the cargo service of Middle East Airlines – Air Liban, the Beirut flag carrier.
 
 ## Numbers
 

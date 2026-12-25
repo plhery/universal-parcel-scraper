@@ -2,7 +2,7 @@
 
 BONA parcels use enabled universal providers. There is no dedicated adapter.
 
-BONA, the trading name of 商盟（广州）供应链有限公司, is a cross-border logistics company in Guangzhou with offices in Baiyun and Shiling. 17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as BONA, with its site, www.bnexp.com.
+BONA, the trading name of 商盟（广州）供应链有限公司, is a cross-border logistics company in Guangzhou with offices in Baiyun and Shiling. 17TRACK, Ship24, Track123 and TrackingMore list it as BONA, with its site, www.bnexp.com.
 
 ## Numbers
 

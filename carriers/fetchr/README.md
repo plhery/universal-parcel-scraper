@@ -2,7 +2,7 @@
 
 Fetchr parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp, Ship24 and TrackingMore list it as Fetchr.
+AfterShip, Ship24 and TrackingMore list it as Fetchr.
 
 ## Numbers
 

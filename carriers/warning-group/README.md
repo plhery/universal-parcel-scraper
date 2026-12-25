@@ -2,7 +2,7 @@
 
 Warning Group parcels use enabled universal providers. There is no dedicated adapter.
 
-Warning Group is a French last-mile transport and logistics company in Tassin-la-Demi-Lune, near Lyon, that delivers, installs and collects goods for automotive, medical, food, industrial, tech and home-delivery customers from its agencies in France. AfterShip lists it as Warning Group with its tracker, suivi.warning.fr, and ParcelsApp as Warning.
+Warning Group is a French last-mile transport and logistics company in Tassin-la-Demi-Lune, near Lyon, that delivers, installs and collects goods for automotive, medical, food, industrial, tech and home-delivery customers from its agencies in France. AfterShip lists it as Warning Group with its tracker, suivi.warning.fr.
 
 ## Numbers
 

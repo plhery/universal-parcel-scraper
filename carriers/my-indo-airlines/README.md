@@ -2,7 +2,7 @@
 
 MY Indo Airlines parcels use enabled universal providers. There is no dedicated adapter.
 
-MY Indo Airlines is an Indonesian cargo airline, founded in 2012, flying scheduled and charter freighter services in Indonesia and South-East Asia and managing air cargo. ParcelsApp lists it as My Indo Airlines Cargo, with its site, www.myindoairlines.com.
+MY Indo Airlines is an Indonesian cargo airline, founded in 2012, flying scheduled and charter freighter services in Indonesia and South-East Asia and managing air cargo.
 
 ## Numbers
 

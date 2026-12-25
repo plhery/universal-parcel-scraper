@@ -2,7 +2,7 @@
 
 SAS Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-SAS Cargo is the cargo arm of SAS Scandinavian Airlines, selling air freight on SAS's network from its Scandinavian hubs. ParcelsApp lists it as SAS Scandinavian Airlines Cargo, with its site, www.sascargo.com.
+SAS Cargo is the cargo arm of SAS Scandinavian Airlines, selling air freight on SAS's network from its Scandinavian hubs.
 
 ## Numbers
 

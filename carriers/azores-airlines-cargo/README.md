@@ -2,7 +2,7 @@
 
 Azores Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Azores Airlines Cargo is the cargo service of the SATA group's airlines, based in Ponta Delgada in the Azores, carrying air freight between the islands, mainland Portugal and its North American and European routes. ParcelsApp lists it as Azores Airlines Cargo and Track123 as 亚速尔群岛航空, with its site, www.azoresairlines.pt.
+Azores Airlines Cargo is the cargo service of the SATA group's airlines, based in Ponta Delgada in the Azores, carrying air freight between the islands, mainland Portugal and its North American and European routes. Track123 lists it as 亚速尔群岛航空, with its site, www.azoresairlines.pt.
 
 ## Numbers
 

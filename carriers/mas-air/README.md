@@ -2,7 +2,7 @@
 
 Mas Air parcels use enabled universal providers. There is no dedicated adapter.
 
-Mas Air, trading as mas, is a cargo airline flying freighters from Mexico City International Airport. Its site, masair.com, gives its schedule and books freight through cargo.one. ParcelsApp and Track123 list it as MasAir Cargo, with its site.
+Mas Air, trading as mas, is a cargo airline flying freighters from Mexico City International Airport. Its site, masair.com, gives its schedule and books freight through cargo.one. Track123 lists it as MasAir Cargo, with its site.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Air Seychelles Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Seychelles Cargo is the cargo service of Air Seychelles, the national airline of Seychelles, based at Seychelles International Airport on Mahé. It sells cargo space on Air Seychelles flights. ParcelsApp lists it as Air Seychelles Cargo, with its site, www.airseychelles.com, and Track123 as 塞舌尔航空 (Air Seychelles).
+Air Seychelles Cargo is the cargo service of Air Seychelles, the national airline of Seychelles, based at Seychelles International Airport on Mahé. It sells cargo space on Air Seychelles flights. Track123 lists it as 塞舌尔航空 (Air Seychelles).
 
 ## Numbers
 

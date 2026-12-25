@@ -728,7 +728,7 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "Fleet feed: the parcel is held for confiscation after reaching its delivery hub. The Portuguese feed sends no message; the wording is SPX's English as ParcelsApp relays it."
+      "note": "Fleet feed: the parcel is held for confiscation after reaching its delivery hub. The Portuguese feed sends no message; the wording is SPX's English as a provider relays it."
     },
     {
       "code": "A101",

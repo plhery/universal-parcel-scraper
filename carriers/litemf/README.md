@@ -2,7 +2,7 @@
 
 LiteMF parcels use enabled universal providers. There is no dedicated adapter.
 
-LiteMF is a parcel-forwarding and shopping service that receives orders at its warehouses in the United States, Europe, the UAE and China and delivers them in Russia, with its own pickup points. ParcelsApp lists it as LifeMF, with its site, litemf.com.
+LiteMF is a parcel-forwarding and shopping service that receives orders at its warehouses in the United States, Europe, the UAE and China and delivers them in Russia, with its own pickup points.
 
 ## Numbers
 

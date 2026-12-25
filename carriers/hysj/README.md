@@ -2,7 +2,7 @@
 
 HYSJ parcels use enabled universal providers. There is no dedicated adapter.
 
-HYSJ is a cross-border e-commerce freight company in Bao'an, Shenzhen. 17TRACK and ParcelsApp list it as HYSJ, with its site, www.hysjexpress.com.
+HYSJ is a cross-border e-commerce freight company in Bao'an, Shenzhen. 17TRACK lists it as HYSJ, with its site, www.hysjexpress.com.
 
 ## Numbers
 

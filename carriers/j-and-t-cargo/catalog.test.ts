@@ -4,7 +4,6 @@ import { carrierAdapter, carrierDefinition } from '../../core/catalog/index.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { recognitionCandidates } from '../../core/recognition/index.js';
 import { createTracker } from '../../facade/index.js';
-import { withParcelsAppPage } from '../../testing/parcelsAppPage.js';
 
 const MASTER = '200000000001';
 const PIECE = '200000000001002';
@@ -44,15 +43,15 @@ describe('J&T Cargo catalog and routing', () => {
   });
 
   it('can recover through an enabled provider while preserving the inconclusive direct attempt', async () => {
-    const provider = { carriers: ['J&T Cargo'], services: [{ name: 'J&T Cargo', slug: 'j-t-cargo' }], status: 'transit', states: [
-      { date: '2026-01-04T12:00:00Z', status: 'In transit', carrier: 0 },
-      { date: '2026-01-03T09:00:00Z', status: 'Accepted by carrier', carrier: 0 },
-    ] };
+    const provider = { data: { tracking_number: MASTER, couriers: [{ translation: { name: 'J&T Cargo' } }], events: [
+      { timestamp: '2026-01-04T12:00:00Z', status: 'In transit' },
+      { timestamp: '2026-01-03T09:00:00Z', status: 'Accepted by carrier' },
+    ] } };
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(fixture('unknown.json')))
       .mockResolvedValueOnce(new Response(JSON.stringify(provider), { headers: { 'Content-Type': 'application/json' } }));
-    const answer = await createTracker({ fetcher: withParcelsAppPage(fetcher), providers: ['ParcelsApp'] }).track({ number: MASTER, carrier: 'j-and-t-cargo' });
-    expect(answer).toMatchObject({ carrier: 'j-and-t-cargo', source: 'ParcelsApp', result: { current_stage: 'in_transit' },
-      attempts: [{ source: 'j-and-t-cargo', kind: 'indeterminate' }, { source: 'ParcelsApp', kind: 'ok' }] });
+    const answer = await createTracker({ fetcher, providers: ['Ship24'] }).track({ number: MASTER, carrier: 'j-and-t-cargo' });
+    expect(answer).toMatchObject({ carrier: 'j-and-t-cargo', source: 'Ship24', result: { current_stage: 'in_transit' },
+      attempts: [{ source: 'j-and-t-cargo', kind: 'indeterminate' }, { source: 'Ship24', kind: 'ok' }] });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

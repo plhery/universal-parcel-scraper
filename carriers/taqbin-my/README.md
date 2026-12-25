@@ -2,7 +2,7 @@
 
 TA-Q-BIN Malaysia parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and TrackingMore list it as TA-Q-BIN Malaysia and Taqbin My.
+TrackingMore lists it as TA-Q-BIN Malaysia and Taqbin My.
 
 ## Numbers
 

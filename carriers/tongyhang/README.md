@@ -2,8 +2,7 @@
 
 Tracks shipments of Tongyhang (通云航, 通云航国际供应链, 深圳市通云航国际物流), a Shenzhen
 forwarder whose site is tongyhang.com, on its lines to the United States, delivered by USPS, and
-to France, delivered by Colissimo. ParcelsApp calls it Tongy Hang and Track123 TYH, the name its
-lines carry.
+to France, delivered by Colissimo. Track123 calls it TYH, the name its lines carry.
 
 ## How it works
 

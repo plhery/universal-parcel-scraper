@@ -1221,7 +1221,7 @@ describe('status map answers', () => {
     // Relayed by Ship24, the other day the recipient asked for is a notice too.
     expect(answer('unknown', null, 'The parcel will now be delivered on an alternative date as requested'))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
-    // Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it, is a forecast.
+    // Chunghwa Post's expected arrival in the destination country, as a provider relays it, is a forecast.
     expect(answer('unknown', null, '預計抵達寄達國')).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/forecast/) });
     for (const [carrier, description, stage] of [
       ['hongkong-post', 'Presented to customs', 'customs'],
@@ -1855,7 +1855,7 @@ describe("universal providers' answers", () => {
   it('answer by the wording rules the providers apply, as the app files their scans under unknown', () => {
     expect(answer('unknown', null, 'Processed at EXAMPLE CITY - FRANCE')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'Shipment information received')).toEqual(mapped('registered'));
-    // USPS's scan before its acceptance, and CTT's acceptance, as ParcelsApp relays them.
+    // USPS's scan before its acceptance, and CTT's acceptance, as a provider relays them.
     expect(answer('unknown', null, 'Shipment Received, Package Acceptance Pending, ZIP Code 10001')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'Aceite. O envio foi aceite. O processo de envio foi iniciado.')).toEqual(mapped('accepted'));
     expect(answer('unknown', null, 'Clearance processing complete at EXAMPLE GATEWAY - USA')).toEqual(mapped('in_transit'));
@@ -1876,7 +1876,7 @@ describe("universal providers' answers", () => {
     for (const wording of ['RETURNS', 'Exceptional Parcel Returned', 'Common pracel status', 'Udostępnienie EPO']) {
       expect(answer('unknown', null, wording), wording).toEqual(gap);
     }
-    // La Poste's import moving on abroad, and XDP's first record, as ParcelsApp relays them.
+    // La Poste's import moving on abroad, and XDP's first record, as a provider relays them.
     expect(answer('unknown', null, 'Your shipment continues its journey to its destination country.')).toEqual(mapped('in_transit'));
     // Its parcel and Chronopost's entering the destination country, in French.
     expect(answer('unknown', null, 'Colis entré dans le pays de destination')).toEqual(mapped('in_transit'));
@@ -1971,14 +1971,14 @@ describe("universal providers' answers", () => {
     // MailAmericas' hand-overs on the way to the last mile are no delivery, and its customs release moves the parcel on.
     for (const wording of ['Arrived at destination country. Delivered by Airline', 'Receiving destination mail. Delivered to Distributor',
       'Deliver to distributor', 'Destination customs. Released']) expect(answer('unknown', null, wording), wording).toEqual(mapped('in_transit'));
-    // Apple Express's depot receipt as ParcelsApp relays it: the round is still to come.
+    // Apple Express's depot receipt as a provider relays it: the round is still to come.
     expect(answer('unknown', null, 'Parcel Received, Out for Delivery Soon')).toEqual(mapped('in_transit'));
     // So is Evri's depot, with either apostrophe.
     for (const wording of ["Your parcel is at the delivery depot and we'll let you know when it's out for delivery",
       'Your parcel is at the delivery depot and we’ll let you know when it’s out for delivery']) {
       expect(answer('unknown', null, wording), wording).toEqual(mapped('in_transit'));
     }
-    // Postal Ninja's, ParcelsApp's and Ship24's relayed steps, read whole.
+    // Postal Ninja's, Ship24's and other providers' relayed steps, read whole.
     for (const [wording, stage] of [['registered in the system', 'registered'], ['2) Example Center Your order has been received', 'in_transit'],
       ['USPS in possession of item, EXAMPLE, ST 00000', 'accepted'], ['inventory in a warehouse', 'in_transit'], ['hand over to airline', 'in_transit'],
       ['new delivery, flexible delivery arrangement', 'in_transit'], ['in lavorazione', 'in_transit'], ['uscita centro postale', 'in_transit'],
@@ -2040,7 +2040,7 @@ describe("universal providers' answers", () => {
     expect(answer('russian-post', '2.1', 'Delivered to the addressee').kind).toBe('intentional_gap');
   });
 
-  it("map HuaHan's USPS office steps with the office after them, Next Smart Ship's recorded scans, JS Express's next-round day, Shouwu's French parcel wordings and ParcelsApp's Custom Receive", () => {
+  it("map HuaHan's USPS office steps with the office after them, Next Smart Ship's recorded scans, JS Express's next-round day, Shouwu's French parcel wordings and a relayed Custom Receive", () => {
     expect(answer('huahan', 'ND', 'Arrived at Post Office, EXAMPLE,TX,00000')).toEqual(mapped('in_transit'));
     expect(answer('huahan', null, 'Insufficient Address, EXAMPLE,TX,00000')).toEqual(mapped('failed_attempt'));
     expect(answer('huahan', 'UH', 'Return to Sender Processed, EXAMPLE,TX,00000')).toEqual(mapped('returned'));
@@ -2100,7 +2100,7 @@ describe("universal providers' answers", () => {
     }
   });
 
-  it("read a Chinese consolidator's codes, China Post's rows after an eight-digit office and the notices ParcelsApp relays between scans", () => {
+  it("read a Chinese consolidator's codes, China Post's rows after an eight-digit office and the notices a provider relays between scans", () => {
     for (const [wording, stage] of [
       ['HEAD_WAIT_PICKUP', 'registered'], ['HEAD_PICKUP', 'accepted'], ['HEAD_SIGN', 'in_transit'], ['Center check weight', 'in_transit'],
       ['CENTER_DISPATCH', 'in_transit'], ['Center dispatch', 'in_transit'], ['LINE_RECEIVE_SUCCESS', 'in_transit'], ['CENTER_OUTBOUND_SUCCESS', 'in_transit'],
@@ -2129,18 +2129,18 @@ describe("universal providers' answers", () => {
 
   it("close the aggregators' whole scans no shared rule reads, and nothing like them", () => {
     for (const [wording, stage] of [
-      // Latvijas Pasts' export steps, ECMS's pre-alert and InPost's refusal at the door, as ParcelsApp and Ship24 relay them.
+      // Latvijas Pasts' export steps, ECMS's pre-alert and InPost's refusal at the door, as Ship24 and another provider relay them.
       ['Received at the logistics center', 'in_transit'], ['Item held at outward office of exchange', 'in_transit'], ['Sending the package', 'in_transit'],
-      // The UPU's events in ParcelsApp's own words: the outward office holding the item, the inward office taking it in, and the item sent on.
+      // The UPU's events in a provider's own words: the outward office holding the item, the inward office taking it in, and the item sent on.
       ['The shipment has been held at the exit exchange point', 'in_transit'], ['Entered the exchange point of the destination country', 'in_transit'], ['Sent to the delivery point', 'in_transit'],
-      // China Post's dispatch from its outward office of exchange, as ParcelsApp relays it.
+      // China Post's dispatch from its outward office of exchange, as a provider relays it.
       ['Dispatch from outward office of exchange', 'in_transit'],
-      // The inward office of exchange taking the item in and sending it on into Swiss Post's network, as ParcelsApp relays them.
+      // The inward office of exchange taking the item in and sending it on into Swiss Post's network, as a provider relays them.
       ['Item received at OE (OE)', 'in_transit'],
       ['Item has left OE for domestic Example (OE)', 'in_transit'], ['Item has left OE for domestic Example Office (OE)', 'in_transit'],
-      // The UPU's posting in POST Luxembourg's words, as ParcelsApp relays it.
+      // The UPU's posting in POST Luxembourg's words, as a provider relays it.
       ['Entry into the postal network', 'accepted'],
-      // A post's notice of its mail to the office of exchange, either way round, a departure from a town, and YTO's security scan, as ParcelsApp relays them.
+      // A post's notice of its mail to the office of exchange, either way round, a departure from a town, and YTO's security scan, as a provider relays them.
       ['Office of exchange pre-alert/posting', 'in_transit'], ['Pre-alert/posting at the office of exchange', 'in_transit'], ['Left the city', 'in_transit'],
       ['Example transfer center, security scanning, security check passed, security scanner (outbound Example security scanner)', 'in_transit'],
       ['Virtual Manifest has been received. 发货预报已收到，正在等待货物到达我们的始发站仓库', 'registered'], ['Virtual Manifest has been received', 'registered'],
@@ -2152,7 +2152,7 @@ describe("universal providers' answers", () => {
       ['Received by logistics company', 'accepted'], ['Received by warehouse', 'in_transit'],
       ["We've got it", 'accepted'], ['Received at Evri', 'accepted'], ['Received by our network', 'accepted'], ['Checked in at origin hub', 'accepted'], ['Parcel received and processing', 'accepted'], ['Acceptance, Sent To Spain', 'accepted'],
       ['China Post has received the mail', 'accepted'], ['Envío recogido en origen', 'accepted'],
-      // China Post's receipt without its first character, as ParcelsApp relays it for a Juxi Express parcel.
+      // China Post's receipt without its first character, as a provider relays it for a Juxi Express parcel.
       ['国邮政已收取邮件', 'accepted'],
       ['First parcel scan along Poste Italiane’s logistic network', 'accepted'], ['RFID Confirmed Pickup', 'accepted'],
       ['示例处理中心已收寄【示例市】', 'accepted'],
@@ -2161,16 +2161,16 @@ describe("universal providers' answers", () => {
       ['Example Processing Center has received it [Example City]', 'accepted'],
       ['parcel leaves processing center [Example]', 'in_transit'], ['The shipment leaves the processing center [Example]', 'in_transit'],
       ['Airline received【Example】', 'in_transit'], ['Airline received', 'in_transit'],
-      // The Chinese copy ParcelsApp sends beside its English "In transit / heading to the next stop", at the same second.
+      // The Chinese copy a provider sends beside its English "In transit / heading to the next stop", at the same second.
       ['前往下一站', 'in_transit'],
       // Helthjem sending a home delivery on to a pickup point, as Ship24 relays it.
       ['Pakken din behandles for sending til hentested.', 'in_transit'], ['Pakken sorteres på nytt før den sendes til et hentested.', 'in_transit'],
       // Poczta Polska's Polish rows, relayed without the code.
       ['Przesyłka w transporcie', 'in_transit'], ['Wysłanie przesyłki z Polski', 'in_transit'], ['Przyjęta w kraju przeznaczenia', 'in_transit'],
-      // DPD Poland's courier collecting a parcel bound abroad, in ParcelsApp's English.
+      // DPD Poland's courier collecting a parcel bound abroad, in a provider's English.
       ['Sending a package abroad', 'accepted'],
       // A cross-border line's pallet scan and customs release, as Ship24 relays them, Israel Post's release and its sort
-      // afterwards in ParcelsApp's words, and a broker's hand-over to the delivering carrier.
+      // afterwards in a provider's words, and a broker's hand-over to the delivering carrier.
       ['Pallet scan event at warehouse', 'in_transit'], ['Parcel has been cleared', 'in_transit'], ['Parcel cleared', 'in_transit'],
       ['Sorted to delivery point (after Customs)', 'in_transit'], ['Handover by Broker to Delivery Partner', 'in_transit'],
       // Correios' selection for inspection (PAR/08), relayed without its code.
@@ -2271,7 +2271,7 @@ describe("universal providers' answers", () => {
       ['Delivery has been made at the destination port', 'in_transit'], ['目的港已提货 Delivery has been made at the destination port', 'in_transit'],
       ['目的港已提货', 'in_transit'], ['The shipment was left at a drop-off location', 'delivered'], ['Order information has been sent to DPD.', 'registered'],
       ['Package received & scanned at warehouse', 'accepted'],
-      // KTD's steps as ParcelsApp relays them.
+      // KTD's steps as a provider relays them.
       ["Package received and scanned at the carrier's local warehouse.", 'accepted'], ["Package leaves the carrier's local warehouse", 'in_transit'],
       ['Your item has left the East China warehouse', 'in_transit'], ['Export declaration completed', 'in_transit'], ['Take off', 'in_transit'],
       // Correos Express's way to the destination town, as Ship24 words it.
@@ -2280,17 +2280,17 @@ describe("universal providers' answers", () => {
       // 17FEIA's customs broker, as Ship24 relays it with 17FEIA's label or "OTHER".
       ['Broker picked up Shipment and delivered to warehouse., OTHER', 'customs'],
       ['Broker picked up Shipment and delivered to warehouse., 清关行提货到仓', 'customs'],
-      // A customs agent's step, as ParcelsApp relays it after PostNL's pre-advice: the parcel waits for the agent.
+      // A customs agent's step, as a provider relays it after PostNL's pre-advice: the parcel waits for the agent.
       ['customs agent: ready for pickup', 'customs'], ['customs agent: item received in warehouse', 'customs'],
       ['Manifested - Out for Pickup', 'registered'], ['Manifested', 'registered'], ['Manifest Allocated', 'registered'],
       ['Awaiting your Vinted parcel', 'registered'], ['Expecting Your Parcel', 'registered'],
       ['Parcel received by Relay', 'accepted'], ['Received Your Parcel', 'accepted'], ['Collection Complete', 'delivered'],
       ['Export Scan', 'in_transit'],
-      // SPX's fleet feed hubs, and BRT's branch arrival on a DPD parcel delivered in Italy, as ParcelsApp relays them.
+      // SPX's fleet feed hubs, and BRT's branch arrival on a DPD parcel delivered in Italy, as a provider relays them.
       ['Your parcel has been received by pickup hub', 'in_transit'], ['Your parcel has been received by delivery hub', 'in_transit'],
       ['Your package is at its distribution center. We are getting it ready for delivery.', 'in_transit'],
       ['In filiale', 'in_transit'],
-      // GEODIS Poland's history as ParcelsApp relays it under "Pekaes", misspellings included.
+      // GEODIS Poland's history as a provider relays it under "Pekaes", misspellings included.
       ['Collected from a shipper', 'accepted'], ['Entrance to the terminal from the driver', 'in_transit'],
       ['Outboud from pickup terminal to the linehoul', 'in_transit'], ['Inbound from inehoul to terminal', 'in_transit'],
       ['Issued for delivery', 'out_for_delivery'],
@@ -2377,7 +2377,7 @@ describe("universal providers' answers", () => {
       ['The shipment was taken care of at the post office', 'accepted'], ['The shipment is on delivery', 'out_for_delivery'],
       // Its own Italian as Ship24 relays it: the collection from the sender, then the departure.
       ["LA SPEDIZIONE E' STATA RITIRATA PRESSO IL MITTENTE", 'accepted'], ["LA SPEDIZIONE E' PARTITA", 'in_transit'],
-      // Mail Boxes Etc. Italy's hub printing the travel document for the next leg, as ParcelsApp relays it, and an
+      // Mail Boxes Etc. Italy's hub printing the travel document for the next leg, as a provider relays it, and an
       // airline's notice to the consignee that the freight arrived.
       ['STAMPATO DOCUMENTO DI VIAGGIO', 'in_transit'], ['Notified, qty: 2, weight: 35', 'in_transit'],
       ['Shipment expected, but not yet arrived or processed at PostNL', 'registered'],
@@ -2457,12 +2457,12 @@ describe("universal providers' answers", () => {
       'destinataire informé par sms ou mail. type du message : retard média utilisé : e-mail', 'estimated delivery',
       'recipient information updated', 'change of delivery address', 'last-mile delivery forecast']);
     expect(answer('unknown', null, 'EN DEMORA - EL ENVÍO HA SUFRIDO UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA.')).toEqual(gap);
-    // CTT Express's customer service case for a new delivery date, as 17TRACK and ParcelsApp relay it.
+    // CTT Express's customer service case for a new delivery date, as 17TRACK and another provider relay it.
     expect(answer('unknown', null, 'Cambio nueva fecha de entrega')).toEqual(gap);
     expect(answer('unknown', null, 'Last-mile delivery forecast')).toEqual(gap);
     // DPD UK's delay notice, which the shared rules read as transit for the carriers that rely on them.
     expect(answer('unknown', null, 'There has been a delay with your delivery')).toEqual(gap);
-    // A forwarder's stock count, as ParcelsApp relays it after the flight.
+    // A forwarder's stock count, as a provider relays it after the flight.
     expect(answer('unknown', null, 'Stocktaking delay')).toEqual(gap);
     // Its ground handlers held up after the flight's arrival.
     expect(answer('unknown', null, 'Cargo handling delay')).toEqual(gap);
@@ -2477,22 +2477,22 @@ describe("universal providers' answers", () => {
     // The same delay in the forwarder's Chinese; 17TRACK's transit code still stages it.
     expect(answer('unknown', null, '地勤理货延误')).toEqual(gap);
     expect(answer('unknown', 'InTransit_Other', '地勤理货延误')).toEqual(mapped('in_transit'));
-    // An address change as ParcelsApp relays Huahan's; Huahan's own map stages it after the hand-off.
+    // An address change as a provider relays Huahan's; Huahan's own map stages it after the hand-off.
     expect(answer('unknown', null, 'Change of delivery address')).toEqual(gap);
     expect(answer('huahan', null, 'Change of delivery address')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'Forecast of last-mile delivery by carrier')).toEqual(gap);
     // The same notice relayed with Cainiao's code, whatever its words.
     for (const wording of ['Last-mile delivery forecast', 'Carrier update']) expect(answer('unknown', 'LAST_MILE_ASN_NOTIFY', wording), wording).toEqual(gap);
-    // Poste Italiane's acceptance as ParcelsApp relays it, without its verb.
+    // Poste Italiane's acceptance as a provider relays it, without its verb.
     expect(answer('unknown', null, 'From one of our operators')).toEqual(gap);
     // The same fragment in Italian, as Ship24 relays it without the label before it.
     expect(answer('unknown', null, 'Da un nostro operatore')).toEqual(gap);
-    // Its "in data", the end of a movement's sentence, as ParcelsApp relays it translated.
+    // Its "in data", the end of a movement's sentence, as a provider relays it translated.
     expect(answer('unknown', null, 'On date')).toEqual(gap);
-    // Colis Privé's notices as ParcelsApp relays them.
+    // Colis Privé's notices as a provider relays them.
     expect(answer('unknown', null, 'Consignee notified: by email')).toEqual(gap);
     expect(answer('unknown', null, 'Your package will be delivered to another pickup point. You will be informed of the address and hours by email.')).toEqual(gap);
-    // DPD Poland's messages to the recipient as ParcelsApp relays them.
+    // DPD Poland's messages to the recipient as a provider relays them.
     for (const wording of ['Email notification', 'SMS notification']) expect(answer('unknown', null, wording)).toEqual(gap);
     for (const wording of ['Shipment parameters updated', 'Tax ID. Form received', 'Keine weiteren Details erforderlich', 'Filiale / Agentur',
       'Benachrichtigt', 'Receiver notified', 'In progress', 'Delivery cannot be changed', 'PIOS notice', 'Update on your parcel', 'Carrier update', '110', '4500', 'Item received', 'Package received', 'Received.', 'Received', 'Shipped', 'Driver assigned',
@@ -2547,14 +2547,14 @@ describe('declared status maps', () => {
       ['js-express', 'Parcel received by Destination Facility.', 'in_transit'], ['dpdex', 'Item distributed', 'in_transit'],
       ['takesend', 'Registered parcel data, parcel not dispatched yet', 'registered'], ['takesend', 'Custom clearance completed', 'in_transit'],
       ['freightways-global', 'RZDEL Item is for a rural address. Please allow an extra 24 hours for delivery', 'in_transit'],
-      // A Chinese forwarder's rows ParcelsApp relays for a DHL parcel, two without their first character.
+      // A Chinese forwarder's rows a provider relays for a DHL parcel, two without their first character.
       ['unknown', '达收货点', 'accepted'], ['unknown', '物离开操作中心', 'in_transit'],
       ['unknown', '[Currently passing through the port]过港中', 'in_transit'],
       ['unknown', '[Inspection completed and released.]查验已放行，预计12月14号航班', 'in_transit'],
       ['unknown', '[Picking up the goods]拆板提货中', 'in_transit'],
       // Japan Post's delivery office keeping the item before its round, as Track123 relays it.
       ['unknown', 'Retention', 'in_transit'],
-      // Emirates Post's counter intake, its processing and its dispatch, as ParcelsApp relays them without their codes.
+      // Emirates Post's counter intake, its processing and its dispatch, as a provider relays them without their codes.
       ['unknown', 'Received at counter', 'accepted'], ['unknown', 'Shipment under Processing', 'in_transit'],
       ['unknown', 'Received - shipment under processing', 'in_transit'], ['unknown', 'Shipped to EXAMPLE CITY', 'in_transit'],
       // BFE's US origin hub taking a parcel in, the place first.
@@ -2586,7 +2586,7 @@ describe('declared status maps', () => {
       expect(answer('unknown', null, wording), wording).toEqual(gap);
     }
     expect(answer('unknown', null, 'Package Research Case Closed, Example City, ZZ, Example')).toEqual(unknown);
-    // ParcelsApp's note of the local post's number is left out with its reason.
+    // A provider's note of the local post's number is left out with its reason.
     expect(answer('unknown', null, 'The local post tracking number for this parcel is EX000000000IL. You can use this to track your parcel through the tracking page of the local postal service.'))
       .toEqual(gap);
   });
@@ -2656,7 +2656,7 @@ describe('declared status maps', () => {
     expect(answer('yunexpress', null, '【Example Town】Tu envío ha llegado a【MEXICO.SC】')).toEqual(mapped('in_transit'));
   });
 
-  it("answers UPS's second missed delivery, 4PX's coded copy of DHL's way to DHL, JS Express's line rows, PTT's foreign domestic dispatch and the recipient's instructions ParcelsApp relays", () => {
+  it("answers UPS's second missed delivery, 4PX's coded copy of DHL's way to DHL, JS Express's line rows, PTT's foreign domestic dispatch and the recipient's instructions a provider relays", () => {
     expect(answer('ups', 'KX', 'We missed you again. A final attempt will be made the next business day.')).toEqual(mapped('failed_attempt'));
     expect(answer('four-px', 'FPX_O_MSCAN', 'The shipment is in transit to dhl')).toEqual(mapped('in_transit'));
     expect(answer('js-express', 'OIT', '到达收货点')).toEqual(mapped('in_transit'));
@@ -2983,7 +2983,7 @@ describe('declared status maps', () => {
     expect(answer('bfe-express', null, 'AR, El paquete está en el centro de distribución a la espera de ser recogido.')).toEqual(mapped('in_transit'));
   });
 
-  it("answers UBI Smart Parcel's and NZ Post's lines as ParcelsApp relays them, a Chinese seller's order rows and Huaya Express's USPS label", () => {
+  it("answers UBI Smart Parcel's and NZ Post's lines as a provider relays them, a Chinese seller's order rows and Huaya Express's USPS label", () => {
     expect(answer('unknown', null, 'Tracking number allocated to parcel')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'The sender has allocated a tracking number to your parcel.')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'Item despatched to transshipment hub')).toEqual(mapped('in_transit'));
@@ -3155,7 +3155,7 @@ describe('declared status maps', () => {
     expect(universal.gaps.find((entry) => entry.wording === 'received by carrier')?.note).not.toMatch(/keeps? the stage/);
   });
 
-  it("answers the rows ParcelsApp relayed without a stage on Shenshijie's, Paquetexpress's, USPS's, Deutsche Post's, DHL eCommerce's and an ocean line's parcels", () => {
+  it("answers the rows a provider relayed without a stage on Shenshijie's, Paquetexpress's, USPS's, Deutsche Post's, DHL eCommerce's and an ocean line's parcels", () => {
     for (const [wording, stage] of [
       ['The Hong Kong processing center has received the shipment Hong Kong', 'accepted'],
       ['The airline accepts Hong Kong', 'in_transit'],

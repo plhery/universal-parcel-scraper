@@ -4591,7 +4591,7 @@
     "carrier": "tamdis",
     "pattern": "^D\\d{17}T\\d$",
     "kind": "open",
-    "reason": "One public reference, which ParcelsApp tracks under Tamdis; one sample does not establish the family."
+    "reason": "One public reference, which a tracking site tracks under Tamdis; one sample does not establish the family."
   },
   {
     "carrier": "tanto-intim-line",

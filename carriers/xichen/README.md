@@ -2,7 +2,7 @@
 
 XICHEN parcels use enabled universal providers. There is no dedicated adapter.
 
-Xichen Supply Chain is a Shenzhen forwarder running parcel lines to the United States, with offices in Shenzhen, Hong Kong and the US. 17TRACK, ParcelsApp, Track123 and TrackingMore list it as XICHEN or Xichen, with its site, xichen-888.com.
+Xichen Supply Chain is a Shenzhen forwarder running parcel lines to the United States, with offices in Shenzhen, Hong Kong and the US. 17TRACK, Track123 and TrackingMore list it as XICHEN or Xichen, with its site, xichen-888.com.
 
 ## Numbers
 

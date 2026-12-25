@@ -2,7 +2,7 @@
 
 Royal Brunei Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Royal Brunei Airlines Cargo is the freight service of Royal Brunei Airlines, the national airline of Brunei based in Bandar Seri Begawan. ParcelsApp lists it as Royal Brunei Airlines Cargo, with its site, www.flyroyalbrunei.com.
+Royal Brunei Airlines Cargo is the freight service of Royal Brunei Airlines, the national airline of Brunei based in Bandar Seri Begawan.
 
 ## Numbers
 

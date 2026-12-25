@@ -2,7 +2,7 @@
 
 Parcel.nl parcels use enabled universal providers. There is no dedicated adapter.
 
-Parcel.nl is an Enschede parcel service, Parcel.nl B.V., sending parcels worldwide with courier, fulfilment and customs services from branches in Enschede, Borne and Bad Bentheim. ParcelsApp lists it as Parcel.nl, with its site, www.parcel.nl.
+Parcel.nl is an Enschede parcel service, Parcel.nl B.V., sending parcels worldwide with courier, fulfilment and customs services from branches in Enschede, Borne and Bad Bentheim.
 
 ## Numbers
 

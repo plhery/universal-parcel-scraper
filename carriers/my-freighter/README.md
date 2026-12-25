@@ -2,7 +2,7 @@
 
 My Freighter parcels use enabled universal providers. There is no dedicated adapter.
 
-My Freighter is a Tashkent cargo airline flying air freight between Central Asia, China, the CIS and Europe. ParcelsApp lists it as My Freighter Cargo, with its site, myf.global.
+My Freighter is a Tashkent cargo airline flying air freight between Central Asia, China, the CIS and Europe.
 
 ## Numbers
 

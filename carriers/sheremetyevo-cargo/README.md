@@ -2,7 +2,7 @@
 
 Sheremetyevo Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Sheremetyevo Cargo handles air cargo and mail at Moscow's Sheremetyevo airport. Its site is shercargo.ru. ParcelsApp lists it as Sheremetyevo Cargo.
+Sheremetyevo Cargo handles air cargo and mail at Moscow's Sheremetyevo airport. Its site is shercargo.ru.
 
 ## Numbers
 

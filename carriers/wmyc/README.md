@@ -2,9 +2,9 @@
 
 WMYC parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as WM and WMYC.
+17TRACK lists it as WM and WMYC.
 
-ParcelsApp files Yanwen parcels' whole trip under WMYC too, the Canadian delivering partner's steps included. A rule scoped to WMYC and ParcelsApp ([core/status/scoped.ts](../../core/status/scoped.ts)) reads that partner's `TASK ASSIGNED` as in transit, as JS Express's map reads the same step.
+A provider can file a Yanwen parcel's whole trip under WMYC too, the Canadian delivering partner's steps included. A rule scoped to WMYC ([core/status/scoped.ts](../../core/status/scoped.ts)) reads that partner's `TASK ASSIGNED` as in transit, as JS Express's map reads the same step.
 
 ## Numbers
 

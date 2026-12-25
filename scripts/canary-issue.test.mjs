@@ -27,7 +27,7 @@ test('tells a carrier that does not answer from a check that changed', () => {
     'AssertionError: expected UpstreamNetworkError: Asendia UK tracker … { …(6) } to match object { name: \'NotFoundError\', …(1) }',
     'AssertionError: promise rejected "UpstreamHttpError: Example tracking return… { …(7) }" instead of resolving · caused by UpstreamHttpError: Example tracking returned HTTP 502',
     'TrackingError: No enabled source returned tracking history · sources: bmxps transport',
-    'TrackingError: No enabled source returned tracking history · sources: bgy budget, ParcelsApp transport',
+    'TrackingError: No enabled source returned tracking history · sources: bgy budget, Ship24 transport',
   ]) assert.equal(carrierDown(reason), true, reason);
   for (const reason of [
     changed, 'HTTP 404',
@@ -36,7 +36,7 @@ test('tells a carrier that does not answer from a check that changed', () => {
     'AssertionError: expected ChallengeError: lbc-express requires a br… { …(5) } to match object { kind: \'indeterminate\' }',
     'TrackingError: No enabled source returned tracking history',
     'TrackingError: No enabled source returned tracking history · sources: ecl challenge',
-    'TrackingError: No enabled source returned tracking history · sources: bgy transport, ParcelsApp not_found',
+    'TrackingError: No enabled source returned tracking history · sources: bgy transport, Ship24 not_found',
   ]) assert.equal(carrierDown(reason), false, reason);
 });
 

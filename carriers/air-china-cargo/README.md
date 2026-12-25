@@ -2,7 +2,7 @@
 
 Air China Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air China Cargo (中国国际货运航空股份有限公司) is the cargo airline of the Air China group, based in Beijing. It flies its own freighters and sells the cargo space on Air China's passenger flights. ParcelsApp lists it as Air China Cargo and Track123 as 中国国际货运航空有限公司, both with its site, www.airchinacargo.com.
+Air China Cargo (中国国际货运航空股份有限公司) is the cargo airline of the Air China group, based in Beijing. It flies its own freighters and sells the cargo space on Air China's passenger flights. Track123 lists it as 中国国际货运航空有限公司, with its site, www.airchinacargo.com.
 
 ## Numbers
 

@@ -28,8 +28,8 @@ check the serial's digit, so recognition settles the carrier.
   that station's wall clock without a zone; an airport the catalog knows gets its zone, marked as chosen by place.
 - Bookings (`BKD`) come first, one per booked leg, dated when the booking record was last written, which can be
   after the freight moved. That time is on Turkish Cargo's clock in Istanbul, not the station's: a booking for a leg
-  from Toronto otherwise reads hours after the parcel was added, while ParcelsApp's copy of it, at the same second,
-  is the Istanbul time in UTC. Bookings are shown only while nothing has moved yet.
+  from Toronto otherwise reads hours after the parcel was added. Bookings are shown only while nothing has moved
+  yet.
 - Booked legs not yet flown become planned events: a departure without its departure row, an arrival without its
   arrival row.
 - `NFD` and `DLV` away from the waybill's destination are a transfer between flights, so they read as in transit.

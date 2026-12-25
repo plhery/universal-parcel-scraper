@@ -2,7 +2,7 @@
 
 BR1 Express parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as BR1 Express and BR1.
+17TRACK, Ship24, Track123 and TrackingMore list it as BR1 Express and BR1.
 
 ## Numbers
 

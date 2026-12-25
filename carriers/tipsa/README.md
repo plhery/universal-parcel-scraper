@@ -31,7 +31,7 @@ not ask.
   label, so each is read under its own heading.
 - The shop reference, contact person, piece count and volume are not read.
 - Each history cell repeats its text in a tooltip span; only the visible span is read.
-  ParcelsApp reads both, which is why it relays `ENTREGADOENTREGADO`.
+  A provider that reads both relays `ENTREGADOENTREGADO`.
 - Times: the history keeps Madrid time for every agency, Portuguese ones included, and
   `timezone` is `Europe/Madrid`. The proof of delivery shows the local time: the same as
   the history's delivery row for deliveries in Spain, an hour earlier in Portugal.

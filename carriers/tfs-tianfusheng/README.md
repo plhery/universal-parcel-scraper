@@ -2,7 +2,7 @@
 
 TFS TianFuSheng parcels use enabled universal providers. There is no dedicated adapter.
 
-TFS TianFuSheng (天府盛) is a Beijing logistics company that ships goods from China to Russia and runs overseas warehouses in Russia. 17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as TFS or TFS TianFuSheng, with its site, www.tfs906.com.
+TFS TianFuSheng (天府盛) is a Beijing logistics company that ships goods from China to Russia and runs overseas warehouses in Russia. 17TRACK, Ship24, Track123 and TrackingMore list it as TFS or TFS TianFuSheng, with its site, www.tfs906.com.
 
 ## Numbers
 

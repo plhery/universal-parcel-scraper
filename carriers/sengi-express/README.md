@@ -44,12 +44,12 @@ sengiexpress.com. Tracked through the tracker on its portal.
 
 ## Numbers
 
-Parcels for Malta carry five letters, eight or nine digits and `MT`. ParcelsApp names
-[MaltaPost](../maltapost/README.md) beside Sengi for one and relays MaltaPost's scans, so the
-rule is low confidence and shared with MaltaPost, the carrier recognition asks about it. Parcels
-for Italy are tracked under Poste Italiane's codes, which its own rules cover. Sengi's tracker
-answers those codes too, so when an aggregator names Sengi beside a code Poste's rule claims at
-high confidence, the hint goes to Poste Italiane (`core/catalog/partners.ts`).
+Parcels for Malta carry five letters, eight or nine digits and `MT`. A provider names
+[MaltaPost](../maltapost/README.md) beside Sengi for one and relays MaltaPost's scans, so the rule
+is low confidence and shared with MaltaPost, the carrier recognition asks about it. Parcels for
+Italy are tracked under Poste Italiane's codes, which its own rules cover. Sengi's tracker answers
+those codes too, so when an aggregator names Sengi beside a code Poste's rule claims at high
+confidence, the hint goes to Poste Italiane (`core/catalog/partners.ts`).
 
 Other parcels for Italy carry an SDA waybill: three digits, `C`, eight digits and `F`, or a
 digit, `C`, four digits, a letter and six digits. Until SDA

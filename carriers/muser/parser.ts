@@ -27,14 +27,14 @@ export function normalizeMuserNumber(raw: string): string {
 }
 
 /** The wording of a delivering network's scan and the town and ZIP Code that follow it past a run of spaces. */
-export function muserTrailingPlace(text: string): { wording: string; place: string } | null {
+function trailingPlace(text: string): { wording: string; place: string } | null {
   const trimmed = text.trim();
   const split = TRAILING_PLACE.exec(trimmed) ?? TRAILING_TOWN_ZIP.exec(trimmed);
   return split ? { wording: split[1]!, place: split[2]! } : null;
 }
 
 /** That town as the place, in the ZIP Code's state when the parcel goes to the United States, with the ZIP Code after it: "SAMPLE TOWN, GA, 30301". */
-export function muserTown(place: string, country: string | null): string {
+function townPlace(place: string, country: string | null): string {
   const town = TOWN_ZIP.exec(place);
   if (!town) return place;
   const state = country === 'US' ? usZipState(town[2]!) : null;
@@ -45,13 +45,13 @@ export function muserTown(place: string, country: string | null): string {
 function placedScan(row: unknown, country: string | null): unknown {
   if (!isRecord(row) || rtb56Text(row, 'track_location', PROVIDER, 120)) return row;
   const text = (key: string) => typeof row[key] === 'string' ? row[key] : '';
-  const place = (muserTrailingPlace(text('track_description_en')) ?? muserTrailingPlace(text('track_description')))?.place;
+  const place = (trailingPlace(text('track_description_en')) ?? trailingPlace(text('track_description')))?.place;
   if (!place) return row;
   const wording = (key: string) => {
-    const own = muserTrailingPlace(text(key));
+    const own = trailingPlace(text(key));
     return own?.place === place ? own.wording : row[key];
   };
-  return { ...row, track_location: muserTown(place, country),
+  return { ...row, track_location: townPlace(place, country),
     track_description_en: wording('track_description_en'), track_description: wording('track_description') };
 }
 

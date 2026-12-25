@@ -39,10 +39,10 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 ## Numbers
 
 A parcel the app tracked was numbered `YTTGJ`, the forwarder's own abbreviation, ten digits and two
-letters. ParcelsApp reported it from YTTGJ, and YTT Express's tracker answered it. No public page shows a
-whole number, so the rule offering YTT Express for that layout is low and recognition asks its tracker.
-Other parcels reach it by an explicit carrier or a universal provider's carrier name. The synthetic
-sample is in [`numbers.json`](numbers.json), and the tests use made-up numbers.
+letters. A provider reported it from YTTGJ, and YTT Express's tracker answered it. No public page
+shows a whole number, so the rule offering YTT Express for that layout is low and recognition asks
+its tracker. Other parcels reach it by an explicit carrier or a universal provider's carrier name.
+The synthetic sample is in [`numbers.json`](numbers.json), and the tests use made-up numbers.
 
 ## Links
 

@@ -2,7 +2,7 @@
 
 Oman Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Oman Air Cargo is the cargo service of Oman Air, the national airline based in Muscat, per its cargo site, cargo.omanair.com. Parcelsapp and Track123 list it as Oman Air Cargo, with its site, cargo.omanair.com.
+Oman Air Cargo is the cargo service of Oman Air, the national airline based in Muscat, per its cargo site, cargo.omanair.com. Track123 lists it as Oman Air Cargo, with its site, cargo.omanair.com.
 
 ## Numbers
 

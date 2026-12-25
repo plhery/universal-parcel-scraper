@@ -2,7 +2,7 @@
 
 Network Aviation Group parcels use enabled universal providers. There is no dedicated adapter.
 
-Network Aviation Group is a British air cargo group near Gatwick: Network Airline Services sells cargo space for partner airlines, and Network Airline Management runs a fleet of five Boeing 747 freighters on scheduled routes centred on Africa and on charters. ParcelsApp lists it as Network Aviation Group, with its site, network-airline.com.
+Network Aviation Group is a British air cargo group near Gatwick: Network Airline Services sells cargo space for partner airlines, and Network Airline Management runs a fleet of five Boeing 747 freighters on scheduled routes centred on Africa and on charters.
 
 ## Numbers
 

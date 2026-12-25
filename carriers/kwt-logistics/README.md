@@ -2,7 +2,7 @@
 
 KWT Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-KWT Logistics (京华达物流, Shenzhen Jinghuada Logistics) is a Shenzhen forwarder running US FBA air and sea freight, US warehouse dispatch, small-parcel lines and express between Shenzhen and Hong Kong. 17TRACK, AfterShip, ParcelsApp, Track123 and TrackingMore list it as KWT, King Wah Tat Logistics, Shenzhen Jinghuada Logistics Co., Ltd or kwt56, with its site, www.kwt56.com.
+KWT Logistics (京华达物流, Shenzhen Jinghuada Logistics) is a Shenzhen forwarder running US FBA air and sea freight, US warehouse dispatch, small-parcel lines and express between Shenzhen and Hong Kong. 17TRACK, AfterShip, Track123 and TrackingMore list it as KWT, King Wah Tat Logistics, Shenzhen Jinghuada Logistics Co., Ltd or kwt56, with its site, www.kwt56.com.
 
 ## Numbers
 

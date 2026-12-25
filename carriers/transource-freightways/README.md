@@ -2,7 +2,7 @@
 
 Transource Freightways parcels use enabled universal providers. There is no dedicated adapter.
 
-Transource Freightways is an asset-based LTL, truckload and home-delivery carrier based in Delta, British Columbia, serving shippers across Canada. 17TRACK, AfterShip and ParcelsApp list it as Transource Freightways.
+Transource Freightways is an asset-based LTL, truckload and home-delivery carrier based in Delta, British Columbia, serving shippers across Canada. 17TRACK and AfterShip list it as Transource Freightways.
 
 ## Numbers
 

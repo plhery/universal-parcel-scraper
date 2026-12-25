@@ -42,7 +42,7 @@ function matchesTrailingPlace(incoming: SameInstantScan, stored: SameInstantScan
 }
 
 /**
- * A scan stored with its location repeated after its wording, before ParcelsApp's or Ship24's copy
+ * A scan stored with its location repeated after its wording, before Ship24's or another provider's copy
  * left it out there (`withoutOwnPlace`): the same wording at the same location.
  */
 function matchesOwnPlace(incoming: SameInstantScan, stored: SameInstantScan): boolean {
@@ -138,7 +138,7 @@ function matchesPaackLabel(incoming: SameInstantScan, stored: SameInstantScan): 
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
-// The legs MailAmericas's page heads its scans with, as ParcelsApp writes them before the scan's own line.
+// The legs MailAmericas's page heads its scans with, as a provider writes them before the scan's own line.
 const MAILAMERICAS_LEG = /^(?:order created|origin warehouse|hub transit warehouse|in transit to destination country|arrived at destination country|destination customs|delivery (?:branch|office))\. (?=\S)/i;
 
 /**
@@ -156,7 +156,7 @@ const withoutStop = (value: string) => normalized(value).replace(/[\s.!。]+$/u,
 
 /**
  * A scan a provider tells in another language than it was stored in, or with a stop its sentence was stored without:
- * ParcelsApp answers a DHL parcel in German one day and in English the next, its place "Frankreich", "France" or "FR".
+ * one can answer a DHL parcel in German one day and in English the next, its place "Frankreich", "France" or "FR".
  * Two languages are one scan when both wordings stand for one scan template, or for one step of a feed the providers
  * give in one wording since (`withOneWording`). The stage and the place agree, a
  * country's code being its name's; a stored country can go where the retold scan names none.

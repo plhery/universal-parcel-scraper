@@ -33,31 +33,6 @@ export function chunghwaPostStage(wording: string): ClassifiedWording | null {
   const classified = classifyWording(wording, 'in_transit');
   return classified.source === 'none' ? null : classified;
 }
-// ParcelsApp relays a scan as the office and the status in one label, sometimes followed by the
-// tracker's follow-up column left empty ("<office>, 到達出口互換局, 後續處理方式:"). A follow-up with
-// words in it is not read: it can send the item somewhere else.
-const RELAYED = /^([^,，]{1,60}), ([^,，]{1,60})(?:, 後續處理方式[:：])?$/u;
-
-interface ChunghwaPostScan {
-  stage: Stage; wording: string; location?: string; returnLeg?: true; returnEnds?: true; returnStage?: Stage;
-}
-
-/**
- * A label an aggregator relays from the tracker, staged by the map, with the office it names as its place. A
- * cancelled export starts the trip back to the sender, read as the tracker's own answer reads it, and a fresh
- * posting or an export after it ends that trip.
- */
-export function chunghwaPostScan(label: string): ChunghwaPostScan | undefined {
-  const text = label.trim();
-  const [, office, status] = WORDING.has(text) ? [] : RELAYED.exec(text) ?? [];
-  const wording = status?.trim() ?? text;
-  const stage = WORDING.get(wording);
-  if (!stage) return undefined;
-  const returnStage = chunghwaPostReturnStage(stage);
-  return { stage, wording, ...(office ? { location: office.trim() } : {}), ...(returnStage ? { returnStage } : {}),
-    ...(wording === EXPORT_CANCELLED ? { returnLeg: true as const } : {}),
-    ...(stage === 'accepted' || wording === EXPORTED || wording === EXPORTED_SHORT ? { returnEnds: true as const } : {}) };
-}
 export const statusMap: CarrierStatusMap = {
   // A scan's reason and follow-up stand in brackets after its wording.
   stage: (_code, wording) => WORDING.get(wording) ?? WORDING.get(wording.replace(/ \(.*\)$/, '')),

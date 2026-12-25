@@ -2,7 +2,7 @@
 
 HIVED parcels use enabled universal providers. There is no dedicated adapter.
 
-HIVED is a UK parcel courier that delivers same-day, next-day and two-day with an all-electric fleet of vans and lorries. ParcelsApp lists it as Hived, with its site, www.hived.space.
+HIVED is a UK parcel courier that delivers same-day, next-day and two-day with an all-electric fleet of vans and lorries.
 
 ## Numbers
 

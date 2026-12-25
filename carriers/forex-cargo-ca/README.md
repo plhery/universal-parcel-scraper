@@ -2,7 +2,7 @@
 
 Forex Cargo Canada parcels use enabled universal providers. There is no dedicated adapter.
 
-Forex Cargo sends balikbayan boxes from Calgary and Edmonton to the Philippines. Its site is forexcargodeals.com. ParcelsApp lists it as Forex Cargo Canada (Edmonton).
+Forex Cargo sends balikbayan boxes from Calgary and Edmonton to the Philippines. Its site is forexcargodeals.com.
 
 ## Numbers
 

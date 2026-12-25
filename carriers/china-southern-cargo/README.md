@@ -2,7 +2,7 @@
 
 China Southern Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-China Southern Airlines Cargo is the air cargo business of China Southern Airlines, based in Guangzhou; its 唐翼 (CSN Cargo Online) site books and tracks air waybills. ParcelsApp and Track123 list it as China Southern Airlines Cargo, with its site, tang.csair.com.
+China Southern Airlines Cargo is the air cargo business of China Southern Airlines, based in Guangzhou; its 唐翼 (CSN Cargo Online) site books and tracks air waybills. Track123 lists it as China Southern Airlines Cargo, with its site, tang.csair.com.
 
 ## Numbers
 

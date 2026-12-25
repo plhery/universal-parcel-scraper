@@ -2,7 +2,7 @@
 
 AIASL parcels use enabled universal providers. There is no dedicated adapter.
 
-AIASL (AI Airport Services) handles cargo at Indian airports. Its cargo portal is cargo.aiasl.in. ParcelsApp lists it as AIASL.
+AIASL (AI Airport Services) handles cargo at Indian airports. Its cargo portal is cargo.aiasl.in.
 
 ## Numbers
 

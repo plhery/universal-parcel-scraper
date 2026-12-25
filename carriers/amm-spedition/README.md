@@ -2,7 +2,7 @@
 
 Amm Spedition parcels use enabled universal providers. There is no dedicated adapter.
 
-Amm Spedition is a road haulier and logistics company in Nuremberg, a CargoLine partner carrying general cargo, pallets and B2C deliveries in Germany and across Europe, with sea freight and contract logistics. ParcelsApp and TrackingMore list it as AMM Spedition, with its site, www.amm-spedition.de.
+Amm Spedition is a road haulier and logistics company in Nuremberg, a CargoLine partner carrying general cargo, pallets and B2C deliveries in Germany and across Europe, with sea freight and contract logistics. TrackingMore lists it as AMM Spedition, with its site, www.amm-spedition.de.
 
 ## Numbers
 

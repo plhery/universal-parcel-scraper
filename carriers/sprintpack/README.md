@@ -2,7 +2,7 @@
 
 SprintPack parcels use enabled universal providers. There is no dedicated adapter.
 
-SprintPack (欧速通国际物流) offers e-commerce fulfilment, delivery and returns, with P2P mailing lines from Belgium, the US, the UK and Hong Kong, per its site, www.sprintpack.com.cn. 17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as SprintPack, with its site.
+SprintPack (欧速通国际物流) offers e-commerce fulfilment, delivery and returns, with P2P mailing lines from Belgium, the US, the UK and Hong Kong, per its site, www.sprintpack.com.cn. 17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as SprintPack, with its site.
 
 ## Numbers
 

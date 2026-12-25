@@ -58,7 +58,8 @@ export async function replayAuditedScan(scan: AuditedScan, translatedDescription
       }, '12345678901');
     case 'india-post':
       return { events: [{ ...events[0], stage: classifyIndiaPostEvent(code, description).stage }] };
-    case 'ParcelsApp':
+    // A carrier's words as a universal provider relays them.
+    case 'relayed':
       return { events: [event(TIME, description)!] };
     case 'quickpac':
       if (scan.description === 'Paket wurde elektronisch angekündigt') return { events };

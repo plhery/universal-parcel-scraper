@@ -2,7 +2,7 @@
 
 Canadian North parcels use enabled universal providers. There is no dedicated adapter.
 
-Canadian North is a Canadian airline that flies passengers and cargo to northern communities. ParcelsApp lists it as Canadian North Cargo, with its site, canadiannorth.com.
+Canadian North is a Canadian airline that flies passengers and cargo to northern communities.
 
 ## Numbers
 

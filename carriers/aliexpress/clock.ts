@@ -8,19 +8,19 @@ export const CAINIAO_CHINA_ZONE = 'Asia/Shanghai';
  * on any clock west of UTC+7:36 it came after the check that first returned
  * it, on a parcel to Portugal. So is the closed pickup order, "Shipment
  * cancelled", whose epoch in Cainiao's own feed matches Beijing's digits.
- * The warehouse's packing, "Product sorting is completed" in ParcelsApp's
+ * The warehouse's packing, "Product sorting is completed" in a provider's
  * words, is AliExpress's "Warehouse packaging complete" at the same digits +08:00.
  * Its later steps are on their site's clock, which varies by parcel, so they
  * are not listed: "Arrived at linehaul office" came at China's digits on one
  * parcel and Europe's on another. The list holds Cainiao's English, as
- * ParcelsApp relays it, in the words Cainiao's tracker shows today for some
+ * a provider relays it, in the words Cainiao's tracker shows today for some
  * parcels ("Departed from departure country/region") and older ones for others
  * ("Left from departure country/region"), and Postal Ninja's translation of it,
  * which keeps Cainiao's digits.
  */
-export const CAINIAO_CHINA_LEG: readonly string[] = [
+const CAINIAO_CHINA_LEG: readonly string[] = [
   'pending shipping by the seller', 'order received successfully', 'order has been cancelled', 'shipment cancelled', 'package finished', 'leave the warehouse',
-  // The consolidation warehouse's arrival and receipt, which Cainiao states +08:00 on a parcel ParcelsApp or Postal Ninja reads elsewhere.
+  // The consolidation warehouse's arrival and receipt, which Cainiao states +08:00 on a parcel Postal Ninja reads elsewhere.
   'arrived at (?:the )?warehouse', 'received by warehouse',
   'departed from warehouse', 'accepted by carrier', 'shipment information received by warehouse electronically',
   'product sorting is completed', 'package ready for shipping from warehouse', 'package shipped out from warehouse',

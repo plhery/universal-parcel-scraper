@@ -11,25 +11,24 @@ import { fakeBudgetClock } from '../testing/budgetClock.js';
 import { UniversalTracker, UniversalTrackingError, orderUniversalSources, universalPlan, universalSources, UNIVERSAL_SOURCES, type UniversalTrackerOptions } from './universal.js';
 import type { UniversalSource } from './types.js';
 
-// Its draw asks ParcelsApp before Ship24 (plan.ts): the chain tests below start with ParcelsApp's reply.
+// Asked about at Ship24, then at 17TRACK (plan.ts).
 const number = 'ZZ12340678904';
-const identity = (value = number) => `<div class="tracking-info"><div class="parcel"><table class="parcel-attributes"><tr><td>Tracking number</td><td>${value}</td></tr></table></div></div>`;
 const track17 = {
   meta: { code: 200 }, shipments: [{ number, code: 200, shipment: {
     tracking: { providers: [{ events: [{ time_utc: '2026-08-31T18:50:50Z', description: 'Delivered', stage: 'Delivered' }] }] },
   } }],
 };
-// The postal union's feed keeps ParcelsApp's label: a scan of a network nothing knows would keep only its wall clock.
-const parcels = { carriers: ['Universal Postal Union'], states: [{ date: '2026-08-18T03:04:00Z', status: 'Electronic information submitted by shipper', carrier: 0 }] };
 const reply = (data: unknown) => new Response(JSON.stringify(data), { status: 201 });
+/** Ship24's reply with one scan, under `value`. */
+const ship24 = (value = number) => reply({ data: { tracking_number: value,
+  events: [{ timestamp: '2026-08-18T03:04:00Z', status: 'Electronic information submitted by shipper' }] } });
 /** What the browser seam returns for a provider: one dated scan at the given stage. */
 const seen = (source: string, stage: string) => ({ tracking_provider: source, current_stage: stage,
   events: [{ time: '2026-08-31T18:50:50.000Z', description: 'Scanned', stage }] });
-const browserResponse = (source: '17TRACK' | 'ParcelsApp', data: unknown, overrides = {}) => new Response(JSON.stringify({
-  url: source === '17TRACK' ? `https://t.17track.net/en#nums=${number}` : `https://parcelsapp.com/en/tracking/${number}`,
-  html: identity(), statusCode: 200, tier: 3,
-  capturedResponses: [{ url: source === '17TRACK' ? 'https://t.17track.net/track/restapi' : 'https://parcelsapp.com/api/v2/parcels',
-    body: JSON.stringify(data), status: 200, truncated: false, base64Encoded: false }],
+/** 17TRACK's page as the browser service returns it. */
+const browserResponse = (data: unknown, overrides = {}) => new Response(JSON.stringify({
+  url: `https://t.17track.net/en#nums=${number}`, html: '<html></html>', statusCode: 200, tier: 3,
+  capturedResponses: [{ url: 'https://t.17track.net/track/restapi', body: JSON.stringify(data), status: 200, truncated: false, base64Encoded: false }],
   ...overrides,
 }));
 
@@ -39,48 +38,51 @@ describe('universal discovery chain', () => {
       expect(universalSources(false, postal)[0]).toBe('17TRACK');
       expect(universalSources(true, postal).slice(-2)).toEqual(['Postal Ninja', 'UPU']);
     }
-    // Someone may be waiting: the HTTP providers lead every other number.
+    // Someone may be waiting: Ship24, asked over HTTP, leads every other number.
     for (const other of ['EB999999987CN', 'RR000000005CN', 'LZ000000005NL', 'LZ000000006CN', '1234/12345678']) {
-      expect(['ParcelsApp', 'Ship24']).toContain(universalSources(false, other)[0]);
+      expect(universalSources(false, other)[0]).toBe('Ship24');
     }
   });
 
   it('keeps the persisted provider names and the opt-in position of Postal Ninja', () => {
-    expect(UNIVERSAL_SOURCES).toEqual(['ParcelsApp', 'Ship24', '17TRACK', 'Track718', 'Ordertracker', 'UPU']);
+    expect(UNIVERSAL_SOURCES).toEqual(['Ship24', '17TRACK', 'Track718', 'Ordertracker', 'UPU']);
+    expect(universalSources()).toEqual(['Ship24', '17TRACK', 'UPU']);
+    expect(universalSources(true)).toEqual(['Ship24', '17TRACK', 'Postal Ninja', 'UPU']);
     // Without a number, the largest share leads.
-    expect(universalSources()).toEqual(['Ship24', 'ParcelsApp', '17TRACK', 'UPU']);
-    expect(universalSources(true)).toEqual(['Ship24', 'ParcelsApp', '17TRACK', 'Postal Ninja', 'UPU']);
-    expect(universalSources(false, number)).toEqual(['ParcelsApp', 'Ship24', '17TRACK']);
+    expect(orderUniversalSources(['17TRACK', 'Ordertracker', 'Ship24'], null, { background: true })).toEqual(['Ship24', 'Ordertracker', '17TRACK']);
+    expect(universalSources(false, number)).toEqual(['Ship24', '17TRACK']);
     expect(universalSources(false, 'EB999999987CN').at(-1)).toBe('UPU');
     // A carrier's coverage evidence reorders them.
-    expect(universalPlan({ carriers: ['usps'], trackingNumber: number }).sources).toEqual(['17TRACK', 'ParcelsApp', 'Ordertracker', 'Ship24']);
+    expect(universalPlan({ carriers: ['usps'], trackingNumber: number }).sources).toEqual(['17TRACK', 'Ordertracker', 'Ship24']);
   });
 
   it('shares the numbers among equal providers by their share, each number keeping its order', () => {
     const numbers = Array.from({ length: 4000 }, (_, index) => `ZZ${10_000_000_000 + index * 7919}`);
-    const leads = (background: boolean) => {
+    const leads = (order: (trackingNumber: string) => UniversalSource[]) => {
       const counts: Partial<Record<UniversalSource, number>> = {};
       for (const trackingNumber of numbers) {
-        const [first] = universalPlan({ trackingNumber, background }).sources;
+        const [first] = order(trackingNumber);
         counts[first!] = (counts[first!] ?? 0) + 1;
       }
       return counts;
     };
-    // Someone may be waiting: the HTTP providers lead, Ship24 for two numbers in three.
-    const waiting = leads(false);
-    expect(Object.keys(waiting).sort()).toEqual(['ParcelsApp', 'Ship24']);
-    expect(waiting.Ship24! / numbers.length).toBeCloseTo(4 / 6, 1);
-    // In the background the browser providers take their part too.
-    const background = leads(true);
-    expect(background.Ship24! / numbers.length).toBeCloseTo(4 / 7, 1);
-    expect(background.ParcelsApp! / numbers.length).toBeCloseTo(2 / 7, 1);
-    expect(background['17TRACK']! / numbers.length).toBeCloseTo(1 / 7, 1);
+    // Someone may be waiting: the fast HTTP provider leads.
+    expect(leads((trackingNumber) => universalPlan({ trackingNumber }).sources)).toEqual({ Ship24: numbers.length });
+    // In the background the browser provider takes its part too, one number in five.
+    const background = leads((trackingNumber) => universalPlan({ trackingNumber, background: true }).sources);
+    expect(background.Ship24! / numbers.length).toBeCloseTo(4 / 5, 1);
+    expect(background['17TRACK']! / numbers.length).toBeCloseTo(1 / 5, 1);
+    // So does Ordertracker, for a carrier whose history the three have equally.
+    const three = leads((trackingNumber) => orderUniversalSources(['17TRACK', 'Ordertracker', 'Ship24'], null, { trackingNumber, background: true }));
+    expect(three.Ship24! / numbers.length).toBeCloseTo(4 / 8, 1);
+    expect(three.Ordertracker! / numbers.length).toBeCloseTo(3 / 8, 1);
+    expect(three['17TRACK']! / numbers.length).toBeCloseTo(1 / 8, 1);
     // However the number is written.
     expect(universalSources(false, 'zz 1234-0678.904')).toEqual(universalSources(false, number));
     // A provider left out leaves the others in their order.
     for (const trackingNumber of numbers.slice(0, 200)) {
-      const all = orderUniversalSources(['ParcelsApp', 'Ship24', '17TRACK'], null, { trackingNumber, background: true });
-      expect(orderUniversalSources(['ParcelsApp', '17TRACK'], null, { trackingNumber, background: true }))
+      const all = orderUniversalSources(['Ordertracker', 'Ship24', '17TRACK'], null, { trackingNumber, background: true });
+      expect(orderUniversalSources(['Ordertracker', '17TRACK'], null, { trackingNumber, background: true }))
         .toEqual(all.filter((source) => source !== 'Ship24'));
     }
   });
@@ -91,36 +93,29 @@ describe('universal discovery chain', () => {
       expect(universalPlan({ carriers: [null, carrier], trackingNumber: number }).sources, carrier).toEqual([]);
     }
     // Providers are the only route for a carrier without an adapter.
-    expect(universalPlan({ carriers: ['azul-cargo'], trackingNumber: number }).sources).toEqual(['ParcelsApp', 'Ship24', '17TRACK']);
-    expect(universalPlan({ carriers: ['usps', 'j-and-t-de'], trackingNumber: number }).sources).toEqual(['17TRACK', 'ParcelsApp', 'Ordertracker', 'Ship24']);
+    expect(universalPlan({ carriers: ['azul-cargo'], trackingNumber: number }).sources).toEqual(['Ship24', '17TRACK']);
+    expect(universalPlan({ carriers: ['usps', 'j-and-t-de'], trackingNumber: number }).sources).toEqual(['17TRACK', 'Ordertracker', 'Ship24']);
   });
 
   it('leaves out only the provider that has not answered for a carrier', () => {
-    expect(universalPlan({ carriers: ['gzyl'], trackingNumber: number }).sources).toEqual(['ParcelsApp', '17TRACK']);
+    expect(universalPlan({ carriers: ['gzyl'], trackingNumber: number }).sources).toEqual(['17TRACK']);
     expect(universalPlan({ carriers: ['gzyl'], trackingNumber: number, enablePostalNinja: true }).sources).not.toContain('Ship24');
     expect(universalPlan({ carriers: ['usps', 'gzyl'], trackingNumber: number }).sources).toContain('Ship24');
   });
 
-  it('starts with ParcelsApp and stops after success', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(parcels));
-    const browserLookup = vi.fn().mockRejectedValue(new Error('Unavailable'));
-    const result = await new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: 'http://browser.test/v1', fetcher, browserLookup }).fetch(number);
+  it('starts with Ship24 and stops after success', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => ship24());
+    const result = await new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test/v1', fetcher }).fetch(number);
     expect(result.current_stage).toBe('registered');
-    expect(result.tracking_provider).toBe('ParcelsApp');
-    // The tracking page for its ticket, then the lookup.
-    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`https://parcelsapp.com/en/tracking/${number}`, 'https://parcelsapp.com/api/v2/parcels']);
-    expect(browserLookup).not.toHaveBeenCalled();
-    const [url, options] = fetcher.mock.calls[1]!;
-    expect(String(url)).toBe('https://parcelsapp.com/api/v2/parcels');
-    expect(new URLSearchParams(String(options!.body)).get('carrier')).toBe('Auto-Detect');
+    expect(result.tracking_provider).toBe('Ship24');
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`https://api.ship24.com/api/parcels/${number}?lang=en`]);
   });
 
   it('ends the chain on the caller\'s signal and spends one budget across providers', async () => {
-    const browserLookup = vi.fn().mockRejectedValue(new Error('Unavailable'));
     const fetcher = vi.fn<typeof fetch>().mockImplementation((_url, init) => new Promise((_, reject) => {
       init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason), { once: true });
     }));
-    const tracker = new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK'], trawlUrl: '', fetcher, browserLookup });
+    const tracker = new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja'], enablePostalNinja: true, trawlUrl: '', fetcher });
     await expect(tracker.fetch(number, null, { signal: AbortSignal.abort(new Error('caller cancelled')) })).rejects.toThrow('caller cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     const controller = new AbortController();
@@ -129,27 +124,23 @@ describe('universal discovery chain', () => {
     controller.abort(new Error('caller cancelled'));
     await expect(pending).rejects.toThrow('caller cancelled');
     expect(fetcher).toHaveBeenCalledOnce();
-    expect(browserLookup).not.toHaveBeenCalled();
     fetcher.mockClear();
     const spent = await tracker.fetch(number, null, { budgetMs: 80 }).catch((error: unknown) => error);
     expect(spent).toBeInstanceOf(UniversalTrackingError);
     // The first source used the budget: the others are reported as never asked.
     expect((spent as UniversalTrackingError).failures.map(({ source, error }) => [source, carrierErrorKind(error)]))
-      .toEqual([['ParcelsApp', 'transport'], ['Ship24', 'budget'], ['17TRACK', 'budget']]);
+      .toEqual([['Ship24', 'transport'], ['17TRACK', 'budget'], ['Postal Ninja', 'budget']]);
     expect(fetcher).toHaveBeenCalledOnce();
-    expect(browserLookup).not.toHaveBeenCalled();
   });
 
   it('continues to another provider when prioritized 17TRACK returns no history', async () => {
     const postalNumber = 'LZ000000014CN';
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url).startsWith('https://parcelsapp.com/')
-      ? new Response('', { status: 503 })
-      : browserResponse('17TRACK', { meta: { code: 200 }, shipments: [{ number: postalNumber, code: 400, shipment: null }] },
-        { url: `https://t.17track.net/en#nums=${postalNumber}` }));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => browserResponse(
+      { meta: { code: 200 }, shipments: [{ number: postalNumber, code: 400, shipment: null }] }, { url: `https://t.17track.net/en#nums=${postalNumber}` }));
     const browserLookup = vi.fn().mockResolvedValue(seen('Ship24', 'delivered'));
-    await expect(new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: 'http://browser.test', fetcher, browserLookup }).fetch(postalNumber))
+    await expect(new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test', fetcher, browserLookup }).fetch(postalNumber))
       .resolves.toMatchObject({ tracking_provider: 'Ship24', current_stage: 'delivered' });
-    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['browser.test', 'parcelsapp.com']);
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['browser.test']);
     expect(browserLookup.mock.calls).toEqual([['Ship24', postalNumber]]);
   });
 
@@ -159,60 +150,57 @@ describe('universal discovery chain', () => {
       ? Response.json([{ ID: postalNumber, Events: [{ EventCd: 'EMA', EventNm: 'Posting/Collection',
         EventDT: '2026-09-20T10:00:00Z' }] }])
       : new Response('', { status: 404 }));
-    const tracker = new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  fetcher, trawlUrl: '' });
+    const tracker = new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], fetcher, trawlUrl: '' });
     await expect(tracker.fetch(postalNumber)).resolves.toMatchObject({ tracking_provider: 'UPU', current_stage: 'accepted' });
     expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname))
-      .toEqual(['api.ship24.com', 'parcelsapp.com', 'globaltracktrace.ptc.post']);
+      .toEqual(['api.ship24.com', 'globaltracktrace.ptc.post']);
   });
 
-  it('falls through an unrelated ParcelsApp result to 17TRACK', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('<html></html>')).mockResolvedValueOnce(reply({ error: 'RELOAD' }))
-      .mockResolvedValueOnce(browserResponse('ParcelsApp', parcels, { html: identity('OTHER123') }))
-      .mockResolvedValueOnce(browserResponse('17TRACK', track17));
-    const result = await new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: 'http://browser.test', fetcher, browserLookup: vi.fn().mockRejectedValue(new Error('Unavailable')) }).fetch(number);
+  it('falls through an unrelated Ship24 result to 17TRACK', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(ship24('OTHER123')).mockResolvedValueOnce(browserResponse(track17));
+    const result = await new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test', fetcher }).fetch(number);
     expect(result.tracking_provider).toBe('17TRACK');
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('retains provider failures for Sentry while keeping the lookup summary readable', async () => {
     const originalError = new Error('SECRET upstream cookie');
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(originalError);
-    const error = await new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: 'http://browser.test', fetcher, browserLookup: vi.fn().mockRejectedValue(new Error('Unavailable')) }).fetch(number).catch((e: unknown) => e);
+    const error = await new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test', fetcher }).fetch(number).catch((e: unknown) => e);
     expect(error).toMatchObject({ name: 'UniversalTrackingError' });
     expect(String(error)).not.toContain('SECRET');
     expect(error).toBeInstanceOf(AggregateError);
     expect(error).toBeInstanceOf(UniversalTrackingError);
     const errors = (error as AggregateError).errors;
-    expect(errors).toHaveLength(3);
-    // ParcelsApp and 17TRACK went through the fetcher; Ship24 through the browser lookup.
-    for (const providerError of [errors[0], errors[2]]) {
-      expect(providerError.cause).toBe(originalError);
-    }
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(errors).toHaveLength(2);
+    for (const providerError of errors) expect(providerError.cause).toBe(originalError);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('tries Postal Ninja only after the other aggregators fail', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('Unavailable'));
     const browserLookup = vi.fn().mockRejectedValueOnce(new Error('Challenge'))
       .mockResolvedValueOnce(seen('Postal Ninja', 'delivered'));
-    const result = await new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: 'http://browser.test', fetcher, browserLookup, enablePostalNinja: true }).fetch(number);
+    const result = await new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test', fetcher, browserLookup, enablePostalNinja: true }).fetch(number);
     expect(result.tracking_provider).toBe('Postal Ninja');
     expect(browserLookup.mock.calls).toEqual([['Ship24', number], ['Postal Ninja', number]]);
-    // ParcelsApp's two requests, then 17TRACK's capture.
-    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['parcelsapp.com', 'parcelsapp.com', 'browser.test']);
+    // 17TRACK's capture, between the two.
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['browser.test']);
   });
 
-  it('can use the form scrapers without TRAWL and stops on Ship24 success', async () => {
+  it('goes past 17TRACK without a browser service and stops on Ship24 success', async () => {
+    // A number 17TRACK comes first for.
+    const postalNumber = 'LZ000000014CN';
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 503 }));
     const browserLookup = vi.fn().mockResolvedValue(seen('Ship24', 'in_transit'));
-    await expect(new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: '', fetcher, browserLookup }).fetch(number)).resolves.toMatchObject({ tracking_provider: 'Ship24' });
-    expect(fetcher).toHaveBeenCalledOnce();
+    await expect(new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: '', fetcher, browserLookup }).fetch(postalNumber)).resolves.toMatchObject({ tracking_provider: 'Ship24' });
+    expect(fetcher).not.toHaveBeenCalled();
     expect(browserLookup).toHaveBeenCalledOnce();
   });
 
   it('does not request arbitrary user URLs and validates identifiers before network access', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    await expect(new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: 'http://browser.test', fetcher }).fetch('http://localhost')).rejects.toThrow('Invalid tracking number');
+    await expect(new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test', fetcher }).fetch('http://localhost')).rejects.toThrow('Invalid tracking number');
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -220,8 +208,8 @@ describe('universal discovery chain', () => {
     const steps: StepRecord[] = [];
     const lookups: LookupRecord[] = [];
     const recorder: StepRecorder = { step: (record) => { steps.push(record); }, lookup: (record) => { lookups.push(record); } };
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(browserResponse('17TRACK', track17));
-    const tracker = new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  environment: { trawl: new TrawlClient('http://browser.test', fetcher), recorder } });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(browserResponse(track17));
+    const tracker = new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], environment: { trawl: new TrawlClient('http://browser.test', fetcher), recorder } });
     await expect(tracker.fetchSource('17TRACK', number, 20_000)).resolves.toMatchObject({ tracking_provider: '17TRACK' });
     expect(steps).toMatchObject([{ carrier: '17TRACK', step: 'trawl', attempt: 1, outcome: 'ok', fallbackFrom: null }]);
     expect(lookups).toMatchObject([{ carrier: '17TRACK', finalStep: 'trawl', outcome: 'ok', attempts: 1 }]);
@@ -230,21 +218,6 @@ describe('universal discovery chain', () => {
     expect(Number.isInteger(maxTimeout)).toBe(true);
     expect(maxTimeout).toBeGreaterThan(19_000);
     expect(maxTimeout).toBeLessThanOrEqual(20_000);
-  });
-
-  it('submits a stored postcode to ParcelsApp without a browser service', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(parcels));
-    const tracker = new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  trawlUrl: '', fetcher,
-      browserLookup: vi.fn().mockRejectedValue(new Error('Ship24 unavailable')) });
-    await expect(tracker.fetchSource('ParcelsApp', number, 20_000, '01234')).resolves.toMatchObject({ tracking_provider: 'ParcelsApp' });
-    await expect(tracker.fetch(number, '01234')).resolves.toMatchObject({ tracking_provider: 'ParcelsApp' });
-    // Each lookup opens the tracking page for its ticket first.
-    expect(fetcher).toHaveBeenCalledTimes(4);
-    const lookups = fetcher.mock.calls.filter(([url]) => String(url) === 'https://parcelsapp.com/api/v2/parcels');
-    expect(lookups).toHaveLength(2);
-    for (const [, init] of lookups) {
-      expect(new URLSearchParams(String(init!.body)).get('extra[zipcode]')).toBe('01234');
-    }
   });
 
   it("reads a provider's copy of a USPS return as USPS does: the facility scans after it are the trip back", async () => {
@@ -265,16 +238,25 @@ describe('universal discovery chain', () => {
   it('forwards a stored delivery postcode into the provider track input', async () => {
     const ship24History = { data: { tracking_number: number,
       events: [{ timestamp: '2026-09-10T10:00:00+02:00', status: 'Delivered', dispatch_code_id: 7 }] } };
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url).startsWith('https://parcelsapp.com/')
-      ? new Response('', { status: 503 }) : reply(ship24History));
-    const tracker = new UniversalTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'],  fetcher });
+    const pages: string[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+      if (String(url).startsWith('https://api.ship24.com/')) return reply(ship24History);
+      const page = (JSON.parse(String(init!.body)) as { url: string }).url;
+      pages.push(page);
+      return browserResponse(track17, { url: page });
+    });
+    const tracker = new UniversalTracker({ providers: ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'], trawlUrl: 'http://browser.test', fetcher });
     await expect(tracker.fetchSource('Ship24', number, 20_000, '8000')).resolves.toMatchObject({
       current_stage: 'delivered', tracking_provider: 'Ship24',
     });
     await expect(tracker.fetch(number, '8000')).resolves.toMatchObject({
       current_stage: 'delivered', tracking_provider: 'Ship24',
     });
-    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['api.ship24.com', 'parcelsapp.com', 'api.ship24.com']);
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).hostname)).toEqual(['api.ship24.com', 'api.ship24.com']);
+    // 17TRACK's page has a form that takes it.
+    await expect(tracker.fetchSource('17TRACK', number, 20_000, '01234')).resolves.toMatchObject({ tracking_provider: '17TRACK' });
+    await expect(new UniversalTracker({ ...tracker.options, providers: ['17TRACK'] }).fetch(number, '01234')).resolves.toMatchObject({ tracking_provider: '17TRACK' });
+    expect(pages).toEqual(Array(2).fill(`https://t.17track.net/en#nums=${number}&trawl-postcode=01234`));
   });
 
   it('asks for the package identifier of a USPS routing barcode, never the ZIP code before it', async () => {
@@ -311,7 +293,7 @@ describe('universal discovery chain', () => {
     // The made-up ZIP code 00314. The ZIP+4 9300 and the PIC read as a channel 93 PIC that passes its check
     // digit too, each Mailer ID fitting its channel; the other barcode fails its check digit.
     const pic = '9210090000000012345679';
-    const providers = ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
+    const providers = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const browserLookup = vi.fn().mockRejectedValue(new Error('no lookup expected'));
     for (const options of [{ trawlUrl: 'http://browser.test' }, { browserLookup }]) {
@@ -334,7 +316,7 @@ describe('universal discovery chain', () => {
   });
 
   it('sends no provider a placeholder number, under which they merge other shipments', async () => {
-    const providers = ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
+    const providers = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const browserLookup = vi.fn().mockRejectedValue(new Error('no lookup expected'));
     for (const options of [{ trawlUrl: 'http://browser.test' }, { browserLookup }]) {
@@ -352,7 +334,7 @@ describe('universal discovery chain', () => {
   });
 
   it("sends no provider the token of a tracking link that opens the parcel, an Amazon order's or a 7 Hours Express order's", async () => {
-    const providers = ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
+    const providers = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const tracker = new UniversalTracker({ providers: [...providers], enablePostalNinja: true, trawlUrl: 'http://browser.test', fetcher });
     // Synthetic tokens.
@@ -371,7 +353,7 @@ describe('universal discovery chain', () => {
     const SYNTHETIC = '0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0';
     const link = `https://www.amazon.co.uk/progress-tracker/package/share/?vt=SHARED_PACKAGE_TRACKING&shareToken=${SYNTHETIC}`;
     const { trackingNumber } = parseTrackingInput(link);
-    const providers = ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
+    const providers = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const browserLookup = vi.fn<NonNullable<UniversalTrackerOptions['browserLookup']>>().mockRejectedValue(new Error('no lookup expected'));
     for (const options of [{ trawlUrl: 'http://browser.test' }, { browserLookup }]) {
@@ -399,7 +381,7 @@ describe('universal discovery chain', () => {
   });
 
   it('sends a number of seven characters or fewer only with its carrier, whose shipment a provider would otherwise guess', async () => {
-    const providers = ['ParcelsApp', 'Ship24', '17TRACK', 'Postal Ninja'] as const;
+    const providers = ['Ship24', '17TRACK', 'Postal Ninja'] as const;
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const tracker = new UniversalTracker({ providers: [...providers], enablePostalNinja: true, trawlUrl: 'http://browser.test', fetcher });
     for (const typed of ['50417', 'AB12345', '5041 726']) {
@@ -488,37 +470,29 @@ describe('universal discovery chain', () => {
     expect(parcelOwners('la-poste', 'RR102938478FR', answer(['Royal Mail'], 'royal-mail'))).toBeNull();
   });
 
-  it('turns down ParcelsApp\'s guess of another carrier for a number that short', async () => {
-    const delivered = (carriers: string[]) => vi.fn<typeof fetch>().mockImplementation(async () => reply({ carriers,
-      states: [{ date: '2026-01-02T12:00:00Z', status: 'Delivered', carrier: 0, location: 'Paris, France' }] }));
-    const lookup = (fetcher: typeof fetch) => new UniversalTracker({ providers: ['ParcelsApp'], fetcher })
-      .fetchSource('ParcelsApp', '58471', 20_000, null, null, undefined, null, 'seur');
-    await expect(lookup(delivered(['Colissimo']))).rejects.toMatchObject({ name: 'NoHistoryError', reason: 'unattributed_history' });
-    await expect(lookup(delivered(['SEUR']))).resolves.toMatchObject({ discovered_carrier: 'seur', current_stage: 'delivered' });
+  it('turns down Ship24\'s guess of another carrier for a number that short', async () => {
+    const lookup = (courier: string) => new UniversalTracker({ providers: ['Ship24'],
+      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => reply({ data: { tracking_number: '58471', couriers: [{ translation: { name: courier } }],
+        events: [{ timestamp: '2026-01-02T12:00:00Z', status: 'Delivered', dispatch_code_id: 7, location: 'Paris, France' }] } })) })
+      .fetchSource('Ship24', '58471', 20_000, null, null, undefined, null, 'seur');
+    await expect(lookup('Colissimo')).rejects.toMatchObject({ name: 'NoHistoryError', reason: 'unattributed_history' });
+    await expect(lookup('SEUR')).resolves.toMatchObject({ discovered_carrier: 'seur', current_stage: 'delivered' });
   });
 
-  it("hands the host's egress pools to the providers, as ParcelsApp's page reads them", async () => {
-    const own = vi.fn<typeof fetch>().mockImplementation(async () => reply({ carriers: ['SEUR'],
-      states: [{ date: '2026-01-02T12:00:00Z', status: 'Delivered', carrier: 0, location: 'Paris, France' }] }));
-    const datacenter = vi.fn<typeof fetch>().mockImplementation(async () => new Response('<html>Tracking</html>'));
-    await new UniversalTracker({ providers: ['ParcelsApp'], environment: { fetcher: own, egressPools: { datacenter: [{ id: 'dc-1', fetcher: datacenter }] } } })
-      .fetchSource('ParcelsApp', 'SE7391046ES', 20_000);
-    expect(datacenter).toHaveBeenCalledTimes(1);
-  });
-
-  it('reads BUFFALO\'s round and "RETURNS" as ParcelsApp relays them, and no one else\'s', async () => {
-    const states = [
-      { date: '2026-03-03T17:10:00Z', status: 'RETURNS', carrier: 0 },
-      { date: '2026-03-03T06:40:00Z', status: 'SCAN VEHICLE DEPARTURE', carrier: 0 },
+  it('reads BUFFALO\'s round and "RETURNS" as a provider relays them, and no one else\'s', async () => {
+    const events = [
+      { timestamp: '2026-03-03T17:10:00Z', status: 'RETURNS' },
+      { timestamp: '2026-03-03T06:40:00Z', status: 'SCAN VEHICLE DEPARTURE' },
     ];
-    const lookup = (carriers: string[]) => new UniversalTracker({ providers: ['ParcelsApp'],
-      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => reply({ carriers, states })) }).fetchSource('ParcelsApp', 'BUFZA0SK00000BUYQ', 20_000);
-    const buffalo = await lookup(['Buffalo Logistics']);
+    const lookup = (courier: string) => new UniversalTracker({ providers: ['Ship24'],
+      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => reply({ data: { tracking_number: 'BUFZA0SK00000BUYQ',
+        couriers: [{ translation: { name: courier } }], events } })) }).fetchSource('Ship24', 'BUFZA0SK00000BUYQ', 20_000);
+    const buffalo = await lookup('Buffalo Logistics');
     expect(buffalo).toMatchObject({ discovered_carrier: 'buffalo-ex', current_stage: 'failed_attempt' });
     expect(buffalo.events?.find((event) => event.description === 'RETURNS')).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
     expect(buffalo.events?.find((event) => event.description === 'SCAN VEHICLE DEPARTURE'))
       .toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
-    const other = await lookup(['Universal Postal Union']);
+    const other = await lookup('Universal Postal Union');
     expect(other.events?.find((event) => event.description === 'RETURNS')).toMatchObject({ stage: 'pending' });
   });
 
@@ -526,7 +500,7 @@ describe('universal discovery chain', () => {
     // No offset, courier or place: the scan keeps its wall time and has no instant.
     const undated = { data: { tracking_number: number, events: [{ timestamp: '2026-09-10T10:00:00', status: 'Delivered', dispatch_code_id: 7 }] } };
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url).startsWith('https://api.ship24.com/')
-      ? reply(undated) : browserResponse('17TRACK', track17));
+      ? reply(undated) : browserResponse(track17));
     const tracker = new UniversalTracker({ providers: ['Ship24', '17TRACK'], trawlUrl: 'http://browser.test', fetcher });
     const refused = await tracker.fetchSource('Ship24', number, 20_000).catch((error: unknown) => error);
     expect(refused).toMatchObject({ kind: 'indeterminate', provider: 'Ship24', reason: 'undated_history' });
@@ -552,7 +526,7 @@ describe('universal discovery chain', () => {
 });
 
 describe('a provider left while it reads the carriers', () => {
-  // A Canada Post number, whose order starts with Ordertracker, then Ship24 and ParcelsApp.
+  // A Canada Post number, whose order starts with Ordertracker, then Ship24.
   const postal = 'LA586492541CA';
   const fixture = (name: string) => new Response(readFileSync(new URL(`./ordertracker/fixtures/${name}.json`, import.meta.url)));
   /**
@@ -574,8 +548,7 @@ describe('a provider left while it reads the carriers', () => {
         init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(init.signal!.reason as Error); }, { once: true });
       });
     });
-    const browserLookup = vi.fn().mockRejectedValue(new Error('Unavailable'));
-    return { asked, tracker: new UniversalTracker({ providers: ['Ordertracker', 'Ship24', 'ParcelsApp'], trawlUrl: '', fetcher, browserLookup }) };
+    return { asked, tracker: new UniversalTracker({ providers: ['Ordertracker', 'Ship24'], trawlUrl: '', fetcher }) };
   }
 
   it('asks the next providers meanwhile and comes back for its answer', async () => {
@@ -583,8 +556,8 @@ describe('a provider left while it reads the carriers', () => {
     const { asked, tracker } = reading('canada-post-LA586492541CA');
     await expect(clock.settle(tracker.fetch(postal, null, {}, null, 'canada-post')))
       .resolves.toMatchObject({ tracking_provider: 'Ordertracker', current_stage: 'out_for_delivery' });
-    // Left after its patience, asked again once ParcelsApp failed, then when its read ended.
-    expect(asked).toEqual([['api.ordertracker.com', 0], ['parcelsapp.com', 15], ['api.ordertracker.com', 15], ['api.ordertracker.com', 47]]);
+    // Left after its patience, asked again once Ship24 failed, then when its read ended.
+    expect(asked).toEqual([['api.ordertracker.com', 0], ['api.ship24.com', 15], ['api.ordertracker.com', 15], ['api.ordertracker.com', 47]]);
   });
 
   it('reports it once, as still reading, when the lookup ends before its read does', async () => {
@@ -592,8 +565,8 @@ describe('a provider left while it reads the carriers', () => {
     const { asked, tracker } = reading('canada-post-LA586492541CA');
     const failed = await clock.settle(tracker.fetch(postal, null, { budgetMs: 20_000 }, null, 'canada-post')).catch((error: unknown) => error);
     expect((failed as UniversalTrackingError).failures.map(({ source, error }) => [source, (error as { reason?: string }).reason]))
-      .toEqual([['Ship24', undefined], ['ParcelsApp', undefined], ['Ordertracker', 'still_reading']]);
-    expect(asked.map(([host]) => host)).toEqual(['api.ordertracker.com', 'parcelsapp.com', 'api.ordertracker.com']);
+      .toEqual([['Ship24', undefined], ['Ordertracker', 'still_reading']]);
+    expect(asked.map(([host]) => host)).toEqual(['api.ordertracker.com', 'api.ship24.com', 'api.ordertracker.com']);
   });
 
   it('waits for the read itself when no other provider is left to ask', async () => {

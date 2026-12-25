@@ -2,7 +2,7 @@
 
 MBE France parcels use enabled universal providers. There is no dedicated adapter.
 
-MBE France is the French network of Mail Boxes Etc. shipping, packing and print centres, selling courier shipments through its partner carriers. ParcelsApp lists it as Mail Boxes Etc. France, with its site, www.mbefrance.fr.
+MBE France is the French network of Mail Boxes Etc. shipping, packing and print centres, selling courier shipments through its partner carriers. Its site is www.mbefrance.fr.
 
 ## Numbers
 

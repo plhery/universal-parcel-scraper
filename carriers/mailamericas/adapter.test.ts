@@ -400,7 +400,7 @@ describe('MailAmericas numbers', () => {
     }
   });
 
-  it('turns the name ParcelsApp reports beside Cainiao into MailAmericas', () => {
+  it('turns the name a provider reports beside Cainiao into MailAmericas', () => {
     expect(universalCarrierHints(['MailAmericas', 'Cainiao'], 'MLPE000000001R')).toMatchObject({ discovered_carrier: 'mailamericas' });
     expect(universalCarrierHints(['Mail Americas'], 'MMXQP000000004R')).toMatchObject({ discovered_carrier: 'mailamericas' });
   });

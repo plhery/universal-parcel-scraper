@@ -2,7 +2,7 @@
 
 Mailog parcels use enabled universal providers. There is no dedicated adapter.
 
-Mailog is an Israeli company in Rishon LeZion that clears e-commerce imports through customs and delivers them across Israel for foreign postal operators, marketplaces and shippers. 17TRACK, AfterShip, ParcelsApp, Track123 and TrackingMore list it as Mailog, with its site, www.mailogs.com.
+Mailog is an Israeli company in Rishon LeZion that clears e-commerce imports through customs and delivers them across Israel for foreign postal operators, marketplaces and shippers. 17TRACK, AfterShip, Track123 and TrackingMore list it as Mailog, with its site, www.mailogs.com.
 
 ## Numbers
 

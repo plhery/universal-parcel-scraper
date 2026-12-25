@@ -2,7 +2,7 @@
 
 GFS Deliver parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp and Track123 list it as GFS Seeker and GFS Deliver.
+17TRACK, AfterShip and Track123 list it as GFS Seeker and GFS Deliver.
 
 ## Numbers
 

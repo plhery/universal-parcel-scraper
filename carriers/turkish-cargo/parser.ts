@@ -89,7 +89,7 @@ function stationClock(local: string, station: string): Pick<CarrierEvent, 'local
 
 /**
  * A booking's wall clock, read on Turkish Cargo's own clock in Istanbul: its record is written by the
- * booking system, whatever station the leg starts at, as a booking ParcelsApp copied at the same second shows.
+ * booking system, whatever station the leg starts at, as a booking a provider copied at the same second shows.
  */
 function bookingClock(local: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
   const instant = firstOccurrence(DateTime.fromISO(local, { zone: HOME }));

@@ -2,7 +2,7 @@
 
 SPSR parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24 and TrackingMore list it as SPSR.
+Ship24 and TrackingMore list it as SPSR.
 
 ## Numbers
 

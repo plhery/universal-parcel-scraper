@@ -113,25 +113,6 @@
       "note": "An Orange Connex tracking page archived by the Wayback Machine. SpeedPAK's tracker returns its history: bound for Switzerland, handed to PostNL for the last mile."
     },
     {
-      "number": "ES1003265855393SP0102035900N",
-      "role": "shipment",
-      "evidence": "public_shipment_report",
-      "source": {
-        "url": "https://web.archive.org/web/20260831170133/https://parcelsapp.com/en/tracking/ES1003265855393SP0102035900N",
-        "date": "2026-08-31",
-        "dateKind": "capture",
-        "access": "full_page"
-      },
-      "context": {
-        "assessment": "confirmed"
-      },
-      "expect": {
-        "carrier": "speedpak",
-        "confidence": "high"
-      },
-      "note": "A ParcelsApp tracking page archived by the Wayback Machine. SpeedPAK's tracker returns its history: delivered in Portugal after a PostNL hand-off."
-    },
-    {
       "number": "ES1003327515636DH0102060200N",
       "role": "shipment",
       "evidence": "public_shipment_report",

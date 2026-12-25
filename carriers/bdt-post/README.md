@@ -2,7 +2,7 @@
 
 BDT Post parcels use enabled universal providers. There is no dedicated adapter.
 
-BDT Post (百达通) is a Shenzhen forwarder in Bao'an selling postal small-parcel services and dedicated lines to the United States, Russia, Brazil and the United Kingdom, including US FBA lines. 17TRACK, Ship24 and Track123 list it as BDT and ParcelsApp as BDT Post, with its site, www.bdtpost.com.
+BDT Post (百达通) is a Shenzhen forwarder in Bao'an selling postal small-parcel services and dedicated lines to the United States, Russia, Brazil and the United Kingdom, including US FBA lines. 17TRACK, Ship24 and Track123 list it as BDT, with its site, www.bdtpost.com.
 
 ## Numbers
 

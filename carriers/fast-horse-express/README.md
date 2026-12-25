@@ -2,7 +2,7 @@
 
 Fast Horse Express parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as Fast Horse Express (AU), Fast Horse Express, Fast Horse Australia, Fast Horse Express (NZ), Fast Horse NZ, Fast Horse New Zealand, Fast Horse Express (US), Fast Horse United States and Fast House (US).
+17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as Fast Horse Express (AU), Fast Horse Express, Fast Horse Australia, Fast Horse Express (NZ), Fast Horse NZ, Fast Horse New Zealand, Fast Horse Express (US), Fast Horse United States and Fast House (US).
 
 ## Numbers
 

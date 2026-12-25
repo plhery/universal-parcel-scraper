@@ -2,7 +2,7 @@
  * The universal discovery chain: what runs when no dedicated carrier adapter
  * can answer for a parcel.
  *
- * Default order is ParcelsApp -> Ship24 -> 17TRACK -> UPU, with Postal Ninja after
+ * Default order is Ship24 -> 17TRACK -> UPU, with Postal Ninja after
  * the other aggregators only when the host enables it. A carrier with coverage
  * evidence (coverage.ts) gets its own order: fuller history first, HTTP before the
  * browser service within a tier, providers that answered with another parcel,
@@ -42,7 +42,6 @@ import { withPlainWords } from '../core/result/plainWords.js';
 import { withReturnStates } from '../core/status/returnState.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
 import { TrawlClient } from '../core/transport/index.js';
-import { adapter as parcelsAppAdapter } from './parcelsapp/adapter.js';
 import { adapter as postalNinjaAdapter } from './postal-ninja/adapter.js';
 import { adapter as seventeenTrackAdapter } from './seventeentrack/adapter.js';
 import { adapter as ordertrackerAdapter } from './ordertracker/adapter.js';
@@ -57,7 +56,6 @@ import { withScopedWording } from './shared/scoped.js';
 import { withoutScriptCopies } from './shared/scripts.js';
 
 export { parse17TrackResponse, SeventeenTrackLookupError, SeventeenTrackNoHistoryError, SeventeenTrackQuotaError, SeventeenTrackVerificationError } from './seventeentrack/adapter.js';
-export { parseParcelsAppHtml, parseParcelsAppResponse } from './parcelsapp/adapter.js';
 export { parsePostalNinjaResponse } from './postal-ninja/adapter.js';
 export { parseShip24Response } from './ship24/adapter.js';
 export { TrackingCaptureError } from './shared/capture.js';
@@ -84,7 +82,6 @@ const POINT_READERS = [dhlPolandPoint, jAndTCnPickupPoint, ytoPickupPoint];
 
 const FACTORIES = {
   'Ship24': ship24Adapter,
-  'ParcelsApp': parcelsAppAdapter,
   'Postal Ninja': postalNinjaAdapter,
   '17TRACK': seventeenTrackAdapter,
   'UPU': upuAdapter,
@@ -101,8 +98,8 @@ interface SourceFailure {
 
 /**
  * Whether an answer about a number of seven characters or fewer, sent only with its carrier, is
- * that carrier's parcel. Providers guess the carrier of such a number themselves (ParcelsApp
- * always, Ship24 and 17TRACK until they miss), so the answer must name the carrier or another
+ * that carrier's parcel. Providers guess the carrier of such a number themselves (Ship24 and
+ * 17TRACK until they miss), so the answer must name the carrier or another
  * network of its brand. It can name the partner the parcel is handed to (`parcelOwners`) when it
  * names the carrier's own leg too. A checksum-valid S10 number is any postal operator's.
  */
@@ -163,8 +160,7 @@ export class UniversalTracker {
   /**
    * Look up one number through the whole chain. `postcode` is the parcel's
    * stored delivery postcode, if the user supplied one: it is forwarded into
-   * every provider's track input. ParcelsApp submits it as extra[zipcode] on
-   * its direct API request; 17TRACK submits it through the browser's postcode form.
+   * every provider's track input. 17TRACK submits it through the browser's postcode form.
    * `countryHint` is accepted for compatibility and no longer read. `carrier` is the
    * catalog carrier the parcel is filed under, a hint for providers that can be
    * asked about one carrier (see `TrackingInput.carrier`).

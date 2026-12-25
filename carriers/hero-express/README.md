@@ -2,7 +2,7 @@
 
 Hero Express parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24 and Track123 list it as Hero Express and Superhero Express.
+17TRACK, AfterShip, Ship24 and Track123 list it as Hero Express and Superhero Express.
 
 ## Numbers
 

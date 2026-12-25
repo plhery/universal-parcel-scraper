@@ -28,7 +28,7 @@ const empty = () => reply('{"status":[]}');
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Allegro One names', () => {
-  it('takes ParcelsApp\'s name for the carrier, the marketplace\'s domain', () => {
+  it('takes a provider\'s name for the carrier, the marketplace\'s domain', () => {
     expect(carrierIdFromName('Allegro.pl')).toBe('allegro-one');
   });
 });

@@ -2,7 +2,7 @@
 
 ZL International parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp and Track123 list it as ZL international and ZL.
+17TRACK and Track123 list it as ZL international and ZL.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Qianyu parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Track123 and TrackingMore list it as Qianyu and WUYOUEXP.
+Track123 and TrackingMore list it as Qianyu and WUYOUEXP.
 
 ## Numbers
 

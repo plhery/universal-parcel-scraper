@@ -2,7 +2,7 @@
 
 Transworld Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as TRANSWORLD SUPPLY CHAIN.
+17TRACK lists it as TRANSWORLD SUPPLY CHAIN.
 
 ## Numbers
 

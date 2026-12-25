@@ -2,7 +2,7 @@
 
 HMCP parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as HMCP.
+17TRACK, Ship24, Track123 and TrackingMore list it as HMCP.
 
 ## Numbers
 

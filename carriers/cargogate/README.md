@@ -2,7 +2,7 @@
 
 Cargogate parcels use enabled universal providers. There is no dedicated adapter.
 
-Cargogate is an air cargo forwarder at Munich Airport, with import and export desks. ParcelsApp lists it as Cargogate, with its site, cargogate.com.
+Cargogate is an air cargo forwarder at Munich Airport, with import and export desks.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Raven Force Couriers parcels use enabled universal providers. There is no dedicated adapter.
 
-Raven Force Couriers is a courier serving businesses in Greater Vancouver and on Vancouver Island. 17TRACK, AfterShip and ParcelsApp list it as Raven Force Couriers, with its site, ravenforcecouriers.com.
+Raven Force Couriers is a courier serving businesses in Greater Vancouver and on Vancouver Island. 17TRACK and AfterShip list it as Raven Force Couriers, with its site, ravenforcecouriers.com.
 
 ## Numbers
 

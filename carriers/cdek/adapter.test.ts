@@ -8,7 +8,6 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/userAgent.js';
 import { createTracker } from '../../facade/index.js';
-import { carrierScan } from '../../providers/shared/scans.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CDEK_ENDPOINT, CdekTracker } from './adapter.js';
 import { parseCdek } from './parser.js';
@@ -530,11 +529,11 @@ describe('CDEK status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
-  it('stages the leg labels ParcelsApp relays, which carry no code', () => {
+  it('stages the leg labels a provider relays, which carry no code', () => {
     for (const entry of statuses.entries) {
       if (entry.code) continue;
       expect(cdekScan(entry.wording!), entry.wording).toEqual({ stage: entry.stage, wording: entry.wording });
-      expect(carrierScan('cdek', `${entry.wording!.toUpperCase()}.`), entry.wording).toMatchObject({ stage: entry.stage });
+      expect(cdekScan(`${entry.wording!.toUpperCase()}.`), entry.wording).toMatchObject({ stage: entry.stage });
       expect(statusMap.stage(null, entry.wording!.toLowerCase()), entry.wording).toBe(entry.stage);
     }
     expect(cdekScan('Вручён')).toBeUndefined();

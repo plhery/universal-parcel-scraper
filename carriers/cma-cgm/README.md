@@ -2,7 +2,7 @@
 
 CMA CGM parcels use enabled universal providers. There is no dedicated adapter.
 
-CMA CGM is a container shipping line based in Marseille that also runs CMA CGM Air Cargo. 17TRACK, ParcelsApp, Ship24 and Track123 list it, 17TRACK as CMA CGM with its site, www.cma-cgm.com, and others as 达飞 and 达飞航空.
+CMA CGM is a container shipping line based in Marseille that also runs CMA CGM Air Cargo. 17TRACK, Ship24 and Track123 list it, 17TRACK as CMA CGM with its site, www.cma-cgm.com, and others as 达飞 and 达飞航空.
 
 ## Numbers
 

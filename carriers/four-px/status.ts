@@ -27,7 +27,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_C_BTC', { status: 'exception', stage: 'returned' }],
   ['FPX_L_RPIF', { status: 'pending', stage: 'registered' }],
   // 4PX's operation point packing an order from its warehouse for the carrier that collects it next, minutes before
-  // that carrier's pickup: the parcel is not on its way yet, as the shared rule reads ParcelsApp's copy.
+  // that carrier's pickup: the parcel is not on its way yet, as the shared rule reads a provider's copy.
   ['FPX_C_RDFF', { status: 'pending', stage: 'registered' }],
   // The same operation point picking the order for that packing.
   ['FPX_C_PP', { status: 'pending', stage: 'registered' }],

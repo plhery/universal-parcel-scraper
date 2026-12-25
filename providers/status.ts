@@ -20,21 +20,21 @@ import { classifyEvent, eventStage, foreignEvent, isMessageRow, LAST_MILE_NUMBER
 /** Relayed wording that names no step of its own, and why: the app's review closes it as left out. */
 const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   // Notices the providers drop before they reach a history (`isNotice`), seen before they did.
-  ['a preferred drop-off location was booked for the shipment', "ParcelsApp's note of a drop-off place the recipient booked: not a scan."],
+  ['a preferred drop-off location was booked for the shipment', "A provider's note of a drop-off place the recipient booked: not a scan."],
   ['a desired day for delivery has been booked', "Postal Ninja's note of a delivery day the recipient booked with Hermes, which Hermes keeps out of its history: not a scan."],
-  ['a desired paketshop has been booked for the shipment', "ParcelsApp's note of a PaketShop the recipient booked with Hermes, which Hermes keeps out of its history: not a scan."],
-  ['track sendcloud shipment by tapping the button', "ParcelsApp's prompt to track on Sendcloud's site: not a scan."],
+  ['a desired paketshop has been booked for the shipment', "A provider's note of a PaketShop the recipient booked with Hermes, which Hermes keeps out of its history: not a scan."],
+  ['track sendcloud shipment by tapping the button', "A provider's prompt to track on Sendcloud's site: not a scan."],
   ['suppress', "GlobalPost's internal flag on a row, as Ship24 relays it, which GlobalPost's own map leaves out too: not a scan."],
   ['shipment parameters updated', "Postal Ninja's note that the shipment's details changed: not a scan."],
   ['tracking number must contain only capital letters and digits. please check that tracking number is correct.',
-    "ParcelsApp's check of the number's characters: not a scan."],
-  ['keine weiteren details erforderlich', "DHL's detail line saying no further details are required, as ParcelsApp relays it: not a scan."],
-  // MailAmericas' tax ID checks (its SM codes, left out of its own map), as ParcelsApp relays them.
-  ['tax id. form received', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
-  ['tax id. address not found', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
-  ['buyer info. tax id ok', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
-  ['buyer info. tn validation ok', "MailAmericas' tax ID check as ParcelsApp relays it: the parcel moves on whatever it says."],
-  ['zipcode validation', "SkyPostal's check of the postcode, as ParcelsApp relays it in the second of the order data and before Miami has the parcel: not a scan."],
+    "a provider's check of the number's characters: not a scan."],
+  ['keine weiteren details erforderlich', "DHL's detail line saying no further details are required, as a provider relays it: not a scan."],
+  // MailAmericas' tax ID checks (its SM codes, left out of its own map), as a provider relays them.
+  ['tax id. form received', "MailAmericas' tax ID check as a provider relays it: the parcel moves on whatever it says."],
+  ['tax id. address not found', "MailAmericas' tax ID check as a provider relays it: the parcel moves on whatever it says."],
+  ['buyer info. tax id ok', "MailAmericas' tax ID check as a provider relays it: the parcel moves on whatever it says."],
+  ['buyer info. tn validation ok', "MailAmericas' tax ID check as a provider relays it: the parcel moves on whatever it says."],
+  ['zipcode validation', "SkyPostal's check of the postcode, as a provider relays it in the second of the order data and before Miami has the parcel: not a scan."],
   // An ocean line's schedule and paperwork, as Ship24 relays them beside the vessel's departure and arrival.
   ['customer documentation cut-off', "An ocean line's deadline for the shipper's documents, dated when it is due: no scan, and the providers leave it out."],
   ['all import documents received', "An ocean line's record that the import paperwork arrived, while the cargo was at sea: it moves nothing, so it keeps the stage the parcel already had."],
@@ -49,21 +49,21 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['receiver notified', 'A note that the receiver was notified, after the terminal scans, of a delivery to come or of a parcel waiting at a service point: the wording does not say which.'],
   ['address updated', "Cainiao's note of a changed address, at the minute of a failed attempt, as Ship24 relays it without its code: it moves nothing, so it keeps the stage the parcel already had."],
   ['in progress', 'A heading that names no step.'],
-  ['on going', "GEODIS's heading for a shipment on its way, as ParcelsApp relays it, which GEODIS's own map reads: the words alone name no step."],
+  ['on going', "GEODIS's heading for a shipment on its way, as a provider relays it, which GEODIS's own map reads: the words alone name no step."],
   ['on-going', "The same heading, hyphenated."],
-  ['handled', "GEODIS's scan at an agency, as ParcelsApp relays it, which GEODIS's own map reads: the word alone does not say by whom or on which leg."],
+  ['handled', "GEODIS's scan at an agency, as a provider relays it, which GEODIS's own map reads: the word alone does not say by whom or on which leg."],
   ['quick pickup', "SF Express's collection: from the sender, or from a line's warehouse on the way, as CJ's and JS Express's: the wording does not say which."],
   ['you can view the recipient information in the "waybill data" section on the official website.',
-    "Alibaba.com's pointer to the recipient's details on its own site, as ParcelsApp relays it beside the line warehouse's signature: not a scan."],
+    "Alibaba.com's pointer to the recipient's details on its own site, as a provider relays it beside the line warehouse's signature: not a scan."],
   ['在官网“运单资料”，可查看签收人信息',
-    "The same pointer in Alibaba.com's Chinese, which ParcelsApp relays untranslated beside the English: not a scan."],
+    "The same pointer in Alibaba.com's Chinese, which a provider relays untranslated beside the English: not a scan."],
   ['information', 'A heading, as Ship24 relays it for Asendia parcels, that names no step.'],
   ['sms alert for the addressee - consignment delivery date.', "Česká pošta's text message to the recipient, as aggregators relay it: not a scan."],
   ['email alert for the addressee - consignment delivery date.', "Česká pošta's email to the recipient, as aggregators relay it: not a scan."],
   ['we have not received the recipient’s phone number', "Posti's notification tool noting it has no phone number to notify the recipient by: not a scan."],
   ['we sent the recipient a letter about the item', "Posti's notification tool noting it wrote to the recipient: not a scan."],
-  ['delivery cannot be changed', "PostNL's note, as ParcelsApp relays it, that the delivery can no longer be changed: not a scan."],
-  ['change address and delivery date', "CTT Express's offer to change the delivery address and day, as ParcelsApp relays it after the shipment scan; CTT's own history has no such scan: not a scan."],
+  ['delivery cannot be changed', "PostNL's note, as a provider relays it, that the delivery can no longer be changed: not a scan."],
+  ['change address and delivery date', "CTT Express's offer to change the delivery address and day, as a provider relays it after the shipment scan; CTT's own history has no such scan: not a scan."],
   ['cambio dirección y fecha de entrega', "The same offer in CTT Express's Spanish, as Ship24 relays it between the shipment scan and the round: not a scan."],
   ['preferred day ordered.', "DHL's note of a delivery day the recipient booked, as Ship24 relays it: not a scan."],
   ['scheduled delivery updated — we have worked with the shipper to schedule your delivery',
@@ -71,41 +71,41 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['scheduled delivery updated, we have worked with the shipper to schedule your delivery',
     "FedEx's notice that the delivery day moved, its dash relayed as a comma: no scan of its own, and FedEx's own map leaves it out too."],
   ['delivery may take longer because of bad weather', "China Post's notice that the weather may delay the item, translated by 17TRACK: not a scan."],
-  ['delivery instructions added', "A note that the recipient left delivery instructions, as Apple Express logs it and ParcelsApp relays it: not a scan."],
-  ['delivery instructions are provided by the recipient.', "The delivering carrier's record that the recipient gave delivery instructions, as ParcelsApp relays it: not a scan."],
+  ['delivery instructions added', "A note that the recipient left delivery instructions, as Apple Express logs it and a provider relays it: not a scan."],
+  ['delivery instructions are provided by the recipient.', "The delivering carrier's record that the recipient gave delivery instructions, as a provider relays it: not a scan."],
   ['we have received the authority to leave your parcel without a signature.',
-    "A note of the recipient's authority to leave the parcel without a signature, as ParcelsApp relays it: not a scan."],
+    "A note of the recipient's authority to leave the parcel without a signature, as a provider relays it: not a scan."],
   ['the recipient has selected a retail outlet as the new delivery address.', "DHL's note of a retail outlet the recipient chose for the delivery, as Ship24 relays it: a choice, not a movement."],
   ['the recipient has selected a packstation as the new delivery address', "DHL's note of a Packstation the recipient chose for the delivery, relayed without its full stop: a choice, not a movement."],
-  ['the shipment item will be delivered according to arrangement with the recipient.', "PostNord's note of a delivery agreed with the recipient, as ParcelsApp relays it: an arrangement, not a movement."],
-  ['suggested delivery time.', "PostNord's proposal of a delivery time to the recipient, as ParcelsApp relays it: not a scan."],
-  ['information to the driver added by the recipient.', "PostNord's record of the recipient's word to the driver, as ParcelsApp relays it: not a scan."],
-  ['pios notice', "PostNL's notice, as ParcelsApp relays it beside its receipt of the shipment, without its content: no step of its own."],
+  ['the shipment item will be delivered according to arrangement with the recipient.', "PostNord's note of a delivery agreed with the recipient, as a provider relays it: an arrangement, not a movement."],
+  ['suggested delivery time.', "PostNord's proposal of a delivery time to the recipient, as a provider relays it: not a scan."],
+  ['information to the driver added by the recipient.', "PostNord's record of the recipient's word to the driver, as a provider relays it: not a scan."],
+  ['pios notice', "PostNL's notice, as a provider relays it beside its receipt of the shipment, without its content: no step of its own."],
   ['update on your parcel', 'A heading that names no step.'],
-  ['carrier update', "Cainiao's placeholder wording, which ParcelsApp relays for its notices and its transit sorting centers' scans alike: it names no movement."],
+  ['carrier update', "Cainiao's placeholder wording, which a provider relays for its notices and its transit sorting centers' scans alike: it names no movement."],
   // Scans whose wording alone cannot settle the step: who received the parcel, which side shipped or
   // released it, whether a driver collects or delivers, or which forwarder's warehouse scanned it.
-  ['item received', 'A bare receipt that names no receiver: ParcelsApp reads it by its place, the wording alone cannot.'],
+  ['item received', 'A bare receipt that names no receiver: the wording alone names no step.'],
   ['received by carrier', "A carrier's receipt that names neither the carrier nor the leg: Postal Ninja reads a line's first, the parcel in hand, as the acceptance, and the providers a line carrier's from a warehouse as transit. Its stage depends on the scans before it."],
   ['import cancelled', "An import stopped, as Ship24 relays UPU's EDX: the destination's refusal, as Omniva's and Kazpost's maps read it, or CTT's voiding of an arrival scan recorded a second earlier. The wording alone does not say which."],
   ['import terminated', "UPU's EDX in its own words, as Ship24 relays it: the destination's refusal, as Omniva's and Kazpost's maps read it, or CTT's voiding of an arrival scan recorded a second earlier. The wording alone does not say which."],
   ['received.', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
   ['received', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
   ['package received', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
-  ['encoded', "A bare encoding: a DHL eCommerce facility's between its receipt and its bag, as ParcelsApp relays it, an order's data entered elsewhere."],
+  ['encoded', "A bare encoding: a DHL eCommerce facility's between its receipt and its bag, as a provider relays it, an order's data entered elsewhere."],
   ['received shipment', "A bare receipt that names no receiver: UBI Smart Parcel's own intake in its words, a centre's elsewhere."],
   ['shipped', "A dispatch that does not say whether the seller or a carrier sent the parcel on."],
-  ['package shipped', "A dispatch that does not say whether the seller or a carrier sent the parcel on. ParcelsApp's relay of Morocco Post's under that name is read by Barid Al-Maghrib's map."],
+  ['package shipped', "A dispatch that does not say whether the seller or a carrier sent the parcel on. A provider's relay of Morocco Post's under that name is read by Barid Al-Maghrib's map."],
   ['released', 'A release that does not say from customs or from a hold.'],
   ['driver assigned', 'A driver assigned, to a collection or to a delivery round: the wording does not say which.'],
-  ['pickup', "A bare pickup: a carrier collecting from the sender, a recipient collecting, or a container picked up at its place of receipt, as ParcelsApp relays an ocean line's: the wording alone does not say which."],
+  ['pickup', "A bare pickup: a carrier collecting from the sender, a recipient collecting, or a container picked up at its place of receipt, as a provider relays an ocean line's: the wording alone does not say which."],
   ['the pick-up task has been cancelled.', "iMile's cancelled collection task, between two pickup-driver assignments, as Ship24 relays it: iMile's own map leaves it without a stage, since the collection follows."],
-  ['from one of our operators', "Poste Italiane's acceptance (\"Presa in carico da un nostro operatore\") as ParcelsApp relays it, without its verb: the wording alone names no step."],
+  ['from one of our operators', "Poste Italiane's acceptance (\"Presa in carico da un nostro operatore\") as a provider relays it, without its verb: the wording alone names no step."],
   ['da un nostro operatore', "The same acceptance in Poste Italiane's Italian, as Ship24 relays it without the label before it: the wording alone names no step."],
-  ['on date', "Poste Italiane's \"in data\", the end of a movement's sentence under its milestone, as ParcelsApp relays it translated: the wording alone names no step."],
+  ['on date', "Poste Italiane's \"in data\", the end of a movement's sentence under its milestone, as a provider relays it translated: the wording alone names no step."],
   ['parcel is with the driver', 'A parcel with a driver, collected or out for delivery: the wording does not say which.'],
   ['not received from retailer', 'A hand-over from the retailer that has not happened: no step was taken.'],
-  // Paack's labels, in French as ParcelsApp relays them for a French lookup.
+  // Paack's labels, in French as a provider relays them for a French lookup.
   ['conducteur assigné', 'A driver assigned, in French, to a collection or to a delivery round: the wording does not say which.'],
   ['en cours', 'A heading, in French, that names no step.'],
   ['non reçu du détaillant', 'A hand-over from the retailer that has not happened, in French: no step was taken.'],
@@ -117,7 +117,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['delivery branch. rescheduling', 'A delivery rescheduled at the branch, before a new round or a collection: the wording does not say which.'],
   ['parcel to be taken to a yodel store', "A Yodel store hand-over that can be the sender's drop-off or a parcel sent for collection."],
   ['the parcel has reached the parcelshop', "GLS's ParcelShop scan as Postal Ninja relays it: the sender's drop-off or a parcel waiting for collection. A provider's result reads it by the carrier scans around it."],
-  ['the parcel has reached the parcelshop.', "GLS's ParcelShop scan as ParcelsApp relays it, with its full stop: the sender's drop-off or a parcel waiting for collection. A provider's result reads it by the carrier scans around it."],
+  ['the parcel has reached the parcelshop.', "GLS's ParcelShop scan as a provider relays it, with its full stop: the sender's drop-off or a parcel waiting for collection. A provider's result reads it by the carrier scans around it."],
   ['barcode scanning', "A Shenzhen forwarder's warehouse scan that First Line reads as its intake and PFC Express as transit: the wording names neither."],
   ['packaged', "A forwarder's packing, or a seller's: the wording does not say whose."],
   // A warehouse's order steps, as Ship24 relays them beside the order's creation and before any carrier's scan.
@@ -128,11 +128,11 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['prepared for dispatch', "A parcel prepared to go, by a shop before any carrier has it or by a carrier on its way: the wording does not say whose."],
   ['returns', "A bare returns scan: a courier bringing the parcel back to its depot after a round, as BUFFALO's between two rounds, or a return to the sender: the wording does not say which."],
   ['returned not verified', "A courier's trip back at its depot without a delivery, as BUFFALO's local courier's between two trips, or a parcel returned to its sender: the wording does not say which."],
-  ['returns process instruction', "A courier's instruction for a parcel back from a round undelivered, as ParcelsApp relays it on BUFFALO's parcels before the next trip: it moves nothing."],
-  ['pod scanned', "A proof of delivery scanned at the courier's depot, as ParcelsApp relays it on BUFFALO's parcels hours after the delivery or the return to the sender it proves: paperwork, not a scan of the parcel."],
+  ['returns process instruction', "A courier's instruction for a parcel back from a round undelivered, as a provider relays it on BUFFALO's parcels before the next trip: it moves nothing."],
+  ['pod scanned', "A proof of delivery scanned at the courier's depot, as a provider relays it on BUFFALO's parcels hours after the delivery or the return to the sender it proves: paperwork, not a scan of the parcel."],
   ['exceptional parcel returned', "A forwarder's line, relayed between export and import clearance for parcels that went on to the last-mile carrier: the wording does not say what went back, or where."],
   ['common pracel status', 'A placeholder relayed beside Poczta Polska\'s scans, misspelt as it comes: it names no step.'],
-  // Charges, paperwork and notices, as ParcelsApp relays them between scans.
+  // Charges, paperwork and notices, as a provider relays them between scans.
   ['fuel surcharge', 'A fuel surcharge line between two scans: a charge, not a scan.'],
   ['pay_online', "A Chinese consolidator's code for the freight paid online, between its centre's weighing and dispatch: a payment, not a scan."],
   ['shipping paid online', "The same payment in the words results show for the code: not a scan."],
@@ -157,13 +157,13 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['item being held by carrier', "The same hold at Canada's customs in Ship24's words: it moves nothing."],
   ['your parcel will be delivered to your chosen inpost locker. we will send you a collection code when your parcel can be collected',
     "InPost's notice of the locker the recipient chose, before the parcel's first scan: a delivery to come, not a scan."],
-  ['estimated delivery date', "A delivery estimate without its date, as ParcelsApp relays it between a DPD parcel's warehouse and its hub: not a scan, and the providers leave it out."],
+  ['estimated delivery date', "A delivery estimate without its date, as a provider relays it between a DPD parcel's warehouse and its hub: not a scan, and the providers leave it out."],
   ['estimated pickup', 'A forecast of the collection, relayed without its date: not a scan.'],
   ['delivery expected today', "A delivery forecast for the day, before the round: not a scan."],
   ['delivery postponed, delivery date changed', "DHL's note that the delivery day moved, as Track123 relays it in the minute the hub plans the delivery: not a scan."],
-  ['delivery postponed', "GEODIS's note that the delivery day moved, as ParcelsApp relays it: not a scan of its own."],
+  ['delivery postponed', "GEODIS's note that the delivery day moved, as a provider relays it: not a scan of its own."],
   ['pickup exception: the delivery time has been changed with customer approval.',
-    "SF Express's note that its collection from the sender moved to another time, as ParcelsApp relays it for an Alibaba.com parcel: a new time, not a scan."],
+    "SF Express's note that its collection from the sender moved to another time, as a provider relays it for an Alibaba.com parcel: a new time, not a scan."],
   ['airline handover exception', "A forwarder's hand-over to the airline that did not go through, between its warehouse and the sorting facility that handled the parcel the next day: no step was taken."],
   ['routing change made', "A change to the parcel's route, recorded in the minute of its order data: not a scan."],
   ['not started', 'A heading for a step that has not begun.'],
@@ -223,7 +223,7 @@ export const statusMap: CarrierStatusMap = {
     note: "Chronopost's notice to the recipient, relayed as it is: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: normalizeStatusWording(`${CHRONOPOST_NOTIFICATION}. Type du message : Retard Média utilisé : E-mail`),
-    note: "Chronopost's delay notice to the recipient with the message type and medium ParcelsApp appends, which the providers leave out: not a scan, so it keeps the stage the parcel already had.",
+    note: "Chronopost's delay notice to the recipient with the message type and medium a provider appends, which the providers leave out: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'estimated delivery',
     note: 'A delivery estimate without its date: not a scan, so it keeps the stage the parcel already had.',
@@ -232,16 +232,16 @@ export const statusMap: CarrierStatusMap = {
     note: "A note that the recipient's details changed, after the local carrier's receipt: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'change of delivery address',
-    note: "A new delivery address recorded, as ParcelsApp relays Huahan's: an address change moves nothing, so it keeps the stage the parcel already had.",
+    note: "A new delivery address recorded, as a provider relays Huahan's: an address change moves nothing, so it keeps the stage the parcel already had.",
   }, {
     wording: 'last-mile delivery forecast',
     note: "Cainiao's order data sent ahead to the last-mile carrier, between its origin sorting scans: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'stocktaking delay',
-    note: "A forwarder's stock count holding the parcel, as ParcelsApp relays it after the flight: it moves nothing, so it keeps the stage the parcel already had.",
+    note: "A forwarder's stock count holding the parcel, as a provider relays it after the flight: it moves nothing, so it keeps the stage the parcel already had.",
   }, {
     wording: 'cargo handling delay',
-    note: "A forwarder's ground handlers held up after the flight's arrival, as ParcelsApp relays it: it moves nothing, so it keeps the stage the parcel already had.",
+    note: "A forwarder's ground handlers held up after the flight's arrival, as a provider relays it: it moves nothing, so it keeps the stage the parcel already had.",
   }, {
     wording: '地勤理货延误',
     note: "The same delay in a forwarder's Chinese, its ground handlers' stock count held up, as 17TRACK relays it after the flight: it moves nothing, so it keeps the stage the parcel already had.",
@@ -250,11 +250,11 @@ export const statusMap: CarrierStatusMap = {
     note: "SEUR's delay notice as Ship24 relays it, group before wording: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'cambio nueva fecha de entrega',
-    note: "CTT Express's customer service case recording a new delivery date, as 17TRACK and ParcelsApp relay it: a case is no scan, "
+    note: "CTT Express's customer service case recording a new delivery date, as 17TRACK relays it: a case is no scan, "
       + "and CTT Express's own adapter skips it, so it keeps the stage the parcel already had.",
   }, {
     wording: 'there has been a delay with your delivery',
-    note: "DPD UK's delay notice, as ParcelsApp relays it, which DPD UK's own map reads as no scan: it keeps the stage the parcel already had, a missed delivery's among others.",
+    note: "DPD UK's delay notice, as a provider relays it, which DPD UK's own map reads as no scan: it keeps the stage the parcel already had, a missed delivery's among others.",
   }, {
     wording: 'forecast of last-mile delivery by carrier',
     note: "Cainiao's order data sent ahead to the last-mile carrier, in Postal Ninja's words: not a scan, so it keeps the stage the parcel already had.",
@@ -263,22 +263,22 @@ export const statusMap: CarrierStatusMap = {
     note: "Cainiao's order data sent ahead to the last-mile carrier, relayed with Cainiao's code in any words: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'consignee notified: by email',
-    note: "Colis Privé's note that it emailed the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+    note: "Colis Privé's note that it emailed the recipient, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'notification colis met : email',
-    note: "Colis Privé's note in French that it emailed the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+    note: "Colis Privé's note in French that it emailed the recipient, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'the consignee was informed by mail about the delivery/pickup attempt.',
-    note: "GLS's email to the recipient about a delivery or pickup attempt, as ParcelsApp relays it beside the attempt's own row: not a scan, so it keeps the stage the parcel already had.",
+    note: "GLS's email to the recipient about a delivery or pickup attempt, as a provider relays it beside the attempt's own row: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'email notification',
-    note: "DPD Poland's email to the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+    note: "DPD Poland's email to the recipient, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'sms notification',
-    note: "DPD Poland's text message to the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+    note: "DPD Poland's text message to the recipient, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'your package will be delivered to another pickup point. you will be informed of the address and hours by email.',
-    note: "Colis Privé's notice of a delivery still to come at another pickup point, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+    note: "Colis Privé's notice of a delivery still to come at another pickup point, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'delivery request received',
     note: "Royal Mail's record of a redelivery the recipient asked for after a missed delivery, as Postal Ninja relays it: not a scan, so it keeps the stage the parcel already had.",
@@ -290,39 +290,39 @@ export const statusMap: CarrierStatusMap = {
     note: "USPS's reminder to book a redelivery, sent days after its notice of a missed delivery, as providers and forwarders relay it: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'information on delivery transmitted',
-    note: "The delivery's details sent to the recipient, as ParcelsApp relays it for DHL parcels between the hub's sorting and the planned delivery: not a scan, so it keeps the stage the parcel already had.",
+    note: "The delivery's details sent to the recipient, as a provider relays it for DHL parcels between the hub's sorting and the planned delivery: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'the recipient has been notified (e.g. via email) about delivery details and available services',
-    note: "DHL's note that it told the recipient of the delivery's details and services, as ParcelsApp relays it for DHL parcels after the arrival at the destination gateway: not a scan, so it keeps the stage the parcel already had.",
+    note: "DHL's note that it told the recipient of the delivery's details and services, as a provider relays it for DHL parcels after the arrival at the destination gateway: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'the recipient has requested changes to the delivery process',
     note: "DHL's record of the recipient's order for the delivery, as Ship24 relays it before the parcel's arrival in the destination country: a wish, not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'der empfänger hat änderungen in der zustellung beauftragt',
-    note: "DHL's record of the recipient's order for the delivery, as ParcelsApp relays it beside DHL's announcement of the shipment: a wish, not a scan, so it keeps the stage the parcel already had.",
+    note: "DHL's record of the recipient's order for the delivery, as a provider relays it beside DHL's announcement of the shipment: a wish, not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'signature available',
-    note: "A post's note that the recipient's signature can be seen, as ParcelsApp relays it in the minute of Canada Post's delivery: not a scan, so it keeps the stage the parcel already had.",
+    note: "A post's note that the recipient's signature can be seen, as a provider relays it in the minute of Canada Post's delivery: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'we are assigning the most suitable courier for your package, please hold on.',
-    note: "SF Express's note that it is choosing the courier for the round, as ParcelsApp relays it between the service point's arrival and the hand-over to the courier: not a scan, so it keeps the stage the parcel already had.",
+    note: "SF Express's note that it is choosing the courier for the round, as a provider relays it between the service point's arrival and the hand-over to the courier: not a scan, so it keeps the stage the parcel already had.",
   }, {
     wording: 'shipment registered',
     note: "Paack's words for its order data, which its relayed vocabulary also gives a rescheduled delivery, and a registration a post can repeat in transit: "
       + 'the wording alone does not settle a step, so it keeps the stage the parcel already had.',
   }, {
     wording: 'pod available',
-    note: "DPD's note that the proof of the scan before it, a delivery or a failed attempt, is available, as ParcelsApp relays it and YunExpress's map reads it: not a scan, so it keeps the stage the parcel already had.",
+    note: "DPD's note that the proof of the scan before it, a delivery or a failed attempt, is available, as a provider relays it and YunExpress's map reads it: not a scan, so it keeps the stage the parcel already had.",
   }, ...['envío demorado', 'envío demorado -'].map((wording) => ({
     wording,
-    note: "Paquetexpress's delay notice (EXL), as ParcelsApp relays it with or without its trailing hyphen and as Paquetexpress's map reads it: not a scan, so it keeps the stage the parcel already had.",
+    note: "Paquetexpress's delay notice (EXL), as a provider relays it with or without its trailing hyphen and as Paquetexpress's map reads it: not a scan, so it keeps the stage the parcel already had.",
   })), ...NO_STEP.map(([wording, note]) => ({ wording, note }))],
-  // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
+  // USPS's closing of a customer's missing-mail search, which a provider follows with the place of the scan.
   gapNote: (code, wording) => {
     if (code !== null && seaForecastOnRoundCode(code, wording)) return SEA_FORECAST;
     if (code !== null) return returnLeg(code, eventStage(wording)) ? RETURN_LEG : isMessageRow(wording) ? MESSAGE : undefined;
     if (/^package research case closed(?:, [^,]{1,60}){0,2}$/.test(wording)) {
-      return "USPS's closing of a customer's missing-mail search, as ParcelsApp relays it with a place: not a scan, so it keeps the stage the parcel already had.";
+      return "USPS's closing of a customer's missing-mail search, as a provider relays it with a place: not a scan, so it keeps the stage the parcel already had.";
     }
     // A code relayed in place of a scan's wording, such as 110 or 4500.
     if (/^\d{1,6}$/.test(wording)) return "A bare code relayed in place of a scan's wording: it names no step.";
@@ -335,11 +335,11 @@ export const statusMap: CarrierStatusMap = {
     if (LAST_MILE_NUMBER.test(wording)) {
       return "A line's record of the last-mile carrier's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
     }
-    // SFC's note of the last-mile carrier, its number for the parcel and its hotline, as ParcelsApp relays it.
+    // SFC's note of the last-mile carrier, its number for the parcel and its hotline, as a provider relays it.
     if (/^delivery notice ?\(last mile courier=.{1,300}\)$/.test(wording)) {
-      return "A line's note of the last-mile carrier with its number and hotline, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.";
+      return "A line's note of the last-mile carrier with its number and hotline, as a provider relays it: not a scan, so it keeps the stage the parcel already had.";
     }
-    // Juxi Express's estimated departure in Spanish, as ParcelsApp relays it.
+    // Juxi Express's estimated departure in Spanish, as a provider relays it.
     if (/^hora estimada de salida \d{1,2}\/\d{1,2} \d{1,2}:\d{2}$/.test(wording)) {
       return "A flight's estimated departure, in Spanish: a forecast, not a scan, so it keeps the stage the parcel already had.";
     }
@@ -348,16 +348,16 @@ export const statusMap: CarrierStatusMap = {
       return "USPS's notice that local weather delays the delivery: not a scan, so it keeps the stage the parcel already had.";
     }
     if (LOCAL_POST_NUMBER.test(wording)) {
-      return "ParcelsApp's note of the local post's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
+      return "A provider's note of the local post's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
     }
     // Hermes's record that the recipient booked delivery to another address, which the parcel, or its luggage service's
     // luggage, is redirected to, as Postal Ninja relays it in German or English.
     if (/^für die lieferung wurde die zustellung an eine wunschadresse gebucht\. (?:die sendung|das gep(?:ä|a)ck) wird dorthin umgeleitet\.?$|^for the delivery, delivery to a desired address was booked\. the (?:shipment|parcel|package|luggage) will be redirected there\.?$/.test(wording)) {
       return "Hermes's note of a delivery address the recipient booked, which the parcel is redirected to, as Postal Ninja relays it: not a scan, so it keeps the stage the parcel already had.";
     }
-    // A delivery booked for a date, as ParcelsApp relays it with the date after "Info:".
+    // A delivery booked for a date, as a provider relays it with the date after "Info:".
     if (/^information - booking \(scheduled delivery date\)\. info: ?\S.{0,80}$/.test(wording)) {
-      return 'A delivery booked for a date, as ParcelsApp relays it: a booking, not a scan, so it keeps the stage the parcel already had.';
+      return 'A delivery booked for a date, as a provider relays it: a booking, not a scan, so it keeps the stage the parcel already had.';
     }
     // DPD's notice of the delivery's hour, as Ship24 relays it from a DPD network, which DPD UK's map reads as a notice.
     if (/^a notification has been sent to advise you when the delivery will take place(?: between \d{1,2}:\d{2} and \d{1,2}:\d{2})?\.?$/.test(wording)) {
@@ -367,23 +367,23 @@ export const statusMap: CarrierStatusMap = {
     if (/^the parcel will now be delivered on an alternative date as requested\.?$/.test(wording)) {
       return "DPD UK's notice of another delivery day the recipient asked for, as Ship24 relays it: not a scan, so it keeps the stage the parcel already had.";
     }
-    // Chunghwa Post's expected arrival in the destination country ("預計抵達寄達國"), as ParcelsApp relays it.
+    // Chunghwa Post's expected arrival in the destination country ("預計抵達寄達國"), as a provider relays it.
     if (/^[预預][计計]抵[达達][寄][达達][国國]$/.test(wording)) {
-      return "Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
+      return "Chunghwa Post's expected arrival in the destination country, as a provider relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
     }
     // Alibaba.com's first leg, whose steps are read once the parcel is known to be Alibaba.com's (core/status/scoped.ts).
     if (/^(?:courier information is expected to be provided at \d{1,2}:\d{2} on \d{4}-\d{2}-\d{2}|carrier_pickup|first mile pickup: (?:carrier starts delivery|a courier has been assigned to pick up the goods\..{0,200}))$/.test(wording)) {
       return "A step of Alibaba.com's first leg, from the supplier to the line's warehouse, which is read once the parcel is known to be Alibaba.com's: the words alone could be another carrier's round.";
     }
-    // GEODIS's planned delivery with its day, as ParcelsApp relays it.
+    // GEODIS's planned delivery with its day, as a provider relays it.
     if (/^scheduled delivery\. estimated delivery date: \S{1,12}$/.test(wording)) {
-      return "GEODIS's planned delivery with its day, as ParcelsApp relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
+      return "GEODIS's planned delivery with its day, as a provider relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
     }
-    // An air waybill booked on a flight, before the cargo is on hand, as ParcelsApp relays it with the flight's number.
+    // An air waybill booked on a flight, before the cargo is on hand, as a provider relays it with the flight's number.
     if (/^booked\. flight [a-z0-9]{2}\s?\d{1,4}[a-z]?$/.test(wording)) {
       return "An air waybill booked on a flight, before the cargo is on hand: a booking, not a scan, so it keeps the stage the parcel already had.";
     }
-    // A delivery planned for a weekday, as ParcelsApp relays DPD's French "Livraison prévue lundi prochain".
+    // A delivery planned for a weekday, as a provider relays DPD's French "Livraison prévue lundi prochain".
     if (/^livraison prévue (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) prochain$/.test(wording)) {
       return 'A delivery planned for a weekday: a forecast, not a scan, so it keeps the stage the parcel already had.';
     }

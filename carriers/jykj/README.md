@@ -2,7 +2,7 @@
 
 JYKJ parcels use enabled universal providers. There is no dedicated adapter.
 
-MYWL (深圳美迎跨境供应链) sends small parcels abroad for Chinese online sellers. Its site is jykjwl.cn. 17TRACK, ParcelsApp and TrackingMore list it as MYWL and JYKJ.
+MYWL (深圳美迎跨境供应链) sends small parcels abroad for Chinese online sellers. Its site is jykjwl.cn. 17TRACK and TrackingMore list it as MYWL and JYKJ.
 
 ## Numbers
 

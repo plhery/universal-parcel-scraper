@@ -2,7 +2,7 @@
 
 Lingjing parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Track123 and TrackingMore list it as Lingjing and Express LJ.
+17TRACK, Track123 and TrackingMore list it as Lingjing and Express LJ.
 
 ## Numbers
 

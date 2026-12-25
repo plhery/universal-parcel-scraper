@@ -2659,7 +2659,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://parcelsapp.com/en",
+    "canaryUrl": "https://t.17track.net/",
     "trackingUrlTemplate": "https://t.17track.net/en#nums={trackingNumber}",
     "trackingSearchUrl": "https://t.17track.net/en",
     "trackingSiteName": "17TRACK",
@@ -2693,7 +2693,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://parcelsapp.com/en",
+    "canaryUrl": "https://t.17track.net/",
     "trackingUrlTemplate": "https://t.17track.net/en#nums={trackingNumber}",
     "trackingSearchUrl": "https://t.17track.net/en",
     "trackingSiteName": "17TRACK",

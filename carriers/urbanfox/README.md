@@ -2,7 +2,7 @@
 
 UrbanFox parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as UrbanFox and UrbanFox (Courex).
+17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as UrbanFox and UrbanFox (Courex).
 
 ## Numbers
 

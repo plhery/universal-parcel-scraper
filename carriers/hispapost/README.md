@@ -35,8 +35,8 @@ Tracked through the form of the tracking page hispapost.es links to.
   out, and other carriers deliver the same families, so no detection rule claims them and
   recognition never asks Hispapost. A lookup reaches it when the carrier is chosen, when a
   result names Hispapost as the delivery carrier, or when a consumer routes a number a
-  universal provider names Hispapost for. 17TRACK and ParcelsApp both name it "Hispapost",
-  which the catalog name already maps.
+  universal provider names Hispapost for. 17TRACK names it "Hispapost", which the catalog name
+  already maps.
 
 ## Limitations
 

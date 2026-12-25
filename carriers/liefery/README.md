@@ -2,7 +2,7 @@
 
 Liefery parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip and ParcelsApp list it as Liefery.
+AfterShip lists it as Liefery.
 
 ## Numbers
 

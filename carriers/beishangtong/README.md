@@ -2,7 +2,7 @@
 
 Beishangtong parcels use enabled universal providers. There is no dedicated adapter.
 
-Beishangtong (广州北上通供应链有限公司) is a Guangzhou forwarder in Tianhe whose site's sign-in and tracking go to the Hualei system of Jiuhao International. 17TRACK lists it as BST (北上通) and ParcelsApp as Beishangtong, with its site, www.beishangtong.com.
+Beishangtong (广州北上通供应链有限公司) is a Guangzhou forwarder in Tianhe whose site's sign-in and tracking go to the Hualei system of Jiuhao International. 17TRACK lists it as BST (北上通), with its site, www.beishangtong.com.
 
 ## Numbers
 

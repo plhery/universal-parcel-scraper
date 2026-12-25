@@ -2,7 +2,7 @@
 
 GUOO Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Track123 and TrackingMore list it as GUOO Logistics and GUOO.
+17TRACK, Track123 and TrackingMore list it as GUOO Logistics and GUOO.
 
 ## Numbers
 

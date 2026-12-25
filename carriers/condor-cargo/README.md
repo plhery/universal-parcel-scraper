@@ -2,7 +2,7 @@
 
 Condor Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Condor is a German airline based in Frankfurt that also carries air freight. parcelsapp and track123 list it as Condor Airlines / Condor Flugdienst Cargo, with its site, www.condor.com.
+Condor is a German airline based in Frankfurt that also carries air freight. Track123 lists it as Condor Airlines / Condor Flugdienst Cargo, with its site, www.condor.com.
 
 ## Numbers
 

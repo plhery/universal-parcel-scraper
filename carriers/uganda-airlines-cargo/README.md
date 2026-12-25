@@ -2,7 +2,7 @@
 
 Uganda Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Uganda Airlines Cargo is the cargo service of Uganda Airlines, based in Entebbe, carrying African exports and general and special cargo on the airline's network. ParcelsApp lists it as Uganda Airlines Cargo, with its site, ur-cargo.com.
+Uganda Airlines Cargo is the cargo service of Uganda Airlines, based in Entebbe, carrying African exports and general and special cargo on the airline's network.
 
 ## Numbers
 

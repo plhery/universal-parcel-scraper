@@ -6,8 +6,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+/** The benchmark's columns: the library's own sources, and ParcelsApp, a tracker it is only compared with. */
 export const SOURCES = ['direct', 'Ship24', 'ParcelsApp', '17TRACK', 'Ordertracker', 'Postal Ninja', 'UPU'];
-export const PROVIDERS = SOURCES.slice(1);
+/** The sources the library asks: the only ones a probe looks up, a combined count adds and routing learns from. */
+export const ASKED = SOURCES.filter((source) => source !== 'ParcelsApp');
+export const PROVIDERS = ASKED.slice(1);
 /** The providers a comparison reference written by hand states, COVERAGE_SOURCES in providers/coverage.ts. */
 export const COMPARED = PROVIDERS.filter((source) => source !== 'Ordertracker');
 /** Outcomes that say nothing about the source: a failed lookup keeps the answer it would replace. */
@@ -125,8 +128,8 @@ export const cellText = (item) => item.outcome === 'history' ? `✓ ${item.rows}
 
 export function summarize(entries) {
   const direct = entries.filter((entry) => hasHistory(carrierGrade(entry, 'direct'))).length;
-  const providers = Object.fromEntries(PROVIDERS.map((source) => [source, entries.filter((entry) => hasHistory(carrierGrade(entry, source))).length]));
-  const combined = entries.filter((entry) => SOURCES.some((source) => hasHistory(carrierGrade(entry, source)))).length;
+  const providers = Object.fromEntries(SOURCES.slice(1).map((source) => [source, entries.filter((entry) => hasHistory(carrierGrade(entry, source))).length]));
+  const combined = entries.filter((entry) => ASKED.some((source) => hasHistory(carrierGrade(entry, source)))).length;
   const full = Object.fromEntries(SOURCES.map((source) => [source, entries.filter((entry) => {
     const item = carrierGrade(entry, source);
     return hasHistory(item) && !item.partial.length;

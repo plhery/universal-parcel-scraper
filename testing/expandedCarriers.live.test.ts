@@ -8,17 +8,16 @@ import { TrawlClient } from '../core/transport/index.js';
 class CarrierTrackingAdapter {
  readonly environment = { env: process.env, trawl: TrawlClient.fromEnvironment(process.env), browserExecutablePath: process.env.TRACKING_CHROMIUM_PATH ?? null, recorder: NOOP_RECORDER };
  readonly registry = new AdapterRegistry(REGISTRY, this.environment);
- readonly universal = new UniversalTracker({ environment: this.environment, providers: ['ParcelsApp', 'Ship24', '17TRACK', 'UPU'] });
+ readonly universal = new UniversalTracker({ environment: this.environment, providers: ['Ship24', '17TRACK', 'UPU'] });
  fetch(carrier: string, number: string, trackingUrl: string | null) { return trackCarrier(carrier, { number, trackingUrl }, this); }
 }
 
 describe('public forum tracking examples', () => {
   it.runIf(Boolean(process.env.FLARESOLVERR_URL))('finds an unknown-carrier forum parcel using public universal tracking', async () => {
     // https://www.reddit.com/r/AirReps/comments/1vfhh53/please_help_yunexpress_alibaba_tracking_stuck_on/
-    // ParcelsApp: 32 events, delivered 2026-08-17; verified 2026-09-08.
     const result = await new CarrierTrackingAdapter().fetch('unknown', 'YT2621200705470145', null);
     expect(result.events?.length).toBeGreaterThan(0);
-    expect(['17TRACK', 'ParcelsApp', 'Postal Ninja', 'Ship24', 'UPU']).toContain(result.tracking_provider);
+    expect(['17TRACK', 'Postal Ninja', 'Ship24', 'UPU']).toContain(result.tracking_provider);
     expect(result.current_stage).not.toBe('pending');
   }, 210_000);
 

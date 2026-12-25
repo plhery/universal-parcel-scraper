@@ -65,7 +65,6 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   minute on that reading. Its flight and scans abroad have their places' digits. Every other row keeps its
   wall clock: the data rows carry no place, and partners' rows are copied from the partner's feed
   in its own zone.
-  ParcelsApp's copies, filed under "EasyShip", are read the same way, a partner's by the handover.
 - The delivering partner is named for Spring's PostNL service, which spring-gds tracks under the
   same number, for DPD's European network ("DPD EU"), whose DPD parcel number ePost Global links to
   DPD Germany's tracker, for GLS's ("GLSEU"), whose parcels GLS Germany's tracker reads in any country

@@ -13,7 +13,7 @@ export const CORREOS_DE_MEXICO_ZONE = 'America/Mexico_City';
 
 // Countries whose post's data gives its offices' wall clocks as UTC times.
 const WALL_CLOCK_AS_UTC: ReadonlySet<string> = new Set(['CO', 'US']);
-// A scan at an office of exchange, in the tracker's words and in ParcelsApp's English for them.
+// A scan at an office of exchange, in the tracker's words and in a provider's English for them.
 const EXCHANGE_SCAN = /zona (?:de )?intercambio|exchange (?:zone|area)/i;
 // States wholly on central time, UTC−6 all year since Mexico dropped summer
 // time in 2022, by the abbreviation the tracker prints after an office, with
@@ -46,7 +46,7 @@ function foreignCountry(location: string, colombianRoute: boolean): string | nul
  * wall clock read as UTC: the post's zone, null in a country of several clocks,
  * and its wall clock, as offset-less digits. Null for any other scan.
  */
-export function correosDeMexicoForeignClock(location: string, shown: unknown, description: string, colombianRoute = false): { zone: string | null; wall: string } | null {
+function correosDeMexicoForeignClock(location: string, shown: unknown, description: string, colombianRoute = false): { zone: string | null; wall: string } | null {
   const country = foreignCountry(location, colombianRoute);
   const read = country && WALL_CLOCK_AS_UTC.has(country) && (country !== 'US' || EXCHANGE_SCAN.test(description)) ? mislabeledLocalTime(shown, CORREOS_DE_MEXICO_ZONE) : null;
   return read ? { zone: countryTimeZone(country), wall: new Date(read.timestamp).toISOString().slice(0, 19) } : null;

@@ -2,7 +2,7 @@
 
 X.R. Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-X.R. Logistics is a Hong Kong company, with an office in Guangzhou, that ships e-commerce parcels to Singapore, Australia, Japan and the United States with partner postal services. 17TRACK, ParcelsApp, Track123 and TrackingMore list it as XinRan, with its site, xinransupply.com.
+X.R. Logistics is a Hong Kong company, with an office in Guangzhou, that ships e-commerce parcels to Singapore, Australia, Japan and the United States with partner postal services. 17TRACK, Track123 and TrackingMore list it as XinRan, with its site, xinransupply.com.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 QuickWay parcels use enabled universal providers. There is no dedicated adapter.
 
-QuickWay (悦路供应链) is a Shanghai forwarder that runs international parcel lines for Chinese cross-border sellers, mainly to Europe, including Belgian Post small parcels. 17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as Quickway, with its site, www.quickway-sc.com.
+QuickWay (悦路供应链) is a Shanghai forwarder that runs international parcel lines for Chinese cross-border sellers, mainly to Europe, including Belgian Post small parcels. 17TRACK, Ship24, Track123 and TrackingMore list it as Quickway, with its site, www.quickway-sc.com.
 
 ## Numbers
 

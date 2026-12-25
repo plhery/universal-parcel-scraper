@@ -2,7 +2,7 @@
 
 Smartcat parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as SMARTCAT.
+AfterShip, Ship24, Track123 and TrackingMore list it as SMARTCAT.
 
 ## Numbers
 

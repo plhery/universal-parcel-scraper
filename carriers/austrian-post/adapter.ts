@@ -147,7 +147,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   // number (sendungsnummer, activeIdentityCode: a EURODIS barcode, or an S10 number for
   // Germany) and keeps Austrian Post's own as originalIdentityCode.
   // A parcel for Germany can carry a second plate from DHL's range: asked for one, the reply can name the parcel by the
-  // other, beside Austrian Post's own 22-digit number. Its scans are the ones ParcelsApp gives for the plate asked, to the
+  // other, beside Austrian Post's own 22-digit number. Its scans are the ones a provider gives for the plate asked, to the
   // second, so the plate binds the reply and stays the parcel's number.
   const secondPlate = JJATA_PLATE.test(number) && JJATA_PLATE.test(own) && /^\d{22}$/.test(clean(parcel.originalIdentityCode, 64));
   if (!secondPlate && ![own, parcel.activeIdentityCode, parcel.originalIdentityCode].some((code) => clean(code, 64) === number)) {

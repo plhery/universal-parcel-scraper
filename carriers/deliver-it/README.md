@@ -2,7 +2,7 @@
 
 Deliver-iT parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip, ParcelsApp, Track123 and TrackingMore list it as DELIVER-IT and Deliver It.
+17TRACK, AfterShip, Track123 and TrackingMore list it as DELIVER-IT and Deliver It.
 
 ## Numbers
 

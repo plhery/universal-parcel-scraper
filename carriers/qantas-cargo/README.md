@@ -2,7 +2,7 @@
 
 Qantas Freight waybills are tracked on its own online tracking.
 
-Qantas Freight is the cargo division of Qantas, based in Sydney, carrying freight in Qantas and Jetstar aircraft and on its own freighters. ParcelsApp lists it as Qantas Airways Cargo and Track123 as 快达航空公司.
+Qantas Freight is the cargo division of Qantas, based in Sydney, carrying freight in Qantas and Jetstar aircraft and on its own freighters. Track123 lists it as 快达航空公司.
 
 ## Numbers
 

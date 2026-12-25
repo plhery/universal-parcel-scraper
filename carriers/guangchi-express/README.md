@@ -4,7 +4,7 @@ GuangChi Express parcels use enabled universal providers. There is no dedicated 
 
 GuangChi Logistics (光驰物流) is a Chinese cross-border forwarder. Its site now shows unrelated content.
 
-ParcelsApp and TrackingMore list it as GCLG and GuangChi Express.
+TrackingMore lists it as GCLG and GuangChi Express.
 
 ## Numbers
 

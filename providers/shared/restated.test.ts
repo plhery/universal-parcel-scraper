@@ -7,7 +7,7 @@ import { classifyEvent } from './result.js';
 import { withScopedWording } from './scoped.js';
 
 const answer = (events: CarrierEvent[], over: Partial<CarrierResult> = {}): CarrierResult => ({
-  tracking_provider: 'ParcelsApp', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:provider',
+  tracking_provider: 'Ship24', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:provider',
   discovered_carrier: 'alibaba-com-logistics', reported_carriers: ['Alibaba.com Logistics'],
   last_status_text: events[0]?.description, events, ...over,
 });
@@ -17,7 +17,7 @@ const generic = (time: string, description: string): CarrierEvent => ({ time, de
 const read = (result: CarrierResult, source: string) => withScopedWording(withOneWording(result, source), source);
 
 describe('withOneWording', () => {
-  it("gives a step of Alibaba.com's feed one wording, whether it comes in Chinese, as a key or in ParcelsApp's English", () => {
+  it("gives a step of Alibaba.com's feed one wording, whether it comes in Chinese, as a key or in a provider's English", () => {
     for (const [relayed, english, stage] of [
       ['下单成功，等待包裹全部到仓', 'Order successful, waiting for all packages to arrive at the warehouse', 'registered'],
       ['揽收异常：经客户同意,更改收派时间', 'Pickup exception: the delivery time has been changed with customer approval.', 'registered'],
@@ -45,7 +45,7 @@ describe('withOneWording', () => {
       ['目的地清关完成', 'Customs clearance at the destination is complete.', 'in_transit'],
     ]) {
       for (const words of [relayed!, english!]) {
-        const own = read(answer([scan('2026-03-05T01:39:00.000Z', words)]), 'ParcelsApp');
+        const own = read(answer([scan('2026-03-05T01:39:00.000Z', words)]), 'Ship24');
         expect(own.events, words).toMatchObject([{ description: english, stage }]);
         expect(own.last_status_text, words).toBe(english);
       }
@@ -57,7 +57,7 @@ describe('withOneWording', () => {
 
   it('leaves one row of a step an answer lists in two wordings', () => {
     const both = read(answer([scan('2026-03-05T08:40:00.000Z', '清关开始'), scan('2026-03-05T08:40:00.000Z', 'Customs clearance begins'),
-      scan('2026-03-04T08:08:06.000Z', 'CENTER_CHECK_WEIGHT'), scan('2026-03-04T08:08:00.000Z', 'Center check weight')]), 'ParcelsApp');
+      scan('2026-03-04T08:08:06.000Z', 'CENTER_CHECK_WEIGHT'), scan('2026-03-04T08:08:00.000Z', 'Center check weight')]), 'Ship24');
     expect(withoutRepeatedScans(withoutMinuteCopies(both)).events?.map(({ time, description }) => [time, description])).toEqual([
       ['2026-03-05T08:40:00.000Z', 'Customs clearance begins'], ['2026-03-04T08:08:06.000Z', 'Center check weight']]);
   });
@@ -65,13 +65,13 @@ describe('withOneWording', () => {
   it("keeps two steps apart, a stage 17TRACK's own code gives, and other carriers' words", () => {
     // "Center dispatch" comes hours before the key CENTER_DISPATCH, and a key can share its minute with another step.
     const steps = answer([scan('2026-03-04T12:22:00.000Z', 'CENTER_DISPATCH'), scan('2026-03-04T09:46:00.000Z', 'Center dispatch')]);
-    expect(withOneWording(steps, 'ParcelsApp').events?.map((event) => event.description)).toEqual(['Dispatched from the center', 'Center dispatch']);
+    expect(withOneWording(steps, 'Ship24').events?.map((event) => event.description)).toEqual(['Dispatched from the center', 'Center dispatch']);
     const released = answer([{ ...generic('2026-03-05T08:40:00.000Z', '目的地清关完成'), stage: 'in_transit', provider_code: 'InTransit_CustomsReleased' }]);
     expect(withOneWording(released, '17TRACK').events).toMatchObject([{ description: 'Customs clearance at the destination is complete.',
       stage: 'in_transit', stage_source: 'carrier_map' }]);
     const other = answer([scan('2026-03-05T08:40:00.000Z', '清关开始')], { discovered_carrier: 'aliexpress', reported_carriers: ['Cainiao'] });
-    expect(withOneWording(other, 'ParcelsApp')).toBe(other);
+    expect(withOneWording(other, 'Ship24')).toBe(other);
     const lastMile = answer([{ ...scan('2026-03-05T08:40:00.000Z', '清关开始'), reporting_carrier: 'Chronopost' }]);
-    expect(withOneWording(lastMile, 'ParcelsApp')).toBe(lastMile);
+    expect(withOneWording(lastMile, 'Ship24')).toBe(lastMile);
   });
 });

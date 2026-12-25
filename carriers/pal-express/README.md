@@ -2,7 +2,7 @@
 
 PAL Express parcels use enabled universal providers. There is no dedicated adapter.
 
-PAL Express is a Hong Kong express company that sends parcels through postal channels to more than 120 countries and also handles cargo and courier shipments. 17TRACK, ParcelsApp and Track123 list it as PAL Express, with its site, www.palexpress.com.hk, and Ship24 lists it under the same name.
+PAL Express is a Hong Kong express company that sends parcels through postal channels to more than 120 countries and also handles cargo and courier shipments. 17TRACK and Track123 list it as PAL Express, with its site, www.palexpress.com.hk, and Ship24 lists it under the same name.
 
 ## Numbers
 

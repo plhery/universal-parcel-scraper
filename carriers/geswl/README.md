@@ -3,7 +3,7 @@
 GESWL Express parcels use enabled universal providers. There is no dedicated adapter.
 
 GESWL Express (上海翼速国际物流有限公司) is a Shanghai forwarder founded in 1997 that ships from China to Japan,
-where Japanese carriers deliver. ParcelsApp and 17TRACK list it as ZCE.
+where Japanese carriers deliver. 17TRACK lists it as ZCE.
 
 ## Numbers
 

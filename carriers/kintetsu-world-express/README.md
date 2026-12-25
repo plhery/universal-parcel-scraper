@@ -2,7 +2,7 @@
 
 Kintetsu World Express parcels use enabled universal providers. There is no dedicated adapter.
 
-Kintetsu World Express (KWE) is a Tokyo-based freight forwarder of the Kintetsu group, moving air and sea freight and running logistics through offices in Asia, Europe, the Middle East and the Americas. 17TRACK, AfterShip, ParcelsApp, Ship24 and TrackingMore list it as Kintetsu World Express or KWE Global, with its site, www.kwe.com.
+Kintetsu World Express (KWE) is a Tokyo-based freight forwarder of the Kintetsu group, moving air and sea freight and running logistics through offices in Asia, Europe, the Middle East and the Americas. 17TRACK, AfterShip, Ship24 and TrackingMore list it as Kintetsu World Express or KWE Global, with its site, www.kwe.com.
 
 ## Numbers
 

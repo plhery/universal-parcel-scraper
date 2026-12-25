@@ -2,7 +2,7 @@
 
 Nippon Cargo Airlines parcels use enabled universal providers. There is no dedicated adapter.
 
-Nippon Cargo Airlines is the Japanese all-cargo airline of the NYK group, based at Narita, flying Boeing 747 freighters. ParcelsApp lists it as Nippon Cargo Airlines and Track123 as 日本货运航空公司, with its site, www.nca.aero.
+Nippon Cargo Airlines is the Japanese all-cargo airline of the NYK group, based at Narita, flying Boeing 747 freighters. Track123 lists it as 日本货运航空公司, with its site, www.nca.aero.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Skyway Airlines parcels use enabled universal providers. There is no dedicated adapter.
 
-Skyway Airlines is a Philippine cargo airline with offices at Manila's airport and at Clark. ParcelsApp lists it as Skyway Airlines, with its site, www.skywayair.ph.
+Skyway Airlines is a Philippine cargo airline with offices at Manila's airport and at Clark.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 ViaEurope parcels use enabled universal providers. There is no dedicated adapter.
 
-ViaEurope moves e-commerce parcels bound for Europe through its e-HUBs, with pick-up, customs clearance, line-haul trucking and last-mile delivery; it is based at Schiphol near Amsterdam, with offices in Berlin and Shenzhen. AfterShip, ParcelsApp and Ship24 list it as ViaEurope, with its site, www.viaeurope.com.
+ViaEurope moves e-commerce parcels bound for Europe through its e-HUBs, with pick-up, customs clearance, line-haul trucking and last-mile delivery; it is based at Schiphol near Amsterdam, with offices in Berlin and Shenzhen. AfterShip and Ship24 list it as ViaEurope, with its site, www.viaeurope.com.
 
 ## Numbers
 

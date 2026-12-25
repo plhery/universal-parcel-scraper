@@ -7,7 +7,6 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CyprusPostTracker } from './adapter.js';
 import { CYPRUS_POST_LOOKUP, CYPRUS_POST_ORIGIN, CYPRUS_POST_RESULTS, parseCyprusPost, parseCyprusPostForm } from './parser.js';
-import { cyprusPostAbroadZone } from './clock.js';
 import { cyprusPostScanStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -354,20 +353,6 @@ describe('Cyprus Post tracking adapter', () => {
     expect(recognitionAskedCarriers(KNOWN)[0]).toBe('cyprus-post');
     expect(recognitionAskedCarriers('ZZ000000015CY')).not.toContain('cyprus-post');
     expect(recognitionAskedCarriers('RR000000014DE')).not.toContain('cyprus-post');
-  });
-});
-
-describe('Cyprus Post clock abroad', () => {
-  it("places a relayed row abroad on its country's clock, or its office's town's in a country of several", () => {
-    expect(cyprusPostAbroadZone('United States of America (the), ISC LOS ANGELES CA (USPS)')).toBe('America/Los_Angeles');
-    expect(cyprusPostAbroadZone('ISC NEW YORK NY (USPS), United States')).toBe('America/New_York');
-    expect(cyprusPostAbroadZone('Netherlands (the), EXAMPLE OFFICE')).toBe('Europe/Amsterdam');
-    expect(cyprusPostAbroadZone('Tanzania, the United Republic of, EXAMPLE OFFICE')).toBe('Africa/Dar_es_Salaam');
-    expect(cyprusPostAbroadZone('United States')).toBeNull();
-    expect(cyprusPostAbroadZone('United States of America (the), EXAMPLE')).toBeNull();
-    for (const location of ['LARNAKA O/E AIR, Cyprus', 'Cyprus, EXAMPLE B.O.7', 'EXAMPLE OFFICE', '']) {
-      expect(cyprusPostAbroadZone(location), location).toBeUndefined();
-    }
   });
 });
 

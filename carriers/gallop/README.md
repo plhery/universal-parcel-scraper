@@ -2,7 +2,7 @@
 
 Gallop parcels use enabled universal providers. There is no dedicated adapter.
 
-Gallop is a Kazakh courier delivering Kaspi.kz marketplace orders across Kazakhstan. ParcelsApp lists it as Gallop, with its site, gallop.kz.
+Gallop is a Kazakh courier delivering Kaspi.kz marketplace orders across Kazakhstan.
 
 ## Numbers
 

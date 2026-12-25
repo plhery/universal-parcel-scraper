@@ -14,7 +14,7 @@ const BOOKED = /^(?:[^:]{1,120}: )?(?:shipment is )?scheduled to ?[[<]?(\d{4})-(
 // Day first: DPD's estimate, "Your parcel is estimated to be delivered on: Wednesday, 20.05.2026", and the day a recipient
 // asked DHL for, "The preferred day delivery on 20.05.2026 was ordered by Recipient..".
 const DAY_FIRST = /^your parcel is estimated to be delivered on: ?(?:[a-z]+, ?)?(\d{2})\.(\d{2})\.(\d{4})\.?$|\bpreferred day delivery on (\d{2})\.(\d{2})\.(\d{4}) was ordered by\b/i;
-// Month first: GEODIS's day as ParcelsApp writes it, "Scheduled delivery. Estimated delivery date: 05/20/2026" and "On
+// Month first: GEODIS's day as a provider writes it, "Scheduled delivery. Estimated delivery date: 05/20/2026" and "On
 // delivery. Scheduled delivery date: 05/20/2026".
 const MONTH_FIRST = /^(?:scheduled delivery\. estimated|on delivery\. scheduled) delivery date: (\d{2})\/(\d{2})\/(\d{4})\.?$/i;
 // SpeedX's, at the end of the attempt it follows: "… Redelivery is Scheduled on May 20, 2026"; FedEx's, "Delivery option

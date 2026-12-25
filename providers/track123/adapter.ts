@@ -82,8 +82,8 @@ function labelledAs(raw: Readonly<Record<string, unknown>>, zone: string): boole
 
 /**
  * The clock of a courier's scan where Track123's label is not the courier's: a zone, or null to keep the wall clock
- * alone; undefined keeps the label. Track123 labels Correos Spain's scans +08:00 too, with no place, where 17TRACK and
- * ParcelsApp show the same wall clocks on Madrid's: they are read as Correos's adapter reads them
+ * alone; undefined keeps the label. Track123 labels Correos Spain's scans +08:00 too, with no place, where 17TRACK
+ * shows the same wall clocks on Madrid's: they are read as Correos's adapter reads them
  * (carriers/correos-spain/clock.ts), the origin post's on an item from abroad on that post's clock.
  */
 function homeZone(code: string, number: string, raw: Readonly<Record<string, unknown>>): string | null | undefined {
@@ -182,7 +182,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
   const wallClocks = mislabelled(code, shipment.localDetails);
   const abroad = code === 'china-post' ? chinaPostAbroad(shipment.localDetails) : new Map<number, Abroad>();
   const events: CarrierEvent[] = [];
-  // DPD's steps without a date have no place among its dated rows, so they are counted, as ParcelsApp's copies are.
+  // DPD's steps without a date have no place among its dated rows, so they are counted.
   const undatedSteps = new Set(shipment.localDetails.filter((raw) =>
     isRecord(raw) && typeof raw.eventTime === 'string' && undatedDpdStep(code, raw.eventTime.replace(' ', 'T'))));
   if (undatedSteps.size === shipment.localDetails.length) undatedSteps.clear();
@@ -207,8 +207,8 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     const event = localEvent(offset ? wall + offset : wall, text(raw.eventDetail) || text(raw.desc));
     if (!event) continue;
     // China Post words its labels in Chinese only: they show in English where it is known, staged as the Chinese was,
-    // with the place left to the location, or taken from the label's 【】 where none is given, as 17TRACK's and
-    // ParcelsApp's copies of them are.
+    // with the place left to the location, or taken from the label's 【】 where none is given, as 17TRACK's
+    // copies of them are.
     const label = event.description ?? '';
     const english = code === 'china-post' && /\p{Script=Han}/u.test(label) ? chinaPostEnglish(label) : undefined;
     const location = place(raw.address) || (english ? place(chinaPostLabelPlace(label) ?? '') : '');

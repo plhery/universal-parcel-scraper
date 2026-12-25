@@ -2,7 +2,7 @@
 
 EVA Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-EVA Air Cargo is the freight division of EVA Airways, the Taiwanese airline, carrying cargo on its passenger and freighter flights. ParcelsApp lists it as EVA Airways Cargo and Track123 as 台湾长荣航空, with its site, www.brcargo.com.
+EVA Air Cargo is the freight division of EVA Airways, the Taiwanese airline, carrying cargo on its passenger and freighter flights. Track123 lists it as 台湾长荣航空, with its site, www.brcargo.com.
 
 ## Numbers
 

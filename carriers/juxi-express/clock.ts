@@ -20,7 +20,7 @@ const OWN_MILESTONES = new Set([
 ].map(WORDING_KEY));
 
 // A flight's schedule, which Juxi files under the airport's codes, the destination's included, on Beijing's clock:
-// on Toronto's, an estimated arrival came hours after the check that first returned it. ParcelsApp's Spanish too.
+// on Toronto's, an estimated arrival came hours after the check that first returned it. A provider's Spanish too.
 const SCHEDULE = /^(?:estimated time of (?:arrival|departure)|hora estimada de (?:llegada|salida))/i;
 
 // The Chinese copy Juxi writes after a row it keys in itself: "Out for Delivery(中文:Out for Delivery)".
@@ -49,7 +49,7 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
 
 /**
  * The clock of a scan abroad that Juxi Express relays from the carrier delivering the parcel. Juxi
- * gives it at the facility's wall clock, and 17TRACK and ParcelsApp put Beijing's clock on it: a copy
+ * gives it at the facility's wall clock, and 17TRACK puts Beijing's clock on it: a copy
  * of USPS's departure from a Chicago distribution center came ten hours before USPS's own acceptance
  * there, and on Chicago's clock 21 minutes before USPS's departure. Delivery rounds in Britain,
  * France and Florida came at night on Beijing's clock, and in the morning on their place's.

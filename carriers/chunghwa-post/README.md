@@ -66,8 +66,7 @@ Both rows name the destination country.
 A cancelled export (出口國際郵件交寄註銷) is an exception: the item goes back to its sender, who
 posted it at the office where the tracker then delivers it. The moves and the round at Chunghwa
 Post's branches after it are the return under way, and their delivery is the item returned. A
-fresh posting, an export or a scan abroad after it ends that reading. ParcelsApp's relayed copy is
-read the same way, until a fresh posting or an export.
+fresh posting, an export or a scan abroad after it ends that reading.
 
 ## Numbers
 
@@ -101,11 +100,11 @@ notes say thirteen posts, the United States', the United Kingdom's and France's 
 no longer give online tracking of registered letters.
 A return to the sender after an unsuccessful delivery abroad shows only in that scan's follow-up.
 Most scans abroad have no instant, so an item that has left Taiwan often has a wall clock as its last update.
-ParcelsApp relays a scan as the office and the status in one label, with the follow-up column
-after them when it is empty. The status is read by this map and the office becomes the place; a
-label with a follow-up in words stays unread, since the follow-up can send the item elsewhere.
-No cheap HTTP recognition is declared. Changed image geometry remains a challenge.
-OCR can still misread a digit; the server's verification verdict remains authoritative.
+A provider can relay a scan as the office and the status in one label, with the follow-up column
+after them when it is empty. The map reads the status; a label with a follow-up in words stays
+unread, since the follow-up can send the item elsewhere. No cheap HTTP recognition is declared.
+Changed image geometry remains a challenge. OCR can still misread a digit; the server's verification
+verdict remains authoritative.
 
 ## Testing
 

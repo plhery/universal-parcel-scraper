@@ -2,7 +2,7 @@
 
 Cargojet parcels use enabled universal providers. There is no dedicated adapter.
 
-Cargojet is a cargo airline based in Mississauga, Ontario, that flies a domestic overnight network across Canada and international routes. ParcelsApp lists it as Cargojet Airways, with its site, cargojet.com.
+Cargojet is a cargo airline based in Mississauga, Ontario, that flies a domestic overnight network across Canada and international routes.
 
 ## Numbers
 

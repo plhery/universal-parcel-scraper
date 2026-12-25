@@ -2,7 +2,7 @@
 
 TD Express parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24, Track123 and TrackingMore list it as TD Express (Topdser) and TD Express.
+Ship24, Track123 and TrackingMore list it as TD Express (Topdser) and TD Express.
 
 ## Numbers
 

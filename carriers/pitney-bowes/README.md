@@ -36,8 +36,7 @@ tracking page makes.
   processed at Interpost" on UTC, an hour before it in British summer time, and "Interpost
   handed item over to postal company" on a fixed UTC+2, two hours after Interpost's processing
   in winter too; Central European time put it an hour after the hub's scan in winter. They are
-  dated on those clocks, with `time_zone_basis` `carrier`. ParcelsApp reads its copies of them
-  on the same clocks ([clock.ts](clock.ts)).
+  dated on those clocks, with `time_zone_basis` `carrier`.
 - Some partners' scans come twice: once with the place, on its clock, and once in capitals
   without the place, a whole number of hours away (UTC in the scans seen). The copy without the
   place is dropped, as is a scan repeated whole. A relayed place's `XX` for a missing region
@@ -57,8 +56,8 @@ tracking page makes.
   stored with the country, or a clearance stored under its code, keeps its stored row.
 - Aggregators relay the hub's steps, and Interpost's request for the final-mile label at the
   hub's processing scan. The universal providers' shared rules stage them as this map does.
-  ParcelsApp heads Interpost's clearance with the status code ("B2C Clearance 4."); the shared
-  rules show the caption alone.
+  One can head Interpost's clearance with the status code ("B2C Clearance 4."); the shared rules
+  show the caption alone.
 - The summary's `Delivered` settles a delivery. Its other statuses stand in only when no scan
   has a stage: a reply has marked a parcel its addressee collected as `DeliveryException`.
 - Relayed scans link to the onward carrier's page through a URL that carries an access key and

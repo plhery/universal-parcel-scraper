@@ -346,7 +346,7 @@ const HUAHAN = 190003;
  * on Beijing's clock, to the second, and relays the destination's rows at their wall clocks under
  * the same +08:00: so read, an arrival at a Paris airport came seven hours early, before the customs
  * scans that follow it. A row placed outside China and Hong Kong keeps its wall clock, as FIRST
- * LINE's adapter and ParcelsApp's copy keep it; the line's own rows keep 17TRACK's reading.
+ * LINE's adapter keeps it; the line's own rows keep 17TRACK's reading.
  */
 const FIRST_LINE = 191047;
 
@@ -481,7 +481,7 @@ function koreaPostAbroadZone(location: string, bound: string | null): Placed | n
 
 /**
  * BRT's page gives its "FOR DELIVERY" round a date and no time, and 17TRACK's carrier 199997
- * shows it at midnight with an offset of its own: it keeps its day, as ParcelsApp's copy does.
+ * shows it at midnight with an offset of its own: it keeps its day.
  */
 const BRT = 199997;
 const BRT_ROUND = /^for\s+delivery$/i;
@@ -817,7 +817,7 @@ const XDP = 100167;
 const XDP_SCAN = /^[A-Z][A-Z0-9 /&-]{0,39}, (.+)$/;
 
 /**
- * An XDP scan as ParcelsApp gives it, so the two copies of a scan meet: its description, or
+ * An XDP scan as other providers give it, so two copies of a scan meet: its description, or
  * its type where XDP writes "--" for none.
  */
 function xdpRelayedWording(description: string): string {
@@ -1217,8 +1217,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     // China Post's copies of the destination post's own scans keep that post's wall clock, as China Post's adapter
     // reads them, and 17TRACK labels them with China's offset: Correos's arrival at its exchange office at 09:25
     // Madrid time showed in China Post's leg at 09:25 +08:00, seven hours before Correos's own row of it.
-    // Its copies of Russian Post's scans name no office: they take the clock most of Russia keeps, Moscow's, at whose
-    // digits ParcelsApp gives Russian Post's own rows. Read on China's, a customs scan came five hours before ParcelsApp's.
+    // Its copies of Russian Post's scans name no office: they take the clock most of Russia keeps, Moscow's. Read
+    // on China's, a customs scan came five hours early.
     // Bound for another country of several clocks, they keep their wall clock: Correios's hold at customs in Curitiba
     // showed at its Brasília digits under +08:00, eleven hours before Correios's own row of it. The US's stay on
     // 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock, and Argentina's are on UTC.

@@ -42,7 +42,7 @@ const OWN_OFFSET = '+08:00';
 // delivery carrier that follows it, or after the lookup that first found it. Its post line's airline
 // legs and clearances, which it states +08:00 on other waybills, come without an offset on some: read
 // on the destination's clock, the arrival in the destination country came six hours after the lookup
-// that found it, and 17TRACK's and ParcelsApp's copies have the instants of their digits on China's.
+// that found it, and 17TRACK's copies have the instants of their digits on China's.
 // Its import clearance read on Oslo's clock came seven hours after 17TRACK's copy. Its arrival in the
 // destination country and the cargo terminal's notice after it, which follow scans stated +08:00, came
 // five and six hours after the lookups that found them when read on Germany's clock. So did its import

@@ -2,7 +2,7 @@
 
 AFCOM Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-AFCOM Cargo is an international cargo airline from Chennai, run by AFCOM Holdings. ParcelsApp lists it as AFCOM Cargo, with its site, afcomcargo.com.
+AFCOM Cargo is an international cargo airline from Chennai, run by AFCOM Holdings.
 
 ## Numbers
 

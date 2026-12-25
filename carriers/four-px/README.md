@@ -89,9 +89,8 @@ a driver given the parcel is not a round yet, and the parcel back at the station
 attempt, unless the driver's attempt before it says so already. 4PX's "Shipment picked up" (`FPX_C_SPLS`) is its pickup from the seller, an
 acceptance; listed after its facility sent the parcel on to the partner ("Depart from facility
 to service provider"), it is the partner collecting the parcel there, so it reads as transit.
-ParcelsApp relays that collection as "Pickup completed" and "Shipment picked", and the order
-waiting for 4PX's driver as "Waiting for pick up"; rules scoped to 4PX and ParcelsApp read them
-as transit and as registered, since elsewhere the same words can be the recipient's pickup.
+A provider can relay that collection as "Pickup completed" or "Shipment picked"; rules scoped to 4PX
+read both as transit, since elsewhere the same words can be the recipient's pickup.
 4PX's "Return to customers." (`FPX_C_BTC`) hands the parcel back to the sender at the
 origin, a return. Notices that move nothing, such as NZ Post's customs data processed
 (`FPX_I_DRR`) or a partner's placeholder relayed without a code, get no stage, so the scan

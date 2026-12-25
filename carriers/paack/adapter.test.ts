@@ -6,7 +6,6 @@ import { normalizeStatusWording, statusGapNote } from '../../core/status/statusM
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { viewerText } from '../../testing/viewerText.js';
-import { carrierScan } from '../../providers/shared/scans.js';
 import {
   adapter,
   PaackTracker,
@@ -299,18 +298,18 @@ describe('Paack status vocabulary', () => {
 
   it('gives the labels an aggregator relays the stage and wording of the direct lookup', () => {
     // Paack's English page labels for manifested, scannedAtOrigin, inDelivery and delivered.
-    expect(carrierScan('paack', 'Order details received'))
+    expect(paackScan('Order details received'))
       .toEqual({ stage: 'registered', wording: 'Shipment registered' });
-    expect(carrierScan('paack', 'In Paack’s distribution centre'))
+    expect(paackScan('In Paack’s distribution centre'))
       .toEqual({ stage: 'accepted', wording: 'Shipment accepted' });
     expect(paackScan("In Paack's distribution centre")).toEqual(paackScan('In Paack’s distribution centre'));
     expect(paackScan('Out for delivery')).toEqual({ stage: 'out_for_delivery', wording: 'Out for delivery' });
     expect(paackScan('Delivered')).toEqual({ stage: 'delivered', wording: 'Delivered' });
-    // ParcelsApp's words for driverAssigned and inProgress.
+    // A provider's words for driverAssigned and inProgress.
     expect(paackScan('Driver assigned')).toEqual({ stage: 'out_for_delivery', wording: 'Courier assigned' });
     expect(paackScan('In progress')).toEqual({ stage: 'in_transit', wording: 'In transit' });
     // The French labels of a French lookup, with or without their accents.
-    expect(carrierScan('paack', 'Détails de la commande reçus')).toEqual({ stage: 'registered', wording: 'Shipment registered' });
+    expect(paackScan('Détails de la commande reçus')).toEqual({ stage: 'registered', wording: 'Shipment registered' });
     expect(paackScan('Dans le centre de distribution de Paack')).toEqual({ stage: 'accepted', wording: 'Shipment accepted' });
     expect(paackScan('Conducteur assigné')).toEqual({ stage: 'out_for_delivery', wording: 'Courier assigned' });
     expect(paackScan('Conducteur assigne')).toEqual(paackScan('Conducteur assigné'));

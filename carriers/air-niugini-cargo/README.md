@@ -2,7 +2,7 @@
 
 Air Niugini Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Niugini Cargo is the freight service of Air Niugini, Papua New Guinea's national airline, carrying domestic and international air cargo. ParcelsApp and Track123 list it as Air Niugini Cargo or 新几内亚航空, with its site, www.airniugini.com.pg.
+Air Niugini Cargo is the freight service of Air Niugini, Papua New Guinea's national airline, carrying domestic and international air cargo. Track123 lists it as Air Niugini Cargo or 新几内亚航空, with its site, www.airniugini.com.pg.
 
 ## Numbers
 

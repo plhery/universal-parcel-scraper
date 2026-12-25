@@ -2,7 +2,7 @@
 
 Air Premia Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Premia Cargo is the freight service of Air Premia, a South Korean airline, carrying cargo on its flights. ParcelsApp and Track123 list it as Air Premia Cargo, with its site, www.airpremia.com.
+Air Premia Cargo is the freight service of Air Premia, a South Korean airline, carrying cargo on its flights. Track123 lists it as Air Premia Cargo, with its site, www.airpremia.com.
 
 ## Numbers
 

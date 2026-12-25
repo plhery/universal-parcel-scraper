@@ -2,7 +2,7 @@
 
 WEC Lines parcels use enabled universal providers. There is no dedicated adapter.
 
-WEC Lines is a container shipping line based in Rotterdam, connecting North-West Europe and the UK with the Iberian Peninsula, North Africa, the Red Sea and North-East Africa on deep-sea, short-sea and inland services. ParcelsApp lists it as WEC Lines, with its track and trace page.
+WEC Lines is a container shipping line based in Rotterdam, connecting North-West Europe and the UK with the Iberian Peninsula, North Africa, the Red Sea and North-East Africa on deep-sea, short-sea and inland services.
 
 ## Numbers
 

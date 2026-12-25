@@ -2,7 +2,7 @@
 
 HST Groep parcels use enabled universal providers. There is no dedicated adapter.
 
-HST Groep is a transport company in Enschede carrying parcels and pallets by road across the Benelux, Germany and Scandinavia, with sea and air freight, warehousing and e-fulfilment. ParcelsApp lists it as HST Online, with its customer portal on hstonline.nl.
+HST Groep is a transport company in Enschede carrying parcels and pallets by road across the Benelux, Germany and Scandinavia, with sea and air freight, warehousing and e-fulfilment. Its customer portal is on hstonline.nl.
 
 ## Numbers
 

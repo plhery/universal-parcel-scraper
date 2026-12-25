@@ -169,7 +169,7 @@ describe('plainWords', () => {
     // Letters wrong or cut off.
     ['Cleanrance agency picked', 'Collected by the customs agent'],
     ['ustoms Clearance in Progress', 'Customs clearance in progress'],
-    // JD's sentences without the places ParcelsApp cuts, and its masked telephones.
+    // JD's sentences without the places a provider cuts, and its masked telephones.
     ['您的快件已离开的路上', '您的快件已离开'],
     ['您的生鲜快件已离开的路上', '您的生鲜快件已离开'],
     ['您的快件已送达至', '您的快件已送达'],

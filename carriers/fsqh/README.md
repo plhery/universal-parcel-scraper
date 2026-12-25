@@ -6,9 +6,9 @@ lines to the United States and Europe, and from its warehouse in the United Stat
 ## How it works
 
 Foshan Qianhe's own tenant of the Hualei (华磊) platform answers at
-`www.fsqh.hailei2018.com:8082`, over plain HTTP, the tracker its listings on ParcelsApp,
-TrackingMore and Track123 name. The adapter is the platform's ([hualei.ts](../gzyl/hualei.ts))
-with this carrier's host, clocks and status map:
+`www.fsqh.hailei2018.com:8082`, over plain HTTP, the tracker its listings on TrackingMore and
+Track123 name. The adapter is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this carrier's
+host, clocks and status map:
 
 1. `direct`: one GET to `selectTrack.htm?documentCode=<number>`, then, when the interface holds no
    row for the number, one POST of the same `documentCode` to `trackIndex.htm`, which settles

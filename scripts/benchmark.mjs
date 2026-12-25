@@ -5,8 +5,8 @@
  *   node scripts/benchmark.mjs merge <results.jsonl>
  *   node scripts/benchmark.mjs routing [--check]
  *
- * `probe` asks every source for every number of benchmark/carriers.json through
- * coverage-probe.run.ts, then merges the answers into benchmark/results.jsonl.
+ * `probe` asks every source the library has for every number of benchmark/carriers.json
+ * through coverage-probe.run.ts, then merges the answers into benchmark/results.jsonl.
  * `--carriers` and `--sources` narrow it; `--unrun` asks only the sources with no
  * stored answer for a number, `--retry` also those whose stored answer is an error
  * or a challenge. The lookups land in a file under the system's temporary
@@ -28,7 +28,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { benchmarkReferences, BENCHMARK_NOTE, cellText, COMPARED, FORGOTTEN, grade, INCONCLUSIVE, keyOf, loadBenchmark, readResults, SOURCES } from './benchmark-data.mjs';
+import { ASKED, benchmarkReferences, BENCHMARK_NOTE, cellText, COMPARED, FORGOTTEN, grade, INCONCLUSIVE, keyOf, loadBenchmark, readResults, SOURCES } from './benchmark-data.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const resultsPath = path.join(root, 'benchmark', 'results.jsonl');
@@ -97,9 +97,9 @@ function routing(check) {
 }
 
 function probe() {
-  const carriers = option('carriers'), sources = option('sources') ?? SOURCES;
-  const unknown = sources.filter((source) => !SOURCES.includes(source));
-  if (unknown.length) throw new Error(`Unknown source ${unknown.join(', ')}; use ${SOURCES.join(', ')}`);
+  const carriers = option('carriers'), sources = option('sources') ?? ASKED;
+  const unknown = sources.filter((source) => !ASKED.includes(source));
+  if (unknown.length) throw new Error(`Unknown source ${unknown.join(', ')}; use ${ASKED.join(', ')}`);
   const pending = (number, source) => {
     const answer = number.answers[source];
     if (args.includes('--retry')) return !answer || INCONCLUSIVE.has(answer.outcome);

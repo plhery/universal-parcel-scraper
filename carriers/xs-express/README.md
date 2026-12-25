@@ -34,9 +34,8 @@ order without scans too.
   place the same way (`Parcel received at`). The partner writes most rows twice, once after its
   kind of event (`InTransit, `), which goes, so the two are one row, as at
   [SZST](../szst/README.md).
-- ParcelsApp names the carrier XD Express, the name of a Melbourne courier, under this carrier's
-  own slug; it reads the rows as this carrier's, on the same clocks
-  ([parcelsapp](../../providers/parcelsapp/README.md)).
+- A provider can name the carrier XD Express, the name of a Melbourne courier, for this carrier's
+  parcels.
 - Some records are scripts: all their rows, the delivery among them, were written in one second and
   span days. The two public ones have the same steps, most of them at the same intervals to the
   second. Such a record shows no scan; its rows are given as planned steps. Rows written together

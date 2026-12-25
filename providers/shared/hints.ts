@@ -101,7 +101,7 @@ const NAME_CHECKED_RULES: ReadonlySet<string> = new Set(['fedex-1']);
  * input before any request. Providers name FedEx for 18-digit SSCCs that
  * shippers print, which FedEx's tracker does not know. 17TRACK's "uda
  * International" entry stands for Yunda, whose domestic feed refuses its
- * international identifiers. ParcelsApp names Boxtal, whose copy of the scans
+ * international identifiers. A provider names Boxtal, whose copy of the scans
  * it shows, beside the carrier that numbered the parcel, while Boxtal's own
  * tracker takes its booking references alone.
  */
@@ -185,7 +185,7 @@ export function universalCarrierHints(raw: unknown[], trackingNumber?: string): 
       ?? countryBrandCarrierForNumber(name, trackingNumber, leg) : undefined);
     const partner = named && trackingNumber ? partnerNumberOwner(named, trackingNumber) : undefined;
     // A brand's network none of whose rules fits the number names the network of the
-    // brand the number points to: ParcelsApp files DPD UK's depot numbers under DPD France.
+    // brand the number points to: a provider files DPD UK's depot numbers under DPD France.
     const fits = own !== undefined && trackingNumber !== undefined
       && (fitting.includes(own) || NAMED_NUMBERS[own]?.(trackingNumber) === true);
     const brand = own ? carrierBrand(own) : undefined;

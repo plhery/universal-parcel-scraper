@@ -62,7 +62,7 @@ export interface ObservedCoverage {
 }
 
 /** The providers every carrier's comparison reference states, COVERAGE.md's columns. */
-export const COVERAGE_SOURCES: readonly UniversalSource[] = ['Ship24', 'ParcelsApp', '17TRACK', 'Postal Ninja', 'UPU'];
+export const COVERAGE_SOURCES: readonly UniversalSource[] = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'];
 /** Those, Track123 and Ordertracker: references name them only for the carriers they are asked about. */
 const GRADED_SOURCES: readonly UniversalSource[] = [...COVERAGE_SOURCES, 'Track123', 'Ordertracker'];
 const ANSWERS = new Set<string>(['history', 'no_history', 'summary_only', 'undated', 'sign_in', 'postcode_prompt',

@@ -27,7 +27,6 @@ import { loadNumberCorpusFiles } from '../core/testing/corpus.js';
 import { TrawlClient } from '../core/transport/trawl.js';
 import type { CarrierId } from '../generated/catalog.js';
 import { REGISTRY } from '../generated/registry.js';
-import { adapter as parcelsApp } from '../providers/parcelsapp/adapter.js';
 import { adapter as postalNinja } from '../providers/postal-ninja/adapter.js';
 import { adapter as seventeenTrack } from '../providers/seventeentrack/adapter.js';
 import { adapter as ship24 } from '../providers/ship24/adapter.js';
@@ -1853,7 +1852,7 @@ const SUBJECTS: Readonly<Record<string, Subject>> = {
   ...Object.fromEntries(Object.entries(REGISTRY.factories).map(([id, factory]) => [id, { factory, inputs: () =>
     [...new Set([id, ...Object.entries(REGISTRY.carriers).filter(([, adapter]) => adapter === id).map(([carrier]) => carrier)])]
       .flatMap(carrierInputs) }])),
-  ...Object.fromEntries(Object.entries({ Ship24: ship24, ParcelsApp: parcelsApp, 'Postal Ninja': postalNinja, '17TRACK': seventeenTrack, UPU: upu })
+  ...Object.fromEntries(Object.entries({ Ship24: ship24, 'Postal Ninja': postalNinja, '17TRACK': seventeenTrack, UPU: upu })
     .map(([source, factory]) => [source, { factory, inputs: () => ['swiss-post', 'ups'].flatMap(carrierInputs).map(({ number }) => ({ number })) }])),
 };
 

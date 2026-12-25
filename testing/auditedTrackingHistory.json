@@ -544,12 +544,12 @@
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Colis en préparation chez l'expéditeur",
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Prise en charge de votre colis sur notre site logistique de [location].",
     "expected": "in_transit"
   },
@@ -604,127 +604,127 @@
     "expected": "customs"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Shipment information received",
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "En route to DHL eCommerce distribution center or awaiting processing",
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "The international shipment has been processed in the parcel center of origin",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Processed",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Sorted",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Label created",
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "En route",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "The international shipment has been processed in the export parcel center",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "The shipment has been processed in the parcel center of origin",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "The instruction data for this shipment have been provided by the sender to DHL electronically",
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Package received at DHL eCommerce distribution center",
     "expected": "accepted"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Pick-up was successful.",
     "expected": "accepted"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "The shipment has been processed in the destination parcel center",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Clearance processing completed - Import",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Loaded to movement / tour vehicle",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Processing completed at origin",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Departed from local distribution center",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "PENDIENTE DE ENTREGAR A TIPSA",
     "expected": "registered"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "TRANSITO",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "LEIDO EN DESTINO",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "LECTURA EN AGENCIA DESTINO [location]",
     "expected": "in_transit"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "REPARTO",
     "expected": "out_for_delivery"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "Ausente",
     "expected": "failed_attempt"
   },
   {
-    "provider": "ParcelsApp",
+    "provider": "relayed",
     "description": "ENTREGADO",
     "expected": "delivered"
   }

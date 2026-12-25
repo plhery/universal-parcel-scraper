@@ -2,7 +2,7 @@
 
 Nesparcel parcels use enabled universal providers. There is no dedicated adapter.
 
-Nesparcel is a Dutch logistics company that distributes large and long parcels in the Netherlands and Belgium with its own fleet, and also ships regular parcels through partner carriers and runs warehousing and fulfilment. ParcelsApp lists it as Nesparcel, with its site, nesparcel.nl.
+Nesparcel is a Dutch logistics company that distributes large and long parcels in the Netherlands and Belgium with its own fleet, and also ships regular parcels through partner carriers and runs warehousing and fulfilment.
 
 ## Numbers
 

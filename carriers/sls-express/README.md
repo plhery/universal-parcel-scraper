@@ -2,7 +2,7 @@
 
 SLS Express parcels use enabled universal providers. There is no dedicated adapter.
 
-SLS Express is a last-mile courier for online shops across Saudi Arabia, with first-mile pickup, returns, payment on delivery and digital lockers; its customer service answers at salasa.co. ParcelsApp lists it as SLS Express, with its site, sls-express.com.
+SLS Express is a last-mile courier for online shops across Saudi Arabia, with first-mile pickup, returns, payment on delivery and digital lockers; its customer service answers at salasa.co.
 
 ## Numbers
 

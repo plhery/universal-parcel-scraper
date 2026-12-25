@@ -2,7 +2,7 @@
 
 YRC Freight parcels use enabled universal providers. There is no dedicated adapter.
 
-YRC Freight was a US part-load trucking company. Its owner, Yellow, ceased operations in 2023. Yellow's site is myyellow.com. 17TRACK, AfterShip, ParcelsApp, Ship24 and Track123 list it as YRC Freight and YRC.
+YRC Freight was a US part-load trucking company. Its owner, Yellow, ceased operations in 2023. Yellow's site is myyellow.com. 17TRACK, AfterShip, Ship24 and Track123 list it as YRC Freight and YRC.
 
 ## Numbers
 

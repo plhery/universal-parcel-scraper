@@ -275,14 +275,14 @@ describe('Track123 public courier history', () => {
   });
   it('takes its place by the history its page had for the carrier, among the browser providers', () => {
     // Someone waits: the HTTP providers with the same history are asked first.
-    const waited = universalPlan({ carriers: ['fedex'], trackingNumber: NUMBER, enableTrack123: true });
-    expect(waited.tier('Track123')).toBe('full');
-    expect(waited.sources.indexOf('Track123')).toBeGreaterThan(waited.sources.indexOf('ParcelsApp'));
+    const waited = universalPlan({ carriers: ['dhl-express'], trackingNumber: NUMBER, enableTrack123: true });
+    expect([waited.tier('Track123'), waited.tier('Ship24')]).toEqual(['full', 'full']);
+    expect(waited.sources.indexOf('Track123')).toBeGreaterThan(waited.sources.indexOf('Ship24'));
     // Nobody waits: it shares the carrier's numbers with the providers of its tier.
-    const first = new Set(Array.from({ length: 400 }, (_, index) => universalPlan({ carriers: ['fedex'],
+    const first = new Set(Array.from({ length: 400 }, (_, index) => universalPlan({ carriers: ['dhl-express'],
       trackingNumber: String(900000000000 + index), enableTrack123: true, background: true }).sources[0]));
     expect(first).toContain('Track123');
-    expect(first).toContain('ParcelsApp');
+    expect(first).toContain('Ship24');
   });
   it('does not hide a failed poll behind an earlier history', async () => {
     const trawl = { scrape: async () => ({ capturedResponses: [

@@ -2,7 +2,7 @@
 
 Fan Sheng parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Track123 and TrackingMore list it as FAN SHENG.
+Track123 and TrackingMore list it as FAN SHENG.
 
 ## Numbers
 

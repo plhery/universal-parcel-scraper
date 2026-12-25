@@ -8,8 +8,8 @@ last mile. It is not [AliExpress / Cainiao](../aliexpress/README.md).
 
 ## Numbers
 
-Its numbers read `ALS` and eleven digits. ParcelsApp and 17TRACK file them under Alibaba.com
-Logistics, and no other carrier prints the layout, so the rule is high confidence.
+Its numbers read `ALS` and eleven digits. 17TRACK files them under Alibaba.com Logistics, and no
+other carrier prints the layout, so the rule is high confidence.
 
 ## Statuses
 
@@ -20,9 +20,8 @@ packages to the line's warehouse: a courier assigned to collect them moves nothi
 within the hour, not the buyer's round. The rules read the clocks, courier names and towns these
 notices fill in as ellipses.
 
-ParcelsApp gives a step in Chinese, as a status key or in English from one lookup to the next, and
-17TRACK relays the Chinese and the keys, so a parcel would list the step again each time. The
-answers are read in ParcelsApp's English instead
+Providers relay a step in Chinese, as a status key or in English, so a parcel would list the step
+again each time. The answers are read in one English instead
 ([restated.ts](../../providers/shared/restated.ts)).
 
 ## Why there is no adapter

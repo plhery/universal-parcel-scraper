@@ -17,19 +17,3 @@ const PLATFORM_CLOCKS: ReadonlyMap<string, string> = new Map([
 export function pitneyBowesPlatformClock(wording: string): string | undefined {
   return PLATFORM_CLOCKS.get(wording.trim().toLowerCase());
 }
-
-/**
- * The destination post's scans that Pitney Bowes relays without a place once
- * Interpost has handed the parcel over. They keep that post's clock: on a
- * parcel to Italy, the round and the delivery have the digits of Poste
- * Italiane's own instants on Rome time.
- */
-const POSTAL_RELAYS = new Set([
-  'item in transit by postal company', 'parcel is out for delivery', 'item is waiting for addressee at local post office',
-  'delivered by consignee pickup', 'item has been delivered',
-]);
-
-/** Whether a wording is the destination post's scan, relayed on that post's clock. */
-export function pitneyBowesPostalRelay(wording: string): boolean {
-  return POSTAL_RELAYS.has(wording.trim().toLowerCase());
-}

@@ -13,7 +13,7 @@ The engine behind [Peek](https://peektracker.com) ([GitHub](https://github.com/p
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 <!-- GENERATED:summary -->
-**5,500+ carriers** through **3339 dedicated adapters** and **5 universal fallbacks**
+**5,500+ carriers** through **3339 dedicated adapters** and **4 universal fallbacks**
 
 <sub>5547 catalog entries · 224 countries represented</sub>
 <!-- /GENERATED:summary -->
@@ -33,9 +33,9 @@ its own as a command, a Node library or an HTTP server.
 ## Benchmark
 
 <!-- GENERATED:coverage -->
-In a benchmark of 100 carriers picked for shoppers in Europe, run on public tracking numbers anyone can recheck, dedicated adapters return history for **92**, rising to **95** with all fallbacks enabled. The best single aggregator returns 73. Histories whose scans cannot be placed in time, which the library does not use, would add 26 for Postal Ninja and 3 for Ship24.
+In a benchmark of 100 carriers picked for shoppers in Europe, run on public tracking numbers anyone can recheck, dedicated adapters return history for **92**, rising to **94** with all fallbacks enabled. The best single aggregator returns 73. Histories whose scans cannot be placed in time, which the library does not use, would add 26 for Postal Ninja and 3 for Ship24.
 
-<img src="docs/assets/coverage.svg" alt="Carriers with tracking history: This project, all fallbacks enabled 95, This project, dedicated adapters alone 92, 17TRACK 73, ParcelsApp 72, Ship24 59, Postal Ninja 34, UPU 11." width="760">
+<img src="docs/assets/coverage.svg" alt="Carriers with tracking history: This project, all fallbacks enabled 94, This project, dedicated adapters alone 92, 17TRACK 73, ParcelsApp 72, Ship24 59, Postal Ninja 34, UPU 11." width="760">
 <!-- /GENERATED:coverage -->
 
 [Method, carriers and every number's results](benchmark/README.md)
@@ -183,11 +183,11 @@ too and takes a fuller history that is not behind the carrier's. Only UPU is on 
 Each one you enable receives the tracking number.
 
 ```js
-createTracker({ providers: ['ParcelsApp', 'Ship24', '17TRACK', 'Ordertracker', 'Postal Ninja', 'Track718', 'UPU'] });
+createTracker({ providers: ['Ship24', '17TRACK', 'Ordertracker', 'Postal Ninja', 'Track718', 'UPU'] });
 ```
 
-`track({ number, source: 'ParcelsApp' })` asks one enabled tracker alone, without the carrier;
-the command line's `track --source ParcelsApp` does the same.
+`track({ number, source: 'Ship24' })` asks one enabled tracker alone, without the carrier;
+the command line's `track --source Ship24` does the same.
 
 **Stages.** Carriers word the same moment differently. Every scan is filed under one stage:
 

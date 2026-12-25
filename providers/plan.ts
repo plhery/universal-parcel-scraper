@@ -34,21 +34,19 @@ export interface UniversalProvider {
 }
 
 /**
- * The providers, largest share first. Ship24 could be lost with little harm; ParcelsApp and
- * 17TRACK are each the only source of several carriers. Ordertracker serves a few carriers
- * that ParcelsApp or 17TRACK also have, so it takes more than ParcelsApp, but it reads the
- * carrier while the lookup waits unless it has a copy of the parcel, and takes up to 45 s to
- * say it has nothing: its budget waits for that answer. A parcel it finds comes within 13 s,
- * and it reads on after a request hangs up, so a lookup someone waits for leaves it after
- * 15 s, asks the next providers meanwhile and comes back for its answer. 17TRACK, Track123 and
- * Track718 cost a browser read, Track123's the longest. Postal Ninja's histories rarely have
- * a scan whose clock a consumer can place, and UPU's feed is sparse: both are asked after
- * the others.
+ * The providers, largest share first. Ship24 could be lost with little harm; 17TRACK is the
+ * only source of several carriers. Ordertracker serves a few carriers that 17TRACK also has,
+ * so it takes more than 17TRACK, but it reads the carrier while the lookup waits unless it has
+ * a copy of the parcel, and takes up to 45 s to say it has nothing: its budget waits for that
+ * answer. A parcel it finds comes within 13 s, and it reads on after a request hangs up, so a
+ * lookup someone waits for leaves it after 15 s, asks the next providers meanwhile and comes
+ * back for its answer. 17TRACK, Track123 and Track718 cost a browser read, Track123's the
+ * longest. Postal Ninja's histories rarely have a scan whose clock a consumer can place, and
+ * UPU's feed is sparse: both are asked after the others.
  */
 export const UNIVERSAL_PROVIDERS: Readonly<Record<Source, UniversalProvider>> = {
   Ship24: { transport: 'http', budgetMs: 30_000, share: 4 },
   Ordertracker: { transport: 'http', slow: true, budgetMs: 50_000, patienceMs: 15_000, share: 3 },
-  ParcelsApp: { transport: 'http', budgetMs: 45_000, share: 2 },
   '17TRACK': { transport: 'browser', budgetMs: 30_000, share: 1 },
   Track123: { transport: 'browser', budgetMs: 30_000, share: 1 },
   Track718: { transport: 'browser', budgetMs: 30_000, share: 1 },
@@ -58,7 +56,7 @@ export const UNIVERSAL_PROVIDERS: Readonly<Record<Source, UniversalProvider>> = 
 const SOURCES = Object.keys(UNIVERSAL_PROVIDERS) as Source[];
 
 /** The providers a consumer enables to get the plan of a number no option widens. */
-export const UNIVERSAL_SOURCES: Source[] = ['ParcelsApp', 'Ship24', '17TRACK', 'Track718', 'Ordertracker', 'UPU'];
+export const UNIVERSAL_SOURCES: Source[] = ['Ship24', '17TRACK', 'Track718', 'Ordertracker', 'UPU'];
 /** Providers reached only through the browser service. */
 export const BROWSER_SOURCES: ReadonlySet<Source> = new Set(SOURCES.filter((source) => UNIVERSAL_PROVIDERS[source].transport === 'browser'));
 
@@ -78,7 +76,7 @@ export function universalSourcePatience(source: Source): number {
 
 /** Evidence-based exception to affinity/rotation, shared by discovery and routing. */
 export function priorityUniversalSource(trackingNumber?: string): Source | undefined {
-  // The Express corpus has complete Ship24 histories where ParcelsApp can be empty or input-gated.
+  // Ship24 has DHL Express's ten-digit waybills with their complete histories.
   if (trackingNumber && /^\d{10}$/.test(normalizeTrackingNumber(trackingNumber))) return 'Ship24';
   // E-series and untested formats keep ordinary discovery.
   return trackingNumber && /^[CL][A-Z]\d{9}CN$/.test(normalizeTrackingNumber(trackingNumber)) && isValidS10TrackingNumber(trackingNumber)

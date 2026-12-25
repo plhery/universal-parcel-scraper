@@ -103,9 +103,9 @@ Correos de Chile (`correos-chile`) are separate carriers.
 - A delivery unit on the Canary Islands (its `codired` opens with 35 or 38) stamps Madrid's clock
   too, an hour ahead of the islands' own: read on the islands' clock, its rounds and deliveries
   came out up to an hour after the moment the tracker first showed them.
-- The catalog zone is `Europe/Madrid` too. ParcelsApp ("Spain Post") and Ship24 ("Correos de
-  España") relay the same wall clocks without a real offset, so they are read on that clock and
-  land on the instants the adapter gives, except an origin post's scans (below).
+- The catalog zone is `Europe/Madrid` too. Ship24 ("Correos de España") relays the same wall clocks
+  without a real offset, so they are read on that clock and land on the instants the adapter gives,
+  except an origin post's scans (below).
 - On an item from abroad, the origin post's scans, at its outward office of exchange
   (`B030000V`, and `C230000V` while the item waits there for its dispatch) and in its customs
   (`B170000V`, released `B180000V`), carry that post's wall clock: India Post's own scans have the
@@ -116,11 +116,11 @@ Correos de Chile (`correos-chile`) are separate carriers.
   Madrid reading, by wall clock and code. `C010000V` and the later codes stay on Madrid's
   clock: on an item from abroad, the departure from the exchange office came after the
   arrival in Spain.
-- 17TRACK, ParcelsApp and Ship24 give no event code, so their copies of those scans are told
-  by Correos's summaries, "En oficina de cambio", "En aduana de origen" or "In the exchange
-  office", and read the same way ([clock.ts](clock.ts)). The customs release's summary is also
-  Correos's own, so its details, which name the export at origin, tell it. Postal Ninja translates the
-  wording, so its copies stay on its usual reading.
+- 17TRACK and Ship24 give no event code, so their copies of those scans are told by Correos's
+  summaries, "En oficina de cambio", "En aduana de origen" or "In the exchange office", and read the
+  same way ([clock.ts](clock.ts)). The customs release's summary is also Correos's own, so its
+  details, which name the export at origin, tell it. Postal Ninja translates the wording, so its
+  copies stay on its usual reading.
 - The office (`nom_codired`) becomes `pickup_point` only while the parcel awaits collection.
   On a delivered parcel it is where the parcel *was* held and would read as a false pickup
   instruction.

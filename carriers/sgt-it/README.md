@@ -2,7 +2,7 @@
 
 SGT parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Ship24 and Track123 list it as SGT, SGT Italy and Sgt It.
+Ship24 and Track123 list it as SGT, SGT Italy and Sgt It.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 LAM Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-LAM Cargo carries air cargo on the network of LAM, Mozambique's national airline, based in Maputo. ParcelsApp and Track123 list it as LAM Cargo, with its site, www.lam.co.mz.
+LAM Cargo carries air cargo on the network of LAM, Mozambique's national airline, based in Maputo. Track123 lists it as LAM Cargo, with its site, www.lam.co.mz.
 
 ## Numbers
 

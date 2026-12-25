@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadBenchmark, renderBenchmark, summarize } from './benchmark-data.mjs';
+import { ASKED, loadBenchmark, renderBenchmark, summarize } from './benchmark-data.mjs';
 import { coverageChart, stagesFigure, terminal } from './readme-graphics.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = name => JSON.parse(readFileSync(path.join(root, name), 'utf8'));
@@ -9,14 +9,16 @@ const documents = readdirSync(path.join(root, 'carriers'), { withFileTypes: true
   .map(entry => read(`carriers/${entry.name}/carrier.json`));
 const benchmark = loadBenchmark(root);
 const measured = summarize(benchmark);
+// The trackers the chart compares, of which the library asks the fallbacks.
 const sources = ['ParcelsApp','Postal Ninja','17TRACK','Ship24','UPU'];
+const fallbacks = sources.filter(source => ASKED.includes(source));
 const counts = Object.fromEntries(sources.map(source => [source, measured.providers[source]]));
 const union = measured.combined;
 const activeAdapters = documents.filter(document => document.tracking.mode === 'automatic' && document.tracking.adapter === document.id
   && existsSync(path.join(root,'carriers',document.id,'adapter.ts'))).length;
 const countries = new Set(documents.flatMap(document => document.region.countries)).size;
 const summary = { catalog: documents.length, activeAdapters, countries, referenceCarriers: benchmark.length,
-  comparison: { combined: union, direct: measured.direct, providers: counts } };
+  comparison: { combined: union, direct: measured.direct, providers: Object.fromEntries(fallbacks.map(source => [source, counts[source]])) } };
 const count = value => value.toLocaleString('en-US');
 // The fallbacks reach what 17TRACK, the largest aggregator, says it follows. The adapters, Ship24
 // and Track123 add the carriers its list lacks (scripts/reach.mjs counts them). The headline rounds down to the 500.
@@ -45,10 +47,10 @@ const detected = JSON.stringify({ trackingNumber: sample.input, source: 'number'
   confidence: sample.confidence, candidates: sample.candidates, preferred: [] }, null, 2).split('\n');
 const picture = (name, alt) => `<img src="docs/assets/${name}.svg" alt="${alt}" width="760">`;
 const best = Math.max(...Object.values(counts));
-const undated = sources.filter(source => measured.undated[source] > 0);
+const undated = fallbacks.filter(source => measured.undated[source] > 0);
 const blocks = {
   summary: [
-    `**${count(reach)}+ carriers** through **${activeAdapters} dedicated adapters** and **${sources.length} universal fallbacks**`,
+    `**${count(reach)}+ carriers** through **${activeAdapters} dedicated adapters** and **${fallbacks.length} universal fallbacks**`,
     '', `<sub>${documents.length} catalog entries · ${countries} countries represented</sub>`,
   ].join('\n'),
   stages: [

@@ -1,5 +1,4 @@
-import { countryCode, countryTimeZone } from '../../core/time/index.js';
-import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { countryCode } from '../../core/time/index.js';
 
 // The page cuts country names at 50 characters.
 const COUNTRY_LENGTH = 50;
@@ -38,28 +37,4 @@ export function cyprusPostCountry(text: string): CyprusPostCountry {
     if (cut.length === 1) code = cut[0]![1];
   }
   return { code, name: code ? ENGLISH_REGIONS.of(code) ?? name : name };
-}
-
-/**
- * The clock of a Cyprus Post row abroad, as a relay of its tracker gives it: the country as ISO 3166 writes it beside
- * the office, before or after it ("United States of America (the), EXAMPLE ISC"). The foreign post scanned it at its
- * place's wall clock, as Cyprus Post's tracker shows it: its country's clock when that keeps one, else that of the town
- * the office names there, else null for the wall clock. Undefined for a row in Cyprus or naming no country, which keeps
- * Nicosia's.
- */
-export function cyprusPostAbroadZone(location: string): string | null | undefined {
-  const parts = location.split(',').map((part) => part.trim()).filter(Boolean);
-  for (const size of [1, 2]) {
-    for (const [named, rest] of [[parts.slice(0, size), parts.slice(size)], [parts.slice(-size), parts.slice(0, -size)]]) {
-      if (parts.length < size) continue;
-      const code = cyprusPostCountry(named!.join(', ')).code;
-      if (!code) continue;
-      if (code === 'CY') return undefined;
-      const zone = countryTimeZone(code);
-      if (zone) return zone;
-      const found = rest!.length ? locatePlace(rest!.join(', '), { countries: [code] }) : null;
-      return found?.country === code && (found.precision !== 'country' || found.region) ? placeTimeZone(found) : null;
-    }
-  }
-  return undefined;
 }

@@ -2,7 +2,7 @@
 
 Air Austral Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Austral Cargo is the freight service of Air Austral, the Réunion airline, carrying cargo on its flights. ParcelsApp and Track123 list it as Air Austral Cargo, with its site, www.air-austral.com.
+Air Austral Cargo is the freight service of Air Austral, the Réunion airline, carrying cargo on its flights. Track123 lists it as Air Austral Cargo, with its site, www.air-austral.com.
 
 ## Numbers
 

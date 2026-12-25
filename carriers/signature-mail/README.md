@@ -2,7 +2,7 @@
 
 Signature Mail parcels use enabled universal providers. There is no dedicated adapter.
 
-Signature Mail (信郵國際) consolidates mail and parcels for postal operators through bonded warehouses at transit airports and books their flights to the destination posts, with operations in Beijing, Shenzhen, Hong Kong, Phuket, Denpasar and Kuala Lumpur. ParcelsApp lists it as Tuvalu Post, with its site, signaturemail.co.
+Signature Mail (信郵國際) consolidates mail and parcels for postal operators through bonded warehouses at transit airports and books their flights to the destination posts, with operations in Beijing, Shenzhen, Hong Kong, Phuket, Denpasar and Kuala Lumpur.
 
 ## Numbers
 

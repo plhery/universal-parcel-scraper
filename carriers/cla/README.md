@@ -3,8 +3,8 @@
 Tracks shipments on CLA Express (跨境物流公共平台), a cross-border logistics platform from Guangzhou, on its own
 tenant of the Hualei (华磊) forwarder platform. Yalong (广州亚龙国际货运代理有限公司, 亚龙速运), a Guangzhou forwarder with
 air and sea lines to the Middle East, uses it: the login and waybill query of its site, www.gdylwl.com, open CLA's,
-and both sites carry one Chinese site registration. ParcelsApp lists the platform as CLA and Yalong's parcels as YLE.
-The client is shared with [GZYL](../gzyl/README.md), whose README describes the platform; this carrier keeps its host
+and both sites carry one Chinese site registration. Providers name the platform CLA and Yalong's parcels YLE. The
+client is shared with [GZYL](../gzyl/README.md), whose README describes the platform; this carrier keeps its host
 and status map.
 
 ## How it works

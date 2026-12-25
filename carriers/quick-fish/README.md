@@ -2,7 +2,7 @@
 
 QuickFish parcels use enabled universal providers. There is no dedicated adapter.
 
-QuickFish (快飞鱼, 深圳市快飞鱼供应链有限公司) is a Shenzhen forwarder running cross-border lines to Brazil, Japan, Europe, South America and Southeast Asia, European FBA freight and Hong Kong DHL and UPS services. ParcelsApp and TrackingMore list it as Quick Fish or Kfy, with its site, www.iquickfish.com.
+QuickFish (快飞鱼, 深圳市快飞鱼供应链有限公司) is a Shenzhen forwarder running cross-border lines to Brazil, Japan, Europe, South America and Southeast Asia, European FBA freight and Hong Kong DHL and UPS services. TrackingMore lists it as Quick Fish or Kfy, with its site, www.iquickfish.com.
 
 ## Numbers
 

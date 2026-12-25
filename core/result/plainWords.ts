@@ -80,7 +80,7 @@ const NAMELESS_FLIGHT = /【a flight from to , with a stopover at ([A-Z]{3})(?:\
 // 17FEIA's and DTDC's rows with their own clock written again after the words, and DTDC's way between a hub and itself.
 const OWN_CLOCK = /(?:(?<=^(?:Export cleared & released|Arrived at customs clearance)\.|^Shipment is out for Delivery)|(?<=^Pick up done) on) \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const ONE_HUB = /^(On its way) between (\S.*) and \2$/;
-// A wording given twice, as ParcelsApp joins a status and its scan: "In transit. In transit", "Delivered, DELIVERED".
+// A wording given twice, as a provider joins a status and its scan: "In transit. In transit", "Delivered, DELIVERED".
 const SAID_TWICE = /^(\p{L}[^.,]{3,60})\. \1$|^(delivered), \2$/iu;
 // The mark of a footnote on the carrier's page, and 17TRACK's of the clock a flight is on, at the end of the words.
 const PAGE_MARK = /(?<=\S)\s*(?:\(\*\)|\[Local time\])$/i;
@@ -93,7 +93,7 @@ const GLUED_SENTENCE = /(?<=\bLo sentimos|\btu envío)\.(?=(?:No|Te) )/g;
 const ENGLISH_ECHO = /^(邮件(?:到达|离开)处理中心|(?:出口|目的国)清关完成)【(?:([A-Z]{2}) )?(?:Arri[vy]al at Processin(?:g Center)?|Departure from Proc|(?:(?:Export|Import) )?Customs Clearance Completed)(【[^【】]+】)?】$/;
 // The same after a delivery, whose town stays: "已妥投【GB EXAMPLE TOWN DELIVERED】".
 const DELIVERED_ECHO = /(?<=^已妥投【[^【】]{1,80}) DELIVERED(?=】$)/;
-// JD's sentences as ParcelsApp gives them, cut from the first 【 to the last 】: the site left and the next one, the place of
+// JD's sentences as a provider gives them, cut from the first 【 to the last 】: the site left and the next one, the place of
 // the delivery, the one who collected, and on the long haul the town passed and the stop the distance is to, as the whole
 // sentence of other copies shows ("当前位于【…】，距离下一站【…】123KM"). The telephone is cut or masked with its label left.
 const JD_PARCEL = '您的(?:生鲜|医药冷链)?快件已';

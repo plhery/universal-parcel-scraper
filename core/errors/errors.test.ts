@@ -11,8 +11,8 @@ describe('carrier error taxonomy', () => {
     expect(new NotFoundError('CTT')).toMatchObject({ name: 'NotFoundError', kind: 'not_found', status: 404, provider: 'CTT' });
     expect(new IndeterminateError('Colisweb')).toMatchObject({ kind: 'indeterminate', status: 502 });
     // Routing reads no history as an indeterminate answer; only the health samples tell it apart.
-    expect(new NoHistoryError('ParcelsApp')).toMatchObject({ name: 'NoHistoryError', kind: 'indeterminate', status: 502 });
-    expect(new NoHistoryError('ParcelsApp')).toBeInstanceOf(IndeterminateError);
+    expect(new NoHistoryError('Ship24')).toMatchObject({ name: 'NoHistoryError', kind: 'indeterminate', status: 502 });
+    expect(new NoHistoryError('Ship24')).toBeInstanceOf(IndeterminateError);
     expect(new ChallengeError('UPS')).toMatchObject({ kind: 'challenge', status: 403 });
     expect(new RateLimitedError('Ship24', 30_000)).toMatchObject({ kind: 'rate_limited', status: 429, retryAfterMs: 30_000 });
     expect(new MaintenanceError('CTT')).toMatchObject({ kind: 'maintenance', status: 503 });
@@ -20,8 +20,8 @@ describe('carrier error taxonomy', () => {
     expect(new InputRequiredError('Heppner', 'the delivery postcode')).toMatchObject({ kind: 'input_required', field: 'the delivery postcode' });
     expect(new InputRequiredError('Heppner', 'postcode').carrier).toBeUndefined();
     // A universal provider names the carrier whose gate it relays.
-    expect(new InputRequiredError('ParcelsApp', 'postcode', undefined, { carrier: 'seur' }))
-      .toMatchObject({ kind: 'input_required', field: 'postcode', carrier: 'seur', message: 'ParcelsApp tracking requires postcode' });
+    expect(new InputRequiredError('Ship24', 'postcode', undefined, { carrier: 'seur' }))
+      .toMatchObject({ kind: 'input_required', field: 'postcode', carrier: 'seur', message: 'Ship24 tracking requires postcode' });
     expect(new InvalidInputError('La Poste')).toMatchObject({ name: 'InvalidInputError', kind: 'invalid_input', status: 400 });
     expect(new TransportError('DPD')).toMatchObject({ kind: 'transport' });
     expect(new BudgetExceededError('dhl', 5_000).message).toContain('5000 ms budget');
@@ -70,7 +70,7 @@ describe('carrier error taxonomy', () => {
   });
 
   it('names the input a source asks for, through cause chains', () => {
-    expect(failureHint(new InputRequiredError('ParcelsApp', 'postcode', undefined, { carrier: 'seur' })))
+    expect(failureHint(new InputRequiredError('Ship24', 'postcode', undefined, { carrier: 'seur' })))
       .toEqual({ kind: 'input_required', field: 'postcode', carrier: 'seur' });
     expect(failureHint(new Error('outer', { cause: new InputRequiredError('Heppner', 'the delivery postcode') })))
       .toEqual({ kind: 'input_required', field: 'the delivery postcode' });

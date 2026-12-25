@@ -11,7 +11,7 @@
         "carrier": "alibaba-com-logistics",
         "confidence": "high"
       },
-      "note": "Made-up number in the shape of parcels the app tracked from China to Spain and Iceland, which ParcelsApp and 17TRACK filed under Alibaba.com Logistics: ALS and eleven digits. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of parcels the app tracked from China to Spain and Iceland, which 17TRACK filed under Alibaba.com Logistics: ALS and eleven digits. Its serial sits far beyond the range in use."
     }
   ]
 }

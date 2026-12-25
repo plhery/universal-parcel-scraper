@@ -24,15 +24,14 @@ lookup, which lets a consumer keep a parcel with the provider that answered. A p
 a part of the numbers in proportion to its `share`, and when one is left out or rests, the
 others take its numbers in the same proportion without changing their own order.
 
-The shares say which providers to spare. ParcelsApp and 17TRACK are each the only source of
-several carriers ([COVERAGE.md](COVERAGE.md) counts them), so losing either would leave
-those carriers without history: they get the smaller shares, and 17TRACK the smallest, since
-each of its lookups also costs a browser read. Ship24 is fast and no carrier depends on it
-alone, so it takes the largest. Ordertracker is asked only about a few large carriers, each
-also followed by ParcelsApp or 17TRACK, and needs no browser: its share is larger than
-ParcelsApp's, so lookups nobody waits for move part of those carriers' numbers off
-ParcelsApp. Track123 could be lost as easily, but each of its lookups holds a browser longer
-than any other provider's, so its share is 17TRACK's.
+The shares say which providers to spare. 17TRACK is the only source of several carriers
+([COVERAGE.md](COVERAGE.md) counts them), so losing it would leave those carriers without
+history, and each of its lookups costs a browser read: it gets the smallest share. Ship24 is
+fast and hardly any carrier depends on it alone, so it takes the largest. Ordertracker is asked only
+about a few large carriers, each also followed by 17TRACK, and needs no browser: its share is
+larger than 17TRACK's, so lookups nobody waits for move part of those carriers' numbers off
+17TRACK. Track123 could be lost as easily, but each of its lookups holds a browser longer than
+any other provider's, so its share is 17TRACK's.
 
 References are few, and one old number can misgrade a provider in either direction. A
 consumer that follows many parcels knows more, and passes what it counted as `observed`: per

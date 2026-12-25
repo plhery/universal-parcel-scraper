@@ -34,9 +34,8 @@ here.
   livré" contain the participle, so out-for-delivery and future-delivery rules run first, and
   delivered rules are anchored (sentence start, "a été livré", or a parcel noun before it).
 - Unmapped wording keeps its text and gets no stage, so the sync classifies it.
-- ParcelsApp relays the scans under English labels ("On going", "Scheduled delivery. Estimated
-  delivery date: …"). The map reads them whole, and the day such a label names is the expected
-  delivery until an attempt, a problem or the end follows.
+- Providers relay the scans under English labels ("On going", "Scheduled delivery. Estimated
+  delivery date: …"). The map reads them whole.
 - Most shipments show the steps "En préparation chez l'expéditeur", "En cours d'acheminement",
   "Mise en livraison" and "Expédition livrée". Some show "Prise en charge" first, "Livraison
   programmée" or "Livraison différée" third or "Livré" last instead; both third steps are a

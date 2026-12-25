@@ -9,7 +9,6 @@ import { createTracker } from '../../facade/index.js';
 import { adapter, POSTA_NORTH_MACEDONIA_API, PostaNorthMacedoniaTracker, postaNorthMacedoniaLookupUrl } from './adapter.js';
 import { normalizePostaNorthMacedoniaNumber, parsePostaNorthMacedonia, parsePostaNorthMacedoniaBody } from './parser.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
-import { carrierScan } from '../../providers/shared/scans.js';
 import { postaNorthMacedoniaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { viewerText } from '../../testing/viewerText.js';
@@ -257,13 +256,13 @@ describe('Pošta na Severna Makedonija status vocabulary', () => {
     expect(postaNorthMacedoniaStage('SYNTHETIC NOTE')).toBeNull();
   });
 
-  it('stages the notes an aggregator relays under the post\'s name, its acceptance a receipt once the item moved on', () => {
-    const carrier = carrierIdFromName('Macedonia Post');
+  it('stages the notes an aggregator relays under the post\'s name', () => {
+    const carrier = carrierIdFromName('Macedonia Post')!;
     expect(carrier).toBe('posta-north-macedonia');
-    expect(carrierScan(carrier, 'Pratkata se prima od Ispra}a~'))
-      .toEqual({ stage: 'accepted', wording: 'Pratkata se prima od Ispra}a~', receipt: true });
-    expect(carrierScan(carrier, ' Pratkata e stavena vo vre}a (Izlez) ')).toEqual({ stage: 'in_transit', wording: 'Pratkata e stavena vo vre}a (Izlez)' });
-    expect(carrierScan(carrier, 'Pristignata vo Naizmeni!na po{ta (Izlez)')).toMatchObject({ stage: 'in_transit' });
-    expect(carrierScan(carrier, 'Synthetic note')).toBeUndefined();
+    const answer = (description: string) => statusMapAnswer({ carrier, description });
+    expect(answer('Pratkata se prima od Ispra}a~')).toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(answer(' Pratkata e stavena vo vre}a (Izlez) ')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('Pristignata vo Naizmeni!na po{ta (Izlez)')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('Synthetic note')).toEqual({ kind: 'unknown' });
   });
 });

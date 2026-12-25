@@ -2,7 +2,7 @@
 
 Koorier parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and TrackingMore list it as Koorier.
+TrackingMore lists it as Koorier.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Intrapost parcels use enabled universal providers. There is no dedicated adapter.
 
-Intrapost is a Dutch postal company for businesses that collects, sorts and delivers their letters and parcels, with mailings and a pickup service. ParcelsApp lists its tracker as Vind Mijn Zending, with its site, vindmijnzending.nl.
+Intrapost is a Dutch postal company for businesses that collects, sorts and delivers their letters and parcels, with mailings and a pickup service. Its tracker is Vind Mijn Zending, vindmijnzending.nl.
 
 ## Numbers
 

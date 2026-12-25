@@ -180,7 +180,7 @@
           "dhlink"
         ]
       },
-      "note": "Made-up number in the shape of Boyuan's tracking numbers, for which ParcelsApp named DHLink beside Boyuan on a US line: BY, fourteen digits and CN. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of Boyuan's tracking numbers, for which a provider named DHLink beside Boyuan on a US line: BY, fourteen digits and CN. Its serial sits far beyond the range in use."
     },
     {
       "number": "TDT1999999980CN",
@@ -196,7 +196,7 @@
           "tuodatong"
         ]
       },
-      "note": "Made-up number in the shape of Tuodatong's tracking numbers, for which ParcelsApp named DHLink beside Tuodatong on an air line from China: TDT, ten digits and CN. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of Tuodatong's tracking numbers, for which a provider named DHLink beside Tuodatong on an air line from China: TDT, ten digits and CN. Its serial sits far beyond the range in use."
     },
     {
       "number": "YLEAA1999999980YQ",
@@ -211,7 +211,7 @@
           "dhlink"
         ]
       },
-      "note": "Made-up number in the shape of a parcel for which ParcelsApp named a YLE line beside DHLink: YLE, two letters, ten digits and YQ. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of a parcel for which a provider named a YLE line beside DHLink: YLE, two letters, ten digits and YQ. Its serial sits far beyond the range in use."
     },
     {
       "number": "AUSAA1999999980YQ",
@@ -226,7 +226,7 @@
           "dhlink"
         ]
       },
-      "note": "Made-up number in the shape of a parcel on a US line GOFO delivered, which DHLink's tracker answered under that tracking number and ParcelsApp named Asus International beside DHLink: AUS, two letters, ten digits and YQ. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of a parcel on a US line GOFO delivered, which DHLink's tracker answered under that tracking number and a provider named Asus International beside DHLink: AUS, two letters, ten digits and YQ. Its serial sits far beyond the range in use."
     },
     {
       "number": "QYEAA1999999980YQ",

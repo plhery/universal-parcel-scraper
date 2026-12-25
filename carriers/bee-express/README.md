@@ -2,7 +2,7 @@
 
 Bee Express parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp, Track123 and TrackingMore list it as Bee Express and bee.
+Track123 and TrackingMore list it as Bee Express and bee.
 
 ## Numbers
 

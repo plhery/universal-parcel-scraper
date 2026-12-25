@@ -2,7 +2,7 @@
 
 FirstMile parcels use enabled universal providers. There is no dedicated adapter.
 
-FirstMile is a US e-commerce parcel carrier based in Salt Lake City, Utah, that collects shippers' parcels and delivers them through its Xparcel services with national and regional carriers. 17TRACK, AfterShip, ParcelsApp, Ship24, Track123 and TrackingMore list it as FirstMile, with its site, www.firstmile.com.
+FirstMile is a US e-commerce parcel carrier based in Salt Lake City, Utah, that collects shippers' parcels and delivers them through its Xparcel services with national and regional carriers. 17TRACK, AfterShip, Ship24, Track123 and TrackingMore list it as FirstMile, with its site, www.firstmile.com.
 
 ## Numbers
 

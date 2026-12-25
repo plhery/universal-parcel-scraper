@@ -80,7 +80,7 @@ describe('partial carrier answers', () => {
       events: [{ time: '2026-01-01T00:00:00Z', description: 'Label created', stage: 'registered' }] } satisfies CarrierResult;
     const by = (reporting_carrier: string, event: CarrierEvent): CarrierEvent => ({ ...event, reporting_carrier });
     const [departed, arrived, picked] = history.events as [CarrierEvent, CarrierEvent, CarrierEvent];
-    // Another parcel's trip beside one row of the carrier's, as ParcelsApp files a YunExpress parcel's under a DHL Paket number.
+    // Another parcel's trip beside one row of the carrier's, as a provider files a YunExpress parcel's under a DHL Paket number.
     const mixed = { ...history, events: [by('Yun Express', departed), by('Yun Express', arrived), by('UPS', picked)] };
     expect(fillPartialAnswer('ups', NUMBER, label, { ...history, events: [departed, arrived, picked] })).not.toBeNull();
     expect(fillPartialAnswer('ups', NUMBER, label, mixed)).toBeNull();

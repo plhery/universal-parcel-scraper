@@ -2,7 +2,7 @@
 
 EC Post parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and TrackingMore list it as EC Post and ECPOST.
+TrackingMore lists it as EC Post and ECPOST.
 
 ## Numbers
 

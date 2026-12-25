@@ -43,9 +43,9 @@ Recognition asks the same lookup.
 
 - No delivery estimate or weight.
 - The delivering carrier is not named, so an onward number comes without a carrier.
-- ParcelsApp names the line by its slug, `ytgyl-cn`, and keeps the digits of its rows without their
-  offsets, so its copies keep their wall clocks, as the adapter's do: read on YITU's clock, they
-  put DHL's scans in Germany seven hours early and YWE's order record eight.
+- A provider can name the line by a slug, `ytgyl-cn`, and keep the digits of its rows without their
+  offsets, so its copies keep their wall clocks, as the adapter's do: read on YITU's clock, they put
+  DHL's scans in Germany seven hours early and YWE's order record eight.
 
 ## Numbers
 

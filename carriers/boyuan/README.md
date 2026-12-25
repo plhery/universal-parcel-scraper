@@ -38,7 +38,7 @@ account, key, cookie, CAPTCHA or browser is needed.
 
 ## Numbers
 
-Its tracking numbers read `BY`, fourteen digits and `CN`. ParcelsApp names DHLink beside Boyuan for
+Its tracking numbers read `BY`, fourteen digits and `CN`. A provider names DHLink beside Boyuan for
 one on a US line, so the rule is low confidence and shared with [DHLink](../dhlink/README.md).
 Recognition asks DHLink about such numbers and never Boyuan, which declares no recognition: a number
 DHLink knows stays DHLink's, and the rest reach Boyuan by an explicit carrier or a universal

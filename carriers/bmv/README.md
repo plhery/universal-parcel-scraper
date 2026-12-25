@@ -2,7 +2,7 @@
 
 BMV parcels use enabled universal providers. There is no dedicated adapter.
 
-BMV is a transport and logistics group based in Saint-Priest near Lyon with agencies in France and Germany. ParcelsApp lists it as BMV Groupe, with its site, www.groupebmv.com.
+BMV is a transport and logistics group based in Saint-Priest near Lyon with agencies in France and Germany.
 
 ## Numbers
 

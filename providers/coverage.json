@@ -8,7 +8,6 @@
         {
           "results": {
             "Ship24": 10,
-            "ParcelsApp": 14,
             "17TRACK": "no_history",
             "Postal Ninja": 14,
             "UPU": 1
@@ -39,7 +38,6 @@
           "note": "Benchmark number 00340435061352161527",
           "results": {
             "Ship24": 67,
-            "ParcelsApp": 67,
             "17TRACK": 67,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -50,7 +48,6 @@
           "note": "Benchmark number 232908780543",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -68,7 +65,6 @@
           "note": "DHL Express waybill: https://www.trustpilot.com/reviews/6aaaf40b0ae5ece3b117fe62",
           "results": {
             "Ship24": 23,
-            "ParcelsApp": 23,
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -77,16 +73,14 @@
         {
           "note": "DHL Express waybill: https://www.trustpilot.com/reviews/6a901943246975fa82db1390",
           "results": {
-            "Ship24": 14,
-            "ParcelsApp": "no_history"
+            "Ship24": 14
           }
         },
         {
           "note": "Older Apple DHL Express shipment: https://www.trustpilot.com/reviews/6a2c5fdea14e3bff06c7d1ff",
           "stale": true,
           "results": {
-            "Ship24": "no_history",
-            "ParcelsApp": "no_history"
+            "Ship24": "no_history"
           }
         },
         {
@@ -99,7 +93,6 @@
           "note": "Benchmark number 7633033634",
           "results": {
             "Ship24": 23,
-            "ParcelsApp": 23,
             "17TRACK": 23,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -110,7 +103,6 @@
           "note": "Benchmark number 3408372365",
           "results": {
             "Ship24": 14,
-            "ParcelsApp": "no_history",
             "17TRACK": 14,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -130,7 +122,6 @@
               "rows": 1,
               "partial": "label only"
             },
-            "ParcelsApp": 11,
             "17TRACK": 11,
             "Postal Ninja": 11,
             "UPU": "n/a"
@@ -158,7 +149,6 @@
           "note": "Benchmark number 1Z2231040309026972",
           "results": {
             "Ship24": 16,
-            "ParcelsApp": 16,
             "17TRACK": 16,
             "Ordertracker": 16,
             "Postal Ninja": 16,
@@ -169,7 +159,6 @@
           "note": "Benchmark number 1Z54V8630394427740",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 7,
             "17TRACK": 7,
             "Ordertracker": 7,
             "Postal Ninja": 7,
@@ -186,7 +175,6 @@
         {
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 14,
             "17TRACK": 14,
             "Postal Ninja": 14,
             "UPU": "n/a"
@@ -202,7 +190,6 @@
           "note": "Benchmark number 532981649667",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 7,
             "17TRACK": "no_history",
             "Ordertracker": 7,
             "Postal Ninja": 7,
@@ -213,7 +200,6 @@
           "note": "Benchmark number 541270563758",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 18,
             "17TRACK": 18,
             "Ordertracker": 17,
             "Postal Ninja": 18,
@@ -230,7 +216,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 11,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -264,7 +249,6 @@
           "note": "Benchmark number LS020782045US",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 18,
             "17TRACK": 18,
             "Ordertracker": "no_history",
             "Postal Ninja": "blocked",
@@ -276,7 +260,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "error",
             "17TRACK": "no_history",
             "Ordertracker": "no_history",
             "Postal Ninja": "blocked",
@@ -293,7 +276,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "sign_in",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -304,7 +286,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "error",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -316,7 +297,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -333,7 +313,6 @@
         {
           "results": {
             "Ship24": 12,
-            "ParcelsApp": 12,
             "17TRACK": "no_history",
             "Postal Ninja": 12,
             "UPU": "n/a"
@@ -343,7 +322,6 @@
           "note": "Benchmark number TBA335091478685",
           "results": {
             "Ship24": 11,
-            "ParcelsApp": 11,
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -354,7 +332,6 @@
           "note": "Benchmark number UK4889319345",
           "results": {
             "Ship24": 1,
-            "ParcelsApp": 1,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -371,7 +348,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 1,
             "17TRACK": "no_history",
             "Postal Ninja": 4,
             "UPU": "no_history"
@@ -409,7 +385,6 @@
           "note": "Benchmark number MZ465962009GB",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -420,7 +395,6 @@
           "note": "Benchmark number IV745750017GB",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -437,7 +411,6 @@
         {
           "results": {
             "Ship24": 8,
-            "ParcelsApp": 8,
             "17TRACK": 8,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -459,7 +432,6 @@
           "note": "Benchmark number LT063514435CH",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 20,
             "17TRACK": 20,
             "Ordertracker": "n/a",
             "Postal Ninja": 27,
@@ -470,7 +442,6 @@
           "note": "Benchmark number LT383724833CH",
           "results": {
             "Ship24": 13,
-            "ParcelsApp": 13,
             "17TRACK": 22,
             "Ordertracker": "n/a",
             "Postal Ninja": 13,
@@ -490,7 +461,6 @@
               "rows": 11,
               "partial": "stops before the final events"
             },
-            "ParcelsApp": 16,
             "17TRACK": 14,
             "Postal Ninja": 26,
             "UPU": "no_history"
@@ -509,7 +479,6 @@
           "note": "Benchmark number 5N30053962734",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 7,
             "17TRACK": 7,
             "Ordertracker": 5,
             "Postal Ninja": "no_history",
@@ -520,7 +489,6 @@
           "note": "Benchmark number 6H14479158377",
           "results": {
             "Ship24": 6,
-            "ParcelsApp": 6,
             "17TRACK": 6,
             "Ordertracker": 6,
             "Postal Ninja": "no_history",
@@ -540,7 +508,6 @@
               "rows": 1,
               "partial": "one old row"
             },
-            "ParcelsApp": 4,
             "17TRACK": 4,
             "Postal Ninja": 4,
             "UPU": "n/a"
@@ -550,7 +517,6 @@
           "note": "Benchmark number 06086216767970",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 5,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -570,7 +536,6 @@
               "rows": 11,
               "partial": "no destination leg"
             },
-            "ParcelsApp": 36,
             "17TRACK": "no_history",
             "Postal Ninja": 34,
             "UPU": "n/a"
@@ -580,7 +545,6 @@
           "note": "Benchmark number 420127019261290376171425385106",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 11,
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": "blocked",
@@ -591,7 +555,6 @@
           "note": "Benchmark number 9261290316844317469885",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 1,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "blocked",
@@ -602,7 +565,6 @@
           "note": "Benchmark number 9261290357482657956985",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 9,
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": "blocked",
@@ -619,7 +581,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 17,
             "17TRACK": 17,
             "Postal Ninja": 17,
             "UPU": "n/a"
@@ -635,7 +596,6 @@
           "note": "Benchmark number AP00821064969338",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 19,
             "17TRACK": 19,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -646,7 +606,6 @@
           "note": "Benchmark number AP00822511080252",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 24,
             "17TRACK": 24,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -664,10 +623,6 @@
           "note": "Comparison reference not retried through the direct adapter. An alternate public reference returned the newest three of its 43 scans and the dated acceptance, bound to the number and flagged as truncated: https://www.chinapostaltracking.com/qa/wanted-an-update-on-my-package-160844/",
           "results": {
             "Ship24": {
-              "rows": 1,
-              "partial": "a few scans"
-            },
-            "ParcelsApp": {
               "rows": 1,
               "partial": "a few scans"
             },
@@ -689,7 +644,6 @@
               "rows": 7,
               "partial": "a third of the rows or fewer, stops early"
             },
-            "ParcelsApp": 10,
             "17TRACK": 23,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -700,7 +654,6 @@
           "note": "Benchmark number LZ464222669CN",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 20,
             "17TRACK": 56,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -717,7 +670,6 @@
         {
           "results": {
             "Ship24": 6,
-            "ParcelsApp": 18,
             "17TRACK": 24,
             "Postal Ninja": 6,
             "UPU": 6
@@ -727,7 +679,6 @@
           "note": "Benchmark number EB865157741CN",
           "results": {
             "Ship24": "undated",
-            "ParcelsApp": 19,
             "17TRACK": 28,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -738,7 +689,6 @@
           "note": "Benchmark number em595337205jp",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 17,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -755,7 +705,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 27,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -771,7 +720,6 @@
           "note": "Benchmark number SF6047789135544",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 26,
             "17TRACK": 27,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -783,7 +731,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "error",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -800,7 +747,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -822,7 +768,6 @@
           "note": "Benchmark number 37390065090",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 3,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": 4,
@@ -834,7 +779,6 @@
           "stale": true,
           "results": {
             "Ship24": "n/a",
-            "ParcelsApp": "n/a",
             "17TRACK": "n/a",
             "Ordertracker": "n/a",
             "Postal Ninja": "n/a",
@@ -852,7 +796,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 4,
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -862,7 +805,6 @@
           "note": "Benchmark number ZX678O9N",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 31,
             "17TRACK": 15,
             "Ordertracker": "n/a",
             "Postal Ninja": {
@@ -876,7 +818,6 @@
           "note": "Benchmark number 00LBJB4H",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 7,
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": 8,
@@ -893,7 +834,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -910,7 +850,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -929,7 +868,6 @@
               "rows": 4,
               "partial": "a third of the rows or fewer"
             },
-            "ParcelsApp": 12,
             "17TRACK": {
               "rows": 4,
               "partial": "a third of the rows or fewer"
@@ -947,7 +885,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -964,7 +901,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 21,
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -987,7 +923,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "no_history"
@@ -997,7 +932,6 @@
           "note": "Benchmark number PZ282567966EE",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 1,
             "Ordertracker": 1,
             "Postal Ninja": "no_history",
@@ -1008,7 +942,6 @@
           "note": "Benchmark number 015750676972097",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 25,
             "17TRACK": 20,
             "Ordertracker": 10,
             "Postal Ninja": "no_history",
@@ -1026,7 +959,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1036,7 +968,6 @@
           "note": "Benchmark number 8565131824",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1048,7 +979,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1065,7 +995,6 @@
         {
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 9,
             "17TRACK": 8,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1075,7 +1004,6 @@
           "note": "Benchmark number 200000046672400966269614",
           "results": {
             "Ship24": 19,
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": {
               "rows": 21,
               "partial": "stops early"
@@ -1089,7 +1017,6 @@
           "note": "Benchmark number 200000033661600038871668",
           "results": {
             "Ship24": 13,
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 14,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1106,7 +1033,6 @@
         {
           "results": {
             "Ship24": 16,
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": {
               "rows": 16,
@@ -1120,7 +1046,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1131,7 +1056,6 @@
           "note": "Benchmark number LX038154718NL",
           "results": {
             "Ship24": 17,
-            "ParcelsApp": 17,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": 27,
@@ -1148,7 +1072,6 @@
         {
           "results": {
             "Ship24": 12,
-            "ParcelsApp": 11,
             "17TRACK": 25,
             "Postal Ninja": "error",
             "UPU": 1
@@ -1176,7 +1099,6 @@
               "rows": 2,
               "partial": "a third of the rows or fewer"
             },
-            "ParcelsApp": "no_history",
             "17TRACK": {
               "rows": 1,
               "partial": "a third of the rows or fewer, stops early"
@@ -1193,7 +1115,6 @@
               "rows": 13,
               "partial": "undated rows, stops early"
             },
-            "ParcelsApp": 12,
             "17TRACK": 30,
             "Ordertracker": 12,
             "Postal Ninja": "undated",
@@ -1210,7 +1131,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": {
               "rows": 12,
@@ -1241,10 +1161,6 @@
           "note": "Benchmark number LK286032428AU",
           "results": {
             "Ship24": 11,
-            "ParcelsApp": {
-              "rows": 1,
-              "partial": "a third of the rows or fewer, stops early"
-            },
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1255,7 +1171,6 @@
           "note": "Benchmark number 99722999536301000830908",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1275,7 +1190,6 @@
               "rows": 13,
               "partial": "undated rows"
             },
-            "ParcelsApp": 27,
             "17TRACK": 27,
             "Postal Ninja": {
               "rows": 28,
@@ -1294,7 +1208,6 @@
           "note": "Benchmark number 372-67-53094-1",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 4,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1305,7 +1218,6 @@
           "note": "Benchmark number 152515917783",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 4,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1325,7 +1237,6 @@
               "rows": 21,
               "partial": "undated rows"
             },
-            "ParcelsApp": "no_history",
             "17TRACK": 21,
             "Postal Ninja": "no_history",
             "UPU": "no_history"
@@ -1335,7 +1246,6 @@
           "note": "Benchmark number ED307210090IN",
           "results": {
             "Ship24": 27,
-            "ParcelsApp": "no_history",
             "17TRACK": 27,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1347,7 +1257,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1365,7 +1274,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1381,7 +1289,6 @@
           "note": "Benchmark number 3UW1QJ9006998",
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": 9,
@@ -1392,7 +1299,6 @@
           "note": "Benchmark number RA 00032528599",
           "results": {
             "Ship24": 10,
-            "ParcelsApp": 10,
             "17TRACK": 10,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1410,10 +1316,6 @@
         {
           "results": {
             "Ship24": "error",
-            "ParcelsApp": {
-              "rows": 12,
-              "partial": "misses the final scan"
-            },
             "17TRACK": 12,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1429,7 +1331,6 @@
           "note": "Benchmark number PHAS9C041996281E",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 10,
             "17TRACK": 10,
             "Ordertracker": "n/a",
             "Postal Ninja": 10,
@@ -1440,7 +1341,6 @@
           "note": "Benchmark number LX309102212ES",
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": 9,
@@ -1458,7 +1358,6 @@
           "note": "A domestic parcel",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1467,7 +1366,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1477,7 +1375,6 @@
         {
           "note": "An S10 item through Landmark Global",
           "results": {
-            "ParcelsApp": 20,
             "17TRACK": 14
           }
         },
@@ -1485,7 +1382,6 @@
           "note": "Benchmark number 323299903171288510995037",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1496,7 +1392,6 @@
           "note": "Benchmark number LD737351137BE",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 20,
             "17TRACK": 14,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1516,7 +1411,6 @@
               "rows": 9,
               "partial": "undated rows"
             },
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Postal Ninja": 9,
             "UPU": "n/a"
@@ -1526,7 +1420,6 @@
           "note": "Benchmark number 1040906599808880244007",
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": 9,
@@ -1538,7 +1431,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1558,7 +1450,6 @@
               "rows": 6,
               "partial": "undated rows"
             },
-            "ParcelsApp": 6,
             "17TRACK": 6,
             "Postal Ninja": 7,
             "UPU": "no_history"
@@ -1568,7 +1459,6 @@
           "note": "Benchmark number RR078278874SE",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 7,
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": 7,
@@ -1579,7 +1469,6 @@
           "note": "Benchmark number 00357059930440074440",
           "results": {
             "Ship24": 8,
-            "ParcelsApp": "no_history",
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": 8,
@@ -1596,7 +1485,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1607,7 +1495,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1619,7 +1506,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1637,7 +1523,6 @@
           "note": "A domestic shipment",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": 16,
             "UPU": "n/a"
@@ -1646,7 +1531,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": {
               "rows": 16,
@@ -1660,7 +1544,6 @@
           "note": "An international shipment",
           "results": {
             "Ship24": 26,
-            "ParcelsApp": "no_history",
             "17TRACK": 26,
             "Postal Ninja": 26
           }
@@ -1675,7 +1558,6 @@
           "note": "Benchmark number 52594815954",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 16,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1686,7 +1568,6 @@
           "note": "Benchmark number 34913932303",
           "results": {
             "Ship24": 26,
-            "ParcelsApp": 26,
             "17TRACK": 26,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1703,7 +1584,6 @@
         {
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 15,
             "17TRACK": 14,
             "Postal Ninja": 15,
             "UPU": "n/a"
@@ -1719,7 +1599,6 @@
           "note": "Benchmark number YT2625900708886066",
           "results": {
             "Ship24": 31,
-            "ParcelsApp": 24,
             "17TRACK": 25,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1730,7 +1609,6 @@
           "note": "Benchmark number YT2625700706267305",
           "results": {
             "Ship24": 33,
-            "ParcelsApp": 21,
             "17TRACK": 26,
             "Ordertracker": "n/a",
             "Postal Ninja": {
@@ -1750,7 +1628,6 @@
         {
           "results": {
             "Ship24": 25,
-            "ParcelsApp": 26,
             "17TRACK": 26,
             "Postal Ninja": 26,
             "UPU": "n/a"
@@ -1760,7 +1637,6 @@
           "note": "Benchmark number 4PX3002790888841CN",
           "results": {
             "Ship24": 25,
-            "ParcelsApp": 26,
             "17TRACK": 26,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1771,7 +1647,6 @@
           "note": "Benchmark number 4PX3002555003946CN",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 30,
             "17TRACK": 44,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1791,7 +1666,6 @@
               "rows": 1,
               "partial": "one row"
             },
-            "ParcelsApp": 29,
             "17TRACK": 29,
             "Postal Ninja": "no_history",
             "UPU": "no_history"
@@ -1801,7 +1675,6 @@
           "note": "Benchmark number UL494089685YP",
           "results": {
             "Ship24": 19,
-            "ParcelsApp": 24,
             "17TRACK": 19,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1812,7 +1685,6 @@
           "note": "Benchmark number UL506640310YP",
           "results": {
             "Ship24": 20,
-            "ParcelsApp": 21,
             "17TRACK": 16,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -1830,7 +1702,6 @@
           "note": "The comparison reference is a Philippine waybill, outside the Indonesian app router's scope. An alternate public Indonesian reference returned eleven identity-bound scans on local clocks: https://mediakonsumen.com/2026/07/13/surat-pembaca/paket-berisi-batu-bata-jt-akui-hilang-tapi-tidak-mau-ubah-status-resi-refund-tiktok-shop-tertahan-sebulan-lebih",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1840,7 +1711,6 @@
           "note": "Benchmark number JY1592273075",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1851,7 +1721,6 @@
           "note": "Benchmark number JD0587577815",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1868,7 +1737,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -1879,7 +1747,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1891,7 +1758,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1908,7 +1774,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -1924,7 +1789,6 @@
         {
           "results": {
             "Ship24": "error",
-            "ParcelsApp": 30,
             "17TRACK": 20,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1937,7 +1801,6 @@
               "rows": 2,
               "partial": "a third of the rows or fewer"
             },
-            "ParcelsApp": 30,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -1954,7 +1817,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -1971,7 +1833,6 @@
           "note": "No comparison reference is available. An alternate public reference returned eleven identity-bound scans, and five more from the same page ten to fifteen each: http://www.kuaidi.com/all/shentong.html",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -1987,7 +1848,6 @@
         {
           "results": {
             "Ship24": "error",
-            "ParcelsApp": "wrong_carrier",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -1997,7 +1857,6 @@
           "note": "Benchmark number 303142820352",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2008,7 +1867,6 @@
           "note": "Benchmark number 292803085481",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2026,7 +1884,6 @@
           "note": "A Brazilian postal item",
           "results": {
             "Ship24": 8,
-            "ParcelsApp": "no_history",
             "17TRACK": 8,
             "Postal Ninja": "error",
             "UPU": "no_history"
@@ -2035,7 +1892,6 @@
         {
           "results": {
             "Ship24": 8,
-            "ParcelsApp": "no_history",
             "17TRACK": 8,
             "Postal Ninja": 8,
             "UPU": "no_history"
@@ -2046,7 +1902,6 @@
           "note": "Benchmark number NN376766183BR",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 3,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2057,7 +1912,6 @@
           "note": "Benchmark number AD803652820BR",
           "results": {
             "Ship24": "undated",
-            "ParcelsApp": "no_history",
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2077,7 +1931,6 @@
               "rows": 4,
               "partial": "exchange-office scans only"
             },
-            "ParcelsApp": 12,
             "17TRACK": 18,
             "Postal Ninja": 11,
             "UPU": 4
@@ -2090,7 +1943,6 @@
               "rows": 4,
               "partial": "a third of the rows or fewer, stops early"
             },
-            "ParcelsApp": 7,
             "17TRACK": 18,
             "Ordertracker": "n/a",
             "Postal Ninja": 15,
@@ -2103,10 +1955,6 @@
             "Ship24": {
               "rows": 4,
               "partial": "a third of the rows or fewer, stops early"
-            },
-            "ParcelsApp": {
-              "rows": 13,
-              "partial": "a third of the rows or fewer"
             },
             "17TRACK": 54,
             "Ordertracker": "n/a",
@@ -2125,7 +1973,6 @@
           "note": "Original comparison reference has not been retried through the chatbot. An alternate public reference returned its latest status and clock, without history: https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q12329081017",
           "results": {
             "Ship24": 26,
-            "ParcelsApp": 35,
             "17TRACK": {
               "rows": 17,
               "partial": "no origin leg"
@@ -2138,7 +1985,6 @@
           "note": "Benchmark number LP157079155HK",
           "results": {
             "Ship24": 32,
-            "ParcelsApp": 34,
             "17TRACK": 17,
             "Ordertracker": "n/a",
             "Postal Ninja": {
@@ -2153,7 +1999,6 @@
           "stale": true,
           "results": {
             "Ship24": "error",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2171,7 +2016,6 @@
           "note": "An EMS item",
           "results": {
             "Ship24": 36,
-            "ParcelsApp": 41,
             "17TRACK": 28,
             "Postal Ninja": 27,
             "UPU": 1
@@ -2180,7 +2024,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2191,7 +2034,6 @@
           "note": "An EMS item",
           "results": {
             "Ship24": "history",
-            "ParcelsApp": "history",
             "17TRACK": "history",
             "Postal Ninja": "no_history",
             "UPU": "history"
@@ -2201,7 +2043,6 @@
           "note": "Benchmark number 6892014190693",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2212,7 +2053,6 @@
           "note": "Benchmark number 6097542557191",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 10,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2229,7 +2069,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2239,7 +2078,6 @@
           "note": "Benchmark number 87979.0061660090",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2250,7 +2088,6 @@
           "note": "Benchmark number 61214174",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 6,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2268,7 +2105,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2287,10 +2123,6 @@
               "rows": 10,
               "partial": "undated rows"
             },
-            "ParcelsApp": {
-              "rows": 5,
-              "partial": "condensed"
-            },
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2306,7 +2138,6 @@
           "note": "Benchmark number 10084004615036",
           "results": {
             "Ship24": 10,
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2318,7 +2149,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2335,7 +2165,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": 3,
             "UPU": "no_history"
@@ -2345,7 +2174,6 @@
           "note": "Benchmark number GI049170518GB",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 3,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2356,7 +2184,6 @@
           "note": "Benchmark number ED005806575GB",
           "results": {
             "Ship24": "undated",
-            "ParcelsApp": 6,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2373,7 +2200,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 12,
             "17TRACK": 12,
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -2389,7 +2215,6 @@
           "note": "Benchmark number 520769802262",
           "results": {
             "Ship24": 17,
-            "ParcelsApp": "no_history",
             "17TRACK": 17,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2400,7 +2225,6 @@
           "note": "Benchmark number EWN001815469",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 12,
             "17TRACK": 12,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2417,7 +2241,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 14,
             "17TRACK": "no_history",
             "Postal Ninja": 14,
             "UPU": "n/a"
@@ -2427,7 +2250,6 @@
           "note": "Benchmark number C12042142509047",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": "no_history",
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": 7,
@@ -2438,7 +2260,6 @@
           "note": "Benchmark number D10017744663378",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 7,
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": 7,
@@ -2456,7 +2277,6 @@
           "note": "A domestic parcel",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2465,7 +2285,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2476,7 +2295,6 @@
           "note": "Benchmark number 28449706147373",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2487,7 +2305,6 @@
           "note": "Benchmark number 9958110038695",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2504,7 +2321,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2521,7 +2337,6 @@
           "note": "A domestic parcel",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 37,
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2530,7 +2345,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 35,
             "17TRACK": "no_history",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -2547,7 +2361,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2558,7 +2371,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2570,7 +2382,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2588,7 +2399,6 @@
           "note": "A parcel handed to a delivery partner",
           "results": {
             "Ship24": 11,
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": 12,
             "UPU": "n/a"
@@ -2598,7 +2408,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2609,7 +2418,6 @@
           "note": "Benchmark number 4651896715",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 3,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2623,7 +2431,6 @@
               "rows": 16,
               "partial": "undated rows"
             },
-            "ParcelsApp": "no_history",
             "17TRACK": 10,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2640,7 +2447,6 @@
         {
           "results": {
             "Ship24": 10,
-            "ParcelsApp": 19,
             "17TRACK": 21,
             "Postal Ninja": 18,
             "UPU": 6
@@ -2649,8 +2455,7 @@
         {
           "note": "A domestic Pocztex parcel",
           "results": {
-            "Ship24": 10,
-            "ParcelsApp": 18
+            "Ship24": 10
           }
         },
         {
@@ -2660,7 +2465,6 @@
               "rows": 10,
               "partial": "stops early"
             },
-            "ParcelsApp": 19,
             "17TRACK": 21,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2671,7 +2475,6 @@
           "note": "Benchmark number PX7678676761",
           "results": {
             "Ship24": 20,
-            "ParcelsApp": 18,
             "17TRACK": 10,
             "Ordertracker": "n/a",
             "Postal Ninja": 18,
@@ -2689,7 +2492,6 @@
           "note": "A Norwegian postal item",
           "results": {
             "Ship24": 12,
-            "ParcelsApp": 15,
             "17TRACK": 19,
             "Postal Ninja": 16,
             "UPU": 3
@@ -2698,7 +2500,6 @@
         {
           "results": {
             "Ship24": 12,
-            "ParcelsApp": 15,
             "17TRACK": 19,
             "Postal Ninja": 16,
             "UPU": 3
@@ -2709,7 +2510,6 @@
           "note": "Benchmark number 70733748769774711",
           "results": {
             "Ship24": 8,
-            "ParcelsApp": 8,
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": 10,
@@ -2720,7 +2520,6 @@
           "note": "Benchmark number 370722152621578495",
           "results": {
             "Ship24": 4,
-            "ParcelsApp": 4,
             "17TRACK": 4,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2737,7 +2536,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -2748,7 +2546,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2760,7 +2557,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "blocked",
@@ -2778,7 +2574,6 @@
           "note": "The original comparison reference is not recorded, so it has not been retried through the app API. An alternate public reference returned thirteen identity-bound scans, including relayed delivery-partner scans: https://www.trustpilot.com/review/www.anpost.com. Another returned four ending in delivery: https://www.trustpilot.com/reviews/6ab509af46eee3df19b6496d",
           "results": {
             "Ship24": 4,
-            "ParcelsApp": 4,
             "17TRACK": 4,
             "Postal Ninja": 4,
             "UPU": "no_history"
@@ -2788,7 +2583,6 @@
           "note": "Benchmark number CD009466316IE",
           "results": {
             "Ship24": 4,
-            "ParcelsApp": 4,
             "17TRACK": 4,
             "Ordertracker": "n/a",
             "Postal Ninja": 4,
@@ -2799,7 +2593,6 @@
           "note": "Benchmark number AY063253261IE",
           "results": {
             "Ship24": 6,
-            "ParcelsApp": 6,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": 6,
@@ -2816,7 +2609,6 @@
         {
           "results": {
             "Ship24": 4,
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Postal Ninja": 3,
             "UPU": 2
@@ -2826,7 +2618,6 @@
           "note": "Benchmark number LA136353435PT",
           "results": {
             "Ship24": 4,
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2837,7 +2628,6 @@
           "note": "Benchmark number RL 2811 7996 5 PT",
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2854,7 +2644,6 @@
         {
           "results": {
             "Ship24": 5,
-            "ParcelsApp": 5,
             "17TRACK": 4,
             "Postal Ninja": 6,
             "UPU": "n/a"
@@ -2864,7 +2653,6 @@
           "note": "Benchmark number 0082800082808877471638001",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 32,
             "17TRACK": {
               "rows": 4,
               "partial": "a third of the rows or fewer"
@@ -2878,7 +2666,6 @@
           "note": "Benchmark number 0008180008189706230861",
           "results": {
             "Ship24": 8,
-            "ParcelsApp": 8,
             "17TRACK": 4,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -2896,7 +2683,6 @@
           "note": "An international parcel",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 23,
             "17TRACK": "no_history",
             "Postal Ninja": 5,
             "UPU": "n/a"
@@ -2905,7 +2691,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 23,
             "17TRACK": "no_history",
             "Postal Ninja": 5,
             "UPU": "n/a"
@@ -2919,7 +2704,6 @@
               "rows": 7,
               "partial": "a third of the rows or fewer"
             },
-            "ParcelsApp": 23,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": {
@@ -2933,7 +2717,6 @@
           "note": "Benchmark number 107180064942",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": "no_history",
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2950,7 +2733,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 4,
             "17TRACK": 4,
             "Postal Ninja": 4,
             "UPU": "n/a"
@@ -2961,7 +2743,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -2972,7 +2753,6 @@
           "note": "Benchmark number 07474002501967",
           "results": {
             "Ship24": 4,
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": 5,
@@ -2989,7 +2769,6 @@
         {
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 9,
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -2999,7 +2778,6 @@
           "note": "Benchmark number 3230003401602989",
           "results": {
             "Ship24": 17,
-            "ParcelsApp": 9,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3010,7 +2788,6 @@
           "note": "Benchmark number 7983000739053141",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3028,7 +2805,6 @@
           "note": "A delivered parcel",
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 14,
             "17TRACK": "no_history",
             "Postal Ninja": 14,
             "UPU": "n/a"
@@ -3038,7 +2814,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 1,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3049,7 +2824,6 @@
           "note": "A September parcel",
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 14,
             "17TRACK": "no_history",
             "Postal Ninja": 14
           }
@@ -3058,7 +2832,6 @@
           "note": "Benchmark number 02692S094204",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 1,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3069,7 +2842,6 @@
           "note": "Benchmark number 04319F171575",
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 14,
             "17TRACK": 14,
             "Ordertracker": "n/a",
             "Postal Ninja": 14,
@@ -3087,7 +2859,6 @@
           "note": "An agency/shipment reference",
           "results": {
             "Ship24": "refused",
-            "ParcelsApp": "refused",
             "17TRACK": "refused",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -3096,7 +2867,6 @@
         {
           "results": {
             "Ship24": "error",
-            "ParcelsApp": "error",
             "17TRACK": "error",
             "Postal Ninja": "error",
             "UPU": "n/a"
@@ -3107,7 +2877,6 @@
           "note": "Benchmark number 9999/16070306",
           "results": {
             "Ship24": "n/a",
-            "ParcelsApp": "n/a",
             "17TRACK": "n/a",
             "Ordertracker": "n/a",
             "Postal Ninja": "n/a",
@@ -3118,7 +2887,6 @@
           "note": "Benchmark number 0833/11354347",
           "results": {
             "Ship24": "n/a",
-            "ParcelsApp": "n/a",
             "17TRACK": "n/a",
             "Ordertracker": "n/a",
             "Postal Ninja": "n/a",
@@ -3135,7 +2903,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3145,7 +2912,6 @@
           "note": "Benchmark number DG0013200753",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3156,7 +2922,6 @@
           "note": "Benchmark number P50019442050",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3173,7 +2938,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 4,
             "17TRACK": "no_history",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -3183,7 +2947,6 @@
           "note": "Benchmark number CC109000006501",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 4,
             "17TRACK": 3,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3195,7 +2958,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3212,7 +2974,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3222,23 +2983,20 @@
           "note": "Paack PK number via GlobalEco: https://web.archive.org/web/20260617145612/https://globaleco.app/track/H04WQC0006873574",
           "results": {
             "Ship24": "no_history",
-            "UPU": "n/a",
-            "ParcelsApp": 10
+            "UPU": "n/a"
           }
         },
         {
           "note": "Paack PK number via GlobalEco: https://web.archive.org/web/20260720185304/https://globaleco.app/track/H07F3C0000533894",
           "results": {
             "Ship24": "no_history",
-            "UPU": "n/a",
-            "ParcelsApp": 18
+            "UPU": "n/a"
           }
         },
         {
           "note": "Benchmark number 534000021263149358",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3249,7 +3007,6 @@
           "note": "Benchmark number PK415000000000221343",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 23,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3269,7 +3026,6 @@
               "rows": 2,
               "partial": "postal rows only"
             },
-            "ParcelsApp": 6,
             "17TRACK": "error",
             "Postal Ninja": {
               "rows": 3,
@@ -3282,7 +3038,6 @@
           "note": "Benchmark number LS244428589CH",
           "results": {
             "Ship24": "undated",
-            "ParcelsApp": 6,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3296,7 +3051,6 @@
               "rows": 26,
               "partial": "stops early"
             },
-            "ParcelsApp": 25,
             "17TRACK": 18,
             "Ordertracker": "n/a",
             "Postal Ninja": {
@@ -3316,7 +3070,6 @@
         {
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 21,
             "17TRACK": "no_history",
             "Postal Ninja": 21,
             "UPU": "n/a"
@@ -3329,7 +3082,6 @@
               "rows": 23,
               "partial": "stops early"
             },
-            "ParcelsApp": 27,
             "17TRACK": 19,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3340,7 +3092,6 @@
           "note": "Benchmark number LTN461901299",
           "results": {
             "Ship24": 27,
-            "ParcelsApp": 24,
             "17TRACK": 16,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3357,7 +3108,6 @@
         {
           "results": {
             "Ship24": 20,
-            "ParcelsApp": 20,
             "17TRACK": 16,
             "Postal Ninja": 20,
             "UPU": 4
@@ -3370,10 +3120,6 @@
               "rows": 20,
               "partial": "undated rows, stops early"
             },
-            "ParcelsApp": {
-              "rows": 20,
-              "partial": "stops early"
-            },
             "17TRACK": 28,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3384,7 +3130,6 @@
           "note": "Benchmark number EP559083729NZ",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 40,
             "17TRACK": 29,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3401,7 +3146,6 @@
         {
           "results": {
             "Ship24": "error",
-            "ParcelsApp": 2,
             "17TRACK": 2,
             "Postal Ninja": "no_history",
             "UPU": "no_history"
@@ -3417,7 +3161,6 @@
         {
           "results": {
             "Ship24": 8,
-            "ParcelsApp": 8,
             "17TRACK": "no_history",
             "Postal Ninja": 8,
             "UPU": "no_history"
@@ -3433,7 +3176,6 @@
         {
           "results": {
             "Ship24": 30,
-            "ParcelsApp": 33,
             "17TRACK": 45,
             "Postal Ninja": 33,
             "UPU": "error"
@@ -3442,15 +3184,13 @@
         {
           "note": "A domestic parcel",
           "results": {
-            "Ship24": 14,
-            "ParcelsApp": "no_history"
+            "Ship24": 14
           }
         },
         {
           "note": "Benchmark number CA315000362UA",
           "results": {
             "Ship24": 30,
-            "ParcelsApp": 33,
             "17TRACK": 45,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3461,7 +3201,6 @@
           "note": "Benchmark number 0505683900154",
           "results": {
             "Ship24": 14,
-            "ParcelsApp": "no_history",
             "17TRACK": 14,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3478,7 +3217,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3494,7 +3232,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 13,
             "Postal Ninja": "no_history",
             "UPU": "no_history"
@@ -3510,7 +3247,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -3520,7 +3256,6 @@
           "note": "Benchmark number DD-KBA6JL",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3531,7 +3266,6 @@
           "note": "Benchmark number LD-2C7WLM",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3548,7 +3282,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": {
               "rows": 4,
               "partial": "delivery time on every milestone"
@@ -3561,7 +3294,6 @@
           "note": "Benchmark number 1G25S92Z3AW7",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": {
               "rows": 4,
               "partial": "stops early"
@@ -3576,7 +3308,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3593,7 +3324,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3610,7 +3340,6 @@
           "note": "No comparison reference. An alternate public reference returned 18 identity-bound scans in one run of fresh headless local Chromium on macOS: https://github.com/jkeen/tracking_number_data/blob/main/couriers/old_dominion.json. Other fresh headless runs on the same host, before and after it, ended as challenges: the page's reCAPTCHA Enterprise score decides each lookup. Linux server hosts are unverified.",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -3626,7 +3355,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -3642,7 +3370,6 @@
         {
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -3658,7 +3385,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3674,7 +3400,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "wrong_carrier",
             "17TRACK": "no_history",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -3690,7 +3415,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3706,7 +3430,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -3722,7 +3445,6 @@
         {
           "results": {
             "Ship24": "wrong_carrier",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "refused",
             "UPU": "n/a"
@@ -3739,7 +3461,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "no_history"
@@ -3755,7 +3476,6 @@
         {
           "results": {
             "Ship24": 6,
-            "ParcelsApp": 19,
             "17TRACK": 6,
             "Postal Ninja": 21,
             "UPU": "n/a"
@@ -3765,7 +3485,6 @@
           "note": "Benchmark number UUS69P8620998875588",
           "results": {
             "Ship24": 26,
-            "ParcelsApp": 20,
             "17TRACK": 20,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3776,7 +3495,6 @@
           "note": "Benchmark number U000302706915066",
           "results": {
             "Ship24": 5,
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3794,7 +3512,6 @@
           "note": "Comparison reference, which returned two identity-bound scans directly: https://www.trustpilot.com/reviews/6aac80890d392f062ac1088b",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 2,
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3810,7 +3527,6 @@
         {
           "results": {
             "Ship24": 14,
-            "ParcelsApp": 14,
             "17TRACK": 14,
             "Postal Ninja": 14,
             "UPU": "n/a"
@@ -3820,7 +3536,6 @@
           "note": "Benchmark number GFUS01075228958339",
           "results": {
             "Ship24": 12,
-            "ParcelsApp": 27,
             "17TRACK": 12,
             "Ordertracker": "n/a",
             "Postal Ninja": {
@@ -3834,7 +3549,6 @@
           "note": "Benchmark number GFUS01074503026309",
           "results": {
             "Ship24": 8,
-            "ParcelsApp": 21,
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": 8,
@@ -3854,10 +3568,6 @@
               "rows": 6,
               "partial": "no origin leg"
             },
-            "ParcelsApp": {
-              "rows": 6,
-              "partial": "no origin leg"
-            },
             "17TRACK": "no_history",
             "Postal Ninja": 22,
             "UPU": "n/a"
@@ -3867,7 +3577,6 @@
           "note": "Benchmark number CNPRT19501971234009605248",
           "results": {
             "Ship24": 6,
-            "ParcelsApp": 6,
             "17TRACK": 6,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -3878,7 +3587,6 @@
           "note": "Benchmark number 289700000110328320",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 13,
             "17TRACK": 14,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3895,7 +3603,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 13,
             "17TRACK": "no_history",
             "Postal Ninja": "no_history",
             "UPU": "n/a"
@@ -3905,7 +3612,6 @@
           "note": "Benchmark number 0280010280017024953690",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3916,7 +3622,6 @@
           "note": "Benchmark number 0000100000104002537106",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -3933,7 +3638,6 @@
         {
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 11,
             "17TRACK": "no_history",
             "Postal Ninja": 11,
             "UPU": "n/a"
@@ -3950,7 +3654,6 @@
           "note": "Public DPD Germany reference: https://www.paketda.de/fragen-antworten.php",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -3966,7 +3669,6 @@
           "note": "Benchmark number 09446323296905",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "undated",
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": 5,
@@ -3977,10 +3679,6 @@
           "note": "Benchmark number 01415130681967",
           "results": {
             "Ship24": 12,
-            "ParcelsApp": {
-              "rows": 3,
-              "partial": "a third of the rows or fewer"
-            },
             "17TRACK": {
               "rows": 3,
               "partial": "a third of the rows or fewer"
@@ -4001,7 +3699,6 @@
           "note": "Public UK parcel references returned seven and eight history scans through the current anonymous empty-postcode lookup; unqualified scan clocks remain local: https://uk.trustpilot.com/review/primepaint.co.uk?page=3. Order and collection references behind the postcode form are outside the adapter scope.",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4017,10 +3714,6 @@
           "note": "Benchmark number 15505780046243",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": {
-              "rows": 1,
-              "partial": "a third of the rows or fewer"
-            },
             "17TRACK": {
               "rows": 1,
               "partial": "a third of the rows or fewer"
@@ -4034,7 +3727,6 @@
           "note": "Benchmark number 15502604121963",
           "results": {
             "Ship24": 8,
-            "ParcelsApp": 5,
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": 8,
@@ -4052,7 +3744,6 @@
           "note": "Public domestic reference returned six identity-bound, offset-dated history scans in fresh automated local Chromium. The current anonymous flow obtains rotating keys in the browser and requires no postcode: https://www.trustpilot.com/review/printerval.co.uk",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4065,7 +3756,6 @@
               "rows": 16,
               "partial": "stops early"
             },
-            "ParcelsApp": 8,
             "17TRACK": 10,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4076,7 +3766,6 @@
           "note": "Benchmark number H01SVA0063090608",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 14,
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4094,7 +3783,6 @@
           "note": "Public SpeedPAK reference: https://community.ebay.com/forum/shipping-57923/topic/speedpak-any-know-who-is-delivering-them-in-the-us-now-158487/?focus_post=506934",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4104,7 +3792,6 @@
           "note": "Benchmark number ES1003113494686UN0101240600N",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 14,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4122,7 +3809,6 @@
           "note": "Comparison reference returned not_found: https://www.justanswer.com/software/vud02-intelcom-package-not-delivered-address-dispute.html. An alternate public reference returned six scans: https://intelcom.ca/en/track-your-package/?tracking-id=CRIN26082718020483",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4132,7 +3818,6 @@
           "note": "Benchmark number INTLCMJ099862529",
           "results": {
             "Ship24": 5,
-            "ParcelsApp": 5,
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": 5,
@@ -4143,7 +3828,6 @@
           "note": "Benchmark number SE260924QUM3",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 10,
             "17TRACK": 6,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4161,7 +3845,6 @@
           "note": "Public Ekart reference returned a pickup-request scan: https://www.trustpilot.com/review/www.ekart.com",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4178,7 +3861,6 @@
           "note": "Comparison reference: https://www.trustpilot.com/review/xpressbees.com?page=3. Alternative public seller reference returned history: https://shipmentv2.xpressbees.com/orders/tracking/14344968962622",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4195,7 +3877,6 @@
           "note": "Original comparison reference has not been retried through the implemented browser flow: https://www.trustpilot.com/review/www.lbcexpress.com. An alternate public reference returned six unique date-only scans in a fresh automated browser: https://uk.trustpilot.com/review/www.lbcexpress.com",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4212,7 +3893,6 @@
           "note": "Archived tracking link, number KCRLY2SQ, with Loggi named where the provider takes a carrier",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "unverified",
             "17TRACK": 10,
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4235,7 +3915,6 @@
           "note": "Public Ukrainian waybill returned ten identity-bound movement scans: https://www.vidhuk.ua/uk/novaya-pochta-nova-poshta/review-2377100. A redirected import waybill returned twenty-two scans: https://www.vidhuk.ua/uk/novaya-pochta-nova-poshta/review-2376836",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4245,7 +3924,6 @@
           "note": "Benchmark number 20451513915086",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 26,
             "17TRACK": 13,
             "Ordertracker": "n/a",
             "Postal Ninja": 13,
@@ -4257,7 +3935,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4275,7 +3952,6 @@
           "note": "Public marketplace reference returned ten visible identity-bound scans: https://www.reddit.com/r/ShopeePH/comments/1i67ifq/",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4292,7 +3968,6 @@
           "note": "Public CNE reference returned nine movement scans with unresolved unqualified clocks: https://nz.trustpilot.com/review/oriental-secrets.com. A second public reference returned a registration scan: https://ca.trustpilot.com/review/firalli.com?page=8",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4305,7 +3980,6 @@
               "rows": 21,
               "partial": "undated rows, stops early"
             },
-            "ParcelsApp": "no_history",
             "17TRACK": 20,
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -4316,7 +3990,6 @@
           "note": "Benchmark number 3A5V640465958",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": 15,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4334,7 +4007,6 @@
           "note": "Sagawa has suspended public shipment inquiry and its inquiry API, so no comparison reference can be checked against Sagawa's own history: https://www2.sagawa-exp.co.jp/information/detail/425/. Five of the seven archived lookups of the suspended inquiry page in carriers/sagawa/numbers.json were read through the app widget as alternate public references: four returned a delivered state without history, and one past the inquiry window returned not found",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4351,7 +4023,6 @@
           "note": "No comparison reference has been looked up through every source. From a network the host accepts, an alternate public reference returned five identity-bound scans on the package progress page: https://github.com/jkeen/tracking_number_data/blob/main/couriers/speedee.json",
           "results": {
             "Ship24": "unverified",
-            "ParcelsApp": "unverified",
             "17TRACK": "unverified",
             "Postal Ninja": "unverified",
             "UPU": "n/a"
@@ -4368,7 +4039,6 @@
           "note": "Benchmark number PK-4948681651650700612-0",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4379,7 +4049,6 @@
           "note": "Benchmark number GFFR26162070068751",
           "results": {
             "Ship24": 7,
-            "ParcelsApp": 7,
             "17TRACK": 7,
             "Ordertracker": "n/a",
             "Postal Ninja": 7,
@@ -4397,7 +4066,6 @@
           "note": "Benchmark number 60120261600869",
           "results": {
             "Ship24": 4,
-            "ParcelsApp": "no_history",
             "17TRACK": 4,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4408,7 +4076,6 @@
           "note": "Benchmark number 60120261424801",
           "results": {
             "Ship24": 5,
-            "ParcelsApp": "no_history",
             "17TRACK": 5,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4426,7 +4093,6 @@
           "note": "Benchmark number JVGL08035717002011328118",
           "results": {
             "Ship24": 39,
-            "ParcelsApp": 50,
             "17TRACK": 49,
             "Ordertracker": "n/a",
             "Postal Ninja": 49,
@@ -4437,7 +4103,6 @@
           "note": "Benchmark number 3SMOP10072829",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4455,7 +4120,6 @@
           "note": "Benchmark number CA732400595DE",
           "results": {
             "Ship24": 11,
-            "ParcelsApp": 20,
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4466,7 +4130,6 @@
           "note": "Benchmark number CC502655557DE",
           "results": {
             "Ship24": 9,
-            "ParcelsApp": 19,
             "17TRACK": 9,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4487,7 +4150,6 @@
               "rows": 1,
               "partial": "a third of the rows or fewer"
             },
-            "ParcelsApp": 12,
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": 5,
@@ -4498,7 +4160,6 @@
           "note": "Benchmark number 1050174241169U",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 11,
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": 11,
@@ -4522,7 +4183,6 @@
           "note": "Benchmark number 30411776824",
           "results": {
             "Ship24": 12,
-            "ParcelsApp": "no_history",
             "17TRACK": 12,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4536,7 +4196,6 @@
               "rows": 2,
               "partial": "a third of the rows or fewer"
             },
-            "ParcelsApp": "no_history",
             "17TRACK": 24,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4555,7 +4214,6 @@
           "stale": true,
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4566,7 +4224,6 @@
           "note": "Benchmark number SYAE006809461",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 8,
             "17TRACK": 8,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4584,7 +4241,6 @@
           "note": "Benchmark number RL714436355EE",
           "results": {
             "Ship24": 1,
-            "ParcelsApp": 1,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -4602,7 +4258,6 @@
           "note": "Benchmark number CL 660213461",
           "results": {
             "Ship24": 10,
-            "ParcelsApp": 11,
             "17TRACK": 11,
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4613,7 +4268,6 @@
           "note": "Benchmark number ww668513923",
           "results": {
             "Ship24": 12,
-            "ParcelsApp": 12,
             "17TRACK": 12,
             "Ordertracker": "n/a",
             "Postal Ninja": 12,
@@ -4631,7 +4285,6 @@
           "note": "Benchmark number 1363341326",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4642,7 +4295,6 @@
           "note": "Benchmark number 1361030847",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4666,7 +4318,6 @@
           "note": "Benchmark number 52096359735",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": 21,
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4684,7 +4335,6 @@
           "note": "Benchmark number 4164600013923",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4702,7 +4352,6 @@
           "note": "Benchmark number 1TMB2419700167",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "no_history",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "undated",
@@ -4720,7 +4369,6 @@
           "note": "Benchmark number 114011114595",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",
@@ -4731,7 +4379,6 @@
           "note": "Benchmark number 191329680164",
           "results": {
             "Ship24": "no_history",
-            "ParcelsApp": "postcode_prompt",
             "17TRACK": "no_history",
             "Ordertracker": "n/a",
             "Postal Ninja": "no_history",

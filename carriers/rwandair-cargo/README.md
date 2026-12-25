@@ -2,7 +2,7 @@
 
 RwandAir Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-RwandAir Cargo is the cargo service of RwandAir, Rwanda's national airline based in Kigali, carrying air freight in the belly of its passenger flights across Africa, the Middle East and Europe. ParcelsApp lists it as RwandAir Cargo and Track123 as 卢旺达航空, with its cargo tracking page.
+RwandAir Cargo is the cargo service of RwandAir, Rwanda's national airline based in Kigali, carrying air freight in the belly of its passenger flights across Africa, the Middle East and Europe. Track123 lists it as 卢旺达航空, with its cargo tracking page.
 
 ## Numbers
 

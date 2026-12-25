@@ -2,7 +2,7 @@
 
 SUPAI Express parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and TrackingMore list it as SUPAI Express and Supai.
+TrackingMore lists it as SUPAI Express and Supai.
 
 ## Numbers
 

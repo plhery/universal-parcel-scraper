@@ -49,7 +49,7 @@ const PHASES: ReadonlyMap<string, Stage> = new Map([
   ['DEVU', 'exception'],
 ]);
 
-// ParcelsApp's English for the tracker's scans, at the same minute as the
+// A provider's English for the tracker's scans, at the same minute as the
 // tracker's own. A relayed scan keeps the tracker's wording, so both copies
 // read alike.
 const RELAYED: ReadonlyMap<string, string> = new Map([

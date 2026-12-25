@@ -2,7 +2,7 @@
 
 United Cargo waybills are tracked on its own tracking page.
 
-United Cargo is the cargo division of United Airlines, based in Chicago, carrying freight in the holds of United's passenger fleet. ParcelsApp lists it as United Airlines Cargo and Track123 as 美国联合航空.
+United Cargo is the cargo division of United Airlines, based in Chicago, carrying freight in the holds of United's passenger fleet. Track123 lists it as 美国联合航空.
 
 ## Numbers
 

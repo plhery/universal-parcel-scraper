@@ -2,7 +2,7 @@
 
 BAB International parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24, Track123 and TrackingMore list it as BAB, BAB International and BAB Kingtrans.
+17TRACK, Ship24, Track123 and TrackingMore list it as BAB, BAB International and BAB Kingtrans.
 
 ## Numbers
 

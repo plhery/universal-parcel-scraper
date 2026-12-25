@@ -2,7 +2,7 @@
 
 Maegmant parcels use enabled universal providers. There is no dedicated adapter.
 
-Maegmant is a transport company in Fuenlabrada, Madrid, that delivers last-mile parcels and B2B and B2C shipments across Spain with electric vehicles, and also does removals. 17TRACK, AfterShip, ParcelsApp and TrackingMore list it as Maegmant, with its site, web.maegmant.es.
+Maegmant is a transport company in Fuenlabrada, Madrid, that delivers last-mile parcels and B2B and B2C shipments across Spain with electric vehicles, and also does removals. 17TRACK, AfterShip and TrackingMore list it as Maegmant, with its site, web.maegmant.es.
 
 ## Numbers
 

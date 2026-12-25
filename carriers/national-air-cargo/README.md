@@ -2,7 +2,7 @@
 
 National Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-National Air Cargo is a freight forwarder headquartered in Orlando, Florida, that runs its own airline, National Airlines, and moves air, ocean, road and charter freight. ParcelsApp lists it as National Air Cargo, with its site, www.nationalaircargo.com.
+National Air Cargo is a freight forwarder headquartered in Orlando, Florida, that runs its own airline, National Airlines, and moves air, ocean, road and charter freight.
 
 ## Numbers
 

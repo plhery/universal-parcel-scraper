@@ -2,7 +2,7 @@
 
 SF Airlines parcels use enabled universal providers. There is no dedicated adapter.
 
-SF Airlines is the cargo airline of the SF Express group, based in Shenzhen, flying freighters in China and abroad. ParcelsApp lists it as SF Airlines Cargo and Track123 as 顺丰航空公司, with its site, www.sf-airlines.com.
+SF Airlines is the cargo airline of the SF Express group, based in Shenzhen, flying freighters in China and abroad. Track123 lists it as 顺丰航空公司, with its site, www.sf-airlines.com.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 Gobopost parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and Track123 list it as GSPL and Gobopost.
+Track123 lists it as GSPL and Gobopost.
 
 ## Numbers
 

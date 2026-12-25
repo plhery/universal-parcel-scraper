@@ -2,7 +2,7 @@
 
 Lightboat parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as GZWL and Lightboat.
+17TRACK lists it as GZWL and Lightboat.
 
 ## Numbers
 

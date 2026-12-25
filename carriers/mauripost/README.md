@@ -11,7 +11,7 @@ so there is no rule of its own.
 
 ## Why there is no adapter
 
-Its home page's tracking box opens parcelsapp.com, and its EMS page points to the EMS Cooperative's tracker; it has no tracker of its own.
+Its home page's tracking box opens a universal tracker, and its EMS page points to the EMS Cooperative's tracker; it has no tracker of its own.
 
 ## Links
 

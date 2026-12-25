@@ -2,7 +2,7 @@
 
 PRS Delivery parcels use enabled universal providers. There is no dedicated adapter.
 
-PRS Delivery is a Panamanian courier that delivers online purchases and parcels from China and the United States to homes in all ten provinces of Panama, and offers mailboxes in Miami and China. ParcelsApp lists it as PRS Delivery, with its site, prsdelivery.com.
+PRS Delivery is a Panamanian courier that delivers online purchases and parcels from China and the United States to homes in all ten provinces of Panama, and offers mailboxes in Miami and China.
 
 ## Numbers
 

@@ -2,7 +2,7 @@
 
 IBC Airways parcels use enabled universal providers. There is no dedicated adapter.
 
-IBC Airways is a Florida cargo airline flying freight from Miami and Fort Lauderdale to the Caribbean, per its site, ibcairways.com, whose tracker takes an air waybill. ParcelsApp and Track123 list it as IBC Airways, with its site.
+IBC Airways is a Florida cargo airline flying freight from Miami and Fort Lauderdale to the Caribbean, per its site, ibcairways.com, whose tracker takes an air waybill. Track123 lists it as IBC Airways, with its site.
 
 ## Numbers
 

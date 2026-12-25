@@ -371,7 +371,7 @@ describe('China Post adapter', () => {
     }
   });
 
-  it("shows ParcelsApp's half-translated departure from the office of posting in English", () => {
+  it("shows a provider's half-translated departure from the office of posting in English", () => {
     expect(chinaPostEnglish('Departed from 收寄点【示例】')).toBe('Departed from the office of posting');
     expect(chinaPostEnglish('离开收寄点【示例】')).toBe('Departed from the office of posting');
     // The destination leg's office of exchange and transit offices abroad.

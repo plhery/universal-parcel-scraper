@@ -2,7 +2,7 @@
 
 SpiceXpress parcels use enabled universal providers. There is no dedicated adapter.
 
-SpiceXpress is the cargo division of the Indian airline SpiceJet, run by SpiceXpress and Logistics Private Limited in New Delhi; it carries airport-to-airport and door-to-door air cargo and runs charters and freighters. 17TRACK, AfterShip and ParcelsApp list it as SpiceXpress, with its site, www.spicexpress.com.
+SpiceXpress is the cargo division of the Indian airline SpiceJet, run by SpiceXpress and Logistics Private Limited in New Delhi; it carries airport-to-airport and door-to-door air cargo and runs charters and freighters. 17TRACK and AfterShip list it as SpiceXpress, with its site, www.spicexpress.com.
 
 ## Numbers
 

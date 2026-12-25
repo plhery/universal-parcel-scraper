@@ -150,8 +150,8 @@ No account, cookie, fingerprint or issued token is used.
   which is read on that country's clock, as [DPD UK](../../carriers/dpd-uk/README.md)'s adapter
   reads it; `dpd-tracking`'s placeless copy at the same minute takes the same clock.
 - `ems-tracking` and `upu-tracking` give a US delivery office's scans of an item bound for the
-  US ("Out for delivery") at a ZIP Code alone. They are read in the ZIP's state, as ParcelsApp's
-  copy is; five digits on another feed or another country's item are no ZIP Code.
+  US ("Out for delivery") at a ZIP Code alone. They are read in the ZIP's state; five digits on
+  another feed or another country's item are no ZIP Code.
 - An Argentine office's scans of an item from abroad ("BUE AVION", "ARSTD1") are on UTC, as
   [Correo Argentino](../../carriers/correo-argentino/README.md)'s adapter reads them.
 - `feia-tracking` gives 17FEIA's wall clocks, and drops the label and country of its order

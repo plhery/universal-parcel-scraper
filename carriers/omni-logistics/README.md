@@ -2,7 +2,7 @@
 
 Omni Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-Omni Logistics is a US freight forwarder based in the Dallas–Fort Worth area of Texas, formerly Mach 1 and now part of Forward Air, that moves air, ocean and ground freight under its own house waybills. 17TRACK, AfterShip and ParcelsApp list it as Omni Logistics, with its site, omnilogistics.com.
+Omni Logistics is a US freight forwarder based in the Dallas–Fort Worth area of Texas, formerly Mach 1 and now part of Forward Air, that moves air, ocean and ground freight under its own house waybills. 17TRACK and AfterShip list it as Omni Logistics, with its site, omnilogistics.com.
 
 ## Numbers
 

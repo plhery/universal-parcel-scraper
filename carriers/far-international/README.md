@@ -24,8 +24,7 @@ adapter reads FAR's own results page for its waybills.
 - Newer parcels show "【H】" as the place of their China leg: a place of one letter names nothing
   and is left out. Import steps in Argentina stand at `EZE` alone, Buenos Aires's airport: it
   gets the country every other place names. The country where the parcel is imported, handed
-  to the last-mile carrier or delivered is its `destination_country`. ParcelsApp names the carrier "FAR" and
-  drops the offsets, so its copies keep their wall clock too.
+  to the last-mile carrier or delivered is its `destination_country`.
 - For some days the page can list one scan twice, with one clock under two offsets. The copy at the
   offset the parcel's other scans mostly state is kept, as the page does later.
 - Older scans pair Chinese wording with its English translation, of which the English is kept.

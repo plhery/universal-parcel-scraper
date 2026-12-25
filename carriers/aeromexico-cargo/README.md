@@ -2,7 +2,7 @@
 
 Aeroméxico Cargo waybills are tracked through the JSON service behind its own tracking page.
 
-Aeroméxico Cargo is the cargo division of Aeroméxico, Mexico's flag carrier, based in Mexico City. It sells cargo space on Aeroméxico flights. ParcelsApp lists it as Aeroméxico Cargo, with the site aeromexicocargo.com.mx, and Track123 as 墨西哥航空公司 (Aeroméxico); its cargo site is now amcargo.aeromexico.com.
+Aeroméxico Cargo is the cargo division of Aeroméxico, Mexico's flag carrier, based in Mexico City. It sells cargo space on Aeroméxico flights. Track123 lists it as 墨西哥航空公司 (Aeroméxico); its cargo site is now amcargo.aeromexico.com.
 
 ## Numbers
 

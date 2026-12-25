@@ -2,7 +2,7 @@
 
 Maldivian Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Maldivian Cargo is the airfreight division of Maldivian, the national airline run by Island Aviation Services, linking the Maldives' domestic airports with Malé and carrying international and express cargo. ParcelsApp lists it as Maldivian Cargo, with its site, cargo.maldivian.aero.
+Maldivian Cargo is the airfreight division of Maldivian, the national airline run by Island Aviation Services, linking the Maldives' domestic airports with Malé and carrying international and express cargo. Its site is cargo.maldivian.aero.
 
 ## Numbers
 

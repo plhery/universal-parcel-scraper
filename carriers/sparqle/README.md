@@ -2,7 +2,7 @@
 
 Sparqle parcels use enabled universal providers. There is no dedicated adapter.
 
-Sparqle is a Dutch emission-free parcel courier that delivers parcels by cargo bike in the Netherlands, Belgium and France. ParcelsApp lists it as Sparqle, with its site, www.sparqle.com.
+Sparqle is a Dutch emission-free parcel courier that delivers parcels by cargo bike in the Netherlands, Belgium and France.
 
 ## Numbers
 

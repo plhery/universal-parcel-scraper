@@ -64,7 +64,7 @@ and the scans within each grouped by city. It dates them by their day alone, so 
 their day. The current milestone also carries the instant it was set; when it has no scans of its
 own, its event takes that instant.
 
-ParcelsApp relays CDEK's scans as labels naming the leg of the trip, such as "Принят в городе
+Providers relay CDEK's scans as labels naming the leg of the trip, such as "Принят в городе
 отправителя" and "Вручено", without a code. A scan filed under CDEK's name takes its stage from
 these labels and keeps the relayed wording.
 

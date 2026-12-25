@@ -2,7 +2,7 @@
 
 Bringly parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip and ParcelsApp list it as Bringly and Bringly.nl.
+17TRACK and AfterShip list it as Bringly and Bringly.nl.
 
 ## Numbers
 

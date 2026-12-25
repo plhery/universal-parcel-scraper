@@ -2,7 +2,7 @@
 
 Capital Express parcels use enabled universal providers. There is no dedicated adapter.
 
-Capital Express is a Midwest US courier, hotshot and LTL trucking company with its own drivers and warehousing. ParcelsApp lists it as Capital Express, with its site, www.capitalexpress.biz.
+Capital Express is a Midwest US courier, hotshot and LTL trucking company with its own drivers and warehousing.
 
 ## Numbers
 

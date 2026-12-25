@@ -7,8 +7,8 @@ or set them up. Its parcels use enabled universal providers; there is no dedicat
 ## Numbers
 
 Recipients get a per-shipment link by SMS or email rather than a number to type. The one
-public Tamdis reference is a letter, seventeen digits, `T` and a digit, which ParcelsApp tracks
-under Tamdis. One sample does not establish the family, so no rule claims it and the user
+public Tamdis reference is a letter, seventeen digits, `T` and a digit, which a universal tracker
+follows under Tamdis. One sample does not establish the family, so no rule claims it and the user
 picks Tamdis.
 
 ## Why there is no adapter

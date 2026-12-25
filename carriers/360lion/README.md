@@ -73,9 +73,6 @@ A missing parcel is the not-found group for the requested number, without scans.
 is read as a moved service, never as a missing parcel. An error the service wraps in its own
 code is a transport failure, or a rate limit when its message says the requests come too often.
 
-ParcelsApp copies 360Lion's scans at their wall clock under the same codes, and reads them on
-each place's clock.
-
 ## Links
 
 The tracking page opens the number from its `trackNumber` parameter.

@@ -41,9 +41,9 @@ The install also answers on plain HTTP port 8082; the adapter keeps to its HTTPS
 ## Numbers
 
 Its tracking numbers read `TDT`, ten digits and `CN`, and its price list names its own lines
-with the same `TDT` code. ParcelsApp names DHLink beside Tuodatong for one, so the rule is low
-confidence and shared with [DHLink](../dhlink/README.md), the carrier recognition asks about it.
-No public number has been found, so the corpus holds a synthetic one.
+with the same `TDT` code. A provider names DHLink beside Tuodatong for one, so the rule is low
+confidence and shared with [DHLink](../dhlink/README.md), the carrier recognition asks about it. No
+public number has been found, so the corpus holds a synthetic one.
 
 ## Links
 

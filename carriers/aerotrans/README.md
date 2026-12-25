@@ -2,7 +2,7 @@
 
 Aerotrans parcels use enabled universal providers. There is no dedicated adapter.
 
-Aero Trans Global Forwarding is a freight forwarder in Chennai, India. Its site is aerotransglobal.com. ParcelsApp and Ship24 list it as Aerotrans.
+Aero Trans Global Forwarding is a freight forwarder in Chennai, India. Its site is aerotransglobal.com. Ship24 lists it as Aerotrans.
 
 ## Numbers
 

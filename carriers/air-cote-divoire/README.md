@@ -2,7 +2,7 @@
 
 Air Côte d'Ivoire parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Côte d'Ivoire is the national airline of Côte d'Ivoire, based in Abidjan, and its freight page links to its own air waybill tracking. ParcelsApp lists it as Air Côte d’Ivoire Cargo, with its site, aircotedivoire.com.
+Air Côte d'Ivoire is the national airline of Côte d'Ivoire, based in Abidjan, and its freight page links to its own air waybill tracking.
 
 ## Numbers
 

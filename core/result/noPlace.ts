@@ -31,7 +31,7 @@ const AMERICAN = /^(\S.*?)(?:\s+([A-Z]{2}))?\s+USA US$/;
 const CANADIAN = /^Canada\/([A-Z]{2})\/(?=\S)(.+)$/;
 // Paris's region, whose capital the line writes as an "l" or leaves small.
 const ILE_DE_FRANCE = /^[lî]le-de-france\b/i;
-// What stands between two names of a sentence, which ParcelsApp cuts out as the place of JS Express's scan at a pickup
+// What stands between two names of a sentence, which a provider cuts out as the place of JS Express's scan at a pickup
 // point: "】. Please collect your parcel promptly at 【".
 const BETWEEN_NAMES = /^】/;
 // The same delivery ahead of its town without a comma: "Delivery Location Example Town".

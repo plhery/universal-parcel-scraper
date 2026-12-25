@@ -2,7 +2,7 @@
 
 Browser-only universal provider. It splits multi-operator journeys into per-leg
 histories, often including the destination postal operator, and reports carrier names.
-It runs after Ship24 and ParcelsApp, except for checksum-valid China Post `C…CN` and
+It runs after Ship24, except for checksum-valid China Post `C…CN` and
 `L…CN` numbers, which start with it (reason in [COMPARISON.md](../COMPARISON.md)).
 Persisted provider name: `17TRACK`. The folder is `seventeentrack` because an import
 path cannot start with a digit. Link shown to users:
@@ -192,7 +192,7 @@ carrier.
   airport's summer offset all year, `-04:00` at JFK in December. A town's summer offset in winter
   is set aside the same way, as is that of any other leg at an airport's code.
 - BRT's leg (carrier key 199997) shows its "FOR DELIVERY" round, which BRT's page dates by
-  its day alone, at midnight; it keeps its day as `local_time`, as the ParcelsApp copy does.
+  its day alone, at midnight; it keeps its day as `local_time`.
   FedEx's leg (100003) shows FedEx's pickup, which FedEx sends at midnight with no offset, the
   same way; it keeps its day, as the [FedEx adapter](../../carriers/fedex/README.md) does.
 - Correos de Chile's leg (carrier key 3101) shows its wall clocks, and 17TRACK labels them
@@ -240,8 +240,8 @@ carrier.
   [Correios adapter](../../carriers/correios-br/README.md) reads those rows, and keeps its wall
   clock in a country of several. Correios's own rows keep 17TRACK's reading.
 - PostNL's legs (carrier keys 14041 and 14044) label PostNL's digits with Amsterdam's offset.
-  PostNL keeps its customs stamps, and its label record without a place, on UTC, as Ship24,
-  ParcelsApp and Postal Ninja read their copies ([clock.ts](../../carriers/spring-gds/clock.ts)):
+  PostNL keeps its customs stamps, and its label record without a place, on UTC, as Ship24 and
+  Postal Ninja read their copies ([clock.ts](../../carriers/spring-gds/clock.ts)):
   read on Amsterdam's clock, a customs clearance came an hour before PostNL's own row. Those rows
   are read on UTC. Its copies of the destination post's scans, from the arrival in the country
   to the delivery, show that post's wall clock and are read on the destination's clock, as
@@ -389,7 +389,7 @@ carrier.
   the delivery office's scans), under the same `+08:00`: Correos's arrival at its exchange office showed
   seven hours before Correos's own row of it. When the recipient's country is on one clock
   they are read on it, and in Russia, whose copies name no office, on Moscow's, the clock most
-  of Russia keeps and that of Russian Post's own rows on ParcelsApp. A landing in Australia or
+  of Russia keeps and that of Russian Post's own rows. A landing in Australia or
   New Zealand is on that country's clock too, by China Post's adapter's rule. Bound for another country of several clocks but the US, they
   keep their wall clock: read on China's, Correios's hold at customs in Curitiba came eleven
   hours before Correios's own row of it. The US's keep 17TRACK's reading. The
@@ -479,14 +479,14 @@ carrier.
   code is its place. Pengyou's leg writes its place in
   brackets after its English wording ("Airline received【Example】"); with no location, that place
   becomes the location, and a copy stored with the brackets takes the new form in place. XDP's
-  scans come as their type and description ("CREATE, --"); they keep the description, or the
-  type where XDP gives "--", as ParcelsApp words them, so the two copies of a scan meet.
-  Chronopost's scans come with the office and the label as the location ("EXAMPLE CEDEX, Shipment
-  in transit") and both, then the scan's extra fields, as the description, or with no location
-  and the office ahead of the label; they keep the label at the office, as Chronopost's own
-  result does, and a copy stored in 17TRACK's form takes the new one in place. Quick Fort's rows
-  come as the tracker's whole sentence, with the place in it and, on a delivery, the recipient's
-  street; they are read as Quick Fort's own result reads them, so the street is dropped.
+  scans come as their type and description ("CREATE, --"); they keep the description, or the type
+  where XDP gives "--". Chronopost's scans come with the office and the label as the location
+  ("EXAMPLE CEDEX, Shipment in transit") and both, then the scan's extra fields, as the
+  description, or with no location and the office ahead of the label; they keep the label at the
+  office, as Chronopost's own result does, and a copy stored in 17TRACK's form takes the new one
+  in place. Quick Fort's rows come as the tracker's whole sentence, with the place in it and, on a
+  delivery, the recipient's street; they are read as Quick Fort's own result reads them, so the
+  street is dropped.
 - Each scan keeps the `location` 17TRACK reports, unless it
   is Posti's "ULKOMAILLA" ("abroad") or the "目的国" ("destination country") China Post's feed
   gives an airline's arrival in place of a country's code: neither names a place. China

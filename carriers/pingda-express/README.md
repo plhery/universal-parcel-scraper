@@ -2,7 +2,7 @@
 
 Pingda Express parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Track123 and TrackingMore list it as Pingdaguoji and PINGDA EXPRESS.
+17TRACK, Track123 and TrackingMore list it as Pingdaguoji and PINGDA EXPRESS.
 
 ## Numbers
 

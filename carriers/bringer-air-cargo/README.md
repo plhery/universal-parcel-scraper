@@ -2,7 +2,7 @@
 
 Bringer Air Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Bringer Air Cargo is a cargo airline headquartered in Doral, Florida. 17TRACK, AfterShip, ParcelsApp, Ship24 and Track123 list it as Bringer Air Cargo, with its site, www.bringeraircargo.com.
+Bringer Air Cargo is a cargo airline headquartered in Doral, Florida. 17TRACK, AfterShip, Ship24 and Track123 list it as Bringer Air Cargo, with its site, www.bringeraircargo.com.
 
 ## Numbers
 

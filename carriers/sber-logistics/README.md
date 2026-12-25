@@ -2,7 +2,7 @@
 
 SberLogistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24 and Track123 list it as Sber Logistics, СберЛогистика (SberLogistics) and Shiptor.
+17TRACK, Ship24 and Track123 list it as Sber Logistics, СберЛогистика (SberLogistics) and Shiptor.
 
 ## Numbers
 

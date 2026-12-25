@@ -1,6 +1,6 @@
 # USKY Express
 
-Tracks shipments of USKY Express (全酋通物流供应链有限公司), a Guangdong cross-border e-commerce forwarder serving the Middle East market, with a site in Chinese, English and Arabic. Ship24 and Track123 list it as Usky Express and 17TRACK, ParcelsApp and TrackingMore as Usky, with its site, www.uskyexpress.com.
+Tracks shipments of USKY Express (全酋通物流供应链有限公司), a Guangdong cross-border e-commerce forwarder serving the Middle East market, with a site in Chinese, English and Arabic. Ship24 and Track123 list it as Usky Express and 17TRACK and TrackingMore as Usky, with its site, www.uskyexpress.com.
 
 ## How it works
 

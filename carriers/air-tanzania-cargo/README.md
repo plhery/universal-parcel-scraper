@@ -2,7 +2,7 @@
 
 Air Tanzania Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Air Tanzania Cargo is the cargo business of Air Tanzania, based in Dar es Salaam, with its own cargo site. ParcelsApp lists it as Air Tanzania Cargo, with its site, cargo.atcl.co.tz.
+Air Tanzania Cargo is the cargo business of Air Tanzania, based in Dar es Salaam, with its own cargo site.
 
 ## Numbers
 

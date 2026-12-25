@@ -2,7 +2,7 @@
 
 Maergo parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip and ParcelsApp list it as Maergo.
+AfterShip lists it as Maergo.
 
 ## Numbers
 

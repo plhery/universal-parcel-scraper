@@ -3,7 +3,7 @@
 Australian Regional Xpress, ARX for short, delivers parcels in regional Australia. The adapter reads the tracking form of
 its own site, arxp.com.au.
 
-17TRACK, AfterShip, ParcelsApp and TrackingMore list it as Australian Regional Xpress Pty Ltd, ARX and Australian Regional Express.
+17TRACK, AfterShip and TrackingMore list it as Australian Regional Xpress Pty Ltd, ARX and Australian Regional Express.
 
 ## Numbers
 

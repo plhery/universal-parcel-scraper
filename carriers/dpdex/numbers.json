@@ -30,7 +30,7 @@
         "carrier": "dpdex",
         "confidence": "high"
       },
-      "note": "Made-up number in the shape of a parcel the app tracked from China to Italy, for which ParcelsApp named DpdEx, with its pickup, export and flight scans, and iMile, which delivered it: DPE and eleven digits. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of a parcel the app tracked from China to Italy, for which a provider named DpdEx, with its pickup, export and flight scans, and iMile, which delivered it: DPE and eleven digits. Its serial sits far beyond the range in use."
     },
     {
       "number": "DPE00020600310",

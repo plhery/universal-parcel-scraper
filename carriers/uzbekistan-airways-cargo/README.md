@@ -2,7 +2,7 @@
 
 Uzbekistan Airways Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-Uzbekistan Airways is Uzbekistan's national airline, based in Tashkent, and carries cargo on its flights. ParcelsApp and Track123 list it as Uzbekistan Airways Cargo, with its site, www.uzairways.com.
+Uzbekistan Airways is Uzbekistan's national airline, based in Tashkent, and carries cargo on its flights. Track123 lists it as Uzbekistan Airways Cargo, with its site, www.uzairways.com.
 
 ## Numbers
 
