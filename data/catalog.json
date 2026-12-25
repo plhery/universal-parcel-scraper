@@ -81168,6 +81168,12 @@
       "localClocks": true
     },
     "trackingUrlTemplate": "http://106.53.64.22:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(000\\d{7}MM)$",
+        "number": "JRT$1"
+      }
+    ],
     "trackingSearchUrl": "http://106.53.64.22:8082/trackIndex.htm",
     "linkRules": [
       {
@@ -81187,6 +81193,10 @@
       },
       {
         "pattern": "^[BU]P\\d{16}(?:P\\d)?$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^000\\d{7}MM$",
         "confidence": "low"
       }
     ]

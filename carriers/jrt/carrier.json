@@ -44,6 +44,12 @@
   ],
   "portal": {
     "url": "http://106.53.64.22:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(000\\d{7}MM)$",
+        "number": "JRT$1"
+      }
+    ],
     "searchUrl": "http://106.53.64.22:8082/trackIndex.htm",
     "shows": [
       "status",
@@ -120,6 +126,11 @@
     {
       "id": "jrt-2",
       "pattern": "^[BU]P\\d{16}(?:P\\d)?$",
+      "confidence": "low"
+    },
+    {
+      "id": "jrt-3",
+      "pattern": "^000\\d{7}MM$",
       "confidence": "low"
     }
   ]

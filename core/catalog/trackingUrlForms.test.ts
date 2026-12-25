@@ -80,6 +80,7 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['jd-logistics', 'JDA00000000000111', 'https://www.jingdonglogistics.com/Tracking?waybillCodes=JDA000000000001'],
   ['jd-logistics', 'JDAB0000000000122', 'https://www.jingdonglogistics.com/Tracking?waybillCodes=JDAB00000000001'],
   ['joom-logistics', 'EL0002601010001', 'https://joomlogistics.com/en/track?id=EL000-260101-0001'],
+  ['jrt', '0000000001MM', 'http://106.53.64.22:8082/trackIndex.htm?documentCode=JRT0000000001MM'],
   ['khazenly', 'KHABC0001', 'https://track.khazenly.com/?referenceNumber=KH-ABC-0001'],
   ['maersk-ecommerce', 'TYPABCD00000001', 'https://www.trackyourparcel.eu/'],
   ['mbe-es', 'ES00000L00000000T1', 'https://www.mbe.es/es/tracking?c=ES0000-0L-00000000T1'],

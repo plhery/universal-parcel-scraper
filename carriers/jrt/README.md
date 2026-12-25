@@ -19,6 +19,9 @@ is needed.
 
 - JRT's own numbers and shippers' references both find an order. Asked by reference, the result
   carries JRT's number as `canonical_tracking_number`.
+- Readers also copy JRT's number without its letters. JRT's numbers start with three zeros and end in
+  MM, so those ten digits and two letters suggest JRT, and the adapter asks with `JRT` in front, as
+  the tracker holds the number.
 - Once JRT hands a parcel over, the record's tracking number is the delivering carrier's, and
   JRT's number, which still finds the order, is in none of its fields. A lone record then answers
   a JRT number, unless it carries another JRT number. The delivering carrier's number is the

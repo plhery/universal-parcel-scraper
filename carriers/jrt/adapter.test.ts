@@ -841,6 +841,16 @@ describe('JRT tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
+  it('asks about its own number copied without its letters with them in front', async () => {
+    const own = page('page-registered').replaceAll('JRT0000000000ZZ', 'JRT0000000002MM');
+    const service = () => vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(own));
+    const fetcher = service();
+    await expect(adapter(environment(fetcher)).track({ number: '0000000002mm' })).resolves
+      .toMatchObject({ current_stage: 'registered', canonical_tracking_number: 'JRT0000000002MM' });
+    expect(String(fetcher.mock.calls[0]![0])).toBe(`${JRT_ORIGIN}/selectTrack.htm?documentCode=JRT0000000002MM`);
+    await expect(adapter(environment(service())).recognize!('0000000002MM')).resolves.toMatchObject({ known: true });
+  });
+
   it('maps every wording it lists as a whole phrase, whatever day the airport row books', () => {
     for (const entry of statuses.entries) {
       for (const wording of 'english' in entry && entry.english ? [entry.wording, entry.english] : [entry.wording]) {

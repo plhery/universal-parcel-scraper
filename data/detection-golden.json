@@ -1518,6 +1518,17 @@
     ]
   },
   {
+    "input": "0009999980MM",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "jrt"
+    ],
+    "asked": [
+      "jrt"
+    ]
+  },
+  {
     "input": "000D99999980F",
     "carrier": "unknown",
     "confidence": "low",
