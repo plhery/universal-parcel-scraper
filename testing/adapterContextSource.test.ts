@@ -3,7 +3,7 @@
  * written with the signal of its lookup: `fetchBounded` in its init, the
  * browser service, the local browser and the promise timer in their options,
  * and a timer set by hand in a function that listens for the abort.
- * `adapterContext.test.ts` drives each lookup against a transport that never
+ * `adapterContextSuite.ts` drives each lookup against a transport that never
  * answers, which holds it at its first request; this scan reads the sources,
  * so the requests, browser calls and pauses after the first are held to the
  * same rule. It reads that a signal is written, not which one.
