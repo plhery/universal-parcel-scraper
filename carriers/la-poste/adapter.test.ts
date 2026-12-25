@@ -97,6 +97,13 @@ describe('La Poste tracking input', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', expected_delivery: null, delivered_at: '2026-01-08T11:14:50+01:00' });
     expect(result.sender_name).toBeUndefined();
     expect(result.pickup_point).toBeUndefined();
+    // The feed can repeat the locker the parcel goes to as its merchant.
+    Object.assign(waiting[0]!.shipment, { contextData: {
+      merchantName: 'CONSIGNE PICKUP EXEMPLE', removalPoint: { type: 'A2P', isPickUp: true, name: 'CONSIGNE PICKUP EXEMPLE' },
+    } });
+    const locker = parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER);
+    expect(locker).toMatchObject({ pickup_point: 'CONSIGNE PICKUP EXEMPLE' });
+    expect(locker.sender_name).toBeUndefined();
   });
   it('counts the last day to collect from the notice at a shop or a locker, not at a post office or an unnamed point', () => {
     const lastDay = (removalPoint: unknown, shopDays = 14) => {

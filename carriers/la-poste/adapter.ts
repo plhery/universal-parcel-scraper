@@ -515,8 +515,9 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const latestCode = clean(latestRaw.code, 40);
   const shipped = clean(shipment.idShip, 64).toLocaleUpperCase('en-US');
   const destination = destinationCountry(context, events, latest, shipped);
-  // The merchant La Poste shows on the tracking page.
-  const sender = clean(context.merchantName, 200);
+  // The merchant La Poste shows on the tracking page: under that key the feed can repeat the locker or shop the parcel goes to.
+  const merchant = clean(context.merchantName, 200);
+  const sender = merchant === clean(isRecord(context.removalPoint) ? context.removalPoint.name : '', 200) ? '' : merchant;
   // The delivery address, on the shipment or on the scan that states it.
   const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
   const receiverAddress = clean(recipient.address, 300)

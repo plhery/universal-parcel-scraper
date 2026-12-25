@@ -183,7 +183,8 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   read from its link: DPD with myBRT's link is BRT. An item whose `product` is
   Chronopost names Chronopost instead, whose own tracking holds the scans and
   references this feed can omit, so the tracker asks it too.
-- `contextData.merchantName` is the sender the tracking page shows. While the
+- `contextData.merchantName` is the sender the tracking page shows, unless it repeats
+  the point in `removalPoint.name`. While the
   parcel waits for collection, `removalPoint.name` names the post office, locker
   or shop holding it and becomes the pickup point. The feed has no address for
   it, but `removalPoint.idPoint` is the point's id on the locator, whose page
