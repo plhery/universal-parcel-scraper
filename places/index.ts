@@ -1096,7 +1096,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // Its office, when the parcel's carrier opens the text with its own name, is in a country it serves.
   const served = country ? [] : officeCountries(text, carriers);
   // A carrier's site named after the country it serves ("MR Pays Bas", Mondial Relay's Dutch network): that country.
-  const site = HUBS.get(nameKey(text))?.find((hub) => !hub.town && hub.carriers?.some((carrier) => carriers.includes(carrier)));
+  const site = countrySite(text, carriers);
   if (site) return countryPlace(data, site.country, true);
   // A carrier's own site by its whole name, whatever its words name elsewhere: Mondial Relay's "Palau - solità i
   // Plegamans" is not in Palau.
@@ -1934,6 +1934,11 @@ function airportCode(data: Gazetteer, code: string): Airport | undefined {
   return /^[A-Z]{3}$/.test(code) && code !== 'USA' && !FACILITY_WORDS.has(code.toLowerCase()) ? data.airports.get(code) : undefined;
 }
 
+/** The carriers' own site of which only the country is known: jiayou's "LAR", a port in the United States and no airport. */
+function countrySite(text: string, carriers: readonly string[]): Hub | undefined {
+  return HUBS.get(nameKey(text))?.find((hub) => !hub.town && hub.carriers?.some((carrier) => carriers.includes(carrier)));
+}
+
 /**
  * The airport a scan names by its code, with words that say so: an airport word ("JFK
  * Airport", "JFK International Airport"), or the airport's own country or state after it
@@ -2012,7 +2017,7 @@ const OFFICE_LOCATIONS = new Map([
 
 // More of those cities, for a scan at the airport alone: a result names an office of exchange by the airport's own town.
 const AIRPORT_CITIES: ReadonlyMap<string, string> = new Map([
-  ['BEBRU', 'Brussels'], ['DELEJ', 'Leipzig'], ['FRLYS', 'Lyon'], ['FRMRS', 'Marseille'], ['ITBGY', 'Bergamo'], ['JPNGO', 'Nagoya'],
+  ['BEBRU', 'Brussels'], ['DELEJ', 'Leipzig'], ['FRLYS', 'Lyon'], ['FRMRS', 'Marseille'], ['FRTLS', 'Toulouse'], ['ITBGY', 'Bergamo'], ['JPNGO', 'Nagoya'],
 ]);
 
 /**
@@ -2324,7 +2329,7 @@ export function placesForEvents(
         return;
       }
     }
-    if (!airport || (town?.place.precision === 'city' && (town.thousands ?? 0) >= NAMESAKE_THOUSANDS)) return;
+    if (!airport || countrySite(airport.code, carriers) || (town?.place.precision === 'city' && (town.thousands ?? 0) >= NAMESAKE_THOUSANDS)) return;
     const before = nearest(looked, index, -1, holds)?.place;
     const after = nearest(looked, index, 1, holds)?.place;
     const around = [before, after].filter((other): other is EventPlace => Boolean(other));

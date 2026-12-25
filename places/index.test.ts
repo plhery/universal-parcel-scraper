@@ -1297,8 +1297,15 @@ describe('placesForEvents', () => {
     expect(placesForEvents(['Dintikon'])[0]).toBeNull();
   });
 
-  const route = (locations: string[], options?: Parameters<typeof placesForEvents>[1]) =>
+  const route = (locations: (string | null)[], options?: Parameters<typeof placesForEvents>[1]) =>
     placesForEvents(locations, options).map((found) => found && `${found.name}, ${found.country}`);
+
+  it('leaves a carrier\'s own code of three letters out of the airports', () => {
+    // On a sea line to Canada, "LAR" is a port, not the airport of Laramie in Wyoming.
+    const line = ['Shenzhen, China', 'USA', 'LAR', 'USA', 'Vancouver, Canada'];
+    expect(route(line, { destinationCountry: 'CA', carriers: ['jiayou'] })[2]).toBe('United States of America, US');
+    expect(route(line, { destinationCountry: 'CA', carriers: ['ups'] })[2]).toBe('Laramie, US');
+  });
 
   it('places a word of a longer name nothing confirms in no country of its own', () => {
     // Royal Mail's post office on Forest Road is not in Forest, in Belgium.
@@ -1633,6 +1640,7 @@ describe('placesForEvents', () => {
     expect(route(['PVG', 'SHA'], { destinationCountry: 'CN' })).toEqual(['Shanghai, CN', 'Shanghai, CN']);
     expect(route(['LGG', 'BRU'], { destinationCountry: 'BE' })).toEqual(['Liège, BE', 'Brussels, BE']);
     expect(route(['LEJ', 'FRA'], { destinationCountry: 'DE' })).toEqual(['Leipzig, DE', 'Frankfurt am Main, DE']);
+    expect(route(['Paris, France', 'TLS'], { destinationCountry: 'FR' })).toEqual(['Paris, FR', 'Toulouse, FR']);
     expect(route(['Pudong'], { destinationCountry: 'CN' })).toEqual(['Pudong, CN']);
   });
 
