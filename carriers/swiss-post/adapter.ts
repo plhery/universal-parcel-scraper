@@ -262,6 +262,8 @@ function preAdviceClock(code: string, time: string): string {
  */
 const PICKUP_READY = new Set(['2101', '2102', '910', '2100']);
 const PICKUP_ARRIVAL = new Set(['1001', '1100']);
+/** The destination country's import process cancelled, as Swiss Post and as the destination's post report it. */
+const IMPORT_CANCELLED = new Set(['811', '911']);
 const LEFT_THE_POINT = new Set<string>(['out_for_delivery', 'delivered', 'failed_attempt', 'returned']);
 /**
  * Ready at a PickPost or My Post 24 point, in a scan placed at that point. A pickup notice left on
@@ -431,12 +433,15 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   const truncated = rawEvents.length > MAX_EVENTS_TO_INSPECT || events.length > MAX_EVENTS_TO_RETURN;
   // The newest scan's own stage leads; the shipment summary fills in when that
   // scan has none (an enquiry note, an unmapped code, or no scans at all), and
-  // the newest scan with a stage when the summary claims nothing.
-  let stage: Stage | undefined = (events[0]?.stage as Stage | undefined)
+  // the newest scan with a stage when the summary claims nothing. An import the
+  // destination cancelled gives way to a summary that claims the item's end.
+  const ended = sentBack(item, globalStatus) || claimed && ['DELIVERED', 'WAITING_FOR_PICKUP'].includes(globalStatus);
+  const newest = events[0] && !(ended && IMPORT_CANCELLED.has(codeOf(events[0]))) ? events[0].stage as Stage | undefined : undefined;
+  let stage: Stage | undefined = newest
     ?? (claimed ? GLOBAL_STATUS_STAGE[globalStatus] : events.find((event) => event.stage)?.stage as Stage | undefined);
   // A shipment sent back reads "Delivered" once it reaches its sender again;
   // the summary is what says it came back.
-  if (sentBack(item, globalStatus) && (!events[0]?.stage || stage === 'delivered')) {
+  if (sentBack(item, globalStatus) && (!newest || stage === 'delivered')) {
     // A notice on the way back leaves it under way.
     stage = stage !== 'delivered' && events[0]?.provider_leg === 'return' ? 'exception' : 'returned';
   }

@@ -74,12 +74,13 @@ is revoked.
 - The newest event code overrides the summary's `status.status`, which lags: a
   MyPost24 locker deposit (`2102`) reads `DELIVERED` while the parcel still
   waits for pickup. When the newest scan has no stage (an enquiry or delay
-  note, a recipient's order, an import process abroad cancelled with no
-  outcome stated, an unmapped code, no scans yet), the summary gives it. `statusMap` in [status.ts](status.ts) lists the notes and orders
+  note, a recipient's order, an unmapped code, no scans yet), the summary gives it. `statusMap` in [status.ts](status.ts) lists the notes and orders
   left without a stage on purpose. A delivered item's summary carries the
   title "Delivered" (in the reader's language); an export whose import abroad
   was cancelled, or that came back, reads `DELIVERED` with an empty title. That
   claims no delivery, so the newest scan with a stage gives the stage instead.
+  The cancelled import (`811`, `911`) is a problem, as the UPU's "Import terminated" is with other posts, until a later
+  scan or a summary that claims a delivery, a return or a pickup.
   A pickup point may scan its own arrival (`1001`, `1100`) after the ready-for-pickup scan (`2101`, `2102`), and a post
   office its arrival after the pickup notice the round left (`910`, `2100`); the
   item then stays ready for pickup.
