@@ -87,7 +87,8 @@ describe('DPD app service shop lookup', () => {
 });
 
 describe('DPD app service session', () => {
-  afterEach(() => { vi.useRealTimers(); });
+  // The spy on the fake clock's function goes before the clock does.
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
   const lookup = (shops: DpdAppService, signal = new AbortController().signal) => shops.parcelShop('CH00001', { signal, timeoutMs: 1_000 });
 
   it('keeps a session however old until the service refuses it', async () => {

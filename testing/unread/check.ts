@@ -9,10 +9,11 @@
  *
  * Only a carrier whose test files all ran, whole, is judged.
  */
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { TestProject } from 'vitest/node';
+import { runFolder } from './folder.js';
 import type { Seen, Value, Values } from './track.js';
 
 const ROOT = join(import.meta.dirname, '../..');
@@ -101,7 +102,7 @@ function listing(owners: Map<string, Seen>): string {
 export default function setup(project: TestProject): (() => void) | undefined {
   const { testNamePattern, watch } = project.vitest.config;
   if (testNamePattern || watch) return undefined;
-  const folder = mkdtempSync(join(tmpdir(), 'unread-values-'));
+  const folder = runFolder(tmpdir());
   process.env.UNREAD_VALUES_DIR = folder;
   return () => {
     try {
