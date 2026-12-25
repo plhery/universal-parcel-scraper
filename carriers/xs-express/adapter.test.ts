@@ -125,10 +125,11 @@ describe('Xinshu Logistics tracking adapter', () => {
   it('reads the line to Europe: the transit point’s first scan as the acceptance, the partner’s centre, export declaration and flights as transit', () => {
     expect(statusMapAnswer({ carrier: 'xs-express', providerCode: 'ARRIVAL', description: 'Consignment Received At Transit Point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    // The partner's centre named after its town goes with the place, leaving the wording the map knows.
+    // The partner's centre named after its town is the place, and stays in the sentence that needs it.
     expect(splitXsExpressRow('Parcel received at Sample Sorting Centre.', 'Sample'))
-      .toEqual({ content: 'Parcel received at', location: 'Sample Sorting Centre.' });
+      .toEqual({ content: 'Parcel received at Sample Sorting Centre.', location: 'Sample Sorting Centre.' });
     for (const [wording, stage] of [['DataReceived, Parcel Data Received', 'registered'], ['Parcel received at', 'in_transit'],
+      ['Parcel received at Sample Town Sorting Centre.', 'in_transit'], ['Parcel departure in Sample Sorting Centre.', 'in_transit'],
       ['Customs declaration completed', 'in_transit'], ['InTransit, Parcel is leaving Airport, Parcel Leaving Port', 'in_transit'],
       ['Parcel arrives at Airport, Parcel Arrival', 'in_transit'], ['InTransit, Parcel arrives at Airport, Parcel Arrival', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'xs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage });
@@ -137,7 +138,7 @@ describe('Xinshu Logistics tracking adapter', () => {
 
   it('reads the partner’s row written once more after its kind of event as the same row', () => {
     expect(splitXsExpressRow('InTransit, Parcel processed at Sample Sorting Centre.', 'Sample'))
-      .toEqual({ content: 'Parcel processed at', location: 'Sample Sorting Centre.' });
+      .toEqual({ content: 'Parcel processed at Sample Sorting Centre.', location: 'Sample Sorting Centre.' });
     // A USPS wording that starts with its stage keeps it.
     expect(splitXsExpressRow('Delivered, In/At Mailbox CHARLOTTESVILLE VA 22901', 'CHARLOTTESVILLE').content).toBe('Delivered, In/At Mailbox');
     // Synthetic rows in the line to Europe's layout: the partner's flight and its record of the order, each twice.

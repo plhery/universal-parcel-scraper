@@ -30,10 +30,10 @@ order without scans too.
 - The line's own rows lead with the country's name (`China,Departed from sorting center`), which
   goes.
 - Its line to Europe adds a partner's rows without kind codes, on the same clocks: to the second
-  on Beijing's, to the minute as wall clocks. A row that ends with its centre leaves it to the
-  place the same way (`Parcel received at`). The partner writes most rows twice, once after its
-  kind of event (`InTransit, `), which goes, so the two are one row, as at
-  [SZST](../szst/README.md).
+  on Beijing's, to the minute as wall clocks. A row that ends with its sorting centre has it as the
+  place too and keeps the whole sentence, which says nothing without it. The partner writes most
+  rows twice, once after its kind of event (`InTransit, `), which goes, so the two are one row, as
+  at [SZST](../szst/README.md).
 - A provider can name the carrier XD Express, the name of a Melbourne courier, for this carrier's
   parcels.
 - Some records are scripts: all their rows, the delivery among them, were written in one second and

@@ -12,8 +12,12 @@ export const XS_EXPRESS_ORIGIN = 'http://tms.xs-exp.com:8082';
 // A country's name ahead of the line's own wording: "China,Departed from sorting center".
 const COUNTRY_LEAD = /^([^,，]+)[,，]\s*(\S[\s\S]*)$/u;
 
+// Words that say nothing without the place after them.
+const LEADS_TO_PLACE = /\s(?:at|in|from|to)$/i;
+
 /**
  * The line's own rows lead with their country's name, which goes: the row's place names the town.
+ * The partner's sorting centre, which its sentence needs, stays in the wording too: "Parcel received at … Sorting Centre."
  * The rows copied from USPS end with their place in full, the town, state and ZIP code, where the
  * place field can hold the town alone: the wording ends where the place starts, and that whole
  * place is the row's, its ZIP code a part of its own. The line to Europe's partner
@@ -26,7 +30,7 @@ export function splitXsExpressRow(content: string, location: string): { content:
   if (lead && countryCode(lead[1]!)) return { content: lead[2]!, location };
   const place = location.trim();
   const tail = place ? new RegExp(`^([\\s\\S]*\\S)\\s+(${escapeRegExp(place)}(?:\\s[\\s\\S]*)?)$`, 'iu').exec(text) : null;
-  return tail ? { content: tail[1]!, location: tail[2]! } : { content: text, location };
+  return tail ? { content: LEADS_TO_PLACE.test(tail[1]!) ? text : tail[1]!, location: tail[2]! } : { content: text, location };
 }
 
 /**

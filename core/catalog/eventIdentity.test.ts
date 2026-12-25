@@ -1251,6 +1251,18 @@ describe('same-instant identity policies', () => {
     }
   });
 
+  it('lets an XS Express sentence take over the row stored without the sorting centre it names', () => {
+    const policy = sameInstantIdentityPolicy('xs-express', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: 'Parcel received at', location: 'Exampletown Sorting Centre.', providerCode: '' };
+    const incoming = { ...stored, description: 'Parcel received at Exampletown Sorting Centre.' };
+    expect(policy?.matches?.(incoming, stored)).toBe(true);
+    for (const different of [
+      { ...incoming, description: 'Parcel processed at Exampletown Sorting Centre.' },
+      { ...incoming, description: 'Parcel received at Sampleville Sorting Centre.', location: 'Sampleville Sorting Centre.' },
+      { ...incoming, location: '' },
+    ]) expect(policy?.matches?.(different, stored), different.description).toBe(false);
+  });
+
   it.each(['jrt', 'mayiyinfu', 'gzyl'])('lets a %s row take over the row stored with the space GBK lost as a question mark', (source) => {
     const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: 'Flight is expected to take off on November?4', location: '', providerCode: '' };
