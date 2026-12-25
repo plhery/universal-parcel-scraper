@@ -58,7 +58,7 @@ through the myDPD guest service with Belgium's business unit.
 ## Limitations
 
 - Without the postcode the reply has no places, sender, recipient or pickup point.
-- No weight, and the delivery day has no window.
+- The delivery day has no window.
 - The guest service drops older parcels and then answers as for an unknown number.
 
 ## Numbers
