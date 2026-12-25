@@ -1172,6 +1172,31 @@ describe('JS Express tracking adapter', () => {
     expect(minute.events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-11-12T11:10:00', '2026-11-03T17:56:00']);
   });
 
+  it("dates the destination courier's record of the data, Asendia's label and GOFO's a minute after the sorting centre's scan", () => {
+    const scan = (date: string, address: string, status: string, timeZone: string) => ({ ...row(date, address, status), timeZone, code: 'OIT' });
+    const times = (rows: Row[], country: string, fields: Record<string, unknown> = {}) =>
+      parseJsExpress(waybill(rows, { country, ...fields }), DELIVERED).events?.map((event) => event.time ?? event.local_time);
+    const inbound = scan('2026-12-10 02:41:10', 'Example General Warehouse', 'Item inbound in sorting center.', '+08:00');
+    // The record states the destination's offset, and is on UTC.
+    expect(times([inbound, scan('2026-12-09 18:42:10', '', 'Data Received', '+01:00')], 'Poland')?.[1]).toBe('2026-12-09T18:42:10Z');
+    expect(times([inbound, scan('2026-12-09 18:42:10', '', 'Data Received', '+02:00')], 'Greece')?.[1]).toBe('2026-12-09T18:42:10Z');
+    // Listed again on the destination's clock, it is dated at the offset that copy states.
+    expect(times([inbound, scan('2026-12-09 20:42:08', '', 'Data Received', '+02:00'), scan('2026-12-09 18:42:10', '', 'Data Received', '+02:00')], 'Romania')?.slice(1))
+      .toEqual(['2026-12-09T20:42:08+02:00', '2026-12-09T18:42:10Z']);
+    expect(times([inbound, scan('2026-12-09 18:42:10', 'Asendia Hong Kong', 'Label creation', '+08:00')], 'France')?.[1]).toBe('2026-12-09T18:42:10Z');
+    // GOFO's label, before the parcel has its number and after.
+    const label = scan('2026-12-09 10:42:10', '', 'Shipping Label Created', '-08:00');
+    expect(times([inbound, label], 'United States')?.[1]).toBe('2026-12-09T10:42:10-08:00');
+    expect(times([inbound, { ...label, timeZone: '+08:00' }], 'United States')?.[1]).toBe('2026-12-09T10:42:10');
+  });
+
+  it('keeps the day alone of a row whose clock is midnight to the second', () => {
+    const rows = [row('2026-12-08 00:00:00', 'BIRMINGHAM', 'ARRIVED AT DESTINATION AIRPORT'), row('2026-12-07 00:00:01', 'EXAMPLETOWN', 'ARRIVED AT DESTINATION AIRPORT')];
+    const result = parseJsExpress(waybill(rows, { country: 'United Kingdom' }), DELIVERED);
+    expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-12-08', '2026-12-07T00:00:01']);
+    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-12-08' });
+  });
+
   it("reads USPS's return to the sender, relayed to the second, on UTC and its rows after it as the way back", () => {
     const scan = (date: string, address: string, status: string, code: string): Row & { code: string } =>
       ({ ...row(date, address, status), timeZone: '-08:00', code });

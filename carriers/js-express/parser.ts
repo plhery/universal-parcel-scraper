@@ -183,7 +183,7 @@ function canadianTown(location: string, label: string): boolean {
  * JS Express's notes on its sea line are on Beijing's, wherever they are placed (`jsExpressSeaNoteClock`).
  * La Poste's transit scans to the second are on UTC (`jsExpressLaPosteClock`).
  * Landmark Global's record of the data at Liège Airport is on Belgium's (`jsExpressLandmarkRecordClock`).
- * The customs row at Kennedy, on a line to Canada, is on UTC (`kennedyCustomsInUtc`).
+ * Asendia's label at Hong Kong is on UTC. The customs row at Kennedy, on a line to Canada, is on UTC (`kennedyCustomsInUtc`).
  * DHL Paket's rows in its own words, without a place or at Germany alone, are on Germany's, its notice of the sender's data before the flight among them.
  * Null otherwise: airports' codes, other rows without a place and other
  * couriers' rows.
@@ -204,7 +204,8 @@ function scanZone(local: string, description: string, location: string, label: s
   if (USPS.test(description) && seconds) return 'UTC';
   if (uspsFeed === 'utc' && usps && (seconds || !STATE.test(location))) return 'UTC';
   return jsExpressChinaClock(description, location) ?? jsExpressJapanClock(location)
-    ?? jsExpressLaPosteClock(local, description, location) ?? jsExpressLandmarkRecordClock(description, location) ?? null;
+    ?? jsExpressLaPosteClock(local, description, location) ?? jsExpressLandmarkRecordClock(description, location)
+    ?? (ASENDIA_LABEL.test(description) && ASENDIA_SITE.test(location) ? 'UTC' : null);
 }
 
 /**
@@ -306,6 +307,31 @@ export function jsExpressContradictedRows(rows: readonly { local: string; status
   const scans = rows.map(({ local, status, address }) => ({ local, ...jsExpressScan(status, address) }));
   return scans.map((scan) => !scan.location && contradicted(scan, scans));
 }
+
+// The destination courier's record of the parcel's data, which the tracker files without a place.
+const PARTNER_RECORD = /^data received$/i;
+
+/**
+ * Whether a row is the destination courier's record of the parcel's data on UTC, though it states the destination's
+ * offset: the courier's own tracker gives the same record at that instant, a minute after the sorting centre in China
+ * scans the parcel in, and at the stated offset it would come before that scan. A record listed again hours later to
+ * the second is the same one on the destination's clock.
+ */
+function partnerRecordInUtc(scan: { local: string; description: string; location: string }, scans: readonly { local: string; description: string; location: string }[]): boolean {
+  if (scan.location || !PARTNER_RECORD.test(scan.description)) return false;
+  const at = Date.parse(`${scan.local}Z`);
+  return !scans.some((other) => {
+    const later = (at - Date.parse(`${other.local}Z`)) / 1000;
+    return !other.location && PARTNER_RECORD.test(other.description) && later > 3500 && later < 3 * 3600 + 5 && Math.abs(later - Math.round(later / 3600) * 3600) <= 5;
+  });
+}
+
+// GOFO's record of its label, made in China before the parcel reaches the US.
+const US_LABEL = /^shipping label created$/i;
+// Asendia's record of its label, filed in Hong Kong on UTC: a minute after the sorting centre scans the parcel in.
+const ASENDIA_LABEL = /^label creation$/i;
+const ASENDIA_SITE = /^asendia hong kong$/i;
+
 // An airport's code as a row's whole place.
 const AIRPORT = /^[A-Z]{3}$/;
 // The clocks of the contiguous United States, where the couriers JS Express hands US parcels to work.
@@ -503,8 +529,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   // Emile, delivering in Canada, states Toronto's clock for each of its scans.
   const emile = relaysEmile(scans.map((scan) => scan.description));
   const partner = handoff(waybill, number, country, scans.map((scan) => scan.description));
-  const usCouriers = country === 'US' && Boolean(partner.delivery_tracking_number) && partner.delivery_carrier !== 'usps'
-    && !scans.some((scan) => USPS.test(scan.description));
+  const privateUs = country === 'US' && partner.delivery_carrier !== 'usps' && !scans.some((scan) => USPS.test(scan.description));
+  const usCouriers = privateUs && Boolean(partner.delivery_tracking_number);
   const receivers = new Map<CarrierEvent, string>();
   const events = scans.map((scan): CarrierEvent => {
     const { local, label, description, whole, location, offset, code, added } = scan;
@@ -513,16 +539,18 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     // CTT Express's statuses come at the clock Chinese lines relay them on, whatever offset the row states.
     const ctt = cttExpressRelayZone(description, country === 'PT');
     const stated = ctt ? null : statedInstant(local, offset, description, added && placeless);
-    const zone = stated ? null : ctt ?? scanZone(local, description, location, label, straightship, uspsFeed, emile)
+    const zone = stated ? null : ctt ?? (country && partnerRecordInUtc(scan, scans) ? 'UTC' : null) ?? scanZone(local, description, location, label, straightship, uspsFeed, emile)
       ?? gofoSiteZone(description, location, country);
     const time = stated ?? (zone ? isoTime(local, zone)?.iso
-      : (placeless ? destinationInstant(local, offset, country) : null) ?? ownInstant(scan, placeless, usCouriers));
+      : (placeless ? destinationInstant(local, offset, country) : null)
+        ?? ownInstant(scan, placeless, usCouriers || (privateUs && !location && US_LABEL.test(description))));
     const staged = jsExpressStage(description, code);
     const english = jsExpressShownEnglish(description);
     const phones = whole.match(PHONE) ?? [];
     // Nor does it place the row: the destination courier's waybill, made in China, gives it as its address.
     const event: CarrierEvent = {
-      ...(time ? { time } : { local_time: local }),
+      // A clock at midnight to the second is a day the tracker had no hour for.
+      ...(time ? { time } : { local_time: local.endsWith('T00:00:00') ? local.slice(0, 10) : local }),
       ...(placeless ? {} : { location }),
       description: english ? `${english}${phones.length ? ` (${phones.join(', ')})` : ''}` : whole,
       // The English leaves out the office China Post's scan names, and the words around a phone.

@@ -153,6 +153,15 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   Grâce-Hollogne by Liège Airport) is on Belgium's clock: it then mostly comes a minute after the
   Chinese sorting centre's inbound scan, when the line files it, and hours before the collection on
   Beijing's.
+- The destination courier's "Data Received" without a place is on UTC though it states the
+  destination's offset: so read, it comes a minute after the Chinese sorting centre's inbound scan,
+  at the instant that courier's own tracker gives the record, and at the stated offset an hour or two
+  before that scan. A copy listed whole hours later, to the second, is on the destination's clock.
+- Asendia's "Label creation" at Hong Kong is on UTC too, a minute after the inbound scan. GOFO's
+  "Shipping Label Created" without a place, on a parcel to the US that has no courier's number yet, is
+  dated at the American offset it states, as GOFO's own rows are.
+- A clock at midnight to the second stands for a day without an hour, as in the British partner's
+  "PARCEL DATA RECEIVED AWAITING COLL.": the row keeps its day alone, unless its instant is known.
 - JS Express adds rows of its own between real scans, marked `is_add`: "Domestic allocation has
   begun" 48 hours after the outbound sorting in China and the customs agent's queue 48 hours after a
   notice of arrival. Without a place, such a row is dated at the offset it states, China's: it then
