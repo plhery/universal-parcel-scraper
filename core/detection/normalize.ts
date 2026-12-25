@@ -12,6 +12,7 @@ import { withCodeOnce, withLettersRight } from './letterSlips.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
 import { hasS10CheckDigit } from './s10CheckDigit.js';
+import { withoutSlip } from './s10Slips.js';
 import { tiuiFolio } from './tiui.js';
 
 /**
@@ -159,7 +160,9 @@ function hasCheckedShape(number: string): boolean {
  * repeats one character, which is no number. So does one pasted into itself, as
  * with the cursor before its last letters (EN, nine digits, the number again and
  * JP), when its own shape's check digit holds. The word COPIED after a number is what a page's copy
- * button said beside it: no carrier issues a number that ends with it.
+ * button said beside it: no carrier issues a number that ends with it. An S10 number with one digit typed
+ * twice, or a letter of its country typed as the digit it looks like, reads as the item its check digit
+ * gives (s10Slips.ts).
  */
 export function normalizeTrackingNumber(raw: string): string {
   const entered = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -213,7 +216,7 @@ export function normalizeTrackingNumber(raw: string): string {
   const topYouLetter = /^T[IV]ZRB(00\d{8}YQ)$/.exec(value);
   if (topYouLetter) return `TYZRB${topYouLetter[1]}`;
   if (/^4PX\d{13}C$/.test(value) && CHECKSUMS['gs1-digits'](value)) return `${value}N`;
-  const lettersRight = withLettersRight(value) ?? withCodeOnce(value);
+  const lettersRight = withLettersRight(value) ?? withCodeOnce(value) ?? withoutSlip(value);
   if (lettersRight) return lettersRight;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
