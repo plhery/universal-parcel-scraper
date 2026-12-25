@@ -463,6 +463,8 @@ describe('locatePlace', () => {
     expect(place('LAX HUB', ['US'])).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('EWR-HUB', ['CN', 'US'])).toMatchObject({ country: 'US', name: 'Newark', site: 'Newark Liberty International Airport' });
     expect(place('LAX HUB, US')).toMatchObject({ country: 'US', site: 'Los Angeles International Airport' });
+    // Its code twice, the airport then its city.
+    expect(place('LAX,LAX,US')).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('CVG Warehouse', ['US'])).toMatchObject({ country: 'US', site: 'Cincinnati Northern Kentucky International Airport' });
     expect(place('ATL HUB 30300', ['US'])).toMatchObject({ country: 'US', name: 'Atlanta' });
     // O'Hare, not Ord in Nebraska.
@@ -691,6 +693,11 @@ describe('locatePlace', () => {
     // Small towns too.
     expect(place('ΕΥΚΑΡΠΙΑ', ['GR'])).toMatchObject({ country: 'GR', latitude: 40.688 });
     expect(place('ปากช่อง', ['TH'])).toMatchObject({ country: 'TH', name: 'Pak Chong' });
+    // The word for a district joined to its name, and the one for a province's own town; a district whose name begins with that word keeps it.
+    for (const [location, name] of [['อำเภอบางเสาธง', 'Bang Sao Thong'], ['เขตสาทร', 'Sathon'], ['อำเภอเมืองสมุทรสาคร', 'Samut Sakhon'], ['อำเภอเมืองปาน', 'Mueang Pan']] as const) {
+      expect(placesForEvents([location], { carriers: ['spx-th'] })[0], location).toMatchObject({ country: 'TH', precision: 'city', name });
+    }
+    expect(placesForEvents(['อำเภอเมือง'], { carriers: ['spx-th'] })).toEqual([null]);
   });
 
   it('reads a town a carrier names after the city it serves as that town', () => {
@@ -1377,7 +1384,8 @@ describe('placesForEvents', () => {
     for (const [location, carrier, expected] of [['HUB International', 'fan-courier', 'Arad, RO'], ['HUB KIPROU', 'acs-courier', 'Nicosia, CY'],
       ['KDT ATHINAS', 'elta', 'Athens, GR'], ['HUB MEX', 'estafeta', 'Cuautitlán Izcalli, MX'], ['BARBERA', 'nacex', 'Barberà del Vallès, ES'],
       ['Airport (MKC)', 'freightways-global', 'Auckland, NZ'], ['國際航空郵件科', 'chunghwa-post', 'Taoyuan, TW'], ['Bial Hub', 'blue-dart', 'Bengaluru, IN'],
-      ['CDD ESCOBAR', 'correo-argentino', 'Belén de Escobar, AR'], ['Dpd Kerry', 'dpd-ie', 'Farranfore, IE']] as const) {
+      ['CDD ESCOBAR', 'correo-argentino', 'Belén de Escobar, AR'], ['Dpd Kerry', 'dpd-ie', 'Farranfore, IE'],
+      ['HUB CHRONOPOST VAL D OISE', 'chronopost', "Val-d'Oise, FR"], ['Transit Center KTN GATEWAY', 'j-and-t-my', 'Kota Bharu, MY']] as const) {
       expect(route([location], { carriers: [carrier] }), location).toEqual([expected]);
       expect(route([location]), location).toEqual([null]);
     }
@@ -1387,6 +1395,13 @@ describe('placesForEvents', () => {
       .toMatchObject([{ country: 'AR', name: 'Buenos Aires', site: 'Monserrat' }, { country: 'AR', name: 'Paraná' }]);
     // Freightways ends a round's name with its depot's code: no town named Bay in China.
     expect(route(['EXAMPLE TOWN / EXAMPLE BAY (AKLN)'], { carriers: ['post-haste'], destinationCountry: 'NZ' })).toEqual(['Auckland, NZ']);
+    // Quarters of a city that carriers write as its town; the Charlestons of other states stay.
+    expect(placesForEvents(['Gwinnett Village, GA, US', 'Charleston, NV, US', 'Charleston, SC, US'])).toMatchObject([
+      { name: 'Norcross', site: 'Gwinnett Village' }, { name: 'Las Vegas', site: 'Charleston' }, { name: 'Charleston', latitude: 32.776 }]);
+    expect(placesForEvents(['Kadıköy', 'Beşiktaş', 'Bakırköy', 'Keçiören'], { destinationCountry: 'TR' })).toMatchObject([
+      { name: 'İstanbul', site: 'Kadıköy' }, { name: 'İstanbul', site: 'Beşiktaş' }, { name: 'İstanbul', site: 'Bakırköy' }, { name: 'Ankara', site: 'Keçiören' }]);
+    // A county, where the carrier names no town.
+    expect(route(['IE,Co Laois'])).toEqual(['Co Laois, IE']);
     // For every carrier: a city in Chinese or Russian, a district in Thai, another spelling, a village.
     expect(route(['东京', '韩国首尔', 'Лос-Анджелес', 'เมืองปทุมธานี, ปทุมธานี', 'RETHIMNO', 'CTP COM. RIVADAVIA', 'dao Erritsø', 'EMC Brucargo, BE']))
       .toEqual(['Tokyo, JP', 'Seoul, KR', 'Los Angeles, US', 'Pathum Thani, TH', 'Rethymno, GR', 'Comodoro Rivadavia, AR', 'Erritsø, DK', 'Machelen, BE']);
