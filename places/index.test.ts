@@ -834,6 +834,17 @@ describe('locatePlace', () => {
     expect(locatePlace('Bobes, Asturias, ES', { carriers: ['amazon-shipping'], countries: ['ES'] })).toMatchObject({ country: 'ES', name: 'Bobes', latitude: 43.396 });
     // SPX names its centre in Shenzhen the same way in every country it delivers in.
     expect(locatePlace('ShiYan', { carriers: ['spx-my'], countries: ['MY'] })).toMatchObject({ country: 'CN', latitude: 22.686, longitude: 113.932 });
+    // XPO's terminal in North Huntingdon by Pittsburgh, which its page shortens, not the town of Huntingdon in the middle of the state.
+    for (const location of ['No Huntingdon, PA', 'North Huntingdon, PA']) {
+      expect(locatePlace(location, { carriers: ['xpo-ltl'], countries: ['US'] }), location)
+        .toMatchObject({ country: 'US', name: 'North Huntingdon', latitude: 40.337, longitude: -79.748 });
+    }
+    expect(locatePlace('Huntingdon, PA', { carriers: ['xpo-ltl'], countries: ['US'] })).toMatchObject({ country: 'US', latitude: 40.485 });
+    // The exchange office in Banja Luka, by its abbreviation (izmjenična pošta), with or without its postcode.
+    for (const location of ['IP Banjaluka', 'IP Banjaluka, 78003']) {
+      expect(locatePlace(location, { carriers: ['poste-srpske'], countries: ['BA'] }), location)
+        .toMatchObject({ country: 'BA', name: 'Banja Luka', latitude: 44.772 });
+    }
     // Santiago's airport, which the carriers of Chile call the airport, and nobody else's.
     for (const location of ['AEROPUERTO', 'AEROPUERTO - SCL']) {
       expect(locatePlace(location, { carriers: ['chilexpress'], countries: ['CL'] }), location)

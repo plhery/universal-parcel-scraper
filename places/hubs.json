@@ -34,6 +34,8 @@
   { "country": "ZA", "carriers": ["ram-hand-to-hand"], "names": ["Industria"], "town": "Johannesburg", "site": "Industria", "latitude": -26.182, "longitude": 27.951, "source": "https://www.openstreetmap.org/way/23230218" },
   { "country": "PH", "carriers": ["spx-ph"], "names": ["OP Tampilisan Zamboanga Del Norte Hub"], "town": "Tampilisan", "latitude": 7.976, "longitude": 122.664, "source": "https://www.openstreetmap.org/relation/20687144" },
   { "country": "US", "admin1": "OR", "carriers": ["tforce-freight"], "names": ["South Portland, OR"], "town": "Portland", "latitude": 45.488, "longitude": -122.676, "source": "https://www.openstreetmap.org/relation/7709227" },
+  { "country": "US", "admin1": "PA", "carriers": ["xpo-ltl"], "names": ["No Huntingdon, PA", "North Huntingdon, PA"], "town": "North Huntingdon", "latitude": 40.337, "longitude": -79.748, "source": "https://www.openstreetmap.org/relation/8536166" },
+  { "country": "BA", "carriers": ["poste-srpske"], "names": ["IP Banjaluka", "IP Banjaluka, 78003"], "town": "Banja Luka", "latitude": 44.772, "longitude": 17.192, "source": "https://www.openstreetmap.org/relation/9063920" },
   { "country": "PE", "carriers": ["serpost"], "names": ["Tomas Valle"], "town": "Lima", "latitude": -12.008, "longitude": -77.059, "source": "https://www.openstreetmap.org/way/330425206" },
   { "country": "ES", "names": ["San Juan de Mozarrifar"], "town": "San Juan de Mozarrifar", "latitude": 41.717, "longitude": -0.842, "source": "https://www.openstreetmap.org/node/1455834169" },
   { "country": "AR", "carriers": ["oca"], "names": ["CENTRO DE OPERACIONES BS AS"], "town": "Buenos Aires", "latitude": -34.613, "longitude": -58.377, "source": "https://www.openstreetmap.org/relation/1224652" },
