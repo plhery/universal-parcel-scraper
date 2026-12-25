@@ -271,6 +271,8 @@ describe('DPD Portugal tracking adapter', () => {
       ['OFD', 'EM DISTRIBUIÇÃO', '', '38.602583%2C-9.058444'], ['PEC', 'ENTRADA EM ARMAZÉM', '', '40.628165%2C-7.883411'],
       ['402', 'RETORNO ARMAZÉM PARA ENTREGA', '', '37.100000%2C-8.100000'], ['410', 'ENVIO EM ARMAZÉM', 'SAC', ''],
       ['HUB', 'PASSAGEM POR HUB', 'NL', ''], ['INB', 'ENTRADA EM ARMAZÉM', '276', ''], ['HUB', 'PASSAGEM POR HUB', '955', ''],
+      ['402', 'RETORNO ARMAZÉM PARA ENTREGA', '', '41.241470%2C-8.525650'], ['PEC', 'ENTRADA EM ARMAZÉM', '', '40.202520%2C-8.508446'],
+      ['INB', 'ENTRADA EM ARMAZÉM', 'TR', ''],
     ] as const).map(([code, wording, comment, at], index) => `<tr><td>${code}</td><td>${20 - index}-10-2026</td><td>08:00</td><td>${wording}</td>
       <td>${comment}</td><td class="map-link">${at ? `<a href="${link(at)}">Ver Mapa</a>` : ''}</td></tr>`).join('')));
     const { events } = normalizeCarrierResult(parseDpdPt(body, DELIVERED));
@@ -280,6 +282,8 @@ describe('DPD Portugal tracking adapter', () => {
       // A depot the table doesn't know, the department that holds the parcel, and a number that is no country's.
       ['402', undefined, undefined], ['410', undefined, undefined],
       ['HUB', 'Netherlands', undefined], ['INB', 'Germany', undefined], ['HUB', undefined, undefined],
+      ['402', 'Alfena', { latitude: 41.2415, longitude: -8.5256 }], ['PEC', 'Taveiro', { latitude: 40.2025, longitude: -8.5084 }],
+      ['INB', expect.stringMatching(/^T[uü]rk/), undefined],
     ]);
   });
 

@@ -7,10 +7,12 @@ import { countryName } from '../../places/trackingLocation.js';
  */
 const DEPOTS: readonly (readonly [latitude: number, longitude: number, town: string])[] = [
   [41.23695, -8.49488, 'Alfena'],
+  [41.24147, -8.52565, 'Alfena'],
   [41.255667, -8.650382, 'Maia'],
   [41.231583, -8.667789, 'Maia'],
   [40.628165, -7.883411, 'Viseu'],
   [40.550461, -7.240239, 'Guarda'],
+  [40.20252, -8.508446, 'Taveiro'],
   [39.47807, -8.54044, 'Torres Novas'],
   [39.477919, -8.647775, 'Alcanena'],
   [38.817974, -9.178996, 'Loures'],
@@ -22,7 +24,7 @@ const DEPOTS: readonly (readonly [latitude: number, longitude: number, town: str
 const COUNTRIES: Readonly<Record<string, string>> = {
   '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '203': 'CZ', '208': 'DK', '233': 'EE', '246': 'FI', '250': 'FR', '276': 'DE',
   '300': 'GR', '348': 'HU', '372': 'IE', '380': 'IT', '428': 'LV', '440': 'LT', '442': 'LU', '528': 'NL', '578': 'NO', '616': 'PL',
-  '620': 'PT', '642': 'RO', '703': 'SK', '705': 'SI', '724': 'ES', '752': 'SE', '756': 'CH', '826': 'GB',
+  '620': 'PT', '642': 'RO', '703': 'SK', '705': 'SI', '724': 'ES', '752': 'SE', '756': 'CH', '792': 'TR', '826': 'GB',
 };
 const LETTERS: ReadonlySet<string> = new Set(Object.values(COUNTRIES));
 
