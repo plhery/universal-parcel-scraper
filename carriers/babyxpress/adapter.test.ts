@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { DELYVA_TRACK, DelyvaTracker } from './delyva.js';
 import { BABYXPRESS, normalizeBabyXpressNumber, parseBabyXpress } from './parser.js';
@@ -92,6 +93,7 @@ describe('BabyXpress replies', () => {
         { time: '2022-12-19T08:04:22Z', description: 'Record created', provider_code: '100', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
+    expect(viewerText(result)).not.toContain('Kudat, Sabah');
   });
 
   it('keeps a branch the company names after itself', () => {

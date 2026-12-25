@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ASL_API, aslLookupUrl } from './adapter.js';
 import { normalizeAslNumber, parseAsl } from './parser.js';
 import { statusMap } from './status.js';
@@ -87,6 +88,7 @@ describe('ASL Track replies', () => {
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-09-23T15:22:00', expected_delivery: null,
       receiver_address: 'Alvin, TX', destination_country: 'US',
     });
+    expect(viewerText(result)).not.toContain('Alvin, TX');
     expect(result.delivered_at).toBeUndefined();
     expect(result.summary_only).toBeUndefined();
     expect(result.unread_estimates).toBeUndefined();
