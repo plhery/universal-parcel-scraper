@@ -59,6 +59,20 @@ describe('SFYD Express tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/892627597158884/);
   });
 
+  it("reads the order's data sent to Royal Mail on the UK's clock, as Royal Mail does", () => {
+    const read = (country: string, readAt?: number) => parseSfyd(changed((r) => {
+      Object.assign(r.data[0]!, { destination_country: country });
+      Object.assign(r.data[0]!.details[0]!, { track_occur_date: '2026-10-20 11:22:33', gmt_offset: '', track_location: '', track_code: '',
+        track_description: 'PRE-ADVICE', track_description_en: 'PRE-ADVICE' });
+    }), NUMBER, readAt).events!.find((event) => event.description === 'PRE-ADVICE');
+    const later = Date.parse('2026-10-21T00:00:00Z');
+    expect(read('GB', later)).toMatchObject({ time: '2026-10-20T11:22:33+01:00', local_time: '2026-10-20T11:22:33',
+      time_zone: 'Europe/London', time_zone_basis: 'carrier', stage: 'registered' });
+    // To another country it keeps its wall clock, and so it does when it would come after the lookup.
+    expect(read('US', later)).not.toHaveProperty('time');
+    expect(read('GB', Date.parse('2026-10-20T07:00:00Z'))).not.toHaveProperty('time');
+  });
+
   it('keeps the onward number only when it differs from the waybill', () => {
     expect(parseSfyd(changed((r) => { r.data[0]!.channel_hawbcode = '9200190000000000000000'; }), NUMBER).delivery_tracking_number)
       .toBe('9200190000000000000000');

@@ -23,7 +23,8 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 ## Notes
 
 - SFYD's own scans state `+08:00` and get their instants; the delivering carrier's scans state no
-  offset and keep their wall clocks, so the result keeps the tracker's order.
+  offset and keep their wall clocks, so the result keeps the tracker's order. `PRE-ADVICE` to the
+  United Kingdom, Royal Mail's record of the order's data, is on the UK's clock, as Royal Mail's own.
 - The first scans carry a code (`IR`, `AF`, `DF`); later ones come in English without one. Both
   are mapped in [`statuses.json`](statuses.json) where the shared wording rules miss them; the
   flight's next stop, which names the destination's airport, is read by its pattern.
