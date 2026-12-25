@@ -157,7 +157,7 @@ describe('SkyPostal sealed lookup', () => {
   it('reads a history whose scans carry only SkyPostal’s label, named by the page’s summary view', async () => {
     const reading = readSkypostal(fixture('in-transit'), IN_TRANSIT);
     expect(reading).toMatchObject({ waybill: IN_TRANSIT_WAYBILL, named: false,
-      result: { status: 'in_transit', current_stage: 'customs', last_status_text: 'CUSTOMS ENTRY', last_update: '2026-06-04T09:10:00-04:00' } });
+      result: { status: 'in_transit', current_stage: 'customs', last_status_text: 'CUSTOMS ENTRY', last_update: null, last_update_local: '2026-06-04T09:10:00' } });
     // The airline's handover at the destination airport is no delivery.
     expect(reading.result.events![1]).toMatchObject({ provider_code: 'DTP', stage: 'in_transit' });
     expect(skypostalSummaryNames(fixture('summary'), IN_TRANSIT, IN_TRANSIT_WAYBILL)).toBe(true);
@@ -464,7 +464,7 @@ describe('SkyPostal browser recovery', () => {
   });
   it('confirms a number through the page in browser recognition, unless the HTTP read was throttled, refused it or broke', async () => {
     const f = setup();
-    await expect(f.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-05-18T21:25:00.000Z',
+    await expect(f.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-05-18T13:30:00.000Z',
       finished: true, result: expect.objectContaining({ current_stage: 'delivered' }) });
     expect(f.fetcher).not.toHaveBeenCalled(); expect(f.scrape).toHaveBeenCalledOnce();
     expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', outcome: 'ok' }));
