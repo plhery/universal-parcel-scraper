@@ -1096,10 +1096,20 @@ function estimateDay(value: unknown): string | null {
   return day && DateTime.fromISO(day).isValid ? day : null;
 }
 
+/** A scan of the arrival in the country the parcel goes to, as forwarders word it. */
+const ARRIVED_THERE = /\barriv(?:e|ed|ing) (?:in|at) (?:the )?destination country\b/i;
+
+/** The country a forwarder's arrival scans place the destination in ("Arrive in the destination country", NL), where they agree. */
+function arrivedIn(events: readonly CarrierEvent[]): string | null {
+  const countries = new Set(events.filter(({ description, location }) => ARRIVED_THERE.test(description ?? '') && /^[A-Z]{2}$/.test(location ?? ''))
+    .map(({ location }) => location!));
+  return countries.size === 1 ? [...countries][0]! : null;
+}
+
 /** Where the parcel goes, its weight and its service, where the carrier's page gave them to 17TRACK. */
-function parcelFacts(shipment: Record<string, unknown>): Pick<CarrierResult, 'destination_country' | 'weight_kg' | 'service_name'> {
+function parcelFacts(shipment: Record<string, unknown>, events: readonly CarrierEvent[] = []): Pick<CarrierResult, 'destination_country' | 'weight_kg' | 'service_name'> {
   const misc: Record<string, unknown> = isRecord(shipment.misc_info) ? shipment.misc_info : {};
-  const country = recipientCountry(shipment);
+  const country = recipientCountry(shipment) ?? arrivedIn(events);
   const kilograms = Number(text(misc.weight_kg));
   const service = text(misc.service_type).replace(/\s+/g, ' ').trim();
   return { ...(country ? { destination_country: country } : {}), ...(kilograms > 0 && kilograms < 100_000 ? { weight_kg: kilograms } : {}),
@@ -1505,7 +1515,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
   }
   const answer = result(genericAcceptances(returnLegsInTransit(events)), SOURCE);
   return { ...answer, ...carrierEstimate(shipment, answer.current_stage), ...(undated ? { undated_event_count: undated } : {}),
-    ...parcelFacts(shipment),
+    ...parcelFacts(shipment, answer.events),
     ...universalCarrierHints(tracking.providers.map((provider) =>
     isRecord(provider) && isRecord(provider.provider) ? seventeenTrackLegName(provider.provider) : undefined), number),
     ...localPartner(shipment, number) };

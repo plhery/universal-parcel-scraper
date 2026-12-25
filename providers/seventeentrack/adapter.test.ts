@@ -97,6 +97,23 @@ describe('17TRACK result parsing', () => {
     expect(to({ country: 'MX', city: null, postal_code: null })).toBe('MX');
     for (const none of [null, {}, { country: null }, { country: 'Mexico' }]) expect(to(none)).toBeUndefined();
   });
+  it('reads the country the parcel goes to in a scan of its arrival there, where 17TRACK names none', () => {
+    const to = (scans: [string, string][], recipient: string | null = null) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: recipient } },
+        tracking: { providers: [{ provider: { key: 100003, name: 'Example Express' }, events: scans.map(([description, location], index) => (
+          { time_iso: `2026-10-2${9 - index}T08:15:00+08:00`, description, location, stage: null, sub_status: 'InTransit_Other' })) }] } } }] }, number).destination_country;
+    for (const wording of ['Arrive in the destination country', 'Arrive at the destination country', 'Arriving at the destination country', 'The goods have arrived at the destination country']) {
+      expect(to([['Customs inspection', 'NL'], [wording, 'NL'], ['Shipment departed from airport', 'Shenzhen']]), wording).toBe('NL');
+    }
+    expect(to([['Arrive in the destination country', 'NL']], 'BE')).toBe('BE');
+    // A town, another step's country, or two countries say nothing certain.
+    for (const scans of [[['Arrive in the destination country', 'Schiphol']], [['Send it to the next stop', 'NL']],
+      [['Arrive in the destination country', 'CN'], ['Arrive in the destination country', 'NL']]] as [string, string][][]) expect(to(scans)).toBeUndefined();
+  });
+  it("reads a forwarder's warehouse taking the parcel in as its acceptance, under the generic transit code", () => {
+    expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other', 'The package has arrived at the warehouse and scanning is complete')]), number).events?.[0])
+      .toMatchObject({ stage: 'accepted' });
+  });
   it("tells the weight in kilograms and the carrier's service, where 17TRACK has them", () => {
     const facts = (misc: Record<string, unknown> | null) => {
       const base = history().shipments[0]!;

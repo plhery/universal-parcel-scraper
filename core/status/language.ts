@@ -1571,6 +1571,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // a provider relays JTHQ's warehouse and the partner feed WhatsShip carries ("scanned in Warehouse", "The Package Is
   // Ready for Shipped Out", "Waiting for flight loading information"); SFC's driver collecting the parcel from the shop.
   if (/^scanned in warehouse$|^sfc driver pick ?-?up$/.test(text)) return 'accepted';
+  // JiaYou's, Techlink's and TipTop's warehouse in China taking the seller's parcel in, after the order and before it
+  // leaves for the airport.
+  if (/^the package has arrived at the warehouse and scanning is complete$/.test(text)) return 'accepted';
   if (/^the package is ready for shipped out$|^waiting for flight loading information$/.test(text)) return 'in_transit';
   // A consolidator's order before its warehouse has every parcel, and the last-mile carrier's label sent back for it,
   // as providers relay its first lines in Chinese and in their English ("Order successful, waiting for all packages to
