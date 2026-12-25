@@ -11,7 +11,7 @@ aggregator's examples show them, so there is no rule.
 
 ## Retrieval
 
-The guest page loads its tenant identifier from `config/config.json` and requests `Waybill.getEventData` for one waybill. Each visible scan must name that waybill. Clocks retain their local time because the service gives no offsets. The recipient and the service stand in the page's waybill view, whose own request the adapter does not make.
+The guest page loads its tenant identifier from `config/config.json` and requests `Waybill.getEventData` for one waybill. Each visible scan must name that waybill. Clocks retain their local time because the service gives no offsets. The recipient and the service stand in the page's waybill view, whose own request the adapter does not make, here and at the other couriers on this tracker: a second request on every lookup is not worth it while nobody's parcel would gain by it.
 
 [ACT Logistics](../act-logistics/README.md), [Intertown Transport](../intertown-transport/README.md),
 [JKJ Express](../jkj-express/README.md), [Option Couriers](../option-couriers/README.md) and
