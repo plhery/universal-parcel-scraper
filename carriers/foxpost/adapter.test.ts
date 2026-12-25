@@ -164,6 +164,11 @@ describe('Foxpost direct tracking', () => {
       ['2026.07.05 10:00', 'Automatában', OPERIN], ...early), NUMBER);
     expect(overdue.events?.map(event => [event.stage, event.return_state]).slice(0, 4)).toEqual([['exception', 'under_way'], ['exception', 'under_way'],
       ['ready_for_pickup', undefined], ['in_transit', undefined]]);
+    // The merchant registers the return before the customer drops it.
+    const registered = parseFoxpost(history(...early, ['2026.06.30 12:00', 'Csomagod elkészült', CREATE]), NUMBER);
+    expect(registered).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(registered.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted', 'registered']);
+    expect(registered.events?.some(event => event.return_state)).toBe(false);
     // The same sentence after an outbound leg is the way back.
     expect(parseFoxpost(history(prepared, ['2026.06.30 10:00', 'Automatában', C2CIN]), NUMBER)).toMatchObject({ current_stage: 'exception', events: [{ return_state: 'under_way' }, {}] });
   });

@@ -124,9 +124,9 @@ export function parseFoxpost(html: string, raw: string, readAt = new Date()): Ca
   // Newest first, as the page lists them; equal clocks keep the page's order.
   if (listsNewestFirst(scans) === false) scans.reverse();
   scans.sort((left, right) => right.local_time! > left.local_time! ? 1 : right.local_time! < left.local_time! ? -1 : 0);
-  // A history that opens with a customer dropping a return in a locker is that return's: on its way to the merchant from
-  // the start, not a parcel on its way back.
-  if (foxpostSendsBack(scans.at(-1)!.description ?? '')) {
+  // A parcel whose first scan after its registration is a customer dropping a return in a locker is that return: on its
+  // way to the merchant from the start, not a parcel on its way back.
+  if (foxpostSendsBack(scans.filter((scan) => scan.stage !== 'registered').at(-1)?.description ?? '')) {
     for (const scan of scans) {
       const stage = foxpostSentBackStage(scan.description ?? '');
       if (!stage) continue;
