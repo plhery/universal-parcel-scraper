@@ -106,10 +106,9 @@ function streetAddress(place: unknown): string {
  * The `found` shipment of `POST /expeditions/find`. The service looked the
  * whole number up with the postcode; the reply names the shipment it
  * resolved, which may hold the number as a parcel barcode or reference it does
- * not echo. The sender's name, the destination's address, who received a
- * delivered parcel, the scans' reasons and the point's address and PIN are
- * read; the destination's name, which the page draws only for its signed-in
- * users, anyone's phone or e-mail, the receiver's document and the point's QR
+ * not echo. The sender's name, the destination's name and address, who received
+ * a delivered parcel, the scans' reasons and the point's address and PIN are
+ * read; anyone's phone or e-mail, the receiver's document and the point's QR
  * code are not.
  */
 export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
@@ -161,6 +160,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const sender = isRecord(found.sender) ? text(found.sender, 'name', 160) : '';
   const destination = isRecord(found.destination) ? found.destination : {};
   const address = streetAddress(destination);
+  const receiver = text(destination, 'name', 160);
   const note = text(destination, 'notes', 300);
   const country = isRecord(destination.address) ? countryCode(destination.address.country) : null;
   const receivedBy = stage === 'delivered' ? text(state, 'receiverName', 160) : '';
@@ -179,6 +179,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
     ...collectByDay(stage, state.parcelShopExpirationDate),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 10_000 ? { weight_kg: weight } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(receivedBy ? { signed_by: receivedBy } : {}),

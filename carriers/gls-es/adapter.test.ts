@@ -57,7 +57,7 @@ describe('GLS Spain direct tracking', () => {
     expect(metadata.tracking).not.toHaveProperty('localClocks');
   });
 
-  it('reads where the parcel goes, not whom the page names to its signed-in users alone, and keeps the person from whoever it is shared with', () => {
+  it('reads who the parcel is for, their address and country, and keeps the person from whoever it is shared with', () => {
     const result = parseGLSSpain(shipment((found) => {
       found.tracking.splice(0, 2);
       found.state = { code: 'receivedOnParcel', description: 'Received in GLS Point', parcelShop: { pin: '4821' } };
@@ -65,10 +65,10 @@ describe('GLS Spain direct tracking', () => {
         phones: [{ number: '600000000' }], emails: ['ana@example.com'], nif: '00000000T', notes: 'Portal azul' };
     }), NUMBER);
     // The street, then the postcode and town.
-    expect(result).toMatchObject({ sender_name: 'PRIVATE SENDER',
+    expect(result).toMatchObject({ sender_name: 'PRIVATE SENDER', receiver_name: 'Ana Ejemplo',
       receiver_address: 'Calle Ejemplo 1\n99999 Pueblo', destination_country: 'ES', pickup_code: '4821', delivery_note: 'Portal azul' });
-    expect(JSON.stringify(result)).not.toMatch(/Ana Ejemplo|600000000|ana@|00000000T/);
-    for (const detail of ['Calle Ejemplo', '4821', 'Portal azul']) expect(viewerText(result)).not.toContain(detail);
+    expect(JSON.stringify(result)).not.toMatch(/600000000|ana@|00000000T/);
+    for (const detail of ['Ana Ejemplo', 'Calle Ejemplo', '4821', 'Portal azul']) expect(viewerText(result)).not.toContain(detail);
     expect(viewerText(parseGLSSpain(fixture(), NUMBER))).not.toContain('PRIVATE RECEIVER');
     // A bare reply names neither, and an unreadable country is no country.
     const bare = parseGLSSpain(shipment((found) => { delete found.sender; found.destination = { address: { country: 'Example' } }; }), NUMBER);
