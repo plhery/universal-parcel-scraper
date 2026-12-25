@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
@@ -150,6 +151,9 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     return true;
   }).slice(0, 100);
   const latest = unique[0]!;
+  // A parcel sent on from the station or the locker was not collected there.
+  const waitsOrCollected = latest.stage === 'ready_for_pickup'
+    || (latest.stage === 'delivered' && sinceLastMove(unique).some(({ stage }) => stage === 'ready_for_pickup'));
   const status = latest.provider_leg === 'return' ? 'exception'
     : stoScan(latest.provider_code!)?.status ?? 'unknown';
   return {
@@ -162,7 +166,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     ...(latest.stage === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(latest.stage === 'ready_for_pickup' && code ? { pickup_code: code } : {}),
     ...(returning ? {} : courier),
-    ...((latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') && point ? { pickup_point: point } : {}),
+    ...(waitsOrCollected && point ? { pickup_point: point } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),
     timezone: ZONE,
     events: unique,

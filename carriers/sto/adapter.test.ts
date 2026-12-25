@@ -109,6 +109,14 @@ describe('STO trace parser', () => {
     expect(parseSto(value, NUMBER).pickup_point).toBe('示例智能柜');
     value.data[1] = { ...fixture().data[1], memo: '快件已到达示例驿站' };
     expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
+    // Sent on from the station before its delivery, it was not collected there.
+    const [signed, station, ...before] = fixture().data;
+    for (const scanType of ['到件', '留仓件', '改地址件']) {
+      value.data = [signed, { ...before.at(-1), scanType, opTime: '2026-01-03 14:00:00', memo: '快件已到达示例网点' }, station, ...before];
+      const sentOn = normalizeCarrierResult(parseSto(value, NUMBER));
+      expect(sentOn.events!.slice(0, 3).map(({ stage }) => stage), scanType).toEqual(['delivered', 'in_transit', 'ready_for_pickup']);
+      expect(sentOn, scanType).not.toHaveProperty('pickup_point');
+    }
     value.data = fixture().data.slice(2);
     expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
   });
