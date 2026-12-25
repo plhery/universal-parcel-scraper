@@ -12,7 +12,6 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -29,9 +28,6 @@ const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9][A-Z0-9-]{3,19}$/;
 const BOOKING_NUMBER = /^\d{1,10}$/;
 const MAX_BOOKING = 2_147_483_647;
 const UNKNOWN = 'Shipping status not found.';
-// "12/18/2026", "2026-12-18" or either with a time of day after it.
-const US_DAY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/;
-const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/;
 
 /** The status is free text without codes: the shared rules stage it. */
 export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
@@ -51,17 +47,9 @@ export function referenceKinds(number: string): ReferenceKind[] {
   return BOOKING_NUMBER.test(number) && Number(number) > 0 && Number(number) <= MAX_BOOKING ? [BOOKING, EQUIPMENT] : [EQUIPMENT];
 }
 
-/** The estimated arrival day the page shows, as a calendar day, or null when it gives none or a form this reads not. */
-function arrivalDay(value: string): string | null {
-  const us = US_DAY.exec(value);
-  if (us) return calendarDay(Number(us[3]), Number(us[1]), Number(us[2]));
-  const iso = ISO_DAY.exec(value);
-  return iso ? calendarDay(Number(iso[1]), Number(iso[2]), Number(iso[3])) : null;
-}
-
 /**
- * QuickTrack's reply for a reference of one kind: the shipment's status, staged by its wording, and its estimated
- * arrival day while it has not arrived. The VIN, the other references, the voyage and the ports are not kept.
+ * QuickTrack's reply for a reference of one kind: the shipment's status, staged by its wording. The estimated arrival
+ * is the ship's at its port, no delivery day, and is left out with the VIN, the other references, the voyage and the ports.
  */
 export function parseTrailerBridgeReply(body: string, raw: string, kind: ReferenceKind): CarrierResult {
   const number = normalizeTrailerBridgeNumber(raw);
@@ -89,16 +77,12 @@ export function parseTrailerBridgeReply(body: string, raw: string, kind: Referen
   if (!status) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the shipment without a status`, { reason: 'listed' });
   const worded = classifyWording(status, 'in_transit');
   const staged = worded.source !== 'none';
-  const estimate = text(reply.estimateArrivalDate, 40);
-  const day = estimate ? arrivalDay(estimate) : null;
-  const settled = (staged && ['delivered', 'ready_for_pickup', 'returned'].includes(worded.stage)) || status.startsWith('ARRIVED');
   return {
     status: staged ? languageStageStatus(worded.stage) : 'unknown',
     ...(staged ? { current_stage: worded.stage, current_stage_source: worded.source } : {}),
     last_status_text: status,
     last_update: null,
-    expected_delivery: settled ? null : day,
-    ...(estimate && !day && !settled ? { unread_estimates: ['estimateArrivalDate'] } : {}),
+    expected_delivery: null,
     summary_only: true,
     events: [],
   };

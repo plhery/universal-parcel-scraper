@@ -21,7 +21,7 @@
     {"wording": "Mega-Hub 터미널에 도착하였습니다.", "stage": "in_transit", "language": "ko", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "Arrived at the named terminal, a hub or the delivery terminal."},
     {"wording": "배송지점에 도착하여 배송을 준비중입니다.", "stage": "in_transit", "language": "ko", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "At the delivery branch, before the courier sets out."},
     {"wording": "배송원이 배송준비중 입니다.", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "At the delivery terminal, before the courier sets out; older pages and international waybills."},
-    {"wording": "배송출발하였습니다.", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "The page follows it with the courier's name and phone, which the adapter drops."},
+    {"wording": "배송출발하였습니다.", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "The page follows it with the courier's name and phone."},
     {"wording": "배송출발 하였습니다.", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "note": "The same scan as spelt on older pages and international waybills."},
     {"wording": "배송완료하였습니다.", "stage": "delivered", "language": "ko", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "Also the summary line next to the number once delivered."},
     {"wording": "배송완료 되었습니다.", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "note": "The same scan as spelt on older pages and international waybills."},

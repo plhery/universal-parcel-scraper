@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
@@ -106,8 +107,9 @@ export function parseEvropat(payload: unknown, raw: string): CarrierResult {
   const newest = told[0]!;
   const stage = told.find((event) => event.stage)?.stage as Stage | undefined;
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-  const informationOf = (wanted: Stage) => steps.find(({ event }) => event.stage === wanted)?.information ?? '';
-  // The courier of the round that is on or that delivered; an earlier round's is not told once the parcel is back.
+  // Only the round that is on or that delivered has a courier: one who missed the recipient is not told once the parcel is back at an office.
+  const latest = steps.slice(0, sinceLastMove(events).length);
+  const informationOf = (wanted: Stage) => latest.find(({ event }) => event.stage === wanted)?.information ?? '';
   const courier = stage === 'out_for_delivery' || stage === 'delivered' ? worded(COURIER.exec(informationOf('out_for_delivery'))?.[1], 80) : '';
   const [, name, remark] = stage === 'delivered' ? TAKEN.exec(informationOf('delivered')) ?? [] : [];
   const signer = worded(name, 120);

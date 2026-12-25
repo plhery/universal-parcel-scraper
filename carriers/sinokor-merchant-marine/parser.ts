@@ -52,13 +52,16 @@ export function parseTracking(body: string, number: string): CarrierResult {
       throw new IndeterminateError(provider, 'Sinokor returned a movement table for a different bill');
     }
     if (!clock) return [];
+    const isPlanned = description.endsWith(' (Scheduled)');
     const parts = /^(\d{4}-\d{2}-\d{2}) [A-Z]{3} (\d{2}:\d{2})$/.exec(clock);
     const local = parts && `${parts[1]}T${parts[2]}`;
     if (!local || !DateTime.fromISO(local, { zone: 'utc' }).isValid) {
+      // A planned step that can't be read costs no history.
+      if (isPlanned) return [];
       throw new SchemaError(provider, 'Sinokor returned an invalid event clock');
     }
     const row = { local_time: local, description, ...(location && { location }) };
-    if (!description.endsWith(' (Scheduled)')) return [row];
+    if (!isPlanned) return [row];
     scheduled.push(row);
     return [];
   }).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time)).map((event, index, all) => {

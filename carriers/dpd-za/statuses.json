@@ -15,7 +15,7 @@
     {"code": "3", "wording": "Your parcel is out on delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "5", "wording": "We couldn't complete your delivery.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Failed delivery. The wording goes on with DPD South Africa's phone number and email address, which the adapter leaves out; another round followed."},
     {"code": "48", "wording": "Your delivery has been scheduled for", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Booked date set, followed by the day and time; a delivery still to come moves nothing."},
-    {"code": "8", "wording": "Your parcel has been delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The wording goes on with the recipient's name and the delivery's date and time, which the adapter leaves out."},
+    {"code": "8", "wording": "Your parcel has been delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The wording goes on with the recipient's name and the delivery's date and time."},
     {"code": "4", "wording": "Your parcel has been delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "POD received or delivered, repeated as the proof of delivery is processed."},
     {"code": "64", "wording": "Mobile pod Image Scanned In", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The proof-of-delivery image from the driver's device, after the delivery."},
     {"wording": "SHIPMENT RECEIVED BY HUB", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Dawn Wing tracker, first scan on the evening of the waybill date."},

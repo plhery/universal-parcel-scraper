@@ -81,6 +81,8 @@ describe('Tanzania Posts Corporation tracking adapter', () => {
     for (const result of [blank, none]) {
       for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(result).not.toHaveProperty(field);
     }
+    // The number before the sender's name is the post's.
+    expect(parseTanzaniaPostsPanel(edited('delivered.html', (text) => text.replace(/SAMPLE SENDER(?! ADDRESS)/, 'D.0000 C/ SAMPLE SENDER')), DELIVERED).sender_name).toBe('C/ SAMPLE SENDER');
     const open = parseTanzaniaPostsPanel(edited('delivered.html', (text) => text.replace('>Delivered</p>', '>On Transit</p>')), DELIVERED);
     expect(open).toMatchObject({ current_stage: 'in_transit', receiver_name: 'SAMPLE ADDRESSEE' });
     expect(open).not.toHaveProperty('signed_by');

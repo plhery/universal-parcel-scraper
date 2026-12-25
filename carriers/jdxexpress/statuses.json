@@ -103,7 +103,7 @@
       "language": "zh",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "Relayed from STO: out for delivery. The courier's name and phone in brackets, and the hotlines after them, are left out."
+      "note": "Relayed from STO: out for delivery. The courier's name and phone stand in brackets; the hotlines after them are left out."
     },
     {
       "code": "GLT_DEPARTURE",

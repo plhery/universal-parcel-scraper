@@ -39,8 +39,9 @@ its tracker's result page.
 - The delivery heading names whoever took the parcel, and is kept up to that name; the summary
   names them too, with who they are to the recipient, and that is the signer. The destination,
   a village and its district, is the recipient's address.
-- A run's remark names its courier. The rest of the remarks, which name the receiver and quote
-  the courier, sometimes with a phone number, and the origin are not kept.
+- A run's remark names its courier, who is told until the parcel moves on or goes back to its
+  sender. The rest of the remarks, which name the receiver and quote the courier, sometimes with a
+  phone number, and the origin are not kept.
 
 ## Limitations
 

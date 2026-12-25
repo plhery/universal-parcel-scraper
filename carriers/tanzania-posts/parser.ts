@@ -150,6 +150,9 @@ function named(value: string, maxLength: number): string | null {
   return /\p{L}/u.test(text) ? text : null;
 }
 
+// A letter, a dot and four digits before the sender's name, such as "D.0000 ": the post's own number.
+const SENDER_NUMBER = /^\p{L}\.\d{4}\s+/u;
+
 /** The sender's name, and the addressee's name and address: the panel's first table, the sender on the left. */
 function parties($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
   const table = tablesWith($, ['Sender Information', 'Receiver Information']);
@@ -158,7 +161,7 @@ function parties($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_n
     const text = rows.map((row) => clean(row.eq(side).text(), 400)).find((cell) => label.test(cell));
     return text === undefined ? null : named(text.replace(label, ''), maxLength);
   };
-  const sender = value(/^Name\s*:/, 0, 120), receiver = value(/^Name\s*:/, 1, 120), address = value(/^Address\s*:/, 1, 300);
+  const sender = value(/^Name\s*:/, 0, 120)?.replace(SENDER_NUMBER, ''), receiver = value(/^Name\s*:/, 1, 120), address = value(/^Address\s*:/, 1, 300);
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 

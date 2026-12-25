@@ -99,8 +99,9 @@ describe('SAPX Express tracking adapter', () => {
   it('reads a failed run and a return, keeping each scan once with its code, its reason and its office', () => {
     const result = parseSapx(page('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_status_text: 'Paket Telah Dikembalikan', last_update_local: '2026-02-02T14:25:00', service_name: 'SATRIA REG', courier_name: 'Andi Contoh' });
-    expect(result).not.toHaveProperty('signed_by');
+      last_status_text: 'Paket Telah Dikembalikan', last_update_local: '2026-02-02T14:25:00', service_name: 'SATRIA REG' });
+    // The courier of the failed round brought the recipient nothing.
+    for (const field of ['signed_by', 'courier_name']) expect(result).not.toHaveProperty(field);
     expect(rows(result)).toEqual([
       ['2026-02-02T14:25:00', 'Paket Telah Dikembalikan', 'returned'],
       ['2026-01-30T09:40:00', 'Paket Diantar Kurir untuk Dikembalikan', 'exception'],

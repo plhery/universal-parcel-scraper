@@ -2,7 +2,7 @@ import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.j
 import type { AnyNode } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import { courierFields, type NamedCourier } from '../../core/result/courier.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -180,7 +180,8 @@ export function parseSapx(html: string, raw: string): CarrierResult {
     ...(service ? { service_name: service } : {}),
     ...(/^\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(/\p{L}/u.test(destination) ? { receiver_address: destination } : {}),
-    ...courierFields(newestFirst.map((event) => couriers.get(event) ?? null)),
+    // The courier of the round that is on or that delivered; none once the parcel goes back to its sender ("dikembalikan").
+    ...(newestFirst.some((event) => event.stage === 'returned' || /\bdikembalikan\b/i.test(event.description!)) ? {} : courierFields(sinceLastMove(newestFirst).map((event) => couriers.get(event)))),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

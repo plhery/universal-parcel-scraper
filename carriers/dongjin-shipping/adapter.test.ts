@@ -44,6 +44,21 @@ it('gives no planned step once the container has moved past it', () => {
   expect(parseTracking(JSON.stringify(done), copNo)).not.toHaveProperty('planned_events');
 });
 
+it('leaves out a planned step it cannot read and a row of another kind, and refuses an actual movement without its clock', () => {
+  const { copNo } = parseBooking(booking);
+  const last = (change: object) => {
+    const changed = JSON.parse(history) as { list: object[] };
+    changed.list[changed.list.length - 1] = { ...changed.list.at(-1), ...change };
+    return JSON.stringify(changed);
+  };
+  for (const change of [{ eventDt: '' }, { eventDt: '2026-11-31 08:00' }, { eventDt: null }, { statusNm: '' }, { actTpCd: 'P' }]) {
+    const result = parseTracking(last(change), copNo);
+    expect(result.events, JSON.stringify(change)).toHaveLength(4);
+    expect(result.planned_events, JSON.stringify(change)).toHaveLength(4);
+  }
+  expect(() => parseTracking(last({ actTpCd: 'A', eventDt: '' }), copNo)).toThrow(expect.objectContaining({ kind: 'schema' }));
+});
+
 it('distinguishes a guest miss, a schedule without actual events, and a different booking', () => {
   const { copNo } = parseBooking(booking);
   expect(() => parseBooking(fixture('missing'))).toThrow(expect.objectContaining({ kind: 'not_found' }));

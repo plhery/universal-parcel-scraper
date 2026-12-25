@@ -27,7 +27,9 @@
     "history",
     "location",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://atlanticcourier.net/track/{trackingNumber}/",

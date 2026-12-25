@@ -39,24 +39,27 @@ export function parseBooking(body: string): { bkgNo: string; copNo: string } {
 }
 
 export function parseTracking(body: string, copNo: string): CarrierResult {
-  const rows = searchRows(body).map(row => {
+  const rows = searchRows(body).flatMap(row => {
     if (!isRecord(row)) throw new SchemaError(provider, 'Dongjin returned an invalid cargo movement');
     if (row.copNo !== copNo) throw new IndeterminateError(provider, 'Dongjin answered for a different cargo detail reference');
     if (typeof row.actTpCd !== 'string' || !row.actTpCd) {
       throw new SchemaError(provider, 'Dongjin omitted the cargo movement type');
     }
+    if (row.actTpCd !== 'A' && row.actTpCd !== 'E') return [];
     const { eventDt, statusNm, statusCd } = row;
     if (typeof statusNm !== 'string' || !statusNm.trim() || typeof statusCd !== 'string' || !statusCd.trim()
         || typeof eventDt !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(eventDt)
         || !DateTime.fromSQL(eventDt, { zone: 'utc' }).isValid) {
+      // A planned step that can't be read costs no history.
+      if (row.actTpCd === 'E') return [];
       throw new SchemaError(provider, 'Dongjin returned an invalid actual cargo movement');
     }
     const location = typeof row.placeNm === 'string' ? row.placeNm.trim() : '';
     const stage = scanStage(statusCd);
-    return { actual: row.actTpCd === 'A', event: {
+    return [{ actual: row.actTpCd === 'A', event: {
       local_time: eventDt.replace(' ', 'T'), description: statusNm.trim(), provider_code: statusCd,
       ...(location && { location }), ...(stage && { stage, stage_source: 'carrier_map' }),
-    } };
+    } }];
   });
   const events = rows.filter(row => row.actual).map(row => row.event).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time));
   const latest = events[0];

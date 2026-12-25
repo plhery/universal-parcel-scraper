@@ -25,7 +25,8 @@
     "history",
     "location",
     "provider_code",
-    "receiver_address"
+    "receiver_address",
+    "eta"
   ],
   "portal": {
     "url": "https://www.coretrails.com/home/{trackingNumber}",

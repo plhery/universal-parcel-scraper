@@ -131,7 +131,8 @@ function couriersOf($: CheerioAPI): ReadonlyMap<string, string> {
       const node = $(item);
       if (node.hasClass('period')) day = clean(node.find('.timeline-title').first().text(), 80);
       const key = runKey(day, wordingOf(node));
-      const courier = personOf($, node, /^Operador\s*:$/i);
+      // "<name> (G) <name>": the courier, then in some runs a second person.
+      const courier = clean(personOf($, node, /^Operador\s*:$/i).split('(', 1)[0], 120);
       if (courier && !couriers.has(key)) couriers.set(key, courier);
     }
   }

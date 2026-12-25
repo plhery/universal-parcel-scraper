@@ -14,7 +14,7 @@
     {"code": "received_at_delivery_hub", "wording": "Received at delivery hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The destination hub received the parcel; the remark reads \"Ready for delivery\"."},
     {"code": "for_transfer", "wording": "For transfer", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The parcel is handed to a partner for the onward leg; the remark reads \"Via land: For transfer to partner\"."},
     {"code": "out_for_delivery", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The parcel is with the delivery rider."},
-    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The parcel was delivered; the remark names who took it, which the adapter drops."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The parcel was delivered; the remark names who took it."},
     {"code": "failed_pickup_attempt", "wording": "Failed pickup attempt", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The rider could not collect the parcel; the remark gives the reason, such as a merchant cancellation."},
     {"code": "failed_pickup", "wording": "Failed pickup", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The pickup was closed without collecting the parcel."},
     {"code": "canceled", "wording": "Canceled", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The booking was cancelled before pickup; the remark says who asked."},

@@ -1,4 +1,5 @@
 {
+  "estimateArrivalDate": "The day the ship is due at its port, which is no delivery day.",
   "arrivalPort": "The port the voyage ends at, not where the shipment is.",
   "sailingPort": "The port the voyage starts from, not where the shipment is.",
   "pDFMessage1": "The page's sentence for the state, which is read.",

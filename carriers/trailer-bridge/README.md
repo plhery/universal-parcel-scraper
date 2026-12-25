@@ -26,8 +26,7 @@ asked as an equipment number. A lookup that fails to reach the tracker or hangs 
 
 - The reply holds the current status only, without a time, so the result is a summary. The shared wording rules
   stage the status, which the page shows in capitals.
-- The estimated arrival day is kept until the shipment has arrived. An estimate in a form the adapter does not
-  read is named in `unread_estimates`.
+- The estimated arrival is the ship's at its port, not a delivery day, so it is not kept.
 - The VIN, the voyage, the ports and the page's message are not kept.
 - The last eight characters of a VIN are only part of an identifier, so the adapter does not ask them.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads.

@@ -81,11 +81,28 @@ describe('Sundarban Courier HTTP adapter', () => {
       round.deliveryMan = 'Sample Rider (01700-000000)';
     }), DELIVERED);
     expect(result).toMatchObject({ courier_name: 'Sample Rider', courier_phone: '01700-000000' });
-    expect(parseSundarban(changed('delivered', (shipment) => {
-      shipment.cnStatusList.find((row) => row.status === 'Out for Delivery')!.deliveryMan = 'sample_dlv_01';
-    }), DELIVERED)).not.toHaveProperty('courier_name');
+    const login = parseSundarban(changed('delivered', (shipment) => {
+      shipment.cnStatusList.find((row) => row.status === 'Out for Delivery')!.deliveryMan = 'sample_dlv_01 (01700-000000)';
+    }), DELIVERED);
+    expect(login).not.toHaveProperty('courier_name');
+    expect(login).not.toHaveProperty('courier_phone');
+    expect(login.events![1]!.description).toBe('Out for Delivery');
     expect(result.events![1]!.description).toBe('Out for Delivery (Sample Rider)');
     expect(viewerText(result)).not.toMatch(/Sample Rider|Sample Receiver|Example Lane|01700/);
+  });
+
+  it('names the delivery man of the last round alone, and none once the parcel goes back', () => {
+    const then = (...rows: [status: string, deliveryMan: string][]) => parseSundarban(changed('in-transit', (shipment) => {
+      const last = shipment.cnStatusList[2]!;
+      shipment.cnStatusList.push({ ...last, status: 'Out for Delivery', statusDate: '2026-03-11T00:00:00', deliveryMan: 'Sample Rider' },
+        ...rows.map(([status, deliveryMan], index) => ({ ...last, status, deliveryMan, statusDate: `2026-03-${12 + index}T00:00:00` })));
+    }), IN_TRANSIT);
+    expect(then()).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Rider' });
+    expect(then(['Received by Dest.', ''])).not.toHaveProperty('courier_name');
+    expect(then(['Received by Dest.', ''], ['Out for Delivery', 'sample_dlv_01'])).not.toHaveProperty('courier_name');
+    expect(then(['Received by Dest.', ''], ['Out for Delivery', 'Other Rider'], ['Delivered', ''])).toMatchObject({ current_stage: 'delivered', courier_name: 'Other Rider' });
+    for (const status of ['Return', 'Return at office', 'Return & Delivered', 'Parcel returned to sender']) expect(then([status, '']), status).not.toHaveProperty('courier_name');
+    expect(then(['Return', ''], ['Out for Delivery', 'Other Rider'])).not.toHaveProperty('courier_name');
   });
 
   it('reads a parcel on its way, and keeps a time the service gives beside the day', () => {

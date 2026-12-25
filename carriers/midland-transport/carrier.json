@@ -30,7 +30,8 @@
     "provider_code",
     "eta",
     "service_name",
-    "receiver_address"
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://ship.midlandtransport.com/Tracking/TrackClientTrackings?TrackingNumber={trackingNumber}&Lang=0",

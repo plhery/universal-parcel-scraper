@@ -37,7 +37,7 @@ it('keeps scheduled milestones out of the scans and refuses missing or mismatche
   // A schedule the newest movement has passed is no plan any more, and a row without its clock is none.
   expect(result).not.toHaveProperty('planned_events');
   const ahead = parseTracking(history.replace('</tbody>', '<tr><td>Arrival (Scheduled)</td><td>SAMPLE VOYAGER / 0001N</td><td>SAMPLE PORT</td><td>2019-04-20 SAT 08:00</td></tr>'
-    + '<tr><td>Departure (Scheduled)</td><td></td><td></td><td></td></tr></tbody>'), number);
+    + '<tr><td>Departure (Scheduled)</td><td></td><td></td><td></td></tr><tr><td>Berthing (Scheduled)</td><td></td><td></td><td>To be confirmed</td></tr></tbody>'), number);
   expect(ahead.planned_events).toEqual([{ local_time: '2019-04-20T08:00', description: 'Arrival (Scheduled)', location: 'SAMPLE PORT' }]);
   expect(ahead).toMatchObject({ status: 'delivered', last_status_text: 'Return (1/1)' });
   expect(() => assertKnownBooking(fixture('missing.json'))).toThrow(expect.objectContaining({ kind: 'not_found' }));

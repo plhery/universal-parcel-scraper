@@ -35,7 +35,7 @@
     {"wording": "Shipment is received at Riyadh hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Timeline entry of older shipments, naming the hub's city."},
     {"code": "AY-0026", "wording": "Received at Riyadh Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Timeline entry; the label of AY-0026 in the status table. Other cities' warehouses have codes of their own."},
     {"code": "AY-0009", "wording": "Shipment is in transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Timeline entry; the description of AY-0009 in the status table."},
-    {"code": "AY-0005", "wording": "Shipment is delivered to customer", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Timeline entry; the description of AY-0005. The tracker follows it with \" - Received by\" and who took the parcel, which the adapter drops."},
+    {"code": "AY-0005", "wording": "Shipment is delivered to customer", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Timeline entry; the description of AY-0005. The tracker follows it with \" - Received by\" and who took the parcel."},
     {"wording": "Shipping Created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Timeline entry for the creation of an older shipment."},
     {"wording": "Shipment Created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Step of the current tracker's progress rail, which the adapter does not read."},
     {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Step of the current tracker's progress rail, which the adapter does not read."}

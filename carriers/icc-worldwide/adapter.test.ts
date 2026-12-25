@@ -48,7 +48,9 @@ describe('ICC Worldwide tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment Delivered', last_update: '2026-10-09T15:40:00+05:30', expected_delivery: null,
       delivered_at: '2026-10-09T15:40:00+05:30', delivery_carrier: 'blue-dart', delivery_tracking_number: '69000000011',
-      receiver_name: 'SAMPLE CONSIGNEE', receiver_address: 'MUMBAI', signed_by: 'SAMPLE RECEIVER', sender_name: 'SAMPLE STORE INC' });
+      receiver_name: 'SAMPLE CONSIGNEE', receiver_address: 'MUMBAI', signed_by: 'SAMPLE RECEIVER' });
+    // The page calls the shop "Customer", which can be whoever booked the parcel.
+    expect(result).not.toHaveProperty('sender_name');
     expect(viewerText(result)).not.toMatch(/SAMPLE (?:CONSIGNEE|RECEIVER)/);
     expect(rows(result)).toEqual([
       // The receiver's name after the wording is kept.
@@ -76,8 +78,6 @@ describe('ICC Worldwide tracking adapter', () => {
       last_status_text: 'SHIPMENT ON HOLD AT CUSTOMS', last_update: '2026-10-14T10:20:00+05:30',
       delivery_carrier: 'dhl-express', delivery_tracking_number: '5000000011', receiver_name: 'SAMPLE SHOPPER',
       receiver_address: 'NEW DELHI' });
-    // The customer is the consignee, who booked the parcel.
-    expect(result).not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('signed_by');
     expect(rows(result)).toEqual([
       ['2026-10-14T10:20:00+05:30', 'NEW DELHI', 'SHIPMENT ON HOLD AT CUSTOMS', 'customs'],

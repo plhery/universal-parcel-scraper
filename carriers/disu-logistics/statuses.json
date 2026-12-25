@@ -47,7 +47,7 @@
       "stage": "out_for_delivery",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Out with a courier; the adapter leaves the courier's name and phones out."
+      "note": "Out with a courier, whom the row names with their phones."
     },
     {
       "code": "再次派送",
@@ -71,7 +71,7 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Delivered or collected; the adapter leaves the signatory and the courier out."
+      "note": "Delivered or collected; the row names the signatory and the courier."
     }
   ]
 }

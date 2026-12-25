@@ -89,6 +89,12 @@ describe('Evropat HTTP adapter', () => {
     expect(last('No 3003 - Петър Примеров', 7)).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Петър Примеров' });
     for (const odd of [null, 7, 'No 3003 - ', 'No 3003', '3003']) expect(last(odd, 7), String(odd)).not.toHaveProperty('courier_name');
     expect(last('ПРИМЕРНО -> НЛ 2002 /X/', 6)).not.toHaveProperty('courier_name');
+    // Back at an office after the round, then handed over at its counter: that courier brought nothing.
+    const counter = parseEvropat(changed('delivered', ({ statuses }) => {
+      statuses.splice(7, 0, { ...statuses[3]!, dateAndTime: '2026-03-03 11:20:00' });
+    }), DELIVERED);
+    expect(counter).toMatchObject({ current_stage: 'delivered', signed_by: 'мария примерова' });
+    expect(counter).not.toHaveProperty('courier_name');
   });
 
   it('keeps a parcel where it is when its label is printed again', () => {

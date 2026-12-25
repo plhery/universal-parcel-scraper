@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.aaacooper.com/workspace/action-trac?id={trackingNumber}&PG=ProNumber",

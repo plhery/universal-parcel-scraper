@@ -78,8 +78,7 @@
     "discarded": [
       "progress_rail",
       "parcel_count",
-      "proof_of_delivery",
-      "delivery_instructions"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "weight",

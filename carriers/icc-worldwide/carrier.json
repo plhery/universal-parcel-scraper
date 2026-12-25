@@ -36,7 +36,6 @@
     "delivered_at",
     "delivery_partner",
     "delivery_tracking_number",
-    "sender_name",
     "receiver_name",
     "receiver_address",
     "signed_by"
@@ -69,12 +68,12 @@
       "delivery_tracking_number",
       "recipient_name",
       "signatory",
-      "recipient_address",
-      "sender_name"
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination"
+      "destination",
+      "sender_name"
     ],
     "unavailable": [
       "offset_timestamps",

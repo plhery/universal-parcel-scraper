@@ -56,7 +56,7 @@
       "stage": "out_for_delivery",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Handed to the courier; the adapter leaves out the courier's name, phone and closing note."
+      "note": "Handed to the courier, whom the row names with their phone; the closing note is left out."
     },
     {
       "code": "已派送",
@@ -64,7 +64,7 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Delivered to the recipient; the adapter leaves out the courier and the courtesy text."
+      "note": "Delivered to the recipient; the courtesy text is left out."
     },
     {
       "code": "已签收",

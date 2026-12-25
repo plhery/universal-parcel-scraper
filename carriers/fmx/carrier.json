@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.fmx.asia/result_detail.php?p=1&conno={trackingNumber}",

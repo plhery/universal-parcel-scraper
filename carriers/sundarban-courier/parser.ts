@@ -1,6 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
-import { courierFields } from '../../core/result/courier.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -61,6 +61,14 @@ function note(row: Record<string, unknown>, key: string): string {
   return /\p{L}/u.test(value) && !/^n\/?a$/i.test(value) ? value : '';
 }
 
+/** The delivery man of a round and the phone beside the name; a login, "branch_dlv_01", names nobody. */
+function riderOf(row: Record<string, unknown>): NamedCourier {
+  const name = note(row, 'deliveryMan');
+  if (!name || name.includes('_')) return {};
+  const phone = String(row.deliveryMan).match(PHONE)?.[0];
+  return { name, ...(phone ? { phone } : {}) };
+}
+
 /**
  * A row of `cnStatusList`: its status, day and the branch it happened at. The
  * delivery man of a round and the remark follow the status in brackets, except
@@ -68,7 +76,7 @@ function note(row: Record<string, unknown>, key: string): string {
  * the vehicle and the bag or manifest number are not kept. A row without a
  * status is left out.
  */
-function scanOf(row: unknown): CarrierEvent | null {
+function scanOf(row: unknown): { event: CarrierEvent; rider: NamedCourier } | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Sundarban returned an invalid status row');
   const status = text(row, 'status', 120);
   const local = wallClock(text(row, 'statusDate', 40));
@@ -76,28 +84,31 @@ function scanOf(row: unknown): CarrierEvent | null {
   const { description, code } = statusOf(status);
   const location = text(row, 'fromSubBranch', 120);
   const staged = sundarbanStage(code, status);
-  const notes = [staged?.stage === 'out_for_delivery' ? note(row, 'deliveryMan') : '', staged?.stage === 'accepted' ? '' : note(row, 'remarks')]
+  const rider = staged?.stage === 'out_for_delivery' ? riderOf(row) : {};
+  const notes = [rider.name, staged?.stage === 'accepted' ? '' : note(row, 'remarks')]
     .filter(Boolean).join(', ');
-  return {
+  return { rider, event: {
     local_time: local,
     ...(location ? { location } : {}),
     description: notes ? `${description} (${notes})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(!code && sundarbanWayBack(status) ? { return_state: 'under_way' as const } : {}),
-  };
+  } };
 }
 
-/** The shipment's statuses, newest first. The service lists them oldest first. */
-function history(shipment: Record<string, unknown>): CarrierEvent[] {
+/** The shipment's statuses, newest first, and the delivery man of each round. The service lists them oldest first. */
+function history(shipment: Record<string, unknown>): { events: CarrierEvent[]; riders: ReadonlyMap<CarrierEvent, NamedCourier> } {
   const rows = shipment.cnStatusList ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Sundarban returned a shipment with an invalid history');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Sundarban returned an oversized history');
-  const scans = rows.map((row, index) => ({ event: scanOf(row), index }))
-    .filter((scan): scan is { event: CarrierEvent; index: number } => scan.event !== null);
+  const scans = rows.flatMap((row, index) => {
+    const scan = scanOf(row);
+    return scan ? [{ ...scan, index }] : [];
+  });
   // A day without a clock sorts before that day's clocks; within one, the later row is newer.
-  return scans.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index)
-    .map(({ event }) => event);
+  scans.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index);
+  return { events: scans.map(({ event }) => event), riders: new Map(scans.map(({ event, rider }) => [event, rider])) };
 }
 
 /**
@@ -114,19 +125,6 @@ function counter(events: CarrierEvent[]): string | undefined {
 function takerOf(events: CarrierEvent[]): string | undefined {
   const delivery = events.find((event) => event.stage === 'delivered');
   return /\(received by:?\s+([^()]*\p{L}[^()]*)\)$/iu.exec(delivery?.description ?? '')?.[1]?.trim();
-}
-
-/** The delivery man of the newest round that names one, and the phone beside the name; a login, "branch_dlv_01", names nobody. */
-function rider(shipment: Record<string, unknown>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
-  const rows = (shipment.cnStatusList as Record<string, unknown>[]).filter((row) => {
-    const status = text(row, 'status', 120);
-    return sundarbanStage(statusOf(status).code, status)?.stage === 'out_for_delivery';
-  });
-  return courierFields(rows.reverse().map((row) => {
-    const name = note(row, 'deliveryMan');
-    const phone = name ? String(row.deliveryMan).match(PHONE)?.[0] : undefined;
-    return { ...(name && !name.includes('_') ? { name } : {}), ...(phone ? { phone } : {}) };
-  }));
 }
 
 /** The sender's name and the recipient's name and address as the shipment gives them; a changed field never fails the lookup. */
@@ -160,13 +158,15 @@ function summary(shipment: Record<string, unknown>): CarrierResult {
 }
 
 function project(shipment: Record<string, unknown>): CarrierResult {
-  const events = history(shipment);
+  const { events, riders } = history(shipment);
   if (!events.length) return summary(shipment);
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const point = counter(events);
   const taker = stage === 'delivered' ? takerOf(events) : undefined;
+  // The delivery man of the round that is on or that delivered; one who takes the parcel back to its sender is not told.
+  const back = events.some((event) => event.return_state || event.stage === 'returned');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -177,7 +177,7 @@ function project(shipment: Record<string, unknown>): CarrierResult {
     ...(point ? { pickup_point: point } : {}),
     ...parties(shipment),
     ...(taker ? { signed_by: taker } : {}),
-    ...rider(shipment),
+    ...(back ? {} : courierFields(sinceLastMove(events).map((event) => riders.get(event)))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

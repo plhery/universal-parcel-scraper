@@ -9,6 +9,6 @@
     {"code": "DELIVERY", "wording": "Выдан курьеру на доставку", "stage": "out_for_delivery", "language": "ru", "confirmedBy": "live"},
     {"code": "COURIERRETURN", "wording": "Курьер вернул на склад", "stage": "failed_attempt", "language": "ru", "confirmedBy": "live", "note": "The courier brought the parcel back undelivered; MeaSoft's documentation says it then goes out again or back to the sender."},
     {"code": "COURIERDELIVERED", "wording": "Доставлен (предварительно)", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "Delivered, as the courier reports it before a manager confirms it."},
-    {"code": "COMPLETE", "wording": "Доставлен", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "The delivery confirmed; the scan's note names the day and the person who took the parcel, which the adapter drops."}
+    {"code": "COMPLETE", "wording": "Доставлен", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "The delivery confirmed; the scan's note names the day and the person who took the parcel."}
   ]
 }

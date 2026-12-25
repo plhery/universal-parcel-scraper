@@ -9,7 +9,7 @@
     {"wording": "Разтоварена в офис", "stage": "in_transit", "language": "bg", "confirmedBy": "live", "note": "Unloaded from a line at the next office, which the step names."},
     {"wording": "Групирана", "stage": "in_transit", "language": "bg", "confirmedBy": "live", "note": "Grouped with other parcels at the office the step names."},
     {"wording": "Разгрупирана", "stage": "in_transit", "language": "bg", "confirmedBy": "live", "note": "Taken out of its group at the office the step names, ahead of delivery."},
-    {"wording": "В куриер за разнос", "stage": "out_for_delivery", "language": "bg", "confirmedBy": "live", "note": "With a courier for delivery. The step names the courier, which the adapter does not keep."},
-    {"wording": "Разнесена", "stage": "delivered", "language": "bg", "confirmedBy": "live", "note": "Delivered. The step names whoever signed, which the adapter does not keep."}
+    {"wording": "В куриер за разнос", "stage": "out_for_delivery", "language": "bg", "confirmedBy": "live", "note": "With a courier for delivery, whom the step names."},
+    {"wording": "Разнесена", "stage": "delivered", "language": "bg", "confirmedBy": "live", "note": "Delivered. The step names whoever took the parcel."}
   ]
 }

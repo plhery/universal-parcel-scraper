@@ -8,6 +8,6 @@
     {"wording": "Assign to Courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "In an archived page of Leopards' COD tracker on leopardscod.com. Handed to a courier for delivery."},
     {"wording": "Inter Transfer at KARACHI", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "On Leopards' tracking page. Sent on between its cities; the city is where it left."},
     {"wording": "Assigned to Leopards in LAHORE", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "On Leopards' tracking page, a few hours before the delivery in the same city. Handed to a courier, whom the page names as Leopards."},
-    {"wording": "Delivered at LAHORE", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "On Leopards' tracking page, followed by who took the parcel and their relation to the consignee, which the adapter drops."}
+    {"wording": "Delivered at LAHORE", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "On Leopards' tracking page, followed by who took the parcel and their relation to the consignee."}
   ]
 }

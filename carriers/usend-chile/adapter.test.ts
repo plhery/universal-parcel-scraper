@@ -73,13 +73,14 @@ describe('USEND Chile HTTP adapter', () => {
     const read = (html: string, ...values: [string, string, string]) =>
       parseUsend(html.replace('<h6 class="card-title">Detalle de Piezas</h6>', `$&${cards(...values)}`), SAMPLE);
     const people = page('delivered').replaceAll('Firma Recibio : </strong>X. X.', 'Firma Recibio : </strong>Eva Muestra')
-      .replaceAll('Operador: </strong>X. X.', 'Operador: </strong>Leo Ejemplo');
+      .replaceAll('Operador: </strong>X. X.', 'Operador: </strong>Leo Ejemplo (G) Pia Segunda');
     const result = read(people, '1000 - Tienda Ejemplo SPA', 'Ana Ejemplo', 'CALLE FICTICIA 1 - DEPTO 2 - COMUNA EJEMPLO - CIUDAD EJEMPLO / Zona: RURAL');
     expect(result).toMatchObject({ sender_name: 'Tienda Ejemplo SPA', receiver_name: 'Ana Ejemplo',
       receiver_address: 'CALLE FICTICIA 1 - DEPTO 2\nCOMUNA EJEMPLO, CIUDAD EJEMPLO', signed_by: 'Eva Muestra', courier_name: 'Leo Ejemplo' });
     expect(JSON.stringify(result)).not.toContain('nadie@');
     // The service is the shipper's contract, with its own name in it.
     expect(result).not.toHaveProperty('service_name');
+    expect(JSON.stringify(result)).not.toContain('Segunda');
     for (const name of ['Ana Ejemplo', 'CALLE FICTICIA', 'Eva Muestra', 'Leo Ejemplo']) expect(viewerText(result)).not.toContain(name);
 
     const blank = read(people.replaceAll('Eva Muestra', ''), '1000 - ', '-', '');

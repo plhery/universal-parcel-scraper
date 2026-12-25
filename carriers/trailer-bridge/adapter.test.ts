@@ -12,23 +12,20 @@ const withFields = (fields: Record<string, unknown>) => JSON.stringify({ ...repl
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Trailer Bridge', () => {
-  it('reads the status in capitals as the page shows it, staged by the shared wording rules, and the estimated arrival day', () => {
+  it('reads the status in capitals as the page shows it, staged by the shared wording rules, and not the day the ship is due at its port', () => {
     const result = parseTrailerBridgeReply(found, ' 4000001 ', BOOKING);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
-      last_status_text: 'IN TRANSIT', last_update: null, expected_delivery: '2026-12-18', summary_only: true, events: [] });
+      last_status_text: 'IN TRANSIT', last_update: null, expected_delivery: null, summary_only: true, events: [] });
     expect(JSON.stringify(result)).not.toMatch(/TESTVIN|TB2651|Jacksonville|San Juan/);
     expect(parseTrailerBridgeReply(found, 'tbzu 1234567', EQUIPMENT)).toMatchObject({ last_status_text: 'IN TRANSIT' });
-    expect(parseTrailerBridgeReply(withFields({ estimateArrivalDate: '2026-12-18T00:00:00' }), '4000001', BOOKING))
-      .toMatchObject({ expected_delivery: '2026-12-18' });
   });
 
-  it('drops the estimate once the shipment has arrived or been delivered, and names an estimate it cannot read', () => {
-    expect(parseTrailerBridgeReply(withFields({ status1: 'Arrived' }), '4000001', BOOKING)).toMatchObject({ expected_delivery: null });
+  it('reads a delivery, and a status no rule knows as unknown', () => {
     expect(parseTrailerBridgeReply(withFields({ status1: 'Delivered' }), '4000001', BOOKING))
-      .toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
-    const unread = parseTrailerBridgeReply(withFields({ status1: 'Booked', estimateArrivalDate: 'Dec 18' }), '4000001', BOOKING);
-    expect(unread).toMatchObject({ status: 'unknown', last_status_text: 'BOOKED', expected_delivery: null, unread_estimates: ['estimateArrivalDate'] });
-    expect(unread).not.toHaveProperty('current_stage');
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    const unknown = parseTrailerBridgeReply(withFields({ status1: 'Booked' }), '4000001', BOOKING);
+    expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'BOOKED' });
+    expect(unknown).not.toHaveProperty('current_stage');
   });
 
   it('reads the unknown message as not found, a shipment without a status as no history, and an error or another shipment as inconclusive', () => {
