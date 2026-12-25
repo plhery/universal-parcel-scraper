@@ -757,7 +757,7 @@ describe('India Post response normalization', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'service_name', 'receiver_address']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'service_name', 'receiver_address', 'delivery_note']);
     const result = parseIndiaPostTrackingHtml(trackingHistoryHtml() + bookingCard('Consignment Details', {
       'Consignment #': SAMPLE_NUMBER, 'Article Type': 'Inland Speed Post', Tariff: '55.00 INR',
     }), SAMPLE_NUMBER);
@@ -765,6 +765,11 @@ describe('India Post response normalization', () => {
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
+    const guarded = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      { tracked_at: '2026-09-03T09:27:00.000000Z', event_type: 'ItemDelivered', event: 'Item Delivered(Addressee)', office: 'Maker SO', pincode: '', remarks: 'Article Delivered to Security Gate' },
+    ]), SAMPLE_NUMBER);
+    expect(guarded.delivery_note).toBe('Security Gate');
+    expect(viewerText(guarded)).not.toContain('Security Gate');
   });
 });
 

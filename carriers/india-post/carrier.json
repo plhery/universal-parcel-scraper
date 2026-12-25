@@ -29,7 +29,8 @@
     "location",
     "provider_code",
     "service_name",
-    "receiver_address"
+    "receiver_address",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://myspeedpost.com/track?n={trackingNumber}&sync=true",
@@ -44,7 +45,8 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "signature"
+      "signature",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -53,7 +55,8 @@
       "provider_code",
       "service_name",
       "destination_country",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note"
     ],
     "discarded": [
       "recipient_name",
