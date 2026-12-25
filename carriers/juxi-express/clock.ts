@@ -8,15 +8,21 @@ const HOME = new Set(['CN', 'HK', 'MO']);
 const WORDING_KEY = (value: string) => value.trim().replace(/\s+/g, ' ').replace(/[.!]$/, '').toLowerCase();
 // Juxi names its own places abroad by two codes, the region's and the country's.
 const OWN_PLACE = /^[A-Z]{2}, [A-Z]{2}$/;
-// GOFO's rows without a place: its announcement of the parcel and the loading of the truck that leaves its hub.
-const GOFO_PLACELESS = new Set(['your package is being prepared by the sender and will be handed over to us soon', 'loaded on vehicle']);
-// Juxi's own milestones at the destination's airport and customs. It places them by the country's code alone ("US"),
-// and writes them on Beijing's clock, as the same arrival at Amsterdam's airport: read on New York's, two flights
-// from Shanghai landed 28 hours after their take-off; on Beijing's, 15.
+// The delivering carrier's rows Juxi relays without a place: GOFO's announcement of the parcel and the loading of the
+// truck that leaves its hub, and another's scans at the sorting centre and on the road to the door.
+const PARTNER_PLACELESS = new Set([
+  'your package is being prepared by the sender and will be handed over to us soon', 'loaded on vehicle',
+  'shipment arrived to sorting centre / shipment in the sorting centre', 'the package is in transit',
+]);
+// Juxi delivers nothing abroad, so the round and the delivery there are the delivering carrier's.
+const DOORSTEP = new Set<unknown>(['out_for_delivery', 'delivered']);
+// Juxi's own milestones at the destination's airport and customs, up to its hand-over. It places them by the country's
+// code alone ("US"), and writes them on Beijing's clock, as the same arrival at Amsterdam's airport: read on New York's,
+// two flights from Shanghai landed 28 hours after their take-off; on Beijing's, 15.
 const OWN_MILESTONES = new Set([
   "The goods have arrived at the destination country's airport", 'Arrived at destination airport',
   'Flight arrived, pallet breakdown in progress', 'Picked up at destination airport',
-  'Customs clearance in progress', 'Customs released',
+  'Customs clearance in progress', 'Customs released', 'Handed over to last-mile carrier',
 ].map(WORDING_KEY));
 
 // A flight's schedule, which Juxi files under the airport's codes, the destination's included, on Beijing's clock:
@@ -64,16 +70,18 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
  * France and Florida came at night on Beijing's clock, and in the morning on their place's.
  *
  * The zone of the town, state or province its place names, or of the country when that keeps one
- * clock; null keeps its wall clock in a country of several. A delivery with no place is the
- * delivering carrier's too, as Juxi delivers nothing abroad, and takes the destination's clock: on
- * Beijing's, Swiss Post's delivery came seven hours before its arrival at the delivery point.
- * So is its announcement of the parcel, "will be handed over to us soon": GOFO's own tracker dates
+ * clock; null keeps its wall clock in a country of several. A round or a delivery with no place, or
+ * at one the gazetteer does not find, is the delivering carrier's too (`DOORSTEP`) and takes the
+ * destination's clock: on Beijing's, Swiss Post's delivery came seven hours before its arrival at
+ * the delivery point, and a morning round in Vienna would leave after midnight. So are its scan at
+ * the sorting centre before the round (`PARTNER_PLACELESS`) and its announcement of the parcel,
+ * "will be handed over to us soon": GOFO's own tracker dates
  * it seven hours after Beijing's reading of the copy, at the same wall clock in Italy. So is its
  * "Loaded on Vehicle": on Beijing's clock the truck was loaded before the parcel came to the hub.
  * Undefined for Juxi's own rows: in China, with no place, with a place that only repeats the wording
  * ("Customs clearance in progress"), with a place Juxi names by a region's and a country's codes, at
- * the destination's airport or customs with the country's code alone (`OWN_MILESTONES`), a flight's
- * schedule (`SCHEDULE`), or with one
+ * the destination's airport, customs or hand-over with the country's code alone (`OWN_MILESTONES`),
+ * a flight's schedule (`SCHEDULE`), or another scan at a place
  * the gazetteer does not find, except a Royal Mail office under "GB": on Beijing's clock its round
  * would leave before midnight and deliver before three in the morning. Juxi's order and station rows at a US station name it so,
  * and on the state's clock a station's receipt and departure came hours after the check that
@@ -83,12 +91,14 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
 export function juxiExpressAbroadZone(location: string, wording: string, destination: string | null): string | null | undefined {
   if (kennedyCustomsInUtc(wording, location)) return 'UTC';
   const bound = countryCode(destination);
-  if (!location.trim() && bound && !HOME.has(bound)
-    && (trackingLanguageStage(wording) === 'delivered' || GOFO_PLACELESS.has(WORDING_KEY(wording)))) return countryTimeZone(bound);
+  const abroad = bound && !HOME.has(bound) ? bound : null;
+  const doorstep = abroad && DOORSTEP.has(trackingLanguageStage(wording));
+  if (!location.trim() && abroad && (doorstep || PARTNER_PLACELESS.has(WORDING_KEY(wording)))) return countryTimeZone(abroad);
   if (!location.trim() || SCHEDULE.test(wording.trim()) || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())
     || (/^[A-Z]{2}$/.test(location.trim()) && OWN_MILESTONES.has(WORDING_KEY(wording)))) return undefined;
   const found = locatePlace(location, { countries: bound ? [bound] : [], carriers: ['juxi-express'] });
   if (!found && BRITISH_OFFICE.test(location.trim())) return countryTimeZone('GB');
+  if (!found && doorstep && !FEED_PLACE.test(location.trim())) return countryTimeZone(abroad);
   if (!found || HOME.has(found.country)) return undefined;
   return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
 }
