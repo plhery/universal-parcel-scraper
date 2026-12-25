@@ -150,7 +150,7 @@ recognition reads the page alone.
   destinataire" there, which is no place, so that row has no location. A Pickup point's
   row ends its "Relais Pickup" with a "Voir les détails >" link, which is left out. The link opens
   the relay tab, which gives `pickup_point`: the relay's name, its street, and its postcode and town,
-  without its "P" id. The app's
+  without its "P" id, until a later row shows the parcel left it. The app's
   scan-identity policy lets the row stored with it keep its identity, provided its
   instant, wording and known stage agree.
 - The depot tab names the delivering depot ("Etablissement 067") and carries its map marker.

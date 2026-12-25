@@ -555,6 +555,19 @@ describe('DPD France rendered tracking', () => {
     expect(collected).toMatchObject({ status: 'delivered', delivered_at: '2026-12-05T17:40:00+01:00' });
     expect(collected.pickup_point).toBe("TABAC DE L'EXEMPLE\n1 RUE DE LA GARE\n99999 EXEMPLEVILLE");
     expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows }), TEST_TRACKING_NUMBER)).not.toHaveProperty('pickup_point');
+    // The tab stays on the page once the parcel left the point: delivered on a later round, back to its sender, or
+    // waiting at the depot's counter.
+    const depotRow = (day: string, clock: string, words: string): Row => [day, clock, words, 'Agence DPD de Exemple (998)'];
+    const sentBack = depotRow('10/12/2026', '09:00', "Votre colis sera retourné à l'expéditeur");
+    const again = depotRow('11/12/2026', '08:00', 'Votre colis est en cours de livraison');
+    const atCounter = depotRow('11/12/2026', '09:30', 'Votre colis est disponible au retrait dans votre agence DPD');
+    for (const later of [[again], [depotRow('11/12/2026', '10:00', 'Votre colis est livré'), again], [sentBack], [atCounter],
+      [depotRow('12/12/2026', '10:00', 'Votre colis est livré'), atCounter]]) {
+      const { pickup_point } = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [...later, ...rows], relay }), TEST_TRACKING_NUMBER);
+      expect(pickup_point ?? '', later[0]![2]).not.toContain('EXEMPLEVILLE');
+    }
+    // A point the parcel is still on its way to.
+    expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows.slice(2), relay }), TEST_TRACKING_NUMBER).pickup_point).toBe(waiting.pickup_point);
   });
 
   it('reads a parcel left at a Pickup point after the recipient was absent as waiting there', () => {

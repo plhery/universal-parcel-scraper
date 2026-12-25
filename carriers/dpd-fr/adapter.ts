@@ -363,8 +363,14 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   const deliveredAt = status === 'delivered'
     ? events.find((event) => event.stage === 'delivered')?.time
     : undefined;
-  const atDepot = currentStage === 'ready_for_pickup' && /agence/i.test(latest?.event.description ?? '');
-  const relay = isReturn ? undefined : pickupPoint($) ?? (atDepot ? depotCounter($) : undefined);
+  // The relay tab goes on naming the point after the parcel left it, for another round, for the depot's counter or back
+  // to its sender.
+  const wait = events.findIndex((event) => event.stage === 'ready_for_pickup');
+  const atDepot = /agence/i.test(events[wait]?.description ?? '');
+  const left = events.slice(0, Math.max(0, wait)).some((event) => event.return_state === 'under_way'
+    || ['in_transit', 'out_for_delivery', 'returned'].includes(event.stage ?? ''));
+  const relay = isReturn || left ? undefined
+    : atDepot ? (currentStage === 'ready_for_pickup' ? depotCounter($) : undefined) : pickupPoint($);
 
   return {
     status,
