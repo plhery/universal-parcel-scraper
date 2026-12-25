@@ -202,6 +202,11 @@ export interface CarrierResult extends JsonObject {
   import_charges?: ImportCharges;
   /** A declared delivery partner, still subject to direct identity/progress confirmation. */
   delivery_carrier?: string;
+  /**
+   * Set when no field of the record names `delivery_carrier`: the scans copied from it do. Without a
+   * `delivery_tracking_number`, that carrier's number for the parcel is unknown.
+   */
+  delivery_carrier_source?: 'scans';
   destination_country?: string;
   /** Preserve provider country labels when no verified ISO mapping is available. */
   destination_country_name?: string;
@@ -401,6 +406,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     delete normalized.delivery_carrier;
     delete normalized.delivery_tracking_number;
   }
+  if (!normalized.delivery_carrier || normalized.delivery_carrier_source !== 'scans') delete normalized.delivery_carrier_source;
   // A shipment's numbers, as the carrier's identifiers compare: letters and digits. Its parcels stand only beside it.
   const shipment = shipmentNumber(normalized.shipment_number);
   const pieces = shipment ? pieceNumbers(normalized.piece_numbers) : null;

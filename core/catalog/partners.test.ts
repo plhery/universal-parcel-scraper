@@ -13,6 +13,23 @@ describe('the carrier a partner\u2019s number names', () => {
     expect(carrierOfPartnerNumber('1234567890123', 'DE')).toBeUndefined();
   });
 
+  it('names the only carrier there that number evidence backs, or that offers a number with letters', () => {
+    // iMile's waybills open with a month, a day and a year.
+    for (const country of ['DE', 'IT', 'AU']) expect(carrierOfPartnerNumber('6010226000001', country)).toBe('imile');
+    expect(carrierOfPartnerNumber('6010226000001', 'FR')).toBeUndefined();
+    expect(carrierOfPartnerNumber('EM0000000000000001CA', 'CA')).toBe('emile');
+    expect(carrierOfPartnerNumber('EM0000000000000001CA', 'US')).toBeUndefined();
+    // Digits alone that one carrier there offers can be anybody's, and so can an integrator's shape.
+    expect(carrierOfPartnerNumber('00000000000001', 'EE')).toBeUndefined();
+    expect(carrierOfPartnerNumber('123456789012', 'US')).toBeUndefined();
+    expect(withPartnerName('js-express', answer({ delivery_tracking_number: '6010226000001', destination_country: 'DE' })).delivery_carrier).toBe('imile');
+  });
+
+  it('names the partner of a series its forwarder numbers', () => {
+    expect(carrierOfPartnerNumber('YW060000001', 'CA')).toBe('intelcom');
+    expect(carrierOfPartnerNumber('YW060000001', 'US')).toBeUndefined();
+  });
+
   it('names an integrator, which the catalog lists no countries for, wherever the parcel goes', () => {
     for (const country of ['US', 'FR', 'NZ']) expect(carrierOfPartnerNumber('1Z999AA10123456784', country)).toBe('ups');
     expect(namedPartner('example', 'UPS', 'https://www.ups.com', '1Z999AA10123456784', 'US')).toBe('ups');

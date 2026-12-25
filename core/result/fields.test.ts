@@ -56,6 +56,15 @@ describe("a shipment's numbers", () => {
   });
 });
 
+describe('where a delivery partner is named', () => {
+  it('is kept beside the partner the scans name, and nowhere else', () => {
+    const source = (result: object) => normalizeCarrierResult({ status: 'in_transit', ...result }).delivery_carrier_source;
+    expect(source({ delivery_carrier: 'usps', delivery_carrier_source: 'scans' })).toBe('scans');
+    expect(source({ delivery_carrier_source: 'scans' })).toBeUndefined();
+    expect(source({ delivery_carrier: 'usps', delivery_carrier_source: 'guess' })).toBeUndefined();
+  });
+});
+
 describe('the shipping service', () => {
   it('keeps the name a carrier gives its service', () => {
     expect(normalizeCarrierResult({ service_name: 'Example Express Saver' }).service_name).toBe('Example Express Saver');

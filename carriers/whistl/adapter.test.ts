@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
@@ -132,6 +133,14 @@ describe('Whistl tracking adapter', () => {
     const domestic = parseWhistl(page('own').replace(rowOf('Information'), '').replace(rowOf('Information'), ''), OWN);
     expect(domestic).not.toHaveProperty('delivery_tracking_number');
     expect(domestic).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('names the carrier a hand-over scan of its own parcel names, whose number the page does not give', () => {
+    const handed = page('own').replace('Handed over to Delivery Carrier', 'Handed over to Royal Mail')
+      .replace(rowOf('Information'), '').replace(rowOf('Information'), '');
+    const result = parseWhistl(handed, OWN);
+    expect(result).toMatchObject({ delivery_carrier: 'royal-mail', delivery_carrier_source: 'scans' });
+    expect(deliveryHandoff('whistl', OWN, result)).toBeNull();
   });
 
   it('reads one parcel of a shipment of several only by its own number', () => {

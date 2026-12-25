@@ -28,6 +28,8 @@ const STAMP = /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/;
 const PLACED = /^(.*?) \(([^()]*) - ([^()]*)\)(?: |$)/;
 // A note on the record naming the number the delivering carrier tracks the parcel by.
 const FINAL_MILE = /^Final Mile Tracking Number changed to:\s*([A-Za-z0-9]{4,40})$/;
+// The carrier a hand-over scan names: "Handed over to Royal Mail". "Handed over to Delivery Carrier" names none.
+const HANDED_TO = /^Handed over to (.{2,40})$/;
 // The slot a relayed round names in its wording: "Delivery 14:00 - 16:00 today".
 const ROUND_SLOT = /^Delivery (\d{2}:\d{2}) ?[-–] ?(\d{2}:\d{2}) today$/i;
 // A delivery's comment that says where the parcel was left: "Left with a neighbour at number 9". One with a telephone is not read.
@@ -199,6 +201,9 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const service = summaryValue($, 'Service:');
   const own = carrierName.toLocaleLowerCase('en-GB') === 'whistl';
   const partner = carrierName && !own ? carrierIdFromPartner(carrierName) : undefined;
+  // Whistl's own parcel, handed to a carrier its scan names: the page gives no number of that carrier's.
+  const handedTo = own ? rows.map(({ words }) => HANDED_TO.exec(words)?.[1]).find(Boolean) : undefined;
+  const receiver = handedTo ? carrierIdFromPartner(handedTo) : undefined;
   const finalMile = own ? rows.map(({ words }) => FINAL_MILE.exec(words)?.[1]).find(Boolean) : undefined;
   const downstream = own ? finalMile && normalizeTrackingNumber(finalMile) : parcel.number;
   const delivery = downstream && downstream !== number && !(own && downstream === parcel.number) ? downstream : undefined;
@@ -215,6 +220,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
     ...(left ? { delivery_note: left } : {}),
     ...(own && parcel.number !== number ? { canonical_tracking_number: parcel.number } : {}),
     ...(partner && partner !== 'whistl' ? { delivery_carrier: partner } : {}),
+    ...(receiver && receiver !== 'whistl' ? { delivery_carrier: receiver, delivery_carrier_source: 'scans' } : {}),
     ...(delivery ? { delivery_tracking_number: delivery } : {}),
     events: events.slice(0, MAX_EVENTS),
   };

@@ -241,8 +241,10 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
   const linked = carrierIdsFromPartnerLinks(
     [result.last_status_text, ...(result.events ?? []).map((event) => event.description)], carrier,
   );
-  if (!result.delivery_carrier && linked.length > 1) return null;
-  let target: string | undefined = result.delivery_carrier ?? linked[0];
+  // A courier known by its copied scans alone does not find the parcel by the number of the carrier that copies them.
+  const named = result.delivery_carrier_source === 'scans' && !result.delivery_tracking_number ? undefined : result.delivery_carrier;
+  if (!named && linked.length > 1) return null;
+  let target: string | undefined = named ?? linked[0];
   let basis: DeliveryHandoff['basis'] = 'partner';
   let reference = result.delivery_tracking_number || number;
   // Melhor Envio names the courier and relays its scans under its own code, which is no number of the courier's.

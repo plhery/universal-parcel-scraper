@@ -72,13 +72,30 @@ function issuedElsewhere(reference: string, country: string): boolean {
 }
 
 /**
- * The carrier a partner's number names by itself for a parcel to `country`: the one a catalog rule claims it for at
- * high confidence, if it works there. A postal number names its issuer, which delivers it only at home.
+ * Series a forwarder numbers a partner's parcels in, by the country the partner delivers in. The partner tracks them, but
+ * they are too much like the forwarder's own numbers for a detection rule: Yanwen's for Intelcom.
+ */
+const FORWARDERS_SERIES: ReadonlyArray<readonly [country: string, shape: RegExp, carrier: CarrierId]> = [
+  ['CA', /^YW0[67]\d{7}$/, 'intelcom'],
+];
+
+/**
+ * The carrier a partner's number names by itself for a parcel to `country`, among those that work there. A rule claims
+ * the number for it at high confidence, or it is the only one there that number evidence backs, such as the date in an
+ * iMile waybill or a check digit, or the only one there that offers a number with letters, such as Emile's `EM…CA`.
+ * The integrators deliver everywhere, so a shape of theirs alone names none of them. A postal number names its issuer,
+ * which delivers it only at home.
  */
 export function carrierOfPartnerNumber(reference: string, country: string): string | undefined {
   if (issuedElsewhere(reference, country)) return undefined;
-  const { carrier, confidence } = detectCarrierMatch(reference);
-  return confidence === 'high' && carrier !== 'unknown' && serves(carrier, country) ? carrier : undefined;
+  const { carrier, confidence, candidates, preferred } = detectCarrierMatch(reference);
+  if (confidence === 'high') return carrier !== 'unknown' && serves(carrier, country) ? carrier : undefined;
+  const series = FORWARDERS_SERIES.find(([where, shape]) => where === country && shape.test(reference))?.[2];
+  if (series) return series;
+  const local = candidates.filter((candidate) => !WORLDWIDE.has(candidate) && serves(candidate, country));
+  const backed = local.filter((candidate) => preferred.includes(candidate));
+  if (backed.length) return backed.length === 1 ? backed[0] : undefined;
+  return local.length === 1 && /[A-Z]/.test(reference) && !isValidS10TrackingNumber(reference) ? local[0] : undefined;
 }
 
 /** The last-mile carrier a reply names without its number: the one the catalog knows by the name, if it works in `country`. */

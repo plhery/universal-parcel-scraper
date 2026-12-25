@@ -376,9 +376,16 @@ partner proposes the carrier whose high-confidence rule claims it, else the only
 and whose adapter can look it up, such as iMile for its dated waybills on a forwarder's parcel to
 Germany. Of several, it is the only one number evidence backs, then the only one at home there. An
 importer's labels go to its own page, which follows them before the courier that delivers them. A
-bare run of up to twelve digits proposes nobody that way, as too many carriers count that far. When
-the first of these works in the destination the answer reports, a carrier's own answer already names
-it as `delivery_carrier` ([partners.ts](core/catalog/partners.ts)).
+bare run of up to twelve digits proposes nobody that way, as too many carriers count that far. A
+carrier's own answer already names as `delivery_carrier` the one of them that works in the
+destination it reports and that the number settles ([partners.ts](core/catalog/partners.ts)): by a
+high-confidence rule, as the only one there that number evidence backs, or as the only one there
+that offers a number with letters.
+Chinese forwarders copy the delivering courier's scans word for word, often without a field that
+names it. When such a scan is a sentence couriers write of themselves, as "Arrived at USPS
+Facility", the answer names that courier with `delivery_carrier_source: 'scans'`
+([scannedPartner.ts](core/catalog/scannedPartner.ts)). `deliveryHandoff` asks it only about a number the
+answer gives, as it does not find the parcel by the forwarder's.
 AliExpress follows some parcels under the delivery carrier's own number and
 names no partner for them. The partner is then the carrier that delivers in the destination
 country Cainiao reports: the one whose high-confidence rule claims the number, unless it is an

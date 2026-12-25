@@ -60,7 +60,9 @@ offset and are kept as local times: Whistl's are UK times, a relayed carrier's a
 When the carrier is not Whistl, the result names it once the catalog can place its name, and
 gives that carrier's number when the parcel's tracking number differs from the one asked. A
 parcel on Whistl's network asked by its shipment's reference gives the parcel's number as its
-own; one handed to a delivery partner abroad gives the final-mile number its record notes.
+own; one handed to a delivery partner abroad gives the final-mile number its record notes. When
+its hand-over scan names a carrier, such as Royal Mail, the result names that carrier; the page
+gives no number of it, so it is not asked.
 
 ## Limitations
 
