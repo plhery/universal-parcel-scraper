@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { isPartialAnswer } from '../../core/result/partial.js';
+import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, INTEREUROPA_FORM, intereuropaLookup, IntereuropaTracker, normalizeIntereuropaNumber, parseIntereuropaPage } from './adapter.js';
 
@@ -40,13 +41,18 @@ describe('Intereuropa pages', () => {
     expect(isPartialAnswer(result)).toBe(false);
   });
 
-  it('leaves out a status its map does not know and says that the history is not whole', () => {
-    const result = parseIntereuropaPage(withRows(['NEKI NOVI STATUS', '1', '1,25', '05. 11. 2026 09:00:00', 'INTEREUROPA RIJEKA'], CONFIRMED, REGISTERED), NUMBER);
-    expect(result.events!.map((event) => event.description)).toEqual(['Order confirmed', 'Order registered']);
-    expect(result).toMatchObject({ history_truncated: true, current_stage: 'registered' });
+  it('shows a status its map does not know in its own words, without a stage, and says that the history is not whole', () => {
+    const fresh = ['NEKI NOVI STATUS', '1', '1,25', '05. 11. 2026 09:00:00', 'INTEREUROPA RIJEKA'];
+    const result = parseIntereuropaPage(withRows(fresh, CONFIRMED, REGISTERED), NUMBER);
+    expect(result.events!.map(({ description, stage }) => [description, stage])).toEqual([
+      ['NEKI NOVI STATUS', undefined], ['Order confirmed', 'registered'], ['Order registered', 'registered']]);
+    expect(result).toMatchObject({ history_truncated: true, current_stage: 'registered', last_status_text: 'NEKI NOVI STATUS' });
     expect(isPartialAnswer(result)).toBe(true);
-    expect(() => parseIntereuropaPage(withRows(['NEKI NOVI STATUS', '1', '1,25', '05. 11. 2026 09:00:00', '']), NUMBER))
-      .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
+    // Unmapped wording is told by the source the shared result gives it.
+    expect(resolveResult(result).events[0]).toMatchObject({ description: 'NEKI NOVI STATUS', stage_source: 'none' });
+    const alone = parseIntereuropaPage(withRows(fresh), NUMBER);
+    expect(alone).toMatchObject({ status: 'unknown', events: [{ description: 'NEKI NOVI STATUS' }] });
+    expect(alone).not.toHaveProperty('current_stage');
   });
 
   it('keeps one copy of a repeated status, orders them by their clocks and takes a weight they agree on', () => {

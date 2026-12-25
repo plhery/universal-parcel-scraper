@@ -71,8 +71,7 @@ export function parseIntereuropaPage(html: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const weights = new Set<number>();
-  const kept: { event: CarrierEvent & { time: string; description: string; stage: Stage }; at: number; index: number }[] = [];
-  let unread = 0;
+  const kept: { event: CarrierEvent & { time: string; description: string; stage?: Stage }; at: number; index: number }[] = [];
   for (const [index, row] of rows.entries()) {
     const [wording, , weight, clock, location, ...rest] = cells(row);
     const time = zonedTime(clock, CLOCK_FORMAT, ZONE);
@@ -84,29 +83,24 @@ export function parseIntereuropaPage(html: string, raw: string): CarrierResult {
     seen.add(key);
     const listed = normalizeStatusWording(wording);
     const stage = intereuropaStage(listed);
-    if (!stage) {
-      unread += 1;
-      continue;
-    }
     const english = intereuropaEnglish(listed);
     kept.push({ at: time.timestamp, index, event: { time: time.iso, description: english ?? wording,
-      ...(english ? { original_description: wording } : {}), ...(location ? { location } : {}), stage, stage_source: 'carrier_map' } });
+      ...(english ? { original_description: wording } : {}), ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } });
   }
-  // A status the map does not know could be the delivery, so the history shown without it says that it is not whole.
-  if (!kept.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} returned no status its map knows`, { reason: 'listed' });
   // Newest first, as the page lists them; statuses of one second keep its order.
   kept.sort((a, b) => b.at - a.at || a.index - b.index);
   const latest = kept[0]!.event;
+  const stage = kept.find(({ event }) => event.stage)?.event.stage;
   return {
-    status: languageStageStatus(latest.stage),
-    current_stage: latest.stage,
-    current_stage_source: 'carrier_map',
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' as const } : {}),
     last_status_text: latest.description,
     last_update: latest.time,
     expected_delivery: null,
     // The statuses of an order handled in parts can each weigh another part.
     ...(weights.size === 1 ? { weight_kg: [...weights][0]! } : {}),
-    ...(unread ? { history_truncated: true } : {}),
+    // A status the map does not know could be the delivery: the answer says it is not whole, so a provider is asked too.
+    ...(kept.some(({ event }) => !event.stage) ? { history_truncated: true } : {}),
     events: kept.map(({ event }) => event),
   };
 }
