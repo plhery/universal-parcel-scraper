@@ -172,10 +172,14 @@ function identities(provider: string, data: Record<string, unknown>, tracking: R
 /** The pickup point a parcel waits at, or was collected from, and its release code while it waits. */
 function collection(provider: string, rows: readonly unknown[], events: readonly CarrierEvent[], stage: Stage | undefined) {
   const waiting = stage === 'ready_for_pickup';
-  const last = events.find((event) => event.provider_code === COLLECTION || event.stage === 'out_for_delivery');
   const row = rows.filter(isRecord).find((scan) => scan.tracking_code === COLLECTION);
-  if (!row || last?.provider_code !== COLLECTION || (!waiting && stage !== 'delivered')) return {};
+  if (!row || (!waiting && stage !== 'delivered')) return {};
   const place = isRecord(row.current_location) ? row.current_location : {};
+  // A round, or a scan at another place, before the delivery: the parcel had left the point.
+  const since = events.slice(events.findIndex((event) => event.stage === stage));
+  const last = since.find((event) => event.provider_code === COLLECTION || event.stage === 'out_for_delivery'
+    || (event.stage === 'in_transit' && event.location && event.location !== clean(place.location_name, 120)));
+  if (last?.provider_code !== COLLECTION) return {};
   const point = [clean(text(provider, place, 'location_name'), 120), clean(text(provider, place, 'full_address'), 300)].filter(Boolean).join('\n');
   const code = waiting ? COLLECTION_CODE.exec(text(provider, row, 'buyer_description'))?.[1] : undefined;
   return { ...(point ? { pickup_point: point } : {}), ...(code ? { pickup_code: code } : {}) };

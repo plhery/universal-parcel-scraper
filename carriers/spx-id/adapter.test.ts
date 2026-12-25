@@ -153,6 +153,16 @@ describe('SPX Express Indonesia HTTP adapter', () => {
     }), DELIVERED);
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'SPX Express Contoh Hub\nJL CONTOH RAYA NO.1, KOTA CONTOH' });
     expect(collected).not.toHaveProperty('pickup_code');
+    // Sent on from the point and then delivered, it was not collected there; a scan at the point itself is no move.
+    const delivered = (place: string) => parseSpxId(changed('delivered', (tracking) => {
+      const delivery = tracking.records.find((row) => row.tracking_code === 'F980')!;
+      waiting(tracking);
+      tracking.records.unshift({ ...delivery, actual_time: 1_779_180_000 },
+        { ...delivery, tracking_code: 'F510', description: 'Synthetic', actual_time: 1_779_175_000, current_location: { location_name: place } });
+    }), DELIVERED);
+    expect(delivered('Kota Lain')).toMatchObject({ current_stage: 'delivered' });
+    expect(delivered('Kota Lain')).not.toHaveProperty('pickup_point');
+    expect(delivered('SPX Express Contoh Hub')).toHaveProperty('pickup_point');
     // Brought to the door, a parcel has no pickup point.
     expect(parseSpxId(fixture('delivered'), DELIVERED)).not.toHaveProperty('pickup_point');
   });
