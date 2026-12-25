@@ -24,17 +24,18 @@ export function shownPlace(location: string): string {
 // What a partner writes for a place it does not name.
 const NO_PLACE = /^(?:departure station|port of destination)$/i;
 // JCEX's own Shanghai office, written on rows of parcels that leave from Shenzhen or Hong Kong, some of whose words begin
-// with the town: "深圳市 , 邮件离开【…】".
+// with the town: "深圳市 , 邮件离开【…】". Others of those rows come without a place.
 const HOME_OFFICE = /^SH, CN$/;
 const TOWN_FIRST = /^(\p{Script=Han}{2,6}市)\s*[,\uFF0C]/u;
 
 /**
- * A row's place as a reader is shown it: at JCEX's own office, the town its words begin with, else the country alone, and
- * nothing for a place that names none.
+ * A row's place as a reader is shown it: at JCEX's own office, the town its words begin with, else the country alone; without a
+ * place, that town; and nothing for a place that names none.
  */
 export function readerPlace(shown: string, words = ''): string {
   if (NO_PLACE.test(shown)) return '';
-  return HOME_OFFICE.test(shown) ? TOWN_FIRST.exec(words)?.[1] ?? 'CN' : shown;
+  const office = HOME_OFFICE.test(shown);
+  return office || !shown ? TOWN_FIRST.exec(words)?.[1] ?? (office ? 'CN' : '') : shown;
 }
 
 /** A place as it is shown, without its postcode: what settles a row's clock, and what two rows of one scan share. */

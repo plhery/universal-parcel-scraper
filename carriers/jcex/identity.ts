@@ -12,7 +12,7 @@ const wording = (scan: SameInstantScan) => shownWords(subStatusWords(withoutPart
  * country after a state, and a delivering partner's place stored as JCEX writes it with its offset,
  * "TOWN;ST;;-05:00", read as "TOWN, ST, US". JCEX's own office, stored as written, is the country shown for it.
  */
-const place = (scan: SameInstantScan): string => readerPlace(jcexPlace(shownPlace(scan.location.trim()))).replace(/^([A-Z]{2}), US$/, '$1');
+const place = (scan: SameInstantScan): string => readerPlace(jcexPlace(shownPlace(scan.location.trim())), scan.description.trim()).replace(/^([A-Z]{2}), US$/, '$1');
 
 /** One scan read twice: the same wording and place, and codes that agree when both carry one. */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {

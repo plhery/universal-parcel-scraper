@@ -417,6 +417,7 @@ describe('JCEX HTTP adapter', () => {
     }), RELAYED, Date.parse('2026-10-01T00:00:00Z')).events!.find((event) => event.description === words)?.location;
     expect(shown('深圳市 , 邮件离开【示例营业部】,正在发往【示例中心】', 'SH, CN')).toBe('深圳市');
     expect(shown('深圳市, 邮件离开处理中心【深圳市】', 'SHEN ZHEN')).toBe('SHEN ZHEN');
+    expect(shown('深圳市 , 邮件离开【示例营业部】,正在发往【示例中心】', '')).toBe('深圳市');
     expect(shown('Example step', 'SH, CN')).toBe('CN');
     for (const none of ['Departure station', 'Port of destination']) expect(shown('Example step', none)).toBeUndefined();
   });
@@ -825,6 +826,9 @@ describe('JCEX HTTP adapter', () => {
     // So is one stored at JCEX's own office, shown at China.
     const office = { stage: 'in_transit', description: 'Export Released', location: 'CN', providerCode: 'InTransit_Other' };
     expect(policy?.matches?.(office, { ...office, location: 'SH, CN' })).toBe(true);
+    // Or at the town its words begin with, which a row stored without a place names too.
+    const town = { ...office, description: '深圳市 , 邮件离开【示例营业部】', location: '深圳市' };
+    for (const location of ['SH, CN', '']) expect(policy?.matches?.(town, { ...town, location })).toBe(true);
     // So is one stored with the partner's mark after its words.
     expect(policy?.matches?.(partner, { ...partner, description: 'Out for Delivery;WC;', location: ';IL;;-06:00' })).toBe(true);
     // A row stored in both languages is the scan shown in English.
