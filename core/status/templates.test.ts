@@ -407,6 +407,8 @@ describe('scan templates', () => {
         expect(at('yto', '派件扫描', stage, '710')).toBe('out_for_delivery_to_sender');
         expect(at('dhl', 'Die Sendung wird für die Verladung ins Zustellfahrzeug vorbereitet.', stage)).toBe('returning_to_sender');
         expect(at('dhl', 'Sendung liegt in der Filiale zur Abholung bereit', stage)).toBe('pickup_on_way_back');
+        // The sender's country is no destination of the parcel's.
+        expect(at('poczta-polska', 'Przyjęta w Polsce', stage, 'P_WEPL')).toBe('returning_to_sender');
         // A movement that names no one it goes to is as true on the way back.
         expect(at('usps', 'Arrived at USPS Facility', stage)).toBe('arrived_facility');
       }

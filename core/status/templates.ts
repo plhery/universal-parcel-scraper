@@ -101,6 +101,7 @@ function ownTemplate(keys: ReturnType<typeof templateKeys>[number], code: string
 const ON_WAY_BACK: Readonly<Record<string, string>> = {
   arrived_delivery_region: 'returning_to_sender', arrived_delivery_depot: 'returning_to_sender', to_pickup_point: 'returning_to_sender',
   delivery_in_preparation: 'returning_to_sender', preparing_delivery: 'returning_to_sender',
+  to_destination_country: 'returning_to_sender', arrived_destination_country: 'returning_to_sender',
   out_for_delivery: 'out_for_delivery_to_sender', out_for_delivery_today: 'out_for_delivery_to_sender',
   out_for_delivery_by_8pm: 'out_for_delivery_to_sender', next_stop: 'out_for_delivery_to_sender',
   ready_for_pickup: 'pickup_on_way_back', ready_at_shop: 'pickup_on_way_back', ready_at_locker: 'pickup_on_way_back',
