@@ -132,7 +132,8 @@ describe('Pargo replies', () => {
       ['2026-07-17T20:35:56Z', '1.40.4.400', 'delivered'],
       ['2026-07-17T05:10:35Z', '1.40.4.303', 'out_for_delivery'],
       ['2026-07-16T22:00:50Z', '1.40.4.302', 'in_transit'],
-      ['2026-07-14T20:17:50Z', '1.40.4.301', 'accepted'],
+      // The courier's hub scanned the parcel before its collection was recorded.
+      ['2026-07-14T20:17:50Z', '1.40.4.301', 'in_transit'],
       ['2026-07-14T15:56:11Z', '1.40.4.302', 'in_transit'],
       ['2026-07-14T06:40:50Z', '1.40.4.310', 'registered'],
       ['2026-07-14T06:36:06Z', '1.40.4.200', 'registered'],
@@ -219,6 +220,11 @@ describe('Pargo replies', () => {
     const collected = edit({ currentStatus: { name: 'In Progress', code: '1.20.4.300', title: 'Parcel at courier' } },
       () => [scan('1.20.4.301', '2026-07-14T14:00:00+00:00', 0, 'Parcel collected by courier')], { orderType: 'W2P' });
     expect(parsePargo(collected, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: 'Parcel at courier' });
+    // A collection recorded after the hub's scan is no step back, whatever the status says.
+    const late = edit({ currentStatus: { name: 'In Progress', code: '1.20.4.300', title: 'Parcel at courier' } },
+      () => [scan('1.20.4.302', '2026-07-14T14:00:00+00:00', 0, 'Parcel at courier hub'),
+        scan('1.20.4.301', '2026-07-14T20:00:00+00:00', 1, 'Parcel collected by courier')], { orderType: 'W2P' });
+    expect(parsePargo(late, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Parcel collected by courier' });
     const cancelled = edit({ currentStatus: { name: 'Cancelled', code: '1.20.4.10000', title: 'Order cancelled' } },
       () => [scan('1.20.4.302', '2026-07-14T20:00:00+00:00', 0, 'Parcel at courier hub')], { orderType: 'W2P' });
     expect(parsePargo(cancelled, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Order cancelled' });
