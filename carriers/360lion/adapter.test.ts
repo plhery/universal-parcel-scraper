@@ -247,7 +247,7 @@ describe('360Lion guest adapter', () => {
     // The scans at origin: the order's data, the pickup from the shipper, and the operation hub, whose
     // departure names the last mile's number.
     for (const [providerCode, description, stage] of [['IR', 'shipment information received', 'registered'], ['IR01', "pick up at shipper's warehouse", 'accepted'],
-      ['AF', 'package processed in operation hub', 'in_transit'], ['DF', 'package left operation hub (lastmile tracking number SYNTH0000000001 )', 'in_transit']] as const) {
+      ['AR', 'package received in operation hub', 'accepted'], ['AF', 'package processed in operation hub', 'in_transit'], ['DF', 'package left operation hub (lastmile tracking number SYNTH0000000001 )', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: '360lion', providerCode, description }), providerCode).toEqual({ kind: 'mapped', stage });
     }
     const origin = parseLion(changed(p => { p.groupCode = 'PRECESSING'; p.trackItemList = [

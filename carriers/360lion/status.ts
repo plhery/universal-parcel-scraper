@@ -38,6 +38,8 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   // <number>: the code stages the scan whatever the number.
   ['IR', { en: 'shipment information received', stage: 'registered' }],
   ['IR01', { en: "pick up at shipper's warehouse", stage: 'accepted' }],
+  // The hub taking the parcel in, which can be its first scan: 360Lion has it, as the route rail's hub step says.
+  ['AR', { en: 'package received in operation hub', stage: 'accepted' }],
   ['AF', { en: 'package processed in operation hub', stage: 'in_transit' }],
   ['DF', { en: 'package left operation hub (lastmile tracking number <number> )', stage: 'in_transit' }],
   ['WSO04', { en: 'departed from airport', stage: 'in_transit' }],

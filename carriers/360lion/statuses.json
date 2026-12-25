@@ -20,6 +20,16 @@
       "template": "picked_up"
     },
     {
+      "code": "AR",
+      "wording": "package received in operation hub",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "360Lion's operation hub taking the parcel in, which can be its first scan: 360Lion has it, as the route rail's hub step reads.",
+      "template": "received_by_carrier"
+    },
+    {
       "code": "AF",
       "wording": "package processed in operation hub",
       "stage": "in_transit",
