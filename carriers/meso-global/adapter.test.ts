@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, MesoGlobalTracker } from './adapter.js';
 import { MESO_GLOBAL_ORIGIN, parseMesoGlobalPage, parseMesoGlobalTrack } from './parser.js';
 import { mesoGlobalEnglish, statusMap } from './status.js';
@@ -95,6 +96,24 @@ describe('Meso-global tracking adapter', () => {
     rows.splice(0, 2, row('Item delivered', '2026-03-11 20:59:22'), row('The shipment has been successfully delivered', '2026-03-11 20:58:00'));
     expect(parseMesoGlobalTrack(payload, NUMBER, READ_AT)!.events!.slice(0, 2).map(({ description }) => description))
       .toEqual(['Item delivered', 'The shipment has been successfully delivered']);
+  });
+
+  it("reads the line's rows at a town abroad on that town's clock, and 墨城 as Mexico City", () => {
+    const payload = fixture('track') as { data: { trackContent: string; trackDate: string; trackDetails: Record<string, string>[] }[] }[];
+    const record = payload[0]!.data[0]!;
+    const rows = record.trackDetails;
+    const row = (content: string, location: string, date: string, written: string) => ({ ...rows[0], track_date: date, track_createdate: written,
+      track_location: location, track_content: content });
+    rows.splice(0, rows.length, row('Arrived processing center', 'Example, Example Town, Ciudad de México', '2026-02-10 03:40:00', '2026-02-11 09:00:00'),
+      row('The package has been transferred to the service provider', 'Ink City', '2026-02-10 02:20:00', '2026-02-11 09:00:00'),
+      row('Arrived at destination airport', 'Los Angeles USA', '2026-02-05 18:10:00', '2026-02-06 12:00:00'),
+      row('Next stop destination airport', 'HK international airport', '2026-02-05 13:50:00', '2026-02-06 10:00:00'));
+    Object.assign(record, { trackContent: rows[0]!.track_content, trackDate: rows[0]!.track_date });
+    const result = dateLocalClocks('meso-global', parseMesoGlobalTrack(payload, NUMBER, READ_AT)!);
+    expect(result.events!.map(({ time, location }) => [new Date(time!).toISOString(), location])).toEqual([
+      ['2026-02-10T09:40:00.000Z', 'Example, Example Town, Ciudad de México'], ['2026-02-10T08:20:00.000Z', 'Mexico City'],
+      ['2026-02-06T02:10:00.000Z', 'Los Angeles USA'], ['2026-02-05T05:50:00.000Z', 'HK international airport'],
+    ]);
   });
 
   it('holds back a row dated after the lookup', () => {

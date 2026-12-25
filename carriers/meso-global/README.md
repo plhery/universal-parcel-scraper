@@ -29,10 +29,12 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   lists as the older one stays. DHL also relays the delivery run and the delivery in the
   destination post's short words ("Item delivered"), to the second, beside its own to the
   minute; each pair is one scan, shown in DHL's words.
-- Scan times are wall clocks without an offset on the platform's Beijing clock and are read on
-  it; a row dated after the lookup is held back. DHL's rows from Germany and Austria are on it
-  too: the platform wrote some of them an hour after their clock, before that clock read on
-  Europe's time would have come.
+- Scan times are wall clocks without an offset on the platform's Beijing clock and are read on it; a
+  row dated after the lookup is held back. DHL's rows from Germany and Austria are on it too: the
+  platform wrote some of them an hour after their clock, before that clock read on Europe's time
+  would have come. The rows of the line through Hong Kong's airport to Los Angeles and Mexico are on
+  the clock of the town they name, as other forwarders' copies of that line state it with an offset.
+  Its "Ink City" is the platform's English for 墨城, Mexico City.
 - 17TRACK names the forwarder Meso-global, and its Chinese name 中际跨境; both are names here.
 
 ## Limitations
