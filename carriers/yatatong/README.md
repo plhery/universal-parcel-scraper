@@ -21,6 +21,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   give, its rows in English. The status map ([statuses.json](statuses.json)) reads the warehouse's and
   the line's rows by their wording, whatever their kind code; the shared wording rules stage the rest
   they read, and the others keep no stage.
+- Some rows tell their scan twice, the second time in brackets after a colon: the first words are kept.
+  A row at the forwarder's own site has its initials, YTT, for a place, which is left out.
 - The warehouse's receipt (`ARRIVAL`) reads "Arrived at the delivery point": the point where the
   shipper hands the parcel over, at the forwarder's own site, so it is the acceptance.
 - Rows from abroad can come on their country's clocks, which the record does not name, so every

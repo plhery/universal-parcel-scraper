@@ -123,6 +123,8 @@ describe('Yatatong International Logistics tracking adapter', () => {
       expect(YATATONG.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     }
+    // As the tracker writes it, the scan told once more in brackets.
+    expect(statusMap.stage(null, 'shipment departed from facility(:depart from facility to service provider)')).toBe('in_transit');
     for (const wording of ['Delivered', '到达收货点', '货物电子信息已经收到']) {
       expect(YATATONG.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
     }
@@ -130,26 +132,26 @@ describe('Yatatong International Logistics tracking adapter', () => {
 
   it('reads the warehouse’s receipt as the acceptance and its English rows by the map', () => {
     const payload = track();
-    Object.assign(payload[0].data[0], { trackContent: 'The goods leave the operation center', trackDate: '2026-03-06 10:07:02', trackLocation: 'YTT' });
+    Object.assign(payload[0].data[0], { trackContent: 'The goods leave the operation center', trackDate: '2026-03-06 11:24:19', trackLocation: 'YTT' });
     payload[0].data[0].trackDetails = [
       { track_kind: 'SHIPMENT', track_content: 'The goods leave the operation center', track_location: 'YTT',
-        track_createdate: '2026-03-06 10:07:02', track_date: '2026-03-06 10:07:02' },
+        track_createdate: '2026-03-06 11:24:19', track_date: '2026-03-06 11:24:19' },
       { track_kind: '', track_content: 'Shipment departed from facility(:Depart from facility to service provider)', track_location: 'Sample Town',
-        track_createdate: '2026-03-06 11:13:42', track_date: '2026-03-06 09:38:22' },
+        track_createdate: '2026-03-06 12:40:05', track_date: '2026-03-06 10:52:47' },
       { track_kind: '', track_content: 'Shipment picked up', track_location: 'Sample Town',
-        track_createdate: '2026-03-06 11:13:42', track_date: '2026-03-06 02:20:33' },
+        track_createdate: '2026-03-06 12:40:05', track_date: '2026-03-06 03:15:28' },
       { track_kind: 'ARRIVAL', track_content: 'Arrived at the delivery point', track_location: 'YTT',
-        track_createdate: '2026-03-05 18:46:45', track_date: '2026-03-05 18:46:45' },
+        track_createdate: '2026-03-05 17:09:31', track_date: '2026-03-05 17:09:31' },
       { track_kind: '', track_content: 'The electronic cargo information has been received', track_location: '',
-        track_createdate: '2026-03-05 18:46:45', track_date: '2026-03-03 15:01:58' },
+        track_createdate: '2026-03-05 17:09:31', track_date: '2026-03-03 13:44:16' },
     ];
     const result = parseYatatongTrack(payload, NUMBER, READ_AT)!;
-    expect(result.events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
-      ['The goods leave the operation center', 'in_transit', 'carrier_map'],
-      ['Shipment departed from facility(:Depart from facility to service provider)', 'in_transit', 'carrier_map'],
-      ['Shipment picked up', 'accepted', 'carrier_map'],
-      ['Arrived at the delivery point', 'accepted', 'carrier_map'],
-      ['The electronic cargo information has been received', 'registered', 'carrier_map'],
+    expect(result.events!.map((event) => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['The goods leave the operation center', undefined, 'in_transit', 'carrier_map'],
+      ['Shipment departed from facility', 'Sample Town', 'in_transit', 'carrier_map'],
+      ['Shipment picked up', 'Sample Town', 'accepted', 'carrier_map'],
+      ['Arrived at the delivery point', undefined, 'accepted', 'carrier_map'],
+      ['The electronic cargo information has been received', undefined, 'registered', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
