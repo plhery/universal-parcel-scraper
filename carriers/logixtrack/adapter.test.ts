@@ -51,6 +51,29 @@ describe('LogixTrack replies', () => {
       answer(null, 'Flight arrived'), answer(null, 'NOA received')]).toEqual(Array(7).fill({ kind: 'mapped', stage: 'in_transit' }));
   });
 
+  it('reads DHL’s rows and those from the landing on by the destination’s clock, which the service turned to UTC by China’s', () => {
+    // 09:30 and 16:00 in Germany, labelled as 09:30 and 16:00 in China would be; the flight's departure is China's own row.
+    const events = [row('2026-03-12T04:30:00Z', 'The shipment has been successfully delivered', { location: 'Germany' }),
+      row('2026-03-10T08:00:00Z', 'Released from customs'), row('2026-03-09T01:30:00Z', 'Flight arrived'),
+      row('2026-03-08T22:00:00Z', 'Flight departure'), row('2026-03-05T11:00:00Z', 'The shipment is in transit to DHL')];
+    const read = (destCountry: string) => parseLogixtrackReply(answer({ destCountry, events }), NUMBER);
+    const german = read('德国');
+    expect(german.events!.map((event) => [event.time, event.local_time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-03-12T12:30:00+01:00', '2026-03-12T12:30:00', 'Europe/Berlin', 'destination'],
+      ['2026-03-10T16:00:00+01:00', '2026-03-10T16:00:00', 'Europe/Berlin', 'destination'],
+      ['2026-03-09T09:30:00+01:00', '2026-03-09T09:30:00', 'Europe/Berlin', 'destination'],
+      ['2026-03-08T22:00:00Z', undefined, undefined, undefined],
+      ['2026-03-05T19:00:00+01:00', '2026-03-05T19:00:00', 'Europe/Berlin', 'destination'],
+    ]);
+    expect(german).toMatchObject({ current_stage: 'delivered', last_update: '2026-03-12T12:30:00+01:00' });
+    expect(german).not.toHaveProperty('last_update_local');
+    // A country with several clocks leaves the wall clock alone.
+    const american = read('美国');
+    expect(american).toMatchObject({ destination_country: 'US', last_update: null, last_update_local: '2026-03-12T12:30:00' });
+    expect(american.events![0]).toMatchObject({ local_time: '2026-03-12T12:30:00' });
+    expect(american.events![0]).not.toHaveProperty('time');
+  });
+
   it('reads a parcel asked by the sender’s number, its newest wall clock and its delivery', () => {
     const result = parseLogixtrackReply(JSON.stringify({ code: 1, info: 'success', data: { number: 'LT9999999999999992', oriNumber: NUMBER,
       destCountry: '火星', events: [row('2026-03-09 10:00:00', 'Delivered', { location: 'CN' }), row('2026-03-08T01:00:00Z', 'Out for delivery')] } }), NUMBER);

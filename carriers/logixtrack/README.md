@@ -15,7 +15,11 @@ digits. 17TRACK names it as LogixTrack. The adapter reads the tracker's lookup.
   not found.
 - Rows come newest first as text sorts their times, which puts a wall clock below the instants of its day. The
   adapter sorts them again, reading the service's own rows, placed in China, on China's clock, as a consumer dates them.
-- A row's time is an instant in UTC, or the wall clock of the service's own rows, which stays a wall clock.
+- A row's time is labelled UTC, or is the wall clock of the service's own rows, which stays a wall clock.
+- The service turns every labelled row to UTC from China's clock, those written abroad too: read as they come, a flight
+  from China to Germany would last four hours and DHL would deliver before dawn. For DHL's rows, and every row from the
+  landing on, the adapter takes the wall clock back and reads it on the destination's clock. Where the destination has
+  several, the row keeps the wall clock alone.
 - The service's own rows name China as CN. Other rows name a site by two letters, such as SZ for Shenzhen, which reads
   as another country's code, so they are kept without a place.
 - The destination comes from the parcel's country in Chinese.

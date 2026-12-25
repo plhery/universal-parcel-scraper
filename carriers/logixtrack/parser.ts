@@ -3,15 +3,16 @@
  * `{code, info, data}`: code 1 with the parcel in `data` (`number`, the sender's `oriNumber`, the service `oriChannel`,
  * `oriCountry` and `destCountry` in Chinese, and its rows in `events`: `time`, `content`, and sometimes `location` and a
  * `status` code), or code 0 with "No logistics information found for <number>" and empty `data`. Rows come newest
- * first, as text sorts their times, and the page lists them oldest first. A row's time is an instant in UTC, or the
- * wall clock of the service's own rows, which are placed in China. The service, the sender's countries and the
- * places the rows abbreviate are not read, except China and the destination.
+ * first, as text sorts their times, and the page lists them oldest first. A row's time is labelled UTC, or is the
+ * wall clock of the service's own rows, which are placed in China. The service turned every labelled row to UTC from
+ * China's clock, those written abroad too: such a row's wall clock is read back on China's, then on the destination's.
+ * The service, the sender's countries and the places the rows abbreviate are not read, except China and the destination.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime, EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
+import { countryTimeZone, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { chineseCountryCode } from '../linhan/countries.js';
@@ -27,8 +28,13 @@ const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 const CODE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 // The answer for a number the service does not hold.
 const NOT_FOUND = /^No logistics information found\b/i;
-// China's clock, used only to sort the service's own rows among the instants, as a consumer dates them by their place.
+// China's clock: it sorts the service's own rows among the instants, as a consumer dates them by their place, and gives
+// back the wall clock of a row written abroad.
 const CHINA_OFFSET_MS = 8 * 3_600_000;
+// The first row written abroad, and DHL's own, which can come while the parcel is still in China: "The shipment is in
+// transit to DHL", "The instruction data for this shipment have been provided by the sender to DHL electronically".
+const LANDED = /^flight arrived\b/i;
+const DHL_ROW = /^the (?:shipment|instruction data)\b/i;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' || typeof value === 'number' ? clean(String(value), max) : '');
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
@@ -40,8 +46,10 @@ export function normalizeLogixtrackNumber(raw: string): string {
   return number;
 }
 
+type Clock = Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> & { readonly at: number };
+
 /** A row's clock: its instant, or its wall clock with the moment it sorts at. */
-function clockOf(raw: string, china: boolean): { time: string; at: number } | { local_time: string; at: number } {
+function clockOf(raw: string, china: boolean): Clock {
   if (EXPLICIT_OFFSET_PATTERN.test(raw)) {
     const time = explicitOffsetTime(raw);
     if (time) return { time: time.iso, at: time.timestamp };
@@ -53,6 +61,13 @@ function clockOf(raw: string, china: boolean): { time: string; at: number } | { 
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
   }
   return { local_time: local, at: china ? at - CHINA_OFFSET_MS : at };
+}
+
+/** The clock of a row written abroad, from the instant the service made of its wall clock by China's. */
+function abroad({ at }: Clock, zone: string | null): Clock {
+  const wall = new Date(at + CHINA_OFFSET_MS).toISOString().slice(0, 19);
+  const read = zone ? isoTime(wall, zone) : null;
+  return read ? { time: read.iso, local_time: wall, time_zone: zone!, time_zone_basis: 'destination', at: read.timestamp } : { local_time: wall, at };
 }
 
 /**
@@ -93,16 +108,23 @@ export function parseLogixtrackReply(body: string, raw: string): CarrierResult {
   const rows = parcel.events ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned invalid rows`);
 
-  const seen = new Set<string>();
-  const kept: { event: CarrierEvent; at: number; index: number }[] = [];
-  for (const row of rows as unknown[]) {
+  const destination = chineseCountryCode(text(parcel.destCountry, 40));
+  const zone = countryTimeZone(destination);
+  const read = (rows as unknown[]).flatMap((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const description = text(row.content, 500);
-    if (!description) continue;
+    if (!description) return [];
     const location = placeOf(text(row.location, 120));
     const code = text(row.status, 64);
     if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row status`);
-    const { at, ...clock } = clockOf(text(row.time, 40), location === 'China');
+    return [{ description, location, code, clock: clockOf(text(row.time, 40), location === 'China') }];
+  });
+  const landing = Math.min(...read.filter(({ description, clock }) => clock.time && LANDED.test(description)).map(({ clock }) => clock.at));
+
+  const seen = new Set<string>();
+  const kept: { event: CarrierEvent; at: number; index: number }[] = [];
+  for (const { description, location, code, clock: given } of read) {
+    const { at, ...clock } = given.time && (given.at >= landing || DHL_ROW.test(description)) ? abroad(given, zone) : given;
     const key = JSON.stringify([clock, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -117,13 +139,12 @@ export function parseLogixtrackReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const destination = chineseCountryCode(text(parcel.destCountry, 40));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
-    ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
+    ...(latest.local_time && !latest.time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
     events,
