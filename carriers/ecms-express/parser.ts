@@ -94,8 +94,20 @@ function scan(row: unknown, number: string, destination: string): CarrierEvent {
   if (stated != null && (typeof stated !== 'number' || !Number.isFinite(stated) || Math.abs(stated) > 14 || !Number.isInteger(stated * 60))) {
     throw new SchemaError(PROVIDER, 'ECMS returned an invalid scan offset');
   }
+  // ECMS names a country in full; a delivery partner's row gives the destination's bare code, even after a town
+  // it passes abroad ("Almere, BG"). Then the code says where the parcel goes, not where the town is.
+  const town = text(row, 'cityEnName', 100), country = text(row, 'countryEnName', 100), province = text(row, 'provinceEnName', 100);
+  const abroad = town && /^[A-Z]{2}$/.test(country) && country === destination
+    && locatePlace(`${town}, ${country}`)?.precision !== 'city' && (locatePlace(town)?.country ?? country) !== country;
+  // The sender's manifest is data reaching ECMS's station, not a scan: the parcel has not been there.
+  // Narita's prefecture comes as "CK", which is none of Japan's codes and hides the airport from the map.
+  const location = MANIFESTS.has(code) ? ''
+    : [...new Set([town, province === 'CK' && country === 'JP' ? '' : province, abroad ? '' : country].filter(Boolean))].join(', ');
   // A wall-clock feed's zero is no offset: its scans keep their wall clock alone, which their place dates.
-  const offset = stated === 0 && !INSTANT_FEED.test(text(row, 'source')) ? undefined : stated;
+  // Nor is the -5 it states in Mexico, whose capital is at -6 all year: read there, a flight lands an hour before
+  // iMile's scan of the same landing, and a station takes the parcel in before customs released it.
+  const placed = (stated === 0 && !INSTANT_FEED.test(text(row, 'source'))) || (stated === -5 && locatePlace(location)?.country === 'MX');
+  const offset = placed ? undefined : stated;
   // Zero gives the instant itself, in UTC: read in their place, those scans would fall after ECMS
   // recorded them. They have no wall clock of their own here.
   // Preserve nonzero stated offsets, including fixed standard offsets in summer, without replacing
@@ -103,14 +115,6 @@ function scan(row: unknown, number: string, destination: string): CarrierEvent {
   const minutes = typeof offset === 'number' ? Math.abs(offset * 60) : 0;
   const time = typeof offset !== 'number' ? undefined : offset === 0 ? `${local}Z`
     : `${local}${offset < 0 ? '-' : '+'}${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-  // ECMS names a country in full; a delivery partner's row gives the destination's bare code, even after a town
-  // it passes abroad ("Almere, BG"). Then the code says where the parcel goes, not where the town is.
-  const town = text(row, 'cityEnName', 100), country = text(row, 'countryEnName', 100);
-  const abroad = town && /^[A-Z]{2}$/.test(country) && country === destination
-    && locatePlace(`${town}, ${country}`)?.precision !== 'city' && (locatePlace(town)?.country ?? country) !== country;
-  // The sender's manifest is data reaching ECMS's station, not a scan: the parcel has not been there.
-  const location = MANIFESTS.has(code) ? ''
-    : [...new Set([town, text(row, 'provinceEnName', 100), abroad ? '' : country].filter(Boolean))].join(', ');
   const classified = ecmsExpressStage(code, description);
   // A flight row can give the flight's day alone, at midnight sharp, recorded hours later: a day, not a clock.
   const flightDay = code === 'EVENT_313' || code === 'EVENT_314';

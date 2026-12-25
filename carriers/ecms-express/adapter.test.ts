@@ -4,6 +4,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { carrierAdapter } from '../../core/catalog/definitions.js';
 import { isPartialAnswer } from '../../core/result/partial.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { locatePlace } from '../../places/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'ECTST00000000001';
@@ -164,6 +165,25 @@ describe('ECMS history', () => {
     expect(parseEcmsExpress(data, NUMBER).events!.map(event => event.location))
       .toEqual(['Almere', 'Sofia, BG', 'Amsterdam, North Holland, Netherlands']);
     expect(parseEcmsExpress(fixture(), NUMBER).events![0]!.location).toBe('Example City, US');
+  });
+
+  it('dates a scan in Mexico by its place, not by the offset ECMS states there', () => {
+    const data = fixture(), order = data.orderInfo[0]!;
+    order.consigneeCountry = 'MX';
+    const mexican = (operatorTime: number, cityEnName: string, countryEnName: string) => ({ ...row(), source: 'OMSBUSINESS', eventCode: 'EVENT_203',
+      eventDescription: 'Shipment arrived at destination facility', cityEnName, countryEnName, operatorTime, timeZone: -5 });
+    order.infoList = [mexican(Date.UTC(2026, 10, 9, 10, 15), 'NLU', 'MX'), mexican(Date.UTC(2026, 10, 8, 9), 'Mexico City', ''),
+      mexican(Date.UTC(2026, 10, 7, 8), 'Cancún', 'MX'), mexican(Date.UTC(2026, 10, 6, 7), 'JFK', 'US')];
+    const { events } = dateLocalClocks('ecms-express', parseEcmsExpress(data, NUMBER));
+    expect(events!.map(event => event.time)).toEqual(['2026-11-09T10:15:00-06:00', '2026-11-08T09:00:00-06:00', '2026-11-07T08:00:00-05:00', '2026-11-06T07:00:00-05:00']);
+  });
+
+  it("names Narita's airport without the code of its prefecture", () => {
+    const data = fixture();
+    Object.assign(data.orderInfo[0]!.infoList[2]!, { cityEnName: 'NRT', provinceEnName: 'CK', countryEnName: 'JP' });
+    const location = parseEcmsExpress(data, NUMBER).events![2]!.location!;
+    expect(location).toBe('NRT, JP');
+    expect(locatePlace(location)).toMatchObject({ country: 'JP', precision: 'city' });
   });
 
   it('keeps a midnight partner delivery instant', () => {

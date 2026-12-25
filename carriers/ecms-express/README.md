@@ -34,13 +34,16 @@ name and is left out, as are Maersk's B2C Europe and Hong Kong's feed, whose num
 ECMS names a country in full. A partner's relayed scan gives the destination's
 two-letter code instead, also after a town it passes abroad ("Almere, BG" on a parcel
 to Bulgaria). The code is left out when the town is a city of another country and
-none of the destination's, so the place names the town alone.
+none of the destination's, so the place names the town alone. Narita's prefecture comes as "CK",
+none of Japan's codes, and is left out, so the map finds the airport.
 
 `operatorTime` with a nonzero `timeZone` encodes a facility wall clock as UTC components,
 and the offset stays exactly as supplied, including fixed standard offsets in summer. ECMS
 writes its own scans' wall clocks from their instant with the station's offset, so read at
 that offset they land on the second the API records them, also where the offset is not the
-place's civil one. A `timeZone` of zero marks a partner's relayed scans.
+place's civil one. Mexico is the exception: the offset of -5 stated there puts a landing an hour before
+iMile's scan of it and an arrival at the station before the customs release, so those scans keep
+their wall clock and their place dates them. A `timeZone` of zero marks a partner's relayed scans.
 SpeedX's, MICOM's and MBS's give the instant: SpeedX's own copies state the same second with the
 place's offset, and MBS's arrival notice falls on the minute the terminal's scan states with
 Switzerland's. Read on the place's clock, a SpeedX scan would fall after ECMS recorded it
