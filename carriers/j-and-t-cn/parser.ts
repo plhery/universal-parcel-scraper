@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError,
 } from '../../core/errors/index.js';
-import { roundCourierFields } from '../../core/result/courier.js';
+import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -136,15 +136,19 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
 }
 
 /**
- * What the sentences, newest first, and the answer tell of the delivery: who signed for the
- * parcel, its recipient and their town (`receiverCityName`), and the point it waits at.
+ * What the scans, newest first, and the answer tell of the delivery: who signed for the parcel, its
+ * recipient and their town (`receiverCityName`), and the point it waits at. A parcel that moves on or
+ * goes out again leaves its point, and a signature before that is an earlier leg's.
  */
-function deliveryDetails(answer: Record<string, unknown>, sentences: readonly string[], stage: Stage | undefined): Partial<CarrierResult> {
-  const named = (read: (sentence: string) => string) => sentences.map(read).find(Boolean);
-  const signer = stage === 'delivered' ? named(jAndTCnSigner) : undefined;
+function deliveryDetails(answer: Record<string, unknown>, scans: readonly { event: CarrierEvent; sentence: string }[], stage: Stage | undefined): Partial<CarrierResult> {
+  const named = (read: (sentence: string) => string, from = scans) => from.map(({ sentence }) => read(sentence)).find(Boolean);
+  const moved = sinceLastMove(scans.map(({ event }) => event));
+  const round = moved.findIndex((event) => event.stage === 'out_for_delivery');
+  const last = scans.slice(0, round < 0 ? moved.length : round);
+  const signer = stage === 'delivered' ? named(jAndTCnSigner, last) : undefined;
   const receiver = named(jAndTCnReceiver);
   const town = clean(answer.receiverCityName, 100);
-  const point = stage === 'delivered' || stage === 'ready_for_pickup' ? named(jAndTCnPickupPoint) : undefined;
+  const point = stage === 'delivered' || stage === 'ready_for_pickup' ? named(jAndTCnPickupPoint, last) : undefined;
   return { ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}),
     ...(town ? { receiver_address: town } : {}), ...(point ? { pickup_point: point } : {}) };
 }
@@ -183,7 +187,7 @@ export function parseJAndTCn(answer: Record<string, unknown>, raw: string): Carr
     last_update: newest.time,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
-    ...deliveryDetails(answer, sorted.map(({ sentence }) => sentence), stage),
+    ...deliveryDetails(answer, sorted, stage),
     ...roundCourierFields(newestFirst),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

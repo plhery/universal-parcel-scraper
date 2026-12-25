@@ -55,6 +55,7 @@ failure, and a network failure gets one retry.
 - A delivery's `签收人：…` gives `signed_by`, `收件人是…` gives `receiver_name`, and the answer's
   `receiverCityName` gives `receiver_address`. The station that keeps the parcel, with its
   `取件地址` or the address its reminder gives (`记得早点来【…】取它回家吧`), is `pickup_point`.
+  The signer and the station end once the parcel moves on or goes out again.
 - The courier the newest round, delivery or pickup names in 【】 after `快递员` is `courier_name`, and a
   phone written beside the name is `courier_phone`. A station named in the courier's place is left
   to the sentence.

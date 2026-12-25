@@ -147,6 +147,22 @@ describe('J&T Express China HTTP adapter', () => {
     expect(at('派件中')).not.toHaveProperty('pickup_point');
   });
 
+  it('tells neither the station a parcel has left nor who signed before it moved on', () => {
+    const scans = (...rows: [status: string, customerTracking: string][]) => parsed(changed('delivered', (body) => {
+      body.data[0]!.details = rows.map(([status, customerTracking], index) => ({ scanTime: `2026-05-14 1${index}:42:10`, status, customerTracking })).reverse();
+    }));
+    const waits: [string, string] = ['已代收', '您的快件已暂存于【示例驿站】，取件地址:示例路1号，请凭取件码及时领取'];
+    const signed: [string, string] = ['已签收', '您的快件已送达，签收人：示例收件人'];
+    const again: [string, string] = ['派件中', '您的包裹已从【示例驿站】重新取出，兔兔快递员（示例快递员）将继续为您派件，请保持电话畅通'];
+    const door: [string, string] = ['已签收', '您的快件已送达'];
+    expect(scans(waits, ['已签收', '您的快件已从【示例驿站】取出（凭取件码）'])).toMatchObject({ current_stage: 'delivered', pickup_point: '示例驿站\n示例路1号' });
+    expect(scans(waits, again, door)).not.toHaveProperty('pickup_point');
+    expect(scans(waits, again, ['已代收', '您的快件已暂存于【代收点】'])).not.toHaveProperty('pickup_point');
+    const later = scans(signed, ['运送中', '您的快件已离开【样本南网点】，正发往【样本北网点】'], ['派件中', '【样本北网点】的兔兔快递员正在为您派送'], door);
+    expect(later).toMatchObject({ current_stage: 'delivered' });
+    expect(later).not.toHaveProperty('signed_by');
+  });
+
   it('keeps the recipient a delivery at the address names', () => {
     const customerTracking = '包裹已按址投递！收件人是示例收件人。有事优先联系兔兔快递员：示例快递员投诉电话（0000-0000000/）';
     const result = parsed(changed('delivered', (body) => {
