@@ -1630,6 +1630,15 @@ describe('placesForEvents', () => {
     expect(scans([['China, Transit Center', 'in_transit', '2026-01-05T08:05:00Z'], ['Linden, NJ', 'registered', '2026-01-05T08:06:00Z'],
       ['China, Transit Center', 'in_transit', '2026-01-06T00:00:00Z'], ['Linden, NJ', 'in_transit', '2026-01-16T21:00:00Z']]))
       .toEqual(['China, CN', null, 'China, CN', 'Linden, US']);
+    // The label of the courier that will deliver, while the parcel is on its way to that country. Where it goes elsewhere, it can start there.
+    const labelled = (destinationCountry: string | null, label: string | null = '2026-01-05T08:06:00Z') =>
+      route(['Linden, NJ', '广州', 'Shenzhen'], { stages: ['registered', 'accepted', 'in_transit'],
+        times: [label, '2026-01-07T08:00:00Z', '2026-01-08T08:00:00Z'], destinationCountry });
+    expect(labelled('US')).toEqual([null, 'Guangzhou, CN', 'Shenzhen, CN']);
+    expect(labelled('CA')).toEqual(['Linden, US', 'Guangzhou, CN', 'Shenzhen, CN']);
+    expect(labelled(null)).toEqual(['Linden, US', 'Guangzhou, CN', 'Shenzhen, CN']);
+    // Read without its time, to date it, it keeps the office whose clock it is on.
+    expect(labelled('US', null)).toEqual(['Linden, US', 'Guangzhou, CN', 'Shenzhen, CN']);
     // An import released by a central office the parcel never went to.
     expect(scans([['Barcelona, BC, ES', 'in_transit', '2026-01-05T15:51:00Z'], ['Madrid, MD, ES', 'customs', '2026-01-07T11:07:00Z'],
       ['Barcelona, BC, ES', 'in_transit', '2026-01-08T18:02:00Z']])).toEqual(['Barcelona, ES', null, 'Barcelona, ES']);
