@@ -186,6 +186,15 @@ describe('Delnext tracking adapter', () => {
     expect(result).toMatchObject({ history_truncated: true, last_update_local: '2026-02-28T23:59:00' });
   });
 
+  it('leaves the label of the collection point’s button out of a waiting parcel’s words', () => {
+    const WAITING = 'A encomenda foi entregue num Ponto de Recolha e aguarda que o destinatário proceda ao seu levantamento';
+    for (const button of ['<a class="btn" href="https://example.invalid/point">Consultar local do Ponto de Recolha</a>', 'Consultar local do Ponto de Recolha']) {
+      const result = parseDelnext(history(['15/01/2026 10:00', '10:00', '', `${WAITING} ${button}`]), DELIVERED);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: WAITING });
+      expect(result.events).toEqual([{ local_time: '2026-01-15T10:00:00', description: WAITING, stage: 'ready_for_pickup', stage_source: 'carrier_map' }]);
+    }
+  });
+
   it('stages unknown lines by the shared rules, else leaves them without a stage', () => {
     const result = parseDelnext(history(['10/01/2026', '12:00', '', 'Encomenda extraviada'], ['10/01/2026', '11:00', '', 'Linha de exemplo']), DELIVERED);
     expect(result.events?.[0]).toMatchObject({ stage: 'exception', stage_source: expect.stringMatching(/^wording:/) });

@@ -26,6 +26,8 @@ const ESTIMATE_LABEL = 'Entrega prevista entre:';
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}:\d{2}))?$/;
 const CLOCK = /^(\d{2}):(\d{2})$/;
 const ECHO = /\btracking_code = "([^"]{0,64})";/;
+// The label of the button to the collection point's address, after the sentence of a parcel waiting there.
+const POINT_BUTTON = /\s*Consultar local do Ponto de Recolha$/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // The estimate stays on the page after the parcel stops.
@@ -69,11 +71,15 @@ function wallClock(shownDay: string, shownTime: string): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** A scan's own line, without the system's note under it, the delivery proof button or the date-change notice after it. */
+/**
+ * A scan's own line, without the system's note under it, the delivery proof button, the date-change notice after it or
+ * the label of the collection point's button.
+ */
 function wording(cell: Cheerio<AnyNode>): string {
   const line = cell.children('p').first().clone();
   line.find('span.text-muted, button, script, style').remove();
-  return clean(line.text(), 400);
+  const text = clean(line.text(), 400);
+  return text.replace(POINT_BUTTON, '') || text;
 }
 
 /** The day the tracker expects to deliver, while the parcel still moves and the day is not behind the scans. */
