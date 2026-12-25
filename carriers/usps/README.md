@@ -52,16 +52,17 @@ FLARESOLVERR_URL for browser fallback')`.
    this browser's included, which then spends about fifteen seconds on the wrapper; in some
    spells it refuses one read in three. Once two lookups within fifteen minutes end on it,
    lookups read through `trawl` first and through this browser only when `trawl` fails or is
-   paused, so the wait goes only where it can still help. The rest lasts fifteen minutes; the
-   next lookup then asks this browser first again, and a wrapper within fifteen minutes of the
-   rest's end starts one twice as long, up to an hour. A page this browser loads during a rest
-   ends it. In such a spell `trawl` fails nearly every lookup and this browser loads few of
-   them, so during a rest it reads one lookup `trawl` failed every five minutes at most, and the
-   others end with `trawl`'s failure within seconds. A redirected lookup is read again through
-   `trawl` first, which nearly always loads, within three seconds. When USPS lets none of the browser
-   service's sessions through, for days at a time, `trawl` answers that it has no session ready
-   and reads nothing, while this browser's refusals pass within minutes; it then reads one of
-   those lookups a minute. A host that keeps adapters' holds keeps the rest across restarts.
+   paused, so the wait goes only where it can still help. That order stays until this browser
+   loads a page `trawl` failed to: no lookup then waits only to learn whether USPS still refuses
+   it. In such a spell `trawl` fails nearly every lookup and this browser loads few of them, so it
+   rests for fifteen minutes, in which it reads one lookup `trawl` failed every five minutes at
+   most, and the others end with `trawl`'s failure within seconds. A wrapper within fifteen
+   minutes of the rest's end starts one twice as long, up to an hour. A redirected lookup is read
+   again through `trawl` first, which nearly always loads it within three seconds.
+   When USPS lets none of the browser service's sessions through, for days at a time, `trawl`
+   answers that it has no session ready and reads nothing, while this browser's refusals pass
+   within minutes; a resting browser then reads one of those lookups a minute. A host that keeps
+   adapters' holds keeps the rest across restarts, and the order for a day.
 2. `trawl`: the browser service loads
    `https://tools.usps.com/tracking/…`, runs the interstitial check, and
    waits for the visible tracking number before the rendered DOM is parsed. The verification
