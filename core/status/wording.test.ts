@@ -531,6 +531,7 @@ describe('classifyWording', () => {
     for (const wording of [
       'Votre colis vous attend dans votre point de retrait. Le délai de retrait est de 5 jours.',
       'Colis mis à disposition au point de retrait',
+      'Livré au point de collecte',
       'Le message de mise à disposition en point relais a été reçu par le destinataire.',
       '5 jours restants pour retirer le colis en Locker',
       'Delivered to an access point location and awaiting customer pickup.',
