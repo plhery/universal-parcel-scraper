@@ -1,5 +1,6 @@
 
 import { randomUUID } from 'node:crypto';
+import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError, TransportError } from '../../core/errors/index.js';
@@ -37,6 +38,17 @@ function parsedTime(value: unknown): { iso: string; timestamp: number } | null {
   // English 12-hour wall clocks. Only a confirmed domestic route establishes
   // this zone; relayed international scans can name another country's time.
   return zonedTime(value, CLOCK_FORMAT, 'Asia/Kuala_Lumpur', { locale: 'en-US' });
+}
+
+// An item sent abroad is sorted once and listed twice: under one code on UTC's clock, to the second, and under the
+// other on Malaysia's, to the minute.
+const SORTED_UTC = 'TN001';
+const SORTED_LOCAL = '01';
+
+/** The wall clock in Malaysia of the sorting scan written on UTC's. */
+function sortedClock(value: string): string | null {
+  const sorted = zonedTime(value, CLOCK_FORMAT, 'UTC', { locale: 'en-US' });
+  return sorted && DateTime.fromMillis(sorted.timestamp, { zone: 'Asia/Kuala_Lumpur' }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
 /** The scan's wall clock, for a route that does not establish its zone. */
@@ -93,7 +105,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
   const rawDetails = item.tracking_data;
   if (rawDetails !== null && !Array.isArray(rawDetails)) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned invalid tracking history');
   if (Array.isArray(rawDetails) && rawDetails.length > 500) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned oversized tracking history');
-  const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | null; timestamp: number | null }> = [];
+  let parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | null; timestamp: number | null }> = [];
   const seen = new Set<string>();
   (rawDetails ?? []).forEach((rawEvent) => {
     if (!isRecord(rawEvent)) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned an invalid scan');
@@ -110,8 +122,8 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     if (rawEvent.date != null && typeof rawEvent.date !== 'string') throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned an invalid scan clock');
     const clock = clean(rawEvent.date, 100);
     const time = domestic ? parsedTime(clock) : null;
-    const local = time || !clock ? null : wallClock(clock);
     const eventType = clean(rawEvent.event_type, 32);
+    const local = time || !clock ? null : eventType === SORTED_UTC ? sortedClock(clock) : wallClock(clock);
     const location = isPosMalaysiaStatusOffice(office) ? '' : office;
     const identity = JSON.stringify([time?.iso ?? clock, summary, description, eventType, location]);
     if (seen.has(identity)) return;
@@ -131,6 +143,8 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
       timestamp: time?.timestamp ?? null,
     });
   });
+  const sorted = new Set(parsed.flatMap(({ event }) => event.provider_code === SORTED_UTC && event.local_time ? [event.local_time.slice(0, 16)] : []));
+  parsed = parsed.filter(({ event }) => event.provider_code !== SORTED_LOCAL || !event.local_time || !sorted.has(event.local_time.slice(0, 16)));
   // The source supplies current-first history. Sorting a malformed clock among
   // valid rows would promote an older scan; keep source order in that case.
   if (parsed.every(row => row.timestamp !== null)) {
