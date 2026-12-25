@@ -33,6 +33,10 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
   scan dated so is `delivered_at`.
 - The summary's `delivery_date` can be an hour off the delivered scan and is also set on parcels
   still in transit, so it is not read. `first_date` is the label scan's clock read as UTC.
+- The tracker can date its "Currently Awaiting Shipment" row anew from one answer to the next,
+  hours earlier or later on the same day, also after the receipt at the distribution centre. The
+  row is told by its day alone, so it stands once. One dated after that receipt is left out,
+  since the parcel is no longer awaited.
 - ShipEntegra words its own three scans. Its partners' scans come as one of the tracker's fixed
   sentences, often followed by the partner's own words, as in
   `Package is out for delivery.En Route`. The sentence stages the scan: the shared rules read

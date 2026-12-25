@@ -74,9 +74,28 @@ describe('ShipEntegra HTTP adapter', () => {
       ['2026-05-08T20:02:00', 'in_transit', 'Shipment is accepted. TR custom not cleared.'],
       ['2026-05-06T09:45:00', 'in_transit', 'PROCESSING'],
       ['2026-05-06T09:20:00', 'accepted', 'Package Received at ShipEntegra Distribution Center'],
-      ['2026-05-05T16:08:00', 'registered', 'ShipEntegra Currently Awaiting Shipment and Tracking Will Be Updated When Received'],
+      ['2026-05-05', 'registered', 'ShipEntegra Currently Awaiting Shipment and Tracking Will Be Updated When Received'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+  });
+
+  it('leaves out a label the tracker dates after the receipt, and keeps one dated before it', () => {
+    const label = 'ShipEntegra Currently Awaiting Shipment and Tracking Will Be Updated When Received';
+    const receipt = 'Package Received at ShipEntegra Distribution Center';
+    const parcel = (...activities: Row[]) => parseShipentegra(changed('in-transit', (body) => { body.activities = activities; }), IN_TRANSIT);
+    const received = { date: '2026-04-02 10:58', event: receipt };
+    for (const rows of [[{ date: '2026-04-02 12:17', event: label }, received], [received, { date: '2026-04-02 12:17', event: label }]]) {
+      const result = parcel(...rows);
+      expect(result).toMatchObject({ current_stage: 'accepted', last_status_text: receipt, last_update_local: '2026-04-02T10:58:00' });
+      expect(result.events!.map((event) => event.description)).toEqual([receipt]);
+    }
+    expect(parcel(received, { date: '2026-04-02 10:30', event: label }).events!.map((event) => event.description)).toEqual([receipt, label]);
+    expect(parcel({ date: '2026-04-02 12:17', event: label }).current_stage).toBe('registered');
+    // Its hour changes from one answer to the next, so its day alone is told, and it stands once.
+    for (const date of ['2026-04-02 07:10', '2026-04-02 10:30']) {
+      expect(parcel(received, { date, event: label }).events!.map((event) => [event.local_time, event.time])).toEqual([
+        ['2026-04-02T10:58:00', undefined], ['2026-04-02', undefined]]);
+    }
   });
 
   it("dates the partner's rows from its arrival in the destination country on in the destination's zone", () => {
@@ -147,7 +166,7 @@ describe('ShipEntegra HTTP adapter', () => {
   it('reads a parcel the seller has not handed over yet, asked by its bare digits', () => {
     const result = parseShipentegra(fixture('pending'), PENDING);
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_update_local: '2026-06-20T14:02:00', destination_country: 'MX' });
+      last_update_local: '2026-06-20', destination_country: 'MX' });
     expect(result).not.toHaveProperty('delivery_carrier');
   });
 

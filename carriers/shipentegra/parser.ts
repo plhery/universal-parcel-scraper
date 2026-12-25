@@ -75,6 +75,21 @@ function scanClock(value: string): string {
   return local;
 }
 
+// The label's sentence, which the tracker can date anew from one answer to the next, and the receipt that ends the wait it tells.
+const AWAITING = /^shipentegra currently awaiting shipment\b/i;
+const RECEIVED = /^package received at shipentegra distribution center\b/i;
+
+/**
+ * The scans with the label told by its day alone, since its hour changes from one answer to the next within a morning
+ * and each hour would stand as one more announcement, and without a label dated after the receipt, which would tell a
+ * parcel ShipEntegra holds as still awaited.
+ */
+function withLabelDay(events: CarrierEvent[]): CarrierEvent[] {
+  const received = events.filter((event) => RECEIVED.test(event.description!)).map((event) => event.local_time!).sort()[0];
+  return events.filter((event) => !AWAITING.test(event.description!) || !received || event.local_time! <= received)
+    .map((event) => (AWAITING.test(event.description!) ? { ...event, local_time: event.local_time!.slice(0, 10) } : event));
+}
+
 // The line partner's arrival in the destination country: its rows from there on, and the local post's
 // after them, come on the destination's wall clock.
 const ARRIVED = /^received into final destination country\b/i;
@@ -166,15 +181,16 @@ export function parseShipentegra(payload: unknown, raw: string): CarrierResult {
   if (echoed !== number) throw new IndeterminateError(PROVIDER, 'ShipEntegra answered for another shipment');
 
   const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const scans: CarrierEvent[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ShipEntegra returned an invalid scan');
     const scan = projectRow(row);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
-    events.push(scan.event);
+    scans.push(scan.event);
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER);
+  if (!scans.length) throw new NoHistoryError(PROVIDER);
+  const events = withLabelDay(scans);
   // Newest first, as the page lists them; an oldest-first reply is turned round.
   const destination = text(payload, 'destination_country', 8).toUpperCase();
   const listed = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
