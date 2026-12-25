@@ -34,8 +34,13 @@ with an ellipsis in their place; other text goes through the shared wording rule
 a person or give a phone stay in the row's words, and the stage is read without them; the name after
 签收人 or 代收人 is who took the parcel.
 
-The rows give no zone: the staff write China's clock and the partner's scans abroad keep the
-facility's. Each row keeps its wall clock with no instant.
+The rows give no zone, and all but the platform's own stand eight hours early: Yinghui imports
+them, and the import turns every wall clock to UTC from China's, the port's and DHL's abroad too, so
+that a day without an hour reads 16:00 the day before. The adapter gives the eight hours back. The
+staff then write China's clock and the scans abroad keep the facility's, as a wall clock with no
+instant; the rows on where the vessel is are the staff's, on China's clock whatever sea they name.
+The platform's own step, timed to the second, is China's as it stands. The other Kingtrans tenants
+seen write the wall clock itself.
 
 ## Limitations
 

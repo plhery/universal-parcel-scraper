@@ -30,7 +30,11 @@ export interface KingtransTenant {
    * platform's layout gives it, and the track's attribute by name, cleaned.
    */
   readonly track?: (result: CarrierResult, attribute: (name: string) => string) => CarrierResult;
+  /** The tenant's reading of a row's time, given as the wall clock the page shows, with the row's text; else that wall clock. */
+  readonly clock?: (written: string, description: string) => KingtransClock;
 }
+
+export type KingtransClock = Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> & { readonly local_time: string };
 
 export interface KingtransOptions { fetcher?: typeof fetch; userAgent?: string }
 
@@ -41,7 +45,7 @@ const MAX_ROWS = 300;
 const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{6,40}$/;
 const SESSION = /^JSESSIONID=[A-Za-z0-9._-]{8,200}$/;
 // "2026-01-02 08:30:00": a wall clock, on China's clock for the rows written in China and on the
-// facility's for a partner's scans abroad.
+// facility's for a partner's scans abroad, unless the tenant's `clock` says otherwise.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 
@@ -129,7 +133,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     const wording = kingtransWording(description);
     const staged = tenant.stage(wording || description);
     const event: CarrierEvent = {
-      local_time: local, description, ...(location ? { location } : {}),
+      ...(tenant.clock?.(local, description) ?? { local_time: local }), description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
     events.push(event);
@@ -151,8 +155,8 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: (signedFor ? undefined : lead!.stage_source) ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
-    last_update: null,
-    last_update_local: latest.local_time!,
+    last_update: latest.time ?? null,
+    ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
