@@ -27,7 +27,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   adapter names that place Shenzhen.
 - Every row is read on the platform's Beijing clock, the GOFO scans in the United States too: the
   tracker has written some down hours before a clock there reached them, and on such a clock a round
-  would leave in the evening and deliver before dawn.
+  would leave in the evening and deliver before dawn. The flight booked for the parcel comes at
+  midnight, a day without an hour, so such a row keeps its day alone.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
   instead of probing it.
 

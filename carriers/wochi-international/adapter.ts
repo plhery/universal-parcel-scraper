@@ -12,9 +12,10 @@ const splitWochiRow = (content: string, location: string) => ({ content, locatio
  * The tenant names no number shape or partner of its own. Its map stages the wordings its records carry, reads the
  * flight booked for the parcel as a notice and leaves the rest to the shared rules. Every row is on the platform's
  * Beijing clock, the GOFO scans it relays in the United States too: it has written some down hours before a clock there
- * reached them.
+ * reached them. A row at midnight, as the flight booked for the parcel, gives its day alone.
  */
 export const TENANT: HualeiTenant = { carrier: 'wochi-international', provider: 'Wochi International Logistics', origin: ORIGIN, stage: wochiStage,
+  clock: (row) => (row.clock.endsWith(' 00:00:00') ? 'day' : 'platform'),
   notice: (_code, wording) => isWochiNotice(wording), split: splitWochiRow };
 
 export const adapter: AdapterFactory = (environment) => {
