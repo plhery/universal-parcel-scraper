@@ -61,13 +61,15 @@ export function parseFrontierCa(xml: string, raw: string): CarrierResult {
   }
   const headline = frontierCaStage(code === '80' ? code : null, lifecycle), scanned = events.find(event => event.stage), newest = events[0]!;
   if (code === '80' && headline !== 'delivered') throw new SchemaError(PROVIDER, 'Frontier returned a contradictory lifecycle code');
-  if (headline === 'delivered' && (delivered.toLowerCase() !== 'yes' || scanned?.stage !== 'delivered')) throw new SchemaError(PROVIDER, 'Frontier returned contradictory delivery states');
+  // The driver's round can be filed after the delivery it ended in, so the delivery need not be the newest scan; a return after it contradicts it.
+  const arrival = events.findIndex(event => event.stage === 'delivered');
+  if (headline === 'delivered' && (delivered.toLowerCase() !== 'yes' || arrival < 0 || events.slice(0, arrival).some(event => event.stage === 'returned'))) throw new SchemaError(PROVIDER, 'Frontier returned contradictory delivery states');
   if (delivered.toLowerCase() === 'yes' && headline !== 'delivered') throw new SchemaError(PROVIDER, 'Frontier returned a contradictory delivery lifecycle');
   if (headline === 'returned' && scanned?.stage !== 'returned') throw new SchemaError(PROVIDER, 'Frontier returned contradictory return states');
   if (!headline && scanned?.stage === 'delivered') throw new NoHistoryError(PROVIDER, 'Frontier did not settle its current lifecycle', { reason: 'unsupported_status' });
   return { status: headline ? languageStageStatus(headline) : 'unknown', ...(headline ? { current_stage: headline, current_stage_source: 'carrier_map' } : {}),
     ...(code ? { provider_code: code } : {}), last_status_text: lifecycle || newest.description, last_update: null,
-    last_update_local: newest.local_time, expected_delivery: null,
+    last_update_local: (headline === 'delivered' ? events[arrival]! : newest).local_time, expected_delivery: null,
     ...(headline === 'delivered' && signer && !NO_SIGNATORY.test(signer) ? { signed_by: signer } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

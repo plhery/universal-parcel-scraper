@@ -28,6 +28,25 @@ it('submits the Eimskip number and keeps the dated shipment milestones', async (
   ]);
 });
 
+it('reads a delivery the timeline ticks off without a date', () => {
+  const ticked = (html: string, title: string) => html.replace(
+    new RegExp(`shipment-search__route-item (  (?:shipment-search__route-item--last)?">(?:(?!route-item-title)[\\s\\S])*route-item-title body5">\\s*${title}\\b)`),
+    'shipment-search__route-item shipment-search__route-item--done $1');
+  const ready = ticked(discharge, 'Ready for delivery');
+  expect(parseTracking(ready, shipment)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Ready for delivery' });
+  const delivered = parseTracking(ticked(ready, 'Delivered'), shipment);
+  expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
+  expect(delivered).not.toHaveProperty('last_update_local');
+  expect(delivered.events?.map(({ description, local_time }) => [description, local_time])).toEqual([
+    ['Delivered', undefined],
+    ['Ready for delivery', undefined],
+    ['Discharged from vessel', '2026-10-23T11:49'],
+    ['Vessel arrived', '2026-10-21T16:15'],
+    ['Vessel departed', '2026-10-13T22:00'],
+    ['Booked', '2026-10-01'],
+  ]);
+});
+
 it('names the country of the destination, and no day for the vessel at its port', () => {
   const result = parseTracking(discharge, shipment);
   expect(result.destination_country).toBe('US');

@@ -63,6 +63,17 @@ describe('Aeroméxico Cargo', () => {
     }
   });
 
+  it("puts a clock marked as the next day's a day after its flight", () => {
+    const at = (line: string) => read(answer([ACCEPTED, line])).events![0]!.local_time;
+    expect(at('RCF/AM0409/09MAR0159-N/MEX/T3K459.00')).toBe('2026-03-10T01:59:00');
+    expect(at('RCF/AM0409/31MAR0159-N/MEX/T3K459.00')).toBe('2026-04-01T01:59:00');
+    expect(at('RCF/AM0409/09MAR2341-P/MEX/T3K459.00')).toBe('2026-03-08T23:41:00');
+    // A mark no answer has shown yet: the flight's day is all that is sure.
+    expect(at('RCF/AM0409/09MAR0159-X/MEX/T3K459.00')).toBe('2026-03-09');
+    expect(read(answer([ACCEPTED, 'RCF/AM0409/09MAR0159-N/MEX/T3K459.00']))).toMatchObject({
+      current_stage: 'ready_for_pickup', last_status_text: 'Available for delivery (AM0409)', last_update_local: '2026-03-10T01:59:00' });
+  });
+
   it('keeps the stage under a later booking, which has the day of its flight and no date', () => {
     expect(read(answer([BOOKED]))).toMatchObject({ current_stage: 'registered', status: 'pending', last_update: null });
     const again = read(answer([BOOKED, ACCEPTED, 'BKD/AM0411/24APR/JFKMEX/T3K459.00/S1450/S1948']));

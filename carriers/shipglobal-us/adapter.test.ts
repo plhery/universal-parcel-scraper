@@ -72,6 +72,25 @@ describe('ShipGlobal US history', () => {
     }
   });
 
+  it('reads an older record, whose clocks are all instants with a fraction and whose summary is empty, by its newest checkpoint', () => {
+    const record = {
+      0: { date: '2026-03-03T18:54:00.000Z', description: 'Shipment delivered', location: '', status: 'Delivered' },
+      1: { date: '2026-03-03T18:54:00.000Z', description: 'Delivered', location: 'Example Town, EXAMPLE, BR   ', status: 'Delivered' },
+      2: { date: '2026-03-03T13:28:00.000Z', description: 'Shipment out for delivery', location: '', status: 'In Transit' },
+      CurrentStatus: '', waybill: NUMBER, 'Shipment Date': '2026-02-24', Destination: 'EX Brazil', pod: '' };
+    const read = (data: object) => parseShipglobalUs({ response: 'success', data: [data] }, NUMBER);
+    const result = read(record);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment delivered', last_update: '2026-03-03T18:54:00Z' });
+    expect(result.events!.map(event => [event.time, event.description, event.location ?? '', event.stage])).toEqual([
+      ['2026-03-03T18:54:00Z', 'Shipment delivered', '', 'delivered'],
+      ['2026-03-03T18:54:00Z', 'Delivered', 'Example Town, EXAMPLE, BR', 'delivered'],
+      ['2026-03-03T13:28:00Z', 'Shipment out for delivery', '', 'in_transit']]);
+    for (const wrong of ['2026-03-03T18:54:00.000', '2026-02-30T18:54:00.000Z', '2026-03-03T18:54:00.Z']) {
+      expect(() => read({ ...record, 0: { ...record[0], date: wrong } }), wrong).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+    expect(() => read({ ...record, CurrentStatus: ['Delivered'] })).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps the exact ambiguous 400 reply inconclusive, separately from malformed or success replies', () => {
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER, 400)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

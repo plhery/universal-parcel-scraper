@@ -123,6 +123,13 @@ describe('Quantium Solutions HTTP adapter', () => {
     expect(entities.events![0]).toMatchObject({ description: 'Shipment arrived at destination port: Arrive Destination & Hub' });
   });
 
+  it('reads a clock written with a space after the day as the same wall clock', () => {
+    const spaced = (rows: [string, string, string][]) => parseQuantium(changed('in-transit', (shipment) => { shipment.history = history(rows); }), IN_TRANSIT);
+    expect(spaced([['Shipment delivered', '2026-05-22 16:05:09', 'Delivered'], ['Shipment out for delivery', '2026-05-22 09:10:00.5', 'Out for Delivery']]))
+      .toMatchObject({ current_stage: 'delivered', last_update_local: '2026-05-22T16:05:09', events: [{ local_time: '2026-05-22T16:05:09' }, { local_time: '2026-05-22T09:10:00' }] });
+    expect(() => spaced([['Shipment delivered', '2026-02-30 16:05:09', '']])).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps the wording as the page shows it, and stages it without who took the parcel or phone numbers', () => {
     expect(quantiumWording('Shipment delivered', 'Received by Sample Person'))
       .toEqual({ milestone: 'Shipment delivered', remark: '', description: 'Shipment delivered: Received by Sample Person' });

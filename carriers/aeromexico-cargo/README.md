@@ -19,7 +19,7 @@ The [tracking page](https://amcargo.aeromexico.com/track) asks `serv-amcargo.ams
 
 - A milestone has a code and no wording. The adapter uses the page's English words, and Cargo-IMP's for the codes the page leaves out.
 - Dates have no year. The adapter takes the latest that puts the scan no later than a day after the lookup, so a waybill followed more than a year after its flight reads as this year's.
-- Clocks are the station's, without an offset. Arrivals, manifests and papers received have the flight's day alone.
+- Clocks are the station's, without an offset. Arrivals, manifests and papers received have the flight's day alone. Goods taken off a flight that lands after midnight keep the flight's day, and "-N" after the clock says it is the next day's.
 - A booking's day is that of the booked flight, which can be ahead, so the booking keeps it in its words and has no date. A booking made once the goods are handed over keeps the stage before it.
 - The page says "Available for delivery" once the destination has taken the goods off their last flight. The adapter waits until that covers all the pieces, and files a collection of part of them in transit.
 

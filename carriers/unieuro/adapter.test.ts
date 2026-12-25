@@ -48,6 +48,16 @@ describe('Unieuro HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toContain('MacBook');
   });
 
+  it('keeps the day alone of a delivery without a time, after the other steps of that day', () => {
+    const dayAlone = (day: string) => parseUnieuroPage(edited((html) => html.replace(/martedì 24 gennaio 2023 - 15:45/g, day)), ORDER);
+    for (const [day, local] of [['martedì 24 gennaio 2023 ', '2023-01-24'], ['lunedì 23 gennaio 2023', '2023-01-23']] as const) {
+      const result = dayAlone(day);
+      expect(result, day).toMatchObject({ current_stage: 'delivered', last_status_text: 'Consegnato', last_update_local: local });
+      expect(result.events!.map((event) => event.description), day)
+        .toEqual(['Consegnato', 'Ricevuto dal corriere', 'Preso in carico dal corriere', 'In preparazione', 'In lavorazione']);
+    }
+  });
+
   it("reads a line asked by its own number, and the order's lines in their order", () => {
     expect(parseUnieuroPage(fixture('delivered-line'), LINE)).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-07-17T12:00:00' });
     expect(parseUnieuroPage(fixture('delivered-line'), LINE.slice(0, 8))).toMatchObject({ current_stage: 'delivered' });

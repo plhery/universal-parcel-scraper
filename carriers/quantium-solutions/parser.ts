@@ -15,8 +15,8 @@ export const QUANTIUM_MAX_BYTES = 512 * 1024;
 // Ten digits for Malaysian shipments, and the UPU S10 layout: UQ…TH for Thai
 // ones, and Singapore Post's numbers for the parcels Quantium carries under them.
 const NUMBER = /^(?:\d{10}|[A-Z]{2}\d{9}[A-Z]{2})$/;
-// A wall clock to the second, sometimes with a fraction, and no zone.
-const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
+// A wall clock to the second, with a T or a space after the day, sometimes with a fraction, and no zone.
+const CLOCK = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const MAX_SHIPMENTS = 20;
 const MAX_ROWS = 300;
 
@@ -83,7 +83,7 @@ export function quantiumWording(milestone: string, remark: string): { milestone:
  */
 function wallClock(value: string): string {
   const match = CLOCK.exec(value);
-  const local = match?.[1] ?? '';
+  const local = match ? `${match[1]}T${match[2]}` : '';
   // Parsing in UTC checks the calendar digits only; the wall clock keeps no offset.
   const parsed = DateTime.fromISO(local, { zone: 'UTC' });
   // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.

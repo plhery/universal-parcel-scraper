@@ -33,6 +33,15 @@ describe('Frontier Courier FACTS trace', () => {
     ] as const) expect(() => parseFrontierCa(fixture().replace(from, to), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseFrontierCa(fixture().replace('<lifecycle>Delivered</lifecycle>', '<lifecycle>Quote</lifecycle>'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it('reads a delivery whose round was filed after it, and refuses one with a return after it', () => {
+    const late = (code: string) => fixture().replace('<shiphists>',
+      `<shiphists><shiphist><histcode>${code}</histcode><histdate>2026-07-04</histdate><histtime>16:55</histtime><histremarks>On Local Delivery Truck</histremarks></shiphist>`);
+    const result = parseFrontierCa(late('Out For Delivery'), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-07-04T16:09:00', signed_by: 'PRIVATE' });
+    expect(result.events!.slice(0, 2).map(event => [event.local_time, event.stage])).toEqual([
+      ['2026-07-04T16:55:00', 'out_for_delivery'], ['2026-07-04T16:09:00', 'delivered']]);
+    expect(() => parseFrontierCa(late('Returned'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
   it('keeps unrecognized scans and validates rows beyond the cap', () => {
     const row = '<shiphist><histcode>Administrative notice</histcode><histdate>2026-07-03</histdate><histtime>12:00</histtime><histremarks>PRIVATE address</histremarks></shiphist>';
     const html = fixture().replace('</shiphists>', Array.from({ length: 101 }, (_, i) => row.replace('notice', `notice ${i}`)).join('') + '</shiphists>');

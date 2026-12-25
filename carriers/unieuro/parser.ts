@@ -17,8 +17,8 @@ export const NOT_FOUND_NOTICE = 'Nessun ordine trovato';
 const NUMBER = /^(\d{8})(\d)?$/;
 const CHALLENGE = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|cf-chl-|cf-turnstile|g-recaptcha|hcaptcha|errors\.edgesuite\.net/i;
 const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-// "martedì 24 gennaio 2023 - 15:45": a step's wall clock in Italy, after its weekday.
-const CLOCK = /^\p{L}+ (\d{1,2}) (\p{L}+) (\d{4}) - ([01]?\d|2[0-3]):([0-5]\d)$/u;
+// "martedì 24 gennaio 2023 - 15:45": a step's wall clock in Italy, after its weekday. A delivery can have its day alone.
+const CLOCK = /^\p{L}+ (\d{1,2}) (\p{L}+) (\d{4})(?: - ([01]?\d|2[0-3]):([0-5]\d))?$/u;
 // "Consegnato · martedì 24 gennaio 2023 - 15:45": the step's wording, then its clock.
 const STEP = /^(.+?)\s*·\s*(.+)$/;
 const MAX_LINES = 50;
@@ -37,7 +37,7 @@ function clockOf(text: string): string | undefined {
   const parts = CLOCK.exec(text);
   const month = parts ? MONTHS.indexOf(parts[2]!.toLocaleLowerCase('it')) + 1 : 0;
   const day = parts && month ? calendarDay(Number(parts[3]), month, Number(parts[1])) : null;
-  return day ? `${day}T${parts![4]!.padStart(2, '0')}:${parts![5]}:00` : undefined;
+  return day && parts![4] ? `${day}T${parts![4].padStart(2, '0')}:${parts![5]}:00` : day ?? undefined;
 }
 
 /** The steps of one line's timeline, newest first. */
@@ -51,7 +51,11 @@ function stepsOf($: CheerioAPI, pane: ReturnType<CheerioAPI>): (CarrierEvent & {
     const description = step[1]!;
     const staged = unieuroStage(description);
     return { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
-  }).sort((a, b) => b.local_time.localeCompare(a.local_time));
+  }).sort((a, b) => {
+    // The timeline lists the newest step first, which places a step dated by its day alone among that day's others.
+    const days = b.local_time.slice(0, 10).localeCompare(a.local_time.slice(0, 10));
+    return days || (a.local_time.length > 10 && b.local_time.length > 10 ? b.local_time.localeCompare(a.local_time) : 0);
+  });
 }
 
 /**

@@ -14,7 +14,8 @@ number, whichever courier delivers them. The adapter reads that page over plain 
 - An order number is eight digits; each line is the order's digits and one more. An order number
   reads its first line, a line's number reads that line, and a line the order lacks gets the same
   notice as an unknown number.
-- The steps carry Italy's wall clock with no zone, so they are kept as local times.
+- The steps carry Italy's wall clock with no zone, so they are kept as local times. A delivery can
+  have its day alone.
 - "Preso in carico dal corriere" is written in the same minute as the preparation, before
   "Ricevuto dal corriere": the courier has the booking, then the parcel.
 - The tracker knows some orders without showing any line, for instance after a disputed

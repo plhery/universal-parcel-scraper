@@ -27,7 +27,8 @@ and last-mile services in Asia Pacific. Tracked through the lookup its tracking 
   own milestone. The wording is the milestone, then the remark after a colon when it says more,
   as `IN TRANSIT: Customs Clearance Begins`. The remark stages the scan where it is known,
   since the catch-all `IN TRANSIT` milestone can hold the start of customs clearance.
-- Scan clocks are wall clocks to the second with no zone. One history holds Quantium's own
+- Scan clocks are wall clocks to the second with no zone; some histories write a space between
+  the day and the time instead of a `T`. One history holds Quantium's own
   scans and the destination partner's, whose delivery rounds read as the recipient's local
   time, so the clocks stay `local_time` and the history keeps the reply's order rather than
   being sorted by them.

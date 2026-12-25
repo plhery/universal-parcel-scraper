@@ -24,6 +24,18 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Ready for delivery",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live"
     }
   ]
 }

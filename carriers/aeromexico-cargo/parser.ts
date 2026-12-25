@@ -21,10 +21,12 @@ const MAX_LINES = 1000;
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 // A leap day can be four years back.
 const YEARS_BACK = 4;
+const DAY_CHANGES = new Map([['', 0], ['N', 1], ['P', -1]]);
 // "139-00000000JFKMEX/T3K459.00": the waybill, its two airports, all its pieces and their weight.
 const WAYBILL = /^(\d{3}-\d{8})([A-Z]{3})([A-Z]{3})\/T(\d{1,5})([KL])(\d+(?:\.\d+)?)/;
 // "RCF/AM0409/09MAR2341/MEX/T3K459.00", "DEP/AM0409/09MAR/JFKMEX/T3K459.00/A1450/A1948", "DLV/10MAR0715/MEX/T3K459.00/NAME".
-const MILESTONE = /^([A-Z]{3})(?:\/([A-Z\d]{2}(?:\d{1,4}[A-Z]?)?))?\/(\d{2}[A-Z]{3})(\d{4})?\/([A-Z]{3})(?:[A-Z]{3})?(?:\/[A-Z]{4})?\/[A-Z](\d{1,5})[KL][^/]*(?:\/(.*))?$/;
+// "RCF/AM0409/09MAR0159-N/MEX/T3K459.00" keeps its flight's day: "-N" puts the clock on the day after it, "-P" before it.
+const MILESTONE = /^([A-Z]{3})(?:\/([A-Z\d]{2}(?:\d{1,4}[A-Z]?)?))?\/(\d{2}[A-Z]{3})(?:(\d{4})(?:-([A-Z]))?)?\/([A-Z]{3})(?:[A-Z]{3})?(?:\/[A-Z]{4})?\/[A-Z](\d{1,5})[KL][^/]*(?:\/(.*))?$/;
 
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 
@@ -38,15 +40,19 @@ export function normalizeAeromexicoWaybill(raw: string): string {
 
 /**
  * A station's wall clock, or its day alone. The answer gives a day and a month: the year is the latest that puts them
- * no later than a day after the lookup, a day being room for the stations' zones.
+ * no later than a day after the lookup, a day being room for the stations' zones. A clock some other number of days from
+ * its flight's leaves that day alone.
  */
-function wallClock(date: string, time: string, now: number): string {
+function wallClock(date: string, time: string, change: string, now: number): string {
   const [day, month] = [Number(date.slice(0, 2)), MONTHS.indexOf(date.slice(2)) + 1];
   if (time && !/^(?:[01]\d|2[0-3])[0-5]\d$/.test(time)) return invalid(`${PROVIDER} returned an invalid scan time`);
   const latest = DateTime.fromMillis(now, { zone: 'UTC' }).plus({ days: 1 });
+  const days = DAY_CHANGES.get(change);
   for (let year = latest.year; month && year >= latest.year - YEARS_BACK; year -= 1) {
     const local = calendarDay(year, month, day);
-    if (local && local <= latest.toFormat('yyyy-MM-dd')) return time ? `${local}T${time.slice(0, 2)}:${time.slice(2)}:00` : local;
+    if (!local || local > latest.toFormat('yyyy-MM-dd')) continue;
+    if (!time || days === undefined) return local;
+    return `${DateTime.fromISO(local, { zone: 'UTC' }).plus({ days }).toFormat('yyyy-MM-dd')}T${time.slice(0, 2)}:${time.slice(2)}:00`;
   }
   return invalid(`${PROVIDER} returned an invalid scan date`);
 }
@@ -100,7 +106,7 @@ export function parseAeromexicoReply(body: string, raw: string, { status: http =
       if (wordingOf(code, false)) return invalid(`${PROVIDER} returned an unreadable milestone`);
       continue;
     }
-    const [, , flight = '', date = '', clock = '', station = '', pieces = '0', rest = ''] = read;
+    const [, , flight = '', date = '', clock = '', change = '', station = '', pieces = '0', rest = ''] = read;
     const available = code === 'RCF' && completes(arrived, station, pieces);
     const wording = wordingOf(code, available);
     // A departure's own time follows its pieces: "A" for actual, "E" or "S" for one still planned.
@@ -118,7 +124,7 @@ export function parseAeromexicoReply(body: string, raw: string, { status: http =
         delete event.stage_source;
       }
     } else {
-      event.local_time = wallClock(date, time, now);
+      event.local_time = wallClock(date, time, change, now);
       if (flight) event.description = `${event.description} (${flight})`;
       moved ||= staged !== undefined;
     }

@@ -34,10 +34,11 @@ function listForm(value: unknown): boolean {
   return items !== undefined && items.length <= 20 && items.every(item => typeof item === 'string' && item.length <= 1000);
 }
 
-// A scan's clock is a wall clock without a zone, "2026-07-04 10:20:30", or an instant in UTC, "2026-07-03T01:10:20Z",
-// which a row placed first in the list can carry while newer wall-clock scans follow it.
+// A scan's clock is a wall clock without a zone, "2026-07-04 10:20:30", or an instant in UTC, "2026-07-03T01:10:20Z"
+// or "2026-07-03T01:10:20.000Z". An older record has the instant on every row; elsewhere a row placed first in the
+// list can carry one while newer wall-clock scans follow it.
 function clock(value: string): { time: string } | { local_time: string } {
-  const match = /^(\d{4})-(\d{2})-(\d{2})(?: ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)|T((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)Z)$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?: ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)|T((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.\d{1,6})?Z)$/.exec(value);
   if (!match || !calendarDay(Number(match[1]), Number(match[2]), Number(match[3]))) throw new SchemaError(PROVIDER, 'ShipGlobal US returned an invalid scan clock');
   const day = `${match[1]}-${match[2]}-${match[3]}`;
   return match[5] ? { time: `${day}T${match[5]}Z` } : { local_time: `${day}T${match[4]}` };
@@ -71,7 +72,8 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
   if (!isRecord(record) || typeof record.waybill !== 'string' || record.waybill.length > 64 || normalizeTrackingNumber(record.waybill) !== number) {
     throw new SchemaError(PROVIDER, 'ShipGlobal US returned another shipment');
   }
-  const summary = field(record, 'CurrentStatus');
+  // An older record can leave it empty.
+  const summary = field(record, 'CurrentStatus', true);
   // Newest first, by index. The list can skip an index: a reply numbered 0, 2, 3, 4 was seen live.
   const keys = Object.keys(record).filter(key => /^\d+$/.test(key)).sort((a, b) => Number(a) - Number(b));
   if (keys.length > 500 || keys.some(key => key.length > 4)) throw new SchemaError(PROVIDER, 'ShipGlobal US changed its checkpoint list');
@@ -96,7 +98,7 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
   }
   // The summary names a checkpoint by its code, or by its wording ("Data Received", "Left JFK airport"): usually the
   // newest, though a newer checkpoint can follow the one it names.
-  if (!named.has(normalizeStatusWording(summary))) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
+  if (summary && !named.has(normalizeStatusWording(summary))) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
   const { code, event: newest } = current!, stage = shipglobalUsStage(code);
   // Its town or state, then its country: "LONDON United Kingdom".
   const destination = typeof record.Destination === 'string' ? clean(record.Destination, 200) : '';

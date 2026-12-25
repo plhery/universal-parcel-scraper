@@ -11,15 +11,17 @@ The numbering can skip an index, and a checkpoint can carry its description or l
 PHP list (`{"0": "…"}`, `{}`); such a description is left out and the checkpoint reads by its
 code. The adapter binds `waybill`, checks that `CurrentStatus` names one of the checkpoints by
 its code or its wording ("Data Received", "Left JFK airport"), usually the newest but not
-always, and preserves all distinct carrier entries. The source can repeat Delivered at older
+always, and preserves all distinct carrier entries. An older record can leave `CurrentStatus`
+empty: its newest checkpoint is then the status. The source can repeat Delivered at older
 in-transit clocks; these remain visible rather than becoming inferred extra delivery legs.
 
 Unknown and malformed references share an HTTP 400 `Invalid tracking number` reply, so it
 remains inconclusive. Other errors, verification and rate limits retain their failure kinds.
 Enabled universal providers remain available for fallback.
 
-Clocks have no offsets and remain local times, including overseas scans, except a row placed
-first in the list with a UTC clock (`2026-07-03T01:10:20Z`), which stays that instant. Such a row
+Clocks have no offsets and remain local times, including overseas scans, except a UTC clock
+(`2026-07-03T01:10:20Z`, with or without a fraction of a second), which stays that instant. An
+older record has one on every row, another only on the row placed first in the list. Such a row
 can be older than the scans after it, so the first checkpoint is current unless a later one is
 surely newer: a wall clock is compared with an instant only beyond fourteen hours. The adapter does not
 infer a scan location from a destination in the wording, a time zone from the company's home,
