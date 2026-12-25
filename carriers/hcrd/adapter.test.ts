@@ -117,7 +117,7 @@ describe('HCRD tracking adapter', () => {
       const record = payload[0].data[0];
       record.productKindName = product;
       record.trackDetails.unshift({ ...record.trackDetails[0], track_content: `in transit via FEDEX tracking number:${FEDEX}`,
-        track_location: 'United States', track_date: '2026-11-24 20:12:03', track_createdate: '2026-11-24 20:12:03' });
+        track_location: 'United States', track_date: '2026-11-24 20:00:00', track_createdate: '2026-11-24 20:00:00' });
       return payload;
     };
     const result = parseHcrdTrack(handed('HC-FEDEX'), IN_TRANSIT, READ_AT)!;
