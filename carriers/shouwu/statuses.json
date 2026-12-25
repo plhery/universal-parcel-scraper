@@ -1935,6 +1935,7 @@
     {"wording": "The shipment has arrived at the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from DHL.", "template": "arrived_sorting_center"},
     {"wording": "Votre colis a été déposé par lexpéditeur chez notre partenaire postal dans son pays dorigine.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from La Poste without its apostrophes: DHL in Germany has the parcel, which flew there from China."},
     {"wording": "Votre colis est prêt à quitter le territoire étranger. Il va être remis au transporteur pour son acheminement vers la France.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from La Poste.", "template": "ready_for_transport"},
-    {"wording": "Shipment received by Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sort in China, the first scan after the order data. The words name no facility, so a later one reads the same.", "template": "arrived_sorting_center"}
+    {"wording": "Shipment received by Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sort in China, the first scan after the order data. The words name no facility, so a later one reads the same.", "template": "arrived_sorting_center"},
+    {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "JS Express's warehouse taking the parcel from the line, minutes before its inbound scan, as in JS Express's own map.", "template": "picked_up"}
   ]
 }

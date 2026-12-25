@@ -772,6 +772,7 @@ describe('JS Express tracking adapter', () => {
       ['[中通国际广州快递仓]进行处理：订单已操作入库', 'Received at the Guangzhou warehouse'],
       ['[中国]进行集包操作', 'Consolidated with other parcels in China'],
       ['已完成装柜发往泰国，预计6-8天到曼谷分拨仓卸柜分拣', 'Loaded into a container for Thailand, expected at the Bangkok sorting warehouse in 6 to 8 days'],
+      ['国际运输环节中', 'In international transport'],
       ['您的邮件正途经【示例市】', 'Passing through'],
       ['预计【1月14日】到达【示例市】，两地距离100km，将在【1月14日上午】更新邮件状态，请您放心。', 'Expected to arrive at the next stop on January 14'],
     ] as const) {
