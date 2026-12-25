@@ -24,9 +24,9 @@ export const PROVIDER = 'Pošte Srpske';
 export const POSTE_SRPSKE_MAX_BYTES = 1024 * 1024;
 const MAX_ROWS = 300;
 const HEADINGS = ['Date and Time', 'Shipment Status', 'Location / Operator', 'Additional Data'];
-// "09.12.2026.": day, month and year, each followed by a point.
+// "05.01.2026.": day, month and year, each followed by a point.
 const DATE = /^(\d{2})\.(\d{2})\.(\d{4})\.$/;
-// "08:36:20", or "18:36:00 UTC+01:00" on a row from the international service.
+// "09:15:00", or "19:30:00 UTC+01:00" on a row from the international service.
 const CLOCK = /^(\d{2}):(\d{2}):(\d{2})(?: UTC([+-]\d{2}:\d{2}))?$/;
 const NO_INTERNATIONAL = 'The international service currently has no data for this shipment.';
 const NO_EVENTS = 'There are currently no events available for display.';
