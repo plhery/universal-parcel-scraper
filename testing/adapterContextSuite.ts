@@ -7,6 +7,8 @@
  * service and the local browser), in every combination of the two browsers a
  * host can configure, so each number form and each tier is driven where it
  * runs. The budget is driven with one number, since each lookup waits it out.
+ * Each combination of browsers has a test file of its own beside this one, so
+ * the waits of one don't hold up the others.
  * Each adapter of the registry is also dispatched through `trackCarrier` over
  * a transport that refuses every request, and reports that lookup to the
  * host's recorder at most once.
@@ -33,8 +35,6 @@ import { adapter as ship24 } from '../providers/ship24/adapter.js';
 import type { UniversalTracker } from '../providers/universal.js';
 import { adapter as track718 } from '../providers/track718/adapter.js';
 import { adapter as upu } from '../providers/upu/adapter.js';
-
-vi.mock('playwright-core', () => ({ chromium: { launch: vi.fn() } }));
 
 /** How long a cancelled lookup has to end. */
 const SETTLE_MS = 2_000;
@@ -67,12 +67,12 @@ const RECOGNITION_ENV: Readonly<Record<string, Readonly<Record<string, string>>>
 };
 /** The browsers a host can configure besides plain HTTP. */
 interface Browsers { service: boolean; chromium: boolean }
-const ENVIRONMENTS: Readonly<Record<string, Browsers>> = {
+const ENVIRONMENTS = {
   'with the browser service and a local Chromium': { service: true, chromium: true },
   'with the browser service alone': { service: true, chromium: false },
   'with a local Chromium alone': { service: false, chromium: true },
   'with neither a browser service nor a local Chromium': { service: false, chromium: false },
-};
+} satisfies Readonly<Record<string, Browsers>>;
 
 /**
  * Adapters whose only way to the carrier is a browser, with the browsers that
@@ -142,9 +142,9 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
 /** Numbers a carrier above tracks over plain HTTP, without its browser. */
 const HTTP_NUMBERS: Readonly<Record<string, RegExp>> = { 'mondial-relay': /^FV\d{8}$/, 'neighbour-express': /^(?!NR|N[A-Z0-9]{4}R)/ };
 
-const corpus = new Map(loadNumberCorpusFiles().map((file) => [file.carrier, file.records]));
+export const corpus = new Map(loadNumberCorpusFiles().map((file) => [file.carrier, file.records]));
 /** Synthetic numbers in the format of a carrier whose corpus has no public number yet. */
-const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
+export const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'faster-ae': ['FST20261234567'], 'efs-asia': ['EF1234567890'], hongsuda: ['HSD1234567890'], makesend: ['MS0000000001'],
   senpex: ['ZZ0000000001'], 'alil-post': ['AP8305917264'], qtrack: ['QT0000000019'],
   myline: ['ML1234567890'], 'kanga-services': ['PGTEST0010'], 'yongma-logis': ['123456789012'],
@@ -1858,7 +1858,6 @@ const SUBJECTS: Readonly<Record<string, Subject>> = {
 
 /** Between harnesses the global fetch refuses, so a lookup that outlives its test reaches no carrier. */
 const refuse: typeof fetch = () => Promise.reject(new Error('The conformance test sends no request'));
-vi.stubGlobal('fetch', refuse);
 
 function environment(fetcher: typeof fetch, browsers: Browsers, recorder: StepRecorder = NOOP_RECORDER,
   env: Readonly<Record<string, string>> = {}): AdapterEnvironment {
@@ -1961,10 +1960,13 @@ async function reaching(subject: string, browsers: Browsers, operation: Operatio
   return reached;
 }
 
-afterEach(() => { vi.stubGlobal('fetch', refuse); });
-afterAll(() => { vi.unstubAllGlobals(); });
+/** The tests of one combination of browsers, for a file that replaces `playwright-core` with a `launch` of its own. */
+export const honorsTheLookupContext = (name: keyof typeof ENVIRONMENTS) => describe(name, () => {
+  const browsers = ENVIRONMENTS[name];
+  vi.stubGlobal('fetch', refuse);
+  afterEach(() => { vi.stubGlobal('fetch', refuse); });
+  afterAll(() => { vi.unstubAllGlobals(); });
 
-describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
   describe.each(Object.keys(SUBJECTS))('%s honors the lookup context', (subject) => {
     const recognizes = SUBJECTS[subject]!.factory(environment(refuse, browsers)).recognize !== undefined;
 
@@ -2066,11 +2068,4 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
       });
     });
   });
-});
-
-it('drives synthetic numbers only for carriers whose corpus has no public number', () => {
-  // A carrier whose numbers.json has gained a public number leaves the list, and is driven with that number.
-  const sampled = Object.keys(UNSAMPLED).filter((carrier) => (corpus.get(carrier) ?? [])
-    .some((record) => !['negative', 'quarantined'].includes(record.role)));
-  expect(sampled, 'take these off UNSAMPLED in this file: their numbers.json has a public number now').toEqual([]);
 });

@@ -137,7 +137,7 @@ supply shipment identity, scan text or status codes.
 
 Every adapter passes the caller's signal and budget into each request it makes. An adapter
 names its client with the host's `userAgent`, never the runtime's default, and one whose
-carrier only answers a browser keeps its own. `testing/adapterContext.test.ts` holds both by
+carrier only answers a browser keeps its own. `testing/adapterContextSuite.ts` holds both by
 driving every registered adapter and provider against a transport that never answers.
 `testing/adapterContextSource.test.ts` checks that each later request and wait takes the
 signal too. Lookups that need the local Chromium share one browser, and each waits its turn
