@@ -22,13 +22,21 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['90', 'delivered'],
 ]);
 
-/** The stage tnt.it's code gives a scan. */
-export function tntItalyStage(code: string): Stage | undefined {
-  return CODES.get(code.trim().toUpperCase());
+/**
+ * Code `13` says when the parcel will come: usually as the recipient agreed, which is no scan, but also
+ * "Destinatario chiuso per ferie", a round that found the recipient closed for holidays.
+ */
+const CLOSED_FOR_HOLIDAYS = /^destinatario chiuso per ferie\b/i;
+
+/** The stage tnt.it's code gives a scan; its wording tells code `13`'s two notices apart. */
+export function tntItalyStage(code: string, wording = ''): Stage | undefined {
+  const key = code.trim().toUpperCase();
+  if (key === '13' && CLOSED_FOR_HOLIDAYS.test(wording.trim())) return 'failed_attempt';
+  return CODES.get(key);
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? tntItalyStage(code) : undefined),
+  stage: (code, wording) => (code ? tntItalyStage(code, wording) : undefined),
   gaps: [{
     code: '13',
     note: 'The delivery the recipient agreed with TNT, still to come: not a scan, so the parcel keeps the stage it had.',

@@ -38,6 +38,8 @@ consignments belong to [TNT](../tnt/README.md). Tracked through the lookup its t
   every other service is the end of the working day and is left out.
 - A parcel held for collection waits at the depot of its scan, or at the FedEx point the reply names.
 - Code `65` is a delay at the destination depot, not a delivery attempt, so it stays in transit.
+- Code `13` announces a delivery the recipient agreed, which is a note, or finds the recipient closed for holidays,
+  which is a failed attempt: its wording tells which.
 - The recipient's name, address and country, the destination, are kept, and the sender's name and the signatory of a delivered parcel. The sender's
   address and reference, the parcel count and the weights, which have no unit, are not.
 - tnt.com's tracker refuses a national waybill and points to tnt.it.
