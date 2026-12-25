@@ -239,24 +239,24 @@ const CTT = 16101;
 
 /**
  * 17TRACK's carrier 100149, SkyPostal, shows SkyPostal's wall clocks under the
- * offset of the country each row names. SkyPostal's own steps there, the
- * landing, the customs and the hand-over, stand on Miami's clock, as its
- * adapter reads them (carriers/skypostal/parser.ts): under Brazil's offset a
- * flight of eight hours landed after six. The delivering partner's rows are on
- * their country's.
+ * offset of the country each row names. The flight, the landing and the customs
+ * entry stand on Miami's clock, as its adapter reads them
+ * (carriers/skypostal/parser.ts): under Brazil's offset a flight of eight hours
+ * landed after six. The airline's hand-over, the release, SkyPostal's hand-over
+ * and the delivering partner's rows are on their country's.
  */
 const SKYPOSTAL = 100149;
-const SKYPOSTAL_STEP = /^(?:FLIGHT DEPARTED|ARRIVED IN (?:TRANSIT )?COUNTRY|DELIVERED FROM AIRLINE TO OPERATOR|(?:PRE )?CUSTOMS ENTRY|CLEARANCE AUTHORIZED BY CUSTOMS|CUSTOMS CLEARED|DELIVERED TO LAST MILE PROVIDER|TENDERED TO LOCAL CARRIER)$/i;
+const SKYPOSTAL_LINE = /^(?:FLIGHT DEPARTED|ARRIVED IN (?:TRANSIT )?COUNTRY|(?:PRE )?CUSTOMS ENTRY)$/;
 
 /**
- * The rows of SkyPostal's leg that stand on Miami's clock. The partner writes
- * TENDERED TO LOCAL CARRIER too, in its own town, a day or more after SkyPostal
- * handed it the parcel; SkyPostal's own comes within hours.
+ * The rows of SkyPostal's leg that stand on Miami's clock. Where the airport's
+ * operator tells the airline's hand-over, the customs entry is the operator's
+ * too, on the airport's clock.
  */
 function skypostalSteps(rows: readonly unknown[]): boolean[] {
-  const scans = rows.map((raw) => (isRecord(raw) ? { wording: text(raw.description).trim().toUpperCase(), at: wallMillis(raw) } : { wording: '', at: Number.NaN }));
-  const handed = Math.min(...scans.filter(({ wording, at }) => wording === 'DELIVERED TO LAST MILE PROVIDER' && !Number.isNaN(at)).map(({ at }) => at));
-  return scans.map(({ wording, at }) => SKYPOSTAL_STEP.test(wording) && !(wording === 'TENDERED TO LOCAL CARRIER' && at - handed >= 86_400_000));
+  const wordings = rows.map((raw) => (isRecord(raw) ? text(raw.description).trim().toUpperCase() : ''));
+  const operated = wordings.includes('DELIVERED FROM AIRLINE TO OPERATOR');
+  return wordings.map((wording) => SKYPOSTAL_LINE.test(wording) && !(operated && wording === 'CUSTOMS ENTRY'));
 }
 
 /**

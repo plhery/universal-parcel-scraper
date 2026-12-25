@@ -1095,7 +1095,7 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[4]?.time).toBe('2026-12-02T05:58:00.000Z');
   });
 
-  it('reads SkyPostal\'s own steps on Miami\'s clock, and the delivering partner\'s rows under their country\'s offset', () => {
+  it('reads SkyPostal\'s flight, landing and customs entry on Miami\'s clock, and the steps told in the country under its offset', () => {
     const row = (day: string, time: string, description: string, timezone = '-03:00', location = 'BR') => ({
       time_iso: `2026-11-${day}T${time}${timezone}`, time_utc: null, time_raw: { date: `2026-11-${day}`, time, timezone },
       description, location, stage: null, sub_status: 'InTransit_Other' });
@@ -1103,15 +1103,14 @@ describe('17TRACK result parsing', () => {
       shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'SkyPostal', country: 'US' }, events }] } } }] });
     const times = (key: number, events: unknown[]) => parse17TrackResponse(reply(key, events), number).events
       ?.map((event) => [event.description, event.time, event.time_zone]);
-    const rows = [row('16', '09:30:00', 'OUT FOR DELIVERY'), row('13', '14:00:00', 'TENDERED TO LOCAL CARRIER'),
-      row('11', '08:20:00', 'TENDERED TO LOCAL CARRIER'), row('10', '16:00:00', 'DELIVERED TO LAST MILE PROVIDER'),
+    const rows = [row('16', '09:30:00', 'OUT FOR DELIVERY'), row('11', '08:20:00', 'TENDERED TO LOCAL CARRIER'),
+      row('10', '16:00:00', 'DELIVERED TO LAST MILE PROVIDER'), row('10', '12:40:00', 'CUSTOMS CLEARED'),
       row('10', '07:15:00', 'CUSTOMS ENTRY'), row('10', '04:30:00', 'ARRIVED IN COUNTRY'), row('09', '20:10:00', 'FLIGHT DEPARTED', '-05:00', 'US')];
     expect(times(100149, rows)).toEqual([
       ['OUT FOR DELIVERY', '2026-11-16T12:30:00.000Z', undefined],
-      // The partner's own hand-over, days after SkyPostal gave it the parcel.
-      ['TENDERED TO LOCAL CARRIER', '2026-11-13T17:00:00.000Z', undefined],
-      ['TENDERED TO LOCAL CARRIER', '2026-11-11T13:20:00.000Z', 'America/New_York'],
-      ['DELIVERED TO LAST MILE PROVIDER', '2026-11-10T21:00:00.000Z', 'America/New_York'],
+      ['TENDERED TO LOCAL CARRIER', '2026-11-11T11:20:00.000Z', undefined],
+      ['DELIVERED TO LAST MILE PROVIDER', '2026-11-10T19:00:00.000Z', undefined],
+      ['CUSTOMS CLEARED', '2026-11-10T15:40:00.000Z', undefined],
       ['CUSTOMS ENTRY', '2026-11-10T12:15:00.000Z', 'America/New_York'],
       ['ARRIVED IN COUNTRY', '2026-11-10T09:30:00.000Z', 'America/New_York'],
       ['FLIGHT DEPARTED', '2026-11-10T01:10:00.000Z', 'America/New_York']]);

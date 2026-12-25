@@ -7,6 +7,8 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import type { CarrierEvent } from '../../core/result/index.js';
+import { parse17TrackResponse } from '../../providers/seventeentrack/adapter.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import type { TrawlCapturedResponse, TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
@@ -122,6 +124,20 @@ describe('SkyPostal sealed lookup', () => {
     const { result } = readSkypostal(fixture('in-transit'), IN_TRANSIT);
     expect(dateLocalClocks('skypostal', result).events!.filter((event) => event.location === 'SAO').map((event) => [event.provider_code, event.time])).toEqual([
       ['CEN', '2026-06-04T09:10:00-03:00'], ['DTP', '2026-06-03T15:55:00-03:00'], ['ATC', '2026-06-03T04:15:00-04:00']]);
+  });
+
+  // A step told by both stands once in a parcel's history when both give it one instant.
+  it.each([['delivered', DELIVERED], ['in-transit', IN_TRANSIT]])('gives the %s history the instants 17TRACK\'s copy of it gives', (name, number) => {
+    const own = dateLocalClocks('skypostal', readSkypostal(fixture(name), number).result).events!;
+    const copy = own.map((event) => {
+      const [date, time] = event.local_time!.split('T'), abroad = event.location !== 'MIA', timezone = abroad ? '-03:00' : '-04:00';
+      return { time_iso: `${date}T${time}${timezone}`, time_utc: null, time_raw: { date, time, timezone }, description: event.description,
+        location: abroad ? 'BR' : 'US', stage: null, sub_status: 'InTransit_Other' };
+    });
+    const told = parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200, shipment: { latest_status: { status: 'InTransit' },
+      tracking: { providers: [{ provider: { key: 100149, name: 'SkyPostal', country: 'US' }, events: copy }] } } }] }, number).events!;
+    const instants = (events: readonly CarrierEvent[]) => events.map((event) => `${new Date(event.time!).toISOString()} ${event.description}`).sort();
+    expect(instants(told)).toEqual(instants(own));
   });
 
   it('leaves the round to the parcel when customs paperwork is written down after the partner received it', () => {

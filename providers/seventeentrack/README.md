@@ -215,10 +215,10 @@ carrier.
   row is read on the clock of the province its place names (`Canada/ON/Town`); one that names none
   keeps its wall clock in `local_time`.
 - SkyPostal's leg (carrier key 100149) shows SkyPostal's wall clocks under the offset of the
-  country each row names. SkyPostal's own steps there, from the flight to the hand-over, are read
-  on Miami's clock, as [SkyPostal's adapter](../../carriers/skypostal/README.md) reads them. The
-  delivering partner's rows, and its own `TENDERED TO LOCAL CARRIER` a day or more after
-  SkyPostal's hand-over, keep 17TRACK's reading.
+  country each row names. The flight, the landing and the customs entry are read on Miami's clock,
+  as [SkyPostal's adapter](../../carriers/skypostal/README.md) reads them, so that a step both tell
+  has one instant. The airline's hand-over, the release and the partner's rows keep 17TRACK's
+  reading, and so does the customs entry where the airport's operator tells the hand-over.
 - DPD China's leg (carrier key 101032) shows DPD China's wall clocks, each the scanning
   facility's, and 17TRACK labels them all with China's offset: its scans at the destination came
   hours early. Its rows are dated by their place as [DPD China's adapter](../../carriers/dpd-cn/README.md)
