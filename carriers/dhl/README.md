@@ -241,6 +241,8 @@ how a consumer learns that DHL holds one behind a postcode.
   for letters and for parcels two people carry, and names their delivery in a scan: the day after
   "geht am … in die Zustellung" ("is expected to be delivered on …"), or the agreed slot
   ("für den Zeitraum … bis … avisiert"). The newest such scan is then the expected delivery.
+  A window or a booked day ends with the round that missed the recipient on it, and while the parcel waits for
+  collection: DHL's reply can go on carrying both.
 - DHL can leave its summary and that summary's date behind the scans it goes on listing, as on a
   return, so the last update is the newest scan's when that is later.
   A summary "ready for collection" also gives way to a stop in the destination country or a scan

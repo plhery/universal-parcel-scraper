@@ -162,6 +162,15 @@ function scannedDelivery(events: readonly CarrierEvent[]): Pick<CarrierResult, '
   return {};
 }
 
+/** Whether a planned day is over: the parcel waits for its recipient, or its newest round missed them on that day or later. */
+function dayOver(day: string, stage: string, events: readonly CarrierEvent[]): boolean {
+  if (stage === 'ready_for_pickup') return true;
+  const round = events.find((event) => event.stage === 'failed_attempt' || event.stage === 'out_for_delivery');
+  if (round?.stage !== 'failed_attempt') return false;
+  const missedOn = round.local_time ?? DateTime.fromMillis(millis(round.time), { zone: TIMEZONE }).toISODate() ?? '';
+  return missedOn.slice(0, 10) >= day.slice(0, 10);
+}
+
 /** The next round's day: Monday to Saturday in Germany, as DHL delivers parcels, Monday to Friday where a partner delivers them abroad. */
 const nextWorkingDay = (day: string, country: string): string => workingDayAfter(day, country, { saturdays: country === 'DE' });
 
@@ -523,7 +532,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};
   const finished = ['delivered', 'returned'].includes(stage) || (stage === 'exception' && (goingBack || goesBack(currentText)));
   const windowed = finished ? {} : liveWindow(details) ?? deliveryWindow(delivery);
-  const window = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
+  const named = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
   const stated = kept[0]?.time && millis(kept[0].time) > millis(dated) ? '' : dated;
   const newest = events[0];
   // A round DHL missed for its own reasons, or a parcel it left for the next one, as the newest scan puts the delivery
@@ -533,7 +542,11 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const announced = [newest?.description ?? '', stated ? currentText : ''].some(nextDayRound);
   const missedAt = !finished && newest && announced ? millis(kept[0]?.time) : 0;
   const missedOn = missedAt ? DateTime.fromMillis(missedAt, { zone: TIMEZONE }).toISODate() : null;
-  const planned = window.expected_delivery ?? (finished ? null : booked);
+  const day = named.expected_delivery ?? (finished ? null : booked);
+  // The day of a round that is over can stay in DHL's reply, and the recipient's booking always stays in its history.
+  const over = Boolean(day) && dayOver(day!, stage, events);
+  const window = over ? {} : named;
+  const planned = over ? null : day;
   const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn, countries[0] || 'DE') : null;
   // The status DHL dates as its newest scan abroad keeps that scan's wall clock, and in a history dated
   // by the day, that scan's day. One DHL dates as the origin post's newest step takes that step's time.
@@ -661,7 +674,7 @@ class DHLSession {
       || limits.deadline - performance.now() < 2_000) return result;
     try {
       const day = newestBookedDay(historyRows(matchingShipment(await this.request(searchUrl(number, 'en'), limits), number)));
-      return day ? { ...result, expected_delivery: day } : result;
+      return day && !dayOver(day, result.current_stage ?? '', result.events ?? []) ? { ...result, expected_delivery: day } : result;
     } catch (error) {
       if (limits.signal?.aborted) throw error;
       return result;

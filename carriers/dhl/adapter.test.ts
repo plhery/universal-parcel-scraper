@@ -127,6 +127,30 @@ describe('DHL public tracking normalization', () => {
     })).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
   });
 
+  it('expects nothing on a booked or planned day whose round missed the recipient, nor while the parcel waits for them', () => {
+    const missed = { status: 'The recipient was not present. Please find more information here.', datum: '2026-08-12T11:00:00+02:00' };
+    const waits = { status: 'Shipment ready for collection from PACKSTATION.', datum: '2026-08-12T17:00:00+02:00' };
+    const sorted = { status: 'The shipment has been processed in the parcel center.', datum: '2026-08-12T21:00:00+02:00' };
+    const read = (day: string, zustellung: Record<string, unknown>, ...after: { status: string; datum: string }[]) => {
+      const payload = shipment({ zustellung });
+      const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
+      timeline.events.push({ datum: '2026-08-10T05:47:25+02:00', status: `The preferred day delivery on ${day} was ordered by Recipient..` }, ...after);
+      if (after.length) Object.assign(timeline, { status: after.at(-1)!.status, datumAktuellerStatus: after.at(-1)!.datum });
+      return parseDHLTrackingResponse(payload, NUMBER);
+    };
+    const window = { zustellzeitfensterVon: '2026-08-12T10:00:00+02:00', zustellzeitfensterBis: '2026-08-12T12:00:00+02:00' };
+    for (const zustellung of [{}, window]) {
+      expect(read('12.08.2026', zustellung).expected_delivery).toMatch(/^2026-08-12/);
+      for (const after of [[missed], [missed, waits], [missed, sorted]]) {
+        const result = read('12.08.2026', zustellung, ...after);
+        expect(result.expected_delivery).toBeNull();
+        expect(result).not.toHaveProperty('expected_delivery_from');
+      }
+    }
+    // A day after the missed round stands.
+    expect(read('14.08.2026', {}, missed)).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-08-14' });
+  });
+
   it('leaves out a pre-advice dated after a scan that moved the parcel, and keeps one dated first', () => {
     const late = 'Die Sendung wurde elektronisch angekündigt. Sobald die Sendung von uns bearbeitet wurde, erhalten Sie weitere Informationen.';
     const read = (datum: string, status?: string) => {
