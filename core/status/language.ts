@@ -570,6 +570,8 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // JD's new round agreed with the recipient after a missed one or before the first ("已与收件人约定新的派送时间（…），待再次派送"),
   // as JD's own map reads it: the parcel is no longer out.
   [/^已与收件人约定(?:新|好|了)?的派送时间(?: ?[（(]|[，,。]|$)/, 'in_transit'],
+  // and one JD sets itself when its courier could not reach the recipient ("快递员未成功联系上您，最新的派送时间是【…】").
+  [/^快[递遞]员未成功联系上[您你][，,] ?最新的派送时间是/, 'in_transit'],
   // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败" and "快件派送未成功，待再次派送", and the
   // round that found no full address ("收件人详细地址待确认，待…与收件人再次联系"), which its English calls "Addressee not
   // available - Will attempt delivery on next working day".
@@ -881,6 +883,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A recipient the round could not reach, as a provider relays a destination post's "Recipent uncontactable" (its
   // spelling) after the post received the item.
   if (/^(?:the )?(?:recipi?ent|addressee|consignee|receiver) (?:(?:is|was) )?(?:uncontactable|unreachable|not contactable|could not be (?:contacted|reached))$/.test(text)) return 'failed_attempt';
+  // A last mile's case for a round that failed, with the reason: the courier did not find, reach or get to the recipient or the
+  // address ("Case Fail,Unable to find recipient"). A refusal, a wrong address and damage are read by their own words below.
+  if (/^case fail, ?(?:unable to (?:find|locate|reach|contact|access|enter) (?:the )?(?:recipient|addressee|consignee|receiver|customer|address|premises|building|property)|(?:the )?(?:recipient|addressee|consignee|receiver|customer|address) (?:(?:is|was|could) )?not (?:be )?(?:found|located|reached|contacted))$/.test(text)) return 'failed_attempt';
   // Missed rounds worded around the attempt, made or tried ("Delivery of the shipment has been attempted", as
   // a provider relays Bring), the card a missed round leaves, the absent recipient or a closed business, or its goods
   // receipt ("Information - Goods receipt dept. closed", as a provider relays Dachser's in English). A scheduled attempt
@@ -1301,7 +1306,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^送交承运商$/.test(text)) return 'in_transit';
   // JD Express's collection from the sender, as providers relay it with no carrier, its slogan and the start of
   // its phone note after it: accepted, as JD's map reads its own state 200001.
-  if (/^京东快[递遞] ?已(?:收取快?件|取件)(?:[，,（(].*)?$|^[您你]的快件已由揽收完成$/.test(text)) return 'accepted';
+  if (/^京东快[递遞] ?已(?:收取快?件|取件)(?:[，,（(].*)?$|^[您你]的(?:生鲜|医药冷链)?快件已(?:由[^，,。；;]{0,40})?揽收完成[.。]?$/.test(text)) return 'accepted';
   // Before it, JD's courier assigned to collect, or a better one looked for, the sender changing the booking or still
   // packing, and a collection put off: the parcel is with its sender, as JD's map reads its own state 200034.
   if (/^[您你]的快件(?:将由|已转由)(?:快[递遞]员|司机)[^，,。；;【】]{0,30}?上门取件|^寄件人已修改寄件信息[，,] ?预计取件时间|^正在为[您你]寻找更合适的快[递遞]员(?:$|[，,。])|^寄件人正在准备货物[，,] ?预计下次取件时间|^[您你]的快件因【[^【】]{1,40}】操作再取[，,] ?(?:预计)?下次(?:取件|揽收)时间/.test(text)) return 'registered';

@@ -348,6 +348,31 @@ describe('InPost response parsing', () => {
     }
   });
 
+  it('reads a delay or redirect notice on a later day than the round as the round ended without a delivery', () => {
+    const round = { status: 'LMD.1001', statusTitle: 'Out for delivery', datetime: '2026-05-06T07:30:00+02:00' };
+    const read = (...later: Array<{ status: string; datetime: string }>) => parseInpostTrackingResponse(parcel({
+      status: later[0]?.status, trackingDetails: [...later.map((row) => ({ statusTitle: 'Example notice', ...row })), round],
+    }), TRACKING_NUMBER);
+    for (const status of ['INF.9001', 'LMD.3014']) {
+      // The same evening, the round may still be under way.
+      const evening = read({ status, datetime: '2026-05-06T19:10:00+02:00' });
+      expect(evening, status).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+      expect(evening.events?.[0], status).toMatchObject({ stage: 'out_for_delivery', stage_source: 'none' });
+      const morning = read({ status, datetime: '2026-05-07T08:10:00+02:00' });
+      expect(morning, status).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+      expect(morning.events?.map((event) => event.stage), status).toEqual(['in_transit', 'out_for_delivery']);
+      expect(morning.events?.[0]?.stage_source, status).toBeUndefined();
+      // So does a second notice after one of the round's own day.
+      const both = read({ status, datetime: '2026-05-07T08:10:00+02:00' }, { status, datetime: '2026-05-06T19:10:00+02:00' });
+      expect(both.events?.map((event) => event.stage), status).toEqual(['in_transit', 'out_for_delivery', 'out_for_delivery']);
+    }
+    // A parcel waiting at its locker goes on waiting through a notice.
+    const waiting = parseInpostTrackingResponse(parcel({ status: 'INF.9001', trackingDetails: [
+      { status: 'INF.9001', statusTitle: 'Example notice', datetime: '2026-05-08T08:10:00+02:00' },
+      { status: 'LMD.1005', statusTitle: 'Ready for pickup', datetime: '2026-05-07T08:10:00+02:00' }] }), TRACKING_NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup' });
+  });
+
   it('rewords a scan stored in Polish in place, matched by its stage and place', () => {
     // The hub's Polish and English replies carry the same codes, clocks and places.
     const policy = sameInstantIdentityPolicy('inpost', { supportsScanMatching: true });

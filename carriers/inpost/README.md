@@ -76,7 +76,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 - Scans keep their wording and their code (`provider_code`). The parcel app's review asks the
   same map (`statusMap`) by the code, and a copy without one by its wording, through the code
   `statuses.json` records it with; a redirect or a delay notice stays without a stage there,
-  since it takes the stage before it. Adding the code changes no stored scan's identity, which
+  since it takes the stage before it. On a later day than a round, such a notice says the round ended without
+  a delivery, and the parcel is in transit again. Adding the code changes no stored scan's identity, which
   the app keys on its time, place and wording.
 - Forwarders on the line into Poland copy ShipX's statuses in English, title then sentence. `relayed.ts` reads
   them for the forwarders' maps, by the sentence: one title, "In delivery.", heads a round and a round that found nobody.

@@ -1696,6 +1696,10 @@ describe('classifyWording', () => {
       ['Received at Destination Post', 'in_transit'], ['Received at destination post office', 'in_transit'],
       ['Recipent uncontactable', 'failed_attempt'], ['Recipient uncontactable', 'failed_attempt'],
       ['Recipient could not be contacted', 'failed_attempt'],
+      // A last mile's case for a failed round, by its reason; the refusal, the wrong address and the damage keep theirs.
+      ['Case Fail,Unable to find recipient', 'failed_attempt'], ['Case Fail,Unable to access building', 'failed_attempt'],
+      ['Case Fail,Unable to contact the customer', 'failed_attempt'], ['Case Fail,Address not found', 'failed_attempt'],
+      ['Case Fail,The recipient was not present during delivery', 'failed_attempt'], ['Case Fail,Recipient refused', 'exception'],
       // A hub identifying a parcel as bulky, at the second it receives it.
       ['INFORMATION. PARCEL IDENTIFIED AS BULKY GOOD (ESI)', 'in_transit'], ['Information. Parcel identified as bulky good', 'in_transit'],
       ['Tracking number changed, Carrier note: Package relabeled', 'in_transit'],
@@ -1780,6 +1784,7 @@ describe('classifyWording', () => {
       ['您的快件已拦截成功，正在退回寄件人', 'exception'],
       // A new round agreed with the recipient, before it goes out.
       ['已与收件人约定新的派送时间（2030-01-05 20:00），待再次派送，快递员电话：***********', 'in_transit'],
+      ['快递员未成功联系上您，最新的派送时间是【2030-01-05 20:00】。如需更改时间，请及时联系快递员：示例', 'in_transit'],
       // A return only offered after the sign-off leaves the delivery.
       ['已签收，如需退回请联系商家', 'delivered'],
       // A Traditional Chinese pickup notice after the delivery to the point.
@@ -2139,7 +2144,8 @@ it.each([
   ['正在为您寻找更合适的快递员，如有疑问请联系【示例集配站】，营业部电话：10000000000', 'registered'],
   ['寄件人正在准备货物，预计下次取件时间：2030-01-22 23:00-2030-01-23 00:00，快递员电话：10000000000', 'registered'],
   ['您的快件因【客户改约】操作再取，预计下次取件时间：2030-01-22 23:00', 'registered'],
-  ['京东快递 已收取快件', 'accepted'], ['京东快递已取件，感谢您的信任', 'accepted'], ['您的快件已由揽收完成', 'accepted'],
+  ['京东快递 已收取快件', 'accepted'], ['京东快递已取件，感谢您的信任', 'accepted'], ['您的快件已由揽收完成', 'accepted'], ['您的生鲜快件已揽收完成', 'accepted'],
+  ['您的快件已由示例揽收完成。', 'accepted'],
   // The parcel left at a point for the carrier, not for a recipient.
   ['Pacco depositato al punto di ritiro Il pacco è stato consegnato al Locker o Punto di partenza e presto il nostro corriere verrà a ritirarlo.', 'accepted'],
   ['Our Celeritas PUDO informs your return order is ready to be picked up and sent to the return center.', 'accepted'],

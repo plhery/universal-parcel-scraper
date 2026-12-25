@@ -95,6 +95,8 @@ export const sxwEnglish = (_code: string | null, wording: string): string | unde
 
 // A row at a place with no words, only a mark such as ".": it moves nothing.
 const WORDLESS = /^[^\p{L}\p{N}]*$/u;
+// A copy of InPost's notice of another locker with its words missing: "Locker【…】" is all it holds.
+const LOCKER_ALONE = /^locker【[^【】]{1,40}】$/;
 // Such a row read as its place alone, "Mainland China, CN" or a town and province in China.
 const PLACE_ONLY = /^(?:mainland china|[a-z][a-z .'-]{1,40}, [a-z][a-z .'-]{1,40}), cn$/;
 
@@ -103,6 +105,6 @@ const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording:
 
 export const statusMap: CarrierStatusMap = {
   stage: sxwStage, gaps: GAPS,
-  gapNote: (_code, wording) => (WORDLESS.test(wording) || PLACE_ONLY.test(wording)
+  gapNote: (_code, wording) => (WORDLESS.test(wording) || PLACE_ONLY.test(wording) || LOCKER_ALONE.test(wording)
     ? 'A row without words: the parcel keeps the stage it had.' : inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined),
 };

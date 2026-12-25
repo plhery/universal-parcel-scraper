@@ -94,6 +94,8 @@ errors and confirmed answers. An unavailable browser fails fast.
   collection the system marks as failed (`EVFNA`) get no stage: they came before Royal Mail's
   first "Item Received", days before the recipient's delivery. Nor does a collection the courier
   could not make because the parcel was not ready (`EVCNA`).
+- "Item Retention" (`EVNRT`) is the delivery office keeping an item. Right after a round it means the round came back
+  with the item, which is in transit again until the next one; after a hold for a fee it gets no stage.
 - A round that could not deliver to the address it was given (`EVKAI`) or to its recipient (`EVKGA`) is
   a failed attempt. When its wording sends the item back to its sender, as "Incorrectly addressed.
   Returned to sender." does, the scan starts the way back, an exception: the item can still go out

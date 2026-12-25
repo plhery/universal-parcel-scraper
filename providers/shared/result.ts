@@ -966,7 +966,7 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^货件已揽收[.。]?$/u.test(value)) return 'accepted';
   // JD's domestic tracker, as a provider relays it without the codes JD's own map reads: collected, with or without its
   // courier's name, and a new round agreed with the recipient.
-  if (/^您的快件已(?:由[^，,。；;]{1,40})?揽收完成[.。]?$/u.test(value)) return 'accepted';
+  if (/^您的(?:生鲜|医药冷链)?快件已(?:由[^，,。；;]{1,40})?揽收完成[.。]?$/u.test(value)) return 'accepted';
   if (/^已与收件人约定新的派送时间(?:（[^（）]{1,40}）|\([^()]{1,40}\))?[，,]待再次派送/u.test(value)) return 'in_transit';
   if (/^【atd】\s*大船启航|^【口岸拆包】\s*deconsolidation has been done\b|^【已推送澳洲服务商】\s*shipping information approved[.!]?$/iu.test(value)) return 'in_transit';
   // InPost Spain's labels, as Mondial Relay's map reads them by their codes: the label registered, collected, and at

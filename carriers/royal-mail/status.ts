@@ -120,7 +120,7 @@ const UNSTAGED_EVENTS: ReadonlyMap<string, string> = new Map([
   ['EVNSC', 'Collected and signed at a Customer Service Point: seen just before a booked redelivery, and it could as well be the recipient collecting the item.'],
   ['EVNCE', 'Collected from a Customer Service Point: seen just before a booked redelivery, and it could as well be the recipient collecting the item.'],
   ['EVNCO', 'Collected from a Customer Service Point, worded as EVNCE is: the delivery only when the summary calls the item collected on it.'],
-  ['EVNRT', 'The delivery office keeps the item, seconds after holding it for a fee to pay: no movement, so the item keeps the stage of the scan before it.'],
+  ['EVNRT', 'The delivery office keeps the item, seconds after holding it for a fee to pay or at the end of the round it came back from: it takes its stage from the scan before it, which a stored scan does not keep.'],
   // Seen after a booked collection and before Royal Mail's first "Item Received", followed by the collection marked
   // failed by the system: the item had not reached its recipient.
   ['EVNLC', 'Delivered to a Customer Service Point after a booked collection and before Royal Mail\'s first receipt: not the recipient\'s delivery, so the item keeps the stage of the scan before it.'],

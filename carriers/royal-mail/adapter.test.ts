@@ -524,6 +524,21 @@ describe('Royal Mail structured response', () => {
     expect(royalMailScanStage('EVNRT', 'Item Retention')).toBeUndefined();
   });
 
+  it('reads the retention right after a round as the item back at its delivery office', () => {
+    const round = { eventCode: 'EVGPD', eventName: '**Due for delivery today**', eventDateTime: '2026-01-20T09:02:00+00:00', locationName: 'Example DO' };
+    const kept = { eventCode: 'EVNRT', eventName: '**Item Retention**', eventDateTime: '2026-01-20T19:20:00+00:00', locationName: 'Example DO' };
+    for (const summary of [{ statusCategory: 'In transit', statusDescription: 'In transit' },
+      { statusCategory: 'Ready for Delivery', statusDescription: 'Ready for Delivery', lastEventCode: 'EVNRT', lastEventDateTime: kept.eventDateTime }]) {
+      const result = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, summary, events: [kept, round] } }, IN_TRANSIT_NUMBER);
+      expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+      expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'out_for_delivery']);
+    }
+    const next = { ...round, eventDateTime: '2026-01-21T06:50:00+00:00' };
+    expect(parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'Ready for Delivery', statusDescription: 'Ready for Delivery', lastEventCode: 'EVGPD', lastEventDateTime: next.eventDateTime },
+      events: [next, kept, round] } }, IN_TRANSIT_NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
   it('reads a postbox posting and its proof as the acceptance', () => {
     const result = parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: IN_TRANSIT_NUMBER,
