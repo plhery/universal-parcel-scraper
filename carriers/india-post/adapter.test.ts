@@ -342,6 +342,24 @@ describe('India Post response normalization', () => {
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'exception']);
   });
 
+  it('names who took the item at its last delivery only, not at one before a new round', () => {
+    const row = (tracked_at: string, event_type: string, event: string, remarks = '') =>
+      ({ tracked_at, event_type, event, office: 'Maker SO', pincode: '', remarks });
+    const read = (...rows: ReturnType<typeof row>[]) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, rows), SAMPLE_NUMBER);
+    const first = row('2026-09-03T09:27:00.000000Z', 'ItemDelivered', 'Item Delivered', 'Received by Jane Example');
+    const again = row('2026-09-04T09:27:00.000000Z', 'ItemDelivered', 'Item Delivered');
+    for (const between of [row('2026-09-04T05:27:00.000000Z', 'OutForDelivery', 'Taken out for delivery'),
+      row('2026-09-03T12:27:00.000000Z', 'ItemDispatched', 'Item Dispatched')]) {
+      const result = read(first, between, again);
+      expect(result.current_stage).toBe('delivered');
+      expect(result).not.toHaveProperty('signed_by');
+    }
+    // A delivery written twice still names them.
+    const twice = read(first, again);
+    expect(twice).toMatchObject({ current_stage: 'delivered', signed_by: 'Jane Example' });
+    expect(viewerText(twice)).not.toContain('Jane Example');
+  });
+
   it('ends an unclaimed item with its sender after rounds that found the door locked', () => {
     const row = (tracked_at: string, event_type: string, event: string, remarks = '') =>
       ({ tracked_at, event_type, event, office: 'Maker SO', pincode: '', remarks });

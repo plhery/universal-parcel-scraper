@@ -5,6 +5,7 @@ import { DateTime } from 'luxon';
 import { CookieJar } from 'tough-cookie';
 import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastRound } from '../../core/result/courier.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { announcedReturn, returnLegStage } from '../../core/status/returnLeg.js';
@@ -856,7 +857,8 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, place, serv
   const classified = latest.classified.status === 'unknown'
     ? { status: 'in_transit' as const, stage: 'in_transit' }
     : latest.classified;
-  const signer = parsed.find((item) => item.signer)?.signer;
+  // Who took the item at a delivery before a new round or dispatch is not who has it now.
+  const signer = parsed.slice(0, sinceLastRound(parsed.map(({ event }) => event)).length).find((item) => item.signer)?.signer;
   return {
     status: classified.status,
     current_stage: classified.stage,
