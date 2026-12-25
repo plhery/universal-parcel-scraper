@@ -30,7 +30,8 @@
   },
   "capabilities": [
     "history",
-    "delivery_partner"
+    "delivery_partner",
+    "destination_country"
   ],
   "portal": {
     "url": "https://tracking-iframe.meest.com/t/en/{trackingNumber}",
@@ -39,13 +40,15 @@
     "canaryUrl": "https://polonez.express/us-en/parcel-track",
     "shows": [
       "status",
-      "history"
+      "history",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "delivery_carrier",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "discarded": [
       "recipient_details",

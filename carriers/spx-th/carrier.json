@@ -31,7 +31,9 @@
     "location",
     "provider_code",
     "delivered_at",
-    "courier_name"
+    "courier_name",
+    "courier_phone",
+    "eta"
   ],
   "portal": {
     "url": "https://spx.co.th/track?{trackingNumber}",
@@ -43,7 +45,10 @@
       "progress_rail",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "scraped": [
       "status",
@@ -52,7 +57,9 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "driver_name"
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "discarded": [
       "progress_rail",
@@ -62,7 +69,6 @@
       "eta_window"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "pickup_point",
       "delivery_partner"

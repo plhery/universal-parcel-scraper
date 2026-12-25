@@ -33,7 +33,8 @@
     "delivered_at",
     "offset_timestamps",
     "weight",
-    "service_name"
+    "service_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://formularios.viacargo.com.ar/seguimiento-envio/{trackingNumber}",
@@ -50,7 +51,8 @@
       "origin",
       "recipient_address",
       "recipient_id",
-      "remarks"
+      "remarks",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -63,7 +65,8 @@
       "service_name",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",
@@ -73,7 +76,6 @@
     ],
     "unavailable": [
       "eta",
-      "sender_name",
       "proof_of_delivery"
     ]
   },

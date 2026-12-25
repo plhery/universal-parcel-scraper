@@ -35,7 +35,8 @@
     "eta",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.aramex.co.nz/tools/track?l={trackingNumber}",
@@ -59,7 +60,8 @@
       "coordinates",
       "pickup_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -73,7 +75,8 @@
       "pickup_point",
       "pickup_point_address",
       "coordinates",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

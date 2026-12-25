@@ -38,7 +38,8 @@
     "eta",
     "eta_window",
     "signed_by",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.cjlogistics.com/ko/tool/parcel/newTracking?gnbInvcNo={trackingNumber}",
@@ -58,7 +59,8 @@
       "driver_name",
       "signatory",
       "order_contents",
-      "parcel_count"
+      "parcel_count",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -68,7 +70,8 @@
       "delivered_at",
       "eta",
       "driver_name",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "discarded": [
       "sender_name",

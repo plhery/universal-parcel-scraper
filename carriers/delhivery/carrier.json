@@ -35,7 +35,8 @@
     "location",
     "destination_country",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.delhivery.com/track-v2/package/{trackingNumber}",
@@ -51,7 +52,7 @@
       "recipient_name",
       "recipient_address",
       "courier_name",
-      "driver_phone"
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -62,8 +63,7 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "courier_name",
-      "driver_phone"
+      "courier_name"
     ],
     "discarded": [],
     "unavailable": [

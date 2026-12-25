@@ -30,7 +30,10 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "courier_phone",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.jtexpress.au/tracking?q={trackingNumber}",
@@ -41,7 +44,10 @@
       "status",
       "history",
       "office_contact_details",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -52,7 +58,8 @@
       "driver_name",
       "driver_phone",
       "recipient_name",
-      "provider_code"
+      "provider_code",
+      "delivery_note"
     ],
     "discarded": [
       "office_contact_details"

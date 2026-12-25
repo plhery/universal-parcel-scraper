@@ -89,7 +89,8 @@ describe('GOFO US history', () => {
     const active = fixture(); item(active).trackEventList.shift(); item(active).estimatedArrivalTime = '2026-01-08'; bind(active);
     const paired = JSON.parse(JSON.stringify(fixture()).replaceAll(`"trackingNumber":"${NUMBER}"`, '"trackingNumber":"CR000000000001"'));
     const evidence: Record<string, boolean> = { history: !!result.events?.length, location: !!result.events?.some(event => event.location), delivered_at: !!result.delivered_at,
-      service_name: !!result.service_name, eta: !!parseGofo(active, NUMBER).expected_delivery, weight: !!result.weight_kg, canonical_tracking_number: !!parseGofo(paired, 'CR000000000001').canonical_tracking_number };
+      service_name: !!result.service_name, eta: !!parseGofo(active, NUMBER).expected_delivery, weight: !!result.weight_kg, canonical_tracking_number: !!parseGofo(paired, 'CR000000000001').canonical_tracking_number,
+      delivery_note: !!result.delivery_note };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 

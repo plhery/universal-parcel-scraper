@@ -36,7 +36,9 @@
     "delivered_at",
     "weight",
     "destination_country",
-    "sender_name"
+    "sender_name",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://ems.com.vn/tra-cuu/tra-cuu-buu-gui?code={trackingNumber}",
@@ -62,7 +64,9 @@
       "office_addresses",
       "contact_details",
       "failed_delivery_reason",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -75,7 +79,9 @@
       "recipient_name",
       "recipient_address",
       "signatory",
-      "sender_name"
+      "sender_name",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin_country",

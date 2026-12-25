@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.saqura-web.com/SBS_LTRC/KF_5020.aspx?IraNo={trackingNumber}",

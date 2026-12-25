@@ -34,7 +34,8 @@
     "destination_country",
     "canonical_tracking_number",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://193.112.176.17:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -61,7 +62,8 @@
       "courier_name",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -77,7 +79,8 @@
       "recipient_address",
       "postcodes",
       "signatory",
-      "courier_name"
+      "courier_name",
+      "delivered_at"
     ],
     "discarded": [
       "parcel_count",
@@ -90,7 +93,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

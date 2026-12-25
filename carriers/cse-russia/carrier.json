@@ -37,7 +37,8 @@
     "pickup_point",
     "canonical_tracking_number",
     "courier_name",
-    "receiver_address"
+    "receiver_address",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.cse.ru/mow/track/?numbers={trackingNumber}",

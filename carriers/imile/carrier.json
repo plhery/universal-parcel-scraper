@@ -62,7 +62,9 @@
     "provider_code",
     "location",
     "eta",
-    "destination_country"
+    "destination_country",
+    "courier_phone",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.imile.com/en/track?waybillNo={trackingNumber}",
@@ -79,7 +81,9 @@
       "proof_of_delivery",
       "signatory",
       "contact_details",
-      "payment_details"
+      "payment_details",
+      "driver_phone",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -89,7 +93,9 @@
       "destination_country",
       "eta",
       "signatory",
-      "contact_details"
+      "contact_details",
+      "driver_phone",
+      "delivery_note"
     ],
     "discarded": [
       "delivery_tracking_number",

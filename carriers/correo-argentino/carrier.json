@@ -59,7 +59,8 @@
       "event_details",
       "tracking_alias",
       "notices",
-      "pickup_point"
+      "pickup_point",
+      "canonical_tracking_number"
     ],
     "scraped": [
       "status",

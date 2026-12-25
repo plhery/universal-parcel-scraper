@@ -31,7 +31,8 @@
     "provider_code",
     "offset_timestamps",
     "delivered_at",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://redx.com.bd/track-global-parcel/?trackingId={trackingNumber}",
@@ -46,7 +47,8 @@
       "recipient_name",
       "recipient_address",
       "weight",
-      "payment_details"
+      "payment_details",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -54,7 +56,8 @@
       "provider_code",
       "offset_timestamps",
       "delivered_at",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "contact_details",

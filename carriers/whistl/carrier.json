@@ -39,7 +39,8 @@
     "delivery_tracking_number",
     "canonical_tracking_number",
     "signed_by",
-    "eta"
+    "eta",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://web.parcelhub.net/Tracking/reference/{trackingNumber}",
@@ -57,7 +58,8 @@
       "recipient_reference",
       "signatory",
       "delivery_detail",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -68,7 +70,8 @@
       "delivery_tracking_number",
       "signatory",
       "delivery_detail",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "discarded": [
       "sender_reference",

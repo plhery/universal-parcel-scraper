@@ -37,7 +37,8 @@
     "delivered_at",
     "provider_code",
     "delivery_tracking_number",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.chronopost.fr/tracking-no-cms/suivi-page?langue=fr&listeNumerosLT={trackingNumber}",

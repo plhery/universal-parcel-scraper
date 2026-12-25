@@ -50,8 +50,7 @@
       "location",
       "scan_times",
       "progress_rail",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "scraped": [
       "status",
@@ -63,8 +62,7 @@
       "destination_country",
       "delivery_partner",
       "delivery_tracking_number",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "discarded": [
       "order_reference",

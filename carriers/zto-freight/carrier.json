@@ -33,7 +33,8 @@
     "eta",
     "courier_name",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "https://www.zto56.com/billsearch.html",

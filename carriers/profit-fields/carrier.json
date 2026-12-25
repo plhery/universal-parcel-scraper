@@ -51,7 +51,9 @@
       "history",
       "provider_code",
       "delivery_tracking_number",
-      "destination_country"
+      "destination_country",
+      "delivery_note",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,8 @@
       "destination_country",
       "recipient_name",
       "delivery_instructions",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

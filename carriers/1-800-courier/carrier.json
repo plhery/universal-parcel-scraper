@@ -48,7 +48,9 @@
       "service_name",
       "weight",
       "parcel_count",
-      "destination"
+      "destination",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -62,12 +64,12 @@
       "weight",
       "eta",
       "delivered_at",
-      "destination"
+      "destination",
+      "delivery_note"
     ],
     "discarded": [
       "event_details",
       "parcel_count"
-      
     ],
     "unavailable": [
       "location",

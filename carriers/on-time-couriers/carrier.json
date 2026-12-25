@@ -27,7 +27,8 @@
     "location",
     "receiver_address",
     "receiver_name",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://ontimecouriers.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",

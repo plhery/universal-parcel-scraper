@@ -31,7 +31,8 @@
     "location",
     "eta",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/?_&trace_ids={trackingNumber}",

@@ -40,16 +40,14 @@
       "history",
       "location",
       "provider_code",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "discarded": [
       "recipient",

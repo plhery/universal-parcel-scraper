@@ -35,7 +35,8 @@
     "service_name",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://www.gghjtd.com:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -58,7 +59,8 @@
       "signature",
       "proof_of_delivery",
       "payment_details",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -72,7 +74,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "parcel_count",
@@ -85,7 +88,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

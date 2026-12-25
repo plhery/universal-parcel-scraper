@@ -67,7 +67,8 @@
       "parcel_count",
       "volume",
       "delivery_note",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "scraped": [
       "status",

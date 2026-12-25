@@ -55,7 +55,8 @@
       "signer",
       "address",
       "cod",
-      "driver"
+      "driver",
+      "recipient_address"
     ],
     "scraped": [
       "status",

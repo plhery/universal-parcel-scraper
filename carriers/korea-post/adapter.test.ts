@@ -268,7 +268,8 @@ describe('Korea Post international history', () => {
     const domestic = parse(fixture('domestic'), DOMESTIC);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
       delivered_at: domestic.delivered_at === '2026-09-30T01:08:00Z',
-      destination_country: posted('JAPAN').destination_country === 'JP' };
+      destination_country: posted('JAPAN').destination_country === 'JP', courier_name: Boolean(domestic.courier_name),
+      courier_phone: Boolean(domestic.courier_phone), service_name: Boolean(result.service_name && domestic.service_name) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

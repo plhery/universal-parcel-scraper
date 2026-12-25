@@ -36,7 +36,8 @@
     "linkToken": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "delivery_note"
   ],
   "portal": {
     "searchUrl": "https://www.7hoursexpress.com/tracking/",
@@ -50,7 +51,8 @@
       "remarks",
       "proof_of_delivery",
       "coordinates",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -58,7 +60,8 @@
       "scan_times",
       "location",
       "remarks",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery",

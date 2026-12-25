@@ -28,7 +28,11 @@
     "history",
     "location",
     "provider_code",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "http://www.yx56.cn/ix/m/orderQuery.html",
@@ -42,14 +46,22 @@
       "weight",
       "pieces",
       "volume",
-      "customer_card_number"
+      "customer_card_number",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "weight"
+      "weight",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "origin",

@@ -35,7 +35,8 @@
     "provider_code",
     "delivered_at",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.ilyanglogis.co.kr/page/TrackingResult.do?trackingType=0&blNum={trackingNumber}",

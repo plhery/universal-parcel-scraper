@@ -46,7 +46,9 @@
       "stops",
       "recipient_name",
       "recipient_address",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_phone",
+      "sender_name"
     ],
     "scraped": [
       "status",

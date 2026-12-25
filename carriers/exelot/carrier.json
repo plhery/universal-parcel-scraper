@@ -34,7 +34,9 @@
     "delivered_at",
     "destination_country",
     "pickup_point",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_note",
+    "signed_by"
   ],
   "portal": {
     "url": "https://go.exelot.com/tracking?barcodes={trackingNumber}",
@@ -54,7 +56,9 @@
       "office_opening_hours",
       "coordinates",
       "remarks",
-      "recipient_contact"
+      "recipient_contact",
+      "delivery_note",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -68,7 +72,8 @@
       "event_details",
       "recipient_address",
       "signatory",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",
@@ -85,8 +90,7 @@
       "service_name",
       "sender_name",
       "recipient_name",
-      "proof_of_delivery",
-      "signatory"
+      "proof_of_delivery"
     ]
   },
   "links": [

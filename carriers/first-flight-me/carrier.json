@@ -30,7 +30,8 @@
     "history",
     "location",
     "provider_code",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://firstflightme.com/tracking/awb/{trackingNumber}",

@@ -29,7 +29,8 @@
     "delivered_at",
     "eta",
     "offset_timestamps",
-    "courier_name"
+    "courier_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://track.pdlr.nl/trackntrace/{trackingNumber}",

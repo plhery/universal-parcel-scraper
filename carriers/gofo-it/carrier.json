@@ -32,7 +32,8 @@
     "provider_code",
     "delivered_at",
     "service_name",
-    "eta"
+    "eta",
+    "weight"
   ],
   "portal": {
     "url": "https://www.gofo.com/it/tracking-results/?id={trackingNumber}",
@@ -45,7 +46,8 @@
       "location",
       "delivered_at",
       "delivery_photo",
-      "eta"
+      "eta",
+      "unlabelled_weight"
     ],
     "scraped": [
       "status",
@@ -55,13 +57,13 @@
       "delivered_at",
       "service_name",
       "eta",
-      "delivery_detail"
+      "delivery_detail",
+      "unlabelled_weight"
     ],
     "discarded": [
       "proof_images",
       "personal_references",
       "recipient_verification",
-      "unlabelled_weight",
       "notices"
     ],
     "unavailable": [

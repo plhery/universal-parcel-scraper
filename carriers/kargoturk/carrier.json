@@ -28,7 +28,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://online.kargoturk.com.tr/tracking?har_kod={trackingNumber}",
@@ -38,12 +41,18 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "recipient_address",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [],
     "unavailable": [

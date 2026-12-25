@@ -38,7 +38,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://m.ztoglobal.com/?path=TrackDetails&inputNo={trackingNumber}&lang=en",
@@ -52,7 +54,8 @@
       "contact_details",
       "signatory",
       "pickup_point",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -62,7 +65,8 @@
       "signatory",
       "driver_name",
       "contact_details",
-      "pickup_point"
+      "pickup_point",
+      "driver_phone"
     ],
     "discarded": [
       "office_contact_details"

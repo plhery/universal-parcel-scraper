@@ -31,7 +31,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://kuayanghang.cn/track?number={trackingNumber}",
@@ -42,19 +43,20 @@
       "history",
       "location",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "delivered_at"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "delivered_at"
     ],
     "discarded": [],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

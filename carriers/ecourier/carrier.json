@@ -36,7 +36,8 @@
     "receiver_name",
     "receiver_address",
     "courier_name",
-    "sender_name"
+    "sender_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://ecourier.com.bd/tracking?tracking_no={trackingNumber}",

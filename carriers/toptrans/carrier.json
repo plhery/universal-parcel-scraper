@@ -32,7 +32,8 @@
     "weight",
     "canonical_tracking_number",
     "signed_by",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://apis.toptrans.cz/tracking?parcel_number={trackingNumber}",

@@ -34,7 +34,8 @@
     "history",
     "location",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "delivered_at"
   ],
   "portal": {
     "searchUrl": "http://106.55.154.6:8082/trackIndex.htm",
@@ -47,7 +48,8 @@
       "destination_country",
       "customer_reference",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -56,7 +58,8 @@
       "service_name",
       "destination_country",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "customer_reference"
@@ -64,7 +67,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

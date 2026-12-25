@@ -29,7 +29,8 @@
     "provider_code",
     "delivery_partner",
     "delivery_tracking_number",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.xendnow.my/trace.aspx?key={trackingNumber}",

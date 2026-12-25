@@ -54,7 +54,8 @@
       "driver_name",
       "delivery_instructions",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -68,7 +69,8 @@
       "recipient_address",
       "postcodes",
       "delivery_instructions",
-      "sender_name"
+      "sender_name",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

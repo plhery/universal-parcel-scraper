@@ -29,7 +29,10 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "courier_phone",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.jtexpress.uk/tracking?q={trackingNumber}",
@@ -39,7 +42,10 @@
     "shows": [
       "status",
       "history",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_name",
+      "driver_phone",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -48,7 +54,10 @@
       "delivered_at",
       "signatory",
       "provider_code",
-      "delivery_detail"
+      "delivery_detail",
+      "driver_name",
+      "driver_phone",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery"

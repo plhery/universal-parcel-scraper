@@ -441,7 +441,8 @@ describe('YTO domestic parser', () => {
   it('backs the declared capabilities with synthetic history', () => {
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
     const result = parseYto(fixture(), NUMBER);
-    const supported: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)) };
+    const supported: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
+      courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone) };
     for (const capability of capabilities) expect(supported[capability], capability).toBe(true);
   });
 });

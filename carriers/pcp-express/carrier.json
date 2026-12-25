@@ -54,7 +54,6 @@
       "driver_name",
       "delivered_at",
       "recipient_address",
-      "driver_phone",
       "sender_name"
     ],
     "scraped": [
@@ -68,7 +67,6 @@
       "signatory",
       "recipient_address",
       "driver_name",
-      "driver_phone",
       "sender_name"
     ],
     "discarded": [

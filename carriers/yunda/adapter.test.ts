@@ -33,8 +33,11 @@ describe('Yunda domestic history', () => {
     expect(result.events?.[0]?.original_description).toBe('【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address');
     expect(JSON.stringify(result)).not.toMatch(/Private synthetic|13000000000|weight|qianshou/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
+    const waiting = fixture(); rows(waiting).pop();
+    rows(waiting).at(-1).trackRecord = '【示例市】快件已到达示例驿站，取件码：0-0-0000，请及时领取';
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
-      pickup_point: Boolean(result.pickup_point), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone) };
+      pickup_point: Boolean(result.pickup_point), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone),
+      pickup_code: Boolean(parseYunda(waiting, NUMBER).pickup_code) };
     for (const capability of declared) expect(evidence[capability], capability).toBe(true);
   });
 

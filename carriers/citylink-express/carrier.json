@@ -56,8 +56,7 @@
       "related_tracking_numbers",
       "driver_name",
       "signatory",
-      "proof_of_delivery",
-      "driver_phone"
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
@@ -67,7 +66,6 @@
       "delivered_at",
       "weight",
       "driver_name",
-      "driver_phone",
       "signatory"
     ],
     "discarded": [

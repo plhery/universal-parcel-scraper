@@ -34,7 +34,8 @@
     "provider_code",
     "location",
     "destination_country",
-    "signed_by"
+    "signed_by",
+    "service_name"
   ],
   "portal": {
     "url": "https://dpex.com/track-and-trace/?cn={trackingNumber}",
@@ -48,7 +49,8 @@
       "location",
       "destination_country",
       "service_type",
-      "signatory"
+      "signatory",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -64,7 +66,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "service_name",
       "delivered_at",
       "offset_timestamps",
       "delivery_tracking_number"

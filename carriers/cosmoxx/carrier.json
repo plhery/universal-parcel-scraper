@@ -29,7 +29,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "searchUrl": "https://www.cosmoxx.cn/track/",
@@ -42,7 +43,8 @@
       "canonical_tracking_number",
       "weight",
       "customer_reference",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -50,7 +52,8 @@
       "location",
       "destination_country",
       "canonical_tracking_number",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "weight",
@@ -58,7 +61,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

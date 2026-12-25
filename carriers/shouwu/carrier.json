@@ -35,7 +35,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://admin.shshouwu.com/track.html?q={trackingNumber}",

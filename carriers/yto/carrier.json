@@ -28,7 +28,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.yto.net.cn/ytoExpress/waybill/waybillDetail?mailNo={trackingNumber}",
@@ -38,7 +40,9 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -46,7 +50,9 @@
       "location",
       "contact_details",
       "recipient_details",
-      "pickup_point"
+      "pickup_point",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "collection_addresses",

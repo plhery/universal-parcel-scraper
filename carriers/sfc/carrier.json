@@ -38,7 +38,9 @@
     "location",
     "delivery_partner",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.sendfromchina.com/track?tracknumbers={trackingNumber}",
@@ -59,7 +61,8 @@
       "recipient_name",
       "driver_name",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -70,7 +73,8 @@
       "destination_country",
       "signatory",
       "driver_name",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_phone"
     ],
     "discarded": [
       "order_reference",

@@ -66,7 +66,8 @@
       "destination_country",
       "pickup_point",
       "related_tracking_numbers",
-      "sender_name"
+      "sender_name",
+      "service_name"
     ],
     "scraped": [
       "status",

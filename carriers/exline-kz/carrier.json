@@ -64,7 +64,8 @@
       "remarks",
       "recipient_address",
       "signatory",
-      "driver_phone"
+      "driver_phone",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -79,7 +80,8 @@
       "driver_phone",
       "delivery_instructions",
       "destination",
-      "postcodes"
+      "postcodes",
+      "delivery_note"
     ],
     "discarded": [
       "parcel_count",

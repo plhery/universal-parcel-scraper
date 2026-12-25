@@ -51,7 +51,8 @@
     "pickup_point",
     "pickup_deadline",
     "sender_name",
-    "destination_country"
+    "destination_country",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://paack.co/shipments/tracking?tracking_number={trackingNumber}",
@@ -71,7 +72,8 @@
       "recipient_address",
       "destination_country",
       "parcel_count",
-      "office_opening_hours"
+      "office_opening_hours",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -84,7 +86,8 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "discarded": [
       "parcel_count",

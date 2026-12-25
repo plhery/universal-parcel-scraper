@@ -35,7 +35,10 @@
     "provider_code",
     "offset_timestamps",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "courier_name",
+    "courier_phone",
+    "weight"
   ],
   "portal": {
     "url": "https://uz.post/ru/tracking/{trackingNumber}",
@@ -51,7 +54,10 @@
       "sender_address",
       "recipient_address",
       "postcodes",
-      "event_details"
+      "event_details",
+      "driver_name",
+      "driver_phone",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -63,7 +69,10 @@
       "destination_country",
       "event_details",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "driver_name",
+      "driver_phone",
+      "weight"
     ],
     "discarded": [
       "origin_country",
@@ -71,7 +80,6 @@
     ],
     "unavailable": [
       "eta",
-      "weight",
       "service_name",
       "recipient_name",
       "sender_name",

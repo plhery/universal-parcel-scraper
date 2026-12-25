@@ -26,7 +26,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=shU7Eab0eKhHUXNJPh%2FoYg%3D%3D&unit={trackingNumber}",
@@ -40,12 +44,20 @@
       "destination",
       "order_contents",
       "parcel_count",
-      "office_contact_details"
+      "office_contact_details",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "origin",

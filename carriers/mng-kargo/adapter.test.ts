@@ -59,7 +59,9 @@ describe('DHL eCommerce Türkiye shipment page', () => {
     expect(result.events?.every(event => event.stage_source === 'carrier_map' && !('time' in event))).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'eta']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'eta', 'courier_phone', 'sender_name']);
+    // The page gives the courier's number and never their name.
+    expect(result).not.toHaveProperty('courier_name');
     expect(metadata.tracking).toMatchObject({ adapter: 'mng-kargo', steps: ['direct', 'retry'], localClocks: true });
   });
 

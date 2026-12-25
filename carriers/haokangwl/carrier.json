@@ -27,7 +27,9 @@
   "capabilities": [
     "history",
     "receiver_name",
-    "sender_name"
+    "sender_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D",
@@ -41,13 +43,17 @@
       "parcel_count",
       "office_contact_details",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "origin",

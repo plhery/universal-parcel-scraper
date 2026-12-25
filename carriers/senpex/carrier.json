@@ -30,7 +30,8 @@
     "courier_name",
     "receiver_address",
     "receiver_name",
-    "sender_name"
+    "sender_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://web.senpex.com/t2/{trackingNumber}",

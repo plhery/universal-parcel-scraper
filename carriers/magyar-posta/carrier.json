@@ -59,7 +59,8 @@
       "pickup_deadline",
       "tracking_alias",
       "signatory",
-      "delivered_at"
+      "delivered_at",
+      "sender_name"
     ],
     "scraped": [
       "status",

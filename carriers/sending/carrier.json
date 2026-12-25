@@ -33,7 +33,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://info.sending.es/fgts/pub/locNumSeguimiento.seam?web=S&localizador={trackingNumber}",
@@ -53,7 +54,8 @@
       "delivery_office",
       "depot_code",
       "signatory",
-      "delivery_options"
+      "delivery_options",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -62,7 +64,8 @@
       "progress_rail",
       "destination",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "customer_reference",

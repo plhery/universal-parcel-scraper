@@ -29,7 +29,8 @@
     "location",
     "eta",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://ekartlogistics.com/ekartlogistics-web/shipmenttrack/{trackingNumber}",
@@ -40,7 +41,8 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
     "scraped": [
       "status",

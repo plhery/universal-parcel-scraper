@@ -39,7 +39,8 @@
     "service_name",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://152.136.18.179:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -53,7 +54,8 @@
       "delivery_tracking_number",
       "customer_reference",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -64,7 +66,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "customer_reference"
@@ -72,7 +75,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

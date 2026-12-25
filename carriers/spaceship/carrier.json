@@ -61,7 +61,11 @@
       "canonical_tracking_number",
       "sender_name",
       "origin",
-      "contact_details"
+      "contact_details",
+      "delivered_at",
+      "dimensions",
+      "recipient_address",
+      "weight"
     ],
     "scraped": [
       "status",

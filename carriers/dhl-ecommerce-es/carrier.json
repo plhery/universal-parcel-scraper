@@ -38,7 +38,8 @@
     "pickup_deadline",
     "delivery_partner",
     "eta",
-    "service_name"
+    "service_name",
+    "destination_country"
   ],
   "portal": {
     "url": "https://clientesparcel.dhl.es/LiveTracking/ModificarEnvio/{trackingNumber}",
@@ -57,7 +58,8 @@
       "eta",
       "service_name",
       "destination",
-      "parcel_count"
+      "parcel_count",
+      "destination_country"
     ],
     "scraped": [
       "status",

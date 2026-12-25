@@ -41,7 +41,8 @@
     "history",
     "location",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.ids-logistik.de/de/sendungsverfolgung",
@@ -53,7 +54,8 @@
       "history",
       "location",
       "delivered_at",
-      "office_contact_details"
+      "office_contact_details",
+      "weight"
     ],
     "scraped": [
       "status",

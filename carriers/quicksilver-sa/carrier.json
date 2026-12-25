@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://erp.quick-silver.express/v2/tracking/{trackingNumber}",

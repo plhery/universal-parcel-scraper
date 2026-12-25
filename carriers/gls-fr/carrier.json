@@ -39,7 +39,8 @@
     "canonical_tracking_number",
     "receiver_name",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://moncolis.gls-france.com/fr/{trackingNumber}",
@@ -58,7 +59,9 @@
       "recipient_address",
       "recipient_contact",
       "signature",
-      "delivery_instructions"
+      "delivery_instructions",
+      "canonical_tracking_number",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -71,7 +74,9 @@
       "recipient_name",
       "recipient_address",
       "signatory",
-      "delivery_instructions"
+      "delivery_instructions",
+      "canonical_tracking_number",
+      "delivery_note"
     ],
     "discarded": [
       "recipient_contact"

@@ -46,7 +46,8 @@
     "weight",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.myteamge.com/?externalSearchQuery={trackingNumber}",
@@ -68,7 +69,8 @@
       "destination_country",
       "customer_reference",
       "signatory",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -81,7 +83,8 @@
       "destination_country",
       "canonical_tracking_number",
       "signatory",
-      "destination"
+      "destination",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",

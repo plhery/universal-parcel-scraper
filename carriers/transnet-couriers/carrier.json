@@ -28,7 +28,8 @@
     "delivery_tracking_number",
     "delivery_carrier",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://30584626.courier-bookings.com/trackit.aspx?AWB={trackingNumber}",

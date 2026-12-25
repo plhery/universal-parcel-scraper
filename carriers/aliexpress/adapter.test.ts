@@ -1133,6 +1133,9 @@ describe('Cainiao declared capabilities and privacy', () => {
     parseCainiaoTrackingResponse(fixture('delivered.json'), 'LP00000000000001'),
     parseCainiaoTrackingResponse(fixture('in-transit.json'), 'LP00000000000002'),
     parseCainiaoTrackingResponse(fixture('express-in-transit.json'), 'DOFR0000000000003HD'),
+    parseCainiaoTrackingResponse({ module: [{
+      mailNo: 'LP00000000000001', mailType: 'Economy', latestTrace: { actionCode: 'LH_ARRIVE' }, detailList: [],
+    }] }, 'LP00000000000001'),
   ];
   const checks: Record<string, (result: CarrierResult) => boolean> = {
     history: (result) => (result.events?.length ?? 0) > 0,
@@ -1145,6 +1148,7 @@ describe('Cainiao declared capabilities and privacy', () => {
     dimensions: (result) => Boolean(result.dimensions_text),
     delivered_at: (result) => Boolean(result.delivered_at),
     destination_country: (result) => Boolean(result.destination_country),
+    service_name: (result) => Boolean(result.service_name),
     provider_code: (result) => (result.events ?? []).some((event) => Boolean(event.provider_code)),
   };
 

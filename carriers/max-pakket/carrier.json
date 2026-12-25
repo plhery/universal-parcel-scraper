@@ -38,7 +38,10 @@
     "eta",
     "delivered_at",
     "offset_timestamps",
-    "receiver_name"
+    "receiver_name",
+    "destination_country",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://emens.mendrix.cloud/TrackAndTrace",
@@ -55,7 +58,10 @@
       "proof_of_delivery",
       "weight",
       "dimensions",
-      "driver_name"
+      "driver_name",
+      "destination_country",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -64,7 +70,10 @@
       "eta",
       "delivered_at",
       "offset_timestamps",
-      "recipient_name"
+      "recipient_name",
+      "destination_country",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "destination",

@@ -27,7 +27,8 @@
     "history",
     "location",
     "delivered_at",
-    "service_name"
+    "service_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://gaintlogistic.com/track",
@@ -37,14 +38,16 @@
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivered_at",
-      "service_name"
+      "service_name",
+      "recipient_address"
     ],
     "discarded": [
       "destination_city",

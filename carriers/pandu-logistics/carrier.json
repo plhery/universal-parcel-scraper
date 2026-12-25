@@ -36,7 +36,8 @@
     "sender_name",
     "receiver_name",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "searchUrl": "https://pandulogistics.com/track/",

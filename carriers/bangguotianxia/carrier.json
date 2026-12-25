@@ -50,7 +50,8 @@
       "delivery_tracking_number",
       "customer_reference",
       "weight",
-      "parcel_count"
+      "parcel_count",
+      "delivery_partner"
     ],
     "scraped": [
       "status",

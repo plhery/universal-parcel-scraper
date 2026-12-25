@@ -58,7 +58,8 @@
       "payment_details",
       "driver_name",
       "contact_details",
-      "related_awb_numbers"
+      "related_awb_numbers",
+      "driver_phone"
     ],
     "scraped": [
       "status",

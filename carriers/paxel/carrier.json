@@ -56,7 +56,8 @@
       "recipient_address",
       "proof_of_delivery",
       "courier_name",
-      "signatory"
+      "signatory",
+      "driver_name"
     ],
     "scraped": [
       "status",

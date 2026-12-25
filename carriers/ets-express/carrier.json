@@ -36,7 +36,8 @@
     "location",
     "provider_code",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "delivered_at"
   ],
   "portal": {
     "searchUrl": "https://www.ets-express.com/inquiry.html",
@@ -49,7 +50,8 @@
       "provider_code",
       "service_name",
       "destination_country",
-      "customer_reference"
+      "customer_reference",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -57,7 +59,8 @@
       "location",
       "provider_code",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "delivered_at"
     ],
     "discarded": [
       "customer_reference"

@@ -118,9 +118,11 @@ describe('UniUni parcel history', () => {
     expect(result.events?.at(-1)).toMatchObject({ stage: 'registered', time: '2026-01-01T14:30:00Z' });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|pathTime|latitude|longitude|operator|estimate_time|second_delivery/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
+    const left = fixture(); Object.assign(left.data.valid_tno[0].spath_list.at(-1), { description_en: 'Delivered', pathInfo: "Delivered. (Recipient's front door)" });
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(scan => scan.location)),
       delivered_at: Boolean(result.delivered_at), provider_code: Boolean(result.events?.every(scan => scan.provider_code)),
-      destination_country: Boolean(result.destination_country), receiver_address: Boolean(result.receiver_address) };
+      destination_country: Boolean(result.destination_country), receiver_address: Boolean(result.receiver_address),
+      delivery_note: Boolean(parseUniuni(left, NUMBER).delivery_note) };
     // An estimate belongs to the separate active-parcel fixture, and a shipper's name to some parcels only.
     for (const capability of metadata.capabilities.filter((value: string) => !['eta', 'sender_name'].includes(value))) expect(evidence[capability], capability).toBe(true);
   });

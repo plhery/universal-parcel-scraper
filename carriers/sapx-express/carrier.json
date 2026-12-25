@@ -60,7 +60,8 @@
       "destination",
       "signatory",
       "driver_name",
-      "remarks"
+      "remarks",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -83,8 +84,7 @@
       "delivered_at",
       "offset_timestamps",
       "proof_of_delivery",
-      "sender_name",
-      "recipient_address"
+      "sender_name"
     ]
   },
   "links": [

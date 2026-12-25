@@ -57,8 +57,7 @@
       "delivery_photos",
       "coordinates",
       "signatory",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "scraped": [
       "status",
@@ -68,8 +67,7 @@
       "recipient_name",
       "recipient_address",
       "signatory",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",

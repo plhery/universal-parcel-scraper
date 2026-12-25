@@ -28,7 +28,8 @@
     "history",
     "signed_by",
     "receiver_name",
-    "sender_name"
+    "sender_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=1WB%2FT7X%2FvcOOPd%2F8KEO01A%3D%3D&unit={trackingNumber}",
@@ -45,14 +46,16 @@
       "proof_of_delivery",
       "recipient_name",
       "sender_name",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "recipient_name",
       "sender_name",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

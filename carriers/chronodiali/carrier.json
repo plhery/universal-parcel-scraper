@@ -51,7 +51,9 @@
       "sender_town",
       "recipient_name",
       "destination",
-      "payment_details"
+      "payment_details",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",

@@ -30,7 +30,8 @@
     "history",
     "provider_code",
     "signed_by",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://htm.sf-express.com/tw/en/dynamic_function/waybill/#search/bill-number/{trackingNumber}",
@@ -39,7 +40,9 @@
     "canaryUrl": "https://htm.sf-express.com/tw/en/dynamic_function/waybill/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",

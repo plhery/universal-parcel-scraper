@@ -55,11 +55,13 @@ describe('bpost direct history', () => {
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const waiting = payload(); waiting.items[0].events.shift();
     waiting.items[0].latestAvailableTime = { day: '2026-01-16' };
+    const left = payload(); left.items[0].events[0].key.EN.description = 'Item delivered in mailbox';
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location),
       weight: typeof result.weight_kg === 'number', dimensions: Boolean(result.dimensions_text), delivered_at: Boolean(result.delivered_at),
       pickup_point: Boolean(parseBpost(waiting, NUMBER).pickup_point), pickup_deadline: Boolean(parseBpost(waiting, NUMBER).pickup_deadline),
       import_charges: Boolean(parseBpost(owing(), NUMBER).import_charges), service_name: Boolean(handedOver().service_name),
-      delivery_partner: Boolean(handedOver().delivery_carrier), canonical_tracking_number: Boolean(handedOver(OTHER).canonical_tracking_number) };
+      delivery_partner: Boolean(handedOver().delivery_carrier), canonical_tracking_number: Boolean(handedOver(OTHER).canonical_tracking_number),
+      delivery_note: Boolean(parseBpost(left, NUMBER).delivery_note), delivery_tracking_number: Boolean(handedOver(OTHER).delivery_tracking_number) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 

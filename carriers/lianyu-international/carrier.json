@@ -36,7 +36,8 @@
     "service_name",
     "destination_country",
     "canonical_tracking_number",
-    "pickup_point"
+    "pickup_point",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://www.lygjexpress.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -60,7 +61,8 @@
       "signature",
       "proof_of_delivery",
       "payment_details",
-      "pickup_point"
+      "pickup_point",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -74,7 +76,8 @@
       "recipient_address",
       "postcodes",
       "signatory",
-      "pickup_point"
+      "pickup_point",
+      "delivered_at"
     ],
     "discarded": [
       "parcel_count",
@@ -87,7 +90,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

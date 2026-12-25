@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.ekmtc.com/index.html#/cargo-tracking",
@@ -37,12 +38,14 @@
       "origin",
       "destination",
       "vehicle",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [
       "origin",

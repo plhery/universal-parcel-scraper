@@ -35,7 +35,9 @@
     "delivered_at",
     "service_name",
     "eta",
-    "weight"
+    "weight",
+    "canonical_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.gofo.com/ca/track?searchID={trackingNumber}",
@@ -48,7 +50,10 @@
       "location",
       "delivered_at",
       "eta",
-      "delivery_detail"
+      "delivery_detail",
+      "canonical_tracking_number",
+      "delivery_note",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -58,7 +63,9 @@
       "service_name",
       "eta",
       "delivery_detail",
-      "weight"
+      "weight",
+      "canonical_tracking_number",
+      "delivery_note"
     ],
     "discarded": [
       "proof_images",

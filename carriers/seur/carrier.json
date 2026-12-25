@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "weight"
+    "weight",
+    "delivery_note",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.seur.com/miseur/mis-envios?tracking={trackingNumber}",
@@ -42,14 +44,18 @@
       "sender",
       "recipient",
       "delivery_pin",
-      "qr"
+      "qr",
+      "delivery_note",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "weight",
       "sender",
-      "recipient"
+      "recipient",
+      "delivery_note",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",

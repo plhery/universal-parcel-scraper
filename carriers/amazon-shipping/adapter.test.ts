@@ -195,13 +195,16 @@ describe('Amazon Shipping France response normalization', () => {
   });
 
   it('covers every capability declared in carrier.json', () => {
-    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'delivered_at']);
+    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'delivered_at', 'delivery_note', 'sender_name', 'signed_by']);
     const result = parseAmazonShippingTrackingResponse(deliveredFixture());
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
     expect(parseAmazonShippingTrackingResponse(outForDeliveryFixture()).expected_delivery).toBe('2026-08-11');
     expect(result.delivered_at).toBe(result.events?.[0]?.time);
+    const taken = parseAmazonShippingTrackingResponse({ ...deliveredFixture(), shipperDetails: { shipperName: 'Example Shop' },
+      deliveryLocationDetails: { deliveryLocation: 'DELIVERED_TO_NEIGHBOR' }, recipientDetails: { recipientName: 'Alex Invented' } });
+    for (const field of ['delivery_note', 'sender_name', 'signed_by'] as const) expect(taken[field], field).toBeTruthy();
   });
 
   it('words an out-for-delivery scan by its code, and drops the estimate once delivered', () => {

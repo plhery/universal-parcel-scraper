@@ -28,7 +28,8 @@
     "history",
     "location",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://119.91.196.60:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -41,7 +42,8 @@
       "destination_country",
       "customer_reference",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -50,7 +52,8 @@
       "service_name",
       "destination_country",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "customer_reference"
@@ -58,7 +61,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "delivered_at",
       "offset_timestamps",
       "delivery_partner",
       "delivery_tracking_number"

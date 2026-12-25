@@ -50,7 +50,9 @@
       "signer",
       "address",
       "cod",
-      "driver"
+      "driver",
+      "driver_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -59,7 +61,8 @@
       "offset_timestamps",
       "signer",
       "recipient_address",
-      "driver"
+      "driver",
+      "driver_name"
     ],
     "discarded": [
       "cod"

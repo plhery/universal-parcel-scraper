@@ -39,7 +39,9 @@
     "import_charges",
     "service_name",
     "delivery_partner",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivery_note",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://track.bpost.cloud/",
@@ -58,7 +60,10 @@
       "import_charges",
       "eta",
       "service_name",
-      "delivery_partner"
+      "delivery_partner",
+      "canonical_tracking_number",
+      "delivery_note",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
@@ -76,7 +81,9 @@
       "service_name",
       "delivery_partner",
       "canonical_tracking_number",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "sender",

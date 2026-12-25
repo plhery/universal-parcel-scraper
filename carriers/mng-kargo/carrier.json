@@ -33,7 +33,9 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "courier_phone",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.dhlecommerce.com.tr/gonderitakip",
@@ -55,7 +57,8 @@
       "sender_town",
       "office_addresses",
       "office_contact_details",
-      "return_number"
+      "return_number",
+      "driver_phone"
     ],
     "scraped": [
       "status",

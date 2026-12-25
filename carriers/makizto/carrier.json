@@ -29,7 +29,8 @@
     "provider_code",
     "eta",
     "receiver_name",
-    "courier_name"
+    "courier_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",
@@ -45,7 +46,8 @@
       "eta",
       "delivered_at",
       "driver_name",
-      "remarks"
+      "remarks",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +56,8 @@
       "provider_code",
       "eta",
       "recipient_name",
-      "driver_name"
+      "driver_name",
+      "recipient_address"
     ],
     "discarded": [
       "destination",

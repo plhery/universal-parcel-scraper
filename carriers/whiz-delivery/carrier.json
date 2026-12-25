@@ -49,7 +49,9 @@
       "destination",
       "proof_of_delivery",
       "contact_details",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "service_name"
     ],
     "scraped": [
       "status",

@@ -33,7 +33,8 @@
     "provider_code",
     "eta",
     "weight",
-    "destination_country"
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking.e-cargo.co.il/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
@@ -60,14 +61,14 @@
       "provider_code",
       "eta",
       "weight",
-      "destination_country"
+      "destination_country",
+      "sender_name"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
       "customer_reference",
-      "sender_name",
       "pickup_point"
     ],
     "unavailable": [

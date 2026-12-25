@@ -40,7 +40,8 @@
     "history",
     "location",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "courier_name"
   ],
   "portal": {
     "url": "https://anjuntrack.com/trackQuery?t={trackingNumber}",
@@ -53,7 +54,8 @@
       "location",
       "progress_rail",
       "destination_country",
-      "recipient_address"
+      "recipient_address",
+      "driver_name"
     ],
     "scraped": [
       "status",

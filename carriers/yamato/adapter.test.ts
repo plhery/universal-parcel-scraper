@@ -256,7 +256,8 @@ describe('Yamato parser', () => {
     const onItsWay = normalizeCarrierResult(parse(fixture().replaceAll('配達完了', '輸送中').replace('>01/01<', '>01/02 14:00-16:00<'), NUMBER, READ));
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
       service_name: Boolean(result.service_name), delivered_at: Boolean(result.delivered_at), eta: Boolean(onItsWay.expected_delivery),
-      eta_window: Boolean(onItsWay.expected_delivery?.includes('14:00–16:00')) };
+      eta_window: Boolean(onItsWay.expected_delivery?.includes('14:00–16:00')),
+      delivery_note: Boolean(parse(fixture().replaceAll('配達完了', '配達完了（宅配ボックス）'), NUMBER, READ).delivery_note) };
     for (const capability of capabilities) expect(checks[capability], capability).toBe(true);
   });
 

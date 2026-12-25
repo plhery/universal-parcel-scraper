@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "receiver_address",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "https://back.instapack.es/client-dashboard/seguimiento-de-envios/",
@@ -42,14 +43,16 @@
       "contact_details",
       "parcel_count",
       "customer_reference",
-      "coordinates"
+      "coordinates",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "recipient_address",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "contact_details",

@@ -31,7 +31,10 @@
     "offset_timestamps",
     "weight",
     "destination_country",
-    "delivered_at"
+    "delivered_at",
+    "courier_name",
+    "courier_phone",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://vnpost.vn/vi/ca-nhan/chuyen-phat/chuyen-phat-trong-nuoc",
@@ -49,7 +52,10 @@
       "origin_country",
       "destination_country",
       "recipient_name",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_name",
+      "driver_phone",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -60,7 +66,10 @@
       "weight",
       "provider_code",
       "destination_country",
-      "delivered_at"
+      "delivered_at",
+      "driver_name",
+      "driver_phone",
+      "signatory"
     ],
     "discarded": [
       "origin",

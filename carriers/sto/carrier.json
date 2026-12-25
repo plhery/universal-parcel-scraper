@@ -34,7 +34,9 @@
     "location",
     "delivered_at",
     "provider_code",
-    "weight"
+    "weight",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.sto.cn/",

@@ -32,7 +32,11 @@
     "history",
     "location",
     "receiver_name",
-    "sender_name"
+    "sender_name",
+    "courier_name",
+    "courier_phone",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://gtl.id/tracking?tracking_number={trackingNumber}",
@@ -46,14 +50,24 @@
     "canaryUrl": "https://gtl.id/tracking",
     "shows": [
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "driver_phone",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "history",
       "location",
       "provider_code",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "driver_name",
+      "driver_phone",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "weight",

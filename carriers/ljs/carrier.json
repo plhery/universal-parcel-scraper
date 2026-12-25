@@ -34,7 +34,8 @@
     "service_name",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "searchUrl": "http://115.29.184.71:8082/trackIndex.htm",
@@ -57,7 +58,8 @@
       "signatory",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -70,7 +72,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "parcel_count",
@@ -83,7 +86,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

@@ -36,7 +36,8 @@
     "pickup_point",
     "pickup_deadline",
     "weight",
-    "destination_country"
+    "destination_country",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.postaonline.cz/trackandtrace/-/zasilka/{trackingNumber}",

@@ -26,7 +26,9 @@
   "capabilities": [
     "history",
     "delivery_partner",
-    "destination_country"
+    "destination_country",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tracking.enviopack.com.mx/{trackingNumber}",
@@ -36,12 +38,16 @@
     "shows": [
       "history",
       "scan_times",
-      "delivery_partner"
+      "delivery_partner",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "history",
       "scan_times",
-      "delivery_partner"
+      "delivery_partner",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": []

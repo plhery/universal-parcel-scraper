@@ -42,7 +42,8 @@
     "weight",
     "offset_timestamps",
     "destination_country",
-    "sender_name"
+    "sender_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://delivers.maersk.com/tracking/{trackingNumber}",

@@ -46,7 +46,10 @@
   "capabilities": [
     "history",
     "pickup_point",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "courier_phone",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.jtexpress.de/tracking?q={trackingNumber}",
@@ -57,7 +60,10 @@
       "status",
       "history",
       "pickup_point",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_name",
+      "driver_phone",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -66,7 +72,10 @@
       "offset_timestamps",
       "delivered_at",
       "provider_code",
-      "delivery_detail"
+      "delivery_detail",
+      "driver_name",
+      "driver_phone",
+      "delivery_note"
     ],
     "discarded": [
       "office_contact_details"

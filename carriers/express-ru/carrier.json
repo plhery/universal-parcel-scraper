@@ -45,7 +45,6 @@
       "driver_name",
       "origin",
       "destination",
-      "driver_phone",
       "recipient_address"
     ],
     "scraped": [
@@ -53,7 +52,6 @@
       "history",
       "driver_name",
       "destination",
-      "driver_phone",
       "recipient_address"
     ],
     "discarded": [

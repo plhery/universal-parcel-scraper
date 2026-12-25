@@ -36,7 +36,8 @@
     "delivery_tracking_number",
     "receiver_name",
     "sender_name",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://my.amazing.today/track/{trackingNumber}",

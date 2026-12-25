@@ -60,7 +60,8 @@
       "branch_addresses",
       "recipient_name",
       "sender_name",
-      "pickup_point"
+      "pickup_point",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -75,7 +76,8 @@
       "pickup_point",
       "service_type",
       "sender_name",
-      "tracking_alias"
+      "tracking_alias",
+      "service_name"
     ],
     "discarded": [
       "progress_rail",

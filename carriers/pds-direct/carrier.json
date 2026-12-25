@@ -28,7 +28,8 @@
     "signed_by",
     "receiver_name",
     "receiver_address",
-    "courier_name"
+    "courier_name",
+    "destination_country"
   ],
   "portal": {
     "url": "https://webportal.pdsdirect.co.uk/tracktrace?reference={trackingNumber}",
@@ -57,7 +58,8 @@
       "weight",
       "coordinates",
       "delivery_photo",
-      "signature_image"
+      "signature_image",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -67,7 +69,8 @@
       "signatory",
       "recipient_name",
       "recipient_address",
-      "driver_name"
+      "driver_name",
+      "destination_country"
     ],
     "discarded": [
       "eta_window",

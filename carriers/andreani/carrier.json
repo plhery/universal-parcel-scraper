@@ -39,7 +39,8 @@
     "eta",
     "sender_name",
     "service_name",
-    "receiver_address"
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.andreani.com/envio/{trackingNumber}",
@@ -57,7 +58,8 @@
       "driver_name",
       "coordinates",
       "pickup_point",
-      "pickup_deadline"
+      "pickup_deadline",
+      "service_name"
     ],
     "scraped": [
       "status",

@@ -35,7 +35,8 @@
     "location",
     "service_name",
     "weight",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://indahonline.com/services/view?NO_RESI={trackingNumber}",
@@ -61,7 +62,8 @@
       "phone_numbers",
       "staff_details",
       "driver_name",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -72,7 +74,8 @@
       "recipient_name",
       "recipient_address",
       "signatory",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin",

@@ -40,7 +40,8 @@
     "service_name",
     "weight",
     "dimensions",
-    "courier_name"
+    "courier_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.fedex.com/fedextrack/?trknbr={trackingNumber}",

@@ -44,7 +44,8 @@
     "service_name",
     "import_charges",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.ups.com/track?tracknum={trackingNumber}",
@@ -61,7 +62,8 @@
       "service_name",
       "delivery_partner",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -77,7 +79,8 @@
       "signatory",
       "recipient_address",
       "recipient_name",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery"

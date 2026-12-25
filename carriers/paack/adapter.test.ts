@@ -90,6 +90,7 @@ function producedCapabilities(...results: CarrierResult[]): Set<string> {
     if (result.weight_kg != null) produced.add('weight');
     if (result.dimensions_text) produced.add('dimensions');
     if (result.delivered_at) produced.add('delivered_at');
+    if (result.delivery_note) produced.add('delivery_note');
   }
   return produced;
 }
@@ -438,7 +439,9 @@ describe('Paack response normalization', () => {
       readFileSync(fileURLToPath(new URL('./fixtures/evri-international.html', import.meta.url)), 'utf8'),
       'PK000000000000000001',
     );
-    const produced = producedCapabilities(delivered, inFlight, atPickupPoint, throughEvri);
+    const inSafePlace = parsePaackTrackingResponse(successRoute({ activeEvent: { ...(successRoute().activeEvent as object), id: 'SP037', label: 'deliveredSafePlace' } }),
+      OFFICIAL_EXAMPLE_POSTCODE);
+    const produced = producedCapabilities(delivered, inFlight, atPickupPoint, throughEvri, inSafePlace);
     expect(carrier.capabilities.length).toBeGreaterThan(0);
     for (const capability of carrier.capabilities) expect([...produced]).toContain(capability);
   });

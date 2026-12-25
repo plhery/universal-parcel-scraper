@@ -51,7 +51,8 @@
       "location",
       "parcel_count",
       "driver_name",
-      "delivery_instructions"
+      "delivery_instructions",
+      "sender_name"
     ],
     "scraped": [
       "status",

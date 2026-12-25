@@ -33,7 +33,10 @@
     "location",
     "provider_code",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "destination_country",
+    "service_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.qatarpost.qa/TrackAndTrace?trackingNumber={trackingNumber}",
@@ -44,7 +47,12 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "destination_country",
+      "recipient_address",
+      "recipient_name",
+      "service_name",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -52,7 +60,10 @@
       "location",
       "provider_code",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "destination_country",
+      "service_name",
+      "signatory"
     ],
     "discarded": [
       "phone_numbers",

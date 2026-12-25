@@ -289,7 +289,7 @@ describe('STO trace parser', () => {
     const result = parseSto(fixture(), NUMBER);
     const supported: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
       delivered_at: Boolean(result.delivered_at), provider_code: Boolean(result.events?.every(event => event.provider_code)),
-      weight: Boolean(result.weight_kg) };
+      weight: Boolean(result.weight_kg), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone) };
     for (const capability of capabilities) expect(supported[capability], capability).toBe(true);
   });
 });

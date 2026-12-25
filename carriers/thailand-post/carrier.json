@@ -28,7 +28,12 @@
     "location",
     "delivered_at",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "courier_name",
+    "courier_phone",
+    "receiver_address",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://track.thailandpost.co.th/?trackNumber={trackingNumber}",
@@ -43,7 +48,11 @@
       "signature",
       "driver_name",
       "contact_details",
-      "destination_country"
+      "destination_country",
+      "driver_phone",
+      "recipient_address",
+      "sender_name",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -53,7 +62,11 @@
       "recipient_name",
       "driver_name",
       "contact_details",
-      "destination_country"
+      "destination_country",
+      "driver_phone",
+      "recipient_address",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
       "signature"

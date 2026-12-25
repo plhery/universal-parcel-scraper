@@ -38,7 +38,10 @@
     "canonical_tracking_number",
     "delivery_partner",
     "delivery_tracking_number",
-    "courier_name"
+    "courier_name",
+    "courier_phone",
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "url": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -66,7 +69,9 @@
       "proof_of_delivery",
       "payment_details",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -83,7 +88,9 @@
       "postcodes",
       "signatory",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivered_at",
+      "delivery_note"
     ],
     "discarded": [
       "parcel_count",
@@ -96,7 +103,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

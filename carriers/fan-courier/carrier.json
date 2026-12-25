@@ -45,7 +45,10 @@
       "milestones",
       "awb_date",
       "related_awb_numbers",
-      "recipient_name"
+      "recipient_name",
+      "dimensions",
+      "service_name",
+      "weight"
     ],
     "scraped": [
       "status",

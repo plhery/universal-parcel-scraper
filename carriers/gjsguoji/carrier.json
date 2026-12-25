@@ -30,7 +30,9 @@
     "location",
     "sender_name",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://h5.guojisuyunjapan.cn/#/pages/public/trackDetail?expressNo={trackingNumber}",

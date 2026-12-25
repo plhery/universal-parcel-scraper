@@ -30,7 +30,8 @@
     "history",
     "location",
     "delivered_at",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://skyking.co/track?cno={trackingNumber}",
@@ -43,14 +44,16 @@
       "location",
       "proof_of_delivery",
       "driver_name",
-      "remarks"
+      "remarks",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivered_at",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "proof_of_delivery",

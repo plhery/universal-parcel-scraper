@@ -628,7 +628,7 @@ describe('FedEx structured response', () => {
   it('produces every capability carrier.json declares', () => {
     const result = parseFedExTrackingResponse(deliveredFixture(), DELIVERED_NUMBER);
     expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'delivery_partner', 'delivery_tracking_number', 'destination_country',
-      'sender_name', 'service_name', 'weight', 'dimensions', 'courier_name']);
+      'sender_name', 'service_name', 'weight', 'dimensions', 'courier_name', 'delivery_note']);
     for (const field of ['sender_name', 'service_name', 'weight_kg', 'dimensions_text'] as const) expect(result[field]).toBeTruthy();
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
@@ -639,6 +639,9 @@ describe('FedEx structured response', () => {
     const round = inTransitFixture();
     Object.assign((round as unknown as { output: { packages: Record<string, unknown>[] } }).output.packages[0]!, { driverName: 'Robin' });
     expect(parseFedExTrackingResponse(round, IN_TRANSIT_NUMBER).courier_name).toBeTruthy();
+    const received = deliveredFixture();
+    Object.assign((received as { output: { packages: Record<string, unknown>[] } }).output.packages[0]!, { delToDesc: 'Receptionist/Front Desk' });
+    expect(parseFedExTrackingResponse(received, DELIVERED_NUMBER).delivery_note).toBeTruthy();
     const handedOver = parseFedExTrackingResponse(groundEconomyFixture(USPS_SCANS), GROUND_ECONOMY_NUMBER);
     expect(handedOver.delivery_carrier).toBeTruthy();
     expect(handedOver.delivery_tracking_number).toBeTruthy();

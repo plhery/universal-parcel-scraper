@@ -32,7 +32,8 @@
     "location",
     "offset_timestamps",
     "weight",
-    "destination_country"
+    "destination_country",
+    "service_name"
   ],
   "portal": {
     "searchUrl": "https://www.hyeship.com/track/#/trackForm",

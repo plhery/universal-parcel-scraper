@@ -393,6 +393,7 @@ describe('GLS France response normalization', () => {
       receiver_name: () => Boolean(result.receiver_name),
       receiver_address: () => Boolean(result.receiver_address),
       signed_by: () => Boolean(delivered.signed_by),
+      delivery_note: () => Boolean(delivered.delivery_note),
     };
     expect(CAPABILITIES.length).toBeGreaterThan(0);
     for (const capability of CAPABILITIES) {

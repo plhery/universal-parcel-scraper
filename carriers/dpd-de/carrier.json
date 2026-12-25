@@ -69,7 +69,9 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "driver_name",
+      "service_name"
     ],
     "scraped": [
       "status",

@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.dtdc.com/track-your-shipment/?awb={trackingNumber}",
@@ -40,7 +41,8 @@
       "history",
       "location",
       "eta",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -49,7 +51,8 @@
       "eta",
       "sender_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "discarded": [
       "sender_address",

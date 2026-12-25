@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://www.linhan56.com/index/tracknumber/track?nos={trackingNumber}",
@@ -42,14 +43,16 @@
       "history",
       "location",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "delivered_at"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "delivered_at"
     ],
     "discarded": [],
     "unavailable": [
@@ -59,7 +62,6 @@
       "provider_code",
       "delivery_partner",
       "delivery_tracking_number",
-      "delivered_at",
       "offset_timestamps",
       "proof_of_delivery"
     ]

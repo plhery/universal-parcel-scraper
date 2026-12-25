@@ -35,7 +35,8 @@
     "provider_code",
     "eta",
     "delivered_at",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.ilogen.com/web/personal/trace/{trackingNumber}",

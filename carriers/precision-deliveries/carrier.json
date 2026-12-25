@@ -37,7 +37,12 @@
     "provider_code",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name",
+    "delivery_note",
+    "destination_country",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://track.precisiondeliveries.com/{trackingNumber}",
@@ -55,7 +60,12 @@
       "coordinates",
       "recipient_address",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "courier_name",
+      "delivery_note",
+      "destination_country",
+      "sender_name",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -69,7 +79,9 @@
       "courier_name",
       "sender_name",
       "destination",
-      "weight"
+      "weight",
+      "delivery_note",
+      "destination_country"
     ],
     "discarded": [
       "origin",

@@ -28,7 +28,10 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.followmont.com.au/?page=fmt_template&fmt_template=track-trace&track-trace=track-trace-start-unsecured-user&consignmentNumber={trackingNumber}",
@@ -41,7 +44,10 @@
       "origin",
       "destination",
       "departure_date",
-      "parcel_count"
+      "parcel_count",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -49,7 +55,10 @@
       "location",
       "provider_code",
       "eta",
-      "destination"
+      "destination",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "origin",

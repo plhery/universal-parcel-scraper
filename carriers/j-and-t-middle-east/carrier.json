@@ -36,7 +36,9 @@
     "delivered_at",
     "offset_timestamps",
     "eta",
-    "eta_window"
+    "eta_window",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.jtexpress.me/KSA/trajectoryList?waybillNo={trackingNumber}&type=0",
@@ -52,7 +54,8 @@
       "contact_details",
       "proof_of_delivery",
       "eta",
-      "eta_window"
+      "eta_window",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -66,7 +69,8 @@
       "signatory",
       "recipient_name",
       "eta",
-      "eta_window"
+      "eta_window",
+      "driver_phone"
     ],
     "discarded": [
       "proof_of_delivery"

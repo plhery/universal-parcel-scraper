@@ -31,7 +31,10 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "courier_name",
+    "courier_phone",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.flashexpress.co.th/fle/tracking?se={trackingNumber}",
@@ -47,7 +50,9 @@
       "office_contact_details",
       "driver_name",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_phone",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -58,7 +63,9 @@
       "signatory",
       "recipient_address",
       "driver_name",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
       "origin",
@@ -66,8 +73,7 @@
     ],
     "unavailable": [
       "eta",
-      "weight",
-      "sender_name"
+      "weight"
     ]
   },
   "links": [

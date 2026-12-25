@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://www.xlcourier.com/trackOrder?number={trackingNumber}",
@@ -43,7 +44,8 @@
       "history",
       "location",
       "failed_delivery_reason",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -51,14 +53,14 @@
       "location",
       "failed_delivery_reason",
       "provider_code",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at"
     ],
     "discarded": [],
     "unavailable": [
       "eta",
       "weight",
       "service_name",
-      "delivered_at",
       "offset_timestamps",
       "delivery_partner",
       "delivery_tracking_number"

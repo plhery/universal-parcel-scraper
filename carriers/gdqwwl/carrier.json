@@ -34,7 +34,8 @@
     "receiver_address",
     "receiver_name",
     "sender_name",
-    "service_name"
+    "service_name",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "http://wx.gdqwwl.com:8080/XBM_RootDir/TPL_Base/FORM_99_5.bsp",

@@ -53,7 +53,9 @@
       "invoice_reference",
       "payment_details",
       "order_contents",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",

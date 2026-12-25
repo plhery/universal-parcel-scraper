@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "courier_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://dragonflyshipping.nl/en/track-your-package/?tracking-id={trackingNumber}",
@@ -38,13 +40,15 @@
       "status",
       "history",
       "eta",
-      "delivery_place"
+      "delivery_place",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "eta",
-      "delivery_place"
+      "delivery_place",
+      "driver_name"
     ],
     "discarded": [],
     "unavailable": [

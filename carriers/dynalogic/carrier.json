@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "provider_code",
-    "eta"
+    "eta",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://track.mydynalogic.eu/track/login?ordernumber={trackingNumber}",

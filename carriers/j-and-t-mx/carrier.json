@@ -43,7 +43,9 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.jtexpress.mx/trajectoryQuery?waybillNo={trackingNumber}&flag=1",
@@ -57,7 +59,8 @@
       "origin",
       "destination",
       "event_details",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -67,7 +70,8 @@
       "offset_timestamps",
       "destination",
       "driver_name",
-      "event_details"
+      "event_details",
+      "driver_phone"
     ],
     "discarded": [
       "origin"

@@ -34,7 +34,8 @@
     "eta",
     "provider_code",
     "service_name",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.aramex.com.au/tools/track?l={trackingNumber}",
@@ -57,7 +58,8 @@
       "pickup_point_address",
       "office_opening_hours",
       "coordinates",
-      "pickup_code"
+      "pickup_code",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -71,7 +73,8 @@
       "pickup_point",
       "pickup_point_address",
       "coordinates",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

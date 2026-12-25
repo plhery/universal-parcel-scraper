@@ -30,7 +30,9 @@
     "offset_timestamps",
     "courier_name",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "courier_phone",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://globalexpress.co.tz/tracking?number={trackingNumber}",

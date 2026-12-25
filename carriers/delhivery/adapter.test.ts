@@ -47,7 +47,8 @@ describe('Delhivery direct tracking', () => {
     expect(result).toMatchObject({ last_status_text: 'DELIVERED (Private instruction)', receiver_name: 'Private Recipient', receiver_address: 'Example Address' });
     expect(JSON.stringify(result)).not.toMatch(/private-reference|Out For Delivery/);
     expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities)
-      .toEqual(['history', 'delivered_at', 'eta', 'location', 'destination_country', 'receiver_name', 'receiver_address']);
+      .toEqual(['history', 'delivered_at', 'eta', 'location', 'destination_country', 'receiver_name', 'receiver_address', 'courier_name']);
+    expect(parseDelhivery(freight(), FREIGHT).courier_name).toBeTruthy();
   });
   it('requires one matching identity and the specific negative outcome', () => {
     for (const value of [null, {}, { statusCode: 200, data: [] }, { ...payload(), data: [payload().data[0], payload().data[0]] }]) {

@@ -34,7 +34,8 @@
     "history",
     "location",
     "courier_name",
-    "eta"
+    "eta",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.jtexpress.my/tracking/{trackingNumber}",

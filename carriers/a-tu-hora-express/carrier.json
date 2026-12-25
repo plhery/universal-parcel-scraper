@@ -52,7 +52,8 @@
     "weight",
     "signed_by",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "delivery_note"
   ],
   "portal": {
     "searchUrl": "https://mydelivery.atuhoraexpress.com/",
@@ -76,7 +77,8 @@
       "delivery_options",
       "signatory",
       "delivery_detail",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -88,7 +90,8 @@
       "destination",
       "signatory",
       "delivery_detail",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

@@ -35,7 +35,8 @@
     "courier_name",
     "receiver_name",
     "sender_name",
-    "signed_by"
+    "signed_by",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "https://www.panstar.co.kr/business/express/tracking",

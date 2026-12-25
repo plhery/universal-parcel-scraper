@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "location",
-    "courier_name"
+    "courier_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.kurlynextmile.com/information/invoice?invoice_no={trackingNumber}",
@@ -40,7 +41,8 @@
       "location",
       "progress_rail",
       "destination",
-      "driver_name"
+      "driver_name",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -48,7 +50,8 @@
       "location",
       "progress_rail",
       "driver_name",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "destination"

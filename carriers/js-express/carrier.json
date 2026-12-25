@@ -37,7 +37,8 @@
     "eta",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.js-exp.com/EN/index.php?page=19&card_num={trackingNumber}",

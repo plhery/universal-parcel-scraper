@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "location",
-    "pickup_point"
+    "pickup_point",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.nacex.es/seguimientoFormularioExterno.do?intcli={trackingNumber}",
@@ -45,7 +46,8 @@
       "eta",
       "recipient",
       "proof_of_delivery",
-      "pickup_point"
+      "pickup_point",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -54,7 +56,8 @@
       "eta",
       "recipient",
       "delivery_comments",
-      "pickup_point"
+      "pickup_point",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery",

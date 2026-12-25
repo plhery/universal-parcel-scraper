@@ -62,7 +62,8 @@
       "coordinates",
       "documents",
       "delivery_options",
-      "sender_name"
+      "sender_name",
+      "destination_country"
     ],
     "scraped": [
       "status",

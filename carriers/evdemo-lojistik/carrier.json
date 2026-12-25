@@ -46,7 +46,8 @@
       "destination",
       "parcel_count",
       "parcel_scans",
-      "order_contents"
+      "order_contents",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -71,7 +72,6 @@
       "delivered_at",
       "offset_timestamps",
       "service_name",
-      "recipient_address",
       "pickup_point",
       "proof_of_delivery"
     ]

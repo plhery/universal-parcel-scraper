@@ -68,7 +68,8 @@
       "order_contents",
       "payment_details",
       "coordinates",
-      "driver_phone"
+      "driver_phone",
+      "service_name"
     ],
     "scraped": [
       "status",

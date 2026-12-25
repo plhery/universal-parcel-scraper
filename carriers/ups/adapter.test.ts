@@ -1068,7 +1068,7 @@ describe('UPS structured response', () => {
     const result = parseUPSTrackingResponse(fixture(), TRACKING_NUMBER, TODAY);
     // `import_charges` comes with the Track API's answer (api.test.ts).
     expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'pickup_deadline', 'provider_code',
-      'service_name', 'import_charges', 'delivery_partner', 'delivery_tracking_number']);
+      'service_name', 'import_charges', 'delivery_partner', 'delivery_tracking_number', 'delivery_note']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.events?.every((event) => event.provider_code)).toBe(true);
@@ -1077,6 +1077,8 @@ describe('UPS structured response', () => {
       .delivered_at).toBe('2026-08-04T10:28:15Z');
     expect(parseUPSTrackingResponse(withScans([scan('2Q', 'Delivered to UPS Access Point™ ', '20260804 10:28:15')],
       { upsAccessPoint: ACCESS_POINT }), TRACKING_NUMBER, TODAY).pickup_point).toBe(KIOSK);
+    expect(parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED ', '20260804 10:28:15')], { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY)
+      .delivery_note).toBe('Front Door');
     const served = fixture();
     Object.assign((served.trackDetails as Record<string, unknown>[])[0]!, { additionalInformation: { serviceInformation: { serviceName: 'UPS Ground' } } });
     expect(parseUPSTrackingResponse(served, TRACKING_NUMBER, TODAY).service_name).toBe('UPS Ground');

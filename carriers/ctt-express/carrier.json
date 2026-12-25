@@ -36,7 +36,8 @@
     "delivery_partner",
     "delivery_tracking_number",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://shipping-tracking.production.cloud2.cttexpress.com/?sc={trackingNumber}",
@@ -46,7 +47,8 @@
     "shows": [
       "status",
       "history",
-      "estimated_delivery"
+      "estimated_delivery",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -55,7 +57,8 @@
       "weight",
       "delivery_partner",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": []

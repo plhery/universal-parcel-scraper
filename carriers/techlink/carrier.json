@@ -32,7 +32,8 @@
     "location",
     "provider_code",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "searchUrl": "http://www.techlinksz.cn/trajectory",

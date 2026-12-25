@@ -34,7 +34,8 @@
     "provider_code",
     "destination_country",
     "receiver_address",
-    "sender_name"
+    "sender_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.uniuni.com/tracking/?no={trackingNumber}",
@@ -50,7 +51,9 @@
       "eta_window",
       "recipient_address",
       "delivery_comments",
-      "contact_details"
+      "contact_details",
+      "delivery_note",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -63,7 +66,8 @@
       "destination_country",
       "recipient_address",
       "delivery_comments",
-      "sender_name"
+      "sender_name",
+      "delivery_note"
     ],
     "discarded": [
       "inactive_legacy_estimates",

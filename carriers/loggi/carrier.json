@@ -19,7 +19,9 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "loggi",
-    "steps": ["trawl"],
+    "steps": [
+      "trawl"
+    ],
     "localClocks": true,
     "dateOnlyScans": true,
     "browser": true,
@@ -27,15 +29,49 @@
       "rank": 130
     }
   },
-  "capabilities": ["history", "location", "delivery_partner", "delivery_tracking_number", "signed_by"],
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "signed_by",
+    "delivery_note"
+  ],
   "portal": {
     "url": "https://app.loggi.com/rastreador/{trackingNumber}",
     "helpUrl": "https://ajuda.loggi.com/hc/pt-br",
     "canaryUrl": "https://www.loggi.com/rastreador/",
-    "shows": ["status", "history", "location", "recipient_name", "delivery_comments", "sender_name", "delivery_partner", "delivery_tracking_number"],
-    "scraped": ["status", "history", "location", "recipient_name", "delivery_comments", "delivery_partner", "delivery_tracking_number"],
-    "discarded": ["sender_name"],
-    "unavailable": ["eta", "weight", "dimensions", "service_name", "pickup_point"]
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "recipient_name",
+      "delivery_comments",
+      "sender_name",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "delivery_note"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "recipient_name",
+      "delivery_comments",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "delivery_note"
+    ],
+    "discarded": [
+      "sender_name"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "dimensions",
+      "service_name",
+      "pickup_point"
+    ]
   },
   "links": [
     {
@@ -46,9 +82,26 @@
     }
   ],
   "detection": [
-    { "id": "loggi-1", "pattern": "^(?=[A-Z0-9]*[A-Z])(?![A-Z0-9]*\\d{5})[A-Z0-9]{8}$", "confidence": "low", "servedCountriesOnly": true },
-    { "id": "loggi-2", "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$", "confidence": "low" },
-    { "id": "loggi-3", "pattern": "^NE[0-9A-F]{14}LG$", "confidence": "low" },
-    { "id": "loggi-4", "pattern": "^AM\\d{9}LO$", "confidence": "low" }
+    {
+      "id": "loggi-1",
+      "pattern": "^(?=[A-Z0-9]*[A-Z])(?![A-Z0-9]*\\d{5})[A-Z0-9]{8}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
+      "id": "loggi-2",
+      "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$",
+      "confidence": "low"
+    },
+    {
+      "id": "loggi-3",
+      "pattern": "^NE[0-9A-F]{14}LG$",
+      "confidence": "low"
+    },
+    {
+      "id": "loggi-4",
+      "pattern": "^AM\\d{9}LO$",
+      "confidence": "low"
+    }
   ]
 }

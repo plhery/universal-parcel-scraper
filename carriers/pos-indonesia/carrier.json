@@ -34,7 +34,8 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.posindonesia.co.id/id/tracking/{trackingNumber}",
@@ -51,7 +52,8 @@
       "recipient_address",
       "staff_details",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "driver_name"
     ],
     "scraped": [
       "status",

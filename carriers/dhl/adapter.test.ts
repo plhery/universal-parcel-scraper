@@ -751,6 +751,11 @@ describe('DHL public tracking normalization', () => {
       eta: (result) => result.expected_delivery,
       destination_country: (result) => result.destination_country,
       signed_by: () => parseDHLTrackingResponse(shipment({ istZugestellt: true, zustellung: { empfaenger: { name: 'Recipient' } } }), NUMBER).signed_by,
+      delivery_note: () => parseDHLTrackingResponse(shipment({ istZugestellt: true,
+        zustellung: { empfaenger: { name: 'Ann Example', strasse: 'Musterstr. 2', ort: '12345 Musterstadt' } } }), NUMBER).delivery_note,
+      receiver_address: (result) => result.receiver_address,
+      sender_name: () => parseDHLTrackingResponse(shipment({ versender: { name: 'Example Shop' } }), NUMBER).sender_name,
+      service_name: () => parseDHLTrackingResponse(shipment({ produktName: 'Warenpost International' }), NUMBER).service_name,
     };
     const declared = json<{ capabilities: string[] }>('./carrier.json').capabilities;
     const result = parseDHLTrackingResponse(shipment(), NUMBER);

@@ -29,7 +29,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "searchUrl": "http://www.raydoexp.cn/tracking.html",
@@ -41,7 +42,8 @@
       "destination_country",
       "canonical_tracking_number",
       "customer_reference",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -50,14 +52,14 @@
       "service_name",
       "destination_country",
       "canonical_tracking_number",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "customer_reference"
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

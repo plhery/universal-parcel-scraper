@@ -56,7 +56,8 @@
     "dimensions",
     "delivered_at",
     "pickup_point",
-    "sender_name"
+    "sender_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://tracking.app.planzer.ch/delivery/info?deliveryNumber={trackingNumber}",
@@ -74,7 +75,8 @@
       "pickup_point",
       "sender_name",
       "eta_window",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -90,7 +92,8 @@
       "pickup_point",
       "sender_name",
       "eta_window",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": []

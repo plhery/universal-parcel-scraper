@@ -36,7 +36,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.zto.com/",
@@ -46,7 +48,9 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -56,7 +60,9 @@
       "recipient_name",
       "phone_numbers",
       "signatory",
-      "pickup_point"
+      "pickup_point",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "recipient_address"

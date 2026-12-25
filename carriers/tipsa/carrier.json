@@ -31,7 +31,8 @@
     "sender_name",
     "weight",
     "pickup_point",
-    "delivered_at"
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.tip-sa.com/cliente/datos_env.php?id={trackingNumber}",
@@ -53,7 +54,9 @@
       "proof_of_delivery",
       "pickup_point",
       "signatory",
-      "delivery_comments"
+      "delivery_comments",
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -68,7 +71,8 @@
       "signatory",
       "delivered_at",
       "delivery_comments",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "discarded": [
       "customer_reference",

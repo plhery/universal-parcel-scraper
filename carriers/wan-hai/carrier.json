@@ -25,7 +25,8 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml",
@@ -39,13 +40,15 @@
       "destination",
       "vehicle",
       "eta",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "origin",

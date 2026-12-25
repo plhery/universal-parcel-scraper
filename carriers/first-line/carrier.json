@@ -40,7 +40,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "delivery_note"
   ],
   "portal": {
     "url": "http://www.firstline56.com/track.php?number={trackingNumber}",
@@ -51,14 +52,16 @@
       "history",
       "location",
       "eta",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "eta",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

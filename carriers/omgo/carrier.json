@@ -29,7 +29,8 @@
     "history",
     "location",
     "destination_country",
-    "service_name"
+    "service_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://omgoexpress.cn/track-package/",
@@ -41,7 +42,8 @@
       "location",
       "destination_country",
       "service_name",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -49,7 +51,8 @@
       "location",
       "destination_country",
       "service_name",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "invoice_reference"

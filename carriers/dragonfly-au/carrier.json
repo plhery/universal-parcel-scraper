@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "courier_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://dragonflyshipping.com.au/track-your-package/?tracking-id={trackingNumber}",
@@ -38,16 +40,17 @@
       "status",
       "history",
       "eta",
-      "delivery_place"
+      "delivery_place",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
-      "eta"
-    ],
-    "discarded": [
+      "eta",
+      "driver_name",
       "delivery_place"
     ],
+    "discarded": [],
     "unavailable": [
       "sender_name",
       "recipient_name",

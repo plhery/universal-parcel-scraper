@@ -31,7 +31,8 @@
     "provider_code",
     "delivered_at",
     "destination_country",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://tracking.bettertrucks.com/tracking?trackingNumber={trackingNumber}",
@@ -47,7 +48,8 @@
       "delivered_at",
       "proof_of_delivery",
       "pickup_point",
-      "delivery_options"
+      "delivery_options",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -60,7 +62,8 @@
       "offset_timestamps",
       "signatory",
       "recipient_address",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

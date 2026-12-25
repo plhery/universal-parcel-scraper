@@ -41,7 +41,8 @@
     "weight",
     "pickup_point",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "url": "https://nrg-tk.pro/client/tracking/#{trackingNumber}",
@@ -66,7 +67,8 @@
       "origin",
       "destination",
       "pickup_point",
-      "payment_details"
+      "payment_details",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -75,7 +77,8 @@
       "eta_window",
       "delivered_at",
       "weight",
-      "pickup_point"
+      "pickup_point",
+      "signatory"
     ],
     "discarded": [
       "volume",

@@ -62,7 +62,8 @@ describe('GLS Italy direct tracking', () => {
     expect(before).not.toHaveProperty('signed_by');
     expect(before).not.toHaveProperty('delivered_at');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'pickup_point']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'pickup_point', 'destination_country']);
+    expect(parseGLSItaly(shipment((row) => { row.history[0]!.address = { city: 'Sample Village', countryCode: 'DE' }; }), NUMBER).destination_country).toBeTruthy();
     expect(metadata.tracking).toMatchObject({ adapter: 'gls-it', steps: ['direct', 'retry'], localClocks: true });
   });
 

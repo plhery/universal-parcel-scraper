@@ -38,7 +38,8 @@
     "location",
     "eta",
     "canonical_tracking_number",
-    "receiver_address"
+    "receiver_address",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.naqelexpress.com/en/Track/TrackShipment/{trackingNumber}",
@@ -55,7 +56,9 @@
       "destination",
       "departure_date",
       "payment_details",
-      "parcel_count"
+      "parcel_count",
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -63,7 +66,9 @@
       "location",
       "eta",
       "canonical_tracking_number",
-      "destination"
+      "destination",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

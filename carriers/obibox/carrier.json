@@ -55,7 +55,8 @@
       "coordinates",
       "delivery_instructions",
       "proof_of_delivery",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -69,7 +70,8 @@
       "recipient_name",
       "recipient_address",
       "delivery_instructions",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "discarded": [
       "customer_reference",

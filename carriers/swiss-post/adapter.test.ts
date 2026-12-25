@@ -595,10 +595,10 @@ describe('Swiss Post projection', () => {
   });
 
   it('covers every capability declared in carrier.json', () => {
-    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'weight', 'dimensions', 'delivered_at', 'pickup_deadline']);
+    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'weight', 'dimensions', 'delivered_at', 'pickup_deadline', 'service_name']);
     const { detail, events } = outForDelivery();
     const result = parseSwissPostShipment(detail, events);
-    expect(result).toMatchObject({ weight_kg: 0.72, dimensions_text: '23 × 16 × 11.5 cm', destination_country: 'CH' });
+    expect(result).toMatchObject({ weight_kg: 0.72, dimensions_text: '23 × 16 × 11.5 cm', destination_country: 'CH', service_name: 'Parcel' });
     expect(result).not.toHaveProperty('delivered_at');
     const delivered = parseSwissPostShipment({ ...detail, status: { status: 'DELIVERED' } }, [scan('4001', '2026-09-12T10:41:00+02:00'), ...events]);
     expect(delivered).toMatchObject({

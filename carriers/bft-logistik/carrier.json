@@ -28,7 +28,9 @@
     "receiver_name",
     "sender_name",
     "service_name",
-    "weight"
+    "weight",
+    "delivery_note",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://t.bftlogistik.dk/#/t/{trackingNumber}",
@@ -50,7 +52,9 @@
       "signature_image",
       "delivery_photo",
       "coordinates",
-      "delivery_options"
+      "delivery_options",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -60,7 +64,9 @@
       "recipient_name",
       "sender_name",
       "service_name",
-      "weight"
+      "weight",
+      "delivery_note",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference",

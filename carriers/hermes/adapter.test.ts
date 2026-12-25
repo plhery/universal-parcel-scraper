@@ -201,11 +201,14 @@ describe('Hermes no-data response', () => {
   it('covers every capability declared in carrier.json', () => {
     const result = parseHermesTrackingResponse(withSender(delivered(), { shopname: 'MUSTER' }), DELIVERED_NUMBER);
     const planned = parseHermesTrackingResponse(onTour({ lieferdatum: '2026-10-12' }), DELIVERED_NUMBER);
-    expect(capabilities).toEqual(['history', 'eta', 'sender_name', 'delivered_at']);
+    expect(capabilities).toEqual(['history', 'eta', 'sender_name', 'delivered_at', 'delivery_note']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(planned.expected_delivery).toBe('2026-10-12');
     expect(result.sender_name).toBe('MUSTER');
     expect(result.delivered_at).toBe('2026-08-05 12:50');
+    const permitted = delivered();
+    bodyOf(permitted).abstellgenehmigung = { abstellort: 'Gartenhaus hinter der Musterhecke' };
+    expect(parseHermesTrackingResponse(permitted, DELIVERED_NUMBER).delivery_note).toBe('Gartenhaus hinter der Musterhecke');
   });
 
   it('names the sender the page shows: the dealer, else the shop, else the client', () => {

@@ -33,7 +33,8 @@
     "service_name",
     "destination_country",
     "canonical_tracking_number",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://www.byhd56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -57,7 +58,8 @@
       "signatory",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -71,7 +73,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "parcel_count",
@@ -84,7 +87,6 @@
     ],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps",
       "delivery_partner"
     ]

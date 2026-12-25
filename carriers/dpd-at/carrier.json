@@ -30,7 +30,9 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "delivery_note",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.mydpd.at/?f=parcel.load&p={trackingNumber}",
@@ -49,7 +51,8 @@
       "pickup_point",
       "signatory",
       "delivery_instructions",
-      "delivery_options"
+      "delivery_options",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -58,7 +61,8 @@
       "provider_code",
       "delivered_at",
       "signatory",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "sender_name",

@@ -28,7 +28,8 @@ describe('Canpar parcel history', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|time_shift|reference_num|signature|estimated_delivery|web_description/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'eta', 'service_name', 'signed_by', 'receiver_name', 'receiver_address', 'pickup_point']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'eta', 'service_name', 'signed_by', 'receiver_name', 'receiver_address', 'pickup_point', 'delivery_note']);
+    expect(result.delivery_note).toBeTruthy();
     const unnamed = fixture(); unnamed.result[0].service_description_en = null;
     expect(parseCanpar(unnamed, NUMBER)).not.toHaveProperty('service_name');
   });

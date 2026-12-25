@@ -63,7 +63,10 @@
     "location",
     "eta",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "delivery_note",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://track.amazon.fr/tracking/{trackingNumber}",
@@ -79,7 +82,9 @@
       "recipient_name",
       "recipient_address",
       "signature",
-      "delivery_photo"
+      "delivery_photo",
+      "delivery_note",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -91,7 +96,9 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "signature"
+      "signature",
+      "delivery_note",
+      "signatory"
     ],
     "discarded": [
       "delivery_photo"

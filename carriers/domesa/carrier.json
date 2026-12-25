@@ -31,7 +31,8 @@
     "eta",
     "weight",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "searchUrl": "https://www.portal.domesa.com.ve/",

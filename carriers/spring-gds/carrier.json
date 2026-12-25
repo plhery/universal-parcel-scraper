@@ -78,7 +78,10 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "dimensions",
+      "sender_name",
+      "weight"
     ],
     "scraped": [
       "status",

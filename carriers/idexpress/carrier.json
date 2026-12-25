@@ -51,7 +51,9 @@
     "signed_by",
     "receiver_name",
     "courier_name",
-    "sender_name"
+    "sender_name",
+    "courier_phone",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.idexpress.com/lacak-paket?waybillNo={trackingNumber}",
@@ -68,7 +70,9 @@
       "recipient_name",
       "destination",
       "driver_name",
-      "signatory"
+      "signatory",
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -80,7 +84,9 @@
       "signatory",
       "recipient_name",
       "driver_name",
-      "sender_name"
+      "sender_name",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
       "ship_date",

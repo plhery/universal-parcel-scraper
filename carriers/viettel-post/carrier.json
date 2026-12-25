@@ -46,7 +46,6 @@
       "history",
       "service_name",
       "driver_name",
-      "driver_phone",
       "recipient_name",
       "sender_name"
     ],
@@ -57,7 +56,6 @@
       "provider_code",
       "service_name",
       "driver_name",
-      "driver_phone",
       "recipient_name",
       "sender_name"
     ],

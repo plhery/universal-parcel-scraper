@@ -29,7 +29,8 @@
     "location",
     "provider_code",
     "pickup_point",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.anpost.com/Post-Parcels/Track/History?item={trackingNumber}",
@@ -42,7 +43,8 @@
       "location",
       "pickup_point",
       "customer_reference",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -53,7 +55,8 @@
       "canonical_tracking_number",
       "recipient_name",
       "signatory",
-      "event_details"
+      "event_details",
+      "delivery_note"
     ],
     "discarded": [
       "customer_reference",

@@ -48,7 +48,9 @@
   "capabilities": [
     "history",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.jtexpress.com.cn/service.html?indexIpt={trackingNumber}",
@@ -64,7 +66,8 @@
       "driver_name",
       "contact_details",
       "proof_of_delivery",
-      "remarks"
+      "remarks",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -75,7 +78,8 @@
       "contact_details",
       "signatory",
       "recipient_name",
-      "pickup_point"
+      "pickup_point",
+      "driver_phone"
     ],
     "discarded": [
       "origin",

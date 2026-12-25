@@ -32,7 +32,8 @@
     "location",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "http://123.207.50.250:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -47,7 +48,8 @@
       "canonical_tracking_number",
       "customer_reference",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -57,7 +59,8 @@
       "destination_country",
       "canonical_tracking_number",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "customer_reference"
@@ -65,7 +68,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "delivered_at",
       "offset_timestamps",
       "delivery_partner"
     ]

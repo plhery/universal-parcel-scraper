@@ -1092,7 +1092,8 @@ describe('Yanwen result projection', () => {
     const partner = distributed('UUS0000000000000001', 'UniUni', 'https://www.uniuni.com/');
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
       delivered_at: Boolean(result.delivered_at), delivery_partner: Boolean(partner.delivery_carrier),
-      delivery_tracking_number: Boolean(partner.delivery_tracking_number), destination_country: Boolean(result.destination_country) };
+      delivery_tracking_number: Boolean(partner.delivery_tracking_number), destination_country: Boolean(result.destination_country),
+      delivery_note: Boolean(parse(reworded('Delivered, Front Door/Porch', true).html(), NUMBER).delivery_note) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

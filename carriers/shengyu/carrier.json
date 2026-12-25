@@ -30,7 +30,9 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://api.shengyugj.com/index/tracknumber/track?nos={trackingNumber}",
@@ -41,13 +43,17 @@
       "history",
       "location",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "delivered_at",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
       "postcodes"
@@ -56,7 +62,6 @@
       "provider_code",
       "eta",
       "weight",
-      "delivered_at",
       "service_name",
       "delivery_partner",
       "delivery_tracking_number",

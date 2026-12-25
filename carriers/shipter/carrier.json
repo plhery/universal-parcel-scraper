@@ -31,7 +31,8 @@
     "history",
     "location",
     "destination_country",
-    "delivered_at"
+    "delivered_at",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.shipter.kr/tracking/{trackingNumber}",
@@ -42,14 +43,16 @@
       "history",
       "location",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "delivery_tracking_number"
     ],
     "discarded": [],
     "unavailable": [

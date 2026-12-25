@@ -32,7 +32,8 @@
     "history",
     "location",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://shengyue56.com/pages/tracking.html?no={trackingNumber}",
@@ -44,7 +45,8 @@
       "location",
       "service_name",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -52,12 +54,12 @@
       "location",
       "service_name",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "delivered_at"
     ],
     "discarded": [],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

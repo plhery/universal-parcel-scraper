@@ -25,7 +25,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name",
+    "courier_phone",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "http://www.tcxfx.cn/feixia/html/seach/index.html",

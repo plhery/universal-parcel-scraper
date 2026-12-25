@@ -29,7 +29,8 @@
     "history",
     "location",
     "destination_country",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://sipostal.serviciopostal.gob.ec/tracking?q={trackingNumber}",

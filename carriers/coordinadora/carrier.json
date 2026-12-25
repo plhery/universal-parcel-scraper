@@ -48,7 +48,8 @@
       "office_opening_hours",
       "office_contact_details",
       "related_tracking_numbers",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",

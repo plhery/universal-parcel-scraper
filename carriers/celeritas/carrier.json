@@ -33,7 +33,8 @@
   },
   "capabilities": [
     "history",
-    "weight"
+    "weight",
+    "sender_name"
   ],
   "portal": {
     "url": "https://celeritastransporte.com/seguimiento-paquete-pedidos/?refer={trackingNumber}&lang=es",

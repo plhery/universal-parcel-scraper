@@ -41,7 +41,10 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "courier_name",
+    "delivery_note",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.ecmsglobal.com/en-us/tracking.html?number={trackingNumber}",
@@ -52,7 +55,10 @@
       "status",
       "history",
       "location",
-      "delivery_partner"
+      "delivery_partner",
+      "driver_name",
+      "delivery_note",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -61,7 +67,10 @@
       "provider_code",
       "delivery_partner",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "driver_name",
+      "delivery_note",
+      "sender_name"
     ],
     "discarded": [
       "merchant_reference",

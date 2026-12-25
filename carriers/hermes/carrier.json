@@ -30,7 +30,8 @@
     "history",
     "eta",
     "sender_name",
-    "delivered_at"
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://myhes.de/",
@@ -45,7 +46,8 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -54,7 +56,8 @@
       "eta_window",
       "sender_name",
       "delivered_at",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "recipient_name",

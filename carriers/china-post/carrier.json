@@ -41,7 +41,8 @@
     "provider_code",
     "courier_name",
     "receiver_address",
-    "service_name"
+    "service_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.ems.com.cn/mailtracking/you_jian_cha_xun.html",

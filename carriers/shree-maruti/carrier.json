@@ -37,7 +37,10 @@
     "provider_code",
     "offset_timestamps",
     "delivered_at",
-    "signed_by"
+    "signed_by",
+    "courier_name",
+    "courier_phone",
+    "sender_name"
   ],
   "portal": {
     "url": "https://shreemaruti.com/track-shipment/?awb={trackingNumber}",
@@ -55,7 +58,10 @@
       "progress_rail",
       "customer_reference",
       "awb_date",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -66,7 +72,10 @@
       "delivered_at",
       "failed_delivery_reason",
       "postcodes",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
       "origin",

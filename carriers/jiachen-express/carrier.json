@@ -32,7 +32,9 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.jiachenexpress.com/select.html?num={trackingNumber}",
@@ -43,7 +45,9 @@
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address",
+      "recipient_name"
     ],
     "scraped": [
       "status",
@@ -51,7 +55,9 @@
       "location",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address",
+      "recipient_name"
     ],
     "discarded": [],
     "unavailable": [
@@ -59,8 +65,6 @@
       "weight",
       "service_name",
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "offset_timestamps"
     ]
   },

@@ -29,7 +29,10 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "courier_name",
+    "courier_phone",
+    "eta"
   ],
   "portal": {
     "url": "https://spx.vn/track?{trackingNumber}",
@@ -41,7 +44,10 @@
       "progress_rail",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "scraped": [
       "status",
@@ -49,7 +55,10 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "discarded": [
       "progress_rail",
@@ -57,7 +66,6 @@
       "office_addresses"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "pickup_point",
       "delivery_partner"

@@ -35,7 +35,8 @@
     "service_name",
     "eta",
     "eta_window",
-    "delivered_at"
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://jizen.kuronekoyamato.co.jp/jizen/servlet/crjz.b.NQ0010?id={trackingNumber}",
@@ -49,7 +50,8 @@
       "eta",
       "service_name",
       "eta_window",
-      "delivery_comments"
+      "delivery_comments",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -58,7 +60,8 @@
       "service_name",
       "eta",
       "eta_window",
-      "delivery_comments"
+      "delivery_comments",
+      "delivery_note"
     ],
     "discarded": [
       "requested_delivery_window",

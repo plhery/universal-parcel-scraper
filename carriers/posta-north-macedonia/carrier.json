@@ -50,7 +50,10 @@
       "location",
       "postcodes",
       "scan_times",
-      "courier_name"
+      "courier_name",
+      "driver_name",
+      "recipient_address",
+      "recipient_name"
     ],
     "scraped": [
       "status",

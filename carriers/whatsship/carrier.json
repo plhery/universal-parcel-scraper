@@ -34,7 +34,8 @@
     "delivery_partner",
     "delivery_tracking_number",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.whatsship.com/#tracking",
@@ -49,7 +50,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -60,7 +62,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [

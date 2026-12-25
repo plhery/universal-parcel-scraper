@@ -30,7 +30,10 @@
     "history",
     "location",
     "provider_code",
-    "pickup_point"
+    "pickup_point",
+    "courier_name",
+    "courier_phone",
+    "sender_name"
   ],
   "portal": {
     "url": "https://operation.sundarbancourierltd.com/?cnnumber={trackingNumber}",
@@ -49,14 +52,20 @@
       "order_contents",
       "recipient_contact",
       "event_details",
-      "remarks"
+      "remarks",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "pickup_point"
+      "pickup_point",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
       "origin",

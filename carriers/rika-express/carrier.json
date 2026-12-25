@@ -30,7 +30,11 @@
     "provider_code",
     "eta",
     "delivery_note",
-    "weight"
+    "weight",
+    "courier_name",
+    "courier_phone",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://home.courierexe.ru/350/tracking?orderno={trackingNumber}&submit=1&singlebutton=submit",
@@ -57,7 +61,11 @@
       "delivery_instructions",
       "recipient_name",
       "delivered_at",
-      "remarks"
+      "remarks",
+      "driver_phone",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -66,7 +74,12 @@
       "provider_code",
       "eta",
       "delivery_instructions",
-      "weight"
+      "weight",
+      "courier_name",
+      "driver_phone",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "eta_window",
@@ -74,7 +87,6 @@
       "origin",
       "destination",
       "postcodes",
-      "courier_name",
       "contact_details",
       "coordinates",
       "payment_details",

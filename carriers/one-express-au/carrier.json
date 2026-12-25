@@ -33,7 +33,9 @@
     "location",
     "offset_timestamps",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at",
+    "eta"
   ],
   "portal": {
     "searchUrl": "https://www.one-express.cn/app/Index/track",
@@ -42,18 +44,22 @@
     "shows": [
       "status",
       "history",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "delivery_partner",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "eta"
     ],
     "discarded": [],
     "unavailable": [
-      "eta",
       "weight",
       "service_name",
       "destination_country",

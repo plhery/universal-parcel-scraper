@@ -23,19 +23,53 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "deppon",
-    "steps": ["direct"],
+    "steps": [
+      "direct"
+    ],
     "localClocks": true
   },
-  "capabilities": ["history", "provider_code"],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "courier_name",
+    "courier_phone",
+    "delivered_at",
+    "delivery_note"
+  ],
   "portal": {
     "url": "https://www.deppon.com/orderTrack?value=%5B%22{trackingNumber}%22%5D",
     "searchUrl": "https://www.deppon.com/orderTrack",
     "helpUrl": "https://www.deppon.com/contactDp",
     "canaryUrl": "https://www.deppon.com/orderTrack",
-    "shows": ["status", "history"],
-    "scraped": ["status", "history", "provider_code", "recipient_name", "recipient_address", "phone_numbers", "signatory"],
+    "shows": [
+      "status",
+      "history",
+      "driver_name",
+      "driver_phone",
+      "delivered_at",
+      "delivery_note"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "phone_numbers",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "delivered_at",
+      "delivery_note"
+    ],
     "discarded": [],
-    "unavailable": ["eta", "weight", "dimensions", "service_name", "pickup_point"]
+    "unavailable": [
+      "eta",
+      "weight",
+      "dimensions",
+      "service_name",
+      "pickup_point"
+    ]
   },
   "links": [
     {

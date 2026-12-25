@@ -38,7 +38,9 @@
     "weight",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tracking.weareprocarrier.com/?tn={trackingNumber}",
@@ -55,7 +57,9 @@
       "destination",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",

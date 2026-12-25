@@ -38,7 +38,9 @@
     "eta",
     "weight",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "dimensions",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.cevalogistics.com/en/ceva-trak?reference_query={trackingNumber}",
@@ -63,7 +65,8 @@
       "additional_services",
       "payment_details",
       "delivered_at",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -73,12 +76,13 @@
       "eta",
       "weight",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "dimensions",
+      "signatory"
     ],
     "discarded": [
       "eta_window",
       "volume",
-      "dimensions",
       "parcel_count",
       "origin",
       "destination",
@@ -89,7 +93,6 @@
     ],
     "unavailable": [
       "offset_timestamps",
-      "signatory",
       "proof_of_delivery",
       "delivery_tracking_number"
     ]

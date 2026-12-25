@@ -31,7 +31,8 @@
     "provider_code",
     "delivered_at",
     "service_name",
-    "eta"
+    "eta",
+    "weight"
   ],
   "portal": {
     "url": "https://www.gofo.com/nl/tracking-results/?id={trackingNumber}",
@@ -42,7 +43,8 @@
       "status",
       "history",
       "delivered_at",
-      "delivery_photo"
+      "delivery_photo",
+      "unlabelled_weight"
     ],
     "scraped": [
       "status",
@@ -50,14 +52,14 @@
       "provider_code",
       "delivered_at",
       "service_name",
-      "eta"
+      "eta",
+      "unlabelled_weight"
     ],
     "discarded": [
       "delivery_detail",
       "proof_images",
       "personal_references",
       "recipient_verification",
-      "unlabelled_weight",
       "notices"
     ],
     "unavailable": [

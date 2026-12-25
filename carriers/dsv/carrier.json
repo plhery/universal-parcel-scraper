@@ -65,7 +65,8 @@
       "postcodes",
       "destination_country",
       "weight",
-      "parcel_count"
+      "parcel_count",
+      "sender_name"
     ],
     "scraped": [
       "status",

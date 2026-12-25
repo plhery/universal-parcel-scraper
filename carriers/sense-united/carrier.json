@@ -31,7 +31,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "searchUrl": "https://www.sense-untied.com/",
@@ -41,18 +42,19 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "delivered_at"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "delivered_at"
     ],
     "discarded": [],
     "unavailable": [
       "eta",
-      "delivered_at",
       "offset_timestamps"
     ]
   },

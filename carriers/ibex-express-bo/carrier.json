@@ -38,15 +38,13 @@
       "recipient",
       "package_details",
       "proof_of_delivery",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "scraped": [
       "history",
       "status",
       "actual_delivery_date",
-      "driver_name",
-      "driver_phone"
+      "driver_name"
     ],
     "discarded": [
       "estimated_delivery_date",

@@ -57,7 +57,8 @@
       "driver_name",
       "signatory",
       "proof_of_delivery",
-      "service_name"
+      "service_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",

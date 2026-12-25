@@ -95,7 +95,8 @@
       "delivery_tracking_number",
       "recipient_name",
       "recipient_address",
-      "weight"
+      "weight",
+      "sender_name"
     ],
     "scraped": [
       "status",

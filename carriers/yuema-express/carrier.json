@@ -32,7 +32,8 @@
     "location",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.yue777.com/genzong.php",

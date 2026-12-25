@@ -35,7 +35,10 @@
     "history",
     "location",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "courier_name",
+    "courier_phone",
+    "service_name"
   ],
   "portal": {
     "url": "https://trace.epost.go.kr/xtts/servlet/kpl.tts.common.svl.SttSVL?target_command=kpl.tts.tt.epost.cmd.RetrieveEmsTraceEngCmd&JspURI=%2Fxtts%2Ftt%2Fepost%2Fems%2FEmsSearchResultEng.jsp&POST_CODE={trackingNumber}",
@@ -52,7 +55,9 @@
       "recipient_name",
       "office_contact_details",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "courier_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -63,7 +68,8 @@
       "signatory",
       "destination_country",
       "service_name",
-      "courier_name"
+      "courier_name",
+      "driver_phone"
     ],
     "discarded": [
       "sender_name",

@@ -41,7 +41,9 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "canonical_tracking_number",
+      "delivered_at"
     ],
     "scraped": [
       "status",

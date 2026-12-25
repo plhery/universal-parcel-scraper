@@ -203,7 +203,8 @@ describe('Singapore Post result projection', () => {
     delivered.items[0].events.unshift({ statusDescription: 'Item delivered to letterbox', date: '2026-03-14T13:00:00.000+08:00', location: '', eventDescription: 'FD' });
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
       delivered_at: Boolean(parse(delivered, NUMBER).delivered_at), destination_country: Boolean(result.destination_country),
-      service_name: Boolean(parse(fixture('speedpost'), 'CZ000000005SG').service_name), receiver_name: Boolean(result.receiver_name) };
+      service_name: Boolean(parse(fixture('speedpost'), 'CZ000000005SG').service_name), receiver_name: Boolean(result.receiver_name),
+      delivery_note: Boolean(parse(delivered, NUMBER).delivery_note) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

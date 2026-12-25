@@ -27,7 +27,10 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://redbox.mv/tracking?tracking_number={trackingNumber}",
@@ -43,14 +46,20 @@
       "recipient",
       "origin",
       "destination",
-      "remarks"
+      "remarks",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "service_name"
+      "service_name",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "sender",

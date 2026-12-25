@@ -27,7 +27,8 @@
     "provider_code",
     "destination_country",
     "receiver_address",
-    "sender_name"
+    "sender_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://tracking.speedx.io/{trackingNumber}",
@@ -42,7 +43,9 @@
       "eta",
       "recipient_address",
       "delivery_comments",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -54,7 +57,8 @@
       "recipient_address",
       "pickup_point",
       "sender_name",
-      "delivery_comments"
+      "delivery_comments",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery"

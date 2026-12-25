@@ -43,7 +43,8 @@
     "eta",
     "eta_window",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "service_name"
   ],
   "portal": {
     "url": "https://global.cainiao.com/detail.htm?mailNoList={trackingNumber}",

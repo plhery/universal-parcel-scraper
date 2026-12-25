@@ -44,7 +44,8 @@
     "eta",
     "eta_window",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://parcel.trunkrs.nl/barcode/{trackingNumber}",

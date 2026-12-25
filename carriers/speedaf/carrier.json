@@ -57,7 +57,9 @@
     "delivered_at",
     "destination_country",
     "offset_timestamps",
-    "pickup_point"
+    "pickup_point",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.speedaf.com/cn-en/send-parcel?tradeNo={trackingNumber}",

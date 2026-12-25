@@ -26,7 +26,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name",
+    "courier_phone",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://b.lqserver.com:8089/tms/tracking/",

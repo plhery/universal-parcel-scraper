@@ -31,7 +31,8 @@
     "offset_timestamps",
     "service_name",
     "weight",
-    "eta"
+    "eta",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://cview.craneww.com/track",
@@ -50,7 +51,8 @@
       "service_name",
       "customer_reference",
       "remarks",
-      "coordinates"
+      "coordinates",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -60,7 +62,8 @@
       "offset_timestamps",
       "service_name",
       "weight",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "discarded": [
       "origin",

@@ -1196,9 +1196,12 @@ describe('YunExpress captured response projection', () => {
     item.Status = item.TrackInfo.TrackingStatus = item.TrackInfo.LastTrackEvent.TrackingStatus = 50;
     item.TrackInfo.TrackingNumber = 'GFUS01000000000001';
     item.TrackInfo.AdditionalNotes = '<a href="https://www.gofo.com/">GOFO</a>';
+    item.TrackInfo.LastTrackEvent.ProcessContent = 'Delivered, Door/Yard. Please contact the sender.';
+    item.TrackData.ProcessGroupList[0].ProcessDetailList[0].ProcessContent = 'Delivered, Door/Yard. Please contact the sender.----Example facility';
     const handed = parse(delivered, NUMBER);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
-      delivered_at: Boolean(handed.delivered_at), delivery_partner: Boolean(handed.delivery_carrier && handed.delivery_tracking_number) };
+      delivered_at: Boolean(handed.delivered_at), delivery_partner: Boolean(handed.delivery_carrier && handed.delivery_tracking_number),
+      delivery_note: Boolean(handed.delivery_note) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

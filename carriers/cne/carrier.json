@@ -29,7 +29,8 @@
     "provider_code",
     "delivered_at",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.cne.com/en/track?no={trackingNumber}",
@@ -41,14 +42,16 @@
       "history",
       "location",
       "delivery_partner",
-      "delivered_at"
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_partner",
-      "delivered_at"
+      "delivered_at",
+      "delivery_note"
     ],
     "discarded": [
       "merchant_reference"

@@ -63,7 +63,8 @@
       "sender_name",
       "recipient_name",
       "pickup_point",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -79,7 +80,8 @@
       "pickup_point",
       "sender_name",
       "destination",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

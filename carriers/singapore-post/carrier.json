@@ -29,7 +29,8 @@
     "delivered_at",
     "destination_country",
     "service_name",
-    "receiver_name"
+    "receiver_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.singpost.com/track-items?tracknumber={trackingNumber}",
@@ -42,7 +43,9 @@
       "location",
       "delivered_at",
       "destination",
-      "service_name"
+      "service_name",
+      "delivery_note",
+      "recipient_name"
     ],
     "scraped": [
       "status",
@@ -52,7 +55,8 @@
       "destination_country",
       "service_name",
       "recipient_name",
-      "delivery_comments"
+      "delivery_comments",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": []

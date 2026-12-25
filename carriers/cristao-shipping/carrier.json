@@ -28,7 +28,8 @@
     "history",
     "provider_code",
     "location",
-    "destination_country"
+    "destination_country",
+    "service_name"
   ],
   "portal": {
     "url": "https://tracking.frontierforce.com/go/plm-tracking?cn={trackingNumber}&stid=cristao",
@@ -41,7 +42,8 @@
       "location",
       "destination_country",
       "service_type",
-      "customer_reference"
+      "customer_reference",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -59,7 +61,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "service_name",
       "delivered_at",
       "offset_timestamps",
       "delivery_tracking_number"

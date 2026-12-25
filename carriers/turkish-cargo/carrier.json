@@ -34,7 +34,8 @@
     "history",
     "location",
     "provider_code",
-    "weight"
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.turkishcargo.com/en/cargo-tracking",
@@ -52,7 +53,8 @@
       "parcel_count",
       "weight",
       "future_milestones",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,8 @@
       "provider_code",
       "flight",
       "future_milestones",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "origin",

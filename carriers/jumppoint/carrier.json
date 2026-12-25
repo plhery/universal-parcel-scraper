@@ -30,7 +30,8 @@
     "eta",
     "offset_timestamps",
     "pickup_point",
-    "courier_name"
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://tracking.jumppoint.io/?q={trackingNumber}",
@@ -48,7 +49,8 @@
       "contact_details",
       "customer_reference",
       "remarks",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -60,7 +62,8 @@
       "pickup_point",
       "signatory",
       "remarks",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "office_contact_details",

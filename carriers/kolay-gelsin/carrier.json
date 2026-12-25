@@ -31,7 +31,9 @@
     "history",
     "receiver_name",
     "receiver_address",
-    "sender_name"
+    "sender_name",
+    "courier_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.kolaygelsin.com/tracking",
@@ -43,14 +45,18 @@
       "recipient_name",
       "recipient_address",
       "sender_name",
-      "location"
+      "location",
+      "driver_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "recipient_name",
       "recipient_address",
-      "sender_name"
+      "sender_name",
+      "driver_name",
+      "signatory"
     ],
     "discarded": [
       "location"

@@ -52,7 +52,11 @@
     "location",
     "eta",
     "destination_country",
-    "signed_by"
+    "signed_by",
+    "delivery_note",
+    "receiver_address",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html?piececode={trackingNumber}",
@@ -70,7 +74,8 @@
       "signatory",
       "eta_window",
       "sender_name",
-      "service_name"
+      "service_name",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -83,7 +88,8 @@
       "signatory",
       "eta_window",
       "sender_name",
-      "service_name"
+      "service_name",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

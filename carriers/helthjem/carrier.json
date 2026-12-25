@@ -54,7 +54,8 @@
       "pickup_point_address",
       "delivery_partner",
       "delivery_photo",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -68,7 +69,8 @@
       "delivery_tracking_number",
       "pickup_point_address",
       "postcodes",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
     "discarded": [
       "delivery_photo",

@@ -30,7 +30,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://exp.czl.net/track?query={trackingNumber}",
@@ -45,7 +46,8 @@
       "destination_country",
       "canonical_tracking_number",
       "parcel_count",
-      "customer_reference"
+      "customer_reference",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -53,7 +55,8 @@
       "location",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "delivered_at"
     ],
     "discarded": [
       "parcel_count",

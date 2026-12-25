@@ -33,7 +33,8 @@
     "weight",
     "dimensions",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.uniteddeliveryservice.com/track/barcode/{trackingNumber}",

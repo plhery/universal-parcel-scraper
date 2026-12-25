@@ -60,8 +60,7 @@
       "contact_details",
       "signature",
       "proof_of_delivery",
-      "recipient_address",
-      "driver_phone"
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -74,8 +73,7 @@
       "recipient_name",
       "recipient_address",
       "sender_name",
-      "courier_name",
-      "driver_phone"
+      "courier_name"
     ],
     "discarded": [
       "progress_rail",

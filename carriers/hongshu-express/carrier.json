@@ -31,7 +31,8 @@
     "history",
     "location",
     "offset_timestamps",
-    "delivery_partner"
+    "delivery_partner",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "http://hexpress.ca/",

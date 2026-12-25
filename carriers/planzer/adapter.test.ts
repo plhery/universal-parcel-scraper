@@ -526,6 +526,7 @@ describe('Planzer declared capabilities and privacy', () => {
   moving.transportPositions[0]!.positionEvents.pop();
   const outForDelivery = parsePlanzerTrackingResponse(moving, QUICKPAC_NUMBER);
   const atShop = parsePlanzerTrackingResponse(fixture('pickup-point.json'), '9100000000000000000001');
+  const instructed = parsePlanzerTrackingResponse({ ...fixture('delivered.json') as object, instructions: 'Leave it with Made Up Neighbour' }, QUICKPAC_NUMBER);
   const checks: Record<string, (result: CarrierResult) => boolean> = {
     history: (result) => (result.events?.length ?? 0) > 0,
     location: (result) => (result.events ?? []).some((event) => Boolean(event.location)),
@@ -536,6 +537,7 @@ describe('Planzer declared capabilities and privacy', () => {
     weight: (result) => result.weight_kg != null,
     dimensions: (result) => Boolean(result.dimensions_text),
     delivered_at: (result) => Boolean(result.delivered_at),
+    delivery_note: (result) => Boolean(result.delivery_note),
     provider_code: (result) => (result.events ?? []).some((event) => Boolean(event.provider_code)),
   };
 
@@ -593,7 +595,7 @@ describe('Planzer declared capabilities and privacy', () => {
   it.each(carrier.capabilities)('declares %s and a fixture proves it', (capability) => {
     const check = checks[capability];
     expect(check, `unknown capability ${capability}`).toBeTypeOf('function');
-    expect([delivered, outForDelivery, atShop].some(check!)).toBe(true);
+    expect([delivered, outForDelivery, atShop, instructed].some(check!)).toBe(true);
   });
 
   it('reads the recipient and who signed, and drops the pickup address, the proof of delivery and another shipment\'s history', () => {

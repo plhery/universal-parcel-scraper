@@ -33,7 +33,9 @@
     "offset_timestamps",
     "destination_country",
     "delivery_tracking_number",
-    "eta"
+    "eta",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.bestfulfillpacket.com/track?number={trackingNumber}",
@@ -47,7 +49,9 @@
       "destination_country",
       "delivery_tracking_number",
       "eta",
-      "eta_window"
+      "eta_window",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -58,7 +62,9 @@
       "destination_country",
       "delivery_tracking_number",
       "eta",
-      "eta_window"
+      "eta_window",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin"

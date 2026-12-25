@@ -29,7 +29,8 @@
     "delivered_at",
     "delivery_partner",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://track.yw56.com.cn/en/querydel?nums={trackingNumber}",

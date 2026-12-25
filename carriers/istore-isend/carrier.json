@@ -46,7 +46,8 @@
       "delivery_partner",
       "customer_reference",
       "progress_rail",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "scraped": [
       "status",

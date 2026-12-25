@@ -26,7 +26,11 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.firstlogistics.co.id/trace/",
@@ -44,19 +48,25 @@
       "weight",
       "pieces",
       "estimated_delivery",
-      "delivery_photo"
+      "delivery_photo",
+      "recipient_address",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "service_name"
+      "service_name",
+      "recipient_address",
+      "receiver_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "sender",
       "recipient",
-      "receiver_name",
       "weight",
       "pieces",
       "estimated_delivery",

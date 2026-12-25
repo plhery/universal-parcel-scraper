@@ -31,7 +31,8 @@
     "history",
     "provider_code",
     "location",
-    "destination_country"
+    "destination_country",
+    "service_name"
   ],
   "portal": {
     "url": "https://skyquickinternational.com/tracking.aspx?cn={trackingNumber}",
@@ -46,7 +47,8 @@
       "destination_country",
       "service_type",
       "signatory",
-      "customer_reference"
+      "customer_reference",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -64,7 +66,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "service_name",
       "delivered_at",
       "offset_timestamps",
       "delivery_tracking_number"

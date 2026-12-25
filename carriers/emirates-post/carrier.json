@@ -48,7 +48,8 @@
       "provider_code",
       "sender_details",
       "recipient_details",
-      "contact_details"
+      "contact_details",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -56,7 +57,8 @@
       "location",
       "provider_code",
       "recipient_details",
-      "sender_details"
+      "sender_details",
+      "sender_name"
     ],
     "discarded": [
       "contact_details",

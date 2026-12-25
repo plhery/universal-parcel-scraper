@@ -62,7 +62,9 @@
       "remarks",
       "delivery_tracking_number",
       "delivery_partner",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
