@@ -54,7 +54,7 @@ function includesAny(value: string, candidates: string[]): boolean {
 
 const REGISTERED: ClassifiedPaackStatus = { status: 'pending', stage: 'registered', description: 'Shipment registered' };
 /** The page's "The order was not received from" the shop, a step of each day the parcel does not reach Paack. */
-const NOT_RECEIVED: ClassifiedPaackStatus = { ...REGISTERED, description: 'Not received from the retailer' };
+const NOT_RECEIVED: ClassifiedPaackStatus = { ...REGISTERED, description: 'Not received from retailer' };
 const ACCEPTED: ClassifiedPaackStatus = { status: 'in_transit', stage: 'accepted', description: 'Shipment accepted' };
 const OUT_FOR_DELIVERY: ClassifiedPaackStatus = {
   status: 'out_for_delivery',

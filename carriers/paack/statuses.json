@@ -777,7 +777,7 @@
       "template": "shipment_info_received"
     },
     {
-      "wording": "Not received from the retailer",
+      "wording": "Not received from retailer",
       "language": "en",
       "stage": "registered",
       "confirmedBy": "bundle",

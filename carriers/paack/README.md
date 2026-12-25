@@ -107,7 +107,7 @@ them, so that shape only suggests Paack as well.
   the day of the round just before it, the round goes on and only its slot was corrected: out for
   delivery. Before any run the parcel stays at the step before it.
 - `notReceivedFromRetailer`, a step of each day the shop does not bring the parcel, reads "Not received from
-  the retailer": the parcel stays registered.
+  retailer", as providers relay it: the parcel stays registered.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
   "Shipment update" with its code and moves nothing. So do `SI014`, `SP016`, `SP031` (beside the first

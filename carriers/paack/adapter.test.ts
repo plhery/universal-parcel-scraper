@@ -273,7 +273,7 @@ describe('Paack status vocabulary', () => {
     for (const stored of ['Shipment registered', 'Livraison reprogrammée']) {
       expect(sameInstantIdentityPolicy.matches?.(scan('failed_attempt', 'Delivery rescheduled'), scan('registered', stored)), stored).toBe(true);
     }
-    expect(sameInstantIdentityPolicy.matches?.(scan('registered', 'Not received from the retailer'), scan('registered', 'Shipment registered'))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches?.(scan('registered', 'Not received from retailer'), scan('registered', 'Shipment registered'))).toBe(true);
     expect(sameInstantIdentityPolicy.matches?.(scan('registered', 'Shipment registered'), scan('failed_attempt', 'Delivery rescheduled'))).toBe(false);
   });
 
@@ -774,7 +774,7 @@ describe('Paack history beside the timeline', () => {
     const result = parsePaackTrackingResponse({ ...failedAttemptRoute([missed, manifested]), eventList: [manifested], activeEvent: manifested }, LABEL_POSTCODE);
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered' });
     expect(result.events).toEqual([
-      { time: missed.timestamp, description: 'Not received from the retailer', stage: 'registered' },
+      { time: missed.timestamp, description: 'Not received from retailer', stage: 'registered' },
       { time: manifested.timestamp, description: 'Shipment registered', stage: 'registered' },
     ]);
   });

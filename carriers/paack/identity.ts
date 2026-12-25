@@ -6,7 +6,7 @@ const words = (description: string) => description.replace(/ \([^()]*\)$/, '').t
 /** The same for a row stored in Paack's own label, as a provider relays it. */
 const storedWords = (description: string) => words(paackScan(description)?.wording ?? description);
 /** A day without the parcel and a delivery day moved were stored as another registration. */
-const ONCE_REGISTERED = new Set(['not received from the retailer', 'delivery rescheduled']);
+const ONCE_REGISTERED = new Set(['not received from retailer', 'delivery rescheduled']);
 /** A wrong address, an unpaid delivery and a corrected slot were stored as "Shipment exception". */
 const ONCE_EXCEPTIONS = new Set(['delivery issue', 'shipment registered', 'delivery rescheduled']);
 
