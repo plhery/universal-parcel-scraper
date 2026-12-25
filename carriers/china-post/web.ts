@@ -6,7 +6,7 @@ import type { TrawlScrapeResponse } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { chinaPostHandover, chinaPostPreviewDestination, chinaPostPreviewPlace, sentAbroad } from './details.js';
 import { chinaClock, chinaPostDescription, PROVIDER } from './parser.js';
-import { chinaPostEnglish, chinaPostStatus } from './status.js';
+import { chinaPostClearance, chinaPostEnglish, chinaPostStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export const CHINA_POST_WEB = 'https://www.ems.com.cn/queryList';
@@ -46,7 +46,7 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
   if (!payload.scans.length) throw new NoHistoryError(PROVIDER, 'China Post returned no guest scans');
   const scans: readonly unknown[] = payload.scans;
   const events: CarrierEvent[] = [];
-  // Each scan's state label, which stages it; the event shows its English.
+  // Each scan's state label, or a finished clearance's, which stages it; the event shows its English.
   const labels: string[] = [];
   let destination: string | undefined;
   for (const scan of [...scans].reverse()) {
@@ -56,11 +56,11 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
       throw new SchemaError(PROVIDER, 'China Post returned an invalid guest scan');
     }
     const date = DateTime.fromISO(scan.time.replace(' ', 'T'), { zone: 'UTC' });
-    const description = chinaPostDescription('', scan.state);
+    const [text, city, receiver] = [scan.text, scan.city, scan.receiver].map(value => typeof value === 'string' ? value.trim() : '') as [string, string, string];
+    const description = chinaPostClearance(scan.code, text) ?? chinaPostDescription('', scan.state);
     if (!date.isValid || !description) throw new SchemaError(PROVIDER, 'China Post returned an unreadable guest scan');
     const stage = chinaPostStatus(scan.code, description)?.stage;
     labels.push(description);
-    const [text, city, receiver] = [scan.text, scan.city, scan.receiver].map(value => typeof value === 'string' ? value.trim() : '') as [string, string, string];
     const location = chinaPostPreviewPlace(city, text, stage === 'delivered' || stage === 'out_for_delivery');
     destination ??= chinaPostPreviewDestination(receiver);
     // The preview dates the destination post's scans on China's clock too: on its own,

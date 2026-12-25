@@ -1395,6 +1395,16 @@ describe('same-instant identity policies', () => {
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
   });
 
+  it('lets a China Post clearance that is over take over the row stored as in clearance, by place and code', () => {
+    const policy = sameInstantIdentityPolicy('china-post', { supportsScanMatching: true });
+    const stored = { stage: 'customs', description: 'In customs clearance', location: 'SHENZHEN', providerCode: 'O_046' };
+    const incoming = { ...stored, stage: 'in_transit', description: 'Export customs clearance completed' };
+    expect(policy?.matches?.(incoming, stored)).toBe(true);
+    for (const different of [{ ...stored, location: 'GUANGZHOU' }, { ...stored, providerCode: 'O_043' }, { ...stored, description: 'In transit' }]) {
+      expect(policy?.matches?.(incoming, different)).toBe(false);
+    }
+  });
+
   it('lets a ZTO International scan read on Shanghai’s clock take over the row stored on another zone, by wall clock, place, wording and code', () => {
     expect(sameInstantIdentityPolicy('zto-international')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('zto-international', { supportsScanMatching: true });

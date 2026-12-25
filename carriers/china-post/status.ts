@@ -64,6 +64,8 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   EXB: CUSTOMS,
   // Export customs released the item; like other carriers' releases, transit resumes.
   EXC: IN_TRANSIT,
+  // The web preview's scan of the same, whose state label still reads 清关中.
+  O_046: IN_TRANSIT,
   '462': OUT_FOR_DELIVERY,
   '702': OUT_FOR_DELIVERY,
   '463': DELIVERED,
@@ -87,6 +89,9 @@ const STATES: Readonly<Record<string, ClassifiedStatus>> = {
   '出口清关': CUSTOMS,
   '进口清关': CUSTOMS,
   '预报关中': CUSTOMS,
+  // The end of a clearance, which the web preview gives in the scan's text alone (`chinaPostClearance`).
+  '出口清关完成': IN_TRANSIT,
+  '目的国清关完成': IN_TRANSIT,
   '派送中': OUT_FOR_DELIVERY,
   '正在安排派送': OUT_FOR_DELIVERY,
   '等待客户网点取件': { status: 'in_transit', stage: 'ready_for_pickup' },
@@ -109,6 +114,17 @@ export function chinaPostCodeStatus(code: string): ClassifiedStatus | undefined 
 export function chinaPostStateStatus(label: string): ClassifiedStatus | undefined {
   const key = label.trim();
   return Object.hasOwn(STATES, key) ? STATES[key] : undefined;
+}
+
+// The clause of a web preview's text that says a clearance is over: "SHENZHEN，出口清关完成【SHENZHEN】".
+const CLEARED = /(?:^|，)(出口清关完成|目的国清关完成)(?=【|$)/u;
+
+/**
+ * The label of a clearance the web preview says is over, under a state label that still reads 清关中: by the scan's
+ * text, or by the export clearance's own code where the preview gives no text. Undefined for any other scan.
+ */
+export function chinaPostClearance(code: string, text: string): string | undefined {
+  return CLEARED.exec(text.trim())?.[1] ?? (code === 'O_046' ? '出口清关完成' : undefined);
 }
 
 /** Whether a scan's state label, read where the map does not have its code, says the item is on its way back to its sender. */

@@ -196,6 +196,8 @@ courier, a signer or an unrecognised bracketed value: a return to sender (711) r
 shown as "Returned". A country alone in front ("波兰，到达口岸") gives way to the clause behind it, and
 a text of two clauses the label table holds whole stays whole. A text naming a courier, a signer or a hotline is kept whole as the event's
 `original_description`. The preview gives every scan's text, kept the same way.
+A preview scan shows its state label, except a finished clearance (出口清关完成, 目的国清关完成): its label still
+reads 清关中, so its text, or the export one's code, says that the item goes on.
 [details.ts](details.ts) reads more from the texts:
 
 - who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…");
