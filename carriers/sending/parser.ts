@@ -22,6 +22,8 @@ const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const PHASE = /\bvar estado = "([A-Z]{2,8})";/g;
 /** What the recipient asked on Sending's site, in its fixed wording: "Indicacion web - entrega en vecino". */
 const INSTRUCTION = /^indicaci[oó]n web - (entrega .{2,60})$/i;
+/** The recipient's postcode by the country it is in; Sending delivers in these three alone. */
+const POSTCODES: readonly (readonly [string, RegExp])[] = [['ES', /^\d{5}$/], ['PT', /^\d{4}(?:-?\d{3})?$/], ['AD', /^AD-?\d{3}$/i]];
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 /** Stages a parcel has before it moves; a collection after any other stage is a branch receiving it. */
@@ -116,8 +118,8 @@ export function parseSending(html: string, raw: string): CarrierResult {
     if (!CLOCK.test(clock)) throw new SchemaError(PROVIDER, 'Sending returned an invalid scan time');
     if (!description) throw new SchemaError(PROVIDER, 'Sending returned a scan without wording');
 
-    // The branch's town; its number in brackets is left out.
-    const location = ownText(info.children('h2'), 'em', 80);
+    // The branch's town; its number in brackets is left out, as is the country's code before one in Portugal ("Pt-santarem").
+    const location = ownText(info.children('h2'), 'em', 80).replace(/^PT-(\p{L})/iu, (_, first: string) => first.toLocaleUpperCase('es-ES'));
     // Some scans carry the day alone, written as midnight.
     events.push({ local_time: clock === '00:00' ? day : `${day}T${clock}:00`, description, ...(location ? { location } : {}) });
   }
@@ -164,6 +166,7 @@ export function parseSending(html: string, raw: string): CarrierResult {
     ? events.find(event => isDeliveryReceipt(event) && event.local_time! >= round.slice(0, event.local_time!.length)) : undefined;
   const signedBy = receipt ? sendingReceiver(receipt.description!) : '';
   const address = recipientTown($);
+  const destination = POSTCODES.find(([, shape]) => shape.test(address.split(' ')[0]!))?.[0];
   const instruction = events.map(event => INSTRUCTION.exec(event.description!)?.[1]).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -176,6 +179,7 @@ export function parseSending(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(instruction ? { delivery_note: instruction } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

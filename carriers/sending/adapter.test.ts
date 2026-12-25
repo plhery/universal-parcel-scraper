@@ -55,7 +55,7 @@ describe('Sending tracking adapter', () => {
     const result = normalizeCarrierResult(parseSending(delivered, DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'El envio ha sido entregado', last_update: null, last_update_local: '2026-09-14T14:00:00', expected_delivery: null,
-      signed_by: 'papelería ejemplo', receiver_address: '99999 Aldea Privada' });
+      signed_by: 'papelería ejemplo', receiver_address: '99999 Aldea Privada', destination_country: 'ES' });
     expect(result.provider_code).toBeUndefined();
     expect(result.events?.map(event => [event.local_time, event.description, event.location, event.stage, event.stage_source])).toEqual([
       ['2026-09-14T14:00:00', 'El envio ha sido entregado', 'Villaejemplo', 'delivered', 'carrier_map'],
@@ -105,6 +105,16 @@ describe('Sending tracking adapter', () => {
     // The sender's reference and the delivery options are not kept.
     expect(JSON.stringify(result)).not.toMatch(/REF0000001|Vecino|Corregir|00001/);
     expect(result.receiver_address).toBe('99998 Caserio Privado');
+  });
+
+  it('tells Portugal and Andorra from Spain by the recipient\'s postcode, and names a branch in Portugal without its country\'s code', () => {
+    const bound = (postcode: string) => parseSending(edit($ => $('#info .content h2').eq(3).find('span').first().text(postcode)), DELIVERED);
+    expect(bound('0000')).toMatchObject({ receiver_address: '0000 Aldea Privada', destination_country: 'PT' });
+    expect(bound('0000000').destination_country).toBe('PT');
+    expect(bound('AD000').destination_country).toBe('AD');
+    expect(bound('000')).not.toHaveProperty('destination_country');
+    const branch = parseSending(edit($ => $('#tracking td.info h2').first().html('Pt-ejemplo <em>(900)</em>')), DELIVERED);
+    expect(branch.events?.[0]?.location).toBe('Ejemplo');
   });
 
   it('names what the recipient asked for the delivery on the web, to them alone', () => {
