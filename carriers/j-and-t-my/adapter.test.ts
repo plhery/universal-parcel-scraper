@@ -4,6 +4,8 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { CARRIERS } from '../../core/catalog/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { dateLocalClocks } from '../../places/clocks.js';
+import { placesForEvents } from '../../places/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JAndTMyTracker, JT_MY_LOOKUP, jtMyPageUrl } from './adapter.js';
 import { normalizeJtMyNumber, parseJtMy } from './parser.js';
@@ -56,21 +58,31 @@ describe('J&T Express Malaysia numbers', () => {
 
 describe('J&T Express Malaysia replies', () => {
   it('reads the scans newest first with their sites on Malaysia’s clock, and the courier of the round', () => {
-    const map = { stage_source: 'carrier_map' }, gateway = 'Transit Center SHAHALAM GATEWAY', depot = 'Drop Point PCP TMN ORKID 2 475', origin = 'Drop Point KUL4584';
+    const map = { stage_source: 'carrier_map', time_zone: 'Asia/Kuala_Lumpur', time_zone_basis: 'carrier' }, gateway = 'Transit Center SHAHALAM GATEWAY', depot = 'Drop Point PCP TMN ORKID 2 475', origin = 'Drop Point KUL4584';
     expect(parseJtMy(text('delivered.html'), NUMBER)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Package is received by customer',
-      last_update: null, last_update_local: '2026-11-13T09:31:00', expected_delivery: null, courier_name: 'SYNTHETIC COURIER', timezone: 'Asia/Kuala_Lumpur',
+      last_update: '2026-11-13T09:31:00+08:00', last_update_local: '2026-11-13T09:31:00', expected_delivery: null, courier_name: 'SYNTHETIC COURIER', timezone: 'Asia/Kuala_Lumpur',
       events: [
-        { local_time: '2026-11-13T09:31:00', description: 'Package is received by customer', location: depot, stage: 'delivered', ...map },
-        { local_time: '2026-11-13T08:28:00', description: 'The package is out for delivery', location: depot, stage: 'out_for_delivery', ...map },
-        { local_time: '2026-11-13T04:11:00', description: `Package is arrived to ${depot}`, location: depot, stage: 'in_transit', ...map },
-        { local_time: '2026-11-13T02:31:00', description: `Package is departing from ${gateway}`, location: gateway, stage: 'in_transit', ...map },
-        { local_time: '2026-11-13T02:11:00', description: `Package is arrived to ${gateway}`, location: gateway, stage: 'in_transit', ...map },
-        { local_time: '2026-11-13T00:17:00', description: `Package is arrived to ${gateway}`, location: gateway, stage: 'in_transit', ...map },
-        { local_time: '2026-11-12T19:11:00', description: `Package is departing from ${origin}`, location: origin, stage: 'in_transit', ...map },
-        { local_time: '2026-11-12T16:21:00', description: 'Package is received by J&T', location: origin, stage: 'accepted', ...map },
+        { time: '2026-11-13T09:31:00+08:00', local_time: '2026-11-13T09:31:00', description: 'Package is received by customer', location: depot, stage: 'delivered', ...map },
+        { time: '2026-11-13T08:28:00+08:00', local_time: '2026-11-13T08:28:00', description: 'The package is out for delivery', location: depot, stage: 'out_for_delivery', ...map },
+        { time: '2026-11-13T04:11:00+08:00', local_time: '2026-11-13T04:11:00', description: `Package is arrived to ${depot}`, location: depot, stage: 'in_transit', ...map },
+        { time: '2026-11-13T02:31:00+08:00', local_time: '2026-11-13T02:31:00', description: `Package is departing from ${gateway}`, location: gateway, stage: 'in_transit', ...map },
+        { time: '2026-11-13T02:11:00+08:00', local_time: '2026-11-13T02:11:00', description: `Package is arrived to ${gateway}`, location: gateway, stage: 'in_transit', ...map },
+        { time: '2026-11-13T00:17:00+08:00', local_time: '2026-11-13T00:17:00', description: `Package is arrived to ${gateway}`, location: gateway, stage: 'in_transit', ...map },
+        { time: '2026-11-12T19:11:00+08:00', local_time: '2026-11-12T19:11:00', description: `Package is departing from ${origin}`, location: origin, stage: 'in_transit', ...map },
+        { time: '2026-11-12T16:21:00+08:00', local_time: '2026-11-12T16:21:00', description: 'Package is received by J&T', location: origin, stage: 'accepted', ...map },
       ],
     });
+  });
+
+  it('keeps a scan at Penang’s gateway in Malaysia, on its clock', () => {
+    const gateway = 'Transit Center PEN GATEWAY';
+    const dated = dateLocalClocks('j-and-t-my', parseJtMy(reply([['2026-03-06, Friday', [
+      ['01:10 PM', 'Arrival', '(Drop Point PEN001)', 'Package is arrived to 【Drop Point PEN001】'],
+      ['06:05 AM', 'Arrival | GW', `(${gateway})`, `Package is arrived to 【${gateway}】`]]]]), WANTED));
+    expect(dated.events!.map((event) => event.time)).toEqual(['2026-03-06T13:10:00+08:00', '2026-03-06T06:05:00+08:00']);
+    expect(placesForEvents(dated.events!.map((event) => event.location), { carriers: ['j-and-t-my'] })).toMatchObject([null, { country: 'MY', name: 'Penang' }]);
+    expect(placesForEvents(['Transit Center SHAHALAM GATEWAY'], { carriers: ['j-and-t-my'] })).toMatchObject([{ country: 'MY', name: 'Shah Alam' }]);
   });
 
   it('keeps one of a gateway’s repeated scans, and a phone only when it is whole', () => {
@@ -113,6 +125,9 @@ describe('J&T Express Malaysia replies', () => {
     expect(statusMap.stage(null, 'Package is arrived to Drop Point SYN001')).toBe('in_transit');
     expect(statusMap.stage(null, 'The package is out for delivery by 【Synthetic Person : ******0017】')).toBe('out_for_delivery');
     expect(statusMap.stage(null, 'Synthetic sentence')).toBeUndefined();
+    // A hold's reason decides its stage.
+    expect(statusMap.stage(null, 'Package is being hold,reason is Bungkusan Salah Diagih')).toBe('in_transit');
+    expect(statusMap.stage(null, 'Package is being hold,reason is Synthetic')).toBeUndefined();
   });
 });
 

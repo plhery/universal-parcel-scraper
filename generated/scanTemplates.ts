@@ -3759,6 +3759,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "j-and-t-my": {
     wordings: {
+      "package is being hold,reason is bungkusan salah diagih": ["rerouted","en"],
       "package is received by customer": ["delivered_to_recipient","en"],
       "package is received by j&t": ["received_by_carrier","en"],
       "the package is out for delivery": ["out_for_delivery","en"],
@@ -10155,6 +10156,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "package in transit to destination country": ["to_destination_country","en"],
   "package information received": ["shipment_info_received","en"],
   "package is arrived to【】": ["arrived_facility","en"],
+  "package is being hold,reason is bungkusan salah diagih": ["rerouted","en"],
   "package is being transferred locally": ["on_the_way","en"],
   "package is damaged": ["damaged","en"],
   "package is damaged (damaged)": ["damaged","en"],

@@ -37,6 +37,8 @@
   { "country": "PE", "carriers": ["serpost"], "names": ["Tomas Valle"], "town": "Lima", "latitude": -12.008, "longitude": -77.059, "source": "https://www.openstreetmap.org/way/330425206" },
   { "country": "ES", "names": ["San Juan de Mozarrifar"], "town": "San Juan de Mozarrifar", "latitude": 41.717, "longitude": -0.842, "source": "https://www.openstreetmap.org/node/1455834169" },
   { "country": "AR", "carriers": ["oca"], "names": ["CENTRO DE OPERACIONES BS AS"], "town": "Buenos Aires", "latitude": -34.613, "longitude": -58.377, "source": "https://www.openstreetmap.org/relation/1224652" },
+  { "country": "MY", "carriers": ["j-and-t-my"], "names": ["Transit Center PEN GATEWAY", "PEN GATEWAY"], "town": "Penang", "latitude": 5.407, "longitude": 100.256, "source": "https://www.openstreetmap.org/relation/4445131" },
+  { "country": "MY", "carriers": ["j-and-t-my"], "names": ["Transit Center SHAHALAM GATEWAY", "SHAHALAM GATEWAY"], "town": "Shah Alam", "latitude": 3.074, "longitude": 101.519, "source": "https://www.openstreetmap.org/relation/8347577" },
   { "country": "MY", "names": ["Jenjarom"], "town": "Jenjarom", "latitude": 2.877, "longitude": 101.499, "source": "https://www.openstreetmap.org/node/4881064921" },
   { "country": "LU", "carriers": ["post-luxembourg"], "names": ["Belval Plaza"], "town": "Esch-sur-Alzette", "site": "Belval Plaza", "latitude": 49.502, "longitude": 5.947, "source": "https://www.openstreetmap.org/node/527969262" },
   { "country": "TH", "names": ["BKK"], "town": "Bangkok", "airport": "BKK" },
