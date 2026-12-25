@@ -371,5 +371,20 @@
   { "country": "GB", "names": ["Coombs Wood"], "town": "Halesowen", "site": "Coombs Wood", "latitude": 52.468, "longitude": -2.044, "source": "https://www.openstreetmap.org/node/8357399733" },
   { "country": "SE", "names": ["Jaerfaella"], "town": "Järfälla", "latitude": 59.42, "longitude": 17.829, "source": "https://www.openstreetmap.org/relation/398022" },
   { "country": "PL", "names": ["Pruszcz Gd."], "town": "Pruszcz Gdański", "latitude": 54.261, "longitude": 18.646, "source": "https://www.openstreetmap.org/relation/3174473" },
-  { "country": "US", "names": ["LAR"], "carriers": ["jiayou"], "zone": "America/Los_Angeles", "source": "https://www.geonames.org/6252001" }
+  { "country": "US", "names": ["LAR"], "carriers": ["jiayou"], "zone": "America/Los_Angeles", "source": "https://www.geonames.org/6252001" },
+  { "country": "DE", "carriers": ["gls-de", "gls-at", "gls-ch", "gls-cz", "gls-es", "gls-fr", "gls-hu", "gls-it", "gls-nl", "gls-pl", "gls-ro", "gls-si", "gls-sk"], "names": ["Neuenstein"], "town": "Neuenstein", "latitude": 50.91, "longitude": 9.584, "source": "https://www.openstreetmap.org/way/75125127" },
+  { "country": "DE", "carriers": ["gls-de", "gls-at", "gls-ch", "gls-cz", "gls-es", "gls-fr", "gls-hu", "gls-it", "gls-nl", "gls-pl", "gls-ro", "gls-si", "gls-sk", "dpd-de", "dpd"], "names": ["Hermsdorf"], "town": "Hermsdorf", "latitude": 50.891, "longitude": 11.873, "source": "https://www.openstreetmap.org/way/1331899357" },
+  { "country": "DE", "carriers": ["dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost"], "names": ["Mörsdorf"], "town": "Mörsdorf", "latitude": 50.872, "longitude": 11.801, "source": "https://www.openstreetmap.org/relation/2778391" },
+  { "country": "PL", "carriers": ["dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost"], "names": ["Dobra"], "town": "Dobra", "latitude": 51.867, "longitude": 19.56, "source": "https://www.openstreetmap.org/relation/12141059" },
+  { "country": "PL", "carriers": ["inpost"], "names": ["Zakrzów"], "town": "Zakrzów", "latitude": 50.011, "longitude": 20.146, "source": "https://www.openstreetmap.org/relation/3331732" },
+  { "country": "IT", "carriers": ["brt", "dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost", "shouwu"], "names": ["Rivalta"], "town": "Rivalta di Torino", "latitude": 45.034, "longitude": 7.518, "source": "https://www.openstreetmap.org/relation/43959" },
+  { "country": "GB", "admin1": "ENG", "main": true, "names": ["Newcastle"], "town": "Newcastle upon Tyne", "latitude": 54.974, "longitude": -1.613, "source": "https://www.openstreetmap.org/relation/142282" },
+  { "country": "DE", "admin1": "14", "main": true, "names": ["Halle"], "town": "Halle (Saale)", "latitude": 51.482, "longitude": 11.971, "source": "https://www.openstreetmap.org/relation/62638" },
+  { "country": "DE", "admin1": "11", "main": true, "names": ["Bernau", "Bernau OT Schönow"], "town": "Bernau bei Berlin", "latitude": 52.679, "longitude": 13.588, "source": "https://www.openstreetmap.org/relation/1318337" },
+  { "country": "DE", "names": ["Lauf a d Pegnitz"], "town": "Lauf an der Pegnitz", "latitude": 49.512, "longitude": 11.281, "source": "https://www.openstreetmap.org/node/240035687" },
+  { "country": "DE", "carriers": ["dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost"], "names": ["Neufahrn"], "town": "Neufahrn bei Freising", "latitude": 48.313, "longitude": 11.664, "source": "https://www.openstreetmap.org/node/8307099896" },
+  { "country": "RO", "names": ["Rosiori de Vede"], "town": "Roșiorii de Vede", "latitude": 44.108, "longitude": 24.995, "source": "https://www.openstreetmap.org/node/140157011" },
+  { "country": "MX", "admin1": "09", "main": true, "names": ["Benito Juárez"], "town": "Benito Juárez", "latitude": 19.372, "longitude": -99.158, "source": "https://www.openstreetmap.org/relation/5605589" },
+  { "country": "MX", "admin1": "15", "carriers": ["j-and-t-mx"], "names": ["La Paz"], "town": "La Paz", "latitude": 19.364, "longitude": -98.946, "source": "https://www.openstreetmap.org/relation/5605964" },
+  { "country": "US", "carriers": ["dhlink"], "names": ["York, US"], "town": "New York", "latitude": 40.714, "longitude": -74.006, "source": "https://www.geonames.org/5128581" }
 ]

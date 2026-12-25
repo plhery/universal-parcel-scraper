@@ -486,6 +486,9 @@ describe('locatePlace', () => {
     expect(place('LAX,LAX,US')).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('CVG Warehouse', ['US'])).toMatchObject({ country: 'US', site: 'Cincinnati Northern Kentucky International Airport' });
     expect(place('ATL HUB 30300', ['US'])).toMatchObject({ country: 'US', name: 'Atlanta' });
+    // After the code of the gateway that sends it there.
+    expect(place('EWR_BOS Warehouse', ['US'])).toMatchObject({ country: 'US', name: 'Boston' });
+    expect(place('LA_SFO Warehouse', ['US'])).toMatchObject({ country: 'US', site: 'San Francisco International Airport' });
     // O'Hare, not Ord in Nebraska.
     expect(place('ORD HUB', ['US'])).toMatchObject({ country: 'US', name: 'Chicago', site: "Chicago O'Hare International Airport" });
     // Not an airport abroad: Skroutz's Greek "SLM HUB" is not at Salamanca.
@@ -812,6 +815,27 @@ describe('locatePlace', () => {
     expectPlace('义乌转运中心', { country: 'CN', name: 'Yiwu', latitude: 29.31, longitude: 120.08 });
   });
 
+  it('places the town a depot or a large namesake is in, not a smaller one that has the name whole', () => {
+    for (const [location, carriers, latitude, longitude] of [
+      // GLS's central hub in Hesse, and its hub and DPD's by the Hermsdorfer Kreuz in Thuringia; the towns are elsewhere.
+      ['Germany Neuenstein', ['gls-de'], 50.9, 9.6], ['Neuenstein, Germany', ['dhl'], 49.2, 9.6], ['Germany Hermsdorf', ['gls-de'], 50.9, 11.9],
+      ['Mörsdorf, DE', ['dpd-de'], 50.9, 11.8], ['Dobra - PL (depot 1300)', ['dpd-pl'], 51.9, 19.6], ['ZAKRZÓW (PL)', ['inpost'], 50, 20.1],
+      ['Rivalta (TO), IT', ['brt'], 45, 7.5], ['Neufahrn, DE', ['dpd-de'], 48.3, 11.7],
+      // The city, on any carrier's parcel.
+      ['Newcastle (GB)', [], 55, -1.6], ['Halle, Germany', [], 51.5, 12], ['Germany Bernau OT Schönow', [], 52.7, 13.6],
+      ['Lauf a d Pegnitz, Germany', [], 49.5, 11.3], ['Rosiori de Vede, Romania', [], 44.1, 25],
+      ['Benito Juárez, Ciudad de México', [], 19.4, -99.2], ['Benito Juárez, Mexico', [], 19.4, -99.2],
+    ] as const) {
+      const found = locatePlace(location, { carriers: [...carriers] });
+      expect(found, location).toMatchObject({ precision: 'city', latitude: expect.closeTo(latitude, 0), longitude: expect.closeTo(longitude, 0) });
+      expect(Math.hypot(found!.latitude - latitude, found!.longitude - longitude), location).toBeLessThan(0.15);
+    }
+    // The state written after it is another one's.
+    expect(place('Benito Juárez, Zacatecas')?.latitude ?? 22.8).toBeGreaterThan(21);
+    // A word of the country's name is no town: not in United, Pennsylvania.
+    expect(place('United States, Montana, 59000')?.name).not.toBe('United');
+  });
+
   it("places a carrier's hub before a city of its name, on that carrier's parcels", () => {
     // SPX's sorting centre in Shiyan, Shenzhen, not the city of Shiyan in Hubei.
     expect(locatePlace('ShiYan', { carriers: ['spx-br'] })).toMatchObject({ country: 'CN', latitude: 22.686, longitude: 113.932 });
@@ -1085,6 +1109,20 @@ describe('locatePlace', () => {
     for (const location of ['60600,60600', '60600,60601']) expect(place(location), location).toBeNull();
     // An area shared by many towns, or a military one, is none of them.
     for (const location of ['ZIP Code 90200', 'ZIP Code 09000', 'ZIP Code 1234']) expect(place(location), location).toBeNull();
+  });
+
+  it('takes no namesake far from the postcode the text ends with', () => {
+    // Not Hill, by Bristol, nor Street, in Somerset, nor the Newport in Wales.
+    expect(place('Example Hill Post Office, PO14 1AA', ['GB'])).toMatchObject({ country: 'GB', name: 'Fareham' });
+    expect(place('Example Street Post Office, L1 1AA', ['GB'])).toMatchObject({ country: 'GB', name: 'Liverpool' });
+    expect(place('Newport Post Office, TF10 7AA', ['GB'])).toMatchObject({ country: 'GB', latitude: expect.closeTo(52.8, 0) });
+    // An Indian PIN does the same: Kolkata's, not Salem in Tamil Nadu, nor one abroad.
+    expect(place('Salem SO 700001', ['IN'])).toMatchObject({ country: 'IN', latitude: expect.closeTo(22.6, 0), longitude: expect.closeTo(88.4, 0) });
+    expect(place('Salem SO 636001', ['IN'])).toMatchObject({ country: 'IN', name: 'Salem' });
+    expect(place('Shenzhen 518000', ['IN'])).toMatchObject({ country: 'CN' });
+    // The town by the postcode stays.
+    expect(place('Newcastle, NE1 1AA', ['GB'])).toMatchObject({ country: 'GB', latitude: expect.closeTo(55, 0) });
+    expect(place('Newcastle, BT33 0AA', ['GB'])).toMatchObject({ country: 'GB', latitude: expect.closeTo(54.2, 0) });
   });
 
   it('places a delivery given by its postcode alone, with its country or not', () => {
@@ -1593,6 +1631,35 @@ describe('placesForEvents', () => {
     // A town whose state or postcode the text writes is in that state, whatever the clock.
     expect(towns(['Omaha, USA', 'Boston, USA', 'HOUSTON, TX 77002'], ['-05:00', '-04:00', '-04:00'])?.[2]).toEqual(['America/Chicago', -95]);
     expect(towns(['TORONTO, ON', 'VANCOUVER, BC', 'RICHMOND, BC'], ['-04:00', '-07:00', '-04:00'])?.[2]).toEqual(['America/Vancouver', -123]);
+  });
+
+  it("reads a town in a shop's name only near the towns around it", () => {
+    expect(route(['Milano', 'STAZIONE DI SERVIZIO TAMOIL'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', null]);
+    expect(route(['Milano', 'BAR VITERBO'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', null]);
+    expect(route(['High Street (12) Post Office', 'Heathrow'], { carriers: ['royal-mail'], destinationCountry: 'GB' })).toEqual([null, 'Heathrow, GB']);
+    // By the town the parcel came from, and the town alone.
+    expect(route(['Milano', 'EDICOLA MONZA CENTRO'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', 'Monza, IT']);
+    expect(route(['Milano', 'Viterbo, IT'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', 'Viterbo, IT']);
+  });
+
+  it('gives a lone notice filed in a far country, between scans of another, no place', () => {
+    const scans = (list: [string, string, string][], destinationCountry: string | null = null) => route(list.map(([location]) => location), {
+      stages: list.map(([, stage]) => stage), times: list.map(([, , time]) => `2026-01-${time}:00Z`), carriers: ['shouwu'], destinationCountry });
+    // Import customs opened in Chicago while the parcel waits in China, and a label made in Berlin.
+    expect(scans([['Shenzhen', 'in_transit', '05T08:00'], ['Chicago, IL', 'customs', '05T20:00'], ['Shenzhen', 'in_transit', '06T03:00'], ['Chicago, IL', 'in_transit', '10T03:00']]))
+      .toEqual(['Shenzhen, CN', null, 'Shenzhen, CN', 'Chicago, US']);
+    expect(scans([['Shenzhen', 'in_transit', '05T08:00'], ['Berlin', 'in_transit', '05T13:00'], ['Shenzhen', 'in_transit', '06T10:00']], 'DE'))
+      .toEqual(['Shenzhen, CN', null, 'Shenzhen, CN']);
+    // A departure from the country it left, told after it landed and moved on.
+    expect(scans([['Miami, FL, US', 'in_transit', '05T08:00'], ['São Paulo, Brazil', 'in_transit', '07T08:00'], ['Campinas, Brazil', 'in_transit', '08T08:00'],
+      ['Miami, FL, US', 'in_transit', '08T10:00'], ['Campinas, Brazil', 'in_transit', '09T08:00']]).map((found) => found?.slice(-2))).toEqual(['US', 'BR', 'BR', undefined, 'BR']);
+    // The export customs of the country it left, on a parcel that has arrived.
+    expect(scans([['Shenzhen', 'in_transit', '05T08:00'], ['Chicago, IL', 'in_transit', '08T08:00'], ['Shenzhen', 'customs', '08T20:00']], 'US'))
+      .toEqual(['Shenzhen, CN', 'Chicago, US', null]);
+    // A courier has the parcel; a country it neither goes to nor comes from is a hub on the way; so are two scans there.
+    expect(scans([['Shenzhen', 'in_transit', '05T08:00'], ['Berlin', 'out_for_delivery', '06T13:00'], ['Shenzhen', 'in_transit', '08T07:00']], 'DE')[1]).toBe('Berlin, DE');
+    expect(scans([['Shenzhen', 'in_transit', '05T08:00'], ['Seoul', 'in_transit', '06T13:00'], ['Shenzhen', 'in_transit', '08T07:00']], 'US')[1]).toBe('Seoul, KR');
+    expect(scans([['Shenzhen', 'in_transit', '05T08:00'], ['Berlin', 'in_transit', '06T13:00'], ['Berlin', 'in_transit', '06T19:00'], ['Shenzhen', 'in_transit', '08T10:00']], 'DE')[1]).toBe('Berlin, DE');
   });
 
   it('gives paperwork filed away from the parcel no place', () => {

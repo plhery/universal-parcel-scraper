@@ -56,6 +56,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   town abroad it matches, in a country no other scan, the destination or the carriers put the
   parcel in, below 500,000 people: "Forest Road Post Office" is not in Forest, Belgium. Another scan of the same
   name confirms nothing: "BOUTIQUE CANDIE", a Belgian shop, is not in Candia however often the parcel is scanned there.
+  A shop that takes parcels has no town of its own in its name: a "BAR VITERBO" and a "High Street Post
+  Office" are in Viterbo or Street only when the town scanned before or after
+  them, which is no shop, lies within 100 km. A state, a province or a postcode in the text is enough too.
 - A country after the last dash is taken off, as DHL Express prints it ("BENIN CITY -
   NIGERIA", "AMSTERDAM - NETHERLANDS, THE"). Georgia stays: it is also a US state. After a comma it
   is the state on a parcel in the United States and not in Georgia ("Norcross, Georgia").
@@ -240,7 +243,7 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   Parcel Hub" is not in Cameroon. Nor is such a word in a region's name a town:
   "Noord-Holland" is not Amsterdam's quarter Noord.
 - A town nothing confirms needs 15,000 people. Otherwise the scan gets no place: a wrong
-  dot is worse than none. Postcodes only confirm a name, never stand in for one. A name a
+  dot is worse than none. Outside the United Kingdom and India, postcodes only confirm a name, never stand in for one. A name a
   division's word follows ("Houjie District") is no town GeoNames counts no people in.
 - A town only its name places, in a country nothing else puts the parcel in, is a namesake
   when it is far from the other scans: more than 6,000 km off the way between the scans
@@ -264,6 +267,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   town ("SW1A 1AA", "Example Post Office, SW1A 1AA"), is at the postcode's district, the part before the
   space, from `gb-postcodes.json`, under the name of the district's town. A US ZIP Code before its
   country ("60600, US") is read like USPS's.
+- A town more than 100 km from the British postcode or the Indian PIN code that ends the text is a namesake:
+  "Example Hill Post Office, PO14 1AA" is by Fareham, not in Hill, by Bristol, and "Salem SO 700001" in Kolkata.
 - Text that names only a country gets that country, marked `country`, so the map shades
   the country instead of pinning a town. A DHL operation followed only by a country name
   also places that country; the carrier's name alone supplies no country. A country name
@@ -323,6 +328,17 @@ another country, between two of one town within three days, when the parcel reac
 parcel flies out, back and out again. A lone scan that names only such a country, or the destination's, between two
 of one other country less than a week apart, is a notice too: Canada's customs approves the data of a parcel that
 is still in China.
+
+With a town or without one, a lone scan is a notice as well between two of one other country more than 1,000 km from there, less
+than three days apart (a week beyond 3,000 km):
+
+- the parcel comes to its country later, or ends there and the scan isn't the courier's: import customs opened in
+  Chicago while the parcel waits in Shenzhen, or DHL's announcement in Berlin;
+- it is the country the parcel left, which has since moved on in the other one or been there for three days: a
+  provider's copy of the departure from Miami, after the scans in São Paulo and Campinas.
+
+A clearance is away between two handling scans of one other country that far and less than a week apart, and in a
+country the parcel had left once it has reached its destination.
 
 The gazetteer loads once per process, from the packaged asset. `preloadPlaces()` loads it
 ahead of the first lookup. Results are cached in memory; consumers decide whether to
@@ -416,7 +432,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   ("MUC(DE-POST), DE"), nor does the code written twice, for the airport and its city ("LAX,LAX,US").
 - A code and the word hub or warehouse ("LAX HUB", "EWR-HUB", "ATL Warehouse 30300", with the site's ZIP Code), as lines from
   China name their US gateways, is that airport when the parcel is known to be in the airport's country, before any town with
-  its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). Elsewhere it places nothing:
+  its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). So is the second code of "EWR_BOS Warehouse", which follows
+  the gateway's. Elsewhere it places nothing:
   Skroutz's Greek "SLM HUB" is not at Salamanca.
 - An airport's code between its country's and the word gateway ("US ORD gateway"), as GLS's line
   from the United States names where it leaves, is that airport on any parcel.
@@ -450,7 +467,7 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
 - A station named by an airport's code and a number, as iMile names its Italian ones ("BLQ
   01"), is in that airport's town, when the parcel is in the airport's country. Elsewhere the
   code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan). Nor does
-  a depot code of J&T Express Germany's ("C.BAY018", Bavaria's).
+  a depot code of J&T Express Germany's ("C.BAY018" or "BAY018", Bavaria's).
 - `hubs.json` lists hubs named after a place that is not their town ("ROISSY" is the
   Charles de Gaulle airport, not Roissy-en-Brie), with the town and airport they stand for,
   and hubs the gazetteer cannot place by name, with their point and its source: in a village
@@ -483,7 +500,10 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network. Where that country keeps
   several clocks, `zone` holds the site's.
   A hub with a state (`admin1`) counts where the text writes that state, or no other town has the
-  name: "Vernon, CA" is by Los Angeles, "Vernon, TX" the town in Texas.
+  name: "Vernon, CA" is by Los Angeles, "Vernon, TX" the town in Texas. With `main` too, it is the town the name means
+  when the text writes no other state: "Newcastle" is Newcastle upon Tyne, not Newcastle in County Down, which has the name whole.
+  Depots can also be named after a village that shares its name with a town elsewhere: GLS's central hub "Neuenstein" is in
+  Hesse, and "Hermsdorf", GLS's and DPD's, by the motorway junction in Thuringia, not in Berlin.
 - A province written with the word ("Guangdong Province") holds the town beside it: a town of the name
   in another province is not the place.
 - "Nagar" ends the name of a quarter in India: "Anna Nagar" and "A B Nagar" are not in the town of Nagar. Nor does a

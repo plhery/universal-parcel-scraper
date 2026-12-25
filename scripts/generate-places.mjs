@@ -68,7 +68,7 @@ const CJK_DIVISION = /[省市区县縣區镇鎮乡鄉]$/u;
 // Indonesian carriers name the province in Indonesian ("GROBOGAN, JAWA TENGAH"), Dutch ones theirs in Dutch
 // ("Example Village, Noord-Brabant"), and German ones in German.
 const REGION_ALIASES = {
-  'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'], 'CN.02': ['chekiang'],
+  'MX.09': ['distrito federal', 'ciudad de mexico'], 'BR.07': ['distrito federal'], 'CN.02': ['chekiang'],
   'ID.01': ['nanggroe aceh darussalam'], 'ID.04': ['dki jakarta'], 'ID.07': ['jawa tengah'], 'ID.08': ['jawa timur'],
   'ID.10': ['daerah istimewa yogyakarta', 'di yogyakarta'], 'ID.11': ['kalimantan barat'], 'ID.12': ['kalimantan selatan'],
   'ID.13': ['kalimantan tengah'], 'ID.14': ['kalimantan timur'], 'ID.17': ['nusa tenggara barat'], 'ID.18': ['nusa tenggara timur'],
