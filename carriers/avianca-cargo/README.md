@@ -21,7 +21,8 @@ The [e-Tracking page](https://cargoapps.aviancacargo.com/#/e-tracking) asks `/pp
 - A milestone has a wording and no code. The Cargo-IMP code is the one the page's script gives the wording.
 - Each time carries its station's offset.
 - A milestone with a negative count of pieces takes an earlier scan back, so both are left out.
-- A booking or a manifest is written again each time an office saves it. The last of a run stands. A booking made once the goods are handed over keeps the stage before it.
+- A booking or a manifest is written again each time an office saves it. The last of a run stands. A booking made once the goods are handed over is shown at the stage of the scan before it: a new flight does not say that they left.
+- The country of destination is read from the waybill's airport when that airport's clock belongs to one country, as Bogotá's does and Miami's does not.
 - The pieces of a shipment can be collected apart. It is delivered once those collected at the destination reach the stated number.
 
 ## Links
