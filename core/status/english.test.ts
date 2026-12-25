@@ -39,6 +39,7 @@ describe('englishHalf', () => {
     ['清关中（ Customs held ）', 'Customs held'],
     ['预计配载01-02航班（Estimated flight departure time (ETD:January 2)', 'Estimated flight departure time (ETD:January 2)'],
     ['货物已交UPS/USPS,The goods have been delivered to UPS/USPS', 'The goods have been delivered to UPS/USPS'],
+    ['二程已起飞，续飞 AKL Second leg has departed, continuing to AKL', 'Second leg has departed, continuing to AKL'],
     ['已装柜(船名航次：EXAMPLE SHIP 014E)', undefined],
     ['已送达12pm to Example', undefined],
     ['货件信息已发送给 FedEx', undefined],
