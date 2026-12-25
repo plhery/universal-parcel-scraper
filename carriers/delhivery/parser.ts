@@ -100,12 +100,12 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
     ? clean(item.hqStatus, 200) : typedLabel(description, item.status.statusType);
   // A status token reads as its words, "WAITING_PICKUP" as "Waiting pickup", which the map still classifies.
   const snapshotWords = statusWords(snapshotDescription);
-  const current = classifyDelhiveryStatus(snapshotDescription);
+  const instructions = noteText(item.status.instructions);
+  const current = classifyDelhiveryStatus(snapshotDescription, instructions);
   // A customer's own return, the reverse flow, is a parcel on its way until the seller has it.
   let mapped = returning && (item.currentFlow !== 'Reverse' || current?.stage === 'delivered') ? sentBack(current) : current;
   const updated = scanTime(item.status.statusDateTime);
   const currentTimeText = clean(item.status.statusDateTime, 64);
-  const instructions = noteText(item.status.instructions);
   const recipient = isRecord(item.addressInfo) ? item.addressInfo : {};
   const receiverName = noteText(recipient.name);
   const receiverAddress = [noteText(recipient.address, 400), addressedTown(item, recipient)].filter(Boolean).join('\n');

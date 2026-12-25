@@ -47,7 +47,8 @@ replaces the stored milestone instead of doubling it.
 Calendar days and invalid date labels remain unresolved instead of becoming midnight scans.
 The returned flow can still be moving. Its shipment status determines current progress: a movement
 of a parcel sent back is the return under way, an exception, while a customer's own return, the
-reverse flow, stays in transit. Return scans retain their leg, and sender delivery does not become
+reverse flow, stays in transit. A replacement's status `PROD_REPLACED` stays while the collected product
+travels on, so its remark tells the movement ("Vehicle Departed"). Return scans retain their leg, and sender delivery does not become
 recipient delivery.
 The parcel app's review (`statusMap`) reads the wording alone, so "Delivered" stays open there,
 since the stored scan does not keep its leg.

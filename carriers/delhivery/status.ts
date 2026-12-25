@@ -49,9 +49,13 @@ const statuses: Record<string, ClassifiedStatus> = {
   CANCELED: { status: 'exception', stage: 'exception' },
 };
 
-// The current status can come as a token ("IN_TRANSIT") rather than words.
-export function classifyDelhiveryStatus(value: string): ClassifiedStatus | undefined {
-  return statuses[value.toUpperCase().replaceAll('_', ' ')];
+/**
+ * The current status can come as a token ("IN_TRANSIT") rather than words. A replacement's "Prod replaced" stays while the
+ * collected product travels on to the seller: its remark is then the scan's, "Vehicle Departed" and no more "Pickup completed".
+ */
+export function classifyDelhiveryStatus(value: string, remark = ''): ClassifiedStatus | undefined {
+  const label = value.toUpperCase().replaceAll('_', ' ');
+  return statuses[label === 'PROD REPLACED' && remark && !/^pickup completed\b/i.test(remark) ? 'IN TRANSIT' : label];
 }
 
 // A round that ended without a delivery is told by the remark alone: "Delivery attempt missed: Recipient unavailable",
@@ -67,7 +71,7 @@ const STOPPED = /^(?:customer refused to accept|consignee opened the package and
 
 /** A scan's status: its label's, and a missed or refused delivery where the remark of a waiting shipment tells one. */
 export function classifyDelhiveryScan(label: string, remark: string): ClassifiedStatus | undefined {
-  if (label.toUpperCase() !== 'PENDING') return classifyDelhiveryStatus(label);
+  if (label.toUpperCase() !== 'PENDING') return classifyDelhiveryStatus(label, remark);
   if (STOPPED.test(remark)) return { status: 'exception', stage: 'exception' };
   return MISSED.test(remark) ? { status: 'exception', stage: 'failed_attempt' } : classifyDelhiveryStatus(label);
 }
