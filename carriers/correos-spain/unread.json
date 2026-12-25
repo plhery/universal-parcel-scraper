@@ -12,7 +12,7 @@
   "nombre_cliente": "The record as a test opens it by itself: in the reply's list this value is read.",
   "direccion_cliente": "The record as a test opens it by itself: in the reply's list this value is read.",
   "firma_receptor": "The record as a test opens it by itself: in the reply's list this value is read.",
-  "eventos[].desTextoAmpliado": "The scan's title in a full sentence, which can name why an attempt failed; the title is read.",
+  "eventos[].desTextoAmpliado": "The scan's title in a full sentence. It is read for a failed attempt whose title gives no reason; elsewhere the title is.",
   "others.offices[].burofax": "The office's number for registered faxes.",
   "others.offices[].fax": "The office's fax number.",
   "others.offices[].email": "The office's e-mail.",

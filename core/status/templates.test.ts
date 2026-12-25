@@ -226,6 +226,10 @@ describe('scan templates', () => {
     // Import charges at bpost; with another carrier it could be cash on delivery.
     expect(scanTemplate('bpost', { description: 'Payment required' })).toEqual({ id: 'duties_due', language: 'en' });
     expect(scanTemplate('la-poste', { description: 'Payment required' })).toBeUndefined();
+    // Words one carrier's codes give two meanings are the others' to settle.
+    expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H01C120V' })?.id).toBe('ready_for_pickup');
+    expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H020000V' })?.id).toBe('out_for_delivery');
+    expect(scanTemplate('raben', { description: 'In delivery' })?.id).toBe('out_for_delivery');
   });
 
   it("reads the entries of the folder whose adapter serves a carrier after the carrier's own", () => {

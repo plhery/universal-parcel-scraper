@@ -131,7 +131,8 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
       if (!wording || (placeholder.test(wording) && !bare)) continue;
       for (const [key, spoken] of bare ? [[bare, language]] : new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
         const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
-        if (entry.template) {
+        // Words this carrier's codes give two meanings say nothing of what they mean with another.
+        if (entry.template && !toldByCode(entry)) {
           use.keys.add(JSON.stringify([entry.template, spoken]));
           use.named.add(folder);
         }
