@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { carrierErrorKind, IndeterminateError, TransportError } from '../../core/errors/index.js';
+import { carrierErrorKind, IndeterminateError, NoHistoryError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
@@ -101,8 +101,10 @@ export class DpexTracker {
       ]);
       const [getOnline, china] = answers.map((answer) => ('result' in answer ? answer.result : undefined));
       const result = combine(getOnline, china);
-      if (result) return result;
-      const errors = answers.map((answer) => ('error' in answer ? answer.error : null));
+      const errors = answers.flatMap((answer) => ('error' in answer ? [answer.error] : []));
+      const failed = errors.some((error) => carrierErrorKind(error) !== 'not_found' && !(error instanceof NoHistoryError));
+      // The tracker that could not answer can hold the first legs, or the latest scans.
+      if (result) return failed ? { ...result, history_truncated: true } : result;
       // Unknown only when both say so; a tracker that could not answer leaves the lookup open.
       throw errors.find((error) => carrierErrorKind(error) !== 'not_found') ?? errors[0];
     } }]);

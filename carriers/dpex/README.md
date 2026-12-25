@@ -25,7 +25,7 @@ trace-and-track system of its own. Tracked through both.
   the documents, the collection and the first legs, and copies in the platform's.
 - The GETOnline history leads, as its clocks can carry a zone, followed by DPEX China's scans
   from before its first one. DPEX China's history stands alone when it holds a later scan, and
-  each tracker's history stands alone when the other has none. Both write the station's wall
+  each tracker's history stands alone when the other has none, marked `history_truncated` when the other could not answer. Both write the station's wall
   clock, so the scans compare across them.
 - A number is unknown only when both trackers say so: the GETOnline page's "No tracking found"
   notice and DPEX China's "No track found" entry. Otherwise the failure that kept a tracker from

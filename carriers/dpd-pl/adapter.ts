@@ -1,5 +1,5 @@
 import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, IndeterminateError, NotFoundError } from '../../core/errors/index.js';
+import { BudgetExceededError, carrierErrorKind, IndeterminateError, NotFoundError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -118,8 +118,10 @@ export class DpdPlTracker {
         // A parcel sent on to a new address goes on under a new number here, which can be sent on in turn.
         const followed = new Set([number]);
         for (let next = readdressedTo(result); next && !followed.has(next) && followed.size <= READDRESSES; next = readdressedTo(result)) {
-          const later = await inLanguage(next).catch(() => {
+          const later = await inLanguage(next).catch((error: unknown) => {
             signal.throwIfAborted();
+            // Its scans are missing here, unless the tracker says it has none yet.
+            if (carrierErrorKind(error) !== 'not_found') result = { ...result, history_truncated: true };
             return null;
           });
           if (!later) break;

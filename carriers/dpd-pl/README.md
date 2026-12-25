@@ -33,7 +33,8 @@ under the same number.
 A parcel readdressed to a new address goes on in this tracker under a new
 number, which its last scan gives, and can be readdressed again. The `direct`
 step follows it, within its budget, and gives one history under the number
-asked; `delivery_tracking_number` holds the number the parcel now has.
+asked; `delivery_tracking_number` holds the number the parcel now has. When the
+new number's page can't be read, the history is marked `history_truncated`.
 
 ## Notes
 

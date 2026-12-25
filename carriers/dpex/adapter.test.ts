@@ -241,11 +241,11 @@ describe('DPEX Worldwide HTTP adapter', () => {
       await expect(carrier(trackers(() => reply(fixture('not-found')), () => reply(body, init))).track({ number: UNKNOWN }), `China ${kind}`)
         .rejects.toMatchObject({ kind });
     }
-    // A history from one tracker stands when the other fails.
+    // A history from one tracker stands when the other fails, as a part.
     await expect(carrier(trackers(() => reply('', { status: 503 }), () => reply(fixture('china-delivered')))).track({ number: DELIVERED }))
-      .resolves.toMatchObject({ current_stage: 'delivered' });
+      .resolves.toMatchObject({ current_stage: 'delivered', history_truncated: true });
     await expect(carrier(trackers(() => reply(fixture('in-transit')), () => reply('', { status: 403 }))).track({ number: IN_TRANSIT }))
-      .resolves.toMatchObject({ current_stage: 'in_transit' });
+      .resolves.toMatchObject({ current_stage: 'in_transit', history_truncated: true });
   });
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [500, 'indeterminate'], [503, 'maintenance']] as const)(
