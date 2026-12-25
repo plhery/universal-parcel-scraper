@@ -387,7 +387,9 @@ export function parsePaackTrackingResponse(
     : { expected_delivery: null };
   const waiting = current.stage === 'ready_for_pickup';
   const pickup = waiting ? pickupPoint(order) : '';
-  const code = waiting ? cleanScalar(order.pudo_passcode, 32) : '';
+  // Paack may hide the code behind asterisks: "******" opens nothing.
+  const passcode = waiting ? cleanScalar(order.pudo_passcode, 32) : '';
+  const code = /[\p{L}\p{N}]/u.test(passcode) ? passcode : '';
   // The point's last day, as a midnight in UTC or the last second of the day there.
   const until = explicitOffsetTime(order.pudo_expiration_date);
   // "Your order from Amazon": the shop that gave Paack the parcel.
@@ -396,7 +398,9 @@ export function parsePaackTrackingResponse(
   const left = current.stage !== 'delivered' ? undefined : [current.description, ...events.map((event) => event.description)]
     .map((words) => /^Delivered \(((?:In|With|To) .+)\)$/.exec(words ?? '')?.[1]).find(Boolean);
   const recipient = clean(order.full_name, 200);
-  const street = clean(order.address, 200);
+  const deliveryStreet = clean(order.address, 200);
+  // A parcel sent on to a point takes the point's street as its own; that is no address of the recipient's.
+  const street = clean(order.pudo_address, 400).toUpperCase().includes(deliveryStreet.toUpperCase()) ? '' : deliveryStreet;
   const deliveryPostcode = typeof address?.post_code === 'string' && !pointPostcode ? clean(address.post_code, 16) : '';
   const recipientAddress = [street, deliveryPostcode].filter(Boolean).join('\n');
   const destination = countryCode(address?.country);

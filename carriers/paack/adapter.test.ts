@@ -882,6 +882,8 @@ describe('Paack PaackGo Point', () => {
       }
       expect(serialized).not.toMatch(/passcode|pickup_link|expiration/);
     }
+    // A code hidden behind asterisks opens nothing.
+    expect(parsePaackTrackingResponse(pudoRoute({ pudo_passcode: '******' }), PUDO_POSTCODE)).not.toHaveProperty('pickup_code');
     // Once collected, the code is no longer given.
     expect(parsePaackTrackingResponse(successRoute(), OFFICIAL_EXAMPLE_POSTCODE)).not.toHaveProperty('pickup_code');
   });
@@ -890,8 +892,11 @@ describe('Paack PaackGo Point', () => {
     // Paack still checks the recipient's postcode, and echoes the point's address as the delivery address.
     const sentOn = parsePaackTrackingResponse(pudoRoute({ delivery_address: { country: 'FR', post_code: '75 002' } }), PUDO_POSTCODE);
     expect(sentOn).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Relais Exemple\n1 Rue Exemple, 75002, Paris, France' });
-    // The point's postcode is no address of the recipient's.
+    // The point's postcode is no address of the recipient's, nor is its street.
     expect(sentOn.receiver_address).toBeUndefined();
+    expect(parsePaackTrackingResponse(pudoRoute({ delivery_address: { country: 'FR', post_code: '75002' }, address: '1 rue Exemple' }), PUDO_POSTCODE))
+      .not.toHaveProperty('receiver_address');
+    expect(parsePaackTrackingResponse(pudoRoute({ address: '2 rue Exemple' }), PUDO_POSTCODE).receiver_address).toBe(`2 rue Exemple\n${PUDO_POSTCODE}`);
     expect(parsePaackTrackingResponse(pudoRoute({ delivery_address: { country: 'PT', post_code: '1000001' },
       pudo_address: 'Rua Exemplo 1\n1000-001 Lisboa' }), '1000-002')).toMatchObject({ current_stage: 'ready_for_pickup' });
     // A postcode the point's address does not hold whole is another shipment, as is any other without a point's address.

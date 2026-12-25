@@ -145,8 +145,8 @@ them, so that shape only suggests Paack as well.
   parcel to collect follows the scan in brackets. Its shipper is the sender.
 - The recipient's name (`full_name`), street (`address`) and delivery postcode are read, and
   the PaackGo Point's pickup code (`pudo_passcode`) while the parcel waits there. The delivery
-  postcode must also agree with the requested one, and is not the recipient's when it is the
-  point's. The retailer (`retailer_name`) is the sender. E-mail, phone and per-event
+  postcode must also agree with the requested one. A street or postcode that is the point's is
+  not the recipient's, and a code hidden behind asterisks is left out. The retailer (`retailer_name`) is the sender. E-mail, phone and per-event
   `variables` (which interpolate them) are never read; a test asserts it. The point's QR link, its
   opening hours, the number of parcels and the delivery `passcode`, which opens no locker or point,
   are not read either; its last day to collect is, while the parcel waits. The delivery country
