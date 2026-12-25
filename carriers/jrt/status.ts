@@ -77,6 +77,9 @@ const TRANSPORTED_TO = /^(during transportation to )[^\d…]{1,40}$/;
 const SENT_TO = /^(货物发往)(?!(?:机场|香港)$)[\u3400-\u9fff]{1,8}$/;
 // On its road line to Europe, the entry into the European Union names the country and town in Chinese: "已入欧盟，<country><town>".
 const ENTERED_EU = /^(已入欧盟[，,] ?)[\u3400-\u9fff]{1,16}$/;
+// Before that, the queue at the Latvian border, with the truck's number in it, the holidays abroad that slow it and the days it
+// expects to wait: "拉脱维亚边境，排队待进入欧盟，目前排12号，因国外圣诞节假期，预计需排队2--3天".
+const BORDER_QUEUE = /^拉脱维亚边境[，,] ?排队待进入欧盟(?:[，,] ?目前排(\d{1,5})号)?(?:[，,] ?(因国外圣诞节假期))?(?:[，,] ?预计需排队(\d{1,2})(?:-{1,2}(\d{1,2}))?天)?$/;
 // Before that, a row can name only the town in Kazakhstan the parcel has reached, after the country: "哈萨克斯坦<town>".
 const KAZAKH_TOWN = /^(哈萨克斯坦)[\u3400-\u9fff]{2,8}$/;
 // The delivering network's station that has the parcel, named in brackets: "Delivery, Your order has arrived at 【…】".
@@ -99,7 +102,7 @@ export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).repl
   .replace(FLIGHT_DATES, '$1…$2…').replace(DEPARTURE_DATE, '$1…').replace(SCHEDULED_DEPARTURE, '$1…').replace(LANDING_DATE, '$1… land').replace(BOOKED_FLIGHT, '…$1').replace(ESTIMATED_DAY, '$1…')
   .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞').replace(AIRLINE_FLIGHT_DAY, '$1…$2')
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
-  .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
+  .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(BORDER_QUEUE, '拉脱维亚边境，排队待进入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
   .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓')
   .replace(GOFO_SUPPORT, '$1 …');
 
@@ -145,14 +148,24 @@ const halfStage = (wording: string): Stage | undefined => {
   return half ? listedStage(normalizeStatusWording(half)) : undefined;
 };
 
+/** What the row of the queue at the Latvian border tells beside it: the truck's number, the days it expects to wait and why. */
+function borderQueueDetail(wording: string): string {
+  const [, place, holidays, least, most] = BORDER_QUEUE.exec(wording) ?? [];
+  const wait = least ? `a wait of ${most ? `${least} to ${most} days` : least === '1' ? '1 day' : `${least} days`} expected` : '';
+  return [place ? `number ${place} in the queue` : '', [wait, holidays ? 'with the Christmas holidays abroad' : ''].filter(Boolean).join(' ')]
+    .filter(Boolean).map((detail) => `, ${detail}`).join('');
+}
+
 /**
  * The English the adapter shows, by a row's `normalizeStatusWording` wording,
  * for a row JRT words only in Chinese, and for the airport row without the
  * flight it books, which is still to come; for a row in both languages, its
  * English half, as written (`shown`) when the caller has it.
  */
-export const jrtEnglish = (_code: string | null, wording: string, shown: string = wording): string | undefined =>
-  WORDINGS.english(jrtScanKey(wording)) ?? englishHalf(shown);
+export const jrtEnglish = (_code: string | null, wording: string, shown: string = wording): string | undefined => {
+  const english = WORDINGS.english(jrtScanKey(wording));
+  return english === undefined ? englishHalf(shown) : `${english}${borderQueueDetail(wording)}`;
+};
 
 // FedEx's scans, which the tracker can list twice at one clock and place: in FedEx's Chinese and in its English.
 const FEDEX_CHINESE: ReadonlyMap<string, string> = new Map(([

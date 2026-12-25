@@ -428,6 +428,24 @@ describe('Hualei track interface', () => {
       .toEqual(['Delivered', 'OUT FOR DELIVERY']);
   });
 
+  it('puts a mistyped year right by when the platform wrote the row, and leaves out a row whose day is wrong too', () => {
+    const typed = (clock: string, content: string, written: string) => ({ ...row(clock, content), track_createdate: written });
+    const read = (...rows: Reply[]) => parseHualeiTrack(edited((record) => {
+      record.trackDetails = [typed('2026-03-05 10:00:00', 'Example step', '2026-03-05 10:00:00'), typed('2026-03-02 10:00:00', 'Example start', '2026-03-02 10:00:00'), ...rows];
+    }), NUMBER, GZYL, READ_AT)!.events!.map(({ time, description }) => [time, description]);
+    const others = [['2026-03-05T10:00:00+08:00', 'Example step'], ['2026-03-02T10:00:00+08:00', 'Example start']];
+    expect(read(typed('2011-03-04 00:00:00', 'Left the example', '2026-03-05 18:00:00')))
+      .toEqual([others[0], ['2026-03-04T00:00:00+08:00', 'Left the example'], others[1]]);
+    // Last year's, typed in the first days of a new one.
+    expect(read(typed('2025-03-04 09:00:00', 'Left the example', '2026-03-05 18:00:00'))[1]).toEqual(['2026-03-04T09:00:00+08:00', 'Left the example']);
+    // No year puts the August day in the fortnight before the row was written.
+    expect(read(typed('2011-08-24 00:00:00', 'Left the example', '2026-03-05 18:00:00'))).toEqual(others);
+    // Without the platform's creation time nothing tells the year is wrong, nor on an old history written anew.
+    expect(read(typed('2011-03-04 00:00:00', 'Left the example', ''))[2]).toEqual(['2011-03-04T00:00:00+08:00', 'Left the example']);
+    const old = ['01', '02', '03'].map((day) => typed(`2024-05-${day} 09:00:00`, `Old step ${day}`, `2026-03-05 18:00:${day}`));
+    expect(read(...old)).toHaveLength(5);
+  });
+
   it('reads a row of a lone digit or full stop as one without words: by its place, or not at all', () => {
     const read = (content: string, location = '') => parseHualeiTrack(edited((record) => {
       record.trackDetails.unshift(row('2026-03-06 09:00:00', content, location));

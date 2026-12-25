@@ -133,6 +133,19 @@ describe('Kun Express tracking adapter', () => {
     ]);
   });
 
+  it("reads SwiftX's hubs on the hub's clock, each step on the way", () => {
+    const payload = fixture('track');
+    const [first] = payload[0].data[0].trackDetails;
+    const scan = (track_date: string, track_content: string, track_location: string, track_kind = '') => ({ ...first, track_date, track_content, track_location, track_kind });
+    payload[0].data[0].trackDetails = [scan('2026-01-09 20:15:07', 'Arrived at Destination Hub', 'US, NORCROSS, ATL HUB'),
+      scan('2026-01-06 04:30:22', 'Departed Origin Hub', 'US, LINDEN, EWR HUB'), scan('2026-01-05 22:10:41', 'Arrived at Origin Hub', 'US, LINDEN, EWR HUB'),
+      scan('2026-01-05 08:20:31', 'Shipment completed the customs clearance process at destination', 'US')];
+    const result = dateLocalClocks('kun-express', parseKunExpressTrack(payload, NUMBER, READ_AT)!);
+    expect(result.events!.map(({ time, stage, stage_source }) => [time, stage, stage_source])).toEqual([
+      ['2026-01-09T20:15:07-05:00', 'in_transit', 'carrier_map'], ['2026-01-06T04:30:22-05:00', 'in_transit', 'carrier_map'],
+      ['2026-01-05T22:10:41-05:00', 'in_transit', 'carrier_map'], ['2026-01-05T08:20:31+08:00', 'in_transit', 'carrier_map']]);
+  });
+
   it('cuts the place a copied row leads with and USPS’s explanation', () => {
     expect(splitKunExpressRow('SAMPLETOWN, NY 00001, Out for Delivery', 'SAMPLETOWN,NY 00001'))
       .toEqual({ content: 'Out for Delivery', location: 'SAMPLETOWN, NY 00001' });

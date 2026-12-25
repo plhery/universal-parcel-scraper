@@ -163,6 +163,7 @@
     {"wording": "货件信息已发送给 FedEx", "language": "zh", "english": "Shipment information sent to FedEx", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "FedEx's record of the label for the last leg, copied in Chinese after the line's warehouse in China took the parcel in: data, not a movement, read as transit once the parcel has moved. The English is FedEx's."},
     {"wording": "配载中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The goods being allotted to a flight, after they left the line's warehouse."},
     {"wording": "已出货 过港中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The goods sent out and crossing into Hong Kong, before the flight."},
-    {"wording": "清关完成 已交仓", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_cleared", "note": "The destination's customs released the goods and its warehouse has them: no round yet."}
+    {"wording": "清关完成 已交仓", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_cleared", "note": "The destination's customs released the goods and its warehouse has them: no round yet."},
+    {"wording": "货物已交仓", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility", "note": "The same receipt in a row of its own, hours after the customs release: the destination's warehouse has the goods, before the last mile takes them."}
   ]
 }

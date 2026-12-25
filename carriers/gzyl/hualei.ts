@@ -451,6 +451,34 @@ function writtenAhead(row: HualeiRow, local: string, lead = WRITTEN_AHEAD_MS): b
   return written.isValid && written.toMillis() + lead < DateTime.fromISO(local, { zone: 'UTC' }).toMillis();
 }
 
+// The platform writes a row days after its clock, not the better part of a year.
+const STALE_CLOCK_MS = 300 * 86_400_000;
+// Within these days of its clock it writes the rows a line's staff type by hand.
+const TYPED_WITHIN_MS = 14 * 86_400_000;
+
+/**
+ * The rows with a mistyped year put right. A line's staff type some rows by hand, year included: a departure from the
+ * warehouse "2011-11-24", or an airport row of December 2026 in "2000", among rows of the parcel's own weeks. A row written
+ * ten months or more after its clock takes the year that puts it in the fortnight before it was written, and is left out when
+ * none does: its day is then as wrong as its year. Only the platform's creation times tell such a row, and only when most of
+ * the record's rows were written in time: an old parcel's history written anew keeps its clocks.
+ */
+export function withTypedYears(rows: readonly HualeiRow[]): readonly HualeiRow[] {
+  const instant = (clock: string | undefined): number => (CLOCK.test(clock ?? '') ? Date.parse(`${clock!.replace(' ', 'T')}Z`) : Number.NaN);
+  const stale = rows.map((row) => instant(row.written) - instant(row.clock) >= STALE_CLOCK_MS);
+  const count = stale.filter(Boolean).length;
+  if (!count || count * 2 >= rows.length) return rows;
+  return rows.flatMap((row, index) => {
+    if (!stale[index]) return [row];
+    const year = Number(row.written!.slice(0, 4));
+    const clock = [year, year - 1].map((typed) => `${typed}${row.clock.slice(4)}`).find((typed) => {
+      const lag = instant(row.written) - instant(typed);
+      return lag >= 0 && lag <= TYPED_WITHIN_MS;
+    });
+    return clock ? [{ ...row, clock }] : [];
+  });
+}
+
 /**
  * Whether each row is part of a timeline written ahead: written more than twelve hours before its
  * own clock, or in the same second as such a row and more than six hours before its own clock.
@@ -1107,7 +1135,7 @@ export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTe
   const tracking = trackingOf(record);
   // On a tenant that names its own numbers, a tracking number of another shape is the delivery carrier's.
   const downstream = tenant.ownNumber && tracking && !own(tracking) ? tracking : '';
-  const given = details.map((row) => trackRow(row, provider));
+  const given = withTypedYears(details.map((row) => trackRow(row, provider)));
   const shown = page === undefined ? undefined : shownWaybill(page, number, tenant);
   const rows = shown && given.some((row) => hualeiLostToGbk(row.content) || lostPlace(row.location))
     ? restoreLostRows(given, shown.rows) : given;
