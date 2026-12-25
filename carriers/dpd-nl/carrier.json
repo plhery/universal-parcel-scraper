@@ -45,6 +45,9 @@
     "delivered_at",
     "provider_code",
     "delivery_partner",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
     "pickup_point",
     "destination_country"
   ],
@@ -66,6 +69,9 @@
       "delivered_at",
       "provider_code",
       "delivery_partner",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
       "pickup_point",
       "destination_country"
     ],

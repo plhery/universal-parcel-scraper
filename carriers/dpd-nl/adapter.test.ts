@@ -95,6 +95,7 @@ describe('DPD Netherlands guest tracking', () => {
   async function waiting() {
     const reply = fixture('delivered.json');
     const fetcher = guest(Response.json({ ...reply, status: { ...reply.status, description: 'AVAILABLE_FOR_COLLECTION' }, parcelHistory: [],
+      sender: { companyName: 'Example Webshop' },
       receiver: { name: 'Jane Example', address: { streetName: 'Example Street', houseNumber: '1', zipCode: '0000', city: 'Example Town', country: 'NL' } },
       parcelEvents: [{ date: '2026-01-07', time: '10:12:00', city: 'Example Town', country: 'NL', pudoId: 'NL00001', pudoType: 100,
         eventType: 'ZZZ', translation: 'Your parcel is ready for collection' }] }));
@@ -122,7 +123,7 @@ describe('DPD Netherlands guest tracking', () => {
     }
     const verified = await waiting();
     if (verified.pickup_point) produced.add('pickup_point');
-    if (verified.destination_country) produced.add('destination_country');
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'destination_country'] as const) if (verified[field]) produced.add(field);
     expect([...produced].sort()).toEqual([...CAPABILITIES].sort());
   });
 
