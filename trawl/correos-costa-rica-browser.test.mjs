@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { costaRicaBrowserNumber, costaRicaHistory, costaRicaPostMatches, runCostaRicaBrowser, COSTA_RICA_PAGE as PAGE, COSTA_RICA_POST as POST } from './correos-costa-rica-browser.mjs';
 const number = 'RR123456785CR', url = PAGE + '?tracking=' + number, capture = { captureResponses: [POST] };
-const html = `<html><body><form><input value="PRIVATE"><textarea>PRIVATE</textarea></form><ul><li class="d-flex justify-content-between"><span>Número de envío</span><span>${number}</span></li><li>Recibido por: PRIVATE</li></ul><table><tr><td class="col-3">PRIVATE</td><td class="col-9"><h5><b>04/03/26 12:05 PM</b></h5><h5><b>ESCAZU</b></h5><b class="upperCase">Tu envío fue entregado con éxito.</b></td></tr></table></body></html>`;
+const html = `<html><body><form><input value="PRIVATE"><textarea>PRIVATE</textarea></form><ul><li class="d-flex justify-content-between"><span>Número de envío</span><span>${number}</span></li><li>Recibido por: PRIVATE</li><li class="d-flex justify-content-between"><span>Fila de ejemplo:</span><span>PRIVATE</span></li><li class="d-flex justify-content-between">PRIVATE</li></ul><table><tr><td class="col-3">PRIVATE</td><td class="col-9"><h5><b>04/03/26 12:05 PM</b></h5><h5><b>ESCAZU</b></h5><b class="upperCase">Tu envío fue entregado con éxito.</b></td></tr></table></body></html>`;
 const request = (page, value = number, extra = {}) => ({ url: () => POST, method: () => 'POST', frame: () => page.mainFrame(), redirectedFrom: () => null,
   postData: () => new URLSearchParams({ tracking: value, _token: 'PRIVATE', 'g-recaptcha-response': 'PRIVATE' }).toString(), ...extra });
 function fixture({ status = 200, data = html, token = true, delay = 0, cooldown = 0, abort = null, location = PAGE } = {}) {
@@ -29,8 +29,8 @@ test('requires the exact guest marker, whole input and capture endpoint', () => 
   for (const u of [url+'&x=1',url+'&tracking='+number,url+'#x',url.replace('https://','https://user@'),url.replace('/rastreo','/trackingweb'),url.replace(number,'short')]) assert.equal(costaRicaBrowserNumber(u,capture),null);
   assert.equal(costaRicaBrowserNumber(url,{captureResponses:[PAGE]}),null);
 });
-test('projects only identity and scans, excluding forms and signer', () => {
-  const result=costaRicaHistory(html,number);assert.equal(result.number,number);assert.equal(result.events.length,1);assert(!JSON.stringify(result).includes('PRIVATE'));
+test('projects only identity, scans and the names of the list’s rows, excluding their values and forms', () => {
+  const result=costaRicaHistory(html,number);assert.equal(result.number,number);assert.deepEqual(result.labels,['Número de envío','Fila de ejemplo:']);assert.equal(result.events.length,1);assert(!JSON.stringify(result).includes('PRIVATE'));
   assert.deepEqual(costaRicaHistory(html,number+'1'),{kind:'identity_mismatch'});
   assert.deepEqual(costaRicaHistory(html.replace('</ul>','</ul><li class="d-flex justify-content-between"><span>Número de envío</span><span>'+number+'</span></li>'),number),{kind:'schema'});
 });
