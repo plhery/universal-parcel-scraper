@@ -100,11 +100,14 @@ them, so that shape only suggests Paack as well.
   instant, it is part of that step and left out. `driverAssigned` reads "Courier assigned", once per
   run. `inProgress`, "being processed by Paack", is in transit.
 - Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
-  `appointmentScheduled`, `integrationError`) as its registration, so it is read by its place.
-  From the first courier run or failed attempt on, the run brought no delivery: it reads
-  "Delivery rescheduled", a failed attempt, as the new attempt does. While the delivery window is still
+  `appointmentScheduled`, `integrationError`) as its registration, while its page says that the day or the
+  timeslot has changed: it reads "Delivery rescheduled", and its place gives the stage.
+  From the first courier run or failed attempt on, the run brought no delivery: a failed
+  attempt, as the new attempt is. While the delivery window is still
   the day of the round just before it, the round goes on and only its slot was corrected: out for
-  delivery. Before any run it repeats the registration.
+  delivery. Before any run the parcel stays at the step before it.
+- `notReceivedFromRetailer`, a step of each day the shop does not bring the parcel, reads "Not received from
+  the retailer": the parcel stays registered.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
   "Shipment update" with its code and moves nothing. So do `SI014`, `SP016`, `SP031` (beside the first

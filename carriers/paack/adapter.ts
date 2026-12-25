@@ -38,8 +38,9 @@ import { normalizeStatusWording, statusGapNote } from '../../core/status/statusM
 import { countryCode, countryTimeZone, explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, decodeText, fetchBounded, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import type { Stage } from '../../generated/catalog.js';
 import { PAACK_EVRI_NUMBER, trackPaackThroughEvri } from './evri.js';
-import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED, PAACK_RETURNING, statusMap } from './status.js';
+import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED, PAACK_RETURNING, statusMap, type ClassifiedPaackStatus } from './status.js';
 
 const TRACKING_ENDPOINT = 'https://mydeliveries.paack.app/tracking/order';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -307,13 +308,13 @@ export function parsePaackTrackingResponse(
   // such a step is no run, and reads like a step the map does not know.
   const deliveredAt = Math.min(Infinity, ...steps
     .filter(({ read }) => read.status !== 'unknown' && read.stage === 'delivered').map(({ time }) => time.timestamp));
-  // From the first delivery run on, a delivery day moved is no registration (`classifyPaackStep`).
+  // From the first delivery run on, a delivery day moved says that the run brought no delivery (`classifyPaackStep`).
   const runAt = Math.min(Infinity, ...steps.filter(({ read }) => read.status !== 'unknown' && RUN_STAGES.has(read.stage))
     .map(({ time }) => time.timestamp));
   steps.forEach(({ rawEvent, read, time }, sourceIndex) => {
     const classified: typeof read = read.description === PAACK_COURIER_ASSIGNED && time.timestamp > deliveredAt
       ? { status: 'unknown', stage: 'in_transit', description: 'Shipment update' }
-      : classifyPaackStep(rawEvent, read, time.timestamp >= runAt);
+      : classifyPaackStep(rawEvent, read);
     parsedEvents.push({
       // A state the map does not know is no step: it neither moves the parcel nor stands before its acceptance.
       event: {
@@ -343,27 +344,31 @@ export function parsePaackTrackingResponse(
   const window = isRecord(order.expected_delivery_ts) ? order.expected_delivery_ts : null;
   const localDay = (timestamp: number) => DateTime.fromMillis(timestamp, { zone }).toISODate();
   const windowTime = explicitOffsetTime(window?.start) ?? explicitOffsetTime(window?.end);
-  // The slot corrected during a round that goes on: the window is still that round's day.
-  const duringRound = (timestamp: number) => {
+  // A delivery day moved before any run, or the slot corrected during a round that goes on, whose day is still the
+  // window's, leaves the parcel at the step before it. Null after a run: it brought no delivery.
+  const keptBefore = (timestamp: number): Pick<ClassifiedPaackStatus, 'status' | 'stage'> | null => {
     const before = parsedEvents.find((step) => step.timestamp <= timestamp && step.status !== 'unknown' && step.event.description !== PAACK_RESCHEDULED);
-    return before?.event.stage === 'out_for_delivery' && windowTime !== null && localDay(before.timestamp) === localDay(windowTime.timestamp);
+    if (timestamp < runAt) return before ? { status: before.status, stage: before.event.stage as Stage } : { status: 'pending', stage: 'registered' };
+    return before?.event.stage === 'out_for_delivery' && windowTime !== null && localDay(before.timestamp) === localDay(windowTime.timestamp)
+      ? { status: 'out_for_delivery', stage: 'out_for_delivery' } : null;
   };
   for (const row of parsedEvents) {
-    if (row.event.description !== PAACK_RESCHEDULED || !duringRound(row.timestamp)) continue;
-    row.event.stage = 'out_for_delivery';
-    row.status = 'out_for_delivery';
+    const kept = row.event.description === PAACK_RESCHEDULED ? keptBefore(row.timestamp) : null;
+    if (!kept) continue;
+    row.event.stage = kept.stage;
+    row.status = kept.status;
   }
   const events = parsedEvents.slice(0, MAX_EVENTS).map(({ event }) => event);
   const activeEvent = isRecord(route.activeEvent) ? route.activeEvent : null;
   const activeTime = activeEvent
     ? normalizedTimestamp(activeEvent.timestamp ?? activeEvent.time)
     : null;
+  const active = activeEvent ? classifyPaackStep(activeEvent, classifyPaackEvent(activeEvent)) : null;
   // A banner that states no time is the newest step.
-  const active = activeEvent ? classifyPaackStep(activeEvent, classifyPaackEvent(activeEvent),
-    runAt < Infinity && (activeTime?.timestamp ?? Infinity) >= runAt) : null;
-  const banner: typeof active = active?.description === PAACK_RESCHEDULED && activeTime && duringRound(activeTime.timestamp)
-    ? { ...active, status: 'out_for_delivery', stage: 'out_for_delivery' }
-    : active && active.status !== 'unknown' ? active : null;
+  const bannerAt = activeTime?.timestamp ?? (runAt === Infinity ? Number.MAX_SAFE_INTEGER : null);
+  const banner: typeof active = active && active.status !== 'unknown'
+    ? { ...active, ...(active.description === PAACK_RESCHEDULED && bannerAt !== null ? keptBefore(bannerAt) : {}) }
+    : null;
   // The banner stays on "Out for delivery" after a failed attempt; a newer step
   // of a delivery run, a trouble or the way back replaces it. Scheduling notes and corrections do not.
   const newer = banner && activeTime

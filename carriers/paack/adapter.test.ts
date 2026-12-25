@@ -273,6 +273,7 @@ describe('Paack status vocabulary', () => {
     for (const stored of ['Shipment registered', 'Livraison reprogrammée']) {
       expect(sameInstantIdentityPolicy.matches?.(scan('failed_attempt', 'Delivery rescheduled'), scan('registered', stored)), stored).toBe(true);
     }
+    expect(sameInstantIdentityPolicy.matches?.(scan('registered', 'Not received from the retailer'), scan('registered', 'Shipment registered'))).toBe(true);
     expect(sameInstantIdentityPolicy.matches?.(scan('registered', 'Shipment registered'), scan('failed_attempt', 'Delivery rescheduled'))).toBe(false);
   });
 
@@ -750,11 +751,32 @@ describe('Paack history beside the timeline', () => {
     const back = step('SA030', 'incorrectAddressReturn', '2024-07-28T16:00:00.000Z', true);
     expect(parsePaackTrackingResponse({ ...failedAttemptRoute([back, inDelivery, scanned, manifested]), activeEvent: back }, LABEL_POSTCODE))
       .toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery issue (Incorrect address, return in progress)', expected_delivery: null });
-    // Before any run it repeats the registration.
-    const early = step('SA020', 'appointmentRescheduled', '2024-07-27T18:00:00.000Z', false);
-    const before = parsePaackTrackingResponse(failedAttemptRoute([inDelivery, early, scanned, manifested]), LABEL_POSTCODE);
-    expect(before.events?.find((event) => event.time === early.timestamp)).toEqual({ time: early.timestamp,
-      description: 'Shipment registered', stage: 'registered' });
+  });
+
+  it('leaves the parcel where it was when its delivery day moves before any run', () => {
+    const early = step('SA020', 'appointmentRescheduledOther', '2024-07-27T14:00:00.000Z', false);
+    const late = step('SA020', 'appointmentRescheduledOther', '2024-07-27T23:40:00.000Z', false);
+    const history = { ...failedAttemptRoute([late, scanned, early, manifested]), eventList: [manifested, scanned] };
+    for (const [activeEvent, words] of [[scanned, 'Shipment accepted'], [late, 'Delivery rescheduled'], [{ ...late, timestamp: null }, 'Delivery rescheduled']] as const) {
+      const result = parsePaackTrackingResponse({ ...history, activeEvent }, LABEL_POSTCODE);
+      expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: words });
+      expect(result.events).toEqual([
+        { time: late.timestamp, description: 'Delivery rescheduled', stage: 'accepted' },
+        { time: scanned.timestamp, description: 'Shipment accepted', stage: 'accepted' },
+        { time: early.timestamp, description: 'Delivery rescheduled', stage: 'registered' },
+        { time: manifested.timestamp, description: 'Shipment registered', stage: 'registered' },
+      ]);
+    }
+  });
+
+  it('tells each day the shop did not bring the parcel, not the registration again', () => {
+    const missed = step('SA022', 'notReceivedFromRetailer', '2024-07-27T12:55:00.000Z', false);
+    const result = parsePaackTrackingResponse({ ...failedAttemptRoute([missed, manifested]), eventList: [manifested], activeEvent: manifested }, LABEL_POSTCODE);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(result.events).toEqual([
+      { time: missed.timestamp, description: 'Not received from the retailer', stage: 'registered' },
+      { time: manifested.timestamp, description: 'Shipment registered', stage: 'registered' },
+    ]);
   });
 
   it('keeps the banner over a newer scheduling note', () => {
@@ -768,7 +790,7 @@ describe('Paack history beside the timeline', () => {
       current_stage: 'accepted',
       last_update: '2024-07-27T16:38:19.000Z',
     });
-    expect(result.events?.map((event) => event.stage)).toEqual(['registered', 'accepted', 'registered']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered']);
   });
 
   it('lets a newer problem replace the banner', () => {

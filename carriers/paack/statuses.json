@@ -397,9 +397,9 @@
       "code": "notreceivedfromretailer",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "prior-art",
+      "confirmedBy": "bundle",
       "firstSeen": "2026-09-12",
-      "note": "Identifier substring inherited from the pre-package adapter; source not recorded."
+      "note": "Page label notReceivedFromRetailer, \"The order was not received from\" the shop: a day the parcel did not reach Paack."
     },
     {
       "code": "additionaldeliveryattemptscheduled",
@@ -775,6 +775,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Not received from the retailer",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The adapter's wording for notReceivedFromRetailer.",
+      "template": "awaiting_sender"
     },
     {
       "wording": "Delivered (In a safe place)",

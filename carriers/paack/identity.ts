@@ -5,6 +5,8 @@ import { paackScan } from './status.js';
 const words = (description: string) => description.replace(/ \([^()]*\)$/, '').trim().toLowerCase();
 /** The same for a row stored in Paack's own label, as a provider relays it. */
 const storedWords = (description: string) => words(paackScan(description)?.wording ?? description);
+/** A day without the parcel and a delivery day moved were stored as another registration. */
+const ONCE_REGISTERED = new Set(['not received from the retailer', 'delivery rescheduled']);
 /** A wrong address, an unpaid delivery and a corrected slot were stored as "Shipment exception". */
 const ONCE_EXCEPTIONS = new Set(['delivery issue', 'shipment registered', 'delivery rescheduled']);
 
@@ -12,7 +14,6 @@ const ONCE_EXCEPTIONS = new Set(['delivery issue', 'shipment registered', 'deliv
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'paack', storedSources: ['paack', 'unknown'], requireProviderCode: false, matchEachScan: true,
   matches: (incoming, stored) => words(incoming.description) === storedWords(stored.description)
-    // A delivery day moved was stored as the registration Paack lists it as, until a run before it was read.
-    || (words(incoming.description) === 'delivery rescheduled' && storedWords(stored.description) === 'shipment registered')
+    || (ONCE_REGISTERED.has(words(incoming.description)) && storedWords(stored.description) === 'shipment registered')
     || (stored.description === 'Shipment exception' && ONCE_EXCEPTIONS.has(words(incoming.description))),
 };

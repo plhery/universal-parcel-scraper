@@ -53,6 +53,8 @@ function includesAny(value: string, candidates: string[]): boolean {
 }
 
 const REGISTERED: ClassifiedPaackStatus = { status: 'pending', stage: 'registered', description: 'Shipment registered' };
+/** The page's "The order was not received from" the shop, a step of each day the parcel does not reach Paack. */
+const NOT_RECEIVED: ClassifiedPaackStatus = { ...REGISTERED, description: 'Not received from the retailer' };
 const ACCEPTED: ClassifiedPaackStatus = { status: 'in_transit', stage: 'accepted', description: 'Shipment accepted' };
 const OUT_FOR_DELIVERY: ClassifiedPaackStatus = {
   status: 'out_for_delivery',
@@ -76,7 +78,7 @@ const COURIER_ASSIGNED: ClassifiedPaackStatus = { ...OUT_FOR_DELIVERY, descripti
 export const PAACK_COURIER_ASSIGNED = COURIER_ASSIGNED.description;
 const IN_TRANSIT: ClassifiedPaackStatus = { status: 'in_transit', stage: 'in_transit', description: 'In transit' };
 const RESCHEDULED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery rescheduled' };
-/** The wording of a delivery day or slot moved after a run. */
+/** The wording of a delivery day or slot moved. */
 export const PAACK_RESCHEDULED = RESCHEDULED.description;
 /**
  * The steps that move the delivery day, which Paack lists as its registration. `integrationError` is one: "Following
@@ -160,7 +162,7 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   ['adresseincorrecte', withReason(DELIVERY_ISSUE, REASONS.get('incorrectaddress'))],
   ['refuseparleclient', withReason(EXCEPTION, REASONS.get('rejected'))],
   // A delivery day rescheduled or brought forward (appointmentRescheduled, appointmentBroughtForward), registrations
-  // as the direct lookup reads them before a run: a relayed label has no place in Paack's history (`classifyPaackStep`).
+  // as Paack lists them: a relayed label has no place in Paack's history, whose steps give it its stage.
   ['livraisonreprogrammee', REGISTERED],
   ['votredatedelivraisonaeteavancee', REGISTERED],
 ]);
@@ -235,10 +237,10 @@ function classify(value: JsonObject): ClassifiedPaackStatus {
   if (includesAny(key, ['additionaldeliveryattemptscheduled'])) return { ...NEW_ATTEMPT };
   if (includesAny(key, ['driverassigned'])) return { ...COURIER_ASSIGNED };
   if (includesAny(key, ['outfordelivery', 'indelivery'])) return { ...OUT_FOR_DELIVERY };
+  if (includesAny(key, ['notreceivedfromretailer'])) return { ...NOT_RECEIVED };
   if (includesAny(key, [
     'manifested',
     'created',
-    'notreceivedfromretailer',
     'orderreactivated',
     'appointmentbroughtforward',
     'appointmentrescheduled',
@@ -265,19 +267,19 @@ function classify(value: JsonObject): ClassifiedPaackStatus {
 }
 
 /**
- * A step read by its place in the history. Paack lists a delivery day moved (`appointmentRescheduled`,
- * `appointmentBroughtForward`, `appointmentScheduled`, `integrationError`) as its registration: after a delivery run has
- * started (`afterRun`), the run brought no delivery and the day moved, so it is a failed attempt, as
- * the new attempt Paack schedules is; before any run it repeats the registration.
+ * A step of the history. Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
+ * `appointmentScheduled`, `integrationError`) as its registration; its page says that the day or the timeslot has
+ * changed. After a delivery run the run brought no delivery and the day moved, so it is a failed attempt, as the
+ * new attempt Paack schedules is. Before any run, and on a round that goes on, the adapter gives it the stage of the step before it.
  */
-export function classifyPaackStep(value: JsonObject, read: ClassifiedPaackStatus, afterRun: boolean): ClassifiedPaackStatus {
-  return afterRun && read.description === REGISTERED.description
+export function classifyPaackStep(value: JsonObject, read: ClassifiedPaackStatus): ClassifiedPaackStatus {
+  return read.description === REGISTERED.description
     && includesAny(`${statusKey(value.label)} ${statusKey(value.id)}`, RESCHEDULES) ? { ...RESCHEDULED } : read;
 }
 
 /** The stage of each description the adapter writes, keyed as the app keys its observations. */
 const DESCRIBED = new Map<string, Stage>([
-  REGISTERED, ACCEPTED, OUT_FOR_DELIVERY, DELIVERED, DELIVERY_ISSUE, ATTEMPT_FAILED, RETURNED, RETURNING,
+  REGISTERED, NOT_RECEIVED, ACCEPTED, OUT_FOR_DELIVERY, DELIVERED, DELIVERY_ISSUE, ATTEMPT_FAILED, RETURNED, RETURNING,
   EXCEPTION, READY_FOR_PICKUP, NEW_ATTEMPT, COURIER_ASSIGNED, IN_TRANSIT, RESCHEDULED,
 ].map(({ description, stage }) => [normalizeStatusWording(description), stage]));
 
