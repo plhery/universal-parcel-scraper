@@ -938,6 +938,24 @@ describe('Yanwen result projection', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
   });
 
+  it('reads a parcel its last mile could not hand over: the missed rounds, the next one, and the way back when none is left', () => {
+    const before: Row[] = [
+      ['2026-11-08', '16:20:41 [GMT-06]', 'EXAMPLE CITY, IL, US', 'Parcel delivery abnormal [No Access]. Parcel will be returned to the warehouse.'],
+      ['2026-11-08', '07:55:07 [GMT-06]', 'EXAMPLE CITY, IL, US', 'Parcel is out for delivery.'],
+      ['2026-11-07', '15:37:00 [GMT-06]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-11-06', '09:14:00 [GMT-06]', 'ORD', 'Customs clearance completed'],
+      ['2026-11-01', '19:02:33 [GMT+08]', 'Example facility', 'Yanwen Pickup scan', 'PU10'],
+    ];
+    const missed = history(before, undefined, 'US');
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_update: '2026-11-08T16:20:41-06:00', destination_country: 'US' });
+    expect(missed.events?.map((event) => event.stage)).toEqual(['failed_attempt', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted']);
+    const again = history([['2026-11-09', '08:11:30 [GMT-06]', 'EXAMPLE CITY, IL, US', 'Parcel is out for delivery.'], ...before], undefined, 'US');
+    expect(again).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    const back = history([['2026-12-02', '11:05:00 [GMT+08]', 'Example facility', 'Package return, Received by shipper'], ...before], undefined, 'US');
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Package return, Received by shipper' });
+    expect(back).not.toHaveProperty('delivered_at');
+  });
+
   it("reads UPS's scans at the hub of the batch handover on the handover's clock, whatever offset they state", () => {
     const rows: Row[] = [
       ['2026-12-24', '09:26:00 [GMT-05]', '', 'Departed UPS Facility'],
