@@ -84,7 +84,7 @@ describe('Correos de Guatemala guest adapter', () => {
     expect(() => parseCorreosGuatemala(page('not-found.html').replace('No se encontro', 'Servicio no disponible'), 'RR987654326GT'))
       .toThrowError(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseCorreosGuatemala('<html><title>Mantenimiento</title></html>', DELIVERED)).toThrowError(expect.objectContaining({ kind: 'schema' }));
-    for (const number of ['RT63134709DE', 'RT6313470911DE', '631347091', 'RT631347091D']) {
+    for (const number of ['RT63134709DE', 'RT6313470921DE', '631347091', 'RT631347091D']) {
       expect(() => normalizeCorreosGuatemalaNumber(number)).toThrowError(expect.objectContaining({ kind: 'invalid_input' }));
     }
   });

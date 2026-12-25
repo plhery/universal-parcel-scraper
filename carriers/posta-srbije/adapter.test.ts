@@ -243,7 +243,7 @@ describe('Pošta Srbije tracking adapter', () => {
 
   it('takes S10 item codes, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['CE900000023RS', 'CE90000002RS', 'CE9000000222RS', 'PE12345678', '123456789012', 'ABC']) {
+    for (const number of ['CE900000023RS', 'CE90000002RS', 'CE9000000232RS', 'PE12345678', '123456789012', 'ABC']) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }

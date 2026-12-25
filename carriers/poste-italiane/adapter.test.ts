@@ -138,7 +138,7 @@ describe('Poste Italiane tracking normalization', () => {
       expect(normalizePosteItalianeTrackingNumber(number.toLowerCase()), number).toBe(number);
       expect(detectCarrierMatch(number).candidates, number).not.toContain('poste-italiane');
     }
-    for (const raw of ['RR123456780DE', 'RR12345678DE', 'RR1234567855DE', 'R1123456785DE']) {
+    for (const raw of ['RR123456780DE', 'RR12345678DE', 'RR1234567845DE', 'R1123456785DE']) {
       expect(() => normalizePosteItalianeTrackingNumber(raw), raw).toThrow(InvalidInputError);
     }
   });

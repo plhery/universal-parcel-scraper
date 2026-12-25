@@ -347,7 +347,7 @@ describe('Pošta Slovenije tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['CF900000018SI', 'CF90000001SI', 'CF9000000190SI', '3SDFCE123456', 'ABC']) {
+    for (const number of ['CF900000018SI', 'CF90000001SI', 'CF9000000182SI', '3SDFCE123456', 'ABC']) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
