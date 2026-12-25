@@ -112,7 +112,7 @@ describe('Four Seasons Fly HTTP adapter', () => {
   it('reads the line’s data row after the city it was written in as registered, by its map', () => {
     const registered = changed((parcel) => {
       parcel.status = 'TRANSPORTING';
-      parcel.trackNodes = [{ nodeTime: '2024-03-14 10:06:15', node: 'Example City, Shipping information received' }];
+      parcel.trackNodes = [{ nodeTime: '2024-03-14 10:00:00', node: 'Example City, Shipping information received' }];
     });
     expect(parseFourSeasonsReply(registered, SAMPLE)).toMatchObject({ current_stage: 'registered', current_stage_source: 'carrier_map',
       events: [expect.objectContaining({ stage: 'registered', stage_source: 'carrier_map' })] });
