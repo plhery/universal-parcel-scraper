@@ -1,5 +1,5 @@
 import { carrierIdFromName } from '../../core/catalog/hints.js';
-import { returnTripOf } from '../../core/catalog/statusMaps.js';
+import { returnTripOf } from '#status-maps';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { languageStageStatus } from '../../core/status/language.js';

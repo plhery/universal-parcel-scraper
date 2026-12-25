@@ -313,20 +313,23 @@ try {
     assert.equal(typeof require('universal-parcel-scraper/pages').carrierPages('swiss-post').helpUrl, 'string');
   `);
   execFileSync(process.execPath, ['smoke.cjs'], { cwd: scratch, stdio: 'inherit' });
-  // Node loads a carrier's modules when it is first asked for: none at the start but those `/node` itself names, and every one when asked.
+  // Node loads a carrier's modules when it is first asked for: few at the start, those other code names, and every one when asked.
   writeFileSync(path.join(scratch,'first-use.mjs'), `
     import assert from 'node:assert/strict';
     import { registerHooks } from 'node:module';
     const loaded = new Set();
     registerHooks({ load: (url, context, next) => { loaded.add(url); return next(url, context); } });
-    const adapters = () => [...loaded].filter(url => /\\/dist\\/carriers\\/[^/]+\\/adapter\\.js$/.test(url)).length;
+    const count = file => [...loaded].filter(url => url.includes('/dist/carriers/') && url.endsWith(file)).length;
     const { REGISTRY, NOOP_RECORDER, createTracker } = await import('universal-parcel-scraper/node');
     createTracker({ providers: [] }).detect('1Z999AA10123456784');
-    const start = adapters();
-    assert(start < 20, start + ' adapters loaded at the start');
+    const { statusMapAnswer } = await import('universal-parcel-scraper/app');
+    const carriers = Object.keys(REGISTRY.factories).length;
+    for (const file of ['/adapter.js', '/status.js']) assert(count(file) < carriers / 20, count(file) + ' carriers have their ' + file + ' loaded at the start');
+    // Delivengo reads La Poste's map: it is there when asked.
+    assert.deepEqual(statusMapAnswer({ carrier: 'delivengo', providerCode: 'DI1', description: 'Votre colis est livré' }), { kind: 'mapped', stage: 'delivered' });
     const environment = { trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} };
     for (const [id, factory] of Object.entries(REGISTRY.factories)) assert.equal(factory(environment).id, id);
-    assert.equal(adapters(), Object.keys(REGISTRY.factories).length);
+    assert.equal(count('/adapter.js'), carriers);
   `);
   execFileSync(process.execPath, ['first-use.mjs'], { cwd: scratch, stdio: 'inherit' });
   await checkBrowserBundles();

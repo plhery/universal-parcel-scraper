@@ -15,7 +15,7 @@ await rm('dist', { recursive: true, force: true });
 const result = spawnSync('tsc', ['-p', 'tsconfig.build.json'], { stdio: 'inherit', shell: process.platform === 'win32' });
 if (result.status !== 0) process.exit(result.status ?? 1);
 // Node takes these copies, which load a carrier's module when it is first asked for; a bundler takes the modules as compiled.
-for (const [module, opening] of [['generated/registry', 'factories: {']]) {
+for (const [module, opening] of [['generated/registry', 'factories: {'], ['core/catalog/statusMaps', 'STATUS_MAPS = {']]) {
   await writeFile(`dist/${module}.node.js`, loadedOnFirstUse(await readFile(`dist/${module}.js`, 'utf8'), opening));
 }
 const browser = spawnSync('vite', ['build', '--config', 'vite.browser.config.ts'], { stdio: 'inherit', shell: process.platform === 'win32' });

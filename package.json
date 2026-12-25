@@ -59,6 +59,13 @@
       "module": "./dist/generated/registry.js",
       "node": "./dist/generated/registry.node.js",
       "default": "./dist/generated/registry.js"
+    },
+    "#status-maps": {
+      "types": "./dist/core/catalog/statusMaps.d.ts",
+      "browser": "./dist/core/catalog/statusMaps.js",
+      "module": "./dist/core/catalog/statusMaps.js",
+      "node": "./dist/core/catalog/statusMaps.node.js",
+      "default": "./dist/core/catalog/statusMaps.js"
     }
   },
   "bin": {
