@@ -27,7 +27,9 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   exception: no US clock is that close to Beijing's, so the row is on Beijing's clock, as a copy of
   GOFO's hub scan placed by town and state shows. A record copies all of GOFO's rows on one clock, so
   its other rows, the label included, are then on Beijing's too. The rows at an American airport's
-  code are read the same way.
+  code are read the same way. GOFO's rows can name a town without its state: they are on the clock of
+  GOFO's station of that name ([GOFO's list](../gofo/clock.ts)), and a round, named after the
+  recipient's town, on that of the station that sent it out.
 - The flight's landing in Europe, worded in Chinese at the country's code, is on that country's clock:
   on Beijing's, the flight from China would last four to five hours. The clearance and the hand-over
   after it stay on Beijing's: nothing shows which clock they keep. The air agent's notice of the

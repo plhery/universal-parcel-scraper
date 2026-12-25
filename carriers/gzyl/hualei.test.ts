@@ -11,6 +11,7 @@ import {
   HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant,
 } from './hualei.js';
 import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiWording } from './text.js';
+import { hualeiGofoClock } from './gofo-rows.js';
 import { hualeiIdentityPolicy } from './identity.js';
 import { hualeiLeftAt, hualeiRoundEstimate } from './usps-rows.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
@@ -836,5 +837,20 @@ describe('Hualei tracker', () => {
     await expect(new HualeiTracker(GZYL, { fetcher, recorder }).fetch(NUMBER, { budgetMs: 4000 })).resolves.toMatchObject({ status: 'in_transit' });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(recorder.step.mock.calls.map(([record]) => [record.step, record.outcome])).toEqual([['direct', 'transport'], ['retry', 'ok']]);
+  });
+});
+
+describe('GOFO’s clock for a row a tracker copies', () => {
+  const at = (location: string, content = 'Delivered, Door/Yard.') =>
+    hualeiGofoClock({ clock: '2026-05-22 13:05:10', written: '2026-05-23 14:21:07', content, location, code: '' })?.zone;
+
+  it('is that of the town in its state, and of GOFO’s station for a name alone', () => {
+    // GOFO's hubs in the Bay Area are in Newark and Richmond.
+    expect(at('Newark', 'Arrived at GOFO Regional Hub')).toBe('America/Los_Angeles');
+    expect(at('Newark, NJ')).toBe('America/New_York');
+    expect(at('Richmond, VA')).toBe('America/New_York');
+    expect(at('Cantonment, FL')).toBe('America/Chicago');
+    expect(at('ORD02.V, IL')).toBe('America/Los_Angeles');
+    expect(at('Peru')).toBeUndefined();
   });
 });

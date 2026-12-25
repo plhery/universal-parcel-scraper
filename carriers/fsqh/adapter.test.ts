@@ -132,6 +132,24 @@ describe('Foshan Qianhe tracking adapter', () => {
     }
   });
 
+  it('reads GOFO’s rows under a town alone on its station’s clock, and a round on that of the station that sent it out', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    // "Peru" is a town in Indiana here, not the country.
+    const rows = [
+      ['2026-05-23 13:05:10', 'Peru', 'Delivered, Door/Yard.'], ['2026-05-23 08:32:24', 'Peru', 'Out for Delivery'],
+      ['2026-05-23 06:20:41', 'Livonia', 'Arrived at GOFO Delivery Station'], ['2026-05-22 14:49:27', 'Lewisville', 'Departed GOFO Regional Hub'],
+    ];
+    record.trackDetails.unshift(...rows.map(([date, place, content], index) => ({ ...template, track_id: `9${index}`, track_date: date,
+      track_createdate: '2026-05-24 14:21:07', track_location: place, track_kind: '', track_content: content })));
+    const events = parseHualeiTrack(payload, NUMBER, FSQH, Date.parse('2026-05-25T00:00:00Z'))!.events!;
+    expect(rows.map(([, place, content]) => events.find((event) => event.description === content && event.location === place)?.time)).toEqual([
+      '2026-05-23T13:05:10-04:00', '2026-05-23T08:32:24-04:00', '2026-05-23T06:20:41-04:00', '2026-05-22T14:49:27-05:00',
+    ]);
+    expect(events[0]).toMatchObject({ stage: 'delivered', time_zone: 'America/New_York', time_zone_basis: 'carrier' });
+  });
+
   it('reads every row of the line from the US warehouse on the platform’s clock, GOFO’s and its label’s included', () => {
     const payload = JSON.parse(own('track.json'));
     const record = payload[0].data[0];
@@ -435,6 +453,7 @@ describe('Foshan Qianhe tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // Its delivery station in the United States, then the round minutes later.
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at GOFO Delivery Station' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Delivered, Door/Yard.' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Out for Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // GOFO's delivery to the letterbox, whatever its note of the PIN and door number used and its contact line say.
     for (const description of ['Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）',

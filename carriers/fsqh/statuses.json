@@ -65,6 +65,7 @@
     {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22"},
     {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22"},
     {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22"},
+    {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "GOFO's delivery in the United States, copied.", "template": "delivered_door"},
     {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "note": "Colissimo's transit row, which the line copies a day after handing the parcel to the destination's warehouse."},
     {"wording": "清关完成，交仓中;Customs clearance completed,In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The clearance done and the parcel on its way to the last mile's warehouse."},
     {"wording": "已提货，安排清关中；Delivery has been made and customs clearance is being arranged", "language": "zh", "english": "Collected from the airport, customs clearance being arranged", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The goods collected from the flight and their clearance being arranged."},
