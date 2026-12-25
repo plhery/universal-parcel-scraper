@@ -276,7 +276,7 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [uspsRelay('accepted at usps facility'), 'in_transit'],
   [uspsRelay('arrived at usps facility'), 'in_transit'],
   [uspsRelay('departed usps facility'), 'in_transit'],
-  [/^pre-shipment info sent to usps\b/, 'registered'],
+  [/^pre-shipment(?: info sent to usps\b|, usps awaiting item$)/, 'registered'],
   // USPS's label for its leg, relayed without a code like its pre-advice: a record of data, not a movement.
   [/^shipping label created\b/, 'registered'],
   // USPS moving the parcel between its facilities, relayed with the facility after the comma left empty.

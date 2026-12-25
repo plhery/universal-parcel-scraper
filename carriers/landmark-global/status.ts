@@ -27,6 +27,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   // The delivery in a partner's words, which the history keeps.
   [PARTNER_DELIVERY, { status: 'delivered', stage: 'delivered' }],
   ['Package has been delivered.', { status: 'delivered', stage: 'delivered' }],
+  // SpeedX's delivery in Landmark's words, at the second of SpeedX's own.
+  ['Item Successfully Delivered', { status: 'delivered', stage: 'delivered' }],
   // The delivery round, in Landmark's words and its partners' ("Out for delivery" beside Landmark's "Out for Delivery"),
   // and the partner's first round, which the shared rules read as a failed attempt for its "Delivery Attempt": the
   // failure, when there is one, is a later row. The partner's courier also writes its round as "In course of delivery

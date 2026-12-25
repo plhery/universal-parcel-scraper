@@ -1850,9 +1850,12 @@ describe('classifyWording', () => {
       'Waybill number generated', 'Shipping label generated', 'Label created for EXAMPLESHOP',
       'Waybill created. Shipment has not been received from the retailer',
       'The shipping label has now been created and the package is ready for collection or mailing',
-      'Added to the system. The shipping label has now been created and the package is ready for collection or mailing']) {
+      'Added to the system. The shipping label has now been created and the package is ready for collection or mailing',
+      'Pre-Shipment', 'Pre-Shipment, USPS Awaiting Item', 'Pre-Shipment Info Sent to USPS', 'Pre-Shipment Info Sent to USPS, USPS Awaiting Item',
+      'Pre-Shipment Info Sent To Costa Rica']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'registered', source: 'wording:language' });
     }
+    expect(classifyWording('Pre-Shipment inspection failed', 'pending').stage).not.toBe('registered');
     for (const [wording, stage] of [
       ['Waybill generated, departed facility', 'in_transit'],
       ['Waybill generated for 4PX0000000000001CN, arrived at sorting center', 'in_transit'],

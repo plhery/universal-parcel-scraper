@@ -196,12 +196,14 @@ describe('Landmark Global history', () => {
     const cases: [string, string, string][] = [['Arrival at Hub', '52002', 'Processing at Origin Facility'],
       ['Last mile enroute', '57112', 'In transit to destination facility'], ['Processing at Transit Facility', '57113', 'Processing at Transit Facility'],
       ['Arrival at Designated Facility', '57101', 'Arrival at Destination Facility'],
-      ['Parcel processed by carrier', '57102', 'Processing at Designated Facility'], ['Item Out For Delivery', '57104', 'Out for Delivery']];
+      ['Parcel processed by carrier', '57102', 'Processing at Designated Facility'], ['Item Out For Delivery', '57104', 'Out for Delivery'],
+      ['Item Successfully Delivered', '57201', 'Delivered. Position: Front door']];
     for (const [description, code, own] of cases) {
       const answer = statusMapAnswer({ carrier: 'speedx', providerCode: code, description: own });
       expect(answer.kind, own).toBe('mapped');
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual(answer);
-      expect(landmarkStatus(description)?.stage, description).toBe(description === 'Item Out For Delivery' ? 'out_for_delivery' : 'in_transit');
+      expect(answer, description).toMatchObject({ stage: { 'Item Out For Delivery': 'out_for_delivery', 'Item Successfully Delivered': 'delivered' }[description] ?? 'in_transit' });
+      expect(answer, description).toMatchObject({ stage: landmarkStatus(description)?.stage });
     }
   });
   it('reads the destination post\'s customs hold, its wait for the charges, a round failed on the address and a refusal', () => {

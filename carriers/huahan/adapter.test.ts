@@ -458,12 +458,14 @@ describe('HuaHan guest tracking', () => {
       { Occur_date: '2026-01-03 04:31:00', Status: '', Comment: 'Shipping Label Created', track_area: 'Chicago, IL' },
       { Occur_date: '2026-01-03 00:00:00', Status: '', Comment: 'Pre-Shipment Info Sent to USPS', track_area: '' },
       { Occur_date: '2026-01-02 09:10:00', Status: '', Comment: 'Pre-Shipment Info Sent to USPS', track_area: '' },
+      { Occur_date: '2026-01-02 00:00:00', Status: '', Comment: 'Pre-Shipment, USPS Awaiting Item', track_area: 'US' },
     ];
     const events = parseHuahan(relayed, NUMBER).events!;
     expect(events[1]).toMatchObject({ time: '2026-01-03T04:31:00-08:00', local_time: '2026-01-03T04:31:00', time_zone: 'America/Los_Angeles',
       time_zone_basis: 'carrier', stage: 'registered' });
     expect(events.slice(2).map((event) => [event.time, event.local_time])).toEqual([
-      [undefined, '2026-01-03T04:31:00'], [undefined, '2026-01-03'], [undefined, '2026-01-02T09:10:00']]);
+      [undefined, '2026-01-03T04:31:00'], [undefined, '2026-01-03'], [undefined, '2026-01-02T09:10:00'], [undefined, '2026-01-02']]);
+    expect(events.at(-1)).toMatchObject({ stage: 'registered', stage_source: 'carrier_map' });
   });
 
   it('holds back the start of the import clearance, which HuaHan lists ahead, until it is due', () => {
@@ -775,6 +777,7 @@ describe('HuaHan status map', () => {
   it('reads USPS\'s relayed facility scans by their words, even under its last-step codes', () => {
     for (const [code, description, stage] of [
       [null, 'Pre-Shipment Info Sent to USPS, USPS Awaiting Item', 'registered'],
+      [null, 'Pre-Shipment, USPS Awaiting Item', 'registered'],
       [null, 'Shipping Label Created', 'registered'],
       [null, 'Shipping Label Created, USPS Awaiting Item', 'registered'],
       ['ND', 'Accepted at USPS Facility, EXAMPLE CITY, CA 90000', 'in_transit'],
