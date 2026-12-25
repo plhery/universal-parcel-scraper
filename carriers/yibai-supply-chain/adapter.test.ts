@@ -30,22 +30,22 @@ describe('Yibai Supply Chain on Niumai’s order system', () => {
 
   it('reads a found waybill’s rows, which state their instants, newest first', () => {
     const body = JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces: [
-      { happened_at: '2026-12-09T05:40:46.000Z', place: '', detail: 'Customs Clearance In Process' },
-      { happened_at: '2026-12-01T12:11:10.000Z', place: 'YIWU', detail: 'Departed from sorting center' },
-      { happened_at: '2026-12-01T03:35:10.000Z', place: '', detail: 'Shipment information received' },
+      { happened_at: '2026-10-13T06:00:00.000Z', place: '', detail: 'Customs Clearance In Process' },
+      { happened_at: '2026-10-05T12:00:00.000Z', place: 'YIWU', detail: 'Departed from sorting center' },
+      { happened_at: '2026-10-05T03:30:00.000Z', place: '', detail: 'Shipment information received' },
     ] } });
     const result = parseNiumaiReply(body, UNKNOWN, YIBAI);
-    expect(result).toMatchObject({ current_stage: 'customs', last_update: '2026-12-09T05:40:46.000Z' });
+    expect(result).toMatchObject({ current_stage: 'customs', last_update: '2026-10-13T06:00:00.000Z' });
     expect(result.events?.map((event) => event.location ?? null)).toEqual([null, 'YIWU', null]);
   });
 
   it('follows the parcel under the reference its line names for the carrier that takes it on, to the country it names', () => {
     // Synthetic rows in the line's wording; the reference is a made-up postal item with a valid check digit.
     const rows = [
-      { happened_at: '2026-12-09T05:40:46.000Z', place: '', detail: 'Customs Clearance In Process' },
-      { happened_at: '2026-12-03T10:00:00.000Z', place: '', detail: 'Departed Example Facility, Carrier Tracking Number: RB123456785CY' },
-      { happened_at: '2026-12-02T10:00:00.000Z', place: '', detail: 'Acceptance, Sent To Cyprus' },
-      { happened_at: '2026-12-01T03:35:10.000Z', place: '', detail: 'Shipment information received' },
+      { happened_at: '2026-10-13T06:00:00.000Z', place: '', detail: 'Customs Clearance In Process' },
+      { happened_at: '2026-10-07T10:00:00.000Z', place: '', detail: 'Departed Example Facility, Carrier Tracking Number: RB123456785CY' },
+      { happened_at: '2026-10-06T10:00:00.000Z', place: '', detail: 'Acceptance, Sent To Cyprus' },
+      { happened_at: '2026-10-05T03:30:00.000Z', place: '', detail: 'Shipment information received' },
     ];
     const result = parseNiumaiReply(JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces: rows } }), UNKNOWN, YIBAI);
     expect(result).toMatchObject({ delivery_tracking_number: 'RB123456785CY', destination_country: 'CY' });
@@ -61,8 +61,8 @@ describe('Yibai Supply Chain on Niumai’s order system', () => {
 
   it('reads the line’s acceptance naming the country it sends the parcel to as a hand-over on the way, as every Niumai firm', () => {
     const rows = [
-      { happened_at: '2026-12-02T10:00:00.000Z', place: '', detail: 'Acceptance, Sent To Sampleland' },
-      { happened_at: '2026-12-01T12:11:10.000Z', place: 'EXAMPLE', detail: 'Departed from sorting center' },
+      { happened_at: '2026-10-06T10:00:00.000Z', place: '', detail: 'Acceptance, Sent To Sampleland' },
+      { happened_at: '2026-10-05T12:00:00.000Z', place: 'EXAMPLE', detail: 'Departed from sorting center' },
     ];
     const result = parseNiumaiReply(JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces: rows } }), UNKNOWN, YIBAI);
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
