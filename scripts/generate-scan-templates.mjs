@@ -85,7 +85,7 @@ const given = (wording, language, stage) => {
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
 /**
  * The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import
- * charges or cash on delivery, customs clearance done or begun, papers customs or the delivery company misses, a parcel
+ * charges or cash on delivery, a posting or its data alone, customs clearance done or begun, papers customs or the delivery company misses, a parcel
  * collected from its sender, for the round or by its recipient, or goods at the airport, a branch or a collection point where
  * it starts, passes or waits. "Shipment loaded" may name a vehicle or a ship.
  */
@@ -95,7 +95,8 @@ const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required',
   'arrived at the post office', 'arrived at the collection point', 'arrived to the branch', 'transferred to pick-up location',
   'collected at the post office', 'the parcel has been collected and is on its way', 'the goods have been picked up',
   'packet has arrived at the final destination', 'arrival at the collection center', 'arrival processing center',
-  'arrived at transit logistics facility', 'domestic sorting center inbound', 'the package has arrived at the operation center']);
+  'arrived at transit logistics facility', 'domestic sorting center inbound', 'the package has arrived at the operation center',
+  'item created']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));

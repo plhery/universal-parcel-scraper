@@ -1,7 +1,7 @@
 {
   "carrier": "maltapost",
   "entries": [
-    { "code": "EMA", "wording": "Item created", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "UPU's posting event, which MaltaPost words as created. For an item from abroad it is the foreign post's posting, placed in its country." },
+    { "code": "EMA", "wording": "Item created", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "UPU's posting event, which MaltaPost words as created. For an item from abroad it is the foreign post's posting, placed in its country.", "template": "received_by_carrier" },
     { "code": "EXA", "wording": "Item to be inspected by export customs/security officers", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "UPU's presentation to export customs, after the posting and before the outward office of exchange.", "template": "in_customs" },
     { "code": "EXC", "wording": "Item returned by export Customs/Security officers", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "UPU's return from export customs after the inspection, as EDC is from import customs: released, at the minute DHL's own row says the shipment was released after its inspection. The shared rules read it as customs.", "template": "back_from_customs" },
     { "code": "EMB", "wording": "Item arrived at the outgoing mail sorting centre", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "A foreign post's outward office of exchange. Seen in archived replies of the tracking service.", "template": "arrived_sorting_center" },

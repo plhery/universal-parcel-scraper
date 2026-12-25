@@ -110,6 +110,9 @@ describe('scan templates', () => {
     for (const [carrier, description, id, language] of [
       ['dhl', 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.', 'out_for_delivery_today', 'de'],
       ['dpd-fr', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail', 'ready_at_shop', 'fr'],
+      // Mondial Relay's first scan at the point, not a reminder.
+      ['mondial-relay', '5 jours restants pour retirer le colis en Point Relais', 'ready_at_shop', 'fr'],
+      ['mondial-relay', '5 jours restants pour retirer le colis en Locker', 'ready_at_locker', 'fr'],
       ['dpd-fr', 'Le destinataire est relancé par SMS quant à la disponibilité de son colis dans le relais PIckup', 'pickup_reminder', 'fr'],
       ['js-express', '【Example Hub】Delivered', 'delivered', 'en'],
     ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
@@ -238,6 +241,9 @@ describe('scan templates', () => {
     // Import charges at bpost; with another carrier it could be cash on delivery.
     expect(scanTemplate('bpost', { description: 'Payment required' })).toEqual({ id: 'duties_due', language: 'en' });
     expect(scanTemplate('la-poste', { description: 'Payment required' })).toBeUndefined();
+    // The posting at MaltaPost; with another carrier it could be the label.
+    expect(scanTemplate('maltapost', { providerCode: 'EMA', description: 'Item created' })).toEqual({ id: 'received_by_carrier', language: 'en' });
+    expect(scanTemplate('la-poste', { description: 'Item created' })).toBeUndefined();
     // Words one carrier's codes give two meanings are the others' to settle.
     expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H01C120V' })?.id).toBe('ready_for_pickup');
     expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H020000V' })?.id).toBe('out_for_delivery');

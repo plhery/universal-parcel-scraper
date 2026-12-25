@@ -169,7 +169,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "The round's attempt failing on a wrong address; the parcel went back to the delivering facility."
+      "note": "The round's attempt failing on a wrong address; the parcel went back to the delivering facility.",
+      "template": "wrong_address"
     },
     {
       "code": "LD221",
@@ -359,7 +360,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "Recorded hours after each day's delivery round, which starts again the next day: an attempt the address held up."
+      "note": "Recorded hours after each day's delivery round, which starts again the next day: an attempt the address held up.",
+      "template": "wrong_address"
     },
     {
       "code": "LI507",
@@ -367,7 +369,8 @@
       "language": "es",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "Recorded hours after a delivery round: an attempt the incomplete address held up, as LI521."
+      "note": "Recorded hours after a delivery round: an attempt the incomplete address held up, as LI521.",
+      "template": "wrong_address"
     },
     {
       "code": "LI523",
@@ -399,7 +402,8 @@
       "wording": "EL ENVÍO NO SE HA ENTREGADO PORQUE NO ES LA DIRECCIÓN ACTUAL DEL DESTINATARIO.",
       "language": "es",
       "stage": "exception",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "address_incomplete"
     },
     {
       "code": "LI573",
