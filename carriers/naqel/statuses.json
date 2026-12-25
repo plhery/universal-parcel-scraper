@@ -11,6 +11,7 @@
     {"wording": "Arrived at : Delivery Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Naqel's tracker."},
     {"wording": "Out For Delivery with Courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Delivery attempted – Consignee not answered", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Naqel's tracker."},
+    {"wording": "Delivery attempted – Consignee moved to new and known address", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_failed", "note": "After the courier's round: the recipient no longer lives there, and Naqel knows the new address."},
     {"wording": "Shipment Returned to Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Naqel's tracker. Back at the delivery warehouse after a failed attempt; not a return to the sender."},
     {"wording": "On Hold : Technical :", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Naqel's tracker. Followed by a date."},
     {"wording": "Shipment Delivered – signed by", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Naqel's tracker. Followed by the signer's name, which is not kept."},

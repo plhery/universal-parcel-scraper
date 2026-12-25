@@ -791,6 +791,15 @@
       "template": "delivered"
     },
     {
+      "wording": "您的生鲜快件已由【…】揽收完成",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "picked_up",
+      "note": "The same collection, naming the service station that made it."
+    },
+    {
       "wording": "您的生鲜快件已揽收完成",
       "language": "zh",
       "stage": "accepted",
