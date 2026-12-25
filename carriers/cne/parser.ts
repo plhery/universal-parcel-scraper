@@ -202,9 +202,10 @@ function deliveredAt(raw: unknown): string | null {
 const CTT_DAY = /\bte entregaremos tu envío en el día \p{L}+, (\d{1,2}) de (\p{L}+) de (\d{4})\.?$/iu;
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-/** The day the newest row that names one gives for the delivery, unless the parcel has a later scan. */
+/** The day the newest row that names one gives for the delivery, unless that day has passed or a round has missed the recipient since. */
 function announcedDay(events: readonly CarrierEvent[]): string | null {
-  for (const { description } of events) {
+  for (const { description, stage } of events) {
+    if (stage === 'failed_attempt') return null;
     const match = CTT_DAY.exec(description ?? '');
     if (!match) continue;
     const day = calendarDay(Number(match[3]), MONTHS.indexOf(match[2]!.toLowerCase()) + 1, Number(match[1]));

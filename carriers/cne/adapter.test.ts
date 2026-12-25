@@ -234,7 +234,7 @@ describe('CNE response projection', () => {
     expect(portugal.get('Enviado,Te entregaremos tu envío lo antes posible.')).toBe('2026-11-15T08:49:06+02:00');
   });
 
-  it('gives the day CTT Express names for the delivery, until a later scan or the delivery', () => {
+  it('gives the day CTT Express names for the delivery, until a later scan, a missed round or the delivery', () => {
     const parse = (...rows: Array<[string, string, string]>) => {
       const payload = handoffFixture();
       payload.Response_Info.status = '2';
@@ -246,6 +246,9 @@ describe('CNE response projection', () => {
     expect(parse(named, ['2026-12-07 09:10:00', 'En reparto,Hoy te entregaremos tu envío.', '2'])).toMatchObject({ expected_delivery: '2026-12-07' });
     expect(parse(named, ['2026-12-08 09:10:00', 'Enviado,Te entregaremos tu envío lo antes posible.', '2'])).not.toHaveProperty('expected_delivery');
     expect(parse(named, ['2026-12-06 12:10:00', 'Entregado,Ya hemos entregado tu envío.', '3'])).not.toHaveProperty('expected_delivery');
+    // A missed round undoes the day, also once the parcel moves again on it.
+    expect(parse(named, ['2026-12-07 12:10:00', 'Incidencia en el reparto,Lo sentimos.No hemos podido realizar la entrega de tu envío.No pudimos contactar contigo', '9'],
+      ['2026-12-07 18:10:00', 'Enviado,Te entregaremos tu envío lo antes posible.', '2'])).not.toHaveProperty('expected_delivery');
   });
 
   it("reads the rows at InPost's sites in Britain an hour after InPost's instants", () => {
