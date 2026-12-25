@@ -121,18 +121,20 @@ function pickupPointOf(parcel: Record<string, unknown>, latest: { metadata?: Mil
 }
 
 /**
- * Whom the reply's address block names when it is not a ParcelShop's: the neighbour who took the
- * parcel, with the address to fetch it from, else the recipient and their address. What the block
- * names for a parcel left at the agreed safe place is not known to be a person, so it gives the address alone.
+ * Whom the reply's address block names when it is not a pickup point's: the recipient and their address, and beside
+ * them the neighbour who took the parcel, in fields of their own. What the block names for a parcel left at the
+ * agreed safe place is not known to be a person, so it gives the address alone.
  */
 function addressee(parcel: Record<string, unknown>, latest: { event: CarrierEvent }): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'signed_by'> {
   const address = isRecord(parcel.address) ? parcel.address : {};
   const type = clean(address.addressType, 40);
-  if (type === 'PARCELSHOP') return {};
+  if (POINT_ADDRESSES.has(type)) return {};
   const name = clean(address.lastName, 120) || clean(address.name, 120);
   const lines = [clean(address.street, 120), [clean(address.zipCode, 16), clean(address.city, 80)].filter(Boolean).join(' ')].filter(Boolean);
-  if (type === 'NEIGHBOUR') return name && latest.event.stage === 'delivered' ? { signed_by: [name, ...lines].join(', ') } : {};
+  const neighbour = latest.event.stage === 'delivered' && ['NEIGHBOUR', 'EDL_NEIGHBOUR'].includes(type)
+    ? [address.neighbourFirstName, address.neighbourLastName].map((part) => clean(part, 60)).filter(Boolean).join(' ') : '';
   return {
+    ...(neighbour ? { signed_by: neighbour } : {}),
     ...(name && type !== 'DROPOFF' && latest.event.provider_code !== IN_SAFE_PLACE ? { receiver_name: name } : {}),
     ...(lines.length ? { receiver_address: lines.join('\n') } : {}),
   };
@@ -291,7 +293,9 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   const parcel = parcels[0] as Record<string, unknown>;
   const attributes = isRecord(parcel.parcelAttributes) ? parcel.parcelAttributes : {};
   const atg = isRecord(parcel.atg) ? parcel.atg : {};
-  const sender = clean(atg.companyName) || null;
+  // On a return the company is where the parcel goes: null drops the sender an earlier check named.
+  const company = clean(atg.companyName);
+  const sender = !company ? {} : { sender_name: attributes.directionEnum === 'RETURN' ? null : company };
   // `parcelAttributes.deliveredTimestamp` records a delivery that happened, never an estimate.
   const day = etaDate(parcel.eta ?? parcel.deliveryForecast);
   const forecast = forecastEstimate(parcel.forecast) ?? (day ? { expected_delivery: day } : null);
@@ -328,7 +332,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
       last_update: latest.event.time,
       expected_delivery: null,
       timezone: 'Europe/Berlin',
-      ...(sender ? { sender_name: sender } : {}),
+      ...sender,
       ...(reference ? { canonical_tracking_number: barcode } : {}),
       ...named,
       ...partner,
@@ -346,7 +350,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
     last_update: latest.event.time,
     ...(delivered || stage === 'returned' || !eta ? { expected_delivery: null } : eta),
     timezone: 'Europe/Berlin',
-    ...(sender ? { sender_name: sender } : {}),
+    ...sender,
     ...(deliveredAt && status === 'delivered' ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(reference ? { canonical_tracking_number: barcode } : {}),

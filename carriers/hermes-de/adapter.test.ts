@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HermesGermanyTracker, parseHermesGermanyResponse } from './adapter.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { STATUSES } from './status.js';
 
 const NUMBER = 'H9999999999999999980';
@@ -52,16 +53,24 @@ describe('Hermes Germany', () => {
     const block = { lastName: 'Example', street: 'Example Street 3', zipCode: '12345', city: 'Example Town' };
     const named = (code: string, address: object) => parseHermesGermanyResponse([{ barcode: NUMBER, address,
       parcelProgress: [{ parcelStatus: 'DELIVERY_TOUR_STARTED', timestamp: '2026-09-03T07:00:00Z' }, { parcelStatus: code, timestamp: '2026-09-03T09:00:00Z' }] }], NUMBER);
-    const neighbour = named('DELIVERED_NEIGHBOUR', { ...block, addressType: 'NEIGHBOUR' });
-    expect(neighbour).toMatchObject({ status: 'delivered', signed_by: 'Example, Example Street 3, 12345 Example Town' });
-    expect(neighbour.receiver_name).toBeUndefined();
-    expect(neighbour.receiver_address).toBeUndefined();
+    // The page heads the recipient's address with the neighbour, whom the block names in fields of their own.
+    const recipient = { receiver_name: 'Example', receiver_address: 'Example Street 3\n12345 Example Town' };
+    for (const addressType of ['NEIGHBOUR', 'EDL_NEIGHBOUR']) {
+      const taken = { ...block, addressType, neighbourFirstName: 'Nora', neighbourLastName: 'Nextdoor' };
+      expect(named('DELIVERED_NEIGHBOUR', taken)).toMatchObject({ status: 'delivered', signed_by: 'Nora Nextdoor', ...recipient });
+      expect(viewerText(named('DELIVERED_NEIGHBOUR', taken))).not.toMatch(/Nora|Example Street/);
+      expect(named('RETURN_TO_SENDER', taken).signed_by).toBeUndefined();
+    }
+    const unnamed = named('DELIVERED_NEIGHBOUR', { ...block, addressType: 'NEIGHBOUR' });
+    expect(unnamed).toMatchObject(recipient);
+    expect(unnamed.signed_by).toBeUndefined();
     expect(named('DELIVERED_HOMEDELIVERY', block)).toMatchObject({ receiver_name: 'Example', receiver_address: 'Example Street 3\n12345 Example Town' });
     const left = named('DELIVERED_DROPOFF', block);
     expect(left.receiver_address).toBe('Example Street 3\n12345 Example Town');
     expect(left.receiver_name).toBeUndefined();
     const shop = parseHermesGermanyResponse(atShop('PARCELSHOP_READY_FOR_COLLECTION'), NUMBER);
-    expect([shop.receiver_name, shop.receiver_address, shop.signed_by]).toEqual([undefined, undefined, undefined]);
+    const box = named('DELIVERED_PARCELBOX', { addressType: 'PARCELBOX', firstName: 'Hermes Box', lastName: '0001', street: 'Example Street', houseNumber: '7', zipCode: '12345', city: 'Example Town' });
+    for (const point of [shop, box]) expect([point.receiver_name, point.receiver_address, point.signed_by]).toEqual([undefined, undefined, undefined]);
   });
 
   it('covers every capability declared in carrier.json', () => {
@@ -333,6 +342,10 @@ describe('Hermes Germany', () => {
   it('exposes sender and keeps unknown latest as unknown, not an error', () => {
     const result = parseHermesGermanyResponse(delivered(), NUMBER);
     expect(result).toMatchObject({ sender_name: 'Example Webshop GmbH', delivered_at: '2026-09-03T09:00:00.000Z' });
+    // The page heads a return's destination with the company, which is not its sender.
+    const direction = (directionEnum: string) => parseHermesGermanyResponse([{ ...delivered()[0]!, parcelAttributes: { directionEnum } }], NUMBER);
+    expect(direction('RETURN')).toHaveProperty('sender_name', null);
+    for (const own of ['DELIVERY', 'RETURN_TO_SENDER']) expect(direction(own).sender_name).toBe('Example Webshop GmbH');
     const unknown = parseHermesGermanyResponse([{ barcode: NUMBER, parcelProgress: [
       { parcelStatus: 'FUTURE_STATUS', timestamp: '2026-09-03T09:00:00Z' },
     ] }], NUMBER);
@@ -563,7 +576,7 @@ describe('Hermes Germany', () => {
     expect(parseHermesGermanyResponse(atShop('DELIVERED_NEIGHBOUR'), NUMBER).pickup_point).toBeUndefined();
     expect(parseHermesGermanyResponse(atShop('SORTED'), NUMBER).pickup_point).toBeUndefined();
     const shop = 'Beispielweg 1\n10115 Beispielstadt';
-    for (const [addressType, name, address] of [['HOMEDELIVERY', 'Example Kiosk', shop], ['NEIGHBOUR', undefined, undefined], ['DROPOFF', undefined, shop]] as const) {
+    for (const [addressType, name, address] of [['HOMEDELIVERY', 'Example Kiosk', shop], ['NEIGHBOUR', 'Example Kiosk', shop], ['DROPOFF', undefined, shop]] as const) {
       const payload = atShop('PARCELSHOP_READY_FOR_COLLECTION');
       payload[0]!.address = { ...(payload[0]!.address as object), addressType };
       const result = parseHermesGermanyResponse(payload, NUMBER);
