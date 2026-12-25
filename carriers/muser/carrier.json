@@ -52,12 +52,12 @@
       "history",
       "location",
       "destination_country",
+      "offset_timestamps",
       "signatory",
       "postcodes"
     ],
     "discarded": [
       "provider_code",
-      "offset_timestamps",
       "customer_reference"
     ],
     "unavailable": [

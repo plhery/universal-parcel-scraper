@@ -57,26 +57,26 @@ describe('Muser HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps every scan’s wall clock in the tracker’s order, the delivering network’s town in its state as the place, and none of the merchant’s details', () => {
+  it('dates Muser’s own steps on China’s clock, the delivering network’s scans on their wall clock with the town in its state as the place, and shows none of the merchant’s details', () => {
     const result = parseMuser(fixture('out-for-delivery'), PARCEL);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'Out for Delivery', last_update: null, last_update_local: '2026-07-24T09:46:00', expected_delivery: null,
       destination_country: 'US' });
-    expect(result.events!.every((event) => event.local_time && !('time' in event) && !('provider_code' in event))).toBe(true);
-    expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
+    expect(result.events!.every((event) => ('time' in event) !== ('local_time' in event) && !('provider_code' in event))).toBe(true);
+    expect(result.events!.map((event) => [event.local_time ?? event.time, event.location, event.description, event.stage])).toEqual([
       ['2026-07-24T09:46:00', 'COLUMBUS, OH, 43215', 'Out for Delivery', 'out_for_delivery'],
       ['2026-07-22T03:17:00', 'COLUMBUS, OH, 43215', 'Arrival Mail Processing Center', 'in_transit'],
-      ['2026-07-20T15:31:42', undefined, 'Customs clearance completed', 'in_transit'],
-      ['2026-07-19T15:30:58', undefined, 'The import customs keep it for inspection', 'customs'],
-      ['2026-07-18T15:32:16', undefined, 'Customs clearanceisin progress', 'customs'],
-      ['2026-07-17T15:31:05', undefined, 'Arrive at Airport', 'in_transit'],
-      ['2026-07-15T15:30:47', undefined, 'Departure [HK International Airport]', 'in_transit'],
-      ['2026-07-14T15:31:29', 'HONG KONG', 'Airline received', 'in_transit'],
-      ['2026-07-13T15:32:03', 'HONG KONG', 'Handed over to the carrier for transportation', 'in_transit'],
-      ['2026-07-12T15:30:36', 'HONG KONG', 'The shipment leaves the processing center', 'in_transit'],
-      ['2026-07-10T10:24:51', 'HONG KONG', 'Express delivery arrives at the processing center', 'in_transit'],
-      ['2026-07-09T16:08:17', 'HONG KONG', 'Shipment departed from facility', 'in_transit'],
-      ['2026-07-09T10:43:09', 'HONG KONG', 'Package received and scanned at warehouse', 'accepted'],
+      ['2026-07-20T15:31:42+08:00', undefined, 'Customs clearance completed', 'in_transit'],
+      ['2026-07-19T15:30:58+08:00', undefined, 'The import customs keep it for inspection', 'customs'],
+      ['2026-07-18T15:32:16+08:00', undefined, 'Customs clearanceisin progress', 'customs'],
+      ['2026-07-17T15:31:05+08:00', undefined, 'Arrive at Airport', 'in_transit'],
+      ['2026-07-15T15:30:47+08:00', undefined, 'Departure [HK International Airport]', 'in_transit'],
+      ['2026-07-14T15:31:29+08:00', 'HONG KONG', 'Airline received', 'in_transit'],
+      ['2026-07-13T15:32:03+08:00', 'HONG KONG', 'Handed over to the carrier for transportation', 'in_transit'],
+      ['2026-07-12T15:30:36+08:00', 'HONG KONG', 'The shipment leaves the processing center', 'in_transit'],
+      ['2026-07-10T10:24:51+08:00', 'HONG KONG', 'Express delivery arrives at the processing center', 'in_transit'],
+      ['2026-07-09T16:08:17+08:00', 'HONG KONG', 'Shipment departed from facility', 'in_transit'],
+      ['2026-07-09T10:43:09+08:00', 'HONG KONG', 'Package received and scanned at warehouse', 'accepted'],
     ]);
     const json = JSON.stringify(result);
     for (const excluded of ['SAMPLE-ORDER', '美国', '快件', 'Normal transfer']) expect(json).not.toContain(excluded);
@@ -89,7 +89,19 @@ describe('Muser HTTP adapter', () => {
     expect(answer).toMatchObject({ carrier: 'muser', source: 'muser', result: { current_stage: 'out_for_delivery' } });
     expect(answer.result.events[0]).toMatchObject({ time: '2026-07-24T09:46:00-04:00', local_time: '2026-07-24T09:46:00',
       time_zone: 'America/New_York', time_zone_basis: 'place' });
-    expect(answer.result.events.at(-1)).toMatchObject({ time: '2026-07-09T10:43:09+08:00', time_zone: 'Asia/Hong_Kong', time_zone_basis: 'place' });
+    // Customs in the United States, which Muser enters itself.
+    expect(answer.result.events[2]).toMatchObject({ description: 'Customs clearance completed', time: '2026-07-20T15:31:42+08:00' });
+    expect(answer.result.events.at(-1)).toMatchObject({ time: '2026-07-09T10:43:09+08:00' });
+  });
+
+  it('tells a delivery once, by the delivering network’s scan with its town, and leaves the tracker’s own word of it on that clock', () => {
+    const own = { ...scan('2026-07-26 15:00:00', 'Shipment Delivered'), track_code: 'CC' };
+    const delivered = (...rows: Row[]) => parseMuser(changed((item) => { item.details.unshift(...rows); }), PARCEL).events!.slice(0, 2)
+      .map((event) => [event.time ?? event.local_time, event.location, event.description, event.stage]);
+    const round = ['2026-07-24T09:46:00', 'COLUMBUS, OH, 43215', 'Out for Delivery', 'out_for_delivery'];
+    expect(delivered(own, scan('2026-07-26 15:00:00', 'Delivered  COLUMBUS 43215')))
+      .toEqual([['2026-07-26T15:00:00', 'COLUMBUS, OH, 43215', 'Delivered', 'delivered'], round]);
+    expect(delivered(own)).toEqual([['2026-07-26T15:00:00', undefined, 'Shipment Delivered', 'delivered'], round]);
   });
 
   it('takes the place out of a delivering network’s wording only past a run of spaces, with the state only for a United States ZIP Code', () => {

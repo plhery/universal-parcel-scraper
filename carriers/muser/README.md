@@ -21,9 +21,13 @@ adapter reads its tracker's own lookup for numbers of MS, fourteen digits and YD
 
 ## Notes
 
-- Every scan states China's offset, the delivering network's in the United States too, whose
-  clocks read as their town's: a delivery round would otherwise go out late at night. So every
-  scan keeps its wall clock, and a consumer dates it by its place.
+- Every scan states China's offset. It holds for the steps Muser enters itself, which carry the
+  tracker's code: it enters a parcel's steps at one hour of its day, customs in the United States
+  with those in Hong Kong. The delivering network's scans have no code, and their clocks read as
+  their town's: a delivery round would otherwise go out late at night. They keep their wall
+  clock, and a consumer dates them by their place.
+- The tracker adds its own word of a delivery at the clock of the delivering network's scan. The
+  scan with the town is the one shown.
 - The delivering network's scans leave the place empty and follow the wording with the town and
   ZIP Code, past a run of spaces: two before a town and ZIP Code, three or more otherwise. The
   town becomes the place, with the ZIP Code after it, and between them the state the ZIP Code is
