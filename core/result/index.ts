@@ -15,6 +15,7 @@ import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../detection/usps.js';
 import { endEstimate, isFinalStage } from './final.js';
 import { deliveredToDoor, isPickupDeadline } from './pickup.js';
+import { courierGone } from './courier.js';
 import { namesEmail, withoutEmail } from './email.js';
 import { tidyNames } from './names.js';
 import { jAndTGermanyTowns } from './jAndTSites.js';
@@ -22,6 +23,7 @@ import { shownPlace, warehouseCode } from './noPlace.js';
 import { isAddressProblem } from '../status/address.js';
 import { isAppointmentNeeded } from '../status/appointment.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
+import { hasPrivateDeliveryDetails } from '../status/private.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
 import { isEmptyDate, windowOpens, writtenWindow } from './window.js';
@@ -167,7 +169,11 @@ export interface CarrierResult extends JsonObject {
   signed_by?: string | null;
   /** The code that releases the parcel at a locker or pickup point, as the carrier gives it to the recipient. */
   pickup_code?: string | null;
-  /** The person on the round with the parcel, as the carrier names them: on the newest scan that names one, never a company. */
+  /**
+   * The person on the round with the parcel, as the carrier names them: on the newest scan that names one,
+   * never a company. Left out once the parcel goes back or its scans show it has moved on since the round,
+   * unless a scan's words name them in a way `hasPrivateDeliveryDetails` doesn't find.
+   */
   courier_name?: string | null;
   /** The telephone the carrier gives to reach that person, as it writes it. */
   courier_phone?: string | null;
@@ -491,5 +497,13 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   // the door: the one it waited at before going back out, or the one it would
   // have gone to.
   if (normalized.pickup_point != null && deliveredToDoor(normalized)) delete normalized.pickup_point;
+  // Many keep naming the courier of a round that is over. A host hides the scans that name them by this field, so the
+  // name stays while a scan holds it in words that don't tell it is one.
+  const { courier_name: courier, courier_phone: phone, events } = normalized;
+  if ((courier || phone) && courierGone(normalized)
+    && !(courier && events.some(({ description }) => description?.includes(courier) && !hasPrivateDeliveryDetails(description)))) {
+    delete normalized.courier_name;
+    delete normalized.courier_phone;
+  }
   return normalized;
 }

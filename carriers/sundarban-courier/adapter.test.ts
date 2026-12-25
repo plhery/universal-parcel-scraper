@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { hasPrivateDeliveryDetails } from '../../core/status/private.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SUNDARBAN_API, SUNDARBAN_KEY, SUNDARBAN_PAGE, SundarbanTracker, sundarbanLookupBody } from './adapter.js';
 import { normalizeSundarbanNumber, parseSundarban } from './parser.js';
@@ -54,7 +55,7 @@ describe('Sundarban Courier HTTP adapter', () => {
       last_update: null, last_update_local: '2026-03-04', expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-03-04', 'হাব নমুনা', 'Delivered (Received by Sample Receiver)', 'delivered'],
-      ['2026-03-04', 'হাব নমুনা', 'Out for Delivery (Sample Rider)', 'out_for_delivery'],
+      ['2026-03-04', 'হাব নমুনা', 'Out for Delivery (delivery man: Sample Rider)', 'out_for_delivery'],
       ['2026-03-03', 'হাব নমুনা', 'Received by Dest.', 'in_transit'],
       ['2026-03-03', 'হাব কেন্দ্র', 'Out for Destination', 'in_transit'],
       ['2026-03-03', 'হাব কেন্দ্র', 'Received by Dest.', 'in_transit'],
@@ -87,7 +88,7 @@ describe('Sundarban Courier HTTP adapter', () => {
     expect(login).not.toHaveProperty('courier_name');
     expect(login).not.toHaveProperty('courier_phone');
     expect(login.events![1]!.description).toBe('Out for Delivery');
-    expect(result.events![1]!.description).toBe('Out for Delivery (Sample Rider)');
+    expect(result.events![1]!.description).toBe('Out for Delivery (delivery man: Sample Rider)');
     expect(viewerText(result)).not.toMatch(/Sample Rider|Sample Receiver|Example Lane|01700/);
   });
 
@@ -98,7 +99,10 @@ describe('Sundarban Courier HTTP adapter', () => {
         ...rows.map(([status, deliveryMan], index) => ({ ...last, status, deliveryMan, statusDate: `2026-03-${12 + index}T00:00:00` })));
     }), IN_TRANSIT);
     expect(then()).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Rider' });
-    expect(then(['Received by Dest.', ''])).not.toHaveProperty('courier_name');
+    const back = then(['Received by Dest.', '']);
+    expect(back).not.toHaveProperty('courier_name');
+    // The scan that names them is found without the field.
+    expect(back.events!.filter(({ description }) => description!.includes('Sample Rider')).every(({ description }) => hasPrivateDeliveryDetails(description!))).toBe(true);
     expect(then(['Received by Dest.', ''], ['Out for Delivery', 'sample_dlv_01'])).not.toHaveProperty('courier_name');
     expect(then(['Received by Dest.', ''], ['Out for Delivery', 'Other Rider'], ['Delivered', ''])).toMatchObject({ current_stage: 'delivered', courier_name: 'Other Rider' });
     for (const status of ['Return', 'Return at office', 'Return & Delivered', 'Parcel returned to sender']) expect(then([status, '']), status).not.toHaveProperty('courier_name');
@@ -132,7 +136,7 @@ describe('Sundarban Courier HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(international.events![0]).toMatchObject({ description: 'Customs Clearance At Destination (Sample remark)', provider_code: 'customs_clearance_at_dest',
       stage: 'customs', stage_source: 'carrier_map' });
-    expect(sundarbanWordingStage('Out for Delivery (Sample Rider)')).toBe('out_for_delivery');
+    expect(sundarbanWordingStage('Out for Delivery (delivery man: Sample Rider)')).toBe('out_for_delivery');
     const returned = parseSundarban(changed('in-transit', (shipment) => {
       shipment.cnStatusList.push({ ...shipment.cnStatusList[2]!, status: 'Parcel returned to sender', statusDate: '2026-03-12T00:00:00' });
     }), IN_TRANSIT);

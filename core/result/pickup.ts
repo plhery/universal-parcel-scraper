@@ -25,7 +25,7 @@ export function lastMovement(events: readonly CarrierEvent[]): string | undefine
 }
 
 /** The scans newest first: by instant when every clock has an offset, else as given. */
-function newestFirst(events: readonly CarrierEvent[]): readonly CarrierEvent[] {
+export function newestFirst(events: readonly CarrierEvent[]): readonly CarrierEvent[] {
   const instants = events.map((event) => explicitOffsetTime(event.time)?.timestamp);
   if (instants.some((instant) => instant === undefined)) return events;
   return events.map((event, index) => ({ event, instant: instants[index]! }))

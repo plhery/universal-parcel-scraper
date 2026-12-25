@@ -85,7 +85,8 @@ function scanOf(row: unknown): { event: CarrierEvent; rider: NamedCourier } | nu
   const location = text(row, 'fromSubBranch', 120);
   const staged = sundarbanStage(code, status);
   const rider = staged?.stage === 'out_for_delivery' ? riderOf(row) : {};
-  const notes = [rider.name, staged?.stage === 'accepted' ? '' : note(row, 'remarks')]
+  // Labelled, so that whoever the parcel is shared with never reads the name, an earlier round's included.
+  const notes = [rider.name && `delivery man: ${rider.name}`, staged?.stage === 'accepted' ? '' : note(row, 'remarks')]
     .filter(Boolean).join(', ');
   return { rider, event: {
     local_time: local,

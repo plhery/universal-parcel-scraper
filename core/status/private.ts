@@ -48,14 +48,22 @@ const LABELLED = new RegExp([
 /**
  * The courier where a carrier's own words name them without such a label: a staff number before the name ("派件员12345+…"),
  * "快件交给…（电话:…）" unless a shop or a locker takes the parcel, "to your address by …" unless a day or an hour follows,
- * and a round's "Delivering (…, <telephone>)". RAM's collections name the driver, or the sender who asked for them:
+ * and a round's "Delivering (…, <telephone>)". Speedaf, JD, Flash Express, Delhivery, Pathao, J&T in Brazil, Pos Indonesia and
+ * Uzbekistan Post have a sentence of their own for the round, whose courier no label announces. RAM's collections name the driver, or the sender who asked for them:
  * "COLLECTION ASSIGNED TO <driver> (<plate>)", "RAMMobile Collected by <driver>", "COLLECTION REQUESTED BY <sender>".
  */
 const UNLABELLED_COURIER = new RegExp([
   String.raw`(?:快[递遞][员員]|派[件送][员員人]|配送[员員])\s*\d+\+\p{Script=Han}`,
   String.raw`快件交[给給](?!\p{Script=Han}*(?:站|柜|櫃|店|巢|超市|代收|物[业業]|中心))\p{Script=Han}{2,4}[（(]`,
   String.raw`\bto your address by\s+(?!(?:the|our|your|an?|end|close|to(?:day|morrow|night)|noon|midnight|(?:early |late )?(?:morning|afternoon|evening)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|[a-z]{3,9}\.? \d{1,2}(?!\d)|couriers?|drivers?)(?!\p{L}))\p{L}`,
-  String.raw`\b(?:delivering|out for delivery|courier)\b[^()]*\([^(),\d]{2,80}, ?\+?\d[\d -]{6,}\)`,
+  String.raw`\b(?:delivering|out for delivery|delivery scheduled|courier)\b[^()]*\([^()]{2,80}, ?\+?\d[\d -]{6,}\)`,
+  String.raw`\bcourier is\s*(?:【${NO_DETAIL}|(?!on|at|in)\p{L}[^,，()【】]{1,60}[,，]\s*\+?\d[\d -]{6,})`,
+  String.raw`\bbeing delivered by [^()]{2,40}\(${NO_DETAIL}`,
+  String.raw`\bexecutive (?!is\b)\p{L}[^()]{0,60} is on (?:the|their|his|her) way\b`,
+  String.raw`\bassigned to \p{L}[^()]{0,80}\(\+?\d[\d -]{6,}\) for delivery\b|\bdeliver(?:y)? man \(${NO_DETAIL}`,
+  String.raw`\bJ&T courier\s*(?!is\b|has\b|will\b)\p{L}[^,，]{1,60}Delivering`,
+  String.raw`\|\s*(?!kurir|petugas)\p{L}[^|]{1,60} sudah ditugaskan`,
+  String.raw`(?:В пути для доставки|(?:первая|вторая|третья) попытка доставки|адресу не найден) \(${NO_DETAIL}`,
   String.raw`\b(?:collection (?:assigned to|requested by)|RAMMobile collected by)\s+(?!(?:the|our|your|an?|driver|courier|customer|client|sender|shipper|seller|merchant|shop|store|warehouse|agent|branch|depot)(?!\p{L}))\p{L}`,
 ].join('|'), 'iu');
 

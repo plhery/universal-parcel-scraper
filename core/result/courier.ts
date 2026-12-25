@@ -1,4 +1,5 @@
 import type { CarrierEvent, CarrierResult } from './index.js';
+import { newestFirst } from './pickup.js';
 
 /** The person on a parcel's round, and the phone the carrier gives for them. */
 export interface NamedCourier { readonly name?: string; readonly phone?: string }
@@ -113,4 +114,19 @@ export function roundCourierFields(
   sentence: (event: CarrierEvent) => string | undefined = (event) => event.original_description ?? event.description,
 ): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
   return courierFields(sinceLastMove(events).map((event) => (event.stage && ON_ROUND.has(event.stage) ? namedCourier(sentence(event) ?? '') : null)));
+}
+
+/**
+ * Whether the courier an answer names is no longer the recipient's: the parcel goes back to its sender, or has moved on
+ * since the last round its scans show. Many replies keep the name after either. An answer whose scans show no round says
+ * nothing against its courier, and a delivery keeps whoever brought it.
+ */
+export function courierGone(result: CarrierResult): boolean {
+  const events = newestFirst(result.events ?? []);
+  const stage = result.current_stage ?? (result.status === 'delivered' ? 'delivered' : undefined);
+  if (stage === 'returned' || events.find((event) => event.stage)?.return_state === 'under_way') return true;
+  if (stage === 'delivered') return false;
+  const leg = sinceLastMove(events);
+  const round = (event: CarrierEvent) => ON_ROUND.has(event.stage ?? '');
+  return !leg.some(round) && events.slice(leg.length).some(round);
 }

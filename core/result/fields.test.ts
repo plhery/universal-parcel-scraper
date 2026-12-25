@@ -399,6 +399,47 @@ describe('a summary without a stage', () => {
   });
 });
 
+describe('the courier of a parcel that has left them', () => {
+  const COURIER = { courier_name: 'Example Courier', courier_phone: '+31 6 00000000' };
+  const scan = (stage: string | undefined, time: string, more = {}) => ({ time, description: `Synthetic ${stage ?? 'scan'}`, ...(stage ? { stage } : {}), ...more });
+  const named = (stage: string, ...events: ReturnType<typeof scan>[]) => {
+    const { courier_name, courier_phone } = normalizeCarrierResult({ status: 'unknown', current_stage: stage, ...COURIER, events });
+    return { courier_name, courier_phone };
+  };
+  const round = scan('out_for_delivery', '2026-03-02T08:00:00+01:00');
+  const GONE = { courier_name: undefined, courier_phone: undefined };
+
+  it('is no longer told once the parcel goes back, or has moved on since the round', () => {
+    expect(named('returned', scan('returned', '2026-03-05T10:00:00+01:00'), round)).toEqual(GONE);
+    expect(named('exception', scan('exception', '2026-03-03T10:00:00+01:00', { return_state: 'under_way' }), round)).toEqual(GONE);
+    expect(named('in_transit', scan('in_transit', '2026-03-02T19:00:00+01:00'), scan('failed_attempt', '2026-03-02T15:00:00+01:00'), round)).toEqual(GONE);
+    // Scans oldest first, by their instants.
+    expect(named('in_transit', round, scan('in_transit', '2026-03-02T19:00:00+01:00'))).toEqual(GONE);
+    expect(normalizeCarrierResult({ status: 'in_transit', current_stage: 'returned', courier_phone: '+31 6 00000000' })).not.toHaveProperty('courier_phone');
+  });
+
+  it('stays through the round, a missed attempt, a new round and the delivery', () => {
+    expect(named('out_for_delivery', round)).toEqual(COURIER);
+    expect(named('failed_attempt', scan('failed_attempt', '2026-03-02T15:00:00+01:00'), round)).toEqual(COURIER);
+    const again = [scan('out_for_delivery', '2026-03-03T08:00:00+01:00'), scan('in_transit', '2026-03-02T19:00:00+01:00'), round];
+    expect(named('out_for_delivery', ...again)).toEqual(COURIER);
+    expect(named('delivered', scan('delivered', '2026-03-03T12:00:00+01:00'), ...again)).toEqual(COURIER);
+    // A history that scans on after the delivery, as a proof uploaded at the depot.
+    expect(named('delivered', scan('in_transit', '2026-03-03T19:00:00+01:00'), scan('delivered', '2026-03-03T12:00:00+01:00'), round)).toEqual(COURIER);
+  });
+
+  it('stays while a scan names them in words that don’t tell it is the courier, which a host hides by this field', () => {
+    const back = scan('in_transit', '2026-03-02T19:00:00+01:00');
+    expect(named('in_transit', back, { ...round, description: 'Example Courier took it along' })).toEqual(COURIER);
+    expect(named('in_transit', back, { ...round, description: 'Courier: Example Courier' })).toEqual(GONE);
+  });
+
+  it('stays when no scan shows a round, as a driver named ahead of it', () => {
+    expect(named('in_transit', scan('in_transit', '2026-03-02T06:00:00+01:00'), scan('accepted', '2026-03-01T10:00:00+01:00'))).toEqual(COURIER);
+    expect(named('in_transit')).toEqual(COURIER);
+  });
+});
+
 describe('the pickup point of a delivered parcel', () => {
   const POINT = 'Example Parcel Shop\nExample Street 1\n1000 Example Town';
   const scan = (stage: string | undefined, time: string) => ({ time, description: `Synthetic ${stage ?? 'scan'}`, ...(stage ? { stage } : {}) });

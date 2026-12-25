@@ -84,6 +84,19 @@ describe('private delivery details', () => {
     'RAMMobile Collected by Ann Example',
     '【示例站】的示例某（13800000000）正在为您派件',
     '快递员示例某正在派件',
+    '【Example Site】scanned for delivery; The delivery courier is 【Ann Example】【0500000000】.',
+    'Your package is on the way; the courier is Ann Example，500000000, please be patient.',
+    'Your parcel is being delivered by Flash Express. (Ann Example, 0500000000)',
+    'Your package is currently being delivered by a Flash Express courier. (Ann Example)',
+    'Out for delivery (示例某，有问题联系快递员13000000000, 13000000000)',
+    'Physical delivery scheduled (示例某, 13000000000)',
+    'Dispatched (Our executive Ann Example is on their way to deliver your package)',
+    'Assigned to Ann Example (01000000000) for delivery.',
+    'Our Deliver man (Ann Example(S 0000)-01000000000) has picked-up you order for Delivery',
+    '【Example】J&T courierAnn ExampleDelivering，If there is any exception',
+    'On Delivery | Ann Example sudah ditugaskan dan paket siap diantar',
+    'В пути для доставки (Example Ann)',
+    'Адресат по указанному адресу не найден (Example Ann, 900000000)',
   ])('finds the courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });
@@ -106,6 +119,13 @@ describe('private delivery details', () => {
     'Collected by customer',
     '【示例市】快件已到达 示例中转部',
     '快递小哥正在为您派送，请保持电话畅通',
+    'The courier is on their way',
+    'The courier is on the road, please call 0500000000',
+    'Out for delivery (Example Town)',
+    'Your parcel is being delivered by Flash Express.',
+    'Our executive is on the way to deliver your package',
+    'Отправление передано курьеру для доставки (Example Town)',
+    'On Delivery | Kurir sudah ditugaskan',
   ])('finds no courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
