@@ -137,7 +137,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "Full-history code takes precedence over repeated display wording."
+      "note": "Full-history code takes precedence over repeated display wording.",
+      "template": "arrived_facility"
     },
     {
       "code": "EVIAV",
@@ -146,7 +147,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "Full-history code takes precedence over repeated display wording."
+      "note": "Full-history code takes precedence over repeated display wording.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "EVDAC",
@@ -155,7 +157,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "A mail centre receipt. The first one is the acceptance when no scan accepted the item before it."
+      "note": "A mail centre receipt. The first one is the acceptance when no scan accepted the item before it.",
+      "template": "arrived_facility"
     },
     {
       "code": "EVDAV",
@@ -164,7 +167,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "A mail centre or hub receipt. The first one is the acceptance when no scan accepted the item before it."
+      "note": "A mail centre or hub receipt. The first one is the acceptance when no scan accepted the item before it.",
+      "template": "arrived_facility"
     },
     {
       "code": "EVAIP",
@@ -316,7 +320,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A parcel hub receipt. The first one is the acceptance when no scan accepted the item before it."
+      "note": "A parcel hub receipt. The first one is the acceptance when no scan accepted the item before it.",
+      "template": "arrived_facility"
     },
     {
       "code": "EVAIE",
@@ -335,7 +340,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "Arrival at the destination country's office of exchange; the shared wording alone would read as acceptance."
+      "note": "Arrival at the destination country's office of exchange; the shared wording alone would read as acceptance.",
+      "template": "arrived_facility"
     },
     {
       "code": "EVJDU",

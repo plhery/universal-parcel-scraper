@@ -296,6 +296,65 @@ describe('scan templates', () => {
     expect(scanTemplate('tci-express', { description: 'Incomplete Documentation' })).toBeUndefined();
   });
 
+  it('keeps a shared text from a carrier that means another step by the wording', () => {
+    // The South African Post Office's last notice to collect the parcel.
+    expect(scanTemplate('south-african-post-office', { description: 'FINAL DELIVERY' })).toBeUndefined();
+    // One word that names no side: the driver at the door, or a facility.
+    expect(scanTemplate('high-energy-transport', { description: 'Arrived' })).toBeUndefined();
+    // A sentence that says the same at a neighbouring step keeps its text.
+    expect(scanTemplate('jthq', { description: 'Customs clearance in progress' })?.id).toBe('in_customs');
+  });
+
+  it('gives no other carrier a wording that does not say who took the parcel or what the place is for', () => {
+    // By the recipient, by the courier for the round, or from the sender; a depot, the sender's own post office, a shop.
+    for (const [carrier, description, id, providerCode] of [
+      ['techlink', 'Your parcel has been collected', 'collected_by_recipient', 'Delivered_Other'],
+      ['emirates-post', 'Shipment ready for collection', 'awaiting_carrier_pickup', 'CLC0'],
+      ['tuomeida', 'Arrival at the collection center', 'received_by_carrier', 'ARRIVAL'],
+    ] as const) {
+      expect(scanTemplate(carrier, { description, providerCode })?.id, description).toBe(id);
+      expect(scanTemplate('not-a-carrier', { description }), description).toBeUndefined();
+    }
+    for (const description of ['Arrived at the Post office', 'Arrived to the Branch', 'Transferred to pick-up location', 'Registered for collection']) {
+      expect(scanTemplate('not-a-carrier', { description }), description).toBeUndefined();
+    }
+  });
+
+  it('tells a carrier that writes one sentence at several steps by the code', () => {
+    const told = (carrier: string, description: string, providerCode?: string) => scanTemplate(carrier, { description, ...(providerCode ? { providerCode } : {}) })?.id;
+    expect(['50', '110', '172', '608', '210'].map((code) => told('j-and-t-br', 'Em transferencia', code)))
+      .toEqual(['on_the_way', 'problem_on_the_way', 'returning_to_sender', 'customs_preparing', undefined]);
+    expect(['EVDAC', 'EVJOE', 'EVIAV', undefined].map((code) => told('royal-mail', 'Item Received', code)))
+      .toEqual(['arrived_facility', 'arrived_facility', 'arrived_sorting_center', 'received_by_carrier']);
+    // UPS scans the parcel at the first center and at every later one under OR.
+    expect(told('ups', 'Arrived at Facility', 'OR')).toBe('arrived_facility');
+    // The empty truck at the shipper, before the cargo is loaded.
+    expect(told('kuehne-nagel', 'Arrival', 'transit.vehicle-arrived.road')).toBe('arrived_facility');
+    expect(told('kuehne-nagel', 'Arrival', 'pickup.vehicle-arrived.default')).toBeUndefined();
+  });
+
+  it('reads the same sentence as the first scan of its own carrier and as the hand-over of the line haul', () => {
+    const taken = 'Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.';
+    expect(scanTemplate('colis-prive', { description: taken })?.id).toBe('received_by_carrier');
+    expect(scanTemplate('yanwen', { description: taken })?.id).toBe('handed_to_local_carrier');
+    expect(scanTemplate('yanwen', { description: taken.slice(0, -1) })?.id).toBe('handed_to_local_carrier');
+  });
+
+  it('tells no entry that names no template an end of the way its stage is not, nor another step in one word', () => {
+    const wrong = Object.keys(SCAN_TEMPLATE_KEYS).flatMap((carrier) => {
+      const file = path.join(root, 'carriers', carrier, 'statuses.json');
+      const { entries } = JSON.parse(readFileSync(file, 'utf8')) as { entries: { code?: string; wording?: string; template?: string; stage?: string }[] };
+      return entries.flatMap(({ code, wording, template, stage }) => {
+        if (template || !wording || !stage || /[<…【]/u.test(wording)) return [];
+        const found = scanTemplate(carrier, { description: wording, ...(code ? { providerCode: code } : {}) });
+        const said = found && templates[found.id]!.stage;
+        const telling = said && (['delivered', 'ready_for_pickup', 'returned'].includes(said) || /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u.test(wording));
+        return !telling || said === stage || (stage === 'exception' && ['returned', 'failed_attempt'].includes(said)) ? [] : [`${carrier} ${code ?? ''} ${wording}: ${stage}, told ${found.id}`];
+      });
+    });
+    expect(wrong).toEqual([]);
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });

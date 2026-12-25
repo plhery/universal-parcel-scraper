@@ -10,7 +10,7 @@
     {"code": "XRS", "wording": "X-RAY SCAN", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "security_check"},
     {"code": "SHV", "wording": "SHIPMENT VERIFIED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A check at the Miami hub, beside its receipt and X-ray scan.", "template": "checked_by_carrier"},
     {"code": "PLP", "wording": "PROVIDER LABEL PRINTED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination partner's label, printed at the hub."},
-    {"code": "INC", "wording": "NESTED TO RECEPTACLE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged for export.", "template": "ready_for_transport"},
+    {"code": "INC", "wording": "NESTED TO RECEPTACLE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged for export.", "template": "packed_for_transport"},
     {"code": "PRO", "wording": "PROCESSED", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "template": "processing_at_facility"},
     {"code": "CUT", "wording": "PROCESSING PAYMENT", "language": "en", "confirmedBy": "portal", "note": "A billing step at the Miami hub, not a parcel movement."},
     {"code": "PAY", "wording": "BILLED", "language": "en", "confirmedBy": "portal", "note": "A billing step at the Miami hub, not a parcel movement."},

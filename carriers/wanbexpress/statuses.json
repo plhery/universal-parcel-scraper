@@ -225,6 +225,15 @@
       "template": "arrived_facility"
     },
     {
+      "wording": "Your order has been received.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "iMile's depot receiving the parcel, as this tracker relays it.",
+      "template": "arrived_facility"
+    },
+    {
       "wording": "In Transit, Arriving Late",
       "language": "en",
       "stage": "in_transit",
@@ -552,7 +561,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
       "note": "Without a code, after the sorting centre's departure: the parcel waits to go to the partner that delivers it.",
-      "template": "ready_for_transport"
+      "template": "ready_for_local_carrier"
     },
     {
       "wording": "Order information received. We're expecting your parcel to arrive with us.",

@@ -137,7 +137,7 @@
         "pt-br": "O remetente está preparando a encomenda",
         "pl": "Nadawca przygotowuje przesyłkę",
         "ru": "Отправитель готовит посылку",
-        "zh": "发件人正在准备包裹",
+        "zh": "寄件人正在准备包裹",
         "uk": "Відправник готує посилку"
       }
     },
@@ -153,7 +153,7 @@
         "pt-br": "Aguardando envio pelo remetente",
         "pl": "Oczekuje na wysłanie przez nadawcę",
         "ru": "Ожидает отправки отправителем",
-        "zh": "等待发件人发货",
+        "zh": "等待寄件人发货",
         "uk": "Очікує, поки відправник її надішле"
       }
     },
@@ -275,10 +275,10 @@
         "en": "Handed over, waiting for the carrier’s first scan",
         "de": "Übergeben, wartet auf den ersten Scan des Paketdiensts",
         "fr": "Remis au transporteur, en attente du premier scan",
-        "it": "Consegnato al corriere, in attesa della prima scansione",
-        "es": "Entregado al transportista, a la espera del primer escaneo",
-        "pt": "Entregue à transportadora, a aguardar a primeira leitura",
-        "pt-br": "Entregue à transportadora, aguardando a primeira leitura",
+        "it": "Affidato al corriere, in attesa della prima scansione",
+        "es": "En manos del transportista, a la espera del primer escaneo",
+        "pt": "Com a transportadora, a aguardar a primeira leitura",
+        "pt-br": "Com a transportadora, aguardando a primeira leitura",
         "pl": "Przekazana przewoźnikowi, czeka na pierwszy skan",
         "ru": "Передана службе доставки, ожидает первого сканирования",
         "zh": "已交给承运商，等待首次扫描",
@@ -2217,7 +2217,7 @@
         "pt-br": "Em devolução ao remetente",
         "pl": "W drodze powrotnej do nadawcy",
         "ru": "Возвращается отправителю",
-        "zh": "正在退回发件人",
+        "zh": "正在退回寄件人",
         "uk": "Повертається відправнику"
       }
     },

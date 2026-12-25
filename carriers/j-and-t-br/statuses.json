@@ -79,7 +79,8 @@
       "wording": "Em transferencia",
       "stage": "in_transit",
       "language": "pt",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "110",
@@ -88,7 +89,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "J&T's problem scan (问题件扫描), worded like the transfers; its page line, kept when known, states the problem."
+      "note": "J&T's problem scan (问题件扫描), worded like the transfers; its page line, kept when known, states the problem.",
+      "template": "problem_on_the_way"
     },
     {
       "code": "110",
@@ -144,7 +146,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-26",
-      "note": "J&T's return scan, worded like the transfers 50 and 90 where the page gives no line: the way back to the sender starts."
+      "note": "J&T's return scan, worded like the transfers 50 and 90 where the page gives no line: the way back to the sender starts.",
+      "template": "returning_to_sender"
     },
     {
       "code": "210",
@@ -162,7 +165,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "J&T's pre-clearance scan (清关前) of a parcel from abroad, worded like the transfers; its page line, kept when known, tells the step. Without one it reads as customs, as two of its three known lines do."
+      "note": "J&T's pre-clearance scan (清关前) of a parcel from abroad, worded like the transfers; its page line, kept when known, tells the step. Without one it reads as customs, as two of its three known lines do.",
+      "template": "customs_preparing"
     },
     {
       "code": "608",
@@ -213,7 +217,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A transfer between centres."
+      "note": "A transfer between centres.",
+      "template": "on_the_way"
     },
     {
       "code": "630",
@@ -222,7 +227,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same transfer under another code."
+      "note": "The same transfer under another code.",
+      "template": "on_the_way"
     },
     {
       "code": "90",

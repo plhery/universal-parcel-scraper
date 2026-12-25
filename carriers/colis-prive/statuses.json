@@ -50,6 +50,7 @@
     { "wording": "Votre colis est en cours de distribution par le livreur", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery" },
     { "wording": "Votre colis a été livré en boîte aux lettres", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_mailbox" },
     {"wording": "Votre colis est arrivé chez le partenaire d'expédition.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
-    {"wording": "Votre colis est en transit vers Colis Privé", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"}
+    {"wording": "Votre colis est en transit vers Colis Privé", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.", "language": "fr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier", "note": "The whole sentence of the first scan above: Colis Privé's own receipt, where the lines that relay it hand the parcel over."}
   ]
 }
