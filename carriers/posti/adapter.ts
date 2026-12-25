@@ -240,7 +240,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const dimensions = ['length', 'width', 'height'].map((field) => measurement(measurements[field], { cm: 1, mm: 0.1, m: 100 }));
   const point = isRecord(hit.pickupPoint) ? hit.pickupPoint : {};
   // The code that releases the parcel, while it is not yet delivered or sent back.
-  const code = current?.stage === 'delivered' || current?.stage === 'returned' ? ''
+  const code = current?.stage === 'delivered' || current?.stage === 'returned' || hit.status.main === 'RETURN_IN_TRANSPORT' ? ''
     : cleanScalar(isRecord(point.pickupDetails) ? point.pickupDetails.pinCode : '', 40);
   const deliveredAt = current?.stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const result: CarrierResult = {

@@ -102,6 +102,9 @@ describe('Posti projection', () => {
       expect(parse({ ...data, data: { consumerSearchShipments: { totalHits: 1, hits: [{ ...hit(data), status: { main, subStatus: [] } }] } } }, NUMBER)
         .pickup_point).toBeNull();
     }
+    // The code of the locker the parcel left opens nothing any more.
+    hit(data).status.main = 'RETURN_IN_TRANSPORT';
+    expect(parse(data, NUMBER)).not.toHaveProperty('pickup_code');
   });
 
   it('reads the delivery time as the tracker shows it, while the parcel is still to come', () => {
