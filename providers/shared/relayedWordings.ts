@@ -84,6 +84,9 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['ready_for_pickup', /^(?:waiting for collection from parcelshop|\d{1,2} days? left to pick up the parcel from the pudo)$/],
   // JD's delivery with the place cut, and Sameday's.
   ['delivered', /^(?:您的快件已送达至|пратката е доставена успешно)$/u],
+  // DPD France's word to the recipient, and its reminders days later, that the parcel waits in the Pickup point, as its
+  // own map reads them.
+  ['ready_for_pickup', /^the consignee is (?:notified|reminded) by (?:e-?mail|sms) (?:of|about) the availability of his parcel in the pickup parcelshop$/],
   // A pickup point's wait over, as SkyPostal's own map reads it: the parcel starts back.
   ['exception', /^customer failed to pick up package$/],
   // Brazil's customs refusing the import, as Correios's own map reads it.

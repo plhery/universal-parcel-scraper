@@ -91,6 +91,9 @@ function homeZone(code: string, number: string, raw: Readonly<Record<string, unk
   // DHL's scans mostly come under Germany's offset. Another label is not their clock: +08:00 on scans in Spain, whose
   // delivery at noon it puts before dawn, or +00:00 on one in Frankfurt, an hour after DHL's own row of it.
   if (code === 'dhl-germany') return labelledAs(raw, 'Europe/Berlin') ? undefined : null;
+  // DPD France's trace page writes every row on Paris's clock (carriers/dpd-fr), which Track123 labels +08:00: a round's
+  // start at eight in the morning came at one, seven hours before DPD France's own row of it.
+  if (code === 'dpdfr') return 'Europe/Paris';
   if (code === 'correos-spain') {
     const origin = correosOriginZone(number, { wording: text(raw.eventDetail) || text(raw.desc) });
     return origin === undefined ? CORREOS_HOME_ZONE : origin;
@@ -110,6 +113,12 @@ function japanPostTrack123Zone(address: string): string | null | undefined {
   const [region = '', office = ''] = address.split(',').map((part) => part.trim());
   return japanPostRegionZone(region, office);
 }
+
+/**
+ * What DPD France's trace page puts in a row's place cell beside the place, in English as Track123 copies it: the link to
+ * the Pickup point's details, and on the delivery's row the words "Delivered to the recipient".
+ */
+const DPD_FRANCE_PLACE_WORDS = /\s*\bsee details\s*[>›]?$|^delivered to the recipient$/i;
 
 /** The zone a row's wall clock is read on, and how it was chosen (`time_zone_basis`); null keeps the wall clock alone. */
 type Abroad = { zone: string; basis: 'place' | 'neighbour' } | null;
@@ -211,7 +220,8 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     // copies of them are.
     const label = event.description ?? '';
     const english = code === 'china-post' && /\p{Script=Han}/u.test(label) ? chinaPostEnglish(label) : undefined;
-    const location = place(raw.address) || (english ? place(chinaPostLabelPlace(label) ?? '') : '');
+    const address = code === 'dpdfr' ? text(raw.address).replace(DPD_FRANCE_PLACE_WORDS, '') : raw.address;
+    const location = place(address) || (english ? place(chinaPostLabelPlace(label) ?? '') : '');
     events.push({ ...event, ...(english ? { description: english } : {}), local_time: wall,
       ...(placed && offset ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}), ...(location ? { location } : {}) });
   }

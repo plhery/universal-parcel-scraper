@@ -703,6 +703,33 @@
       "template": "ready_at_shop"
     },
     {
+      "wording": "The consignee is reminded by SMS about the availability of his parcel in the Pickup parcelshop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The English, for a reader of English.",
+      "template": "pickup_reminder"
+    },
+    {
+      "wording": "The consignee is reminded by e-mail about the availability of his parcel in the Pickup parcelshop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The English, for a reader of English.",
+      "template": "pickup_reminder"
+    },
+    {
+      "wording": "We have collected your parcel",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The English, for a reader of English: the driver collecting the parcel from the sender.",
+      "template": "picked_up"
+    },
+    {
       "wording": "Your parcel has been delivered . Parcel collected and signed for by the consignee",
       "language": "en",
       "stage": "delivered",

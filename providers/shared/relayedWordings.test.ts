@@ -36,6 +36,8 @@ describe('whole sentences providers relay', () => {
     ['Not Home New Delivery', 'failed_attempt'],
     ['Intervention Receiver Requests Delivery At Another Time Date', 'in_transit'],
     ['5 days left to pick up the parcel from the Pudo', 'ready_for_pickup'],
+    ['The consignee is notified by SMS of the availability of his parcel in the Pickup parcelshop', 'ready_for_pickup'],
+    ['The consignee is reminded by e-mail about the availability of his parcel in the Pickup parcelshop', 'ready_for_pickup'],
     ['您的快件已送达至', 'delivered'],
     ['您的快件已离开', 'in_transit'],
     ['正在长途运输中，距离下一站123KM。', 'in_transit'],

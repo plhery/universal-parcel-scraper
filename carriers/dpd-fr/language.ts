@@ -5,7 +5,7 @@ import { comparableText } from './status.js';
  * The language DPD France's trace page words its rows in besides French, at `/en/trace/{number}`;
  * its other paths show no rows. The adapter reads the French page, which its map reads, and words
  * each row for the reader from DPD France's own sentences in this table, taken from the English page
- * of public numbers, row by row at the same date and clock.
+ * of public numbers, or from a provider's copy of it, row by row at the same date and clock.
  */
 export const DPD_FRANCE_LANGUAGES = ['en'] as const;
 export type DPDFranceLanguage = (typeof DPD_FRANCE_LANGUAGES)[number];
@@ -20,6 +20,7 @@ export interface DPDFranceSentence {
 export const DPD_FRANCE_SENTENCES: readonly DPDFranceSentence[] = [
   { fr: "Votre colis est en préparation chez l'expéditeur", en: 'Your parcel is being prepared by the sender' },
   { fr: 'Votre colis a été pris en charge dans notre réseau', en: 'Your parcel has been handed over to our network' },
+  { fr: 'Votre colis a été pris en charge par notre livreur', en: 'We have collected your parcel' },
   {
     fr: 'Le destinataire est informé par SMS de la prise en charge de son colis dans notre réseau',
     en: 'The consignee is informed by SMS of the arrival of his parcel in our network',
@@ -54,6 +55,14 @@ export const DPD_FRANCE_SENTENCES: readonly DPDFranceSentence[] = [
   {
     fr: 'Le destinataire est avisé par e-mail de la disponibilté de son colis dans le relais Pickup',
     en: 'The consignee is notified by e-mail of the availability of his parcel in the Pickup parcelshop',
+  },
+  {
+    fr: 'Le destinataire est relancé par SMS quant à la disponibilité de son colis dans le relais Pickup',
+    en: 'The consignee is reminded by SMS about the availability of his parcel in the Pickup parcelshop',
+  },
+  {
+    fr: 'Le destinataire est relancé par e-mail quant à la disponibilité de son colis dans le relais Pickup',
+    en: 'The consignee is reminded by e-mail about the availability of his parcel in the Pickup parcelshop',
   },
   {
     fr: 'Votre colis est livré . Colis retiré et signé par le destinataire',

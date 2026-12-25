@@ -280,6 +280,12 @@ export const statusMap: CarrierStatusMap = {
     wording: 'your package will be delivered to another pickup point. you will be informed of the address and hours by email.',
     note: "Colis Privé's notice of a delivery still to come at another pickup point, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
+    wording: 'the collection of your parcel in the pickup parcelshop is scheduled',
+    note: "DPD France's plan to fetch an uncollected parcel from the Pickup point, a week after it came there, as Track123 relays it: the parcel stays at the point until the driver takes it, so it keeps the stage the parcel already had.",
+  }, {
+    wording: 'your collection request has been registered',
+    note: "DPD France's depot recording that plan, minutes later, as Track123 relays it: an order, not a scan, so it keeps the stage the parcel already had.",
+  }, {
     wording: 'delivery request received',
     note: "Royal Mail's record of a redelivery the recipient asked for after a missed delivery, as Postal Ninja relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {

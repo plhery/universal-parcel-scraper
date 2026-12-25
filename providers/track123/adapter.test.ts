@@ -179,6 +179,34 @@ describe('Track123 public courier history', () => {
     const fedex = fixture(); fedex.data.landWaybillLists[0]!.localDetails[0]!.address = 'EXAMPLE,100-0001';
     expect(parseTrack123Response(fedex, NUMBER).events).toMatchObject([{ time: '2026-01-08T15:00:00.000Z' }]);
   });
+  it("reads DPD France's rows on Paris's clock, whatever offset Track123 gives, without the words beside their place", () => {
+    const row = (eventTime: string, eventDetail: string, address: string, timezone = '+08:00') => ({ trackingNo: PAKET, eventTime, timezone, eventDetail, address });
+    const reply = { code: '00000', data: { landWaybillLists: [{ trackingNo: PAKET, localProviderCode: 'dpdfr', localProviderName: 'DPD (FR)',
+      localProviderEnName: 'DPD (FR)', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [
+        row('2030-02-13 00:20:00', 'Your collection request has been registered', 'Agence DPD de Example (999)'),
+        row('2030-02-13 00:10:00', 'The collection of your parcel in the Pickup parcelshop is scheduled', 'Relais Pickup See details >'),
+        row('2030-02-08 08:10:00', 'The consignee is reminded by SMS about the availability of his parcel in the Pickup parcelshop', 'Relais Pickup See details >'),
+        row('2030-02-05 15:30:00', 'Your parcel is available in a Pickup parcelshop, and we have informed the consignee by SMS/e-mail', 'Relais Pickup See details >'),
+        row('2030-02-05 15:20:00', 'The consignee was absent when our driver attempted delivery, so we dropped off your parcel at a Pickup point', 'Relais Pickup See details >'),
+        row('2030-02-04 18:05:09', 'In transit', '', '+01:00')] }] } };
+    const readAt = Date.parse('2030-02-13T06:00:00Z');
+    const result = parseTrack123Response(reply, PAKET, 'dpdfr', readAt);
+    expect(result.events!.map(({ time, location, stage }) => [time, location, stage])).toEqual([
+      ['2030-02-12T23:20:00.000Z', 'Agence DPD de Example (999)', 'pending'],
+      ['2030-02-12T23:10:00.000Z', 'Relais Pickup', 'pending'],
+      ['2030-02-08T07:10:00.000Z', 'Relais Pickup', 'ready_for_pickup'],
+      ['2030-02-05T14:30:00.000Z', 'Relais Pickup', 'ready_for_pickup'],
+      ['2030-02-05T14:20:00.000Z', 'Relais Pickup', 'failed_attempt'],
+      ['2030-02-04T17:05:09.000Z', undefined, 'in_transit'],
+    ]);
+    // The parcel waits at the point until DPD fetches it, whatever its two newest rows plan.
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+    const delivered = structuredClone(reply);
+    delivered.data.landWaybillLists[0]!.localDetails = [row('2030-02-06 13:07:00', 'Your parcel has been delivered', 'Delivered to the recipient')];
+    const [scan] = parseTrack123Response(delivered, PAKET, 'dpdfr', readAt).events!;
+    expect(scan).toMatchObject({ time: '2030-02-06T12:07:00.000Z', stage: 'delivered' });
+    expect(scan).not.toHaveProperty('location');
+  });
   it("dates Correos Spain's scans on Madrid's clock, and the origin post's on that post's, whatever offset Track123 gives", () => {
     const item = 'RR904712385IN';
     const correos = (...rows: [string, string, string][]) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: item,
