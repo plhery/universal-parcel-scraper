@@ -79,6 +79,21 @@ describe('SEUR simplified anonymous tracking', () => {
     }
   });
 
+  it('ends a round with the delay notice SEUR files after it', () => {
+    const row = (code: string, grupo: string, texto: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: grupo, descripcion_situacion: texto });
+    const round = row('LC006', 'EN REPARTO', 'EL ENVÍO ESTÁ EN REPARTO.', '2030-01-24T08:00:00Z');
+    const delay = (fecha: string) => row('LI533', 'EN DEMORA', 'EL ENVÍO HA SUFRIDO UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA. DISCULPA LAS MOLESTIAS.', fecha);
+    const read = (...situaciones: Array<ReturnType<typeof row>>) => parseSeur({ ...copy(), situaciones }, NUMBER);
+    const late = read(delay('2030-01-24T17:00:00Z'), round);
+    expect(late).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(late.events?.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([['in_transit', 'carrier_map'], ['out_for_delivery', undefined]]);
+    // A second notice keeps that, and the next round starts again.
+    const again = read({ ...round, fecha: '2030-01-26T08:00:00Z' }, delay('2030-01-25T17:00:00Z'), delay('2030-01-24T17:00:00Z'), round);
+    expect(again).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(again.events?.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([['out_for_delivery', undefined], ['in_transit', 'none'],
+      ['in_transit', 'carrier_map'], ['out_for_delivery', undefined]]);
+  });
+
   it('reads a parcel pending arrival at its destination as in transit', () => {
     const body = copy();
     body.situaciones = [{ fecha: '2026-01-24T10:00:00Z', cod_situacion: 'LI511', grupo_situacion: 'EN DEMORA',

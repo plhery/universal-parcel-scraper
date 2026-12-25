@@ -19,7 +19,7 @@ Current status follows the first native scan other than a delay notice. A
 delay notice is no movement: the row keeps the stage of the scan before it. SEUR files
 its two delay sentences under ever more codes of its EN DEMORA group, so the sentence
 there marks a notice whatever its code. SEUR delays a shipment on its way, so a notice with no stage before it, at
-times all SEUR lists, reads as in transit. Only observed code, group and wording combinations are mapped,
+times all SEUR lists, reads as in transit. So does one after a round, which came back without delivering. Only observed code, group and wording combinations are mapped,
 so planned delivery or unfamiliar codes do not inherit an older terminal state.
 Once SEUR has set the return, its origin facility receiving the parcel (SX001) starts the way back: SEUR words that trip
 as it words the one to the recipient, so its scans are the return under way and its delivery the parcel returned. A day

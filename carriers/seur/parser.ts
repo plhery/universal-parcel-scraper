@@ -140,13 +140,17 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   readShopHandOver(events);
   const delay = (event: CarrierEvent) => isSeurDelay(event.provider_code!, String(event.provider_group), String(event.provider_status));
   // Oldest first: a delay notice keeps the stage of the scan before it. SEUR delays a shipment on
-  // its way, so a notice with no stage before it, which may be all SEUR lists, is in transit.
+  // its way, so a notice with no stage before it, which may be all SEUR lists, is in transit. One after
+  // the courier's round, filed that evening, ends it without a delivery: the next round has its own scan.
   // A collection booked once SEUR has the parcel, as from the SEUR Pickup point the sender left it
   // at, keeps the parcel's stage too: the parcel is no longer with the sender.
   const held = new Set<CarrierEvent>();
   let previous: string | undefined;
   for (const event of [...events].reverse()) {
-    if (delay(event)) {
+    if (delay(event) && previous === 'out_for_delivery') {
+      previous = 'in_transit';
+      Object.assign(event, { stage: previous, stage_source: 'carrier_map' });
+    } else if (delay(event)) {
       held.add(event);
       Object.assign(event, { stage: previous ?? 'in_transit', stage_source: 'none' });
     } else if (previous === 'ready_for_pickup' && isSeurPickupNotice(event.provider_code!)) {
@@ -159,10 +163,10 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
     } else previous = event.stage ?? previous;
   }
   // The official widget consumes situaciones[0]; unresolved clocks retain that position.
-  // Its status is the newest scan's other than a delay notice or a collection SEUR no longer needs.
+  // Its status is the newest scan's other than a held notice; a delay that ended a round is in transit.
   const latest = events[0]!;
   const current = events.find((event) => !held.has(event));
-  const native: ClassifiedStatus | undefined = current
+  const native: ClassifiedStatus | undefined = current && !delay(current)
     ? classifySeurStatus(current.provider_code!, String(current.provider_group), String(current.provider_status))
     : { status: 'in_transit', stage: 'in_transit' };
   const mapped: ClassifiedStatus | undefined = native && current?.provider_leg === 'return' ? { status: 'exception', stage: current.stage as Stage } : native;
