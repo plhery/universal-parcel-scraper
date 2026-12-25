@@ -56,6 +56,14 @@
       "firstSeen": "2026-11-03",
       "unmapped": true,
       "note": "\"Cannot be found\": the summary status for a number the tracker does not know, with no scans. The adapter reads it as not found."
+    },
+    {
+      "wording": "Import customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "in_customs"
     }
   ]
 }

@@ -411,7 +411,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "documentation",
-      "note": "Labelled on CNE's tracking page; not yet seen live."
+      "note": "Labelled on CNE's tracking page; not yet seen live.",
+      "template": "customs_inspection"
     },
     {
       "code": "6",

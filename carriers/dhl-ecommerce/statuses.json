@@ -42,6 +42,9 @@
     { "wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_mailbox", "note": "Webtrack's DELIVERED with the place it gives beside it (IN/AT MAILBOX, FRONT DOOR/PORCH), written as USPS writes the scan." },
     { "code": "delivered", "wording": "DELIVERED - Signed by …", "language": "en", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "The signatory is never retained: a delivered event's description is replaced by \"Delivered\"." },
     { "wording": "ARRIVAL AT DESTINATION COUNTRY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country" },
-    {"wording": "PROCESSED AT LOCAL DISTRIBUTION CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"}
+    {"wording": "PROCESSED AT LOCAL DISTRIBUTION CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
+    {"wording": "CLEARED CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_cleared"},
+    {"wording": "PROCESSED AT EXPORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
+    {"wording": "DEPARTED FROM EXPORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"}
   ]
 }

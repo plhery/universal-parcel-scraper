@@ -31,6 +31,7 @@ export function sagawaStage(code: string, message: string): ClassifiedWording | 
  * for review, until a reply shows what it means.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => STATES.get(code ?? '') ?? WORDS.get(wordOf(wording)),
+  // A tracking service gives the page's word alone, without the brackets.
+  stage: (code, wording) => STATES.get(code ?? '') ?? WORDS.get(wordOf(wording) || wording.trim()),
   gaps: [],
 };

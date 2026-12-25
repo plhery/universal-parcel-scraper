@@ -429,7 +429,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "INT-0071",
@@ -477,7 +478,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "in_customs"
     },
     {
       "code": "INT-0044",
@@ -629,7 +631,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Filed under the in-transit milestone; customs has stopped the item."
+      "note": "Filed under the in-transit milestone; customs has stopped the item.",
+      "template": "in_customs"
     },
     {
       "code": "INT-0076",

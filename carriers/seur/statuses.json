@@ -209,7 +209,8 @@
       "wording": "EL ENVÍO SERÁ ENTREGADO EN LA FECHA CONCERTADA. ACTUALIZAREMOS LA SITUACIÓN.",
       "language": "es",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivery_scheduled"
     },
     {
       "code": "LJ101",
@@ -218,7 +219,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "LJ100's delivery on the date agreed, under its neighbouring code: the parcel stays on its way."
+      "note": "LJ100's delivery on the date agreed, under its neighbouring code: the parcel stays on its way.",
+      "template": "delivery_scheduled"
     },
     {
       "code": "LJ105",
@@ -235,7 +237,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "Under the DEVUELTO group: the parcel's return to the sender is scheduled, not made yet."
+      "note": "Under the DEVUELTO group: the parcel's return to the sender is scheduled, not made yet.",
+      "template": "returning_to_sender"
     },
     {
       "code": "LI572",
@@ -545,7 +548,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The recipient's new address, after an attempt at the old one (LI524): the parcel goes on."
+      "note": "The recipient's new address, after an attempt at the old one (LI524): the parcel goes on.",
+      "template": "delivery_address_changed"
     },
     {
       "code": "LX524",

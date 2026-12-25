@@ -79,9 +79,9 @@ const given = (wording, language, stage) => {
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
 /**
  * The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import
- * charges or cash on delivery, customs clearance done or begun.
+ * charges or cash on delivery, customs clearance done or begun, papers customs or the delivery company misses.
  */
-const eitherWay = new Set(['arrival', 'departure', 'payment required', 'despacho aduaneiro']);
+const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required', 'despacho aduaneiro', 'incomplete documentation']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -156,8 +156,9 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
         && (other.template !== entry.template || other.language !== entry.language));
       if (ownCode) add(codes, String(entry.code), key, at);
       const said = entry.wording.split(placeholder).join('').replace(/[^\p{L}]/gu, '');
-      // A Chinese character says as much as two letters.
-      if (said.length + (said.match(/\p{Script=Han}/gu)?.length ?? 0) > 5) {
+      // A Chinese character says as much as two letters, and an office in 【】 leaves no doubt where the words end ("抵达【<office>】").
+      const han = said.match(/\p{Script=Han}/gu)?.length ?? 0;
+      if (said.length + han > 5 || (han > 1 && /【<[^>]+>】/u.test(entry.wording))) {
         for (const [wording, language] of given(entry.wording, entry.language, entry.stage)) {
           if (placeholder.test(wording)) add(patterns, patternOf(wording), [entry.template, language], at);
           else add(wordings, normalize(wording), [entry.template, language], at);

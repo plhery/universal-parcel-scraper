@@ -13,14 +13,16 @@
       "language": "ja",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Exact label returned by the public Yamato domestic tracking form."
+      "note": "Exact label returned by the public Yamato domestic tracking form.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "発送済み",
       "language": "ja",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Exact label returned by the public Yamato domestic tracking form."
+      "note": "Exact label returned by the public Yamato domestic tracking form.",
+      "template": "shipped"
     },
     {
       "wording": "海外荷物受付",

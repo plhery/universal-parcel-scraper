@@ -8,7 +8,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "A consignment's first milestone, at the depot that collected it. The tracker shows it as Pickup, its older page as Picked Up."
+      "note": "A consignment's first milestone, at the depot that collected it. The tracker shows it as Pickup, its older page as Picked Up.",
+      "template": "picked_up"
     },
     {
       "code": "InDepot",

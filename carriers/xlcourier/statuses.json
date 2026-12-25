@@ -19,6 +19,11 @@
     {"code": "1570", "wording": "Destroyed", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Event type 1570 in XLCourier's tracking status list, described as \"Your parcel has been destroyed\"."},
     {"code": "1600", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Event type 1600 in XLCourier's tracking status list, described as \"Delivered-thank you for choosing XLC!\"."},
     {"code": "1600", "wording": "Delivered-thank you for choosing XLC!", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
-    {"code": "1000", "wording": "Your parcel is currently out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"}
+    {"code": "1000", "wording": "Your parcel is currently out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
+    {"code": "600", "wording": "Your parcel has arrived at our National Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "at_sorting_center"},
+    {"code": "100", "wording": "Parcel information submitted,we haven't received the parcel yet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_delivery_company"},
+    {"code": "1000", "wording": "Your parcel is out for delivery today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "out_for_delivery_today"},
+    {"code": "900", "wording": "Your parcel has been scheduled for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_scheduled"},
+    {"code": "600", "wording": "Your parcel has arrived at our <town> depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
   ]
 }

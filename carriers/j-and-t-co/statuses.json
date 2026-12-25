@@ -81,7 +81,8 @@
       "language": "es",
       "stage": "failed_attempt",
       "confirmedBy": "prior-art",
-      "note": "J&T Express Germany's Spanish sentence on the same platform."
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "delivery_refused"
     },
     {
       "wording": "La devolución del paquete ha comenzado",

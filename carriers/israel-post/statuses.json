@@ -109,7 +109,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Category \"intended to be sent to you\" (מיועד להישלח אליך): taken in for shipping abroad."
+      "note": "Category \"intended to be sent to you\" (מיועד להישלח אליך): taken in for shipping abroad.",
+      "template": "received_by_carrier"
     },
     {
       "code": "9",
@@ -118,7 +119,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: at a sorting centre abroad."
+      "note": "Same category: at a sorting centre abroad.",
+      "template": "at_sorting_center"
     },
     {
       "code": "23",
@@ -181,7 +183,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: being inspected by customs and the authorities."
+      "note": "Same category: being inspected by customs and the authorities.",
+      "template": "in_customs"
     },
     {
       "code": "33",
@@ -289,7 +292,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The item sent to a sorting centre."
+      "note": "The item sent to a sorting centre.",
+      "template": "to_next_facility"
     },
     {
       "code": "31",
@@ -298,7 +302,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The item starting its export clearance, before it leaves Israel."
+      "note": "The item starting its export clearance, before it leaves Israel.",
+      "template": "export_customs_started"
     }
   ]
 }

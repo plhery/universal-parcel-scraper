@@ -5,7 +5,7 @@
     {"code": "DIBAWA KURIR", "wording": "DIBAWA KURIR", "stage": "out_for_delivery", "language": "id", "confirmedBy": "portal", "note": "The trace page's script gives a status containing it the courier icon."},
     {"code": "TIBA", "wording": "TIBA", "stage": "in_transit", "language": "id", "confirmedBy": "portal", "note": "The trace page's script gives a status containing it the arrival icon."},
     {"code": "BERANGKAT", "wording": "BERANGKAT", "stage": "in_transit", "language": "id", "confirmedBy": "portal", "note": "The trace page's script gives a status containing it the departure icon."},
-    {"code": "PICKUP", "wording": "PICKUP", "stage": "accepted", "language": "id", "confirmedBy": "portal", "note": "The trace page's script gives a status containing it the pickup icon."},
+    {"code": "PICKUP", "wording": "PICKUP", "stage": "accepted", "language": "id", "confirmedBy": "portal", "note": "The trace page's script gives a status containing it the pickup icon.", "template": "picked_up"},
     {"code": "DATA KIRIMAN TELAH DITERIMA", "wording": "DATA KIRIMAN TELAH DITERIMA", "stage": "registered", "language": "id", "confirmedBy": "portal", "note": "The trace page's script gives a status containing it the manifest icon."}
   ]
 }

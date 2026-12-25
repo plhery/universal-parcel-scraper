@@ -2,16 +2,18 @@
   "carrier": "cacesa",
   "entries": [
     { "code": "EVENTO/ico_notification", "wording": "Electronic notification of shipment received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The parcel's data has reached CACESA; the parcel has not.", "template": "shipment_info_received" },
-    { "code": "EVENTO/ico_almacen", "wording": "Arrival Notification", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Also \"Parcel is going out from Cacesa facilities - More delivery information check with transport company.\", when CACESA hands the parcel to the carrier that delivers it." },
+    { "code": "EVENTO/ico_almacen", "wording": "Arrival Notification", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Also \"Parcel is going out from Cacesa facilities - More delivery information check with transport company.\", when CACESA hands the parcel to the carrier that delivers it.", "template": "awaiting_terminal_pickup" },
     { "code": "EVENTO/ico_recepcionalmacen", "wording": "Inbound warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
     { "code": "EVENTO/ico_aduana", "wording": "Start Custom clearance Process", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "import_customs_started" },
     { "code": "EVENTO/ico_okaduana", "wording": "Customs cleared-Green channel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Customs released the parcel.", "template": "customs_cleared" },
-    { "code": "EVENTO/ico_subirdocu", "wording": "Customs document required uploaded", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The recipient uploaded the document customs asked for." },
+    { "code": "EVENTO/ico_subirdocu", "wording": "Customs document required uploaded", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The recipient uploaded the document customs asked for.", "template": "customs_data_sent" },
     { "code": "INCIDENCIA/ico_aduana", "wording": "Shipment held in warehouse for inspection", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "An incident: customs holds the parcel for inspection." },
-    { "code": "INCIDENCIA/ico_aduanako", "wording": "Held by customs-documentary verification", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-19", "note": "An incident: customs holds the parcel until it has checked the shipment's documents." },
+    { "code": "INCIDENCIA/ico_aduanako", "wording": "Held by customs-documentary verification", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-19", "note": "An incident: customs holds the parcel until it has checked the shipment's documents.", "template": "customs_document_check" },
     { "code": "ERROR/ico_aduanako", "wording": "NON- CLEARED GOODS", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "\"MERCANCIA NO IMPORTABLE\" in Spanish: customs did not let the goods in." },
     { "code": "ERROR/ico_abandonado", "wording": "Abandonment of imported goods in a customs bonded", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "\"Inicio proceso de abandono\" in Spanish, months after customs refused the goods: the parcel will not be delivered." },
     {"code": "EVENTO/ico_almacen", "wording": "Delivery in last mile facilities", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
-    {"code": "EVENTO/ico_almacen", "wording": "Shipment handed over to last-mile supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"}
+    {"code": "EVENTO/ico_almacen", "wording": "Shipment handed over to last-mile supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
+    {"code": "EVENTO/ico_almacen", "wording": "Ready to hand over to last-mile supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "ready_for_local_carrier"},
+    {"code": "INCIDENCIA/ico_aduana", "wording": "Shipment is delayed in customs at destination because customs have requested a documentary inspection", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_document_check"}
   ]
 }

@@ -3,11 +3,13 @@
   "entries": [
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "shipment_info_received"},
     {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "customs_cleared"},
-    {"wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "in_customs"},
+    {"wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "customs_inspection"},
     {"wording": "Arrive in the destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "arrived_destination_country"},
     {"wording": "Arrive at the destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "arrived_destination_country"},
     {"wording": "Arrive at the next stop", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "arrived_facility"},
     {"wording": "Send it to the next stop", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "to_next_facility"},
-    {"wording": "Delivered to the local post office for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "handed_to_local_carrier"}
+    {"wording": "Delivered to the local post office for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "handed_to_local_carrier"},
+    {"wording": "Shipment arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_origin_airport"},
+    {"wording": "Arriving at the destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_destination_country"}
   ]
 }

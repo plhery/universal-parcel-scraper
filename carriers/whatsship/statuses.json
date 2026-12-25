@@ -204,7 +204,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
-      "note": "A facility receipt in the code-less partner feed, the day after the order data; its status number is 20, the feed's movement."
+      "note": "A facility receipt in the code-less partner feed, the day after the order data; its status number is 20, the feed's movement.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrived at departure transport hub",
@@ -268,7 +269,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
-      "note": "The departure after that receipt in the code-less partner feed; its status number is 20."
+      "note": "The departure after that receipt in the code-less partner feed; its status number is 20.",
+      "template": "to_next_facility"
     },
     {
       "code": "G21",
@@ -533,7 +535,7 @@
     {"code": "OTHER", "wording": "Sender goods issue", "language": "en", "template": "shipped", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender dispatching the parcel to the origin facility, hours before the facility's first scan."},
     {"code": "OTHER", "wording": "The booking of the delivery is completed.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender's booking of the parcel's delivery to the origin facility, before the facility's first scan."},
     {"code": "PICKUP_CARGO_TERMINAL", "wording": "Collected at Cargo Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel collected from the airport's cargo terminal the day after the landing, a minute before the customs broker's warehouse takes it in: on the way, before the clearance."},
-    {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts."},
+    {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts.", "template": "customs_warehouse"},
     {"code": "READY_FOR_OUTBOUND", "wording": "Shipment is ready for outbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel ready to leave the facility after its import clearance."},
     {"wording": "Shipment processing at facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's row without a node code."},
     {"wording": "Shipment information received.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's order row without a node code, with a full stop.", "template": "shipment_info_received"},
@@ -576,7 +578,7 @@
     {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearence", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"},
     {"code": "TRANSITHUB_ARRIVE", "wording": "Arrived at local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
     {"code": "IN_TRANSIT_CARRIER", "wording": "Arriving at the delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
-    {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
     {"code": "OTHER", "wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility", "note": "USPS's own line between two facilities."}
   ]
 }

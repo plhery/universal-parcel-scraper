@@ -47,7 +47,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
-      "note": "The origin post's export clearance, relayed for an item sent to Japan."
+      "note": "The origin post's export clearance, relayed for an item sent to Japan.",
+      "template": "in_customs"
     },
     {
       "wording": "Item held by export Customs",
@@ -55,7 +56,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
-      "note": "The origin post's export clearance, relayed for an item sent to Japan."
+      "note": "The origin post's export clearance, relayed for an item sent to Japan.",
+      "template": "in_customs"
     },
     {
       "wording": "Held by export Customs",
@@ -71,7 +73,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
-      "note": "The origin post's export clearance, relayed for an item sent to Japan."
+      "note": "The origin post's export clearance, relayed for an item sent to Japan.",
+      "template": "back_from_customs"
     },
     {
       "wording": "Item presented to import Customs",
@@ -177,7 +180,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Domestic item held at the delivery post office, after a missed delivery, for counter collection or until a designated day; the label does not say which. Its row can carry a date without a time."
+      "note": "Domestic item held at the delivery post office, after a missed delivery, for counter collection or until a designated day; the label does not say which. Its row can carry a date without a time.",
+      "template": "held_at_depot"
     },
     {
       "wording": "Arrival",
@@ -290,6 +294,14 @@
       "stage": "exception",
       "confirmedBy": "live",
       "note": "At the office of exchange of the country that issued the number, after the import was stopped abroad: the sender's post then delivers the item to them."
+    },
+    {
+      "wording": "Arrived at processing centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
     }
   ]
 }

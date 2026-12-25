@@ -1,14 +1,14 @@
 {
   "carrier": "magyar-posta",
   "entries": [
-    { "code": "1", "wording": "A küldeményt a feladó előrejelezte, az átadást követően megkezdjük a feldolgozást", "language": "hu", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The sender's data arrived; processing starts once the parcel is handed over." },
+    { "code": "1", "wording": "A küldeményt a feladó előrejelezte, az átadást követően megkezdjük a feldolgozást", "language": "hu", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The sender's data arrived; processing starts once the parcel is handed over.", "template": "awaiting_delivery_company" },
     { "code": "1", "wording": "Postára beszállítás folyamatban", "language": "hu", "stage": "accepted", "confirmedBy": "documentation", "note": "The official list files it as handed to the post." },
     { "code": "1", "wording": "A küldeményt a feladótól átvettük", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-14", "template": "received_by_carrier" },
     { "code": "1", "wording": "Felvétel a feladótól", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The posting of a letter or an item from abroad." },
     { "code": "2", "wording": "A küldemény feldolgozás alatt", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "template": "processing_at_facility" },
     { "code": "2", "wording": "A küldemény feldolgozása folyamatban", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The app's wording for an item being processed.", "template": "processing_at_facility" },
     { "code": "2", "wording": "Küldemény előkészítése nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13" },
-    { "code": "2", "wording": "A bejövő küldemény átvétele a kicserélőben", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "An incoming item received at the exchange office." },
+    { "code": "2", "wording": "A bejövő küldemény átvétele a kicserélőben", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "An incoming item received at the exchange office.", "template": "arrived_destination_country" },
     { "code": "2", "wording": "A vámkezeléshez szükséges információk bekérése (ügyfélre vár)", "language": "hu", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Customs asks the recipient for information and waits for it." },
     { "code": "2", "wording": "Online fizetés elérhető", "language": "hu", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Duties and fees can be paid online; the item waits for the payment." },
     { "code": "2", "wording": "Sikeres online fizetés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The duties and fees were paid." },
@@ -21,7 +21,7 @@
     { "code": "3", "wording": "A küldemény előkészítése nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The app files the preparation for international transport under transport." },
     { "code": "3", "wording": "Egységképző átvétele (RESDES)", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The bag or container holding an outgoing item was received for dispatch." },
     { "code": "3", "wording": "Feldolgozás alatt", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Being processed." },
-    { "code": "3", "wording": "Járat indítás - egyéb", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A transport left." },
+    { "code": "3", "wording": "Járat indítás - egyéb", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A transport left.", "template": "departed_facility" },
     { "code": "3", "wording": "Járat érkeztetés - feldolgozás", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A transport arrived for processing." },
     { "code": "3", "wording": "Tartalmazó egységképző érkeztetés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The bag or container holding the item arrived." },
     { "code": "3", "wording": "Továbbítás belföldre", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Sent on into Hungary." },
@@ -68,6 +68,8 @@
     { "code": "5", "wording": "Árufizetési összeg részleges vagy teljes visszavonása", "language": "hu", "confirmedBy": "documentation", "note": "Cash-on-delivery settlement with the sender after the delivery. It moves nothing; the adapter leaves it out." },
     {"code": "2", "wording": "Indítás a nemzetközi feldolgozó központból", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "3", "wording": "Indítás a nemzetközi feldolgozó központból", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
-    {"code": "3", "wording": "Érkezés a nemzetközi feldolgozó központba", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"code": "3", "wording": "Érkezés a nemzetközi feldolgozó központba", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "2", "wording": "Küldemény előkészítése szállításhoz", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "preparing_transport"},
+    {"code": "3", "wording": "Küldemény átadása nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"}
   ]
 }

@@ -386,7 +386,8 @@
       "stage": "in_transit",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "已起飞",
@@ -415,7 +416,8 @@
       "stage": "customs",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "export_customs"
     },
     {
       "wording": "进口清关",
@@ -665,6 +667,94 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "in_customs"
+    },
+    {
+      "wording": "承运商接收",
+      "language": "zh",
+      "english": "Received by carrier",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "送交承运商",
+      "language": "zh",
+      "english": "Handed to the carrier",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_carrier"
+    },
+    {
+      "code": "521",
+      "wording": "离开口岸",
+      "language": "zh",
+      "english": "Left the border port",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_origin_country"
+    },
+    {
+      "wording": "离开收寄点【<office>】",
+      "language": "zh",
+      "english": "Departed from the office of posting",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "抵达【<office>】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "抵达",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "启运【<office>】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_origin_country"
+    },
+    {
+      "wording": "您的快件正途经【…】",
+      "language": "zh",
+      "english": "Passing through",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "中国邮政已收取快件",
+      "language": "zh",
+      "english": "China Post has received the item",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "邮件已乘机由【<city>】飞往【<city>】",
+      "language": "zh",
+      "english": "Left on a flight",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "flight_departed"
     }
   ]
 }

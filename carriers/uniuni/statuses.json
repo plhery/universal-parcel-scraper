@@ -129,6 +129,9 @@
     {"code": "233", "wording": "Second failed delivery attempt", "language": "en", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "FAILED_DELIVERY2, after 231 and 232."},
     {"code": "203", "wording": "The shipment was delivered to the recipient", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient"},
     {"code": "202", "wording": "The shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
-    {"code": "199", "wording": "Parcel received at UniUni Sorting Hub.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"}
+    {"code": "199", "wording": "Parcel received at UniUni Sorting Hub.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"code": "195", "wording": "Parcel in transit to UniUni delivery facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_next_facility"},
+    {"code": "1910", "wording": "Parcel scanned at checkpoint.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "scanned_on_the_way"},
+    {"code": "4010", "wording": "Parcel scanned and in transit.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "scanned_on_the_way"}
   ]
 }

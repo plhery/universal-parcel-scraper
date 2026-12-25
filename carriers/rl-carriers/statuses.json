@@ -2,7 +2,7 @@
   "carrier": "rl-carriers",
   "entries": [
     { "wording": "Picked Up in …", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Names the shipper's town, so the result keeps the status alone, without a location." },
-    { "wording": "Arrived at origin terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
+    { "wording": "Arrived at origin terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
     { "wording": "Departed … in route to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "From a terminal's town to the next terminal's, or to the destination terminal." },
     { "wording": "Arrived at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A terminal's town." },
     { "wording": "Arrived at destination terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

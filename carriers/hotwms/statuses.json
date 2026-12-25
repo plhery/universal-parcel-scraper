@@ -30,7 +30,8 @@
       "language": "zh",
       "english": "Bagged",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "packed_for_transport"
     },
     {
       "wording": "已出库",

@@ -1,7 +1,7 @@
 {
   "carrier": "followmont",
   "entries": [
-    {"code": "PICKUP", "wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "An item's event code in the freight system's trace, which the Track & Trace page reads; its wording is the code split into words."},
+    {"code": "PICKUP", "wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "An item's event code in the freight system's trace, which the Track & Trace page reads; its wording is the code split into words.", "template": "picked_up"},
     {"code": "TUNNEL", "wording": "Tunnel", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan in a hub's scanning tunnel, between the pickup and the destination depot."},
     {"code": "DEPOTIN", "wording": "Depot In", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The reply writes it DepotIn; seen at the destination depot before the delivery run."},
     {"code": "ONDELIVERY", "wording": "On Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The reply writes it OnDelivery."},

@@ -21,7 +21,7 @@
     {"wording": "Item is ready for delivery in destination country", "language": "en", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-10-04", "note": "Readiness in the country does not establish the delivery round."},
     {"wording": "Item in process in office of exchange.", "language": "en", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-10-04"},
     {"wording": "The item is on its way to the destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-04", "template": "to_destination_country"},
-    {"wording": "Item received for transport", "language": "en", "stage": "accepted", "confirmedBy": "fixture", "firstSeen": "2026-10-04"},
+    {"wording": "Item received for transport", "language": "en", "stage": "accepted", "confirmedBy": "fixture", "firstSeen": "2026-10-04", "template": "received_by_carrier"},
     {"wording": "Item is in delivery transportation.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "Its reason says the item is in the vehicle on its way to the recipient."},
     {"wording": "Remember to clear customs and pay Posti's processing fee.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-04", "note": "A reminder while the item waits on customs clearance, as the declaration request is."},
     {"wording": "The item has been returned to the sender", "language": "en", "stage": "exception", "confirmedBy": "fixture", "firstSeen": "2026-09-21", "note": "Posti writes it as the item leaves for its sender."},
@@ -36,9 +36,9 @@
     {"wording": "Complete the missing information for your item for declaration.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Declare the item and pay Posti's handling fee within 20 days of arrival.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Handling fee for item paid to Posti", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
-    {"wording": "Item held by export Customs/Security", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item held by export Customs/Security", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "in_customs"},
     {"wording": "Item presented to customs in the destination country.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
-    {"wording": "Item presented to export Customs/Security", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item presented to export Customs/Security", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "in_customs"},
     {"wording": "Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing from Customs, customs clearance will only be possible after it is completed. The shipment will be released from the warehouse once customs clearance has been completed.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Shipment directed to bonded warehouse", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "The item has been declared.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
@@ -111,7 +111,7 @@
     {"wording": "Item is in transport in country of origin.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item is in transport in destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item ready for transport from the warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
-    {"wording": "Item returned from export Customs/Security", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item returned from export Customs/Security", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "back_from_customs"},
     {"wording": "Load to linehaul", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Loaded from terminal", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Origin Arrival at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
@@ -172,6 +172,10 @@
     {"wording": "We have tried to reach the recipient again by email", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it."},
     {"wording": "We have tried to reach the recipient again by SMS", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it."},
     {"wording": "The item is in sorting. Items are usually sorted 1–2 times. For longer routes, items are sorted more often.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "at_sorting_center"},
-    {"wording": "We have received information about an upcoming delivery from the sender. The item has not yet arrived to us. Tracking view will update once we have the item.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
+    {"wording": "We have received information about an upcoming delivery from the sender. The item has not yet arrived to us. Tracking view will update once we have the item.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
+    {"wording": "Item has been registered. The item can be registered several times during delivery. Registrations do not affect the item’s delivery speed but simply show the progress of the delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "scanned_on_the_way"},
+    {"wording": "The item is in transport. The item was picked up from the original location and is on its way to be sorted.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_next_facility"},
+    {"wording": "Sending code has been created. The sender can now ship the parcel with the sending code.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "label_created"},
+    {"wording": "Item arrived in the destination country. The item has reached Finland and will continue on its way as a Posti delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_destination_country"}
   ]
 }

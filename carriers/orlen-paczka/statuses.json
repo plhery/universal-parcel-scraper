@@ -425,6 +425,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "at_sorting_center"
+    },
+    {
+      "code": "300",
+      "wording": "Twoja paczka została przyjęta do sortowni centralnej",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_sorting_center"
     }
   ]
 }

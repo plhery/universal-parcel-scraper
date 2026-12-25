@@ -467,6 +467,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Package in transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way"
     }
   ]
 }

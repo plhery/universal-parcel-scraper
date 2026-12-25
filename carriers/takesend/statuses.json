@@ -165,7 +165,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "A facility's scan the day after the parcel left the distribution centre, before it is packed for its line."
+      "note": "A facility's scan the day after the parcel left the distribution centre, before it is packed for its line.",
+      "template": "scanned_on_the_way"
     },
     {
       "wording": "Packaged",

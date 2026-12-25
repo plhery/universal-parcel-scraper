@@ -22,7 +22,9 @@
     {"wording": "Vandaag bezorgd", "language": "nl", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
     {"wording": "Consegnato oggi", "language": "it", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
     {"wording": "Entregue hoje", "language": "pt", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
-    {"wording": "Arriving today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24"},
-    {"wording": "Ankunft heute", "language": "de", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24"}
+    {"wording": "Arriving today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery_today"},
+    {"wording": "Ankunft heute", "language": "de", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery_today"},
+    {"wording": "In arrivo oggi", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "out_for_delivery_today"},
+    {"wording": "Wordt vandaag bezorgd", "language": "nl", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "out_for_delivery_today"}
   ]
 }

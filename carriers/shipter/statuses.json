@@ -1,9 +1,9 @@
 {
   "carrier": "shipter",
   "entries": [
-    {"wording":"The shipment information has been received by shipter, but the package has not been picked up yet.","language":"en","stage":"registered","confirmedBy":"live"},
+    {"wording":"The shipment information has been received by shipter, but the package has not been picked up yet.","language":"en","stage":"registered","confirmedBy":"live","template": "awaiting_delivery_company"},
     {"wording":"The parcel has been scanned by shipter and ready to be shipped.","language":"en","stage":"accepted","confirmedBy":"live"},
-    {"wording":"The parcel has been shipped.","language":"en","stage":"in_transit","confirmedBy":"live"},
+    {"wording":"The parcel has been shipped.","language":"en","stage":"in_transit","confirmedBy":"live","template": "shipped"},
     {"wording":"The flight has been departed.","language":"en","stage":"in_transit","confirmedBy":"live","template": "flight_departed"},
     {"wording":"Depart origin airport","language":"en","stage":"in_transit","confirmedBy":"live"},
     {"wording":"Arrived at destination airport","language":"en","stage":"in_transit","confirmedBy":"live","note":"The flight's arrival, after the departure from the origin airport."},

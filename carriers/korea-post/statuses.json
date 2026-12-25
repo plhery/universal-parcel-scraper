@@ -91,7 +91,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Expected departure date from the port",
@@ -191,21 +192,24 @@
       "language": "ko",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "received_by_carrier"
     },
     {
       "wording": "발송",
       "language": "ko",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "departed_facility"
     },
     {
       "wording": "도착",
       "language": "ko",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_facility"
     },
     {
       "wording": "배달준비",

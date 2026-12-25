@@ -107,7 +107,8 @@
       "wording": "Forwarded to the postman",
       "stage": "out_for_delivery",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "8.15",
@@ -116,7 +117,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
-      "note": "Processing (operation type 8), attribute 15, \"Передано курьеру\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the item handed to a courier for its delivery, as 8.18 is to the postman. Seen in the destination country's leg, ahead of the courier's attempt and the delivery."
+      "note": "Processing (operation type 8), attribute 15, \"Передано курьеру\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the item handed to a courier for its delivery, as 8.18 is to the postman. Seen in the destination country's leg, ahead of the courier's attempt and the delivery.",
+      "template": "out_for_delivery"
     },
     {
       "code": "8.20",
@@ -642,6 +644,8 @@
     {"code": "33.1", "wording": "Released from …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_origin_country"},
     {"code": "33.2", "wording": "Handed over to … for further delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_carrier"},
     {"code": "9.1", "wording": "Registered", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"},
-    {"wording": "Отправлено из России", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_origin_country"}
+    {"wording": "Отправлено из России", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_origin_country"},
+    {"code": "28.0", "wording": "Tracking number assigned, shipment not yet accepted by Russian Post", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_delivery_company"},
+    {"code": "2.25", "wording": "Адресату по QR коду", "language": "ru", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_to_recipient"}
   ]
 }

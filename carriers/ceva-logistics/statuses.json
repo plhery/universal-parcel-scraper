@@ -2,7 +2,7 @@
   "carrier": "ceva-logistics",
   "entries": [
     {"code": "HAWBCR", "wording": "Booking Created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The booking; the freight is still with the shipper."},
-    {"code": "PICKUP", "wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"code": "PICKUP", "wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live", "template": "picked_up"},
     {"code": "PKU", "wording": "In Transit From Shipper", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "A progress milestone of the tracker's status bar. Seen in an archived reply of the tracking service behind CEVA's tracker."},
     {"code": "OHO", "wording": "On Hand at Origin", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "CHKINT", "wording": "Check In", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Freight scanned in at a CEVA terminal or a hub."},

@@ -126,7 +126,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The line's sorting centre in China, its city, when the row names one, read as an ellipsis: the first scan of the parcel, after its data."
+      "note": "The line's sorting centre in China, its city, when the row names one, read as an ellipsis: the first scan of the parcel, after its data.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Parcel processed at … Sorting Centre.",
@@ -140,7 +141,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Leaving the same sorting centre, its city read as an ellipsis, before the export declaration."
+      "note": "Leaving the same sorting centre, its city read as an ellipsis, before the export declaration.",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "Parcel departure in Transit Facility, Parcel Departure",

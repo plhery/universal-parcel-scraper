@@ -8,7 +8,7 @@
     {"wording": "Inbound at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China taking the parcel in."},
     {"wording": "Ready for shipped out", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China, after it sorted the parcel for its departure."},
     {"wording": "Outbound from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China sending the parcel to the airport."},
-    {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the airport its flight leaves from."},
+    {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the airport its flight leaves from.", "template": "arrived_origin_airport"},
     {"wording": "Released from export customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "China's customs releasing the parcel, before the flight."},
     {"wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight leaving."}
   ]

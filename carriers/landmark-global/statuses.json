@@ -143,7 +143,8 @@
       "wording": "Shipment has departed from depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Delivered - Delivery / deposit with non-recurring authority",
@@ -244,7 +245,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "At Landmark's hub the parcel joins a pallet for the crossing to the destination country, before customs and the crossing scans. The row names the crossing and the pallet's number, read as \"…\": \"(DDU #1234)\", \"(SLC INTERPOST #1)\", \"(CANADA POST #20)\", \"(EXAMPLE Z5 COD(A) #6)\"."
+      "note": "At Landmark's hub the parcel joins a pallet for the crossing to the destination country, before customs and the crossing scans. The row names the crossing and the pallet's number, read as \"…\": \"(DDU #1234)\", \"(SLC INTERPOST #1)\", \"(CANADA POST #20)\", \"(EXAMPLE Z5 COD(A) #6)\".",
+      "template": "packed_for_transport"
     },
     {
       "wording": "Item available for pickup at Post Office",
@@ -558,8 +560,8 @@
       "firstSeen": "2026-12-21",
       "note": "The delivery, in the partner's words."
     },
-    {"wording": "Grouped when pallet scanned to crossing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The row as it is shown, without the pallet's name."},
-    {"wording": "Grouped when pallet scanned to crossing (…)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The pallet's name in Landmark's European depot: the client, the day and a count."},
+    {"wording": "Grouped when pallet scanned to crossing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The row as it is shown, without the pallet's name.", "template": "packed_for_transport"},
+    {"wording": "Grouped when pallet scanned to crossing (…)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The pallet's name in Landmark's European depot: the client, the day and a count.", "template": "packed_for_transport"},
     {"wording": "Item not delivered - Incorrect/ illegible/ incomplete address", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The destination post's round failed on the address."},
     {"wording": "Held by Customs - Unspecified reason", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"wording": "Customs cleared : awaiting payment", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The parcel waits for its duties to be paid. The destination post's row."},

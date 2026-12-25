@@ -6,7 +6,7 @@
     {"wording": "in transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A hub between the two members, often in a third country. Seen in archived pages of the tracker."},
     {"wording": "depot", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A member's depot on either side; some come without a place. Seen in archived pages of the tracker."},
     {"wording": "Inbound Gateway", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The delivering member's import hub. Seen in archived pages of the tracker."},
-    {"wording": "delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The depot the parcel goes out for delivery from. Seen in archived pages of the tracker."},
+    {"wording": "delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The depot the parcel goes out for delivery from. Seen in archived pages of the tracker.", "template": "arrived_delivery_depot"},
     {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Seen in archived pages of the tracker."},
     {"wording": "delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "A collo's delivery. Seen in archived pages of the tracker."},
     {"wording": "delivered completely", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "The shipment's delivery once every collo is delivered. Seen in the sample result EURODIS's results page showed, for the shipment and for each collo, and in archived pages of the tracker for the shipment."},

@@ -4,7 +4,7 @@
     {"wording": "Shipment Data Entry", "stage": "registered", "language": "en", "confirmedBy": "live"},
     {"wording": "Shipment Information entered at customer site", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The shipper's data, before OCS has the shipment."},
     {"wording": "Shipment Information entered at customer site: EDI: International : IEC", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The memo says the data came in by EDI from the shipper."},
-    {"wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live", "template": "picked_up"},
     {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "Arrived at Facility: Arrived at Service Center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Arrived at Facility: Arrived at Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

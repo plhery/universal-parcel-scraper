@@ -215,7 +215,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "DHL handed the shipment to a partner that delivers it, after the import clearance; DHL repeats the scan every few days while the partner has it."
+      "note": "DHL handed the shipment to a partner that delivers it, after the import clearance; DHL repeats the scan every few days while the partner has it.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "SM",
@@ -348,7 +349,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "The start of the way back. The unified feed codes it RT, which stages it in any wording."
+      "note": "The start of the way back. The unified feed codes it RT, which stages it in any wording.",
+      "template": "returning_to_sender"
     },
     {
       "code": "BA",
@@ -569,7 +571,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The hand-over to an agent that delivers for DHL, without a code: on the way, not delivered."
+      "note": "The hand-over to an agent that delivers for DHL, without a code: on the way, not delivered.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Statut de dédouanement mis à jour. Remarque - Le processus de dédouanement peut commencer pendant que l'envoi est en transit vers la destination.",

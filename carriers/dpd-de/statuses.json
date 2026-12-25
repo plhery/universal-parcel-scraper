@@ -73,7 +73,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "The sender's parcel data reaching DPD, as a provider relays it: absent from DPD's own history, whose first scan is the parcel handed to DPD a day later."
+      "note": "The sender's parcel data reaching DPD, as a provider relays it: absent from DPD's own history, whose first scan is the parcel handed to DPD a day later.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Parcel handed to Pickup parcelshop by consignor.",
@@ -238,7 +239,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "Seen in the German app's scan list, which carries wording only, in the same minute as and after the failed attempt: the parcel sent on to a Pickup shop, which the row does not name; the shop's own scan follows."
+      "note": "Seen in the German app's scan list, which carries wording only, in the same minute as and after the failed attempt: the parcel sent on to a Pickup shop, which the row does not name; the shop's own scan follows.",
+      "template": "redirected_to_pickup_point"
     },
     {
       "wording": "Out for delivery.",
@@ -459,7 +461,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen in the German app's scan list, which carries wording only. Follows the failed attempt the parcel waits to be retried after."
+      "note": "Seen in the German app's scan list, which carries wording only. Follows the failed attempt the parcel waits to be retried after.",
+      "template": "returned_to_depot"
     },
     {
       "wording": "Parcel has been left in: mail box",
@@ -502,7 +505,8 @@
       "stage": "returned",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen in the German app's scan list, which carries wording only. The return reached the sender. Mapped whole because the shared classifier reads it as a return still under way."
+      "note": "Seen in the German app's scan list, which carries wording only. The return reached the sender. Mapped whole because the shared classifier reads it as a return still under way.",
+      "template": "returned_to_sender"
     },
     {
       "code": "RETURN_TO_SENDER",
@@ -1038,6 +1042,100 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "on_the_way"
+    },
+    {
+      "code": "DEYY",
+      "wording": "We received the proof of delivery",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivered"
+    },
+    {
+      "wording": "Parcel collected",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Parcel collected by courier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "Parcel handed",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Parcel at delivery centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "PKE",
+      "wording": "The collection of your parcel has been scheduled",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "code": "TP",
+      "wording": "Colis en cours d'acheminement (Arrivée transport à destination)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "DEX",
+      "wording": "We couldn't deliver your parcel as you weren't there for delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "recipient_absent"
+    },
+    {
+      "code": "CNP",
+      "wording": "We received your labelling information",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "CNA",
+      "wording": "We received your parcel data",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Parcel not delivered - wrong address",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "wrong_address"
     }
   ]
 }

@@ -299,7 +299,7 @@ describe('Exelot numbers', () => {
 describe('Exelot status vocabulary', () => {
   it('records every coded status with the stage the map gives it', () => {
     const coded = statuses.entries.filter((entry): entry is typeof entry & { code: string } => typeof entry.code === 'string');
-    expect(coded.filter((entry) => entry.confirmedBy === 'live')).toHaveLength(10);
+    expect(coded.filter((entry) => entry.confirmedBy === 'live')).toHaveLength(11);
     for (const entry of coded) {
       expect(exelotStage(entry.code), `${entry.code} ${entry.wording}`).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'exelot', providerCode: entry.code, description: entry.wording }), entry.code)

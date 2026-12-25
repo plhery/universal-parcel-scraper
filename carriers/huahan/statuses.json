@@ -113,7 +113,7 @@
     {"code": "UH", "wording": "Return to Sender Processed,", "stage": "returned", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "USPS processing the return at the delivery office, the office after the comma, in the minute of a second Insufficient Address."},
     {"code": "IA", "wording": "Transferred to service provider(交仓）", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "The hand-over to the service provider's warehouse (交仓), between HuaHan's facilities."},
     {"wording": "Parcel departed from facility to service provider.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The transfer warehouse sending the parcel to the service provider, a day after shipping it out and before the hand-over to the airline; relayed without a code.", "template": "departed_facility"},
-    {"wording": "The goods are clearing customs", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "Import clearance at the destination, a day after the flight landed waiting for it; relayed without a code."},
+    {"wording": "The goods are clearing customs", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "Import clearance at the destination, a day after the flight landed waiting for it; relayed without a code.", "template": "in_customs"},
     {"code": "IA", "wording": "Posting/collection", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The destination post's posting record, two days after Has been given to local carrier: the post taking the parcel on from HuaHan, which accepted it in China, not the parcel's acceptance."},
     {"code": "IA", "wording": "Departure to country of destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "A post's departure from its exchange office towards the destination country, hours after the hand-off."},
     {"wording": "Arrival from abroad", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The destination post's exchange office receiving the parcel from abroad, after its departure to the destination country."},
@@ -221,6 +221,7 @@
     {"code": "LD", "wording": "Flight landing, waiting for customs clearance and picking up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_landed"},
     {"code": "QF", "wording": "Flight departures", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"},
     {"code": "ND", "wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
-    {"code": "CA", "wording": "In Transit, Scanned By … At parcel delivery centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"}
+    {"code": "CA", "wording": "In Transit, Scanned By … At parcel delivery centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
+    {"code": "IA", "wording": "Transferred to service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"}
   ]
 }

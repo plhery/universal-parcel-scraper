@@ -42,6 +42,9 @@
     {"code": "ItemReceived", "wording": "Item received at office of exchange (Inb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"},
     {"code": "Item received at Destination", "wording": "Item received at Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "ItemReceivedAtDestination", "wording": "Item received at Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
-    {"code": "MailArrived", "wording": "Arrived at sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"}
+    {"code": "MailArrived", "wording": "Arrived at sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"},
+    {"code": "HandedOverToAirportFacility", "wording": "Handed over to Airport facility by Airlines", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "collected_from_terminal"},
+    {"code": "ArrivedAtDeliveryPostOffice", "wording": "Arrived at the delivery Post office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_delivery_depot"},
+    {"code": "ItemDispatched", "wording": "Send item out of sorting centre (inbound)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center"}
   ]
 }

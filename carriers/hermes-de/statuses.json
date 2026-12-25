@@ -841,6 +841,86 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "dropped_off_shop"
+    },
+    {
+      "wording": "Departed from the transit country or region",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_transit_country"
+    },
+    {
+      "wording": "Arrived at transit country or region",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_transit_country"
+    },
+    {
+      "wording": "Arrived at the linehaul office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Departed from the departure country or region",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_origin_country"
+    },
+    {
+      "wording": "Leaving the origin country or region",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "leaving_origin_country"
+    },
+    {
+      "wording": "Export customs clearance complete successfully",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Package is ready for shipping from the warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "Arrived at the departure transport hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Inbound processing in sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Package shipped from the warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
     }
   ]
 }

@@ -5,7 +5,7 @@
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
     {"wording": "Consignee absent", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules as a failed attempt."},
     {"wording": "Failed delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
-    {"wording": "Customer refused", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
+    {"wording": "Customer refused", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules.", "template": "delivery_refused"},
     {"wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
     {"wording": "Network Completed", "language": "en", "confirmedBy": "source", "unmapped": true, "note": "Named beside Delivered by an open-source EFS tracker's status rules; no row has shown what EFS means by it."},
     {"wording": "Bad Address", "language": "en", "confirmedBy": "source", "unmapped": true, "note": "Named among exceptions by an open-source EFS tracker's status rules; the shared rules read no stage in it."},

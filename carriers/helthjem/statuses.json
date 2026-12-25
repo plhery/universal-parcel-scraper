@@ -1,7 +1,7 @@
 {
   "carrier": "helthjem",
   "entries": [
-    { "code": "REGISTERED/001", "wording": "Nettbutikken har meldt at en pakke er på vei!", "language": "nb", "stage": "registered", "confirmedBy": "live", "note": "The shop announced the parcel; Helthjem does not have it yet." },
+    { "code": "REGISTERED/001", "wording": "Nettbutikken har meldt at en pakke er på vei!", "language": "nb", "stage": "registered", "confirmedBy": "live", "note": "The shop announced the parcel; Helthjem does not have it yet.", "template": "shipment_info_received" },
     { "code": "IN_TRANSIT/002", "wording": "Vi har mottatt pakken din, og gjør den klar for veien videre.", "language": "nb", "stage": "in_transit", "confirmedBy": "live", "note": "Received at a Helthjem terminal, which the scan names.", "template": "processing_at_facility" },
     { "code": "IN_TRANSIT/003", "wording": "Pakken er under transport.", "language": "nb", "stage": "in_transit", "confirmedBy": "live", "note": "A terminal or sorter scan. The page hides the rows of its sorter, which it names VestbySorter; the adapter keeps them.", "template": "on_the_way" },
     { "code": "DELIVERING/113", "wording": "Planlagt levering natt til 8. oktober!", "language": "nb", "stage": "in_transit", "confirmedBy": "live", "note": "Booked on the coming night's round, the day before it: no courier has the parcel yet. The wording names that night's date, which the adapter reads as the expected delivery day. Helthjem files the scan as delivering; its code overrides that state, for the parcel too while it is the newest scan in that state." },
@@ -20,6 +20,7 @@
     { "code": "RETURNING", "wording": "Returneres", "language": "nb", "stage": "exception", "confirmedBy": "bundle", "note": "On its way back to the shop. The page's label for the state." },
     { "code": "PARCEL_RETURNED", "wording": "Returneres", "language": "nb", "stage": "returned", "confirmedBy": "bundle", "note": "The page words it like RETURNING; the state names the parcel as back with the shop." },
     { "code": "CANCELED", "wording": "Pakken er kansellert", "language": "nb", "stage": "exception", "confirmedBy": "bundle", "note": "The page's label for the state." },
-    { "code": "READY_FOR_PICKUP/006", "wording": "Pakken din er klar til å hentes!", "language": "no", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" }
+    { "code": "READY_FOR_PICKUP/006", "wording": "Pakken din er klar til å hentes!", "language": "no", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" },
+    { "code": "PICKED_UP/013", "wording": "Du har hentet pakken din!", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "collected_by_recipient" }
   ]
 }

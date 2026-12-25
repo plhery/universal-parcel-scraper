@@ -16,7 +16,7 @@
     {"wording": "Your shipment has departed and is on its way to the destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Your shipment is en route to the destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Your shipment has arrived at the destination airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Your shipment is being inspected by customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "ShipAgent codes the row in_transit."},
+    {"wording": "Your shipment is being inspected by customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "ShipAgent codes the row in_transit.", "template": "customs_inspection"},
     {"wording": "Arrived at GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination's last-mile partner in the United States."},
     {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Shipment Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}

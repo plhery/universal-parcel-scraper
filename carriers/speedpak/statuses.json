@@ -500,6 +500,10 @@
     {"wording": "Delivered to last mile supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The hand-over to the last-mile carrier SpeedPAK names in its LM Carrier row, a day after the destination hub's arrival: delivered to that carrier, not to the recipient.", "template": "handed_to_local_carrier"},
     {"wording": "Arrived At The Delivery Company", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel at the last-mile carrier after its hand-over, as CNE and SXW Express word the same step: before its round."},
     {"wording": "Processed at Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Evri's delivery depot, at the minute of Evri's own scan there: before the round."},
-    {"wording": "FURTHER DELIVERY ATTEMPT NEXT BUSINESS DAY - ADDRESSEE NOT AT ADDRESS INDICATED; ADDRESSEE'S OFFICE CLOSED", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "A destination post's round that found the addressee absent or their office closed, before the next working day's round."}
+    {"wording": "FURTHER DELIVERY ATTEMPT NEXT BUSINESS DAY - ADDRESSEE NOT AT ADDRESS INDICATED; ADDRESSEE'S OFFICE CLOSED", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "A destination post's round that found the addressee absent or their office closed, before the next working day's round."},
+    {"wording": "HANDEDOVER TO LAST MILE CARRIER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_local_carrier"},
+    {"wording": "Package in Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "on_the_way"},
+    {"wording": "Departed from Local Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
+    {"wording": "Arrived at Local Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
   ]
 }

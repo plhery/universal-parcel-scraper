@@ -86,7 +86,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The post office counter takes in a parcel the sender drops there, seconds before the sender's drop (DB).",
       "wording": "Colis enregistré par le bureau de poste",
-      "language": "fr"
+      "language": "fr",
+      "template": "received_by_carrier"
     },
     {
       "code": "DV",
@@ -633,7 +634,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "An export parcel held at the hub because its invoice or customs documents are missing: a customs problem, until they are supplied."
+      "note": "An export parcel held at the hub because its invoice or customs documents are missing: a customs problem, until they are supplied.",
+      "template": "customs_documents_missing"
     },
     {
       "code": "S",
@@ -1182,6 +1184,15 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "code": "TP",
+      "wording": "Colis en cours d'acheminement (Arrivée transport à destination)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
     }
   ]
 }

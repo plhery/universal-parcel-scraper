@@ -138,7 +138,8 @@
       "language": "de",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The export hub gathers the item into an outgoing dispatch."
+      "note": "The export hub gathers the item into an outgoing dispatch.",
+      "template": "packed_for_transport"
     },
     {
       "code": "TRA",
@@ -352,7 +353,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "The logistics partner that carries an export abroad is processing it."
+      "note": "The logistics partner that carries an export abroad is processing it.",
+      "template": "processing_at_facility"
     },
     {
       "code": "TRA",
@@ -406,7 +408,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "A notice, hours after the round went out (AZT), that an address error keeps the parcel from being delivered. It reports no attempt at the door: the address is the problem. A new round followed the next day."
+      "note": "A notice, hours after the round went out (AZT), that an address error keeps the parcel from being delivered. It reports no attempt at the door: the address is the problem. A new round followed the next day.",
+      "template": "address_incomplete"
     },
     {
       "code": "CLA",
@@ -624,7 +627,8 @@
       "language": "de",
       "stage": "exception",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "delivery_refused"
     },
     {
       "code": "AVI",
@@ -2000,7 +2004,8 @@
       "language": "de",
       "stage": "exception",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "delivery_refused"
     },
     {
       "code": "BNT",

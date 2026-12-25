@@ -14,7 +14,7 @@
     {"wording": "Arrived at the transit airport, transferring goods", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_transit_airport"},
     {"wording": "Arrived at the designated destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination country, before customs. The tracker ends the wording with a comma."},
     {"wording": "Item is being presented to customs.", "language": "en", "stage": "customs", "confirmedBy": "live"},
-    {"wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "customs_inspection"},
     {"wording": "Customs is preparing to release", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"wording": "Customs released, arrived at the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The package has been sorted at the sorting center and sent to the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

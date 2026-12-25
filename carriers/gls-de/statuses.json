@@ -88,7 +88,7 @@
     { "wording": "Same day delivery is not possible for the indicated zip code.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." },
     { "wording": "The claim has been settled.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." },
     { "wording": "A signature was obtained for the parcel.", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GLS's row in the minute before the delivery's own: the parcel keeps the stage it had." },
-    { "wording": "The parcel has been delivered / dropped off.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23" },
+    { "wording": "The parcel has been delivered / dropped off.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered" },
     { "wording": "Das Paket wurde erfolgreich zugestellt (abgestellt / eingeworfen).", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23" },
     { "wording": "The parcel has been delivered at the Parcelshop (see Parcelshop information).", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
     { "wording": "Das Paket wurde im Paketshop zugestellt (siehe Paketshop-Anzeige).", "language": "de", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
@@ -101,6 +101,13 @@
     {"wording": "Le colis ne peut pas être livré. Un complément d'adresse est nécessaire.", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "wrong_address"},
     {"wording": "The driver has received the order to pick up the parcel during the day.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"},
     {"wording": "Das Paket wurde erfolgreich zugestellt", "stage": "delivered", "language": "de", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
-    {"wording": "The parcel has reached the parcel center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"}
+    {"wording": "The parcel has reached the parcel center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"},
+    {"wording": "The parcel has been picked up from the ParcelShop.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "collected_from_shop"},
+    {"wording": "The parcel has been delivered / dropped off", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
+    {"wording": "Cleared Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_cleared"},
+    {"wording": "The parcel has left the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center"},
+    {"wording": "The parcel was handed over to GLS", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
+    {"wording": "The parcel is stored in the parcel center to be delivered at a new delivery date.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "held_at_depot"},
+    {"wording": "The parcel could not be delivered as the recipient refused acceptance.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_refused"}
   ]
 }

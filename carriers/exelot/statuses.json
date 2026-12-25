@@ -2,13 +2,13 @@
   "carrier": "exelot",
   "entries": [
     {"code": "00", "wording": "Package details received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
-    {"code": "14_02", "wording": "Package arrived to preflight warehouse: LHR", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup; the origin warehouse's airport code follows the colon."},
-    {"code": "13", "wording": "Package left first processing warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
+    {"code": "14_02", "wording": "Package arrived to preflight warehouse: LHR", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup; the origin warehouse's airport code follows the colon.", "template": "received_by_carrier"},
+    {"code": "13", "wording": "Package left first processing warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "departed_facility"},
     {"code": "15", "wording": "Package flight details received", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "45_01", "wording": "Package landed in TLV Airport, IL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "32", "wording": "Clearance Process Started", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "48", "wording": "Package released from customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup. Released by customs, the parcel moves on."},
-    {"code": "21", "wording": "Package in sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
+    {"code": "21", "wording": "Package in sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "at_sorting_center"},
     {"code": "50", "wording": "Messenger with package out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "52", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "17", "wording": "In outbound customs process", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Title in the tracker's earlier English status texts, keyed by this code; not seen in a live reply. Its current texts title the code \"Shipped to Destination Country\" and tell the buyer the parcel is on its way there."},
@@ -34,6 +34,7 @@
     {"wording": "המשלוח נחת בשדה התעופה", "stage": "customs", "language": "he", "confirmedBy": "official-doc", "note": "Stage heading in the shipment guide on Exelot's Hebrew home page. Landed at Ben Gurion airport and awaiting customs release."},
     {"wording": "המשלוח שוחרר מהמכס", "stage": "in_transit", "language": "he", "confirmedBy": "official-doc", "note": "Stage heading in the shipment guide on Exelot's Hebrew home page. Released from customs, the parcel moves on."},
     {"wording": "המשלוח הגיע למרכז המיון", "stage": "in_transit", "language": "he", "confirmedBy": "official-doc", "note": "Stage heading in the shipment guide on Exelot's Hebrew home page. At the delivery company's sorting centre."},
-    {"wording": "המשלוח יוצא לייעדו", "stage": "in_transit", "language": "he", "confirmedBy": "official-doc", "note": "Stage heading in the shipment guide on Exelot's Hebrew home page. Leaving for its destination; the guide says it arrives in the coming days."}
+    {"wording": "המשלוח יוצא לייעדו", "stage": "in_transit", "language": "he", "confirmedBy": "official-doc", "note": "Stage heading in the shipment guide on Exelot's Hebrew home page. Leaving for its destination; the guide says it arrives in the coming days."},
+    {"code": "430", "wording": "Accepted at regional facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
   ]
 }

@@ -5,8 +5,8 @@
     {"code": "P-58", "wording": "Shipment Created", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The same intake code, worded so after a collection was booked or the posting was recorded, before the hub: the item taken in, not a label."},
     {"code": "P-1", "wording": "Shipped to", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The next office follows the wording, such as the sorting centre."},
     {"code": "P-61", "wording": "Shipment under Processing", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "P-139", "wording": "Item presented to export Customs/Security", "stage": "customs", "language": "en", "confirmedBy": "live"},
-    {"code": "P-141", "wording": "Item returned from export Customs/Security", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Cleared by export customs or security."},
+    {"code": "P-139", "wording": "Item presented to export Customs/Security", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "in_customs"},
+    {"code": "P-141", "wording": "Item returned from export Customs/Security", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Cleared by export customs or security.", "template": "back_from_customs"},
     {"code": "P-9", "wording": "Shipped to", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Dispatched abroad; the destination city follows the wording."},
     {"code": "P-145", "wording": "Import terminated", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The destination stopped the import. Later scans can still follow."},
     {"code": "P-175", "wording": "Item into sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
@@ -35,11 +35,12 @@
     {"wording": "Delivered to the delivery center.", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen. TrackingMore explains it as received at the local delivery centre, not yet out for delivery."},
     {"wording": "Delivered to the recipient.", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen."},
     {"wording": "Customer Advised To Pick Up Mail.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen. TrackingMore explains it as the recipient being asked to collect the item."},
-    {"code": "Allotted", "wording": "Allotted-Added to pickup sheet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The booking given to a courier's pickup round, before Emirates Post has the item."},
+    {"code": "Allotted", "wording": "Allotted-Added to pickup sheet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The booking given to a courier's pickup round, before Emirates Post has the item.", "template": "awaiting_carrier_pickup"},
     {"code": "CLC9", "wording": "In Transit - Shipment is forwarded to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The item sent on inside the UAE; the row names no next office."},
     {"code": "CLC0", "wording": "Shipment ready for collection", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"},
     {"code": "P-9", "wording": "Shipped to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_destination_country"},
     {"code": "P-1", "wording": "Transfer to … Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
-    {"wording": "Product sorting is completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "processed_sorting_center"}
+    {"wording": "Product sorting is completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "processed_sorting_center"},
+    {"code": "P-8", "wording": "Arrived at Dubai Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
   ]
 }

@@ -317,7 +317,7 @@ describe('China Post adapter', () => {
     expect(statuses.carrier).toBe('china-post');
     for (const entry of statuses.entries as { code?: string; wording?: string; stage: string | null }[]) {
       const mapped = entry.code ? chinaPostCodeStatus(entry.code)?.stage
-        : chinaPostStateStatus(entry.wording!)?.stage ?? chinaPostRelayedStage(entry.wording!);
+        : chinaPostStateStatus(entry.wording!.replace(/【<office>】$/, ''))?.stage ?? chinaPostRelayedStage(entry.wording!) ?? chinaPostRelayedStage(entry.wording!.replace(/【<office>】$/, ''));
       // A code listed without a stage is a notice the code map leaves alone.
       expect(mapped ?? null, entry.code ?? entry.wording).toBe(entry.stage);
     }
@@ -365,6 +365,8 @@ describe('China Post adapter', () => {
   it('shows every state label in English, which its map answers with the same stage', () => {
     for (const entry of statuses.entries as { wording?: string; language?: string; english?: string; stage: string }[]) {
       if (!entry.wording || entry.language === 'en') continue;
+      // "Arrival" and "Departure" alone are also the English of an office's scans, so these entries leave it out.
+      if (!entry.english && ['Arrival', 'Departure'].includes(chinaPostEnglish(entry.wording) ?? '')) continue;
       expect(entry.english, entry.wording).toBeTruthy();
       expect(chinaPostEnglish(entry.wording), entry.wording).toBe(entry.english);
       expect(statusMap.stage(null, normalizeStatusWording(entry.english!)), entry.english).toBe(entry.stage);

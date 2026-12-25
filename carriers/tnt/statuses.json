@@ -55,7 +55,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "picked_up"
     },
     {
       "code": "CI",
@@ -87,7 +88,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_facility"
     },
     {
       "code": "HW",
@@ -111,7 +113,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "OD",
@@ -136,7 +139,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "delivered"
     },
     {
       "code": "RES",
@@ -145,7 +149,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-02",
-      "note": "A delivery to a residential address, worded like OK. It ends the history, with no OK after it."
+      "note": "A delivery to a residential address, worded like OK. It ends the history, with no OK after it.",
+      "template": "delivered"
     },
     {
       "code": "LP",

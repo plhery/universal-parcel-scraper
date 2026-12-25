@@ -15,7 +15,8 @@
       "language": "ja",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "State code and message of the official app's widget reply."
+      "note": "State code and message of the official app's widget reply.",
+      "template": "delivered"
     },
     {
       "wording": "【集荷】",
@@ -51,6 +52,22 @@
       "stage": "delivered",
       "confirmedBy": "portal",
       "note": "The word Sagawa's inquiry page gives this state, with the sentence 「お荷物のお届けが完了致しました。」."
+    },
+    {
+      "wording": "集荷",
+      "language": "ja",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "picked_up"
+    },
+    {
+      "wording": "配達中",
+      "language": "ja",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "out_for_delivery"
     }
   ]
 }

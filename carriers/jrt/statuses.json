@@ -56,7 +56,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
-      "note": "The Chinese row of \"Shipment information sent to FedEx\", at the same clock beside it."
+      "note": "The Chinese row of \"Shipment information sent to FedEx\", at the same clock beside it.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "The cargo has been picked up and arrived at the warehouse，awaiting outbound shipment",
@@ -115,7 +116,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "Copied from FedEx, which delivers the last leg."
+      "note": "Copied from FedEx, which delivers the last leg.",
+      "template": "arrived_facility"
     },
     {
       "wording": "At destination sort facility",
@@ -155,7 +157,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The Chinese row of FedEx's \"Arrived at FedEx hub\", at the same clock and place beside it."
+      "note": "The Chinese row of FedEx's \"Arrived at FedEx hub\", at the same clock and place beside it.",
+      "template": "arrived_facility"
     },
     {
       "wording": "离开FedEx集散中心",
@@ -271,7 +274,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "The flight left the airport the row names."
+      "note": "The flight left the airport the row names.",
+      "template": "flight_departed"
     },
     {
       "wording": "Shipment arrived at facility",
@@ -321,7 +325,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "The destination airport's cargo terminal tells the forwarder the goods can be collected, after the flight lands."
+      "note": "The destination airport's cargo terminal tells the forwarder the goods can be collected, after the flight lands.",
+      "template": "awaiting_terminal_pickup"
     },
     {
       "wording": "货物已交机场,预计…号的航班 Goods delivered to airport, scheduled on flight of the …",
@@ -1466,7 +1471,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "Into the sorting centre that prepares the export, after the receiving point took the parcel in."
+      "note": "Into the sorting centre that prepares the export, after the receiving point took the parcel in.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Departed from sorting center",
@@ -1596,7 +1602,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "After the parcel left the operation center, before it reaches the port of departure."
+      "note": "After the parcel left the operation center, before it reaches the port of departure.",
+      "template": "departed_facility"
     },
     {
       "wording": "货物到达口岸，预计…号航班起飞",
@@ -1806,7 +1813,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "DHL's event text for a parcel it repacks at its centre, as DHL's own tracker says at the same minute."
+      "note": "DHL's event text for a parcel it repacks at its centre, as DHL's own tracker says at the same minute.",
+      "template": "repacked"
     },
     {
       "wording": "in facility",
@@ -1882,7 +1890,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "On the line into Canada, after the flight: landed, with the import clearance under way."
+      "note": "On the line into Canada, after the flight: landed, with the import clearance under way.",
+      "template": "in_customs"
     },
     {
       "wording": "The flight has arrived",
@@ -1897,7 +1906,8 @@
       "english": "The goods have been picked up",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The goods collected at the destination airport after the terminal's pickup notice, before the delivering carrier's first scan."
+      "note": "The goods collected at the destination airport after the terminal's pickup notice, before the delivering carrier's first scan.",
+      "template": "collected_from_terminal"
     },
     {
       "wording": "拉脱维亚边境办理入境手续",
@@ -1930,13 +1940,15 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "On the road in China after the operation centre's departure, before the airline."
+      "note": "On the road in China after the operation centre's departure, before the airline.",
+      "template": "on_the_way"
     },
     {
       "wording": "Parcel arrived at airline, awaiting flight arrangement",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "awaiting_flight"
     },
     {
       "wording": "Parcel scheduled for flight departure on …",
@@ -1950,13 +1962,15 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Landed and waiting for the import clearance, which the next row says is under way."
+      "note": "Landed and waiting for the import clearance, which the next row says is under way.",
+      "template": "in_customs"
     },
     {
       "wording": "Parcel under customs clearance",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "Customs clearance completed, pending warehouse handover",
@@ -1986,7 +2000,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-06",
-      "note": "iMile's order record, its Order Creation step with its wording, relayed a second after another receipt of the parcel's data while JRT still has the parcel at origin: data, not a step back."
+      "note": "iMile's order record, its Order Creation step with its wording, relayed a second after another receipt of the parcel's data while JRT still has the parcel at origin: data, not a step back.",
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "Loaded on Vehicle",
@@ -2061,7 +2076,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "The flight taken off, its landing to be confirmed, after the export release."
+      "note": "The flight taken off, its landing to be confirmed, after the export release.",
+      "template": "flight_departed"
     },
     {
       "wording": "货物已经过港",
@@ -2129,7 +2145,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "Canada Post's receipt of the shipper's data on the line into Canada, as its own map reads it. Dated after a movement, it reads as one."
+      "note": "Canada Post's receipt of the shipper's data on the line into Canada, as its own map reads it. Dated after a movement, it reads as one.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "Shipment picked up by Canada Post",
@@ -2137,7 +2154,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
-      "note": "Canada Post collecting the parcel from the line in Canada, its last mile: a hand-over after the flight, not the first acceptance."
+      "note": "Canada Post collecting the parcel from the line in Canada, its last mile: a hand-over after the flight, not the first acceptance.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "货物过港中",
@@ -2189,7 +2207,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The flight leaving the airport of origin, in the air leg's capitals, before the landing and the import clearance: on the way."
+      "note": "The flight leaving the airport of origin, in the air leg's capitals, before the landing and the import clearance: on the way.",
+      "template": "flight_departed"
     },
     {
       "wording": "not delivered",
@@ -2213,7 +2232,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "DHL's row after that repacking: on its way from the parcel centre, not the round."
+      "note": "DHL's row after that repacking: on its way from the parcel centre, not the round.",
+      "template": "on_the_way"
     },
     {
       "wording": "Due to severe backlogs and staff shortages at the cargo terminal, goods sorting is delayed, resulting in slow cargo pickup. We have urged expedited processing.",

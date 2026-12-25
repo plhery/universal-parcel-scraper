@@ -548,28 +548,32 @@
       "wording": "acceptance refused",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "delivery_refused"
     },
     {
       "code": "RDGW/610/E22",
       "wording": "acceptance refused",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "delivery_refused"
     },
     {
       "code": "RDGW/610/E23",
       "wording": "Acceptance refused",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "delivery_refused"
     },
     {
       "code": "RDGW/610/E24",
       "wording": "Acceptance refused",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "delivery_refused"
     },
     {
       "code": "RDGW/610/E25",
@@ -767,7 +771,8 @@
       "wording": "Acceptance refused",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "delivery_refused"
     },
     {
       "code": "RDGW/850/018",

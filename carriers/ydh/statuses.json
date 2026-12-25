@@ -408,6 +408,96 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "YDH's code for DHL's row on its way to DHL's first centre, before the flight."
+    },
+    {
+      "code": "AF",
+      "wording": "Shipment arrived at facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "CARR",
+      "wording": "交付当地快递",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "RC",
+      "wording": "海关放行-进口",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "NOAP",
+      "wording": "目的港货站通知提货",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "awaiting_terminal_pickup"
+    },
+    {
+      "code": "EDC",
+      "wording": "海关放行-出口",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "export_customs_cleared"
+    },
+    {
+      "code": "HBYP",
+      "wording": "到达启运机场",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_origin_airport"
+    },
+    {
+      "code": "CARR",
+      "wording": "The goods have been handed over to the final carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "AA",
+      "wording": "Shipment arrived at airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_destination_airport"
+    },
+    {
+      "code": "RDHD",
+      "wording": "清关行理货完成待交接尾程",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "ready_for_local_carrier"
+    },
+    {
+      "code": "PACS",
+      "wording": "入清关行海关监管仓",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "customs_warehouse"
     }
   ]
 }

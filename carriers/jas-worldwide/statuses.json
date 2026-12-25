@@ -62,7 +62,8 @@
       "wording": "Pickup",
       "language": "en",
       "confirmedBy": "live",
-      "stage": "accepted"
+      "stage": "accepted",
+      "template": "picked_up"
     },
     {
       "code": "IRP",

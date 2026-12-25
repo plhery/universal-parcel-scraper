@@ -6,7 +6,8 @@
       "wording": "Insertar envío en saca (salida)",
       "stage": "in_transit",
       "language": "es",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "packed_for_transport"
     },
     {
       "code": "3",

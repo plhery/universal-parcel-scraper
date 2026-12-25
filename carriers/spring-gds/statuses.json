@@ -170,7 +170,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The Processing category also covers handling after acceptance."
+      "note": "The Processing category also covers handling after acceptance.",
+      "template": "to_processing_center"
     },
     {
       "wording": "The item is at the local delivery office",
@@ -230,7 +231,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "Status 3178 in the Transit category: the item bagged for its line after the sorting centre; a universal provider relays it without the category."
+      "note": "Status 3178 in the Transit category: the item bagged for its line after the sorting centre; a universal provider relays it without the category.",
+      "template": "packed_for_transport"
     },
     {
       "wording": "The item has arrived in the country of destination",
@@ -417,7 +419,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "A label of PostNL's domestic tracker, with observation code Q11: packed for the transport abroad, hours after the sorting and before the border."
+      "note": "A label of PostNL's domestic tracker, with observation code Q11: packed for the transport abroad, hours after the sorting and before the border.",
+      "template": "packed_for_transport"
     },
     {
       "wording": "Package in depot, goes enroute to country of destination",
@@ -443,7 +446,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A label of PostNL's domestic tracker, with observation code X09, on a parcel it delivers abroad: in the second of the border's crossing (Q12), the destination expects the parcel and has not sorted it yet. The parcel is on its way, unlike the pre-advice before PostNL has it."
+      "note": "A label of PostNL's domestic tracker, with observation code X09, on a parcel it delivers abroad: in the second of the border's crossing (Q12), the destination expects the parcel and has not sorted it yet. The parcel is on its way, unlike the pre-advice before PostNL has it.",
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "Yes! Your shipment has arrived in the destination country",
@@ -486,7 +490,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad: sorted in the destination country, days after its arrival there (X02)."
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad: sorted in the destination country, days after its arrival there (X02).",
+      "template": "processed_sorting_center"
     },
     {
       "code": "X52",
@@ -495,7 +500,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad: hours after its sorting in the destination country (X07), waiting there for the destination's rounds."
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad: hours after its sorting in the destination country (X07), waiting there for the destination's rounds.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Your shipment is on its way to the recipient",
@@ -1022,6 +1028,102 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "received_by_carrier"
+    },
+    {
+      "wording": "Left from departure country/region",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_origin_country"
+    },
+    {
+      "wording": "Inbound in sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Accepted by carrier",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "INTERNATIONAL TRANSPORT. DEPARTURE",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Inbound processing in sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Arrived at the departure transport hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "CROSSDOCK. ARRIVAL",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Received by carrier",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Export customs clearance complete successfully",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Depart from transit country or district",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_transit_country"
+    },
+    {
+      "wording": "Parcel outbound from transit facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Arrive at transit country or facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_transit_country"
     }
   ]
 }

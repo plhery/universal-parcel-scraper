@@ -1106,7 +1106,7 @@ describe('YunExpress captured response projection', () => {
   it('files every recorded wording under its recorded stage', () => {
     for (const entry of statuses.entries) {
       if (!entry.wording) expect(yunExpressCodeStatus(Number(entry.code)), entry.code).toBeDefined();
-      else expect(yunExpressStatus(entry.wording, entry.code === undefined ? undefined : Number(entry.code))?.stage, entry.wording).toBe(entry.stage);
+      else expect(yunExpressStatus(entry.wording.replace('<code>', '12'), entry.code === undefined ? undefined : Number(entry.code))?.stage, entry.wording).toBe(entry.stage);
     }
     // J&T Express Australia's pickup reads the same with the customer service line it can end with.
     expect(yunExpressStatus('The parcel has been successfully picked up and is being prepared for transportation. Customer service:130000'))

@@ -3,9 +3,9 @@
   "entries": [
     {"code": "DRAFTED", "wording": "Drafted", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "A consignment status of the client dashboard: a note started and not yet booked."},
     {"code": "CREATED", "wording": "Created", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "The booking, as the client dashboard labels it."},
-    {"code": "CREATED", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "The tracking page keeps the Pickup wording of a booking or first leg: the collection from the consignor."},
+    {"code": "CREATED", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "The tracking page keeps the Pickup wording of a booking or first leg: the collection from the consignor.", "template": "picked_up"},
     {"code": "INTRANSIT_TO_OU", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "On the way to an operating unit; the progress rail calls it INTRANSIT."},
-    {"code": "INTRANSIT_TO_OU", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "The collection, on the leg to the first operating unit."},
+    {"code": "INTRANSIT_TO_OU", "wording": "Pickup", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "The collection, on the leg to the first operating unit.", "template": "picked_up"},
     {"code": "REACHED_AT_PICKUP_BRANCH_OFFICE", "wording": "Reached at Pickup Branch Office", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "REACHED_AT_PICKUP_PROCESSING_CENTER", "wording": "Reached at Pickup Processing Center", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "RECEIVED_AT_OU", "wording": "Origin PC - IN", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "At the origin processing centre; the page labels it Received."},

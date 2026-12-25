@@ -48,7 +48,7 @@
     {"code": "HWC", "wording": "海外仓", "stage": "in_transit", "language": "zh", "confirmedBy": "portal"},
     {"code": "LD", "wording": "留底", "stage": "in_transit", "language": "zh", "confirmedBy": "portal"},
     {"code": "4", "wording": "已到", "stage": "in_transit", "language": "zh", "confirmedBy": "portal"},
-    {"code": "海关查验中", "wording": "海关查验中", "stage": "customs", "language": "zh", "confirmedBy": "portal"},
+    {"code": "海关查验中", "wording": "海关查验中", "stage": "customs", "language": "zh", "confirmedBy": "portal", "template": "customs_inspection"},
     {"code": "航班起飞", "wording": "航班起飞", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "template": "flight_departed"},
     {"code": "派送中", "wording": "派送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "portal", "template": "out_for_delivery"},
     {"code": "已装柜", "wording": "已装柜", "stage": "in_transit", "language": "zh", "confirmedBy": "portal"},

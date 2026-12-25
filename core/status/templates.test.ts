@@ -261,6 +261,38 @@ describe('scan templates', () => {
     expect(scanTemplate('china-post', { description: '运输中【示例】' })).toBeUndefined();
   });
 
+  it("reads China Post's shortest scans around the office's name in 【】, with the carriers that write them alone", () => {
+    expect(scanTemplate('china-post', { description: '启运【示例】' })).toEqual({ id: 'departed_origin_country', language: 'zh' });
+    expect(scanTemplate('china-post', { description: '抵达【EXP】' })).toEqual({ id: 'arrived_destination_country', language: 'zh' });
+    for (const description of ['启运【示例】', '抵达【EXP】', '抵达', '启运']) expect(scanTemplate('not-a-carrier', { description }), description).toBeUndefined();
+  });
+
+  it('reads who took the parcel in, a refusal, a notice left and what customs waits for as such', () => {
+    for (const [carrier, description, id] of [
+      ['topyou', '【Example】Delivered, Receiver Type:【neighbors】.', 'delivered_neighbor'],
+      ['not-a-carrier', '【Example】Delivered, Receiver Type:【Reception】.', 'delivered_reception'],
+      ['not-a-carrier', 'Refused by recipient', 'delivery_refused'],
+      ['not-a-carrier', 'Notice left', 'notice_left'],
+      ['not-a-carrier', 'Customs inspection', 'customs_inspection'],
+      ['not-a-carrier', 'Item returned from export Customs/Security', 'back_from_customs'],
+      ['not-a-carrier', 'Flight delayed.', 'flight_delayed'],
+    ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language: 'en' });
+  });
+
+  it('leaves a wording carriers mean different steps by to each of them', () => {
+    // JD's line reaches the airport it flies from, Jetspeed's the one it lands at.
+    expect(scanTemplate('jd-logistics', { description: 'Arrive at airport' })?.id).toBe('arrived_origin_airport');
+    expect(scanTemplate('jetspeed', { description: 'Arrive at airport' })?.id).toBe('arrived_destination_airport');
+    expect(scanTemplate('not-a-carrier', { description: 'Arrive at airport' })).toBeUndefined();
+    // Collected from the sender, or waiting for the recipient to collect it.
+    expect(scanTemplate('nz-couriers', { description: 'Pickup' })?.id).toBe('picked_up');
+    expect(scanTemplate('xingyunyi', { description: 'Pickup' })?.id).toBe('ready_for_pickup');
+    expect(scanTemplate('not-a-carrier', { description: 'Pickup' })).toBeUndefined();
+    // Papers customs misses at one, a run that left the parcel at another.
+    expect(scanTemplate('emirates-courier-express', { description: 'Incomplete documentation' })?.id).toBe('customs_documents_missing');
+    expect(scanTemplate('tci-express', { description: 'Incomplete Documentation' })).toBeUndefined();
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });

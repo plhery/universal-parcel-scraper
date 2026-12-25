@@ -22,7 +22,7 @@
     {"wording": "Exception", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "A delay ParcelABC is resolving, as the page's list of statuses explains."},
     {"wording": "Cancelled", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The order was cancelled, from the page's list of statuses."},
     {"wording": "Delivered in part", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Part of the shipment is delivered and the rest is still on its way, so the shipment is not complete."},
-    {"wording": "Refused by customer", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The recipient refused the shipment, from the page's list of statuses."},
+    {"wording": "Refused by customer", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The recipient refused the shipment, from the page's list of statuses.", "template": "delivery_refused"},
     {"wording": "Collection rearranged", "language": "en", "stage": "pending", "confirmedBy": "portal", "note": "The courier's collection from the sender moved to another time. It moves nothing."},
     {"wording": "Rerouted", "language": "en", "stage": "pending", "confirmedBy": "portal", "note": "The page's list of statuses explains that the order moved to another courier. It moves nothing."},
     {"wording": "Refund requested", "language": "en", "stage": "pending", "confirmedBy": "portal", "note": "A refund request sent to ParcelABC's administration. It moves nothing."},

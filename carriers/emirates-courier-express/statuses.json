@@ -134,7 +134,7 @@
     {"code": "CAXHOGA", "wording": "Hold for Other government agency / controlling authority inspection", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
     {"code": "CAXIDRC", "wording": "ID Code required for Import", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
     {"code": "CAXIMCO", "wording": "Importer code required for clearance", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
-    {"code": "CAXIMPW", "wording": "Incomplete documentation", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
+    {"code": "CAXIMPW", "wording": "Incomplete documentation", "stage": "customs", "language": "en", "confirmedBy": "bundle", "template": "customs_documents_missing"},
     {"code": "CAXINCR", "wording": "Inspection by Customs Required", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
     {"code": "SHXHOCB", "wording": "Handed over to 3rd Party Customs Broker (Still in EK custody)", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
     {"code": "SHXHOFD", "wording": "Handed over to 3rd Party for Customs & Delivery (Out of EK custody)", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "Handed to another firm for customs and delivery; the reply does not name it."},

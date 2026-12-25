@@ -119,7 +119,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "The same notice naming the partner, between the facility's arrival and its processing."
+      "note": "The same notice naming the partner, between the facility's arrival and its processing.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "[<town>] The order information has been sent",
@@ -282,7 +283,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The same hold worded as a clearance issue, the documents customs asked for incomplete: held in customs."
+      "note": "The same hold worded as a clearance issue, the documents customs asked for incomplete: held in customs.",
+      "template": "customs_documents_missing"
     },
     {
       "wording": "Out for delivery in Example Town,AA1 1AA Example County,UNITED KINGDOM",
@@ -297,7 +299,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The origin hub's row before the parcel leaves for the destination country's warehouse."
+      "note": "The origin hub's row before the parcel leaves for the destination country's warehouse.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Arrived at [France] warehouse, sorting in progress",
@@ -434,7 +437,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The destination's customs holding the parcel until documents are supplied, as the import clearance failed for insufficient documentation."
+      "note": "The destination's customs holding the parcel until documents are supplied, as the import clearance failed for insufficient documentation.",
+      "template": "customs_documents_missing"
     },
     {
       "wording": "Customs clearance failed: incomplete documentation provided.",
@@ -442,7 +446,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The import clearance waiting for documents."
+      "note": "The import clearance waiting for documents.",
+      "template": "customs_documents_missing"
     },
     {
       "wording": "Customs clearance delayed: incomplete shipping documents.",
@@ -450,7 +455,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same wait."
+      "note": "The same wait.",
+      "template": "customs_documents_missing"
     },
     {
       "wording": "Shipment arrived at the … destination processing facility.",
@@ -760,7 +766,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Arrived at the delivery station <town>, <state>",
@@ -769,6 +776,54 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Origin processing completed [<town>].",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "processed_by_carrier"
+    },
+    {
+      "wording": "Consignment received at the local warehouse in <town>.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Parcel departed the processing facility <town>.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Parcel sorted and ready for international dispatch <town>.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "Parcel received at the processing facility <town>.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "<town>,Order information received by the carrier.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
     }
   ]
 }

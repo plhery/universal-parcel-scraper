@@ -35,7 +35,8 @@
       "wording": "Item received back from Customs",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "back_from_customs"
     },
     {
       "wording": "Item sent to Distribution Office",

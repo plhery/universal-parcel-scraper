@@ -1,7 +1,7 @@
 {
   "carrier": "ctt-express",
   "entries": [
-    { "code": "0000", "wording": "Pendiente de recepción en CTT Express", "language": "es", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live" },
+    { "code": "0000", "wording": "Pendiente de recepción en CTT Express", "language": "es", "english": "Pending entry into network", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live" },
     { "code": "0500", "wording": "Recogido", "language": "es", "stage": "accepted", "confirmedBy": "live" },
     { "code": "0600", "wording": "Recogida fallida", "language": "es", "stage": "exception", "confirmedBy": "live" },
     { "code": "1000", "wording": "Enviado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way" },
