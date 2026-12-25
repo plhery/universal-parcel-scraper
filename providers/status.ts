@@ -49,6 +49,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['receiver notified', 'A note that the receiver was notified, after the terminal scans, of a delivery to come or of a parcel waiting at a service point: the wording does not say which.'],
   ['address updated', "Cainiao's note of a changed address, at the minute of a failed attempt, as Ship24 relays it without its code: it moves nothing, so it keeps the stage the parcel already had."],
   ['in progress', 'A heading that names no step.'],
+  ['delivery in progress', "GEODIS's round, which is read once the parcel is known to be GEODIS's: lines from China write the words when the delivering network takes the parcel over, days before its round."],
   ['on going', "GEODIS's heading for a shipment on its way, as a provider relays it, which GEODIS's own map reads: the words alone name no step."],
   ['on-going', "The same heading, hyphenated."],
   ['handled', "GEODIS's scan at an agency, as a provider relays it, which GEODIS's own map reads: the word alone does not say by whom or on which leg."],

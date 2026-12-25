@@ -52,6 +52,16 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('Reached Example hub for return', { carrier: 'valmo', provider: 'Ship24' })).toBeUndefined();
   });
 
+  it("reads GEODIS's round, and leaves the same words of a line from China in transit, as each one's own map does", () => {
+    const relayed = (carrier: string) => withScopedWording({ status: 'in_transit', discovered_carrier: carrier,
+      events: [{ description: 'Delivery in progress', stage: 'in_transit', stage_source: 'provider_code' }] }, '17TRACK').events![0]!.stage;
+    for (const [carrier, stage] of [['geodis', 'out_for_delivery'], ['js-express', 'in_transit'], ['huayutong', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier, providerCode: null, description: 'Delivery in progress' }), carrier).toMatchObject({ stage });
+      expect(relayed(carrier), carrier).toBe(stage);
+    }
+    expect(classifyEvent('Delivery in progress').stage_source).toBe('none');
+  });
+
   it("reads FAR International's line to Britain relayed as its own map reads it", () => {
     const rules = SCOPED_WORDINGS.filter((rule) => rule.carrier === 'far-international');
     expect(rules.length).toBe(6);
