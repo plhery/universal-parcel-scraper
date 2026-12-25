@@ -220,8 +220,10 @@ function localReferenceCarrier(origin: string, reference: string, detected: Carr
   if (!country || /^\d{1,12}$/.test(reference)) return undefined;
   const importer = IMPORT_LABELS.find(([where, shape]) => where === country && shape.test(reference))?.[2];
   if (importer && importer !== origin) return importer;
+  // An overseas territory's post is the one that serves it, whose entry lists its home country alone.
+  const post = nationalPostCandidate(country);
   const local = detected.candidates.filter((candidate) => candidate !== origin
-    && CARRIER_DEFINITIONS[candidate]?.countries?.includes(country) && hasDirectHandoffAdapter(candidate, reference));
+    && (candidate === post || CARRIER_DEFINITIONS[candidate]?.countries?.includes(country)) && hasDirectHandoffAdapter(candidate, reference));
   const backed = local.filter((candidate) => detected.preferred.includes(candidate));
   const home = (backed.length ? backed : local).filter((candidate) => CARRIER_DEFINITIONS[candidate]?.countries?.[0] === country);
   return [local, backed, home].find((candidates) => candidates.length === 1)?.[0];

@@ -476,6 +476,14 @@ describe('a reference several carriers could have issued', () => {
       expect(handoff(number)).toEqual(carrier && { carrier, number, basis: 'reference' });
     }
   });
+  it('asks the post of an overseas territory about a reference it could have issued', () => {
+    for (const country of ['US', 'PR', 'GU']) {
+      expect(deliveryHandoff('yunexpress', 'YT2300000000000000', { delivery_tracking_number: '9261290336128704042634', destination_country: country }))
+        .toMatchObject({ carrier: 'usps', basis: 'reference' });
+    }
+    expect(deliveryHandoff('yunexpress', 'YT2300000000000000', { delivery_tracking_number: '9261290336128704042634', destination_country: 'FR' })).toBeNull();
+  });
+
   it('asks the one at home there when several deliver and number evidence backs none', () => {
     // SDA's waybill, which Sengi Express also follows to Italy from China.
     expect(deliveryHandoff('js-express', 'JSE0000000001', { delivery_tracking_number: '9C0000J000001', destination_country: 'IT' }))

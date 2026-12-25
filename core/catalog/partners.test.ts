@@ -26,6 +26,17 @@ describe('the carrier a partner\u2019s number names', () => {
     expect(carrierOfPartnerNumber('ZZ000000005GB', 'GB')).toBe('royal-mail');
     expect(carrierOfPartnerNumber('ZZ000000005GB', 'FR')).toBeUndefined();
   });
+
+  it('names the post of an overseas territory, whose numbers are its country\u2019s', () => {
+    for (const country of ['FR', 'RE', 'GP', 'MC']) {
+      expect(carrierOfPartnerNumber('6A61031888418', country)).toBe('la-poste');
+      expect(namedPartner('example', 'La Poste', '', 'RA999999987FR', country)).toBe('la-poste');
+      expect(namedPartner('example', 'La Poste', '', 'ZZ000000005GB', country)).toBeUndefined();
+    }
+    for (const country of ['US', 'PR', 'GU']) expect(namedPartner('example', 'USPS', '', '9400111201080805483016', country)).toBe('usps');
+    // New Caledonia has a post of its own.
+    expect(carrierOfPartnerNumber('6A61031888418', 'NC')).toBeUndefined();
+  });
 });
 
 describe('the partner a reply names', () => {
