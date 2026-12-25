@@ -99,10 +99,12 @@ office. A scan in the same words less than a minute from such a row takes it
 over, whatever stage either map read, unless another scan of the history could
 claim it.
 
-Scans retain their supplied offsets and seconds, except at a partner's depot in a
-country on another clock than Paris: Chronopost gives such a scan the depot's wall
-clock under Paris's offset, the wall clock the partner's own feed shows. It keeps
-that wall clock alone, and its town dates it. Offset-less clocks stay
+Scans retain their supplied offsets and seconds, except at a partner's depot or town in a
+country on another clock than Paris: Chronopost gives such a scan that place's wall
+clock under Paris's offset, the wall clock the partner's own feed shows. So do its customs,
+agency and pickup points in Guadeloupe, where a parcel would otherwise land hours before its
+flight could. Such a scan keeps that wall clock alone, and its place dates it. Réunion's scans
+keep their instant: nothing has shown whose clock they are on. Offset-less clocks stay
 local. Notifications, payment notices ("Information paiement"), the recipient's delivery
 instructions and an agency's hold
 ("Colis en attente") retain activity without changing the last established shipment

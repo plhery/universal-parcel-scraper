@@ -154,6 +154,32 @@ describe('Chronopost direct tracking', () => {
     }
   });
 
+  it("dates a scan at a partner's town without a depot, or in Guadeloupe, on that place's clock", () => {
+    const at = (code: string, date: string, label: string, officeLabel: string, place = '') => `<events><code>${code}</code>`
+      + `<eventDate>${date}</eventDate><eventLabel>${label}</eventLabel><officeLabel>${officeLabel}</officeLabel>`
+      + `${place ? `<infoCompList><name>Lieu</name><value>${place}</value></infoCompList>` : ''}</events>`;
+    const moving = "Colis en cours d'acheminement";
+    const dated = (...scans: string[]) => dateLocalClocks('chronopost', normalizeCarrierResult(parseChronopostTrackingXml(history(...scans), number)))
+      .events!.map(event => event.time).reverse();
+    expect(dated(
+      at('O', '2026-01-05T06:19:00+01:00', moving, 'CHRONOPOST NETWORKS', 'Birmingham - GB'),
+      at('O', '2026-01-05T06:19:00+01:00', moving, 'CHRONOPOST NETWORKS', 'Hinckley - GB (depot 0001)'),
+      at('TS', '2026-01-05T18:00:00+01:00', moving, 'CHRONOPOST NETWORKS', 'Roissy - Paris - FR'),
+    )).toEqual(['2026-01-05T06:19:00+00:00', '2026-01-05T06:19:00+00:00', '2026-01-05T18:00:00+01:00']);
+    expect(dated(
+      at('TP', '2026-01-05T11:30:00+01:00', moving, 'ROISSY CHRONOPOST'),
+      at('TP', '2026-01-05T15:52:00+01:00', moving, 'GUADELOUPE CHRONOPOST'),
+      at('ST', '2026-01-05T17:34:00+01:00', 'Colis dédouané', 'CHRONOPOST NETWORKS', 'Chronopost networks - GUADELOUPE - GP'),
+      at('TA', '2026-01-06T06:47:00+01:00', 'Colis en cours de livraison par le livreur', 'GUADELOUPE CEI'),
+      at('AB', '2026-01-06T11:40:00+01:00', 'Colis mis à disposition au point de retrait', 'LE GOSIER - GP - 05.90.00.00.00'),
+      at('SM', '2026-01-06T17:10:00+01:00', 'Destinataire informé par SMS ou mail', "Service d'avisage"),
+    )).toEqual(['2026-01-05T11:30:00+01:00', '2026-01-05T15:52:00-04:00', '2026-01-05T17:34:00-04:00',
+      '2026-01-06T06:47:00-04:00', '2026-01-06T11:40:00-04:00', '2026-01-06T17:10:00+01:00']);
+    // The other overseas departments keep the instant.
+    expect(dated(at('ST', '2026-01-05T05:20:00+01:00', 'Colis dédouané', 'CHRONOPOST NETWORKS', 'Chronopost networks - REUNION - RE')))
+      .toEqual(['2026-01-05T05:20:00+01:00']);
+  });
+
   it('drops office labels that name a service or the sender, and the stored scan that had one keeps its row', () => {
     const office = (code: string, at: string, label: string, officeLabel: string) => `<events><code>${code}</code>`
       + `<eventDate>${at}</eventDate><eventLabel>${label}</eventLabel><officeLabel>${officeLabel}</officeLabel></events>`;

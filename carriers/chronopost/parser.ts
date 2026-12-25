@@ -76,17 +76,26 @@ function clock(raw: string): { time?: string; local_time?: string; provider_time
   return raw ? { provider_time_text: clean(raw, 64) } : {};
 }
 
-/** A partner's depot ending the scan's place: "Example Town - PT (depot 0001)". */
-const DEPOT = / - ([A-Z]{2}) \(depot \d{1,6}\)$/;
+/** A partner's depot or town ending the scan's place: "Example Town - PT (depot 0001)", "Example Town - GB". */
+const PARTNER_PLACE = / - ([A-Z]{2})(?: \(depot \d{1,6}\))?$/;
 
 /**
- * A partner depot's scan carries the depot's wall clock under Paris's offset.
- * Where the depot's country keeps another clock, the scan keeps its wall clock
- * alone, for its place to date.
+ * The country whose wall clock a scan shows: a partner's place abroad, or Guadeloupe, whose customs, agency and
+ * pickup points do the same. Chronopost's own gateway to another country ("Chronopost networks - EXAMPLE - XX") keeps
+ * its instant: no scan has shown its clock.
  */
-function depotClock(raw: string, place: string): ReturnType<typeof clock> {
+function clockCountry(place: string): string | undefined {
+  if (/^(?:Chronopost networks - )?GUADELOUPE\b|, GP$/i.test(place)) return 'GP';
+  return /^Chronopost networks - /i.test(place) ? undefined : PARTNER_PLACE.exec(place)?.[1];
+}
+
+/**
+ * Such a scan carries that wall clock under Paris's offset. Where the country keeps
+ * another clock, the scan keeps its wall clock alone, for its place to date.
+ */
+function placeClock(raw: string, place: string): ReturnType<typeof clock> {
   const read = clock(raw);
-  const zone = countryTimeZone(DEPOT.exec(place)?.[1]);
+  const zone = countryTimeZone(clockCountry(place));
   const wall = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?[+-]/.exec(raw)?.[1];
   if (!read.time || !zone || !wall) return read;
   const paris = firstOccurrence(DateTime.fromISO(wall, { zone: 'Europe/Paris' })).offset;
@@ -262,7 +271,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     const named = location(scalar(scan, 'officeLabel'), place);
     const at = isChronopostSender(description, named) ? '' : named;
     const event: CarrierEvent = {
-      ...depotClock(scalar(scan, 'eventDate'), at),
+      ...placeClock(scalar(scan, 'eventDate'), at),
       description,
       location: at,
       ...(code ? { provider_code: code } : {}),
