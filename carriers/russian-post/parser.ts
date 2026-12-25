@@ -45,6 +45,9 @@ function utcCopy(event: CarrierEvent, events: readonly CarrierEvent[], places: R
 // "Congo (Democratic Republic of the)".
 const STATE_FORM = /\s*\((?:(?:(?:Islamic|Bolivarian|United) )?Republic of|Kingdom of the|Plurinational State of|Federated States of)\)\s*$/i;
 
+/** The arrival at the place of delivery, which the English feed words "Available for pickup at the Post Office". */
+const AT_DELIVERY_OFFICE = '8.2';
+
 // Where an item's expected delivery is over: it was handed over, waits at the office or goes back.
 const PAST_ESTIMATE: ReadonlySet<string> = new Set(['delivered', 'ready_for_pickup', 'returned']);
 
@@ -79,6 +82,8 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   // Each scan's place without its postcode, by which its copies are told.
   const places = new Map<CarrierEvent, string>();
   let returnLeg = false;
+  // Whether a delivery was attempted, after which an item can wait at an office abroad.
+  let attempted = false;
   // The stage of the scan before, which an operation that is no movement keeps (`russianPostKeepsStage`).
   let previous: CarrierEvent['stage'];
   const history: unknown[] = rows;
@@ -102,7 +107,11 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     // The office's postcode, by which Russian Post names its offices.
     const postcode = city && /^\d{6}$/.test(cleanScalar(row.index, 12)) ? cleanScalar(row.index, 12) : '';
     const location = [city, postcode, country].filter(Boolean).join(', ');
-    const read = russianPostStage(code, wording, returnLeg || (row === history[0] && item.isReturned === true));
+    if (row.operationType === 12 || row.operationType === 42) attempted = true;
+    const mapped = russianPostStage(code, wording, returnLeg || (row === history[0] && item.isReturned === true));
+    // Abroad it is the destination post's office receiving the item for its round, not an item waiting for its addressee.
+    const read = mapped && code === AT_DELIVERY_OFFICE && country && countryCode(country) !== 'RU' && !attempted
+      ? { ...mapped, stage: 'in_transit' as const } : mapped;
     // After a return operation, a movement, a round or a wait at an office is the item on its way back to the sender.
     const staged = read && returnLeg ? { ...read, stage: returnLegStage(read.stage) } : read;
     const held = !staged && russianPostKeepsStage(code) ? previous : undefined;

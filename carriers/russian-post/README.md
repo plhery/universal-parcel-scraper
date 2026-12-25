@@ -44,6 +44,11 @@ scans follow it: a sorting office can scan an item days after it was handed over
 after the delivery, such as an arrival at a post office or a return, is the stage again, except an
 attempted delivery a post abroad logs in the delivery's own minute.
 
+"Available for pickup at the Post Office" (8.2) is the item's arrival at the place of delivery. At a
+Russian post office the item then waits for its addressee. Abroad it is the destination post's
+delivery office receiving the item before its round, so the item is still on its way; only after
+an attempted delivery does it wait there.
+
 The English feed gives some acceptance attributes, the simplified pre-filled and prepaid ones,
 in Russian. Their entries in `statuses.json` give the English the adapter shows instead, and a row
 stored with the Russian label is taken over by the English one at the same instant and place.

@@ -113,6 +113,18 @@ describe('Russian Post anonymous tracking', () => {
     }
   });
 
+  it("reads an item at the destination post's delivery office as on its way until a delivery was attempted, and one at a Russian office as waiting", () => {
+    const stages = (country: string) => {
+      const abroad = (type: number, attribute: number, wording: string, time: string) => ({ ...row(type, attribute, wording, time), cityName: null, countryName: country });
+      const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', trackingHistoryItemList: [
+        abroad(8, 2, 'Available for pickup at the Post Office', '2026-03-12T17:00:00.000+04:00'), abroad(12, 10, 'Attempted Delivery', '2026-03-12T10:02:00.000+04:00'),
+        abroad(8, 2, 'Available for pickup at the Post Office', '2026-03-12T10:00:00.000+04:00'), abroad(8, 6, `Handed over for delivery within ${country}`, '2026-03-12T09:00:00.000+04:00')] });
+      return parseRussianPost(body, NUMBER).events!.map(event => event.stage);
+    };
+    for (const country of ['Armenia', 'Moldova (Republic of)']) expect(stages(country), country).toEqual(['ready_for_pickup', 'failed_attempt', 'in_transit', 'in_transit']);
+    expect(stages('Russia')).toEqual(['ready_for_pickup', 'failed_attempt', 'ready_for_pickup', 'in_transit']);
+  });
+
   it("reads customs extending its hold as customs, abroad too, whatever the operation's attribute", () => {
     for (const code of ['24.0', '24.1', '24.1019']) {
       expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Retained by customs in Example' }), code).toEqual({ kind: 'mapped', stage: 'customs' });
