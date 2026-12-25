@@ -63,10 +63,20 @@ describe('Avianca Cargo', () => {
   it('keeps the stage under a later booking, whose airport is a place only where the goods are', () => {
     const [booked] = (JSON.parse(found()) as Reply).businessDto[0]!.shipment_history_complete;
     const again = parseAviancaReply(upTo(3, { ...booked, transaction_date: '2026-03-13T08:00:00-05:00', airport_code: 'BOG' }), NUMBER);
-    expect(again).toMatchObject({ current_stage: 'accepted', last_status_text: 'Booked (QT4041)' });
-    expect(again.events![0]).not.toHaveProperty('stage');
+    expect(again).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map', last_status_text: 'Booked (QT4041)' });
+    expect(again.events![0]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
     expect(again.events![0]).not.toHaveProperty('location');
+    // One written after the goods are collected leaves the delivery at its own scan.
+    const late = parseAviancaReply(upTo(99, { ...booked, transaction_date: '2026-03-17T08:00:00-05:00' }), NUMBER);
+    expect(late).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-16T14:20:00-04:00', last_status_text: 'Delivered' });
+    expect(late.events![0]).toMatchObject({ provider_code: 'BKD', stage: 'delivered', stage_source: 'none' });
     expect(parseAviancaReply(upTo(1), NUMBER)).toMatchObject({ current_stage: 'registered', events: [{ location: 'MDE' }] });
+  });
+
+  it("names the country of destination when its airport's clock is one country's alone", () => {
+    const bound = (airport: string) => parseAviancaReply(found((record) => { record.shipment_summary_complete.destination = airport; }), NUMBER).destination_country;
+    expect(bound('BOG')).toBe('CO');
+    expect(bound('MIA')).toBeUndefined();
   });
 
   it('files a collection of part of the pieces, or away from the destination, in transit', () => {

@@ -10,9 +10,10 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { withTieOrder } from '../../core/result/order.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, timeZoneCountry } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { airportTimeZone } from '../../places/index.js';
 import { aviancaStatus, statusMap } from './status.js';
 
 export const PROVIDER = 'Avianca Cargo';
@@ -114,23 +115,20 @@ export function parseAviancaReply(body: string, raw: string): CarrierResult {
   // The short list has the last collection alone, whose pieces need not be all of them.
   const stated = whole ? pieces(summary.stated_pieces) : 0;
   let place = airport(summary.origin);
-  let moved = false;
+  let held: Stage | undefined;
   let collected = 0;
   let delivery: Row | undefined;
   for (const row of rows) {
     const { event } = row;
+    if (row.flight) event.description = `${event.description} (${row.flight})`;
     if (event.provider_code === 'BKD') {
       // A booking names the airport the flight leaves from, which is not a place the goods were at, and one made
-      // once the goods are handed over does not take them back.
+      // once the goods are handed over moves nothing: it keeps the stage they are at.
       if (event.location !== place) delete event.location;
-      if (moved) {
-        delete event.stage;
-        delete event.stage_source;
-      }
-    } else if (event.provider_code !== 'MAN') {
-      place = event.location ?? place;
-      moved ||= event.stage !== undefined;
+      if (held) Object.assign(event, { stage: held, stage_source: 'none' });
+      continue;
     }
+    if (event.provider_code !== 'MAN') place = event.location ?? place;
     if (event.stage === 'delivered' || event.stage === 'ready_for_pickup') {
       if (destination && event.location && event.location !== destination) event.stage = 'in_transit';
     }
@@ -140,16 +138,17 @@ export function parseAviancaReply(body: string, raw: string): CarrierResult {
       if (stated > 0 && row.pieces && collected < stated) event.stage = 'in_transit';
       else delivery = row;
     }
-    if (row.flight) event.description = `${event.description} (${row.flight})`;
+    held = (event.stage as Stage | undefined) ?? held;
   }
   const events = rows.map(({ event }) => event).reverse();
   withTieOrder(events);
 
   // The papers can be handed over after the goods, which does not take the delivery back.
-  const leading = delivery?.event ?? leadingScan(events, statusMap);
+  const leading = delivery?.event ?? leadingScan(events.filter(({ stage_source: source }) => source !== 'none'), statusMap);
   const stage = leading?.stage as Stage | undefined;
   const shown = delivery?.event ?? events[0]!;
   const unit = isRecord(summary.unit_of_measure) ? summary.unit_of_measure.weight : undefined;
+  const country = destination ? timeZoneCountry(airportTimeZone(destination) ?? '') : null;
   const weight = unit === 'K' && typeof summary.stated_weight === 'number' ? summary.stated_weight : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -160,6 +159,7 @@ export function parseAviancaReply(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivery?.event.time ? { delivered_at: delivery.event.time } : {}),
     ...(weight > 0 ? { weight_kg: weight } : {}),
+    ...(country ? { destination_country: country } : {}),
     events,
   };
 }
