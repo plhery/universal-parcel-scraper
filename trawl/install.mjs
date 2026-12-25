@@ -148,6 +148,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
       solveCaptcha: (page, timeout, signal, report) => solveDhlPolandNative(page, timeout, AbortSignal.any([budget.signal, signal]), report) }))
   }
   if (carrierPage && jAndTBrBrowserNumber(url, capture)) return await runJAndTBrBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && jAndTMyBrowserNumber(url, capture)) return await runJAndTMyBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && ztoBrowserNumber(url, capture)) {
     return await sharedLookup('zto:' + ztoBrowserNumber(url, capture), { host: 'www.zto.com', tier: ${tier},
       maxTimeout: carrierRun.maxTimeout, signal: budget.signal, settles: ztoSettled },
@@ -263,6 +264,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { mailamericasBrowserNumber, runMailamericasBrowser } from "../utils/mailamericas-browser.mjs"\n'
     + 'import { posteItalianeBrowserNumber, runPosteItalianeBrowser } from "../utils/poste-italiane-browser.mjs"\n'
     + 'import { jAndTBrBrowserNumber, runJAndTBrBrowser } from "../utils/j-and-t-br-browser.mjs"\n'
+    + 'import { jAndTMyBrowserNumber, runJAndTMyBrowser } from "../utils/j-and-t-my-browser.mjs"\n'
     + 'import { ztoBrowserNumber, ztoSettled, runZtoBrowser } from "../utils/zto-browser.mjs"\n'
     + 'import { sharedLookup } from "../utils/shared-lookup.mjs"\n'
     + 'import { chinaPostBrowserNumber, runChinaPostBrowser } from "../utils/china-post-browser.mjs"\n'

@@ -108,6 +108,8 @@ COPY sf-express-session.mjs /app/packages/tiers/src/utils/sf-express-session.mjs
 COPY sf-express-gap.mjs /app/packages/tiers/src/utils/sf-express-gap.mjs
 COPY j-and-t-br-browser.mjs /app/packages/tiers/src/utils/j-and-t-br-browser.mjs
 COPY j-and-t-br-slider.mjs /app/packages/tiers/src/utils/j-and-t-br-slider.mjs
+COPY j-and-t-my-browser.mjs /app/packages/tiers/src/utils/j-and-t-my-browser.mjs
+COPY j-and-t-my-slider.mjs /app/packages/tiers/src/utils/j-and-t-my-slider.mjs
 COPY shared-lookup.mjs /app/packages/tiers/src/utils/shared-lookup.mjs
 COPY zto-browser.mjs /app/packages/tiers/src/utils/zto-browser.mjs
 COPY zto-slider.mjs /app/packages/tiers/src/utils/zto-slider.mjs

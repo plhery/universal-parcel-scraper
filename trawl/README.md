@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, Interparcel, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post, OCASA, Saia, Air France KLM Cargo and Etihad Cargo. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, Interparcel, DPD UK, J&T Express Brazil, J&T Express Malaysia, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post, OCASA, Saia, Air France KLM Cargo and Etihad Cargo. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -555,7 +555,7 @@ The pool's browsers move the cursor along a human path at human speed: each mous
 takes most of a second, however short. Helpers give a gesture the page checks one move, and
 otherwise use a key or the element's own click handler.
 
-Track123, Correios, China Post, ZTO, SF Express and J&T Brazil wait for static files from far away.
+Track123, Correios, China Post, ZTO, SF Express, J&T Brazil and J&T Malaysia wait for static files from far away.
 Their helpers keep them with `kept-files.mjs` and serve them again in later lookups' fresh contexts, as
 a browser cache would. The lifetime comes from the file's cache headers, or a tenth of the time since it
 changed when they state none, and is one day at most. A helper's store must hold every file its page loads:
@@ -732,6 +732,13 @@ verification and tracking separate, waits for the page callback after the widget
 and captures only the matching whole-waybill POST. A reply with the history ends the lookup at once; a page
 that asks nothing after its accepted puzzle, or gets no answer, ends it before the budget does. It enters no CPF/CNPJ or account/POD
 flow, and retains no images, tokens, remarks, staff or recipient fields.
+
+J&T Malaysia opens its tracker with the waybill in the address, and the page submits its own form. Tencent draws this
+puzzle in a frame of another site, so the piece, the gap and the knob are read inside that frame and dragged on the page
+around it. The gap is found as in J&T Brazil's puzzle. The first pixels of a drag show how far the piece runs for the
+knob's way, which sets the rest of it. A picture without a certain gap is changed for another one, five at most, and a
+refused drag gets a new puzzle, three drags at most. Only the page's POST of the whole waybill passes, with the ticket the
+puzzle gave it. Its reply goes back as it is, a piece of the page; a refusal goes back as its status alone.
 
 Flash Courier uses a scoped anonymous HTTP helper with the local CPU OCR environment. It binds the official form and returned shipment to the whole reference, caps fresh images and submissions separately, keeps cookies and answers in memory, and ends the subprocess within the caller budget. No browser context is opened for this route.
 
