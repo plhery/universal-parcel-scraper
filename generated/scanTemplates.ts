@@ -4649,7 +4649,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment arrived at airport": ["arrived_destination_airport","en"],
       "shipment arrived at facility": ["received_by_carrier","en"],
       "shipment departed from airport": ["flight_departed","en"],
-      "shipment inbound in sorting center": ["arrived_sorting_center","en"],
+      "shipment inbound in sorting center": ["received_by_carrier","en"],
       "shipment information received": ["shipment_info_received","en"],
       "shipment information received.": ["shipment_info_received","en"],
       "shipment order info received": ["shipment_info_received","en"],

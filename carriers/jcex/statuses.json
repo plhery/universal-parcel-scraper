@@ -183,7 +183,7 @@
     {"wording": "Shipments handed over to lastmile service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_local_carrier"},
     {"code": "InTransit_CustomsProcessing", "wording": "The shipment is currently undergoing export customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "export_customs"},
     {"code": "InTransit_Departure", "wording": "Departed from origin port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_origin_country"},
-    {"code": "InTransit_PickedUp", "wording": "Shipment inbound in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"},
+    {"code": "InTransit_PickedUp", "wording": "Shipment inbound in sorting center", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
     {"code": "InTransit_Arrival", "wording": "Arrived at destination port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_destination_country"},
     {"code": "InTransit_Other", "wording": "已配载-等待航班", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_flight"},
     {"code": "InTransit_Other", "wording": "始发站出运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
