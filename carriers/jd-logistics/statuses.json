@@ -359,12 +359,52 @@
     },
     {
       "code": "200000",
+      "wording": "您的快件已到达【…】",
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
       "template": "arrived_facility",
-      "note": "Arrived at a sorting center or the delivery station (已到达【…】)."
+      "note": "A sorting center or the delivery station. The code also covers the line haul and the steps of a cross-border parcel, so its template follows the words."
+    },
+    {
+      "code": "200000",
+      "wording": "您的快件已到达【…】，电话：…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility",
+      "note": "The delivery station, with its phone."
+    },
+    {
+      "code": "200000",
+      "wording": "正在长途运输中，当前位于【…】，距离下一站【…】…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way",
+      "note": "A position on the line haul."
+    },
+    {
+      "code": "200000",
+      "wording": "开始长途运输，距离下一站【…】…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way"
+    },
+    {
+      "code": "200000",
+      "wording": "[…]包裹清关中",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "in_customs",
+      "note": "A cross-border parcel clearing customs, after the town. Read by its words."
     },
     {
       "code": "10054",

@@ -80,6 +80,17 @@ export function jdDomesticShown(raw: unknown): string {
   return clean(clean(raw, 2000).replace(COURTESY, '').replace(COLLECTION_ADDRESS, '$1'), 1000).replace(/[\s，,；;。:：]+$/u, '');
 }
 
+/**
+ * Where a domestic sentence says the parcel is: the site it reached or left, the town the line haul is passing, or the one ahead of
+ * a cross-border step ("[样本市]包裹清关中"). Not the next stop, a flight, a hand-over or JD's own line (京东专线).
+ */
+const AT_SITE = /^(?:您的快件已?(?:到达|离开)|正在长途运输中[，,]\s*当前位于)\s*【(?!京东专线】)([^【】]{2,60})】|^\[(\p{Script=Han}{2,20})\]\s*包裹/u;
+
+export function jdDomesticSite(sentence: string): string {
+  const [, site, town] = AT_SITE.exec(sentence) ?? [];
+  return (site ?? town ?? '').trim();
+}
+
 const PERSON = String.raw`([^，,。；;、！!【】（）()]{1,40})`;
 const SIGNER = [new RegExp(String.raw`签收人\s*[:：](?!\s*(?:已|正常)?签收)\s*${PERSON}`, 'u'), new RegExp(String.raw`由【?${PERSON}】?\s*签收`, 'u'),
   /\bsigned(?: for)? by\s*:?\s*([^,，.。;；]{1,60})/iu];

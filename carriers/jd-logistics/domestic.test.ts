@@ -54,6 +54,22 @@ describe('JD domestic history', () => {
     expect(event.description).toBe('配送员示例正在为您派送，联系电话10000000000'); expect(event.stage).not.toBe('delivered');
   });
 
+  it('places a scan at the site its sentence says the parcel is at, never at its next stop, a flight or the hand-over', () => {
+    const data = history();
+    const at = (operateMessage: string, state = '200000') => {
+      data.obj[0]!.traceAllVoList[0]!.traceVoList = [{ operateMessage, createTime: '2026-04-02 10:20:00', state }] as never;
+      return parseJdDomestic(data, NUMBER).events![0]!;
+    };
+    expect(at('您的快件已到达【样本南站】，电话：10000000000').location).toBe('样本南站');
+    expect(at('您的快件已离开【样本分拣中心】，正在发往下一站【示例站】的路上', '10054').location).toBe('样本分拣中心');
+    expect(at('正在长途运输中，当前位于【示例省样本市】，距离下一站【示例转运场】95KM').location).toBe('示例省样本市');
+    expect(at('您的快件到达【样本机场】，准备发往【示例转运场】', '200074').location).toBe('样本机场');
+    expect(at('[样本市]包裹清关中')).toMatchObject({ location: '样本市', stage: 'customs' });
+    expect(at('[样本市]包裹已发车')).toMatchObject({ location: '样本市', stage: 'in_transit' });
+    for (const elsewhere of ['开始长途运输，距离下一站【示例转运场】95KM', '您的快件在【样本市发往示例市】的航班上', '您的快件已送达至【示例】',
+      '您的快件已到达【京东专线】']) expect(at(elsewhere)).not.toHaveProperty('location');
+  });
+
   it('stages Chinese scans by their state, the newest one setting the status, with the courier and a station\'s phone', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList = [
@@ -71,7 +87,7 @@ describe('JD domestic history', () => {
     expect(result.events?.[4]?.description).toBe('您的快件将由京东小哥示例揽收');
     for (const entry of statuses.entries) {
       if (/^\d+$/.test(entry.code ?? '') && entry.code!.length > 4) {
-        expect(statusMapAnswer({ carrier: 'jd-logistics', providerCode: entry.code, description: '已到达' })).toEqual({ kind: 'mapped', stage: entry.stage });
+        expect(statusMapAnswer({ carrier: 'jd-logistics', providerCode: entry.code, description: ('wording' in entry && entry.wording) || '已到达' })).toEqual({ kind: 'mapped', stage: entry.stage });
       }
     }
     // The arrival at the delivery station before the round has a state of its own.

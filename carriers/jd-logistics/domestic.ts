@@ -14,7 +14,7 @@ import { clean, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeJdNumber } from './parser.js';
 import { jdLogisticsStatus } from './status.js';
-import { jdDomesticNames, jdDomesticShown, jdDomesticWording } from './wording.js';
+import { jdDomesticNames, jdDomesticShown, jdDomesticSite, jdDomesticWording } from './wording.js';
 
 const PROVIDER = 'JD Logistics';
 export const JD_DOMESTIC_TRACK = 'https://www.jdl.com/waybill/trackNoPin';
@@ -110,7 +110,8 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
       const code = typeof row.state === 'string' || typeof row.state === 'number' ? clean(String(row.state), 40) : '';
       const mapped = code ? jdLogisticsStatus(code, words) : undefined;
       const classification = classifyWording(words);
-      const event: CarrierEvent = { description, ...time, ...(code ? { provider_code: code } : {}),
+      const site = jdDomesticSite(description);
+      const event: CarrierEvent = { description, ...time, ...(site ? { location: site } : {}), ...(code ? { provider_code: code } : {}),
         ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' }
           : classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) };
       if (!words) contacts.add(event);

@@ -455,6 +455,16 @@ describe('JD Logistics international projection', () => {
       { stage: '', location: '', description: '您的快件已送达', providerCode: '' })).toBe(true);
   });
 
+  it('lets a domestic scan stored without a place take the site its sentence names', () => {
+    const policy = sameInstantIdentityPolicy('jd-logistics', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', location: '', description: '您的快件已到达【样本南站】', providerCode: '200000' };
+    const incoming = { ...stored, location: '样本南站' };
+    expect(policy?.matches?.(incoming, stored)).toBe(true);
+    expect(policy?.matches?.({ ...incoming, location: '示例站' }, stored)).toBe(false);
+    expect(policy?.matches?.(incoming, { ...stored, location: '示例站' })).toBe(false);
+    expect(policy?.matches?.(incoming, { ...stored, description: '您的快件已到达【示例站】' })).toBe(false);
+  });
+
   it('sends the official anonymous request with the caller signal', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(history())));
     await new JdLogisticsTracker({ fetcher }).fetch({ number: NUMBER }, { budgetMs: 500 });
