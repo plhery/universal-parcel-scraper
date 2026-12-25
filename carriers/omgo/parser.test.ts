@@ -123,6 +123,8 @@ describe('OMGO tracking parser', () => {
     // The delivery at 20:34 in France, the round at 17:52, and both rows of the order's data at one moment.
     expect(dated).toEqual(['2026-02-04T19:34', '2026-02-04T16:52', '2026-02-03T13:12', '2026-02-02T14:18', '2026-02-01T08:00',
       '2026-01-23T17:32', '2026-01-21T03:20', '2026-01-21T03:20']);
+    // GOFO's code for its agency and the country alone are no place, and a town in capitals reads as the town.
+    expect(parcel('FR').events!.map(event => event.location)).toEqual(['Exampleville', 'Exampleville', undefined, 'Paris', 'Paris', 'Guangzhou', undefined, undefined]);
     // Seen in France alone: elsewhere the rows keep their wall clock.
     expect(parcel('DE').events!.some(event => event.time)).toBe(false);
   });

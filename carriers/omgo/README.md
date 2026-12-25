@@ -21,7 +21,8 @@ A delivery GOFO made in France says it left the parcel in the mailbox, which is 
 
 Scans are staged by their wording as recorded in [statuses.json](statuses.json). The sorting
 centre's rows name its city, and an air line's inbound scan the bag it names in brackets, which
-the map reads as ellipses.
+the map reads as ellipses. GOFO's rows in France can give its agency's code as their place, which
+is none, as in [GOFO France](../gofo-fr/README.md)'s own answer.
 
 ## Limitations
 
