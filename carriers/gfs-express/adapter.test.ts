@@ -99,6 +99,20 @@ describe('GFS Express tracking', () => {
       last_status_text: 'Delivery Failed-Parcel refused by customer', last_update: '2026-11-20T13:42:10Z' });
   });
 
+  it('keeps a failed round through the notice that GFS is trying to deliver, and reads the notice as transit otherwise', () => {
+    const trying = 'We are trying to deliver your order, if you have any question, please contact us';
+    const payload = reply();
+    const at = Date.UTC(2026, 9, 29) / 1000;
+    const stages = (...descriptions: string[]) => {
+      payload.data[0].tracks = descriptions.map((description, day) => ({ description, timestamp: at + day * 86_400 })).reverse();
+      const { current_stage, events } = parseGfs(payload, NUMBER);
+      return [current_stage, ...events!.map(event => event.stage)];
+    };
+    expect(stages(trying, 'Out for delivery', trying)).toEqual(['in_transit', 'in_transit', 'out_for_delivery', 'in_transit']);
+    expect(stages('Out for delivery', 'Delivery Failed-Postponed delivery', trying, trying))
+      .toEqual(['failed_attempt', 'failed_attempt', 'failed_attempt', 'failed_attempt', 'out_for_delivery']);
+  });
+
   it('reads a collection the courier could not make as the order GFS still waits on, not a delivery attempt', () => {
     for (const wording of ['Pickup failed - Customer not ready', 'Pickup failed - No answer']) {
       expect(statusMapAnswer({ carrier: 'gfs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'registered' });

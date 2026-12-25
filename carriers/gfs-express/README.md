@@ -33,7 +33,8 @@ last two as customs steps. "Data Registed" is GFS's spelling.
 
 After a round that did not deliver, a refused one too, GFS's call centre calls the customer and
 lists each call as "Callcenter call - Start". The map leaves those rows without a stage, so the
-failed round stays the parcel's stage.
+failed round stays the parcel's stage. "We are trying to deliver your order", a notice GFS repeats every
+few days, is in transit before a round and after one on its way, and keeps a failed round too.
 
 Providers relay GFS's rows under GFS's name beside Cainiao's, and this map reads them, as it does
 "Parcel received and inbound" and "Parcel sent" at GFS's warehouse at origin, which the shared rules

@@ -6,7 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, epochSecondsTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { gfsEstimate, gfsStage } from './status.js';
+import { gfsEstimate, gfsStage, gfsTrying } from './status.js';
 
 export const PROVIDER = 'GFS Express';
 const NUMBER = /^[0-9A-Z]{6,40}$/;
@@ -55,7 +55,14 @@ function eventsOf(tracks: unknown, provider: string): CarrierEvent[] {
     return [{ index, at: time.timestamp, event }];
   });
   rows.sort((left, right) => right.at - left.at || left.index - right.index);
-  return rows.map(({ event }) => event);
+  const events = rows.map(({ event }) => event);
+  // After a round that did not deliver, or another problem, GFS's notice that it is trying tells nothing new.
+  let previous: Stage | undefined;
+  for (const event of [...events].reverse()) {
+    if (gfsTrying(event.description!) && (previous === 'failed_attempt' || previous === 'exception')) Object.assign(event, { stage: previous, stage_source: 'none' });
+    if (event.stage) previous = event.stage as Stage;
+  }
+  return events;
 }
 
 /**

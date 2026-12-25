@@ -17,6 +17,11 @@ export function gfsEstimate(wording: string): boolean {
   return ESTIMATE.test(wording);
 }
 
+/** GFS's notice, repeated every few days whatever happens, that it is trying to deliver the order. */
+export function gfsTrying(description: string): boolean {
+  return normalizeStatusWording(description).startsWith('we are trying to deliver your order');
+}
+
 /** The stage of a GFS Express scan by its `normalizeStatusWording` wording. */
 export function gfsStage(wording: string): Stage | undefined {
   return STAGES.get(wording);
