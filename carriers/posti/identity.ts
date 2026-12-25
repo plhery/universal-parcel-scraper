@@ -5,12 +5,13 @@ import { countryCode } from '../../core/time/index.js';
 const label = (location: string) => location.replace(/\s+/g, ' ').trim().toLocaleUpperCase('fi-FI');
 
 /**
- * Whether a scan's town is Posti's "ULKOMAILLA" ("abroad"), which it gives,
- * untranslated, to scans outside Finland. It names no place, and the public
- * reply carries no country to put in its stead.
+ * Whether a scan's town is Posti's "ULKOMAILLA" ("abroad"), or "Skannaus
+ * ulkomailla IPS" ("scan abroad"), which it gives, untranslated, to scans
+ * outside Finland. It names no place, and the public reply carries no country
+ * to put in its stead.
  */
 export function isPostiAbroadLabel(location: string): boolean {
-  return label(location) === 'ULKOMAILLA';
+  return ['ULKOMAILLA', 'SKANNAUS ULKOMAILLA IPS'].includes(label(location));
 }
 
 /**

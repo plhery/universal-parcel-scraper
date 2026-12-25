@@ -67,7 +67,7 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 - Pickup availability is not delivery. Transport back to the sender reads as an exception, as do
   the scans after "The item has been returned to the sender", which Posti writes as the item
   leaves for its sender, while the item's status says it is a return; `RETURN_DELIVERED` is the
-  completed return. Notifications prove no movement and pre-advice only registers the item, but the request to declare the
+  completed return, whose last delivery is the item back with its sender. Notifications prove no movement and pre-advice only registers the item, but the request to declare the
   item and the reminder to clear customs read as customs: the item waits on them.
 - Posti publishes its [events with their labels and reasons](https://api.posti.fi/tracking/7/events.json).
   The list settles the labels no sample shows: an item handed to an outlet waits there for the recipient, one
@@ -81,14 +81,14 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 - A receipt after the item moved, as Posti receiving an item from abroad for transport after the
   origin post's sorting and dispatch, is part of its way and reads as transit. So does the
   parcel while the main status says `RECEIVED` for it.
-- A scan outside Finland has `city` "ULKOMAILLA" ("abroad"), untranslated. It names no
-  place, and neither events nor the shipment carry a country the public query can read, so
-  such a scan has no location. Nor has a scan whose `city` is "Posti kuljetus" ("Posti
-  transport"), also written "Postikuljetus", on the road between two sites, or "NTF Notification
-  Tool", on a message to the recipient. The app's scan-identity policy lets a scan
-  stored with such a label keep its row once it loses it, provided its instant, wording and
-  known stage agree. A scan at a site of SmartPosti's network abroad has the country ahead of
-  it ("-LT-Kaunas", "-EE-SmartPosti Estonia") and is shown at "Kaunas, LT" or "Estonia".
+- A scan outside Finland has `city` "ULKOMAILLA" ("abroad") or "Skannaus ulkomailla IPS" ("scan
+  abroad"), untranslated. It names no place, and neither events nor the shipment carry a country the
+  public query can read, so such a scan has no location. Nor has a scan whose `city` is "Posti
+  kuljetus" ("Posti transport"), also written "Postikuljetus", on the road between two sites, or
+  "NTF Notification Tool", on a message to the recipient. The app's scan-identity policy lets a scan
+  stored with such a label keep its row once it loses it, provided its instant, wording and known
+  stage agree. A scan at a site of SmartPosti's network abroad has the country ahead of it
+  ("-LT-Kaunas", "-EE-SmartPosti Estonia") and is shown at "Kaunas, LT" or "Estonia".
 - Only timestamps with explicit offsets are kept; missing or ambiguous times stay unset.
 - Posti's copies of the origin post's scans in the country of origin ("Item is in transport in
   country of origin", "Item has departed from country of origin") name no place and carry that

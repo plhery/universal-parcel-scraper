@@ -131,6 +131,7 @@
     {"wording": "The item has been redirected.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "The item has been registered", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "The item has released from customs in the destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Print sorting", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "\"Lähetys on lajiteltu\", the item has been sorted, in the list's Finnish."},
     {"wording": "The item is in sorting", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "The item is in transport", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "The item was sorted incorrectly but has now been directed to the correct pick-up location.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},

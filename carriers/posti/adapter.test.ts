@@ -58,8 +58,8 @@ describe('Posti projection', () => {
   });
 
   it('names a site of SmartPosti\'s network abroad by its town and country, or by its country alone', () => {
-    const places = ['-LT-Sampleville', '-EE-SmartPosti Estonia', '-LT-LITHUANIA', '-LV-SmartPosti Example Town', '-XX-Sampleville', 'EXAMPLE CITY', 'ULKOMAILLA'];
-    expect(places.map(postiPlace)).toEqual(['Sampleville, LT', 'Estonia', 'LITHUANIA', 'Example Town, LV', '-XX-Sampleville', 'EXAMPLE CITY', '']);
+    const places = ['-LT-Sampleville', '-EE-SmartPosti Estonia', '-LT-LITHUANIA', '-LV-SmartPosti Example Town', '-XX-Sampleville', 'EXAMPLE CITY', 'ULKOMAILLA', 'Skannaus ulkomailla IPS'];
+    expect(places.map(postiPlace)).toEqual(['Sampleville, LT', 'Estonia', 'LITHUANIA', 'Example Town, LV', '-XX-Sampleville', 'EXAMPLE CITY', '', '']);
     const data = fixture();
     hit(data).events = [{ eventDescription: 'Item is in sorting', city: '-LT-Sampleville', timestamp: '2026-01-11T09:00:00Z' }];
     expect(parse(data, NUMBER).events?.[0]?.location).toBe('Sampleville, LT');
@@ -172,6 +172,7 @@ describe('Posti projection', () => {
     const mailed = { eventDescription: 'Item is in transport in country of origin.', reasonDescription: 'The item has been mailed in the country of origin.',
       city: '', timestamp: '2026-10-22T13:26:00Z' };
     const arrived = { eventDescription: 'Item arrived in the destination country', city: '', timestamp: '2026-10-24T12:02:35Z' };
+    expect(times('CW123456785PL', [{ ...departed, city: 'Skannaus ulkomailla IPS' }])).toEqual(['2026-10-23T12:44:00+02:00']);
     const sorted = { eventDescription: 'Item is in sorting', city: 'EXAMPLE CITY', timestamp: '2026-10-25T08:00:00Z' };
     expect(times('CW123456785PL', [departed, mailed, arrived, sorted]))
       .toEqual(['2026-10-25T08:00:00Z', '2026-10-24T12:02:35Z', '2026-10-23T12:44:00+02:00', '2026-10-22T16:26:00+02:00']);
@@ -311,6 +312,17 @@ describe('Posti projection', () => {
     expect(back('DELIVERED')).toMatchObject({ status: 'delivered', current_stage: 'delivered', events: [{ stage: 'delivered' }, {}, { stage: 'in_transit' }, {}, {}] });
   });
 
+  it('reads the delivery of a return sent with a code of its own as the item returned', () => {
+    const data = fixture();
+    hit(data).status = { main: 'RETURN_DELIVERED', subStatus: [] };
+    hit(data).events = [{ eventDescription: 'The item has been delivered', city: ' ', timestamp: '2026-01-20T09:00:00Z' },
+      { eventDescription: 'The item is in sorting', city: 'VANTAA', timestamp: '2026-01-19T09:00:00Z' },
+      { eventDescription: 'Sending code has been created', city: '', timestamp: '2026-01-18T09:00:00Z' }];
+    const result = parse(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'returned' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'in_transit', 'registered']);
+  });
+
   it('does not confuse collection, customs release and return movement with delivery', () => {
     expect(postiStatus('READY_FOR_PICKUP', [])?.stage).toBe('ready_for_pickup');
     expect(postiStatus('IN_TRANSPORT', ['UNDECLARED'])?.stage).toBe('customs');
@@ -327,6 +339,8 @@ describe('Posti projection', () => {
     // At a pickup point, a terminal or in part, not with the recipient.
     expect(stages('Item delivered to an outlet for pickup.', 'Shelved in pickup point', 'Destination, Takeover by access point')).toEqual(Array(3).fill('ready_for_pickup'));
     expect(stages('The item has been delivered to the Åland Islands terminal.', 'The shipment has been partially delivered.', 'Delivered partially')).toEqual(Array(3).fill('in_transit'));
+    // Its Finnish says that the item has been sorted.
+    expect(stages('Print sorting')).toEqual(['in_transit']);
     expect(stages('Delivered to mailbox', 'Handed over to customer', 'Leaving parcel at the door', 'Collected from pickup point', 'Delivered. Picked up before return')).toEqual(Array(5).fill('delivered'));
     // The notice of arrival missed the recipient, the item waits all the same.
     expect(stages('The notice of arrival was not delivered to the recipient because the recipient could not be reached by telephone. The item can be picked up using the item ID or from a parcel locker using the locker code.'))

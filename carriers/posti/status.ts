@@ -68,6 +68,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map(Object.entries({
     'submitted to partner transportation',
     'the item has been passed on to another transport company',
     'item has been sorted in country of origin',
+    // "The item has been sorted" in the list's Finnish.
+    'print sorting',
     'origin, out of access point',
     'origin, pick-up event at access point',
     'origin arrival at facility',
