@@ -125,6 +125,11 @@ describe('private delivery details', () => {
     'The package was handed to Ann Example.. It is currently on the way for delivery',
     "First Mile Pickup: A courier has been assigned to pick up the goods. The courier's name is Ann Example, and contact information is 13000000000",
     'Created. Parcel created by Ann Example at AMS',
+    'Paket dibawa [SIGESIT - Ann Example]',
+    'Your parcel has been processed at EXAMPLE Drop Point by Ann Example',
+    'Your parcel is out for delivery by J&T Courier [Ann Example] [+61400000000]',
+    'Your parcel is out for delivery by J&T Courier [Ann Example] []',
+    'Out for delivery [Example Post Office] (Ann Example)',
   ])('finds the courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });
@@ -171,8 +176,34 @@ describe('private delivery details', () => {
     'The package has been given to our local partner, and it is on the way',
     'The parcel was not yet handed over to GLS.',
     'The shipment has been created by the sender',
+    'Parcel created by sender',
+    'Package has been handed to delivery partner, it is on the way',
+    '快递员明天上门取件',
+    '快递员因天气原因未能送达',
+    '快递员预计今日送达',
+    'El mensajero de J&T Express ya está en camino',
+    'Your J&T courier already Picked up the parcel',
+    'Paket dibawa [SIGESIT]',
+    'Your parcel has been processed at EXAMPLE Drop Point',
+    'Your parcel is out for delivery by J&T Courier [] []',
+    'Out for delivery [Example Post Office]',
+    'Out for delivery [Example Post Office] (+66 2000 0000)',
   ])('finds no courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
+  });
+
+  it.each([
+    ['Delivery Attempt: 1 Example St', true],
+    ['Delivery Attempt: 12B-3 Example Street', true],
+    ['Picked Up Example Shop Inc.,Sample Sender 1 Rue Exemple SHELBYVILLE PQ A0A0A0', true],
+    ['Delivery Attempt: Consignee Not Available', false],
+    ['Delivery Attempt: 1 of 3', false],
+    ['Delivery Attempt: 2 attempts made', false],
+    ['Delivery Attempt', false],
+    ['Picked Up', false],
+    ['Picked Up by the carrier', false],
+  ])('finds the street in "%s": %s', (text, found) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(found);
   });
 
   it.each([

@@ -50,7 +50,7 @@ const LABELLED = new RegExp([
 
 // Who comes for a parcel in China, and the words that follow them where no name does: "快递员已送达", "快递员正在派送", "快递员上门取件".
 const STAFF = '快[递遞][员員]|(?:派[件送]|配送|投[递遞]|[揽攬][收投件]|收[派件]|取件|[业業][务務]|送[货貨])[员員]|司[机機]|小哥';
-const NOT_A_PERSON = String.raw`[已将將正会會未不无無没沒再暂暫尽盡可即就在到把代帮幫派送取揽攬收你您]|上[门門]|于\s*\d|[马馬]上|[电電][话話]|[手联聯]|(?:师|師)傅`;
+const NOT_A_PERSON = String.raw`[已将將正会會未不无無没沒再暂暫尽盡可即就在到把代帮幫派送取揽攬收你您预預稍很因按根与與前接等们們]|[今明][天日早晚]|多次|原因|安排|工作|[上中下]午|上[门門]|于\s*\d|[马馬]上|[电電][话話]|[手联聯]|(?:师|師)傅`;
 
 /**
  * The courier where a carrier's own words name them without such a label: a staff number before the name ("派件员12345+…"),
@@ -71,10 +71,12 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`\bbeing delivered by [^()]{2,40}\(${NO_DETAIL}`,
   String.raw`\bexecutive (?!is\b)\p{L}[^()]{0,60} is on (?:the|their|his|her) way\b`,
   String.raw`\bassigned to \p{L}[^()]{0,80}\(\+?\d[\d -]{6,}\) for delivery\b|\bdeliver(?:y)? man \(${NO_DETAIL}`,
-  String.raw`\bJ&T courier\s*(?!is\b|has\b|will\b)\p{L}[^,，。]{1,60}(?:Delivering|Picked up)`,
-  String.raw`\bmensajero de (?:J&T )?Express\s+(?!está )[\p{L}\d][^()]{1,80}? está en camino`,
-  String.raw`\bpackage (?:has been|was) (?:given|handed) to (?!(?:the|our|your|an?|local)(?!\p{L}))\p{L}[^,()]{1,60}[,.]+ (?:and )?it is (?:currently )?on the way`,
-  String.raw`\bcourier['’]s name is ${NO_DETAIL}|\bparcel created by \p{L}`,
+  String.raw`\bJ&T courier\s*(?!(?:is|has|will|already|just|successfully)\b)\p{L}[^,，。]{1,60}(?:Delivering|Picked up)`,
+  // SiCepat's "Paket dibawa [SIGESIT - …]", J&T's "at … Drop Point by …" and "Courier […] [<telephone>]", Thailand Post's round.
+  String.raw`\[\s*SIGESIT\s*-\s*\p{L}|\bDrop Point by \p{L}|\bcourier \[${NO_DETAIL}[^\]]{0,60}\]\s*\[\+?[\d ]*\]|\bout for delivery \[[^\]]{0,80}\] \(${NO_DETAIL}`,
+  String.raw`\bmensajero de (?:J&T )?Express\s+(?!(?:ya |asignado )?está )[\p{L}\d][^()]{1,80}? está en camino`,
+  String.raw`\bpackage (?:has been|was) (?:given|handed) to (?!(?:the|our|your|an?|local)(?!\p{L}))\p{L}[^,()]{1,60}[,.]+ (?:and )?it is (?:currently )?on the way for delivery`,
+  String.raw`\bcourier['’]s name is ${NO_DETAIL}|\bparcel created by (?!(?:the|an?|our|your|sender|shipper|merchant|customer|seller|partner)(?!\p{L}))\p{L}`,
   String.raw`\|\s*(?!kurir|petugas)\p{L}[^|]{1,60} sudah ditugaskan`,
   String.raw`(?:В пути для доставки|(?:первая|вторая|третья) попытка доставки|адресу не найден) \(${NO_DETAIL}`,
   String.raw`\byour driver (?!won\b)\p{L}[^.,;!?]{0,59} won['’]t be back\b|\byour DPD driver (?!has\b)\p{L}[^.,;!?]{0,59} has been delayed\b|\bby \p{L}[^,;]{0,59}, your DPD driver\b`,
@@ -89,6 +91,12 @@ const UNLABELLED_COURIER = new RegExp([
 const RECIPIENT_POSTCODE = /^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\d|\d[a-z]? \d[a-z]{2}))\p{L}[^,]{5,120}, ?(?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)|(?<!\d)\d{1,2}-\d{1,3}-\d{1,3} \d{3}-?\d{4}(?!\d)/iu;
 
 /**
+ * A street that stands behind a step without a label: ICS Courier's "Delivery Attempt: 1 Example St", the recipient's, and its
+ * "Picked Up <shop>,<sender> <street and town> A0A 0A0", which can be a person's who sends from home.
+ */
+const STREET = /^Delivery Attempt: \d+[a-z]?(?:-\d+)? (?!of\b|attempts?\b)\p{L}|^Picked Up \p{L}.* [a-z]\d[a-z] ?\d[a-z]\d$/iu;
+
+/**
  * A place that is a state's or a country's code and a postcode alone, "NY, 00000": no facility's name, but what a line has of an
  * address. QTrack and FedEx's "Shipment information sent to FedEx" write it before anybody has scanned the parcel, and nothing
  * tells whether it is the recipient's. Some lines repeat it before FedEx's words.
@@ -100,8 +108,9 @@ const ADDRESS_POSTCODE = /^[A-Z]{2,3}, ?\d{4,5}(?:-\d{3,4})?(?:$|, ?Shipment inf
  * the parcel or find its door: a PIN, a one-time password or passcode, an access, pickup,
  * delivery or verification code, a door or house number, a signature or the person who signed, the recipient, the
  * courier, a neighbour, a branch's manager, the delivery address or a delivery note behind a label that says so, the
- * recipient's postcode before a step of the last mile, or a state and a postcode alone, which can be the recipient's. A host
- * can hide such a scan where people other than the parcel's owner read the history, as a shared link's viewers do. A name in
+ * recipient's postcode before a step of the last mile, a street behind a step, or a state and a postcode alone, which can
+ * be the recipient's. A host can hide such a scan where people other than the parcel's owner read the history, as a shared link's
+ * viewers do. A name in
  * another sentence of a carrier's own has no label: the adapter reads it into the result's field, which holds the newest
  * courier only. The sentences of couriers in China, whose earlier rounds stay in the history, are read for the courier here too.
  *
@@ -112,6 +121,7 @@ const ADDRESS_POSTCODE = /^[A-Z]{2,3}, ?\d{4,5}(?:-\d{3,4})?(?:$|, ?Shipment inf
 export function hasPrivateDeliveryDetails(description: string): boolean {
   return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
     || UNLABELLED_COURIER.test(description) || RECIPIENT_POSTCODE.test(description) || ADDRESS_POSTCODE.test(description)
+    || STREET.test(description)
     || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
 }
 
