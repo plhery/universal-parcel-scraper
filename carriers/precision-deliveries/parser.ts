@@ -19,6 +19,9 @@ const DAY = /^(\d{4}-\d{2}-\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,7})?)?)?$/
 // Canada's offsets, from Pacific standard time to Newfoundland summer time.
 const MIN_OFFSET = -8 * 60;
 const MAX_OFFSET = -150;
+// The codes the page's table files under returns: a parcel under one has no expected day on the page.
+const RETURNS: ReadonlySet<string> = new Set(['RETURN_TO_TERMINAL', 'RETURNS_OUTBOUND', 'RETURNS_RECEIVED', 'RETURNS_DELIVERED']);
+const ROUND: ReadonlySet<string | undefined> = new Set(['accepted', 'in_transit', 'out_for_delivery']);
 const KILOGRAMS: Readonly<Record<string, number>> = { L: 0.45359237, K: 1 };
 const MAX_ITEMS = 20;
 const MAX_ROWS = 500;
@@ -192,8 +195,9 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
-  // `scans` is newest first by now, as the events are.
-  const delivery = stage === 'delivered' ? scans.filter((scan) => scan.event.stage === 'delivered') : [];
+  // `scans` is newest first by now, as the events are. A delivery before a later round is not the one that counts.
+  const round = scans.findIndex((scan) => ROUND.has(scan.event.stage));
+  const delivery = stage === 'delivered' ? scans.slice(0, round < 0 ? undefined : round).filter((scan) => scan.event.stage === 'delivered') : [];
   const signer = delivery.find((scan) => scan.signer)?.signer;
   const note = delivery.find((scan) => scan.note)?.note;
   const driver = scans.find((scan) => scan.courier)?.courier;
@@ -209,7 +213,7 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(item),
+    expected_delivery: stage === 'delivered' || stage === 'returned' || RETURNS.has(newest.provider_code?.toUpperCase() ?? '') ? null : estimate(item),
     ...(stage === 'delivered' && decider!.time ? { delivered_at: decider!.time } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(driver ? { courier_name: driver } : {}),

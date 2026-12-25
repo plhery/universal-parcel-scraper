@@ -140,6 +140,25 @@ describe('Precision Deliveries HTTP adapter', () => {
     for (const edd of [null, '', '1900-01-01 00:00:00', 'soon', '2026-02-30']) {
       expect(parsePrecision(changed('in-transit', (parcel) => { (parcel as Row).edd = edd; }), IN_TRANSIT).expected_delivery, String(edd)).toBeNull();
     }
+    // The page hides the day once the newest scan has a code its table files under returns, and shows it again on a new round.
+    const then = (...scans: Row[]) => parsePrecision(changed('in-transit', (parcel) => {
+      for (const scan of scans) parcel.scanevents.push({ ...parcel.scanevents.at(-1)!, ...scan });
+    }), IN_TRANSIT);
+    const terminal = { status: 'RETURN_TO_TERMINAL', publicstatus: 'Return to Terminal', scandatetime: '2026-07-03 22:10:00', scandatetimelocal: '2026-07-03 18:10:00' };
+    expect(then(terminal).expected_delivery).toBeNull();
+    expect(then(terminal, { status: 'AMNS1', publicstatus: 'Out for Delivery', scandatetime: '2026-07-04 12:10:00', scandatetimelocal: '2026-07-04 08:10:00' }).expected_delivery).toBe('2026-07-03');
+  });
+
+  it('names the signer of the last delivery, not of one before a later round', () => {
+    const next = (...statuses: string[]) => parsePrecision(changed('delivered', (parcel) => {
+      statuses.forEach((status, index) => parcel.scanevents.push({ ...parcel.scanevents.at(-1)!, status, signedby: '', dvrcomments: '',
+        scandatetime: `2026-01-22 15:0${index}:00`, scandatetimelocal: `2026-01-22 10:0${index}:00` }));
+    }), DELIVERED);
+    expect(next('D1NS1')).toMatchObject({ signed_by: 'Sample Signer', delivery_note: 'Left with the sample concierge' });
+    const again = next('AMNS1', 'D1NS1');
+    expect(again.current_stage).toBe('delivered');
+    expect(again).not.toHaveProperty('signed_by');
+    expect(again).not.toHaveProperty('delivery_note');
   });
 
   it('reads the unknown-number reply as not found only when it names the number asked', () => {

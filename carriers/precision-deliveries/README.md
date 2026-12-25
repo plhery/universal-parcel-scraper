@@ -38,7 +38,8 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   physical scan. `Received at Terminal` is the first physical scan; after an earlier acceptance,
   another one is the parcel reaching a terminal again on its way, so it is in transit. A code the
   map does not name falls to the shared wording rules, and a route transfer has no stage.
-- The estimate is the calendar day of `edd`, dropped after a delivery.
+- The estimate is the calendar day of `edd`, dropped after a delivery and, as on the page, under a
+  code the page files under returns.
 - Every scan repeats the recipient's and shipper's names, addresses, phones and email. The
   recipient's name and address, the shipper's name and the weight, in pounds, are read. A delivered
   scan names who signed, `signed_by`, and carries the driver's note, such as where the parcel was
