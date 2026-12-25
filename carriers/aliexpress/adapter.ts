@@ -279,7 +279,7 @@ const ROUND_REASON = /^(?:Your shipment delivery attempt failed \[([^[\]]{2,200}
  * the reply words by an unfilled template key and a value takes Cainiao's wording for that step.
  */
 function shownWording(scan: JsonObject): string {
-  const wording = scanWording(scan);
+  const wording = scanWording(scan).replace(SITE_DATA, '');
   const code = cainiaoActionCode(scan.actionCode);
   if (TEMPLATE_KEY.test(wording)) return CAINIAO_TEMPLATE_WORDINGS.get(code) ?? wording;
   return (/^carrier update$/i.test(wording) && CAINIAO_NOTICE_WORDINGS.get(code)) || wording;
@@ -287,6 +287,17 @@ function shownWording(scan: JsonObject): string {
 
 // A camel-case template key the reply left unfilled, then its value: "trackingDescriptionMailno:…".
 const TEMPLATE_KEY = /^[a-z]+(?:[A-Z][a-z0-9]*)+:/;
+// The site's record a delivering carrier leaves after its words, with a phone number:
+// 'Out for delivery. [{"city":"…","siteCode":"…"}] +966 …'.
+const SITE_DATA = /\s*\[\{"[^\]]*\}\].*$/su;
+
+/**
+ * Whether a row is an answer between Cainiao's own systems, "Operate success" or the parcel's main code, under a
+ * `_CALLBACK` action: it tells no step, and the real scans of the same leg stand beside it.
+ */
+function systemAnswer(scan: JsonObject): boolean {
+  return cainiaoActionCode(scan.actionCode).endsWith('_CALLBACK') && /^(?:operate success|preMainCode:\S*)$/i.test(scanWording(scan).trim());
+}
 
 const BEIJING_OFFSET_MS = 8 * 3_600_000;
 
@@ -377,11 +388,13 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     throw new SchemaError(PROVIDER, 'Cainiao returned invalid tracking history');
   }
   const scans = recordArray(rawDetails);
-  const details = scans.map((scan) => onSharedClock(scan, scans));
-  const latest = onSharedClock(newest, scans);
-  if (Array.isArray(rawDetails) && details.length !== rawDetails.length) {
+  const recorded = scans.map((scan) => onSharedClock(scan, scans));
+  if (Array.isArray(rawDetails) && recorded.length !== rawDetails.length) {
     throw new SchemaError(PROVIDER, 'Cainiao returned an invalid tracking event');
   }
+  const told = recorded.filter((scan) => !systemAnswer(scan));
+  const details = told.length > 0 ? told : recorded;
+  const latest = systemAnswer(newest) && told.length > 0 ? told[0]! : onSharedClock(newest, scans);
   if (Array.isArray(rawDetails)
     && !rawStatus
     && details.length === 0
