@@ -48,6 +48,7 @@ import { statusMap as airmia } from '../../carriers/airmia/status.js';
 import { statusMap as wochiInternational } from '../../carriers/wochi-international/status.js';
 import { statusMap as lianyuInternational } from '../../carriers/lianyu-international/status.js';
 import { statusMap as airzeta } from '../../carriers/airzeta/status.js';
+import { statusMap as asiafly } from '../../carriers/asiafly/status.js';
 import { statusMap as asianaCargo } from '../../carriers/asiana-cargo/status.js';
 import { statusMap as navlungo } from '../../carriers/navlungo/status.js';
 import { statusMap as genei } from '../../carriers/genei/status.js';
@@ -1914,6 +1915,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'wochi-international': wochiInternational,
   'lianyu-international': lianyuInternational,
   airzeta,
+  asiafly,
   'asiana-cargo': asianaCargo,
   'srilankan-cargo': srilankanCargo,
   'virgin-australia-cargo': srilankanCargo,

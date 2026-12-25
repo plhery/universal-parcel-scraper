@@ -107935,6 +107935,17 @@
     ]
   },
   {
+    "input": "C1100000000017",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "asiafly"
+    ],
+    "asked": [
+      "asiafly"
+    ]
+  },
+  {
     "input": "C11031500001879",
     "carrier": "ontrac",
     "confidence": "high",

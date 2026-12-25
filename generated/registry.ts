@@ -191,6 +191,7 @@ import { adapter as arrowXl } from '../carriers/arrow-xl/adapter.js';
 import { adapter as arubaPost } from '../carriers/aruba-post/adapter.js';
 import { adapter as asapCouriers } from '../carriers/asap-couriers/adapter.js';
 import { adapter as asendia } from '../carriers/asendia/adapter.js';
+import { adapter as asiafly } from '../carriers/asiafly/adapter.js';
 import { adapter as asianaCargo } from '../carriers/asiana-cargo/adapter.js';
 import { adapter as aslAsia } from '../carriers/asl-asia/adapter.js';
 import { adapter as aslTrack } from '../carriers/asl-track/adapter.js';
@@ -3532,6 +3533,7 @@ export const REGISTRY: RegistryDefinition = {
     "aruba-post": arubaPost,
     "asap-couriers": asapCouriers,
     "asendia": asendia,
+    "asiafly": asiafly,
     "asiana-cargo": asianaCargo,
     "asl-asia": aslAsia,
     "asl-track": aslTrack,
@@ -7038,7 +7040,7 @@ export const REGISTRY: RegistryDefinition = {
     "ascension-post": "universal",
     "ase-express": "universal",
     "asendia": "asendia",
-    "asiafly": "universal",
+    "asiafly": "asiafly",
     "asiana-cargo": "asiana-cargo",
     "asigna": "universal",
     "asky-airlines": "universal",

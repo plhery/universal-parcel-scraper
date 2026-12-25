@@ -1,12 +1,10 @@
-import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
+import { orderResult, orderScans, type OrderSite } from './orders.js';
 import { suhuStage } from './status.js';
 
 export const PROVIDER = 'Suhu Express';
@@ -22,15 +20,12 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z\d]{8,40}$/;
 const SETTINGS = /\bsuhuLogistics\s*=\s*(\{[^;<]{1,4000}\})\s*;/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access denied)|_cf_chl_opt|cf-turnstile|challenge-platform/i;
-// "2026/3/12 9:05:07": a wall clock without a zone.
-const CLOCK = /^(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$/;
 // The answer for a number the tracker does not know: "Error: no matching order found".
 const NOT_FOUND = /^错误信息[:：]\s*未查询到相应订单$/;
 // The plugin's answer when Suhu's own tracking system does not answer it in time, which the next try often does.
 const BUSY = /^Request failed, please try again later\.?$/i;
 const MAX_ORDERS = 20;
-const MAX_ROWS = 500;
-const MAX_EVENTS = 100;
+const SITE: OrderSite = { provider: PROVIDER, code: /^\d{4}$/, stage: suhuStage };
 
 /** A number for Suhu's tracker: eight to forty letters and digits, at least one a digit. */
 export function normalizeSuhuNumber(raw: string): string {
@@ -58,19 +53,6 @@ export function parseSuhuNonce(html: string): string {
 function compact(value: unknown): string {
   const text = cleanScalar(value);
   return text.length <= 64 ? normalizeTrackingNumber(text) : '';
-}
-
-/** A scan's date and second as one wall time. The reply gives no zone. */
-function wallClock(text: string): string {
-  const match = CLOCK.exec(text);
-  // UTC only checks the calendar fields; no offset is assigned.
-  const parsed = match ? DateTime.fromObject({ year: Number(match[1]), month: Number(match[2]), day: Number(match[3]),
-    hour: Number(match[4]), minute: Number(match[5]), second: Number(match[6]) }, { zone: 'UTC' }) : null;
-  // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.
-  if (!match || !parsed?.isValid || parsed.year < 2015 || parsed.toFormat('yyyy/M/d H:mm:ss') !== text) {
-    throw new SchemaError(PROVIDER, 'Suhu Express returned an invalid scan time');
-  }
-  return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
 /**
@@ -111,32 +93,7 @@ export function parseSuhu(payload: unknown, raw: string): CarrierResult {
   const order: unknown = (orders as unknown[]).find((candidate) => isRecord(candidate)
     && [candidate.orderNo, candidate.trackNo, candidate.serviceNo].some((value) => compact(value) === number));
   if (!isRecord(order)) throw new IndeterminateError(PROVIDER, 'Suhu Express answered for another shipment');
-  const rows = order.trackResponses;
-  if (rows != null && !Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Suhu Express returned invalid scans');
-  if (Array.isArray(rows) && rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Suhu Express returned too many scans');
-
-  const scans: { local: string; event: CarrierEvent }[] = [];
-  const seen = new Set<string>();
-  for (const row of rows ?? []) {
-    if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Suhu Express returned an invalid scan');
-    const local = wallClock(clean(row.Date, 40));
-    const description = clean(row.Content, 200);
-    if (!description) throw new SchemaError(PROVIDER, 'Suhu Express returned a scan without wording');
-    const code = cleanScalar(row.TrackCode);
-    const location = clean(row.Position, 120);
-    // The same scan can be listed twice.
-    const identity = JSON.stringify([local, code, description, location]);
-    if (seen.has(identity)) continue;
-    seen.add(identity);
-    const staged = suhuStage(/^\d{4}$/.test(code) ? code : null, description);
-    scans.push({ local, event: {
-      local_time: local,
-      ...(location ? { location } : {}),
-      description,
-      ...(/^\d{4}$/.test(code) ? { provider_code: code } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
-  }
+  const scans = orderScans(order, SITE);
   const partner = handoff(order, number);
   if (!scans.length) {
     if (cleanScalar(order.errorMsg)) throw new IndeterminateError(PROVIDER, 'Suhu Express answered the order with an error');
@@ -145,23 +102,6 @@ export function parseSuhu(payload: unknown, raw: string): CarrierResult {
       reason: 'listed', deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number,
     });
   }
-  // The carrier lists scans newest first, including across local clock changes.
-  // Reverse an oldest-first reply only if even the full UTC offset range cannot reverse its endpoints.
-  if (Date.parse(scans.at(-1)!.local + 'Z') - Date.parse(scans[0]!.local + 'Z') > 26 * 3_600_000) scans.reverse();
   // J&T Express Germany's rows, copied in German, are on the offset those copies keep, not on the clock of the scans beside them.
-  const events = scans.map(({ event }) => jAndTGermanyCopyClock(event));
-  const newest = events[0]!;
-  const stage = newest.stage as Stage | undefined;
-  const country = countryCode(cleanScalar(order.destinationCountry));
-  return {
-    status: stage ? languageStageStatus(stage) : 'unknown',
-    ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
-    last_status_text: newest.description!,
-    last_update: newest.time ?? null,
-    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
-    ...(country ? { destination_country: country } : {}),
-    ...partner,
-    events: events.slice(0, MAX_EVENTS),
-    ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
-  };
+  return { ...orderResult(order, scans.map(jAndTGermanyCopyClock)), ...partner };
 }

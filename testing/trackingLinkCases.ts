@@ -2474,6 +2474,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'pdu', number: 'CO00000001PD',
     route: /^https:\/\/www\.pduni\.com\/MV\/en\/customer-services\/waybill-inquiry$/,
     marker: /Waybill Tracking|Please enter waybill number|运单查询/, forwarding: 'none' },
+  // The order search looks the number in its address up on load, and lists it with a notice when no order has it.
+  { carrier: 'asiafly', number: 'C1100000000017',
+    route: /^https:\/\/www\.asiaflyexp\.com\/order-search\.html\?no=C1100000000017$/,
+    marker: /No record found for this tracking number/ },
   // The home page carries the waybill form; its link holds no number.
   { carrier: 'suhu', number: 'SUH0000000000002AB',
     route: /^https:\/\/www\.suhusupplychain\.com\/$/,

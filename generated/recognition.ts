@@ -56,6 +56,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "ark-express": 297,
   "aruba-post": 18,
   "asendia": 675,
+  "asiafly": 556,
   "astral-aviation": 161,
   "asyad-express": 778,
   "atlas-air-cargo": 162,
