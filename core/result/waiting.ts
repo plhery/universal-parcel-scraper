@@ -34,6 +34,9 @@ const NAMED = [
   /^(סניף .{1,120}?) - נשלח מסרון/u,
   // JD's "您的快件已到达【<point>】，联系电话：…，请凭取件码及时取件" and China Post's "您的快件已派送至【<point>】，自提点…".
   /已到达【([^【】]{1,120})】[，,][^。；;]{0,60}请凭取件码/u, /已派送至【([^【】]{1,120})】[，,]自提点/u,
+  // JD's "您的快件已送达至【<point>】，快递员…", which names a person or a place at the door too, and its reminder
+  // "您的快件已在【<point>】存放超24小时，请凭取件码尽快取件".
+  /已送达至【([^【】]{0,120}(?:驿站|代收|自提|快递柜|智能柜|丰巢|服务站|便利店|超市)[^【】]{0,80})】/u, /已在【([^【】]{1,120})】存放超/u,
 ];
 
 // Budbee's token in Finland, passed on by YunExpress and SXW Express with the locker's street as the scan's place.
