@@ -48,6 +48,7 @@ describe('withOneWording', () => {
       ['末端承运商已提取', 'The last-mile carrier has picked up the package', 'in_transit'],
       ['末端承运商已提取，待送达', 'The last-mile carrier has picked up the package, which awaits delivery', 'in_transit'],
       ['安排投递', 'Arranged for delivery', 'out_for_delivery'],
+      ['快件已签收', 'Delivered', 'delivered'],
     ]) {
       for (const words of [relayed!, english!]) {
         const own = read(answer([scan('2026-03-05T01:39:00.000Z', words)]), 'Ship24');
