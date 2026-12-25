@@ -100,6 +100,17 @@ describe('Whiz Delivery tracking', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('keeps a parcel in transit when the warehouse receives it again after a round', () => {
+    const result = parseWhiz(edited((reply) => {
+      reply.events.splice(0, 3, { timestamp: '2026-03-11T12:00:00Z', status_id: 25, description: 'We received your package at the warehouse' });
+      reply.delivered_at = null;
+    }), NUMBER);
+    expect(result.events!.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['25', 'in_transit'], ['28', 'out_for_delivery'], ['20', 'in_transit'], ['25', 'accepted'], ['10', 'registered'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'We received your package at the warehouse' });
+  });
+
   it('keeps an event without a status id, or with one it does not list, without a stage, under the stage before it', () => {
     const result = parseWhiz(edited((reply) => {
       reply.events.splice(0, 1, { timestamp: '2026-03-10T20:20:00Z', status_id: null, description: 'Synthetic note' },
