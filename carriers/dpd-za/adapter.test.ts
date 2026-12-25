@@ -111,7 +111,15 @@ describe('DPD South Africa HTTP adapter', () => {
 
   it('settles a delivery or an exception by the rail, leaves Data Received to the scans, and falls back to the rail without a staged scan', () => {
     const exception = parseDpdZa(changed('in-transit', (body) => { body.opsStatusId = 35; }), IN_TRANSIT);
-    expect(exception).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(exception).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
+      last_status_text: 'Your delivery has been scheduled for May 15 2026 6:30PM' });
+    // Over scans that only tell of progress, the parcel says so in the rail's own word.
+    const alone = parseDpdZa(changed('in-transit', (body) => {
+      body.opsStatusId = 35;
+      body.trackingEvents = body.trackingEvents.filter((scan) => ['52', '1', '3'].includes(String(scan.trackingEventTypeId)));
+    }), IN_TRANSIT);
+    expect(alone).toMatchObject({ current_stage: 'exception', last_status_text: 'Exception' });
+    expect(alone.events![0]).toMatchObject({ description: 'Your parcel is out on delivery', stage: 'out_for_delivery' });
     const delivered = parseDpdZa(changed('in-transit', (body) => { body.opsStatusId = 21; }), IN_TRANSIT);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
     // A value the rail does not show leaves the scans to decide.

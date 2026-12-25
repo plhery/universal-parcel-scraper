@@ -30,6 +30,8 @@ const OR_EMAIL = /\s*(?:\b(?:or|and)\s+)?(?:\be-?mail\s*:?\s*)?[^\s@]+@[^\s@]+\.
 const BOOKING = '48';
 const BOOKED = /\bscheduled for ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})\b/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// The word the app's progress rail shows.
+const EXCEPTION = 'Exception';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -205,10 +207,13 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
   const taker = text(payload, 'deliveredTo', 120) || clean(RECEIVER.exec(events.find((event) => event.stage === 'delivered')?.description ?? '')?.[1], 120);
   const town = text(payload, 'receiverCity', 120);
   const source = decided && decided !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
+  // An exception the rail alone tells takes the rail's word: the newest scan's say something else, such as "out on delivery".
+  const told = scanned && languageStageStatus(scanned.stage as Stage) === 'exception';
+  const wording = decided === 'exception' && !told ? EXCEPTION : newest.description!;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
-    last_status_text: newest.description!,
+    last_status_text: wording,
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : bookedDay(events),
