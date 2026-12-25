@@ -87,6 +87,14 @@ describe('Flash Express Philippines HTTP adapter', () => {
     expect(JSON.stringify(named)).not.toMatch(/Courier information|000000\)|Download/);
   });
 
+  it('leaves out the marks a name can end in, and keeps the name’s own point', () => {
+    const result = parseFlashExpressPh(changed('delivered', (_body, entry) => {
+      Object.assign(entry, { dst_name: 'Sample Recipient Jr.;-&' });
+      Object.assign(entry.sign_info as object, { signer_content: 'Sample Person;-&' });
+    }), DELIVERED);
+    expect(result).toMatchObject({ receiver_name: 'Sample Recipient Jr.', signed_by: 'Sample Person' });
+  });
+
   it('follows a parcel sent back to its sender, whose return delivery is the return', () => {
     const result = parseFlashExpressPh(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',

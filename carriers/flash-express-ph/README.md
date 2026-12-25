@@ -45,13 +45,14 @@ challenge, not a missing parcel.
   with the town first. Sites are Flash's own codes and names inside the wording. A van scan
   worded with a dash says nothing and is left out.
 - The adapter removes the sender named in the pending-return wording: `src_name` names them. Who
-  signed stays in the delivery wording, which is staged without it. The recipient's name, town and
-  province come from `dst_name`, `dst_city_name` and `dst_province_name`, and who signed from
-  `sign_info.signer_content`. The scan that takes the parcel out adds the courier in brackets:
-  their name from `staff_info_name`, or their name and masked phone from the older wording,
-  whose staff id is left out. The result names that courier with their telephone until the parcel
-  goes back. The origin, the pickup's courier, outlet phones and the call list are not kept. The
-  adapter asks without the signature photos.
+  signed stays in the delivery wording, which is staged without it. The recipient's name, town
+  and province come from `dst_name`, `dst_city_name` and `dst_province_name`, and who signed
+  from `sign_info.signer_content`. Marks a name can end in, as `;-&`, are left out. The scan
+  that takes the parcel out adds the courier in brackets: their name from `staff_info_name`, or
+  their name and masked phone from the older wording, whose staff id is left out. The result
+  names that courier with their telephone until the parcel goes back. The origin, the pickup's
+  courier, outlet phones and the call list are not kept. The adapter asks without the signature
+  photos.
 
 ## Limitations
 
