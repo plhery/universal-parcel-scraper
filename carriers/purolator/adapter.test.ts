@@ -37,6 +37,12 @@ describe('Purolator direct tracking', () => {
     expect(result.weight_kg).toBeCloseTo(0.90718474);
   });
 
+  it("keeps the country alone of a scan whose town is the carrier's own name", () => {
+    const value = payload();
+    value.shipment[0].package[0].events.at(-1).location = { city: 'PUROLATOR', countryCode: 'CA' };
+    expect(parsePurolator(value, NUMBER).events?.at(-1)).toMatchObject({ provider_code: '3010', location: 'CA' });
+  });
+
   it('keeps who signed and the recipient with their address and postcode, where the reply gives them', () => {
     expect(normalizeCarrierResult(parsePurolator(payload(), NUMBER)))
       .toMatchObject({ signed_by: 'Private Signature', receiver_name: 'Private Recipient', receiver_address: 'Private Address, Z0Z0Z0' });

@@ -22,7 +22,8 @@ challenge; that failure is reported for routing fallback.
 
 Scans retain the provider's newest-first order. Cross-country scan clocks without offsets
 remain local wall times in the host's direct history archive. They provide no verified instant
-for freshness checks or the dated timeline. Each scan uses its own event code; unrecognized
+for freshness checks or the dated timeline. A scan Purolator's own systems write, such as a label's,
+names the carrier as its town, so only its country is kept. Each scan uses its own event code; unrecognized
 codes keep their wording without inheriting an older milestone. The driver's collection at the
 shipper's site, hours before the terminal records the pickup, is already accepted. Pickup availability is
 distinct from parcel delivery. Shipment-level weight is retained only for a single-piece

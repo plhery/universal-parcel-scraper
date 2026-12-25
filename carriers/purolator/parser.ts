@@ -47,6 +47,13 @@ function shipmentNumbers(shipment: Record<string, unknown>, packages: readonly R
   return number && pieces.length > 1 && shipment.pieceTotalCount === pieces.length && pieces.every(Boolean) ? { shipment_number: number, piece_numbers: pieces } : {};
 }
 
+/** A scan's town, province and country. The scans Purolator's own systems write, as for a label, name the carrier as their town. */
+function scanPlace(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const city = clean(value.city, 100);
+  return [/^purolator$/i.test(city) ? '' : city, clean(value.provinceState, 32), clean(value.countryCode, 2)].filter(Boolean).join(', ');
+}
+
 export function parsePurolator(payload: unknown, number: string): CarrierResult {
   const requested = normalizePurolatorNumber(number);
   if (!isRecord(payload) || !Array.isArray(payload.searchResult) || payload.searchResult.length !== 1 || !isRecord(payload.searchResult[0])
@@ -82,7 +89,7 @@ export function parsePurolator(payload: unknown, number: string): CarrierResult 
     const wall = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(rawTime)
       ? DateTime.fromFormat(rawTime, 'yyyy-MM-dd HH:mm:ss', { zone: 'UTC' }) : null;
     const local = wall?.isValid ? wall.toISO({ includeOffset: false, suppressMilliseconds: true }) : null;
-    const location = isRecord(raw.location) ? [clean(raw.location.city, 100), clean(raw.location.provinceState, 32), clean(raw.location.countryCode, 2)].filter(Boolean).join(', ') : '';
+    const location = scanPlace(raw.location);
     const key = `${instant?.iso ?? local ?? rawTime}\u0000${code}\u0000${description}\u0000${location}`;
     if (seen.has(key)) continue;
     seen.add(key);
