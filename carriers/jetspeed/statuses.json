@@ -275,7 +275,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "The import's clearance stopped for missing documents, a day after the parcel waited for its inspection: held in customs, not returned."
+      "note": "The import's clearance stopped for missing documents, a day after the parcel waited for its inspection: held in customs, not returned.",
+      "template": "customs_documents_missing"
     },
     {
       "wording": "Customs clearance pending: required paperwork not received.",
@@ -283,7 +284,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
-      "note": "The import's clearance waiting for documents it has not received, after the parcel waited for its inspection: held in customs."
+      "note": "The import's clearance waiting for documents it has not received, after the parcel waited for its inspection: held in customs.",
+      "template": "customs_documents_missing"
     },
     {
       "wording": "Clearance issue: Documents required by customs are incomplete.",
