@@ -7,12 +7,23 @@ function normalized(value: string): string {
   return decodeEntities(value).replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 }
 
+// UPS's codes for a round and for the processing it can turn a round back into.
+const ROUNDS: ReadonlySet<string> = new Set(['OF', 'OT']);
+const LOADINGS: ReadonlySet<string> = new Set(['DS', 'YP', 'OF', 'OT']);
+
 /**
  * Two readings of one activity. Scans stored before UPS's activity codes were
  * kept have none, and their stage came from their wording instead of the code.
+ * UPS re-codes the scan that loads a parcel, at its own second: a round (OF)
+ * becomes "Processing at UPS Facility" (DS) once the driver has started, which is
+ * a scan of its own (OT), or when the parcel stayed behind. The other way round,
+ * a processing scan that becomes the round, stays two scans: the round is news a
+ * consumer has not told yet, and a row restaged in place would hide it.
  */
 function sameActivity(incoming: SameInstantScan, stored: SameInstantScan): boolean {
-  if (incoming.providerCode && stored.providerCode) return incoming.providerCode === stored.providerCode;
+  if (incoming.providerCode && stored.providerCode) {
+    return incoming.providerCode === stored.providerCode || (ROUNDS.has(stored.providerCode) && LOADINGS.has(incoming.providerCode));
+  }
   return incoming.providerCode !== '' || incoming.stage === stored.stage;
 }
 

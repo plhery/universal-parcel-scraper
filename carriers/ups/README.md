@@ -188,6 +188,10 @@ that USPS's page does not find.
   rather than their wording: the API leaves out the page's second sentence ("— Your
   package is on the way"). A scan stored before codes were kept was staged by its
   wording, so a coded scan need not share its stage.
+  UPS also re-codes the scan that loads a parcel, at its own second. A stored round (`OF`, `OT`)
+  takes the processing scan (`DS`, `YP`) or the other round UPS lists in its stead, whose real
+  start is a later scan. A processing scan that becomes the round keeps its row and the round is
+  a new one: changed in place, it would reach nobody as news.
 - The rendered-page parser reads only the active progress-bar milestone. Reading the whole
   bar classified label-created parcels as out for delivery. The banner's one event has no
   code; "Label Created", "On the Way", "Out for Delivery" and "Delivered" get their stage from

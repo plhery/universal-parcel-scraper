@@ -279,6 +279,21 @@ describe('UPS API reply', () => {
     expect(policy?.matches?.({ ...api[0]!, location: 'DES MOINES, IA, United States' }, { ...page[0]!, location: 'Des Moines, IA, United States' })).toBe(true);
   });
 
+  it('lets the processing scan UPS turns a round into take over its row, and keeps a round that comes of one as a scan of its own', () => {
+    const matches = sameInstantIdentityPolicy('ups', { supportsScanMatching: true })!.matches!;
+    const scan = (providerCode: string, stage: string, description: string, location = 'Example City, NY, United States') => ({ providerCode, stage, description, location });
+    const round = scan('OF', 'out_for_delivery', 'Out For Delivery');
+    const started = scan('OT', 'out_for_delivery', 'Out For Delivery Today');
+    const loading = scan('DS', 'in_transit', 'Processing at UPS Facility');
+    const loaded = scan('YP', 'in_transit', 'Loaded on Delivery Vehicle');
+    for (const incoming of [loading, loaded, started]) expect(matches(incoming, round)).toBe(true);
+    expect(matches(loading, started)).toBe(true);
+    expect(matches(round, loading)).toBe(false);
+    expect(matches(round, loaded)).toBe(false);
+    expect(matches(scan('DS', 'in_transit', 'Processing at UPS Facility', 'Other Town, NY, United States'), round)).toBe(false);
+    expect(matches(scan('AR', 'in_transit', 'Arrived at Facility'), round)).toBe(false);
+  });
+
   it("dates a scan on its place's clock when UPS states the offset the place keeps in the other season", () => {
     const place = { location: { address: { city: 'DIJON', stateProvince: '', countryCode: 'FR' } }, date: '20261027' };
     const events = parseUPSApiResponse(apiFixture((item) => {
