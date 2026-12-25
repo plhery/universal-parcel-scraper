@@ -7,7 +7,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { postaNorthMacedoniaStage, wordingKey } from './status.js';
+import { postaNorthMacedoniaStage, postaNorthMacedoniaStep, wordingKey } from './status.js';
 
 export const PROVIDER = 'Pošta na Severna Makedonija';
 // A long history is a few kilobytes.
@@ -154,9 +154,11 @@ export function parsePostaNorthMacedonia(payload: unknown, rawNumber: string): C
     scans.push(scan);
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'Pošta na Severna Makedonija knows the item but lists no scan', { reason: 'listed' });
-  // Newest first by clock; rows with the same clock keep the reply's order.
-  const ordered = scans.map((scan, index) => ({ scan, index })).sort((left, right) =>
-    String(right.scan.event.local_time).localeCompare(String(left.scan.event.local_time)) || left.index - right.index)
+  // Newest first by clock. The clock stops at the minute and the reply has no set order, so rows of one minute stand
+  // in the order their notes happen in, and rows the notes do not tell apart in the reply's.
+  const ordered = scans.map((scan, index) => ({ scan, index, step: postaNorthMacedoniaStep(scan.event.description!) }))
+    .sort((left, right) => String(right.scan.event.local_time).localeCompare(String(left.scan.event.local_time))
+      || right.step - left.step || left.index - right.index)
     .map(({ scan }) => scan);
   const events = ordered.map(({ event }) => event);
   const newest = events[0]!;

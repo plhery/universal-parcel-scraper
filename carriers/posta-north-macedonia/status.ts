@@ -42,6 +42,18 @@ export function postaNorthMacedoniaMappedStage(wording: string): Stage | undefin
   return WORDINGS.get(wordingKey(wording));
 }
 
+// The sending post scans these within one minute, in this order.
+const EXPORT_STEPS: ReadonlyMap<string, number> = new Map(([
+  ['Pratkata se prima od Ispra}a~', -1],
+  ['Pristignata vo Naizmeni!na po{ta (Izlez)', 1],
+  ['Pratkata e stavena vo vre}a (Izlez)', 2],
+] as const).map(([wording, step]) => [wordingKey(wording), step]));
+
+/** Where a note stands among rows of one minute: taken in before any other row, at the outward office after, bagged there last. */
+export function postaNorthMacedoniaStep(wording: string): number {
+  return EXPORT_STEPS.get(wordingKey(wording)) ?? 0;
+}
+
 /** A note's stage from the map, else the shared wording rules, else nothing, which keeps it visible for review. */
 export function postaNorthMacedoniaStage(wording: string): ClassifiedWording | null {
   const mapped = postaNorthMacedoniaMappedStage(wording);
