@@ -37,10 +37,11 @@ export function sharedWording(wording: string): string {
 /**
  * A Chinese wording without the offices it names in 【】, which the lines that copy China Post's scans fill in: "邮件到达处理中心【义乌】"
  * is that scan at any of them, also after the same name and a comma. Undefined for a wording that names none, or says too little
- * without them: fewer than four characters, or three of a step that is done ("已妥投", delivered).
+ * without them: fewer than four characters, or three of a step that is done ("已妥投", delivered). A name cut off within its own 【】
+ * is one name: "已妥投【US EXAMPLE TOWN【DELIVERED】".
  */
 export function wordingWithoutNames(wording: string): string | undefined {
-  const bare = sharedWording(wording.replace(/^([^,，【】]+)[,，]\s*(?=.*【\1】)/u, '').replace(/【[^【】]*】/gu, ''));
+  const bare = sharedWording(wording.replace(/^([^,，【】]+)[,，]\s*(?=.*【\1】)/u, '').replace(/【(?:[^【】]*【[^【】]*】?|[^【】]*)】/gu, ''));
   return bare !== sharedWording(wording) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= (bare.startsWith('已') ? 3 : 4) ? bare : undefined;
 }
 
