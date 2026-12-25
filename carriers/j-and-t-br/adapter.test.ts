@@ -75,6 +75,11 @@ describe('J&T Brazil guest history', () => {
       last_status_text: 'Pedido entregue para Fulano Exemplo. Em caso de dúvidas, ligue para a agência: (11) 9000-0000' });
     data.data[0].details[0].customerTracking = '[EXEMPLOPOLIS] Pedido entregue para Fulano Exemplo';
     expect(parseJAndTBr(data, NUMBER).signed_by).toBe('Fulano Exemplo');
+    // A scan after the delivery says that the parcel isn't with them.
+    data.data[0].details.unshift({ ...data.data[0].details[1], code: 90, status: 'Em transferencia', scanTime: '2026-01-21 09:00:00' });
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'in_transit', events: { 1: { stage: 'delivered' } } });
+    expect(parseJAndTBr(data, NUMBER).signed_by).toBeUndefined();
+    data.data[0].details.shift();
     data.data[0].details[0].code = 90;
     expect(parseJAndTBr(data, NUMBER).signed_by).toBeUndefined();
   });
@@ -94,6 +99,14 @@ describe('J&T Brazil guest history', () => {
     expect(failed.events?.[0]).toMatchObject({ description: `Falha na entrega. ${contact}`, location: 'Exampleville', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '110', description: `Falha na entrega. ${contact}` }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // The courier of that visit is nobody to call once the parcel is back in the network, in trouble or on its way back.
+    for (const next of [{ code: 90, customerTracking: '[Exampleville] Chegada da encomenda expressa [SP EXA]' }, { code: 110, customerTracking: 'Pedidos.problemáticos.na.transferência.运输问题件' },
+      { code: 172, customerTracking: 'Retorno-[Exampleville] [AG EXA] O pacote devolvido foi verificado e o esscaneador é [B***o]' }, { code: 94, customerTracking: undefined }]) {
+      const later = structuredClone(data);
+      later.data[0].details.unshift({ ...data.data[0].details[0], status: 'Em transferencia', scanTime: '2026-01-21 15:00:00', ...next });
+      expect(parseJAndTBr(later, NUMBER).events![1]).toMatchObject({ stage: 'failed_attempt' });
+      expect(parseJAndTBr(later, NUMBER)).not.toHaveProperty('courier_phone');
+    }
     for (const [line, words] of [[`【Exampleville】Falha na coleta. ${contact}`, `Falha na coleta. ${contact}`],
       ['Retorno-Pedidos.problemáticos.de.devolução.退回问题件', 'Retorno-Pedidos problemáticos de devolução'],
       ['Retorno-Pedidos.problemáticos.na.transferência.运输问题件', 'Retorno-Pedidos problemáticos na transferência']]) {

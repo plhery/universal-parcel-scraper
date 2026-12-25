@@ -114,11 +114,11 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
   events.forEach((event, index) => {
     if (event.stage && (back[index] || (event.stage === 'delivered' && back[index + 1]))) Object.assign(event, onReturnLeg(event.stage as Stage));
   });
-  if (!events.some((event) => event.stage === 'delivered')) signedBy = '';
   const newest = events[0]!, stage = newest.stage as Stage | undefined;
-  // Of the last visit alone: another courier may bring the parcel next.
-  const visit = events.find((event) => event.stage === 'out_for_delivery' || event.stage === 'failed_attempt' || event.stage === 'delivered');
-  const courierPhone = COURIER_PHONE.exec(visit?.description ?? '')?.[1];
+  // Of the last visit alone, while nothing has followed it: another courier may bring the parcel next, or none.
+  const latest = events.find((event) => event.stage);
+  if (latest?.stage !== 'delivered') signedBy = '';
+  const courierPhone = latest?.stage === 'failed_attempt' || latest?.stage === 'out_for_delivery' ? COURIER_PHONE.exec(latest.description ?? '')?.[1] : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description,
     last_update: newest.time ?? null, last_update_local: newest.local_time ?? null, expected_delivery: null,
