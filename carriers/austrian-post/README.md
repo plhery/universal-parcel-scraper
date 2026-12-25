@@ -90,9 +90,12 @@ delivery abroad names the destination country.
 A scan place given
 only as `PLZ` and a postcode, or as `PLZ` and a country code with or without
 part of a postcode (`PLZ DE`), is the delivery area: the scan's place is that
-postcode and country, without the word. A facility keeps its name and the
-postcode after it, and a depot a partner names after `PLZ` stays as the page
-shows it. The app's scan-identity policy lets a scan stored without its
+postcode and country, without the word. The notice of a failed round pads its
+postcode with two zeros, which are left out. A facility keeps its name and the
+postcode after it. A partner's town or an office's UPU code after `PLZ` stands
+without that word too, so that `ATVIEA` is told as Vienna; the network's name
+(`PLZ Eurodis, Rumänien`) and `PLZ System` are no place, and the country after
+them is. The app's scan-identity policy lets a scan stored without its
 postcode, or with `PLZ` before it, keep its row, provided its instant, wording
 and known stage agree.
 
