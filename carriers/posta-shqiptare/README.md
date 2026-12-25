@@ -37,9 +37,10 @@ about them.
   always empty and is not read. Posta Shqiptare's own scans are worded in Albanian with the UPU's
   IPS event name in English after a slash, and name the office and its town. The scans it relays
   from the foreign post have the Albanian wording alone and name that post's country in Albanian,
-  which becomes its English name. The last foreign office of exchange to receive an item gives the
-  country it is sent to. An EMS item a courier carries abroad gets the courier's scans,
-  in Albanian, each with a town and a three-letter country code.
+  which becomes its English name. The last office of exchange to receive an item gives the country it
+  is sent to, Albania's own among them, unless that country's post issued it. An EMS item a courier
+  carries abroad gets the courier's scans, in Albanian, each with a town and a three-letter country
+  code.
 - Posta Shqiptare's own scans are on Tirana's clock: UPU's tracker has the posting at the same
   minute. A relayed scan's clock is hours ahead of the foreign post's own, by an amount that
   differs between countries, and nothing shows the zone of a courier's clock, so those scans keep
@@ -53,9 +54,7 @@ about them.
 ## Limitations
 
 The tracker has no delivery estimate, weight, service, pickup point or proof of delivery, and the
-relayed scans carry no number of the partner's own, so no delivery partner is named. Items other
-posts send to Albania have not been seen; their scans are staged by their wording until the map
-knows them.
+relayed scans carry no number of the partner's own, so no delivery partner is named.
 
 ## Links
 

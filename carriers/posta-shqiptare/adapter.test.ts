@@ -64,6 +64,10 @@ describe('Posta Shqiptare HTTP adapter', () => {
     const received = (office: string) => parsePostaShqiptare(scan({ description: 'Objekti u pranua ne zyren e shkembimit / ', office }), KNOWN);
     expect(received('Gjermani').destination_country).toBe('DE');
     expect(received('Shqiperi').destination_country).toBeUndefined();
+    // An item another post sends to Albania is taken in there; an Albanian one that comes back is not sent there.
+    const home = scan({ description: 'U pranua objekt nga jashte / Receive item from abroad (EDI-received) ', office: 'Qendra Shembull (mberritje), QYTET' });
+    expect(parsePostaShqiptare(home, INBOUND).destination_country).toBe('AL');
+    expect(parsePostaShqiptare(home, KNOWN).destination_country).toBeUndefined();
     expect(parsePostaShqiptare(scan({ description: 'Objekti u dergua ne zyren destinacion / ', office: 'Gjermani' }), KNOWN).destination_country).toBeUndefined();
   });
 

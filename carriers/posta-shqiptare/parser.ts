@@ -24,6 +24,8 @@ const HALVES = /^(.*?)\s*\/(?:\s+(.*))?$/;
 const DELIVERY = /^(dorëzuar|dorezuar|objekti u dorëzua|objekti u dorezua)(?:\s*[-–:]\s*(.+))?$/i;
 // An office of exchange receiving the item, which a foreign post's scan names by its country.
 const EXCHANGE_ARRIVAL = /^Objekti u pranua n[eë] zyren e shk[eë]mbimit$/i;
+// Albania's own office of exchange taking in an item from abroad.
+const HOME_ARRIVAL = /^U pranua objekt nga jashte\b/i;
 // A courier's office can start with its postcode: "12345 SHEMBULL-GRC".
 const POSTCODE = /^(\d{4,6})\s+(.*\p{L}.*)$/u;
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -108,7 +110,8 @@ function scanOf(row: unknown): { event: CarrierEvent; signer: string; entered: s
   const office = text(row, 'office', 120);
   const location = placeOf(office);
   const staged = postaShqiptareStage(words);
-  return { signer, entered: !own && EXCHANGE_ARRIVAL.test(words) ? countryOf(office) : null, event: {
+  const entered = own ? (HOME_ARRIVAL.test(words) ? 'AL' : null) : EXCHANGE_ARRIVAL.test(words) ? countryOf(office) : null;
+  return { signer, entered, event: {
     ...clock,
     description,
     ...(location ? { location } : {}),
