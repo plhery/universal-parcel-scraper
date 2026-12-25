@@ -152,6 +152,11 @@ describe('Pošta Slovenije tracking adapter', () => {
       [undefined, '2026-03-21T10:00:00'], ['2026-03-20T09:00:00+02:00', undefined]]);
   });
 
+  it('places a scan at an office of exchange, which comes without a name, in the country its code names', () => {
+    expect(rows(parsePostaSlovenije(fixture('abroad'), ABROAD)).slice(2, 6).map(row => [row[1], row[3]])).toEqual([
+      ['EMF', 'Slovenia'], ['EMD', 'Slovenia'], ['EMC', 'Lithuania'], ['EMB', 'Lithuania']]);
+  });
+
   it('names the country whose office of exchange took an item in, not the one it left', () => {
     expect(parsePostaSlovenije(fixture('abroad'), ABROAD).destination_country).toBe('SI');
     expect(parsePostaSlovenije(fixture('delivered'), DELIVERED).destination_country).toBeUndefined();

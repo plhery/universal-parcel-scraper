@@ -98,8 +98,8 @@ function exchangeCountry(postalId: unknown): string | null {
 
 /**
  * Where a scan happened: the post office's name and its number, a postcode.
- * An office abroad named only by its postcode is placed in its country. A
- * foreign office of exchange comes without a name. In a country
+ * An office abroad named only by its postcode is placed in its country, and so
+ * is an office of exchange, which comes without a name. In a country
  * of several clocks its code stays, for its town's airport to tell which
  * clock it keeps: USJFKA is by New York's JFK.
  */
@@ -108,7 +108,8 @@ function placeOf(row: Record<string, unknown>, country: string | null): string {
   const office = clean(row.postalId, 20).toUpperCase();
   if (name) return country === HOME && /^\d{4}$/.test(office) ? `${name}, ${office}` : name;
   if (country && country !== HOME && /^\d{3,6}$/.test(office)) return `${office}, ${ENGLISH_REGIONS.of(country) ?? country}`;
-  return (country && country !== HOME && hasSeveralClocks(country) && exchangeCountry(office) === country ? office : '');
+  if (!country || exchangeCountry(office) !== country) return '';
+  return country !== HOME && hasSeveralClocks(country) ? office : ENGLISH_REGIONS.of(country) ?? country;
 }
 
 /**
