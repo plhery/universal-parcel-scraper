@@ -30,7 +30,8 @@
     "history",
     "location",
     "offset_timestamps",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.straightship.com/track-your-shipment/tracking-id/{trackingNumber}/",
@@ -51,7 +52,8 @@
       "history",
       "location",
       "offset_timestamps",
-      "delivered_at"
+      "delivered_at",
+      "destination_country"
     ],
     "discarded": [
       "customer_reference",
