@@ -106,6 +106,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
 // Rows as they are shown once the place written into them is taken out (`row.ts`, `scanWords`), too bare for another source's words.
 const SHOWN: readonly (readonly [RegExp, Stage])[] = [
   [/^the order information has been sent\.?$/, 'registered'],
+  [/^consignment received at transit point\.?$/, 'accepted'],
   [/^consignment received at the local warehouse\.$/, 'accepted'],
   [/^parcel (?:received at|departed) the processing facility\.$/, 'in_transit'],
   [/^parcel sorted and ready for international dispatch\.$/, 'in_transit'],
@@ -125,7 +126,7 @@ const SLIPS: readonly (readonly [RegExp, string])[] = [
 
 /** A row's wording with the older template's misspelt words put right. */
 export function spelled(wording: string): string {
-  return SLIPS.reduce((text, [slip, word]) => text.replace(slip, word), wording);
+  return SLIPS.reduce((text, [slip, word]) => text.replace(slip, (found) => found[0]! + word.slice(1)), wording);
 }
 
 /** The stage JETSPEED's map gives a row, by its `normalizeStatusWording` wording. */

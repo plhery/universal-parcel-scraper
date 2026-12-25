@@ -2,6 +2,7 @@
 // after them. The words are shown without it, and it is the row's place.
 import { countryCode, usStateTimeZone } from '../../core/time/index.js';
 import { jetspeedPlace } from './place.js';
+import { spelled } from './status.js';
 
 /** A row as it is shown. A row that is `short` names a town or an area without its country, which another row can give. */
 export interface JetspeedRow {
@@ -50,6 +51,9 @@ export function jetspeedLanding(wording: string): string | undefined {
   return countryCode(LANDING.exec(wording)?.slice(1).find(Boolean)) ?? undefined;
 }
 
+/** A hub's place without its country's three letters: "Example Town CHN" is "Example Town, CN", and Hong Kong is itself. */
+const chinaHub = (hub: string): string => (/^hong ?kong(?: CHN)?$/i.test(hub) ? 'Hong Kong' : hub.replace(/ CHN$/, ', CN'));
+
 const row = (description: string, location: string | undefined, short?: boolean): JetspeedRow =>
   ({ description, ...(location ? { location } : {}), ...(location && short ? { short: true } : {}) });
 
@@ -66,6 +70,11 @@ const FORMS: readonly ((wording: string) => JetspeedRow | undefined)[] = [
     const match = /^(Consignment received at the local warehouse) in(?: ([^,]+))?,([^,]+),(.+)\.$/.exec(wording);
     const place = match && originPlace([...partsOf(match[4]!), match[2] ?? '', match[3]!].filter(Boolean));
     return place ? row(`${match[1]}.`, place) : undefined;
+  },
+  // The other line's first rows open with the hub in brackets, a town before "CHN": "[Example Town CHN] The order information has been sent".
+  (wording) => {
+    const match = /^\[([^\]]{1,60})\]\s*((?:The order information has been sent|Consignment Received At Transit Point)\.?)$/i.exec(spelled(wording));
+    return match ? row(match[2]!, chinaHub(match[1]!.trim())) : undefined;
   },
   // The origin's rows end with the town, after the sender's street if they have one, or with the state.
   (wording) => {

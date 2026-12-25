@@ -36,9 +36,9 @@ describe('Horche Global tracking adapter', () => {
       && event.time_zone_basis === 'carrier' && event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events?.at(-1)).toEqual({
       time: '2026-05-02T09:15:00+08:00', local_time: '2026-05-02T09:15:00', time_zone: 'Asia/Hong_Kong', time_zone_basis: 'carrier',
-      description: '[HONGKONG CHN] The order information has been sent', location: 'HONGKONG CHN', stage: 'registered', stage_source: 'carrier_map',
+      description: 'The order information has been sent', location: 'Hong Kong', stage: 'registered', stage_source: 'carrier_map',
     });
-    expect(result.events?.at(-2)).toMatchObject({ stage: 'accepted', location: 'HONGKONG CHN' });
+    expect(result.events?.at(-2)).toMatchObject({ stage: 'accepted', location: 'Hong Kong' });
     // The import's inspection and clearance, then the destination's warehouse by its country's code.
     expect(result.events?.filter((event) => event.stage === 'customs')).toHaveLength(4);
     expect(result.events?.[1]).toMatchObject({ description: 'Arrived at [FR] warehouse, Sorting in progress', location: 'FR', stage: 'in_transit' });

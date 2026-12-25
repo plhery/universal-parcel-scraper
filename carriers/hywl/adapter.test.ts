@@ -63,8 +63,8 @@ describe('Huiyi Logistics HTTP adapter', () => {
       ['2026-02-26T15:40:00+08:00', 'In Transit', 'in_transit', 'Dongguan'],
       ['2026-02-24T10:12:00+08:00', 'Picked Up', 'accepted', 'Dongguan'],
     ]);
-    // The wording keeps the office code; the pickup's place is not the recipient's.
-    expect(result.events!.at(-1)!.description).toBe('Shipment accepted [Dongguan 00000017], received by SZHYWL');
+    // The pickup's town and office code are left out of its words, and its place is not the recipient's.
+    expect(result.events!.at(-1)!.description).toBe('Shipment accepted, received by SZHYWL');
     expect(result).not.toHaveProperty('receiver_address');
     expect(result.events!.every((event) => !(event.time && event.local_time))).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/UTC|\+00:00/);

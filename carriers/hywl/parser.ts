@@ -45,8 +45,8 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
 /**
  * A row's town. Destination rows name the recipient's town and postcode, and the
  * first row a town and an office code: each comma-separated part ends before its
- * first digit, and a part that starts with one is dropped. The wording keeps them,
- * a destination row's place keeps its postcode (`projectRow`), and the recipient's
+ * first digit, and a part that starts with one is dropped. A destination row's
+ * wording and place keep its postcode (`projectRow`), and the recipient's
  * town and postcode are read as the delivery address.
  */
 export function hywlTown(raw: string): string {
@@ -84,6 +84,10 @@ function hywlPlace(location: string, town: string): string {
 /** The postcode the tracker writes where the country has none: "Dubai, 00000" is Dubai. */
 const withoutBlankPostcode = (words: string): string => words.replace(/[,，]?\s*(?<!\d)0{5}(?=\s*(?:[\]】]|$))/g, '');
 
+/** The pickup's words without its place, the town and an office code in brackets: "Shipment accepted [Example Town 00000000], received by SZHYWL". */
+const withoutPickupPlace = (words: string, town: string): string =>
+  words.replace(/^(Shipment accepted) \[([^\]]*)\](?=, received by )/, (whole, step: string, place: string) => (town && hywlTown(place) === town ? step : whole));
+
 /** A row's wall clock. Its `+00:00` and `UTC` are not kept: see the README. */
 function wallClock(stamp: string): string {
   const match = STAMP.exec(stamp);
@@ -102,7 +106,7 @@ function projectRow(row: unknown, readAt: number): { key: string; clock: string;
   const code = text(row, 'status_code', 64);
   const location = text(row, 'location', 200);
   const town = hywlTown(location);
-  const description = withoutBlankPostcode(hywlEnglishHalf(text(row, 'description'))) || code;
+  const description = withoutPickupPlace(withoutBlankPostcode(hywlEnglishHalf(text(row, 'description'))), town) || code;
   if (!stamp || !description) throw new SchemaError(PROVIDER, 'Huiyi Logistics returned a scan without a time or wording');
   const local = wallClock(stamp);
   // A row in China is on Beijing's clock; any other keeps its wall clock.

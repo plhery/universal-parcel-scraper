@@ -19,6 +19,8 @@ export const jetspeedIdentityPolicy = (sourceCarrierId: string, read: (wording: 
     if (incoming.providerCode && stored.providerCode && incoming.providerCode !== stored.providerCode) return false;
     if (normalized(incoming.location) === normalized(stored.location)) return true;
     const town = parts(incoming.location)[0]!;
-    return town !== '' && parts(stored.location.trim() || (row.location ?? '')).includes(town);
+    // A hub stored as its bracket writes it, "Example Town CHN", is the town the row's words are read with now.
+    const place = stored.description.includes(`[${stored.location}]`) ? row.location : stored.location.trim() || row.location;
+    return town !== '' && parts(place ?? '').includes(town);
   },
 });

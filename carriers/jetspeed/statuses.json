@@ -146,6 +146,14 @@
       "template": "received_by_carrier"
     },
     {
+      "wording": "Consignment received at transit point",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The same scan as the adapter shows it, the hub taken out of its words.",
+      "template": "received_by_carrier"
+    },
+    {
       "wording": "<hub> processing center has received it [<town>]",
       "stage": "in_transit",
       "language": "en",

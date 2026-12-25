@@ -35,8 +35,9 @@ Recognition asks the same lookup.
   warehouse or the airport the parcel lands at. No parcel has been seen to land in one country and go
   to a facility or a warehouse in another.
 - Another line writes shorter rows, with the origin hub or town, or the destination's country, in
-  brackets before, among or after the words; the adapter reads the brackets as the row's place. Its first
-  scan is at the hub, after the order's data.
+  brackets before, among or after the words; the adapter reads the brackets as the row's place, and
+  takes the hub, "Shenzhen CHN", out of the words of the first two rows. Its first scan is at the
+  hub, after the order's data.
 - An older template of that line writes the town bare, before the first rows with its state and after
   the next ones, spells some words wrong ("Consianment", "Intemational") and calls the destination's
   warehouse "overseas". The map reads its words put right.

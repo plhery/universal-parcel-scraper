@@ -1,7 +1,7 @@
 {
   "carrier": "hywl",
   "entries": [
-    {"code": "Picked Up", "wording": "Shipment accepted, received by SZHYWL", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first row; the town and an office code sit in brackets after accepted."},
+    {"code": "Picked Up", "wording": "Shipment accepted, received by SZHYWL", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier", "note": "The first row; the adapter takes the town and an office code out of its words, in brackets after accepted."},
     {"code": "Picked Up", "wording": "SZHYWL已收取邮件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The first row of the Chinese wording; the town and an office code come before it.", "template": "received_by_carrier"},
     {"code": "In Transit", "wording": "Departed Pickup Point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The rows of the English wording put the place in square brackets after the text."},
     {"code": "In Transit", "wording": "离开收寄点", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The rows of the Chinese wording put the place before the text or in 【】 after it.", "template": "departed_facility"},

@@ -156,6 +156,12 @@ describe('JETSPEED tracking adapter', () => {
       ['in_transit', 'carrier_map', undefined], ['in_transit', 'carrier_map', undefined], ['customs', 'carrier_map', undefined], ['in_transit', 'carrier_map', 'Example'],
       ['in_transit', 'carrier_map', 'Example'], ['accepted', 'carrier_map', 'Example Hub'], ['registered', 'carrier_map', 'Example Hub'],
     ]);
+    expect(result.events?.slice(-2).map((event) => event.description)).toEqual(['Consignment received at transit point', 'The order information has been sent']);
+    // The hub's country comes as three letters, and a misspelt template is read put right.
+    expect(['[Example Town CHN] Consianment Received At Transit Point', '[HONGKONG CHN] The order information has been sent'].map(jetspeedRow)).toEqual([
+      { description: 'Consignment Received At Transit Point', location: 'Example Town, CN' },
+      { description: 'The order information has been sent', location: 'Hong Kong' },
+    ]);
   });
 
   it('reads the older template, its town bare before or after the words and its words misspelt', () => {
@@ -297,6 +303,12 @@ describe('JETSPEED tracking adapter', () => {
     expect(policy.matches!({ ...stored, location: 'Elsewhere' }, stored)).toBe(false);
     expect(policy.matches!({ ...stored, location: 'Example' }, { ...stored, location: 'Elsewhere' })).toBe(false);
     expect(policy.matches!({ ...stored, description: 'Arrive at Airport [Example]', location: 'Example' }, stored)).toBe(false);
+    // A hub stored in the words and in the place as its bracket writes it is the scan shown with its town.
+    const hub = { ...stored, stage: 'accepted', description: '[Example Town CHN] Consignment Received At Transit Point', location: 'Example Town CHN' };
+    const town = { ...hub, description: 'Consignment Received At Transit Point', location: 'Example Town, CN' };
+    expect(policy.matches!(town, hub)).toBe(true);
+    expect(policy.matches!({ ...town, location: 'Hong Kong' }, { ...hub, description: hub.description.replace('Example Town', 'HONGKONG'), location: 'HONGKONG CHN' })).toBe(true);
+    expect(policy.matches!({ ...town, location: 'Elsewhere, CN' }, hub)).toBe(false);
     // A row stored with the place in its words is the scan shown without it.
     const whole = { ...stored, description: 'Parcel departed the processing facility 1 Example Street, Example Town.' };
     const shown = { ...stored, description: 'Parcel departed the processing facility.', location: 'Example Town, NJ, US' };

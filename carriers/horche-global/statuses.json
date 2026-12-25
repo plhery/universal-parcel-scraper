@@ -20,6 +20,15 @@
       "template": "received_by_carrier"
     },
     {
+      "wording": "Consignment Received At Transit Point",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The same scan as the adapter shows it, the hub taken out of its words.",
+      "template": "received_by_carrier"
+    },
+    {
       "wording": "HONGKONG Processing Center has received it [HONGKONG]",
       "stage": "in_transit",
       "language": "en",
