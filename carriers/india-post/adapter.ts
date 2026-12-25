@@ -823,7 +823,10 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, place, serv
       ? clean(rawEvent.pincode, 6)
       : '';
     const airportCode = flight?.airport ?? (takeOff ? officeAirport(office) : undefined);
-    const point = airportCode ? null : officePoint(rawEvent, office);
+    // The destination's hand-over, and what the airline reports with it, name the Indian office of the first flight.
+    const handOverZone = handedOver[index] ?? reported[index];
+    const elsewhere = handOverZone != null && handOverZone !== INDIA_ZONE;
+    const point = airportCode || elsewhere ? null : officePoint(rawEvent, office);
     const airport = airportCode ? AIRPORT_PLACES[airportCode] : undefined;
     const identity = JSON.stringify([time?.iso ?? local?.local, description, office, pincode, providerCode]);
     if (seen.has(identity)) return;
@@ -837,7 +840,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, place, serv
       event: {
         ...(time ? { time: time.iso } : { local_time: local!.local }),
         location: airport ? `${airport.name} (${airportCode}), ${airport.country}`
-          : flight && !takeOff ? `${flight.airport} Airport` : officeLocation(office, pincode),
+          : flight && !takeOff ? `${flight.airport} Airport` : elsewhere ? '' : officeLocation(office, pincode),
         description,
         stage: classified.stage,
         ...(classified.stage === 'exception' && indiaPostGoesBack(rawEvent.event_type, rawEvent.event, rawEvent.remarks)
