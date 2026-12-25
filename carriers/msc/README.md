@@ -35,8 +35,11 @@ browser step recovers. No account, cookie or CAPTCHA is needed.
   are notices without a stage. The wordings are staged in [statuses.json](statuses.json).
 - A bill's containers move apart. The bill is delivered once every container is back; until then
   the latest open stage leads. Moves the containers share are kept once.
-- Moves dated after the reply's day, which the page greys, and the estimated arrival are planned
-  steps. Vessels, voyages, container sizes and the ports summary are not read.
+- Moves dated after the reply's day, which the page greys, the estimated arrival and the
+  transshipment MSC intends (`Full Intended Transshipment`) are planned steps. The intended one can
+  carry the reply's own day: it says that the container is to change vessels, and the loading has a
+  row of its own.
+- The country of destination is that of the place the bill is shipped to. Vessels, voyages, container sizes and the ports summary are not read.
 
 ## Limitations
 

@@ -3,7 +3,7 @@ import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, Schem
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { mscStage } from './status.js';
@@ -89,6 +89,9 @@ function dayOf(value: unknown, field: string): string {
   return day;
 }
 
+/** The rows that say what is to happen, whatever their day: an estimate, and the change of vessels the line intends. */
+const INTENDED = /^(?:estimated|full intended)\b/i;
+
 // The stages of a container that has not moved yet.
 const BEFORE_MOVING: ReadonlySet<string> = new Set<Stage>(['pending', 'registered', 'accepted']);
 
@@ -96,7 +99,7 @@ interface ContainerHistory { readonly events: CarrierEvent[]; readonly planned: 
 
 /**
  * A container's moves, newest first in the reply's order, each on its day. A move dated after
- * the reply's day, or an estimate, is a planned step, as the page greys it. An empty container
+ * the reply's day, which the page greys, an estimate or an intended one is a planned step. An empty container
  * received before it moved is an unused one's return, no delivery; a gate in after it moved is
  * transit.
  */
@@ -113,7 +116,7 @@ function containerHistory(container: Record<string, unknown>, today: string): Co
     const stage = mscStage(description);
     const event: CarrierEvent = { local_time: local, ...(location ? { location } : {}), description,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
-    return { order, event, planned: local > today || /^estimated\b/i.test(description) };
+    return { order, event, planned: local > today || INTENDED.test(description) };
   }).sort((left, right) => right.order - left.order);
   const events = rows.filter(row => !row.planned).map(row => row.event);
   let moved = false;
@@ -140,6 +143,15 @@ function currentStage(histories: readonly ContainerHistory[]): Stage | undefined
     .sort((left, right) => right.local_time!.localeCompare(left.local_time!))[0];
   if (open) return open.stage as Stage;
   return latest.length && latest.every(event => event !== undefined) ? 'delivered' : undefined;
+}
+
+/** The country the bills are shipped to, which their place ends with ("BOSTON, US"), when they agree on one. */
+function destinationCountry(bills: readonly Record<string, unknown>[]): string | null {
+  const countries = new Set(bills.map(({ GeneralTrackingInfo: route }) => {
+    const end = isRecord(route) ? /, ([A-Z]{2})$/.exec(text(route, 'ShippedTo', 120))?.[1] : undefined;
+    return end ? countryCode(end) : null;
+  }));
+  return countries.size === 1 ? [...countries][0]! : null;
 }
 
 /**
@@ -189,11 +201,13 @@ export function mscResult(reply: unknown, query: MscQuery): CarrierResult {
   }
   const newest = events[0]!;
   const stage = currentStage(histories);
+  const country = destinationCountry(bills);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null, last_update: null, last_update_local: newest.local_time!,
-    expected_delivery: null, ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
+    expected_delivery: null, ...(country ? { destination_country: country } : {}),
+    ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
     ...(planned.length ? { planned_events: planned } : {}),
   };
 }
