@@ -1,6 +1,7 @@
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { furtherAlong } from '../../core/status/progress.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -146,6 +147,12 @@ export function parseMelhorEnvio(body: string, raw: string): CarrierResult {
   // Newest first, as the tracker lists them; events of the same second keep the reply's order.
   listed.sort((left, right) => right.timestamp - left.timestamp || left.order - right.order);
   const events = listed.map(({ event }) => event);
+  // The courier collects a parcel left at a drop-off point from the platform's distribution centre: it is on its way by then.
+  let moved = false;
+  for (const event of [...events].reverse()) {
+    if (moved && event.stage === 'accepted') event.stage = 'in_transit';
+    moved ||= furtherAlong('accepted', event.stage);
+  }
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   // The parcel's last flag is Melhor Rastreio's word on where it is, when it ends the trip.

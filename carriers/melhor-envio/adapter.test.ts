@@ -94,6 +94,19 @@ describe('Melhor Envio HTTP adapter', () => {
       .toMatchObject({ sender_name: 'Loja Sintética' });
   });
 
+  it('keeps a parcel in transit when the courier collects it from the distribution centre it was brought to', () => {
+    const waiting = (...later: [string, string][]) => parseMelhorEnvio(changed((parcel) => {
+      parcel.lastStatus = 'POSTING';
+      parcel.trackingEvents = [...later, ['17:00', 'Pacote aguardando retirada pela transportadora'], ['16:30', 'Seu pacote entrou no Centro de Distribuição'],
+        ['14:00', 'Seu pacote está indo para o Centro de distribuição'], ['11:00', 'Seu pacote foi recebido no Ponto']]
+        .map(([clock, title]) => ({ ...parcel.trackingEvents[0], createdAt: `2026-12-02T${clock}:00.000Z`, flag: 'POSTING', title, description: '', location: null }));
+    }, 'in-transit'), CODE);
+    expect(waiting()).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Pacote aguardando retirada pela transportadora' });
+    const collected = waiting(['20:00', 'Seu pacote foi coletado pela transportadora']);
+    expect(collected).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Seu pacote foi coletado pela transportadora' });
+    expect(collected.events!.map(({ stage }) => stage)).toEqual(['in_transit', undefined, 'in_transit', 'in_transit', 'accepted']);
+  });
+
   it('keeps the stage before a notice or a correction, and the parcel\'s last flag when no event is staged', () => {
     const noticed = parseMelhorEnvio(changed((parcel) => {
       parcel.trackingEvents.unshift({ ...parcel.trackingEvents[0], createdAt: '2026-12-08T09:00:00.000Z', flag: 'INFO',

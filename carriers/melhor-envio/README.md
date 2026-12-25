@@ -27,6 +27,8 @@ Tracked through the service behind that tracker.
   code. A flag is coarse: `ONROUTE` also covers a parcel waiting for collection and a delivery put
   off, and the same title moves between flags. So the wording sets the stage first, then the flag.
   The vocabulary comes from the tracker's script and from live replies.
+- A parcel left at a drop-off point goes to the platform's distribution centre, where the courier
+  collects it: the parcel stays in transit at that collection.
 - Every delivery failure has the same title, with the reason in the explanation under it: that event
   keeps both. Other events keep only the title, as their explanation restates it.
 - The tracker copies the event that added the parcel under each of its trackers, a fraction of a
