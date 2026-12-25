@@ -149,6 +149,24 @@ describe('private delivery details', () => {
     '快件交给【示例某，联系电话：00000000000】，正在派送途中',
     '示例分部（029-00000000）示例某（13000000000） 已揽收',
     '快件已由示例二部示例某（13000000000）揽收',
+    '【示例网点】的示例某已取件,物流问题请联系：0000-0000000为您解决',
+    '【示例网点】的示例某（1300000****）已取件，如有疑问请联系网点',
+    '【示例网点】的示例快递员已取件',
+    '派件扫描 (示例某某, 13000000000)',
+    'OUT FOR DELIVERY (ANN EXAMPLE)',
+    'OUTBOUND SCANNED (Annexample)',
+    'TASK ASSIGNED (Ann Example)',
+    'Delivery task assigned (Ann Example)',
+    'Received in Example Site, Pick-Up Courier is Ann Example',
+    'Received in 【Example Site】，Pick-Up Courier is【Ann Example】',
+    'Received in【Example Site】，The pick-up is 【Ann Example】',
+    'Receipt has been scanned, the scanner is Ann Example, the picker is Ann Example',
+    'The parcel has been scanned, the dispatcher is @ann_example 0000000000, the dispatch phone number 000000000',
+    '操作员 示例某 进行处理，订单已生成',
+    'Teslim Alındı - Ann Example (Kendi)',
+    'ASSENTE (Avvisato Ann Example 000 0000000)',
+    'Documentation delivered to ANN EXAMPLE at ANC on 09MAY, 00:29 (3 pieces)',
+    'Return handover (Ann Example)',
   ])('finds the courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });
@@ -224,11 +242,28 @@ describe('private delivery details', () => {
     '快件交给示例驿站，今日将为您派送',
     '示例营业部（13000000000）已揽收',
     'Out for delivery [Example Post Office] (+66 2000 0000)',
+    '【示例网点】的快递员已取件',
+    '【示例网点】的快件已揽收',
+    '【示例市】您的包裹已取件',
+    'Out for delivery (On the way)',
+    'OUT FOR DELIVERY',
+    'DELIVERY EXCEPTION (APARTMENT ENTRY FAILED)',
+    'ORDER SORTED (EXAMPLE HUB)',
+    'Received in Example Site, the pick-up is scheduled for tomorrow',
+    'Your pick-up is ready',
+    'Pick-up courier is on the way',
+    'Teslim Alındı',
+    'ASSENTE (Avvisato il destinatario)',
+    'ASSENTE (Avvisato)',
+    'Documentation delivered to the consignee',
+    'Return handover',
   ])('finds no courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
 
   it.each([
+    ['Arrangements Made - please see clients full address : UNIT 0 EXAMPLE STREET', true],
+    ['Arrangements Made - address of the client changed', false],
     ['Delivery Attempt: 1 Example St', true],
     ['Delivery Attempt: 12B-3 Example Street', true],
     ['Picked Up Example Shop Inc.,Sample Sender 1 Rue Exemple SHELBYVILLE PQ A0A0A0', true],
@@ -320,7 +355,7 @@ describe('private delivery details', () => {
     for (const text of ['Out for delivery, PIN 4821', '快件已到达驿站，取件码：12-3-4567', 'Code de retrait 4821', 'Abholcode 123456']) {
       expect(holdsCollectionCode(text), text).toBe(true);
     }
-    for (const text of ['Signed for by A. EXAMPLE', 'Door number 12', 'Livré escalier 3, porte 12', 'Delivered']) {
+    for (const text of ['Signed for by A. EXAMPLE', 'Door number 12', 'Loaded on vehicle (Gate code 0000)', 'Livré escalier 3, porte 12', 'Delivered']) {
       expect(holdsCollectionCode(text), text).toBe(false);
     }
   });

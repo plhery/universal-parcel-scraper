@@ -57,6 +57,9 @@ describe('China Post public web preview', () => {
     ['O_043', '清关中', 'customs', 'customs，进口清关中【US customs】', 'United States'],
     ['O_037', '到达境外目的地', 'FR', 'FR，到达目的地【FR FR】', 'France'],
     ['305', '运送中', '深圳市', '深圳市，邮件离开【示例营业部】，正在发往【示例中心】', '深圳市'],
+    // Without its city, never the courier's name for a place.
+    ['305', '运送中', '', '邮件离开【日本】，正在发往【示例中心】', 'Japan'],
+    ['O_014', '派送中', '', '邮件正在派送中，如有疑问请电联快递员【示例某，电话:13000000000】', undefined],
   ] as const)('places scan %s, %s at %s', (code, state, city, text, location) => {
     const result = parseChinaPostWebPreview(page(entry({ success: true, match: true,
       scans: [{ ...scan, code, state, city, text, receiver: '英国 Example County' }] })), number);

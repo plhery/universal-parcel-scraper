@@ -3,8 +3,8 @@ import { escapeRegExp } from '../transport/text.js';
 
 /** A PIN, a one-time password or passcode, or an access, pickup, delivery or verification code. */
 const CODES = /\bpin\s*:|\b(?:pin|otp)\s*(?:is\s*)?[=#-]?\s*\d|\botp\b|one[- ]time (?:password|passcode|code|pin)|pass ?code|(?:access|security|pickup|collection|delivery|verification|secret|locker|unlock|retrieval) code|取件[码碼]|取[货貨][码碼]|提[货貨][码碼]|提件[码碼]|取件密[码碼]|[验驗][证證][码碼]|[开開]箱[码碼]|code (?:secret|de livraison|de v[ée]rification|confidentiel)|(?:teslimat|do[gğ]rulama|teslim) kodu|kode (?:verifikasi|pengambilan|ambil)|codice (?:di )?(?:sblocco|verifica|segreto)|c[oó]digo de (?:verificaci[oó]n|verifica[cç][aã]o|confirmaci[oó]n)|code (?:de retrait|d['’]acc[eè]s)|abholcode|zugangscode|codice (?:di ritiro|di accesso)|c[oó]digo (?:pin|secreto|de (?:recogida|retirada|retiro|acceso|acesso|entrega|seguridad|seguran[cç]a|levantamento|recolha|desbloqueo|desbloqueio|apertura|abertura))/i;
-/** Who signed, or a door or house number. */
-const PEOPLE_AND_DOORS = /(?:door|house) (?:no\b|number)|bezorgd\s*[-–—]\s*ontvangen door\b|signed (?:for )?by|signature|numero civico|firmato da|signe par|signé par|num[eé]ro de (?:rue|maison)|hausnummer|unterschrieben von|firmad[oa] por|firma del destinatari|assinad[oa] por|assinatura|n[uú]mero (?:de (?:portal|puerta|casa|piso|vivienda|pol[ií]cia)|da (?:porta|casa))|(?:porta|puerta) n\.?\s?[º°]|n\.?\s?[º°] (?:de |da )?porta|\bporte\s+(?:n[º°.]?\s*)?\d{1,4}\b|\besc(?:alier)?\.?\s+\d{1,3}\b/i;
+/** Who signed, a door or house number, or the code of the gate before it. */
+const PEOPLE_AND_DOORS = /(?:door|house) (?:no\b|number)|\bgate code\b|bezorgd\s*[-–—]\s*ontvangen door\b|signed (?:for )?by|signature|numero civico|firmato da|signe par|signé par|num[eé]ro de (?:rue|maison)|hausnummer|unterschrieben von|firmad[oa] por|firma del destinatari|assinad[oa] por|assinatura|n[uú]mero (?:de (?:portal|puerta|casa|piso|vivienda|pol[ií]cia)|da (?:porta|casa))|(?:porta|puerta) n\.?\s?[º°]|n\.?\s?[º°] (?:de |da )?porta|\bporte\s+(?:n[º°.]?\s*)?\d{1,4}\b|\besc(?:alier)?\.?\s+\d{1,3}\b/i;
 
 /** The recipient, the person who brings the parcel and the neighbour who took it, as carriers label them. */
 const PEOPLE = [
@@ -17,7 +17,7 @@ const PEOPLE = [
 ].join('|');
 /** Where the parcel is brought, and what the recipient asked for its delivery or where it is left. */
 const DOORSTEP = [
-  String.raw`(?:delivery|shipping|(?:consignee|recipient|receiver|customer)(?:['’]s)?) address|delivery (?:note|instruction|remark)s?|(?:note|instruction)s? (?:for|to) (?:the )?(?:courier|driver)|safe ?place`,
+  String.raw`(?:delivery|shipping|(?:consignee|recipient|receiver|customer|client)s?(?:['’]s)?(?: full)?) address|delivery (?:note|instruction|remark)s?|(?:note|instruction)s? (?:for|to) (?:the )?(?:courier|driver)|safe ?place`,
   String.raw`(?:direcci[oó]n|domicilio) (?:de entrega|del destinatario)|(?:endere[cç]o|morada) de entrega|(?:notas?|instruc[cç]?[ioõ][oõn]es|observa[cç][ioõ][oõn]es) (?:de|para la) entrega|lugar seguro|local seguro`,
   String.raw`adresse de (?:livraison|distribution)|(?:notes?|consignes?|instructions?) de livraison|lieu s[uû]r|(?:zustell|liefer|empf[aä]nger)(?:adresse|anschrift)|(?:zustell|liefer)hinweise?|abl(?:age|iefer)ort|abstellort|wunschort`,
   String.raw`(?:aflever|bezorg)(?:adres|instructies?)|indirizzo (?:di consegna|del destinatario)|(?:note|istruzioni) (?:di|per la) consegna|adres (?:dostawy|dor[eę]czenia|odbiorcy)|(?:uwagi|instrukcj[ae]) (?:do |dla )?(?:dostawy|dor[eę]czenia|kuriera)`,
@@ -67,11 +67,18 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`快件交[给給][【\[]?(?!\p{Script=Han}*(?:站|柜|櫃|店|巢|超市|代收|物[业業]|中心|[递遞件送][员員]|司[机機]|小哥))\p{Script=Han}{2,4}(?:[（(]|[】\]]?[，,][^，,。]{0,20}(?:[联聯][系繫][电電][话話]|派[送件]))`,
   // Who collected it, right before their mobile: "…营业部<name>（<phone>）已揽收", where a branch's own name ends in what it is.
   String.raw`\p{Script=Han}(?<![部站店点點司处處厅廳仓倉队隊组組心所局])[（(]1[3-9]\d[\d*]{8}[)）]\s*已?[揽攬][收件]`,
+  // Yunda's "【branch】的<name>已取件", whose phone goes before the scan is kept.
+  String.raw`】的(?!(?:${STAFF}|[快邮郵][件递遞]|包裹|[货貨][物品]?|物品|[订訂][单單])\s*已)[^，,。；;：:（(【】]{1,20}(?:[（(][^）)]{0,30}[）)])?\s*已(?:[取揽攬收]件|[揽攬]收)`,
+  // YTO's round with the courier and their phone behind it: "派件扫描 (<name>, <phone>)".
+  String.raw`(?:派[件送]|投[递遞])[^()（）]{0,10}\([^()]{2,80}, ?\+?\d[\d -]{6,}\)`,
   // Korea Post's "배달준비(집배원 <name> <phone>)", and the round STO writes with the courier alone in the brackets.
   String.raw`집배원\s*\p{Script=Hangul}{2,4}[\s/]+\d[\d-]{7,}|\bout for delivery \((?!派|配|正在|快[递遞])\p{Script=Han}{2,4}\)`,
   String.raw`\bto your address by\s+(?!(?:the|our|your|an?|end|close|to(?:day|morrow|night)|noon|midnight|(?:early |late )?(?:morning|afternoon|evening)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|[a-z]{3,9}\.? \d{1,2}(?!\d)|couriers?|drivers?)(?!\p{L}))\p{L}`,
   String.raw`\b(?:delivering|out for delivery|delivery scheduled|courier)\b[^()]*\([^()]{2,80}, ?\+?\d[\d -]{6,}\)`,
   String.raw`\bcourier is\s*(?:【${NO_DETAIL}|(?!(?:on|at|in)(?!\p{L}))\p{L}[^,，()【】]{1,60}[,，]\s*\+?\d[\d -]{6,})`,
+  // Speedaf's "Received in <site>, Pick-Up Courier is <name>", also "The pick-up is <name>", and ZTO International's "the scanner is <name>".
+  String.raw`(?:\bpick-?up courier|\breceived in\s*[^,，]{1,80}[,，]\s*the pick-?up|\bthe (?:scanner|dispatcher|picker)) is\s*[【@]?(?!(?:on|at|in|the|an?|your|not|now|being|currently|already|assigned|scheduled|ready)(?!\p{L}))\p{L}`,
+  String.raw`操作[员員]\s*\p{Script=Han}{2,4}\s*进行处理`,
   String.raw`\bbeing delivered by [^()]{2,40}\(${NO_DETAIL}`,
   String.raw`\bexecutive (?!is\b)\p{L}[^()]{0,60} is on (?:the|their|his|her) way\b`,
   String.raw`\bassigned to \(?\p{L}[^()]{0,80}[(-]\+?\d[\d -]{6,}\) for delivery\b|\bdeliver(?:y)? man \(${NO_DETAIL}`,
@@ -89,6 +96,19 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`\byour driver (?!won\b)\p{L}[^.,;!?]{0,59} won['’]t be back\b|\byour DPD driver (?!has\b)\p{L}[^.,;!?]{0,59} has been delayed\b|\bby \p{L}[^,;]{0,59}, your DPD driver\b`,
   String.raw`\b(?:collection (?:assigned to|requested by)|RAMMobile collected by)\s+(?!(?:the|our|your|an?|driver|courier|customer|client|sender|shipper|seller|merchant|shop|store|warehouse|agent|branch|depot)(?!\p{L}))\p{L}`,
 ].join('|'), 'iu');
+
+/**
+ * The courier in brackets behind the milestones of Emile, "OUT FOR DELIVERY (<name>)", in its own capitals: what others write
+ * behind "Out for delivery" is a town or a remark.
+ */
+const EMILE_COURIER = /^(?:OUT FOR DELIVERY|OUTBOUND SCANNED|TASK ASSIGNED|Delivery task assigned) \(\p{L}[^()]*\)$/u;
+
+/**
+ * Who handed a parcel over, or was told, where only the carrier's own line names them: Hepsijet's return "Teslim Alındı - <name>
+ * (Kendi)", Liccardi's "ASSENTE (Avvisato <name> <phone>)", Kalitta Air's "Documentation delivered to <name>", Flash Express's
+ * "Return handover (<name>)".
+ */
+const NAMED_ALONE = /\bteslim al[ıi]nd[ıi] - \p{L}[^()]*\(|\(avvisat[oa] \p{L}[^()\d]{1,60}\d{3}[\s/-]?\d{6,7}\)|\bdocumentation delivered to (?!(?:the|our|your|an?|consignee|agent|broker|customs|forwarder|airline)(?!\p{L}))\p{L}|\breturn handover \(\p{L}/iu;
 
 /**
  * The recipient's town or street with the postcode, which some lines from China write before a step of the last mile without
@@ -113,11 +133,11 @@ const ADDRESS_POSTCODE = /^[A-Z]{2,3}, ?\d{4,5}(?:-\d{3,4})?(?:$|, ?Shipment inf
 /**
  * Whether a scan's wording or place names what lets someone other than the recipient collect
  * the parcel or find its door: a PIN, a one-time password or passcode, an access, pickup,
- * delivery or verification code, a door or house number, a signature or the person who signed, the recipient, the
- * courier, a neighbour, a branch's manager, the delivery address or a delivery note behind a label that says so, the
- * recipient's postcode before a step of the last mile, a street behind a step, or a state and a postcode alone, which can
- * be the recipient's. A host can hide such a scan where people other than the parcel's owner read the history, as a shared link's
- * viewers do. A name in
+ * delivery or verification code, a gate's code, a door or house number, a signature or the person who signed, the
+ * recipient, the courier or who else handed the parcel over, a neighbour, a branch's manager, the delivery address or a
+ * delivery note behind a label that says so, the recipient's postcode before a step of the last mile, a street behind a
+ * step, or a state and a postcode alone, which can be the recipient's. A host can hide such a scan where people other than
+ * the parcel's owner read the history, as a shared link's viewers do. A name in
  * another sentence of a carrier's own has no label: the adapter reads it into the result's field, which holds the newest
  * courier only. The sentences of couriers in China, whose earlier rounds stay in the history, are read for the courier here too.
  *
@@ -127,8 +147,8 @@ const ADDRESS_POSTCODE = /^[A-Z]{2,3}, ?\d{4,5}(?:-\d{3,4})?(?:$|, ?Shipment inf
  */
 export function hasPrivateDeliveryDetails(description: string): boolean {
   return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
-    || UNLABELLED_COURIER.test(description) || RECIPIENT_POSTCODE.test(description) || ADDRESS_POSTCODE.test(description)
-    || STREET.test(description)
+    || UNLABELLED_COURIER.test(description) || EMILE_COURIER.test(description) || NAMED_ALONE.test(description)
+    || RECIPIENT_POSTCODE.test(description) || ADDRESS_POSTCODE.test(description) || STREET.test(description)
     || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
 }
 

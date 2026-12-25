@@ -69,8 +69,9 @@ export function chinaPostPreviewPlace(city: string, text: string, delivering: bo
   const country = closing?.[1];
   const words = EVENT_PLACE.exec(city);
   let place = (words ? words[1] ?? '' : BEFORE_DELIVERED.exec(city)?.[1] ?? city).trim();
-  // "启运【香港】": the place is after the label alone.
-  if (!place && !country) place = closing?.[2]?.trim() ?? '';
+  // "启运【香港】": the place is after the label alone, in the first brackets of a line that goes on ("离开【…】，正在发往【…】"), never in the courier's.
+  if (!place && !country) place = closing?.[2]?.split('】')[0]!.trim() ?? '';
+  if (/[电電][话話]/.test(place)) place = '';
   // A country's code is its place whole, not one more place in it: "FR，…【FR FR】".
   if (EVENT_PLACE.test(place) || NO_PLACE.test(place) || (country && place.toUpperCase() === country)) place = '';
   if (country === 'GB') place = place.replace(GB_POSTCODE, (postcode) => postcode.toUpperCase());
