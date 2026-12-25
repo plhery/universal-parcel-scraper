@@ -1,6 +1,5 @@
 {
   "msg": "The words of a refusal made up by a test: the code beside them is read.",
-  "[].waybill.trackNo": "The transfer number, read only when it is the number asked. Only a made-up reply fills it, so whether the delivering carrier tracks it isn't known.",
   "[].waybill.info.pieceCount": "The number of pieces, for which a result has no field.",
   "[].waybill.recipient.countryName": "The destination country's name: its code is read.",
   "[].waybill.sender.countryCode": "The country the parcel comes from, for which a result has no field.",

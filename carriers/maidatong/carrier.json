@@ -33,7 +33,8 @@
     "eta",
     "destination_country",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://mdt.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
@@ -61,11 +62,11 @@
       "eta",
       "destination_country",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "parcel_count",
-      "delivery_tracking_number",
       "signature"
     ],
     "unavailable": [
