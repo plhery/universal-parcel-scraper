@@ -21,8 +21,9 @@ Recognition asks the same lookup. No account, key or browser is needed.
 - A record keeps Junhe's number as its invoice number and Colissimo's as its tracking number,
   without a channel. The result hands the parcel to La Poste under that number when La Poste's own
   rule claims it whole.
-- The rows come on several clocks: the line's record of the order is eight hours behind Colissimo's
-  row for the same moment. The record names no zone, so every row keeps its wall clock.
+- The rows come on several clocks, which the record does not name, so a row keeps its wall clock. The
+  line's record of the order stands eight hours before Colissimo's of the same moment: they are read
+  on UTC and on Beijing's clock ([clock.ts](clock.ts)), the two that are always eight hours apart.
 - The booked flight's day is a notice: it keeps the stage of the scan before it.
 
 ## Limitations

@@ -54,7 +54,10 @@ describe('Junhe', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       service_name: 'France-Colissimo Apparel', destination_country: 'FR', delivery_carrier: 'la-poste', delivery_tracking_number: COLISSIMO });
     expect(deliveryHandoff('junhe', OWN, normalizeCarrierResult(result))).toMatchObject({ carrier: 'la-poste', number: COLISSIMO });
-    expect(result.events!.every((event) => !('time' in event))).toBe(true);
+    // Only the order and Colissimo's label, one moment on two clocks, have an instant.
+    expect(result.events!.slice(0, -2).every((event) => !('time' in event))).toBe(true);
+    expect(result.events!.slice(-2).map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-03-09T07:20:30+01:00', 'Europe/Paris'], ['2026-03-09T14:20:31+08:00', 'Asia/Shanghai']]);
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage, event.stage_source, event.location ?? null])).toEqual([
       ['2026-03-17T12:10:00', 'The flight has landed and is awaiting panel removal.', 'in_transit', 'carrier_map', 'AMS'],
       ['2026-03-17T03:20:00', 'The flight has taken off.', 'in_transit', 'carrier_map', 'CN'],
@@ -63,8 +66,8 @@ describe('Junhe', () => {
       ['2026-03-13T22:40:00', 'Package has been packed and shipped.', 'in_transit', 'carrier_map', 'CN'],
       ['2026-03-11T19:30:00', 'Goods leave the operation center', 'in_transit', 'carrier_map', '深圳'],
       ['2026-03-11T19:25:00', 'Arrived at the receiving point', 'accepted', 'carrier_map', '深圳'],
-      ['2026-03-09T14:20:30', 'Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', 'registered', 'carrier_map', 'FR'],
-      ['2026-03-09T06:20:31', 'shipment information received', 'registered', 'carrier_map', null],
+      ['2026-03-09T07:20:30', 'Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', 'registered', 'carrier_map', 'FR'],
+      ['2026-03-09T14:20:31', 'shipment information received', 'registered', 'carrier_map', null],
     ]);
     // The customer's code and reference are never read.
     expect(JSON.stringify(result)).not.toMatch(/TESTJH|TESTREF/);
