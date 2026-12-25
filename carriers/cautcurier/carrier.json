@@ -26,7 +26,8 @@
     "history",
     "offset_timestamps",
     "provider_code",
-    "weight"
+    "weight",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://tracking.cautcurier.ro/?awb={trackingNumber}",
@@ -44,11 +45,11 @@
       "history",
       "offset_timestamps",
       "provider_code",
-      "weight"
+      "weight",
+      "recipient_name"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name"
+      "sender_name"
     ],
     "unavailable": [
       "location",

@@ -38,7 +38,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "receiver_address",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.ems.com.cn/mailtracking/you_jian_cha_xun.html",
@@ -55,7 +58,10 @@
       "contact_details",
       "sender_details",
       "recipient_details",
-      "coordinates"
+      "coordinates",
+      "driver_name",
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -65,7 +71,10 @@
       "destination_country",
       "service_name",
       "contact_details",
-      "recipient_details"
+      "recipient_details",
+      "driver_name",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
       "sender_details",

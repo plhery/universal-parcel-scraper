@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://collivery.net/tracking?waybill={trackingNumber}",

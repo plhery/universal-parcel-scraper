@@ -28,7 +28,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "canaryUrl": "https://tms.gdonetrue.com/weixin/LogisticTrace.ashx",
@@ -38,7 +41,8 @@
       "location",
       "destination",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -47,7 +51,8 @@
       "provider_code",
       "destination",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

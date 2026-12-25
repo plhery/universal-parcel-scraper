@@ -30,7 +30,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://clientes.cbl-logistica.com/public/consultaenvio.aspx?id={trackingNumber}",

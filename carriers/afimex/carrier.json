@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://afimex.net/rastrea-envio",
@@ -44,7 +47,9 @@
       "signature",
       "remarks",
       "coordinates",
-      "signatory"
+      "signatory",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -53,7 +58,9 @@
       "scan_times",
       "signatory",
       "courier_name",
-      "destination"
+      "destination",
+      "delivery_note",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

@@ -44,14 +44,16 @@
       "provider_code",
       "customer_reference",
       "signatory",
-      "weight"
+      "weight",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "customer_reference",

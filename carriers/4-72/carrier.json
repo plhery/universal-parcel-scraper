@@ -33,7 +33,11 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://svc2.sipost.co/TrazabilidadWeb?guia={trackingNumber}",

@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.patuen.com/track.html",

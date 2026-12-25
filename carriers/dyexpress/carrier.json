@@ -39,7 +39,9 @@
     "location",
     "offset_timestamps",
     "origin_country",
-    "destination_country"
+    "destination_country",
+    "service_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.dy-express.com/query/serchi",
@@ -60,12 +62,12 @@
       "history",
       "location",
       "origin",
-      "destination"
-    ],
-    "discarded": [
-      "parcel_count",
+      "destination",
       "service_name",
       "signatory"
+    ],
+    "discarded": [
+      "parcel_count"
     ],
     "unavailable": [
       "eta",

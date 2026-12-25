@@ -28,7 +28,9 @@
   "capabilities": [
     "history",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.gsiexpress.com/track_pop.php?textfield={trackingNumber}&track_type=invoice_no",

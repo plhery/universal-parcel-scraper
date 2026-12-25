@@ -23,7 +23,8 @@
     ]
   },
   "capabilities": [
-    "eta"
+    "eta",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://tracking.diera.pl/",
@@ -36,12 +37,14 @@
       "destination",
       "departure_date",
       "eta",
-      "delivery_options"
+      "delivery_options",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "eta",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

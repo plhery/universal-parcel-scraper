@@ -45,7 +45,8 @@
       "service",
       "destination",
       "sender_name",
-      "import_charges"
+      "import_charges",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "service",
       "destination",
       "sender_name",
-      "import_charges"
+      "import_charges",
+      "recipient_address"
     ],
     "discarded": [
       "reference",

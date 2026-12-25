@@ -47,7 +47,9 @@
       "sender_name",
       "destination",
       "postcodes",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -58,7 +60,8 @@
       "sender_name",
       "destination",
       "postcodes",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "discarded": [
       "phone",

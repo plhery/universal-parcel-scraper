@@ -24,7 +24,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.airinuit.com/en/cargo/follow-up/shipment-tracking",
@@ -36,12 +37,14 @@
       "location",
       "origin",
       "destination",
-      "vehicle"
+      "vehicle",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "origin",

@@ -27,7 +27,10 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
@@ -54,7 +57,9 @@
       "delivered_at",
       "origin",
       "destination",
-      "item_category"
+      "item_category",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -66,7 +71,9 @@
       "driver_name",
       "driver_phone",
       "signatory",
-      "destination"
+      "destination",
+      "delivery_note",
+      "recipient_address"
     ],
     "discarded": [
       "event_details",

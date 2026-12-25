@@ -29,7 +29,8 @@
     "destination_country",
     "offset_timestamps",
     "weight",
-    "pickup_point"
+    "pickup_point",
+    "dimensions"
   ],
   "portal": {
     "url": "https://bypost.no/spor/{trackingNumber}/",

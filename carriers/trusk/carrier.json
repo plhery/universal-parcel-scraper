@@ -57,7 +57,8 @@
       "recipient_name",
       "recipient_contact",
       "recipient_address",
-      "driver"
+      "driver",
+      "driver_name"
     ],
     "scraped": [
       "status",
@@ -68,7 +69,8 @@
       "weight",
       "recipient_name",
       "recipient_address",
-      "driver"
+      "driver",
+      "driver_name"
     ],
     "discarded": [
       "package_count",

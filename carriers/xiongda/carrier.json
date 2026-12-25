@@ -47,7 +47,8 @@
       "history",
       "location",
       "progress_rail",
-      "origin_country"
+      "origin_country",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -55,7 +56,8 @@
       "location",
       "provider_code",
       "destination_country",
-      "origin_country"
+      "origin_country",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",

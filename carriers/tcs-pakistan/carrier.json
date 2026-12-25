@@ -36,7 +36,8 @@
     "receiver_name",
     "signed_by",
     "sender_name",
-    "receiver_address"
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.tcsexpress.com/track/{trackingNumber}",
@@ -53,7 +54,10 @@
       "customer_reference",
       "eta",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "destination_country",
+      "recipient_address",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -65,7 +69,9 @@
       "signatory",
       "recipient_name",
       "sender_name",
-      "destination"
+      "destination",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

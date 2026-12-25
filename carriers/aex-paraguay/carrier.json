@@ -30,7 +30,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.aex.com.py/web/tracking.php?guia={trackingNumber}",
@@ -46,11 +47,11 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
-      "signatory",
       "recipient_id"
     ],
     "unavailable": [

@@ -38,7 +38,8 @@
     "weight",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://webcsw.ocs.co.jp/csw/ECSWG0201R00003P.do?cwbno={trackingNumber}",
@@ -57,7 +58,8 @@
       "weight",
       "volume",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -67,7 +69,8 @@
       "destination_country",
       "delivery_partner",
       "delivery_tracking_number",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
@@ -81,7 +84,6 @@
       "service_name",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "proof_of_delivery",
       "offset_timestamps",
       "provider_code"

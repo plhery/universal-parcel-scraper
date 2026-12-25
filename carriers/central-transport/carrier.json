@@ -28,7 +28,10 @@
     "history",
     "location",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://www.centraltransport.com/tools/track-shipment.aspx",
@@ -45,14 +48,20 @@
       "destination",
       "postcodes",
       "customer_reference",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "eta",
-      "weight"
+      "weight",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "delivered_at",

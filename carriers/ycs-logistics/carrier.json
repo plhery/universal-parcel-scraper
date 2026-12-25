@@ -47,7 +47,8 @@
       "sender_name",
       "customer_reference",
       "parcel_count",
-      "return_number"
+      "return_number",
+      "driver_name"
     ],
     "scraped": [
       "status",

@@ -28,7 +28,11 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "receiver_address",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.coship.ca/tracking/?no={trackingNumber}",
@@ -41,7 +45,11 @@
       "location",
       "scan_times",
       "progress_rail",
-      "route"
+      "route",
+      "driver_name",
+      "recipient_address",
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",

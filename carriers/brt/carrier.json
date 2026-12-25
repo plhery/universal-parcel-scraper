@@ -36,7 +36,8 @@
     "eta",
     "weight",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://vas.brt.it/vas/sped_det_new.htm?brtCode={trackingNumber}&lang=en",
@@ -63,13 +64,17 @@
       "sender",
       "recipient",
       "parcel_count",
-      "volume"
+      "volume",
+      "delivery_note",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "delivery_note",
+      "signatory"
     ],
     "discarded": [
       "merchant_reference",

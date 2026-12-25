@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://public-tracking.cargo-partner.com/",
@@ -43,12 +44,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [
       "customer_reference",
       "origin_country",
-      "destination_country",
       "progress_rail",
       "service_name"
     ],

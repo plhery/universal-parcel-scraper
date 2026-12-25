@@ -27,7 +27,9 @@
     "history",
     "location",
     "eta",
-    "pickup_point"
+    "pickup_point",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.icscourier.ca/online-services/parcel-tracking.aspx?trackNums={trackingNumber}",
@@ -55,12 +57,12 @@
       "eta",
       "pickup_point",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "recipient_name"
     ],
     "discarded": [
       "office_opening_hours",
       "coordinates",
-      "recipient_name",
       "sender_details",
       "signature_images"
     ],

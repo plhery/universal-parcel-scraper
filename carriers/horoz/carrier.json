@@ -27,7 +27,8 @@
     "browser": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://app3.horoz.com.tr/wsKurumsal/_genel/frmAtfDetay.aspx?Ptn={trackingNumber}",
@@ -57,7 +58,8 @@
       "history",
       "location",
       "eta",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "delivered_at",
@@ -66,7 +68,6 @@
       "sender_name",
       "recipient_name",
       "origin",
-      "recipient_address",
       "parcel_count",
       "volume",
       "order_contents",

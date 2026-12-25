@@ -29,7 +29,11 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "sender_name",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://owtrack.dtw.com.cn/",

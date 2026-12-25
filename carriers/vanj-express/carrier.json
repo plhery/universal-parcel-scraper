@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "http://vanjexpress.ytdns.net/member/ViewTracking.aspx?no={trackingNumber}",

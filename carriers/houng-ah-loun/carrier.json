@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "pickup_point",
+    "weight"
   ],
   "portal": {
     "url": "https://halexpress.la/parcel/{trackingNumber}",
@@ -55,14 +57,17 @@
       "recipient_name",
       "recipient_contact",
       "staff_details",
-      "office_contact_details"
+      "office_contact_details",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "recipient_name"
+      "recipient_name",
+      "pickup_point",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
@@ -70,7 +75,6 @@
       "destination",
       "departure_date",
       "item_category",
-      "weight",
       "dimensions",
       "parcel_count",
       "payment_details",

@@ -31,7 +31,8 @@
     }
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by"
   ],
   "portal": {
     "url": "https://caebfs.netcourier.net/online/tracking/trackinginfo/{trackingNumber}",

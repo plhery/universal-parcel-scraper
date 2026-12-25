@@ -55,7 +55,8 @@
       "signatory",
       "item_category",
       "payment_details",
-      "awb_date"
+      "awb_date",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -67,7 +68,8 @@
       "recipient_name",
       "destination",
       "postcodes",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "item_category",

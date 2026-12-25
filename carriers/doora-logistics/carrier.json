@@ -28,7 +28,12 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "receiver_name",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://lms.doora.co.kr/script/users/tracking.php?mode=search&search_no={trackingNumber}",

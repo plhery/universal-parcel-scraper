@@ -42,7 +42,8 @@
       "location",
       "scan_times",
       "signatory",
-      "recipient_id"
+      "recipient_id",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -50,7 +51,8 @@
       "location",
       "scan_times",
       "destination_country",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "recipient_id"

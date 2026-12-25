@@ -25,7 +25,11 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "destination_country",
+    "receiver_name",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.oocl.com/eng/ourservices/eservices/cargotracking/Pages/cargotracking.aspx",
@@ -41,7 +45,9 @@
       "eta",
       "weight",
       "customs_status",
-      "destination_country"
+      "destination_country",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",

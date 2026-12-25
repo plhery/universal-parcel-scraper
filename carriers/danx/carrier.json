@@ -32,7 +32,12 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "url": "https://login.danx.com/",
@@ -50,7 +55,10 @@
       "weight",
       "volume",
       "remarks",
-      "customer_reference"
+      "customer_reference",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -60,7 +68,10 @@
       "sender",
       "receiver",
       "signatory",
-      "weight"
+      "weight",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "volume",

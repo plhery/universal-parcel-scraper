@@ -32,7 +32,9 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://pcpexpress.com/lacak_detailv2.php?awb={trackingNumber}",
@@ -51,7 +53,9 @@
       "signatory",
       "driver_name",
       "delivered_at",
-      "recipient_address"
+      "recipient_address",
+      "driver_phone",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -62,13 +66,14 @@
       "failed_delivery_reason",
       "recipient_name",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
       "origin",
       "destination",
-      "sender_name",
-      "driver_name",
       "delivered_at"
     ],
     "unavailable": [

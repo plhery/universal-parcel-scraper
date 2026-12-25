@@ -45,13 +45,15 @@
       "map",
       "cargo_details",
       "related_tracking_numbers",
-      "weight"
+      "weight",
+      "dimensions"
     ],
     "scraped": [
       "status",
       "history",
       "expected_delivery",
-      "weight"
+      "weight",
+      "dimensions"
     ],
     "discarded": [
       "origin",

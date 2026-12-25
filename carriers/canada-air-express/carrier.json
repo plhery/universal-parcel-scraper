@@ -28,7 +28,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "dimensions"
   ],
   "portal": {
     "url": "https://main.air-gtc.cn/WaybillInfo.aspx?KeyWord={trackingNumber}",

@@ -53,7 +53,8 @@
       "parcel_count",
       "volume",
       "customer_reference",
-      "booking_details"
+      "booking_details",
+      "recipient_address"
     ],
     "scraped": [
       "status",

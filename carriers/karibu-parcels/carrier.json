@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://pudo.express/#tracking",
@@ -37,14 +38,16 @@
       "location",
       "origin",
       "destination",
-      "phone"
+      "phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "location",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

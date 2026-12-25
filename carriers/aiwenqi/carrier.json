@@ -39,12 +39,14 @@
       "history",
       "service_name",
       "origin",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "service_name",

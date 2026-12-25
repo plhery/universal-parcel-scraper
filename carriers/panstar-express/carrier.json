@@ -31,7 +31,11 @@
     "location",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "courier_name",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.panstar.co.kr/business/express/tracking",
@@ -50,7 +54,10 @@
       "pieces",
       "flight",
       "order_reference",
-      "remarks"
+      "remarks",
+      "driver_name",
+      "driver_phone",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -58,12 +65,15 @@
       "location",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "driver_name",
+      "driver_phone",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "origin",
-      "sender_name",
-      "recipient_name",
       "weight",
       "pieces",
       "flight",

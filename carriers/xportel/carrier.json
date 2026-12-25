@@ -43,7 +43,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "progress_rail",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -53,7 +54,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "destination",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

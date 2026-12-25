@@ -31,7 +31,10 @@
     "destination_country",
     "service_name",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "dimensions",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.justship.sg/tracking?trackingNumber={trackingNumber}",
@@ -47,7 +50,10 @@
       "destination_country",
       "service_name",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "dimensions",
+      "recipient_address",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -57,7 +63,10 @@
       "destination_country",
       "service_name",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "dimensions",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "destination"

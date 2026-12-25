@@ -34,12 +34,14 @@
     "shows": [
       "status",
       "history",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

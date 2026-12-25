@@ -29,7 +29,12 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "courier_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "searchUrl": "http://wx.gdqwwl.com:8080/XBM_RootDir/TPL_Base/FORM_99_5.bsp",

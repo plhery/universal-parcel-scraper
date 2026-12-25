@@ -44,14 +44,16 @@
     "shows": [
       "status",
       "history",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

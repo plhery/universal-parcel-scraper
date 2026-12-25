@@ -52,7 +52,9 @@
       "weight",
       "origin",
       "destination",
-      "postcodes"
+      "postcodes",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,9 @@
       "eta",
       "weight",
       "destination",
-      "postcodes"
+      "postcodes",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference",

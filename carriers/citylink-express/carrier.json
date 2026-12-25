@@ -34,7 +34,9 @@
     "provider_code",
     "location",
     "delivered_at",
-    "weight"
+    "weight",
+    "courier_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.citylinkexpress.com/tracking-result/?track0={trackingNumber}",
@@ -54,7 +56,8 @@
       "related_tracking_numbers",
       "driver_name",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -62,7 +65,10 @@
       "location",
       "provider_code",
       "delivered_at",
-      "weight"
+      "weight",
+      "driver_name",
+      "driver_phone",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
@@ -72,8 +78,6 @@
       "item_category",
       "parcel_count",
       "related_tracking_numbers",
-      "driver_name",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

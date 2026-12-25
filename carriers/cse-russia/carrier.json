@@ -35,7 +35,9 @@
     "eta",
     "weight",
     "pickup_point",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "courier_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.cse.ru/mow/track/?numbers={trackingNumber}",
@@ -58,7 +60,9 @@
       "courier_name",
       "progress_rail",
       "canonical_tracking_number",
-      "return_number"
+      "return_number",
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -67,7 +71,10 @@
       "eta",
       "weight",
       "pickup_point",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "courier_name",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
       "item_category",
@@ -76,7 +83,6 @@
       "departure_date",
       "office_contact_details",
       "office_opening_hours",
-      "courier_name",
       "progress_rail",
       "return_number"
     ],

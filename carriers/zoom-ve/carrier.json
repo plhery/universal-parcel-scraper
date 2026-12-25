@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://zoom.red/tracking-de-envios-personas/?nro-guia={trackingNumber}&tipo-consulta=1",

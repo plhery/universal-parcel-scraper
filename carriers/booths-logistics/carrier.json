@@ -28,7 +28,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name",
+    "weight"
   ],
   "portal": {
     "url": "https://www.booths.co.nz/services/tracking/results/?reference={trackingNumber}",
@@ -45,7 +48,9 @@
       "eta",
       "weight",
       "volume",
-      "map"
+      "map",
+      "recipient_address",
+      "recipient_name"
     ],
     "scraped": [
       "status",
@@ -53,7 +58,9 @@
       "history",
       "location",
       "destination",
-      "weight"
+      "weight",
+      "recipient_address",
+      "recipient_name"
     ],
     "discarded": [
       "origin",

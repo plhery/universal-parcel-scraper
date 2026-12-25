@@ -34,7 +34,10 @@
     "location",
     "delivered_at",
     "offset_timestamps",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://mypost.mn/",

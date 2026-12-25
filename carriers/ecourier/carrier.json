@@ -34,7 +34,9 @@
     "offset_timestamps",
     "delivered_at",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://ecourier.com.bd/tracking?tracking_no={trackingNumber}",
@@ -55,7 +57,8 @@
       "recipient_address",
       "staff_details",
       "driver_name",
-      "contact_details"
+      "contact_details",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -67,7 +70,8 @@
       "recipient_name",
       "recipient_address",
       "sender_name",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "awb_date",

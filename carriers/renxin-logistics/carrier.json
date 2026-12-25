@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "http://shrx56.ytdns.net/member/ViewTracking.aspx?no={trackingNumber}",

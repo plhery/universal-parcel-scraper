@@ -35,7 +35,8 @@
     "destination_country",
     "canonical_tracking_number",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.nextsls.com/trace?app=686f63bc81cc2241b447ab39&numbers={trackingNumber}",
@@ -54,7 +55,8 @@
       "signatory",
       "driver_name",
       "driver_phone",
-      "pickup_point"
+      "pickup_point",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -68,7 +70,8 @@
       "signatory",
       "driver_name",
       "driver_phone",
-      "pickup_point"
+      "pickup_point",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference"

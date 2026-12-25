@@ -22,7 +22,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://21express.co.id/track",
@@ -38,7 +42,8 @@
       "sender_name",
       "recipient_name",
       "signatory",
-      "driver_name"
+      "driver_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -48,7 +53,8 @@
       "sender_name",
       "recipient_name",
       "destination",
-      "driver_name"
+      "driver_name",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

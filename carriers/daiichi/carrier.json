@@ -29,7 +29,8 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_partner"
   ],
   "portal": {
     "searchUrl": "https://www.daiichi-kamotsu.co.jp/chase/contact_num/",

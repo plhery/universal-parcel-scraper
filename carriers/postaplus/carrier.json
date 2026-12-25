@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.postaplus.com/?trackid={trackingNumber}&trackby=awb",

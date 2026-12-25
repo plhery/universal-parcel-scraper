@@ -33,7 +33,8 @@
     "location",
     "offset_timestamps",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "weight"
   ],
   "portal": {
     "url": "https://www.iagcargo.com/en/track-landing/",

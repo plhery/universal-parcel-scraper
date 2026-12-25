@@ -28,7 +28,12 @@
     "dateOnlyScans": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "url": "https://www.hubdelivery.com/HubDelivery/PackageTracking.html?search={trackingNumber}",
@@ -47,18 +52,22 @@
       "proof_of_delivery",
       "signature",
       "references",
-      "remarks"
+      "remarks",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "scheduled_delivery"
+      "scheduled_delivery",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory",
+      "weight"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
       "addresses",
-      "weight",
       "pieces",
       "proof_of_delivery",
       "signature",

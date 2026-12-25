@@ -33,7 +33,8 @@
     "signed_by",
     "destination_country",
     "pickup_point",
-    "pickup_deadline"
+    "pickup_deadline",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.ctt.pt/feapl_2/app/open/objectSearch/objectSearch.jspx?objects={trackingNumber}",

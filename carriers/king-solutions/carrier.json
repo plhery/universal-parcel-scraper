@@ -23,7 +23,10 @@
   },
   "capabilities": [
     "history",
-    "delivered_at"
+    "delivered_at",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://kingsolutionsglobal.com/track/?pros={trackingNumber}",
@@ -35,7 +38,8 @@
       "history",
       "sender_name",
       "delivery_tracking_number",
-      "eta"
+      "eta",
+      "delivery_partner"
     ],
     "scraped": [
       "status",
@@ -43,7 +47,8 @@
       "delivered_at",
       "sender_name",
       "delivery_tracking_number",
-      "eta"
+      "eta",
+      "delivery_partner"
     ],
     "discarded": [],
     "unavailable": []

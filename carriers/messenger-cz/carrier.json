@@ -30,7 +30,11 @@
     "eta_window",
     "service_name",
     "pickup_point",
-    "pickup_deadline"
+    "pickup_deadline",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tracking.messenger.cz/{trackingNumber}",
@@ -57,7 +61,8 @@
       "size_class",
       "payment_details",
       "coordinates",
-      "delivery_options"
+      "delivery_options",
+      "signatory"
     ],
     "scraped": [
       "status",

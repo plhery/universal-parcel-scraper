@@ -49,7 +49,8 @@
       "delivered_at",
       "offset_timestamps",
       "proof_of_delivery",
-      "delivery_photo"
+      "delivery_photo",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -59,7 +60,8 @@
       "dimensions",
       "delivered_at",
       "offset_timestamps",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

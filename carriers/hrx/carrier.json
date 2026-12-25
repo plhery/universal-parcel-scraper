@@ -41,7 +41,8 @@
     "delivered_at",
     "destination_country",
     "offset_timestamps",
-    "weight"
+    "weight",
+    "dimensions"
   ],
   "portal": {
     "url": "https://wop.hrx.eu/public/tracking/{trackingNumber}",

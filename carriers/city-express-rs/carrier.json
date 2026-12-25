@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.cityexpress.rs/pracenje-posiljke",
@@ -46,7 +48,8 @@
       "customer_reference",
       "parcel_count",
       "departure_date",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +57,8 @@
       "location",
       "destination",
       "postcodes",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

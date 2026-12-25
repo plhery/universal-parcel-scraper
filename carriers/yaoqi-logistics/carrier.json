@@ -43,7 +43,8 @@
       "pieces",
       "office_contact_details",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -52,7 +53,8 @@
       "provider_code",
       "driver_name",
       "driver_phone",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
@@ -67,8 +69,7 @@
       "proof_of_delivery",
       "signatory",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [],

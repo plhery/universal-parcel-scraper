@@ -50,7 +50,8 @@
       "payment_details",
       "recipient_name",
       "sender_name",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -61,7 +62,8 @@
       "signatory",
       "recipient_name",
       "destination",
-      "sender_name"
+      "sender_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

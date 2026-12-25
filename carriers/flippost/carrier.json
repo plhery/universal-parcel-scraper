@@ -33,7 +33,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "signed_by"
   ],
   "portal": {
     "url": "https://flippost.com/instruments/online/?number={trackingNumber}",

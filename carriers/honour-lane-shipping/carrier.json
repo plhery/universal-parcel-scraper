@@ -45,7 +45,9 @@
       "weight",
       "future_milestones",
       "recipient_name",
-      "destination"
+      "destination",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +56,9 @@
       "eta",
       "future_milestones",
       "recipient_name",
-      "destination"
+      "destination",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "vessel",

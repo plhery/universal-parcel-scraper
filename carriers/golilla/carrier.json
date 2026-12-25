@@ -28,7 +28,9 @@
     "location",
     "delivered_at",
     "eta",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://my.golilla.it/segui?ldv={trackingNumber}",

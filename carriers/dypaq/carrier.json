@@ -27,7 +27,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.dypaq.com/",

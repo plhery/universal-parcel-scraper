@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "http://slkd56.ytdns.net:5656/member/ViewTracking.aspx?no={trackingNumber}",

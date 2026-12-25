@@ -36,7 +36,9 @@
     "history",
     "location",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "http://43.247.68.241:8028/queryEn.aspx",

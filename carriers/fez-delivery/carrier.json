@@ -42,7 +42,8 @@
     "shows": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_address"
     ],
     "scraped": [
       "status",

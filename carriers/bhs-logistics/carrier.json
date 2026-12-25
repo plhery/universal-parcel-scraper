@@ -26,7 +26,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "provider_code"
+    "provider_code",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://bhslogistics.dk/track-and-trace/",

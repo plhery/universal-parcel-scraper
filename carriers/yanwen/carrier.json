@@ -47,7 +47,8 @@
       "delivery_pin",
       "destination_country",
       "delivery_tracking_number",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -57,7 +58,8 @@
       "postcodes",
       "destination_country",
       "delivery_tracking_number",
-      "delivery_pin"
+      "delivery_pin",
+      "delivery_note"
     ],
     "discarded": [
       "order_references",

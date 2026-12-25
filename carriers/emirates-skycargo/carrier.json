@@ -29,7 +29,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://eskycargo.emirates.com/app/offerandorder/#/home/find-offer",

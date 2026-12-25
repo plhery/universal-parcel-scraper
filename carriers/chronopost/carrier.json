@@ -55,7 +55,8 @@
       "recipient_address",
       "delivery_tracking_number",
       "destination_country",
-      "piece_count"
+      "piece_count",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -67,7 +68,8 @@
       "delivery_instructions",
       "recipient_address",
       "delivery_tracking_number",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "discarded": [
       "piece_count"

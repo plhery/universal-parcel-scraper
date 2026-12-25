@@ -39,7 +39,8 @@
     "sender_name",
     "service_name",
     "weight",
-    "dimensions"
+    "dimensions",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.fedex.com/fedextrack/?trknbr={trackingNumber}",
@@ -61,7 +62,8 @@
       "sender_name",
       "service_name",
       "weight",
-      "dimensions"
+      "dimensions",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -79,7 +81,8 @@
       "sender_name",
       "service_name",
       "weight",
-      "dimensions"
+      "dimensions",
+      "delivery_note"
     ],
     "discarded": [
       "shipper contact details",

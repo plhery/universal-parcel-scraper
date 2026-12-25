@@ -33,7 +33,8 @@
     "history",
     "location",
     "weight",
-    "provider_code"
+    "provider_code",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.etihadcargo.com/en/e-services/shipment-tracking?awb={trackingNumber}",
@@ -50,7 +51,8 @@
       "origin",
       "destination",
       "parcel_count",
-      "contents"
+      "contents",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -59,7 +61,8 @@
       "coordinates",
       "provider_code",
       "flight_schedule",
-      "weight"
+      "weight",
+      "service_name"
     ],
     "discarded": [
       "origin",

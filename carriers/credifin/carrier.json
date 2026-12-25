@@ -27,7 +27,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://credifin.com.ar/seguimiento/{trackingNumber}",
@@ -50,7 +54,8 @@
       "office_contact_details",
       "office_opening_hours",
       "proof_of_delivery",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -61,7 +66,8 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "canonical_tracking_number",

@@ -25,7 +25,9 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.flipxp.com/track",
@@ -36,17 +38,19 @@
       "history",
       "scan_times",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
-      "provider_code"
+      "provider_code",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "recipient_name",
-      "recipient_address",
       "sender_address",
       "contents"
     ],

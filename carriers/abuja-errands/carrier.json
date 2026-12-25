@@ -44,7 +44,8 @@
       "eta",
       "delivered_at",
       "remarks",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -53,7 +54,8 @@
       "provider_code",
       "eta",
       "delivered_at",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

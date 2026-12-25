@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "sender_name"
   ],
   "portal": {
     "url": "https://track.mylabaih.com/track/?cn={trackingNumber}",

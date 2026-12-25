@@ -25,7 +25,9 @@
     }
   },
   "capabilities": [
-    "eta"
+    "eta",
+    "pickup_point",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.cchezvous.fr/suivi-colis/{trackingNumber}",
@@ -46,17 +48,19 @@
       "recipient_name",
       "recipient_address",
       "recipient_contact",
-      "order_contents"
+      "order_contents",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "eta",
       "eta_window",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "pickup_point",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "recipient_contact",
       "order_contents"
     ],

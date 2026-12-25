@@ -49,14 +49,18 @@
       "scan_times",
       "origin",
       "destination",
-      "signatory"
+      "signatory",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "destination",
-      "signatory"
+      "signatory",
+      "delivery_note",
+      "recipient_address"
     ],
     "discarded": [
       "origin"

@@ -58,7 +58,8 @@
       "remarks",
       "signatory",
       "signature",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -69,7 +70,8 @@
       "signatory",
       "postcodes",
       "sender_name",
-      "remarks"
+      "remarks",
+      "delivery_note"
     ],
     "discarded": [
       "parcel_count",

@@ -35,7 +35,9 @@
     "location",
     "provider_code",
     "delivered_at",
-    "eta_window"
+    "eta_window",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.islandwide.com/tracking?TrackingNumber={trackingNumber}",
@@ -61,13 +63,13 @@
       "history",
       "location",
       "eta_window",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
-      "recipient_address",
       "sender_address",
-      "signatory",
       "signature",
       "coordinates",
       "related_tracking_numbers"

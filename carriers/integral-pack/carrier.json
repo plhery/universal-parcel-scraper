@@ -31,7 +31,9 @@
     "history",
     "location",
     "pickup_point",
-    "weight"
+    "weight",
+    "dimensions",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.integralpack.com.ar/seguimiento?codigo={trackingNumber}",

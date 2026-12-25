@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name"
   ],
   "portal": {
     "canaryUrl": "https://trackship.com/shipping-provider/bgy/",

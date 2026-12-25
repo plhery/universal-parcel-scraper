@@ -23,7 +23,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://daytonaonline.daytonaexpress.com.br/Conhecimento_daytona/Index?txtcto={trackingNumber}",

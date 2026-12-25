@@ -45,7 +45,8 @@
       "location",
       "destination",
       "item_category",
-      "contact_details"
+      "contact_details",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "provider_code",
       "offset_timestamps",
       "coordinates",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "item_category",

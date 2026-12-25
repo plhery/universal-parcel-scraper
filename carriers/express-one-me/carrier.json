@@ -25,7 +25,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://expressone.me/pracenje-posiljke",
@@ -41,7 +43,8 @@
       "postcodes",
       "customer_reference",
       "weight",
-      "sending_date"
+      "sending_date",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -50,7 +53,8 @@
       "scan_times",
       "destination",
       "postcodes",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

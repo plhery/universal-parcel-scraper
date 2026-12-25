@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "location",
-    "sender_name"
+    "sender_name",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://track.dpd.co.uk/?reference={trackingNumber}",

@@ -37,7 +37,8 @@
     "destination_country",
     "canonical_tracking_number",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "courier_name"
   ],
   "portal": {
     "url": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -63,7 +64,9 @@
       "signatory",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -78,7 +81,9 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "parcel_count",

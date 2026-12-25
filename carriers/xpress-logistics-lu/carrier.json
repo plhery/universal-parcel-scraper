@@ -23,7 +23,8 @@
     "history",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://www.xpress-logistics.lu/suivi-colis/",

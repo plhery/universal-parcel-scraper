@@ -47,7 +47,8 @@
       "delivery_tracking_number",
       "delivered_at",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "weight"
     ],
     "scraped": [
       "status",

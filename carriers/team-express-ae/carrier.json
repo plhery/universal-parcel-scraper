@@ -54,7 +54,8 @@
       "signatory",
       "delivered_at",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -66,7 +67,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
@@ -80,8 +82,7 @@
       "offset_timestamps",
       "proof_of_delivery",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [

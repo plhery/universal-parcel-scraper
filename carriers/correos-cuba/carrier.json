@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.correos.cu/rastreador-de-envios/",

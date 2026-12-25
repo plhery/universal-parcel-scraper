@@ -28,7 +28,12 @@
     "location",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address",
+    "sender_name",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "url": "https://my.rangel.com/track/search/{trackingNumber}",
@@ -52,7 +57,10 @@
       "delivery_tracking_number",
       "recipient_name",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "destination_country",
+      "recipient_address",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -60,7 +68,12 @@
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country",
+      "recipient_address",
+      "sender_name",
+      "signatory",
+      "weight"
     ],
     "discarded": [
       "origin",
@@ -68,11 +81,9 @@
       "departure_date",
       "delivered_at",
       "parcel_count",
-      "weight",
       "volume",
       "customer_reference",
       "recipient_name",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": []

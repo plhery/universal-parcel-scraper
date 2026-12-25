@@ -44,13 +44,15 @@
       "history",
       "location",
       "progress_rail",
-      "delivery_comments"
+      "delivery_comments",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivery_comments"
+      "delivery_comments",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail"

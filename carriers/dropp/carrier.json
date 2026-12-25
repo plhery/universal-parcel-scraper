@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name"
   ],
   "portal": {
     "url": "https://api.dropp.is/dropp/track/{trackingNumber}",

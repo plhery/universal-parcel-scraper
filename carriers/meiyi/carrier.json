@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "http://8.129.30.247:9999/track?waybillnumber={trackingNumber}",
@@ -44,13 +45,15 @@
       "customer_reference",
       "parcel_count",
       "postcodes",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "progress_rail",

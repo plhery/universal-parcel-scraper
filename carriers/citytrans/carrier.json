@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "eta",
-    "eta_window"
+    "eta_window",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.citytrans.ch/",

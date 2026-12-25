@@ -27,22 +27,26 @@
     "browser": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "helpUrl": "https://www.lbcexpress.com/contact-support/",
     "canaryUrl": "https://www.lbcexpress.com/track/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "signatory"
     ],
-    "discarded": [
-      "recipient_name"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "delivered_at",

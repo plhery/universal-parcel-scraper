@@ -27,7 +27,10 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "receiver_address",
+    "receiver_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://purolator.ts2000.net/Login/QuickTrack/?iframe=1&SearchOn=Multi&SearchFor={trackingNumber}",
@@ -45,7 +48,8 @@
       "parcel_count",
       "weight",
       "proof_of_delivery",
-      "service_name"
+      "service_name",
+      "recipient_name"
     ],
     "scraped": [
       "status",
@@ -56,7 +60,8 @@
       "signatory",
       "service_name",
       "receiver",
-      "receiver_address"
+      "receiver_address",
+      "recipient_name"
     ],
     "discarded": [
       "parcel_count",

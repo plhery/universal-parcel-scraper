@@ -28,7 +28,12 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "receiver_name",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://web.efs.asia/script/users/tracking.php?search_no={trackingNumber}&mode=search&lang=",

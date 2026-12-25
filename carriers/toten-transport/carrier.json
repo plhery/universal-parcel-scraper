@@ -39,14 +39,16 @@
       "scan_times",
       "origin",
       "destination",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "destination",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "discarded": [
       "origin"

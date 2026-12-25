@@ -43,7 +43,9 @@
       "related_tracking_numbers",
       "customer_reference",
       "parcel_count",
-      "postcodes"
+      "postcodes",
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -51,7 +53,9 @@
       "location",
       "destination_country",
       "related_tracking_numbers",
-      "postcodes"
+      "postcodes",
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference",

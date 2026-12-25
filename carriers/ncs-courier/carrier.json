@@ -27,7 +27,9 @@
     "dateOnlyScans": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://ncskurir.com/ncskurir/track?awb={trackingNumber}",
@@ -49,13 +51,13 @@
       "status",
       "history",
       "location",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
       "recipient_name",
-      "signatory",
       "customer_reference"
     ],
     "unavailable": [

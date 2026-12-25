@@ -29,7 +29,9 @@
   "capabilities": [
     "history",
     "provider_code",
-    "eta"
+    "eta",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.tzg-infocenter.com/easytrack/",
@@ -59,17 +61,17 @@
       "history",
       "scan_times",
       "provider_code",
-      "eta"
+      "eta",
+      "signatory",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
       "customer_reference",
-      "weight",
       "volume",
       "parcel_count",
       "vehicle",
       "office_contact_details",
-      "signatory",
       "coordinates",
       "proof_of_delivery",
       "parcel_scans",

@@ -29,7 +29,8 @@
     "provider_code",
     "delivered_at",
     "destination_country",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.emiratescx.com/en/tracking-details?awb_number={trackingNumber}",
@@ -46,14 +47,16 @@
       "progress_rail",
       "parcel_count",
       "proof_of_delivery",
-      "delivery_options"
+      "delivery_options",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address"
     ],
     "discarded": [
       "eta",
@@ -68,7 +71,6 @@
       "service_name",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "signatory"
     ]
   },

@@ -41,7 +41,8 @@
       "weight",
       "destination",
       "postcodes",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -49,7 +50,8 @@
       "location",
       "destination",
       "postcodes",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "weight"

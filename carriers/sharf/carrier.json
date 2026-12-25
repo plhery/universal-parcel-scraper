@@ -45,7 +45,8 @@
       "origin",
       "destination",
       "pickup_point",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "sender_name",
       "recipient_name",
       "destination",
-      "pickup_point"
+      "pickup_point",
+      "recipient_address"
     ],
     "discarded": [
       "eta",

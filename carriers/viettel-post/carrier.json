@@ -32,7 +32,10 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "courier_name",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://viettelpost.com.vn/tra-cuu-hanh-trinh-don/",
@@ -41,17 +44,24 @@
     "shows": [
       "status",
       "history",
-      "service_name"
+      "service_name",
+      "driver_name",
+      "driver_phone",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "service_name"
+      "service_name",
+      "driver_name",
+      "driver_phone",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "recipient_name",
       "recipient_address",
       "phone_numbers",
       "postcodes",

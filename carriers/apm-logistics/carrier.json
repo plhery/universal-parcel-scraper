@@ -26,7 +26,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "url": "https://apmlogistics.id/cek-resi?resi={trackingNumber}",
@@ -47,13 +50,17 @@
       "sender_name",
       "recipient_name",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address",
+      "signatory",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
@@ -61,11 +68,9 @@
       "destination",
       "departure_date",
       "parcel_count",
-      "weight",
       "customer_reference",
       "sender_name",
-      "recipient_name",
-      "signatory"
+      "recipient_name"
     ],
     "unavailable": [
       "eta",

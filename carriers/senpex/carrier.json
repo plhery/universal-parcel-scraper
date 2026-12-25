@@ -26,7 +26,11 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://web.senpex.com/t2/{trackingNumber}",
@@ -63,16 +67,16 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "driver_name",
       "driver_phone",
-      "sender_name",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
+    ],
+    "discarded": [
       "sender_address",
       "sender_contact",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
       "delivery_photo",
       "order_contents",

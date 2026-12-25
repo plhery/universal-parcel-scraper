@@ -51,7 +51,9 @@
       "service",
       "ship_date",
       "partner_tracking_number",
-      "receiver"
+      "receiver",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,9 @@
       "weight",
       "service",
       "destination_town",
-      "receiver"
+      "receiver",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "ship_date",

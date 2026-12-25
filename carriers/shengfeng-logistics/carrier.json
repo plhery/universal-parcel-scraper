@@ -27,7 +27,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://www.sfwl.com.cn/",
@@ -38,7 +40,8 @@
       "staff_details",
       "office_contact_details",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -46,7 +49,8 @@
       "location",
       "provider_code",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "staff_details",

@@ -32,7 +32,8 @@
     "location",
     "delivered_at",
     "pickup_point",
-    "service_name"
+    "service_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://bussgods.se/spara-paket/#{trackingNumber}",
@@ -46,7 +47,8 @@
       "pickup_point",
       "service_name",
       "parcel_count",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -55,7 +57,8 @@
       "location",
       "delivered_at",
       "pickup_point",
-      "service_name"
+      "service_name",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",
@@ -67,7 +70,6 @@
       "weight",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "delivery_tracking_number"
     ]
   },

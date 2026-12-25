@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.chicexpressglobal.com/tracking/?s={trackingNumber}",

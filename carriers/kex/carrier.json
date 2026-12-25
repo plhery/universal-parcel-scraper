@@ -35,7 +35,9 @@
     "provider_code",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://th.kex-express.com/en/track/?track={trackingNumber}",
@@ -58,7 +60,8 @@
       "contact_details",
       "signature",
       "proof_of_delivery",
-      "recipient_address"
+      "recipient_address",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -71,7 +74,8 @@
       "recipient_name",
       "recipient_address",
       "sender_name",
-      "courier_name"
+      "courier_name",
+      "driver_phone"
     ],
     "discarded": [
       "progress_rail",

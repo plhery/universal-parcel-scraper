@@ -25,7 +25,9 @@
   },
   "capabilities": [
     "history",
-    "destination_country"
+    "destination_country",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://track.lexship.biz/?tracking={trackingNumber}",
@@ -38,18 +40,20 @@
       "scan_times",
       "origin",
       "destination",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "recipient_address",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "recipient_name"
+      "destination"
     ],
     "unavailable": [
       "location",

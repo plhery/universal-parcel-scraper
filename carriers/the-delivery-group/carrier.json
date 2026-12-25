@@ -39,7 +39,9 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://tracking.dockethub.com/shipment/{trackingNumber}?style=TDG",

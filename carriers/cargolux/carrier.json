@@ -33,7 +33,9 @@
     "location",
     "offset_timestamps",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.cargolux.com/track-and-trace/",
@@ -51,7 +53,8 @@
       "weight",
       "volume",
       "order_contents",
-      "future_milestones"
+      "future_milestones",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -59,13 +62,14 @@
       "location",
       "offset_timestamps",
       "flight",
-      "future_milestones"
+      "future_milestones",
+      "service_name",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "volume",
       "order_contents"
     ],

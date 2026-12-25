@@ -29,7 +29,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "pickup_point",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.dellin.ru/tracker/orders/{trackingNumber}/",
@@ -42,12 +44,16 @@
       "location",
       "eta",
       "origin",
-      "destination"
+      "destination",
+      "pickup_point",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "pickup_point",
+      "recipient_address"
     ],
     "discarded": [
       "eta",

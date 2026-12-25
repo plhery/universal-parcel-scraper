@@ -25,7 +25,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://atc.express/search/{trackingNumber}",
@@ -39,18 +42,22 @@
       "order_reference",
       "order_contents",
       "recipient_address",
-      "payment_details"
+      "payment_details",
+      "sender_name",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "recipient_address",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
       "order_reference",
       "order_contents",
-      "recipient_address",
       "payment_details"
     ],
     "unavailable": []

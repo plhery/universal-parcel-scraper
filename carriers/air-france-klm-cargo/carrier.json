@@ -40,7 +40,8 @@
     "location",
     "eta",
     "weight",
-    "provider_code"
+    "provider_code",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.afklcargo.com/mycargo/shipment/detail/{trackingNumber}",

@@ -30,7 +30,9 @@
   "capabilities": [
     "history",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking.fleetexpress.ca/tracking/en/{trackingNumber}",

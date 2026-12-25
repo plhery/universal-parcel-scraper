@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://moc.gov.kw/en/shipment-tracking",

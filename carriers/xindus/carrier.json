@@ -49,7 +49,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -58,7 +59,8 @@
       "delivery_tracking_number",
       "eta",
       "destination_country",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
@@ -69,7 +71,6 @@
     "unavailable": [
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "weight",
       "proof_of_delivery"
     ]

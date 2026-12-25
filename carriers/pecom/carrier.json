@@ -37,7 +37,9 @@
     "location",
     "eta",
     "weight",
-    "pickup_point"
+    "pickup_point",
+    "dimensions",
+    "sender_name"
   ],
   "portal": {
     "url": "https://pecom.ru/services-are/order-status/?code={trackingNumber}",
@@ -58,7 +60,9 @@
       "office_opening_hours",
       "origin",
       "payment_details",
-      "recipient_name"
+      "recipient_name",
+      "dimensions",
+      "sender_name"
     ],
     "scraped": [
       "status",

@@ -33,7 +33,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name"
   ],
   "portal": {
     "canaryUrl": "https://makati-express.com/tracking/",

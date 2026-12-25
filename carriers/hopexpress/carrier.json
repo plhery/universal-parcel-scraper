@@ -24,7 +24,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://www.hopexpress.rs/pracenje-posiljaka",

@@ -32,7 +32,8 @@
     "history",
     "location",
     "receiver_name",
-    "signed_by"
+    "signed_by",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.chunil.co.kr/HTrace/HTrace.jsp?transNo={trackingNumber}",

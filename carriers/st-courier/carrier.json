@@ -46,14 +46,16 @@
       "service_name",
       "parcel_count",
       "awb_date",
-      "recipient_name"
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivered_at",
-      "recipient_name"
+      "recipient_name",
+      "signatory"
     ],
     "discarded": [
       "origin",

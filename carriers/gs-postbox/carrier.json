@@ -40,7 +40,8 @@
     "delivered_at",
     "pickup_point",
     "service_name",
-    "delivery_partner"
+    "delivery_partner",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.cvsnet.co.kr/invoice/tracking.do?invoice_no={trackingNumber}",

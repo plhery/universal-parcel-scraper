@@ -26,7 +26,10 @@
   "capabilities": [
     "history",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking.veloces.app/tracking-client/{trackingNumber}",

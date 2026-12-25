@@ -29,7 +29,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://madhurcouriers.in/CNoteTracking",

@@ -48,7 +48,8 @@
       "eta",
       "delivery_tracking_number",
       "destination_country",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -60,7 +61,8 @@
       "pickup_point",
       "eta",
       "delivery_tracking_number",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "discarded": [
       "order_references",

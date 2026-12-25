@@ -26,7 +26,14 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "dimensions",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "service_name",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.swacargo.com/swacargo_com_ui/manage/tracking",
@@ -47,7 +54,8 @@
       "sender_address",
       "recipient_name",
       "recipient_address",
-      "signature"
+      "signature",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -59,7 +67,8 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "signature"
+      "signature",
+      "signatory"
     ],
     "discarded": [
       "origin",

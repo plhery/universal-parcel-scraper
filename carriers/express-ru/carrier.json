@@ -44,13 +44,17 @@
       "remarks",
       "driver_name",
       "origin",
-      "destination"
+      "destination",
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "driver_name",
-      "destination"
+      "destination",
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
       "remarks",

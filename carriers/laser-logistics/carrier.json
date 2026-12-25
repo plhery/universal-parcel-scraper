@@ -26,7 +26,8 @@
     "delivered_at",
     "weight",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.laserlogistics.co.za/parcel-tracking/?waybillnumber={trackingNumber}",
@@ -43,7 +44,8 @@
       "service_name",
       "customer_reference",
       "origin",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -52,7 +54,8 @@
       "weight",
       "service_name",
       "destination_country",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "depot_code",

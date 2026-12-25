@@ -29,7 +29,9 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/?_&trace_ids={trackingNumber}",
@@ -52,18 +54,22 @@
       "eta",
       "origin",
       "destination",
-      "signatory"
+      "signatory",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "signatory"
+      "destination"
     ],
     "unavailable": [
       "offset_timestamps",

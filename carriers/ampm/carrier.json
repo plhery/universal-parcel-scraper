@@ -30,7 +30,12 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "service_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://grupoampm.com/rastreador/?tracking-id={trackingNumber}",
@@ -53,7 +58,8 @@
       "signatory",
       "delivered_at",
       "recipient_id",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -65,7 +71,8 @@
       "recipient_name",
       "destination",
       "service_name",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
@@ -79,8 +86,7 @@
       "offset_timestamps",
       "weight",
       "pickup_point",
-      "delivery_partner",
-      "recipient_address"
+      "delivery_partner"
     ]
   },
   "links": [

@@ -25,7 +25,10 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://ghapex.com/public-tracking",

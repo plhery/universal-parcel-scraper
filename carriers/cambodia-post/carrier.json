@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.cambodiapost.com.kh/tracking/search?search={trackingNumber}",

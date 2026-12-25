@@ -47,7 +47,8 @@
       "order_reference",
       "weight",
       "cod_amount",
-      "remarks"
+      "remarks",
+      "sender_name"
     ],
     "scraped": [
       "status",

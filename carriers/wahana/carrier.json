@@ -46,7 +46,8 @@
       "phone_numbers",
       "signatory",
       "driver_name",
-      "item_category"
+      "item_category",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "signatory",
       "recipient_name",
       "destination",
-      "driver_name"
+      "driver_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

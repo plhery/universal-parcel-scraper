@@ -29,7 +29,9 @@
     "location",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://tracking.myib.com/?trackingnumber={trackingNumber}",
@@ -45,7 +47,8 @@
       "related_tracking_numbers",
       "delivery_comments",
       "contact_details",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivery_partner"
     ],
     "scraped": [
       "status",
@@ -53,7 +56,8 @@
       "location",
       "eta",
       "delivered_at",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivery_partner"
     ],
     "discarded": [
       "related_tracking_numbers",

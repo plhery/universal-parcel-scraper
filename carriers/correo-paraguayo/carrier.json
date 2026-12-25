@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://apps.correoparaguayo.gov.py:444/seguimiento.html",

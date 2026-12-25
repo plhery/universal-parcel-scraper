@@ -34,7 +34,8 @@
     "location",
     "provider_code",
     "delivered_at",
-    "weight"
+    "weight",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.geis-group.cz/cs/detail-zasilky?packNumber={trackingNumber}",

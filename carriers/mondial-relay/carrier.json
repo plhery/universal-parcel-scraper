@@ -61,7 +61,8 @@
     "pickup_point",
     "pickup_deadline",
     "delivered_at",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition={trackingNumber}",

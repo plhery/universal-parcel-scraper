@@ -33,7 +33,11 @@
     "provider_code",
     "offset_timestamps",
     "eta_window",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.collicare.no/track-and-trace#/s/{trackingNumber}",
@@ -60,7 +64,8 @@
       "proof_of_delivery",
       "coordinates",
       "remarks",
-      "documents"
+      "documents",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -68,17 +73,18 @@
       "scan_times",
       "offset_timestamps",
       "parcel_scans",
-      "weight"
+      "weight",
+      "delivery_note",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",
       "volume",
       "customer_reference",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
-      "signatory",
       "signature_image",
       "delivery_photo",
       "proof_of_delivery",

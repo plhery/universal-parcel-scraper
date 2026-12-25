@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://panel.bovo.com.tr/kargo-takip?tracking_number={trackingNumber}",

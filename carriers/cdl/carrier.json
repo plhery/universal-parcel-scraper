@@ -29,7 +29,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://apps.cdldelivers.com/Tracking-Page/track?id={trackingNumber}",
@@ -56,12 +58,17 @@
       "coordinates",
       "recipient_address",
       "delivery_instructions",
-      "contact_details"
+      "contact_details",
+      "delivery_note",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
@@ -72,7 +79,6 @@
       "delivery_detail",
       "proof_of_delivery",
       "coordinates",
-      "recipient_address",
       "delivery_instructions",
       "contact_details"
     ],

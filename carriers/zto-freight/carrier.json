@@ -30,7 +30,10 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "courier_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.zto56.com/billsearch.html",
@@ -45,21 +48,25 @@
       "office_contact_details",
       "driver_name",
       "signatory",
-      "remarks"
+      "remarks",
+      "driver_phone",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "eta"
+      "eta",
+      "driver_name",
+      "driver_phone",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "destination",
       "office_contact_details",
-      "driver_name",
-      "signatory",
       "remarks"
     ],
     "unavailable": [
@@ -69,7 +76,6 @@
       "offset_timestamps",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "proof_of_delivery"
     ]
   },

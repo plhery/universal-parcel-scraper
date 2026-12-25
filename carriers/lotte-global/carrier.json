@@ -33,7 +33,8 @@
     "provider_code",
     "location",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.lotteglogis.com/home/reservation/tracking/linkView?InvNo={trackingNumber}",

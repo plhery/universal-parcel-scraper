@@ -30,7 +30,13 @@
     "location",
     "provider_code",
     "eta",
-    "eta_window"
+    "eta_window",
+    "destination_country",
+    "dimensions",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://my.schoeni.ch/public/de-ch/track-and-trace/{trackingNumber}",
@@ -46,7 +52,12 @@
       "sender_address",
       "recipient_address",
       "postcodes",
-      "customer_reference"
+      "customer_reference",
+      "destination_country",
+      "dimensions",
+      "recipient_name",
+      "sender_name",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -55,11 +66,16 @@
       "location",
       "provider_code",
       "eta",
-      "eta_window"
+      "eta_window",
+      "destination_country",
+      "dimensions",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
       "sender_address",
-      "recipient_address",
       "postcodes",
       "customer_reference"
     ],

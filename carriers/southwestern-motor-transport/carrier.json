@@ -50,7 +50,8 @@
       "destination",
       "signatory",
       "proof_of_delivery",
-      "eta_window"
+      "eta_window",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -61,7 +62,8 @@
       "weight",
       "eta_window",
       "destination",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "delivered_at",
@@ -74,8 +76,7 @@
       "offset_timestamps",
       "provider_code",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [],

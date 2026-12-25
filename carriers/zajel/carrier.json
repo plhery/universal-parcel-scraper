@@ -28,7 +28,8 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://zajel.com/trackresults?q={trackingNumber}&type=awb",
@@ -64,12 +65,12 @@
       "weight",
       "sender_name",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
       "parcel_count",
-      "recipient_address",
       "proof_of_delivery",
       "phone_numbers",
       "coordinates",

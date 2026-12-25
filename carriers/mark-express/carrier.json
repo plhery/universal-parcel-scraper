@@ -30,7 +30,8 @@
     "history",
     "location",
     "provider_code",
-    "receiver_name"
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://crm.markerp.in/Frm_DocTrackWeb.aspx?docno={trackingNumber}",

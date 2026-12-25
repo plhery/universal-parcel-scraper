@@ -36,7 +36,9 @@
     "provider_code",
     "delivered_at",
     "eta",
-    "weight"
+    "weight",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "searchUrl": "https://www.allcargologistics.com/track-shipment",
@@ -53,7 +55,9 @@
       "recipient_name",
       "remarks",
       "proof_of_delivery",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -64,7 +68,9 @@
       "eta",
       "weight",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [
       "origin",

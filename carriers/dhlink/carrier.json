@@ -57,7 +57,8 @@
       "tracking_alias",
       "delivery_tracking_number",
       "order_reference",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -68,7 +69,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "eta",
-      "postcodes"
+      "postcodes",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

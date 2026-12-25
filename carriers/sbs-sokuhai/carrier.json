@@ -39,13 +39,15 @@
       "history",
       "location",
       "office_contact_details",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note"
     ],
     "discarded": [
       "office_contact_details"

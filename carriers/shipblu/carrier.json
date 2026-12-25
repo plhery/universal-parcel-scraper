@@ -31,7 +31,8 @@
     "provider_code",
     "offset_timestamps",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "sender_name"
   ],
   "portal": {
     "url": "https://go.shipblu.com/en/{trackingNumber}",

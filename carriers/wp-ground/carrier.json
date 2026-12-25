@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "dimensions",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.wpglogis.com/tracking/?ext_trackingNumber={trackingNumber}",
@@ -39,17 +42,19 @@
       "location",
       "proof_of_delivery",
       "weight",
-      "dimensions"
+      "dimensions",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "dimensions",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
-      "proof_of_delivery",
-      "weight",
-      "dimensions"
+      "proof_of_delivery"
     ],
     "unavailable": []
   },

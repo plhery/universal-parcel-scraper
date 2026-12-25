@@ -23,7 +23,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://ctm-messagerie.ma/fr/suivi-du-colis",
@@ -36,7 +38,8 @@
       "scan_times",
       "ship_date",
       "recipient_name",
-      "destination_city"
+      "destination_city",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -44,7 +47,8 @@
       "location",
       "scan_times",
       "recipient_name",
-      "destination_city"
+      "destination_city",
+      "recipient_address"
     ],
     "discarded": [
       "ship_date"

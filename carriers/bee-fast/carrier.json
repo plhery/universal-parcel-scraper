@@ -26,7 +26,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.beefast.com.au/#/Tracking",
@@ -42,7 +44,8 @@
       "parcel_count",
       "signatory",
       "signature",
-      "delivery_photo"
+      "delivery_photo",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -50,7 +53,8 @@
       "location",
       "provider_code",
       "destination",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "postcodes",

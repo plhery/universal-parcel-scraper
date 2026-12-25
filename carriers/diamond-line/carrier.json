@@ -28,7 +28,8 @@
     "history",
     "location",
     "signed_by",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.dlds.com/manage/track-shipment/",
@@ -44,7 +45,8 @@
       "weight",
       "customer_reference",
       "signatory",
-      "progress_rail"
+      "progress_rail",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -52,7 +54,8 @@
       "location",
       "signatory",
       "weight",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

@@ -34,7 +34,11 @@
     "provider_code",
     "eta",
     "service_name",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tiki.id/id/track/{trackingNumber}",
@@ -54,7 +58,8 @@
       "sender_address",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -63,17 +68,18 @@
       "provider_code",
       "eta",
       "service_name",
-      "weight"
+      "weight",
+      "delivery_note",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",
       "departure_date",
       "progress_rail",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
-      "signatory",
       "payment_details",
       "proof_of_delivery"
     ],

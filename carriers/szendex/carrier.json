@@ -53,7 +53,8 @@
       "failed_delivery_reason",
       "office_contact_details",
       "coordinates",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -62,7 +63,8 @@
       "delivered_at",
       "service_name",
       "recipient_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

@@ -48,13 +48,15 @@
       "recipient_name",
       "office_addresses",
       "office_contact_details",
-      "coordinates"
+      "coordinates",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "recipient_name"
+      "recipient_name",
+      "signatory"
     ],
     "discarded": [
       "office_addresses",

@@ -40,7 +40,9 @@
     "eta_window",
     "service_name",
     "weight",
-    "offset_timestamps"
+    "offset_timestamps",
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://delivers.maersk.com/tracking/{trackingNumber}",
@@ -60,7 +62,10 @@
       "dimensions",
       "order_contents",
       "origin",
-      "destination"
+      "destination",
+      "delivery_note",
+      "destination_country",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -74,7 +79,10 @@
       "weight",
       "offset_timestamps",
       "signature",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note",
+      "destination_country",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
@@ -85,7 +93,6 @@
       "destination"
     ],
     "unavailable": [
-      "sender_name",
       "recipient_name",
       "delivery_partner",
       "delivery_tracking_number"

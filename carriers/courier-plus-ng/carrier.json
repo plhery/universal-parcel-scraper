@@ -29,7 +29,9 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://selfservice.courierplus-ng.com/track-shipment",
@@ -42,18 +44,20 @@
       "eta",
       "origin",
       "destination",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "signatory"
+      "destination"
     ],
     "unavailable": [
       "weight",

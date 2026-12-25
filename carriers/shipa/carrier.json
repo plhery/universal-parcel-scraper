@@ -45,7 +45,9 @@
       "failed_delivery_reason",
       "eta",
       "origin_country",
-      "destination_country"
+      "destination_country",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -56,7 +58,8 @@
       "offset_timestamps",
       "failed_delivery_reason",
       "eta",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "origin_country",

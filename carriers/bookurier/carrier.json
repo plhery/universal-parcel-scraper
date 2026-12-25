@@ -27,7 +27,10 @@
     "location",
     "provider_code",
     "delivered_at",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://t.bookurier.ro/?awb={trackingNumber}",
@@ -49,13 +52,12 @@
       "location",
       "provider_code",
       "delivered_at",
-      "weight"
-    ],
-    "discarded": [
-      "sender_name",
+      "weight",
+      "recipient_address",
       "recipient_name",
-      "recipient_address"
+      "sender_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "offset_timestamps",

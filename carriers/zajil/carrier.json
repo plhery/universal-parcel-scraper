@@ -43,7 +43,8 @@
       "awb_date",
       "origin",
       "destination",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -51,7 +52,8 @@
       "location",
       "provider_code",
       "destination_country",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

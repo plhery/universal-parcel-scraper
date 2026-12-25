@@ -28,7 +28,8 @@
     "provider_code",
     "delivered_at",
     "eta",
-    "offset_timestamps"
+    "offset_timestamps",
+    "courier_name"
   ],
   "portal": {
     "url": "https://track.pdlr.nl/trackntrace/{trackingNumber}",
@@ -43,7 +44,8 @@
       "delivered_at",
       "recipient_address",
       "driver_name",
-      "remarks"
+      "remarks",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -52,7 +54,8 @@
       "offset_timestamps",
       "delivered_at",
       "remarks",
-      "driver_name"
+      "driver_name",
+      "delivery_note"
     ],
     "discarded": [
       "eta_window",

@@ -29,7 +29,9 @@
     "provider_code",
     "offset_timestamps",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://track.northline.com.au/status/{trackingNumber}",
@@ -47,7 +49,10 @@
       "customer_reference",
       "origin",
       "destination",
-      "postcodes"
+      "postcodes",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -55,7 +60,10 @@
       "provider_code",
       "offset_timestamps",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",

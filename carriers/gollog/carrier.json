@@ -23,7 +23,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "eta",
+    "pickup_point",
+    "signed_by"
   ],
   "portal": {
     "url": "https://servicos.gollog.com.br/app/site/tracking?code={trackingNumber}",
@@ -36,14 +40,24 @@
       "location",
       "service_name",
       "weight_kg",
-      "expected_delivery"
+      "expected_delivery",
+      "delivery_note",
+      "destination_country",
+      "eta",
+      "pickup_point",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "service_name",
-      "weight_kg"
+      "weight_kg",
+      "delivery_note",
+      "destination_country",
+      "eta",
+      "pickup_point",
+      "signatory"
     ],
     "discarded": [
       "expected_delivery"

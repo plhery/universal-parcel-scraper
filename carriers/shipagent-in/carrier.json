@@ -45,7 +45,8 @@
       "origin_town",
       "weight",
       "payment_mode",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "destination_country",
       "service_name",
       "destination",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "discarded": [
       "order_reference",

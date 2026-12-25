@@ -24,7 +24,10 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "destination_country",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://jlog.co.za/tracking/{trackingNumber}",
@@ -39,7 +42,8 @@
       "origin",
       "destination",
       "recipient_name",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -48,7 +52,8 @@
       "offset_timestamps",
       "recipient_name",
       "destination",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "origin"

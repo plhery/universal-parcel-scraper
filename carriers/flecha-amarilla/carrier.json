@@ -29,7 +29,9 @@
     "location",
     "delivered_at",
     "offset_timestamps",
-    "signed_by"
+    "signed_by",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://www.paqueteria-flechaamarilla.com.mx/",
@@ -43,7 +45,8 @@
       "destination",
       "sender_name",
       "recipient_name",
-      "remarks"
+      "remarks",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -51,12 +54,13 @@
       "location",
       "delivered_at",
       "offset_timestamps",
-      "signatory"
+      "signatory",
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "origin",
       "destination",
-      "sender_name",
       "recipient_name",
       "remarks"
     ],

@@ -39,13 +39,15 @@
       "origin",
       "destination",
       "references",
-      "operators"
+      "operators",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "destination_country",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

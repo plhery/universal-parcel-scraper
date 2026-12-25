@@ -53,7 +53,8 @@
       "provider_code",
       "offset_timestamps",
       "proof_of_delivery",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "scraped": [
       "history",
@@ -64,7 +65,8 @@
       "signatory",
       "contact_details",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery"

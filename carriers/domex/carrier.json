@@ -31,7 +31,8 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name"
   ],
   "portal": {
     "url": "https://domex.lk/Order-Details.php?wbno={trackingNumber}",
@@ -62,7 +63,8 @@
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "sender_name"
     ],
     "discarded": [
       "departure_date",
@@ -70,7 +72,6 @@
       "item_category",
       "parcel_count",
       "weight",
-      "sender_name",
       "sender_address",
       "contact_details",
       "origin",

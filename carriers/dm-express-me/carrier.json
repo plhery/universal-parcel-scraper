@@ -24,7 +24,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://track.dmexpress.me/track?code={trackingNumber}",
@@ -45,12 +48,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
-      "recipient_address",
       "phone_numbers",
       "sender_town",
       "destination_town",

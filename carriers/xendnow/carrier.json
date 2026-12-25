@@ -28,7 +28,8 @@
     "history",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.xendnow.my/trace.aspx?key={trackingNumber}",
@@ -45,7 +46,8 @@
       "recipient_address",
       "recipient_id",
       "proof_of_delivery",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -53,7 +55,8 @@
       "provider_code",
       "delivery_partner",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "remarks",

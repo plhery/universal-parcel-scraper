@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "pickup_point"
+    "pickup_point",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://vipexparcels.com/track/{trackingNumber}",

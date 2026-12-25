@@ -29,7 +29,9 @@
     "offset_timestamps",
     "service_name",
     "destination_country",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://aqxlogistics.com/track?id={trackingNumber}",
@@ -52,7 +54,8 @@
       "destination",
       "weight",
       "piece_count",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -63,7 +66,8 @@
       "destination",
       "destination_country",
       "weight",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

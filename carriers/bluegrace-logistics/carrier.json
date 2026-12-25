@@ -29,7 +29,11 @@
     "provider_code",
     "eta",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://mybluegrace.com/track/?id={trackingNumber}&docType=BOL",

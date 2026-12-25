@@ -30,7 +30,10 @@
     "location",
     "service_name",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "courier_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://connectingnandan.com/web-tracking/{trackingNumber}",
@@ -48,7 +51,12 @@
       "recipient_name",
       "delivery_date",
       "proof_of_delivery",
-      "office_contact_details"
+      "office_contact_details",
+      "driver_name",
+      "driver_phone",
+      "delivery_note",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -58,7 +66,12 @@
       "destination",
       "service_name",
       "recipient_name",
-      "delivery_date"
+      "delivery_date",
+      "driver_name",
+      "driver_phone",
+      "delivery_note",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "origin",

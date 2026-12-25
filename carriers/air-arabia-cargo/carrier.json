@@ -30,7 +30,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://cargo.airarabia.com/cargo-tracking/",
@@ -50,13 +51,13 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule"
     ],
     "unavailable": []

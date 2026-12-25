@@ -24,7 +24,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.kwick-box.com/{trackingNumber}/",
@@ -43,12 +45,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "customer_reference",
-      "recipient_address",
       "weight",
       "dimensions",
       "order_contents"

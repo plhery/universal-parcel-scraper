@@ -37,7 +37,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.latamcargo.com/en/trackshipment",
@@ -54,7 +57,9 @@
       "flight_schedule",
       "estimated_delivery",
       "recipient_name",
-      "documents"
+      "documents",
+      "destination_country",
+      "service_name"
     ],
     "scraped": [
       "status",

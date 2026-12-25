@@ -33,7 +33,9 @@
     "location",
     "provider_code",
     "delivered_at",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://apps.zmc-iraq.com/tracking.php",
@@ -50,7 +52,8 @@
       "destination",
       "customer_reference",
       "recipient_name",
-      "recipient_contact"
+      "recipient_contact",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -59,7 +62,8 @@
       "provider_code",
       "weight",
       "recipient_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "pieces",
@@ -73,7 +77,6 @@
       "proof_of_delivery",
       "signatory",
       "sender_name",
-      "recipient_address",
       "delivery_partner"
     ]
   },

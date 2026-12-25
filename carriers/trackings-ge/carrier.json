@@ -38,14 +38,16 @@
       "sender_name",
       "pickup_point_address",
       "order_reference",
-      "recipient_id"
+      "recipient_id",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
       "sender_name",
-      "pickup_point_address"
+      "pickup_point_address",
+      "pickup_point"
     ],
     "discarded": [
       "order_reference",

@@ -34,7 +34,9 @@
     "provider_code",
     "offset_timestamps",
     "pickup_point",
-    "delivered_at"
+    "delivered_at",
+    "pickup_code",
+    "sender_name"
   ],
   "portal": {
     "url": "https://gaashwd.com/track-parcel/?TrackingNumber={trackingNumber}",

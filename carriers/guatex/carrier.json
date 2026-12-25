@@ -47,7 +47,8 @@
       "sender_name",
       "recipient_name",
       "signatory",
-      "payment_details"
+      "payment_details",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -55,7 +56,8 @@
       "delivered_at",
       "provider_code",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "sender_name",

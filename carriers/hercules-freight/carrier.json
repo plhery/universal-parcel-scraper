@@ -27,7 +27,8 @@
     "history",
     "delivered_at",
     "eta",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://herculesfreight.com/Forms/TrackShipment",

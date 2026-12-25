@@ -54,7 +54,8 @@
       "weight",
       "customs",
       "signatory",
-      "delivery_partner"
+      "delivery_partner",
+      "recipient_address"
     ],
     "scraped": [
       "status",

@@ -28,7 +28,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.jgwl.cn/service/querybill",
@@ -39,7 +41,8 @@
       "location",
       "destination",
       "office_contact_details",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -47,7 +50,8 @@
       "location",
       "provider_code",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "office_contact_details"
@@ -60,8 +64,7 @@
       "offset_timestamps",
       "proof_of_delivery",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [],

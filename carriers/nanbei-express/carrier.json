@@ -29,7 +29,8 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://tj.yilian56.com.cn/tms-ylpt/open/followUp/findEventRouteByOrderNo",

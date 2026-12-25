@@ -32,7 +32,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.online56.com.cn/cargo-tracking/?sn={trackingNumber}",

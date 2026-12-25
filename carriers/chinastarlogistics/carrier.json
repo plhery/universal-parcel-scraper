@@ -30,7 +30,8 @@
     "location",
     "offset_timestamps",
     "provider_code",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://mip.chinastarlogistics.com:2443/openApi_v2/golbalLinkNodeGwAndFast100",

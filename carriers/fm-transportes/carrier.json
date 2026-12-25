@@ -26,7 +26,11 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://rastreio.fmtransportes.com.br/#/{trackingNumber}",
@@ -39,18 +43,19 @@
       "eta",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "eta"
-    ],
-    "discarded": [
-      "recipient_name",
+      "eta",
       "recipient_address",
+      "recipient_name",
+      "sender_name",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "location",
       "weight",

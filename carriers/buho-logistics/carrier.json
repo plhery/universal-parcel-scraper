@@ -24,7 +24,8 @@
   "capabilities": [
     "history",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tracking.buhologistics.com/?id={trackingNumber}",

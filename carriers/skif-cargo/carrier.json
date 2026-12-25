@@ -29,7 +29,10 @@
     "history",
     "location",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.skif-cargo.ru/tracking/",
@@ -50,7 +53,8 @@
       "order_contents",
       "payment_details",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -58,7 +62,10 @@
       "location",
       "eta",
       "delivered_at",
-      "weight"
+      "weight",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "origin",
@@ -66,9 +73,7 @@
       "volume",
       "parcel_count",
       "order_contents",
-      "payment_details",
-      "sender_name",
-      "recipient_name"
+      "payment_details"
     ],
     "unavailable": [
       "offset_timestamps"

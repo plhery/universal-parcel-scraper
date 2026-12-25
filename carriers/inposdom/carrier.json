@@ -28,7 +28,8 @@
   "capabilities": [
     "service_name",
     "destination_country",
-    "pickup_point"
+    "pickup_point",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://inposdomtech.com/Inposoft/cliente/",

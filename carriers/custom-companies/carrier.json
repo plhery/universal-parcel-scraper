@@ -27,7 +27,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address",
+    "service_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://api.customco.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}&seskey=&nav=top&language=",
@@ -46,7 +49,8 @@
       "parcel_count",
       "weight",
       "service_name",
-      "dimensions"
+      "dimensions",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -55,7 +59,8 @@
       "provider_code",
       "signatory",
       "destination",
-      "service_name"
+      "service_name",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference",

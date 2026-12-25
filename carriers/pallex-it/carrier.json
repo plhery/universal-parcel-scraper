@@ -29,7 +29,8 @@
     "location",
     "provider_code",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.pallexitalia.it/#track-and-trace/{trackingNumber}",
@@ -52,7 +53,8 @@
       "office_contact_details",
       "delivery_partner_reference",
       "progress_rail",
-      "remarks"
+      "remarks",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,8 @@
       "scan_times",
       "eta",
       "weight",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "delivered_at",

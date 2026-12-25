@@ -61,7 +61,8 @@
       "delivery_tracking_number",
       "recipient_verification",
       "signatory",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -74,7 +75,8 @@
       "delivery_tracking_number",
       "recipient_address",
       "signatory",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "progress_rail",

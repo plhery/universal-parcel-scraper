@@ -50,7 +50,8 @@
       "customer_reference",
       "proof_of_delivery",
       "canonical_tracking_number",
-      "pickup_point_address"
+      "pickup_point_address",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -58,7 +59,8 @@
       "location",
       "provider_code",
       "canonical_tracking_number",
-      "pickup_point_address"
+      "pickup_point_address",
+      "pickup_point"
     ],
     "discarded": [
       "progress_rail",

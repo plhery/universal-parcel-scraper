@@ -41,7 +41,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.heppner-group.com/destinataire-suivez-votre-marchandise/",
@@ -61,10 +62,10 @@
       "history",
       "recipient_name",
       "pickup_code",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "delivery_instructions"
     ],
     "unavailable": []

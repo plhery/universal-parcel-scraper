@@ -30,7 +30,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
@@ -47,7 +49,8 @@
       "parcel_count",
       "weight",
       "delivery_partner",
-      "remarks"
+      "remarks",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -55,13 +58,14 @@
       "location",
       "scan_times",
       "flight",
-      "parcel_count"
+      "parcel_count",
+      "destination_country",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "flight_schedule",
-      "weight",
       "delivery_partner",
       "remarks"
     ],

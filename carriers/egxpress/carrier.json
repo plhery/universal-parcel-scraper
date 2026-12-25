@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://www.egyptexpress.com.eg/en-us/tracking-shipment/?trackingID={trackingNumber}",
@@ -54,7 +56,8 @@
       "cod_amount",
       "goods_description",
       "special_instructions",
-      "delivery_partner_reference"
+      "delivery_partner_reference",
+      "sender_name"
     ],
     "scraped": [
       "status",

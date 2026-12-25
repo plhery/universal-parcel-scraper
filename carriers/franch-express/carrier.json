@@ -27,7 +27,9 @@
     "location",
     "delivered_at",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://franchexpress.com/courier-tracking/",

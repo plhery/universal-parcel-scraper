@@ -44,7 +44,8 @@
       "recipient_name",
       "pickup_point",
       "pickup_point_address",
-      "parcel_count"
+      "parcel_count",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -53,7 +54,8 @@
       "signatory",
       "pickup_point",
       "pickup_point_address",
-      "parcel_count"
+      "parcel_count",
+      "delivery_note"
     ],
     "discarded": [
       "depot_code"

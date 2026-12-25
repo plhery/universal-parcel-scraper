@@ -28,7 +28,10 @@
     "provider_code",
     "delivered_at",
     "offset_timestamps",
-    "eta"
+    "eta",
+    "destination_country",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://booking.time-matters.com/en-US/tracking/{trackingNumber}",
@@ -42,7 +45,9 @@
       "eta",
       "origin",
       "destination",
-      "signatory"
+      "signatory",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -53,7 +58,9 @@
       "offset_timestamps",
       "eta",
       "destination",
-      "signatory"
+      "signatory",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "origin"

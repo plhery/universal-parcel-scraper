@@ -33,7 +33,11 @@
     "location",
     "eta",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "destination_country",
+    "sender_name",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://mydaylight.dylt.com/external/shipment?probill={trackingNumber}",
@@ -60,7 +64,8 @@
       "service_name",
       "delivery_instructions",
       "additional_services",
-      "next_office"
+      "next_office",
+      "destination_country"
     ],
     "scraped": [
       "status",

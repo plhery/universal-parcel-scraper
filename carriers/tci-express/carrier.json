@@ -51,7 +51,8 @@
       "postcodes",
       "destination",
       "contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -59,7 +60,8 @@
       "location",
       "eta",
       "weight",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",

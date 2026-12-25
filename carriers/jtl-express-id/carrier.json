@@ -40,13 +40,15 @@
       "destination",
       "service_name",
       "eta",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "destination",
-      "service_name"
+      "service_name",
+      "recipient_address"
     ],
     "discarded": [
       "eta",

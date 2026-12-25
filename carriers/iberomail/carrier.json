@@ -26,7 +26,8 @@
   "capabilities": [
     "history",
     "location",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://iberomail.com/track-trace/{trackingNumber}/",

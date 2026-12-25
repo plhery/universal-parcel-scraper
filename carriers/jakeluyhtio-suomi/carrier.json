@@ -44,7 +44,8 @@
       "weight",
       "postcodes",
       "destination",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "eta",
       "weight",
       "postcodes",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "delivery_tracking_number"

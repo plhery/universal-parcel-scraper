@@ -42,13 +42,15 @@
       "location",
       "origin",
       "destination",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "origin",

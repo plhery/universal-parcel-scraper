@@ -33,7 +33,9 @@
     "location",
     "provider_code",
     "eta",
-    "pickup_point"
+    "pickup_point",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.pdq.cl/tracking?q={trackingNumber}",
@@ -54,7 +56,8 @@
       "signatory",
       "staff_details",
       "event_details",
-      "payment_details"
+      "payment_details",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -64,7 +67,8 @@
       "pickup_point",
       "destination",
       "signatory",
-      "provider_code"
+      "provider_code",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.console.espoirer.com/express-tracking",
@@ -47,11 +49,11 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
-      "delivery_partner",
-      "delivery_tracking_number",
       "recipient_address",
       "phone_numbers",
       "signatory"

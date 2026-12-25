@@ -46,7 +46,8 @@
       "history",
       "location",
       "estimated_delivery",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "weight"
     ],
     "scraped": [
       "status",

@@ -55,7 +55,8 @@
       "office_contact_details",
       "remarks",
       "coordinates",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -66,7 +67,8 @@
       "recipient_name",
       "recipient_address",
       "sender_name",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "sender_address",

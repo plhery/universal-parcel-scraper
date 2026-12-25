@@ -27,7 +27,9 @@
   "capabilities": [
     "history",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "courier_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.tumaboda.co.ke/track",
@@ -45,7 +47,8 @@
       "goods_description",
       "origin",
       "destination",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -54,7 +57,8 @@
       "eta",
       "delivered_at",
       "driver_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "coordinates",

@@ -49,7 +49,8 @@
       "location",
       "destination_country",
       "delivery_tracking_number",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -60,7 +61,8 @@
       "provider_code",
       "recipient_name",
       "postcodes",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "sender_name",

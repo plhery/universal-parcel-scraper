@@ -48,7 +48,8 @@
       "proof_of_delivery",
       "signatory",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -59,7 +60,8 @@
       "delivery_tracking_number",
       "recipient_address",
       "signatory",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "parcel_count",

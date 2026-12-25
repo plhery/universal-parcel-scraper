@@ -25,7 +25,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://tracking.domina.com.co/",
@@ -38,7 +41,8 @@
       "sender_name",
       "recipient_name",
       "origin",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -46,7 +50,8 @@
       "scan_times",
       "sender_name",
       "recipient_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin"

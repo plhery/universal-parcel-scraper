@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "url": "https://cargo.koreanair.com/en/home",

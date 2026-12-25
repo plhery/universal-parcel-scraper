@@ -33,7 +33,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://logistics-solution.eu/de/",
@@ -44,17 +47,20 @@
       "history",
       "location",
       "weight",
-      "recipient_name"
+      "recipient_name",
+      "destination_country",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "recipient_name"
-    ],
-    "discarded": [
+      "recipient_name",
+      "destination_country",
+      "sender_name",
       "weight"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

@@ -29,7 +29,9 @@
     "history",
     "location",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.portal.domesa.com.ve/",
@@ -49,7 +51,9 @@
       "sender_name",
       "recipient_name",
       "signatory",
-      "addresses"
+      "addresses",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -57,7 +61,10 @@
       "location",
       "scan_times",
       "eta",
-      "weight"
+      "weight",
+      "delivery_note",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "delivered_at",
@@ -66,7 +73,6 @@
       "destination",
       "sender_name",
       "recipient_name",
-      "signatory",
       "addresses"
     ],
     "unavailable": []

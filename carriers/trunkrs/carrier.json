@@ -65,7 +65,8 @@
       "failed_delivery_reason",
       "delivery_instructions",
       "coordinates",
-      "destination_country"
+      "destination_country",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -81,7 +82,8 @@
       "failed_delivery_reason",
       "destination_country",
       "offset_timestamps",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "coordinates"

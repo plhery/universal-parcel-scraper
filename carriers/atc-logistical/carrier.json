@@ -27,7 +27,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://atcsure.com/",
@@ -50,26 +54,28 @@
       "vehicle",
       "driver_name",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name",
+      "driver_phone",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "origin",
       "destination",
-      "sender_name",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
       "weight",
       "parcel_count",
       "customer_reference",
       "payment_details",
       "vehicle",
-      "driver_name",
       "office_contact_details",
       "proof_of_delivery"
     ],

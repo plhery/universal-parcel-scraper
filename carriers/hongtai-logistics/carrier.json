@@ -39,7 +39,8 @@
       "office_contact_details",
       "driver_name",
       "vehicle",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -47,7 +48,8 @@
       "location",
       "provider_code",
       "offset_timestamps",
-      "signatory"
+      "signatory",
+      "delivery_note"
     ],
     "discarded": [
       "office_contact_details",

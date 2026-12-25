@@ -51,7 +51,8 @@
       "location",
       "destination_country",
       "delivery_comments",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -64,7 +65,8 @@
       "postcodes",
       "signatory",
       "delivery_comments",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

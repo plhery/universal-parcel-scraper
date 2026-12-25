@@ -56,7 +56,8 @@
       "departure_date",
       "origin",
       "destination",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -66,7 +67,8 @@
       "eta",
       "weight",
       "destination",
-      "postcodes"
+      "postcodes",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",

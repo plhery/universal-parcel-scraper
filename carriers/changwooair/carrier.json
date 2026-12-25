@@ -28,7 +28,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name"
   ],
   "portal": {
     "searchUrl": "http://www.changwooair.com/Home/Tracking",
@@ -36,12 +37,14 @@
     "shows": [
       "status",
       "history",
-      "driver_phone"
+      "driver_phone",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
-      "driver_phone"
+      "driver_phone",
+      "driver_name"
     ],
     "discarded": [],
     "unavailable": [

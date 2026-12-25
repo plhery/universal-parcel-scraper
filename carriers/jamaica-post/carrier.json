@@ -24,7 +24,10 @@
   },
   "capabilities": [
     "history",
-    "service_name"
+    "service_name",
+    "destination_country",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://jamailtracker.jamaicapost.gov.jm/track-status.php",

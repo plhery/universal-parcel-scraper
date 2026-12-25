@@ -43,7 +43,8 @@
       "eta",
       "scan_times",
       "destination",
-      "sender_name"
+      "sender_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -52,7 +53,8 @@
       "eta",
       "scan_times",
       "destination",
-      "sender_name"
+      "sender_name",
+      "recipient_address"
     ],
     "discarded": [],
     "unavailable": [

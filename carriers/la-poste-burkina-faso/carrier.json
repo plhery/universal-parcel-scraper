@@ -34,7 +34,8 @@
     "history",
     "location",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "helpUrl": "https://laposte.bf/faq/",

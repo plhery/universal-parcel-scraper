@@ -31,7 +31,11 @@
     "history",
     "location",
     "provider_code",
-    "weight"
+    "weight",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://fenix.laarcourier.com/Tracking/?guia={trackingNumber}",
@@ -66,19 +70,19 @@
       "failed_delivery_reason",
       "location",
       "provider_code",
-      "weight"
+      "weight",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",
       "service_name",
-      "sender_name",
       "origin",
       "departure_date",
-      "recipient_name",
       "destination",
-      "recipient_address",
       "delivered_at",
-      "signatory",
       "remarks",
       "customs_status",
       "delivery_photos",

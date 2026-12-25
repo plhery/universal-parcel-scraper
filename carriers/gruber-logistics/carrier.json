@@ -52,7 +52,9 @@
       "references",
       "weight",
       "volume",
-      "parcel_count"
+      "parcel_count",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -63,7 +65,9 @@
       "offset_timestamps",
       "weight",
       "eta",
-      "destination"
+      "destination",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

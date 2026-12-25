@@ -35,7 +35,9 @@
     "provider_code",
     "delivered_at",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://pcs-logistics.com/en/track-trace?code={trackingNumber}",
@@ -55,7 +57,8 @@
       "parcel_count",
       "departure_date",
       "customer_reference",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -67,7 +70,8 @@
       "service_name",
       "destination_country",
       "recipient_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
@@ -79,7 +83,6 @@
     "unavailable": [
       "eta",
       "sender_name",
-      "recipient_address",
       "delivery_partner",
       "delivery_tracking_number",
       "proof_of_delivery"

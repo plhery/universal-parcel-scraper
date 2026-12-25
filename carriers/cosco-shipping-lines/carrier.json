@@ -28,7 +28,8 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://elines.coscoshipping.com/scct/public/ct",

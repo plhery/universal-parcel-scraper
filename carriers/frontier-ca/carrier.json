@@ -30,7 +30,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tracking.carrierlogistics.com/scripts/fscf.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",

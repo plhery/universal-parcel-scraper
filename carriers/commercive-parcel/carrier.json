@@ -27,7 +27,8 @@
     "destination_country",
     "offset_timestamps",
     "provider_code",
-    "service_name"
+    "service_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://commerciveparcel.com/?numbers={trackingNumber}",

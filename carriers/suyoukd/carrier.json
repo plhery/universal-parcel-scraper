@@ -40,7 +40,8 @@
     "shows": [
       "status",
       "history",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "scraped": [
       "status",

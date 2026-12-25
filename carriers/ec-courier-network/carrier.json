@@ -28,7 +28,11 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "destination_country",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.ecnetwork.co.uk/order-list/{trackingNumber}",
@@ -52,7 +56,8 @@
       "contact_details",
       "proof_of_delivery",
       "delivery_photo",
-      "coordinates"
+      "coordinates",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -60,15 +65,16 @@
       "location",
       "scan_times",
       "eta",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "destination_country",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "remarks",
       "postcodes",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
-      "sender_name",
       "sender_address",
       "contact_details",
       "proof_of_delivery",

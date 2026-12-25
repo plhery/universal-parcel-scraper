@@ -52,7 +52,10 @@
       "origin",
       "destination",
       "pickup_point",
-      "driver_name"
+      "driver_name",
+      "delivery_tracking_number",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -63,7 +66,10 @@
       "origin",
       "destination",
       "pickup_point",
-      "driver_name"
+      "driver_name",
+      "delivery_tracking_number",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [],
     "unavailable": []

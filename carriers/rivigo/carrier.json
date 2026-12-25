@@ -35,7 +35,8 @@
     "provider_code",
     "delivered_at",
     "eta",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name"
   ],
   "portal": {
     "url": "https://zoom.rivigo.com/#/trackconsignment/{trackingNumber}",
@@ -67,12 +68,12 @@
       "offset_timestamps",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
       "parcel_count",
-      "sender_name",
       "origin",
       "destination",
       "related_tracking_numbers",

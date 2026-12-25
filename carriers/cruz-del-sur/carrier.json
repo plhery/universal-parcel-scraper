@@ -29,7 +29,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.cruzdelsur.com/herramientas_seguimiento_resultado.php?nic={trackingNumber}",
@@ -44,7 +47,8 @@
       "sender_name",
       "recipient_name",
       "origin",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -52,7 +56,8 @@
       "location",
       "sender_name",
       "recipient_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "departure_date",

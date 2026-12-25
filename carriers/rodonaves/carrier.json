@@ -30,7 +30,9 @@
     "location",
     "provider_code",
     "service_name",
-    "eta"
+    "eta",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://rodonaves.com.br/rastreio-de-mercadoria?rastreiemercadoria=1&protocolo={trackingNumber}",
@@ -53,11 +55,11 @@
       "location",
       "provider_code",
       "service_name",
-      "eta"
+      "eta",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
       "customer_reference",
       "progress_rail"
     ],

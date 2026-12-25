@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://jrs-express.com/track?or={trackingNumber}",
@@ -43,11 +44,10 @@
       "status",
       "history",
       "scan_times",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

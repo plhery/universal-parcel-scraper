@@ -42,7 +42,8 @@
       "destination",
       "vehicle",
       "eta",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -50,7 +51,8 @@
       "location",
       "weight",
       "origin",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "vehicle",

@@ -57,7 +57,9 @@
       "order_contents",
       "coordinates",
       "delivery_tracking_number",
-      "related_tracking_numbers"
+      "related_tracking_numbers",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",

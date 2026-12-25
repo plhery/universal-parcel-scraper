@@ -35,7 +35,8 @@
     "provider_code",
     "offset_timestamps",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://aj-ex.com/shipment-status/{trackingNumber}",
@@ -66,11 +67,11 @@
       "destination",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "origin",
-      "sender_name",
       "order_contents",
       "weight",
       "parcel_count",

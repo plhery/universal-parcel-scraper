@@ -28,7 +28,12 @@
     "history",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://tracking.cargomini.com/{trackingNumber}",
@@ -47,7 +52,9 @@
       "destination",
       "order_reference",
       "weight",
-      "eta"
+      "eta",
+      "destination_country",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -56,15 +63,17 @@
       "offset_timestamps",
       "provider_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
       "postcodes",
       "destination",
       "order_reference",
-      "weight",
       "eta"
     ],
     "unavailable": [

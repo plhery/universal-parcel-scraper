@@ -32,7 +32,11 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "destination_country",
+    "eta",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "canaryUrl": "https://dayross.com/track-shipments",
@@ -45,20 +49,24 @@
       "sender_name",
       "signature",
       "weight",
-      "eta"
+      "eta",
+      "destination_country",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "destination_country",
+      "eta",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
-      "recipient_address",
       "sender_name",
       "signature",
-      "weight",
-      "eta"
+      "weight"
     ],
     "unavailable": [],
     "searchUrl": "https://dayross.com/track-shipments",

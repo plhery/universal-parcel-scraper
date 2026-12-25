@@ -27,7 +27,10 @@
     "provider_code",
     "delivered_at",
     "signed_by",
-    "service_name"
+    "service_name",
+    "destination_country",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://lms.m24logistics.com/track-my-order/{trackingNumber}",
@@ -44,19 +47,23 @@
       "signatory",
       "recipient_address",
       "order_reference",
-      "invoice_reference"
+      "invoice_reference",
+      "destination_country",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "service_name",
-      "signatory"
+      "signatory",
+      "destination_country",
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
       "delivery_partner",
       "eta",
-      "recipient_address",
       "order_reference",
       "invoice_reference"
     ],

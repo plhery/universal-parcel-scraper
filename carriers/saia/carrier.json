@@ -36,7 +36,8 @@
     "eta",
     "provider_code",
     "weight",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.saia.com/track/details;pro={trackingNumber}",

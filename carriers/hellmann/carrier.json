@@ -22,7 +22,9 @@
     ],
     "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "service_name"
+  ],
   "portal": {
     "url": "https://public.tracking.hellmann.net/search/{trackingNumber}",
     "searchUrl": "https://www.hellmann.com/en/track-trace",

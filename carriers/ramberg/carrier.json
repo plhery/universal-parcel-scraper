@@ -25,7 +25,11 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "receiver_address",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.ramberg.no/sporing/",
@@ -57,13 +61,14 @@
       "status",
       "history",
       "scan_times",
-      "eta"
+      "eta",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
       "customer_reference",
       "depot_code",
       "order_reference",
@@ -71,7 +76,6 @@
       "weight",
       "volume",
       "parcel_count",
-      "signatory",
       "delivered_at",
       "signature_image",
       "proof_of_delivery",

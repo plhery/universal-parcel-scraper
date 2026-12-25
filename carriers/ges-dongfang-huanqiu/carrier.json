@@ -31,7 +31,8 @@
     "destination_country",
     "canonical_tracking_number",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://xmdfhq.nextsls.com/tracking/app#/tracking",
@@ -49,7 +50,8 @@
       "signatory",
       "driver_name",
       "driver_phone",
-      "pickup_point"
+      "pickup_point",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -63,7 +65,8 @@
       "signatory",
       "driver_name",
       "driver_phone",
-      "pickup_point"
+      "pickup_point",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference"

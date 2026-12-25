@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://01250.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
@@ -45,7 +48,9 @@
       "customer_reference",
       "signatory",
       "parcel_count",
-      "remarks"
+      "remarks",
+      "delivery_note",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -55,7 +60,9 @@
       "eta",
       "recipient_name",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivery_note",
+      "recipient_address"
     ],
     "discarded": [
       "service_name",

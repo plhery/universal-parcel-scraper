@@ -31,7 +31,10 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://pacificexp.net/tracking-details.html?awbno={trackingNumber}",
@@ -50,7 +53,8 @@
       "service_name",
       "remarks",
       "delivery_tracking_number",
-      "delivery_partner"
+      "delivery_partner",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -59,11 +63,12 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
-      "recipient_name",
-      "signatory",
       "delivered_at",
       "awb_date",
       "service_name",
@@ -71,7 +76,6 @@
     ],
     "unavailable": [
       "eta",
-      "sender_name",
       "recipient_address",
       "weight",
       "proof_of_delivery"

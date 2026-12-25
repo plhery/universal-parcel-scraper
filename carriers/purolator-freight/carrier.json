@@ -24,7 +24,9 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://freight.purolator.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
@@ -43,7 +45,8 @@
       "customer_reference",
       "origin",
       "destination",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -52,7 +55,8 @@
       "scan_times",
       "weight",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "estimated_delivery",

@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "https://chronopost.ma/suivez-votre-envoi?SendingNumber={trackingNumber}",

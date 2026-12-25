@@ -52,13 +52,15 @@
       "driver_name",
       "recipient_name",
       "recipient_address",
-      "recipient_contact"
+      "recipient_contact",
+      "delivery_note"
     ],
     "scraped": [
       "status",
       "progress_rail",
       "provider_code",
-      "eta_window"
+      "eta_window",
+      "delivery_note"
     ],
     "discarded": [
       "delivered_at",

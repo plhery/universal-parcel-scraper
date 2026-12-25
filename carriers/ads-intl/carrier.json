@@ -25,7 +25,9 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://ads-intl.com/track-shipment/?type=waybill&number={trackingNumber}",
@@ -41,14 +43,18 @@
       "recipient",
       "origin",
       "destination",
-      "pieces"
+      "pieces",
+      "recipient_address",
+      "recipient_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "service_name"
+      "service_name",
+      "recipient_address",
+      "recipient_name"
     ],
     "discarded": [
       "recipient",
