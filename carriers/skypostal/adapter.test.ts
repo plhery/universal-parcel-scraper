@@ -101,10 +101,9 @@ describe('SkyPostal sealed lookup', () => {
     expect(result.events!.find((event) => event.provider_code === 'CEN')).toEqual({ local_time: '2026-05-18T09:30:00', time: '2026-05-18T09:30:00-04:00',
       time_zone: 'America/New_York', time_zone_basis: 'carrier', location: 'SAO', description: 'CUSTOMS ENTRY', provider_code: 'CEN', stage: 'customs',
       stage_source: 'carrier_map' });
-    expect(result.events).toHaveLength(19);
-    // The fuel surcharge moves nothing.
-    expect(result.events!.find((event) => event.provider_code === 'FSC')).toEqual({ local_time: '2026-05-16T10:30:00', location: 'MIA',
-      description: 'FUEL SURCHARGE', provider_code: 'FSC' });
+    // The fuel surcharge is SkyPostal's billing, not a scan of the parcel.
+    expect(result.events).toHaveLength(18);
+    expect(result.events!.some((event) => event.provider_code === 'FSC')).toBe(false);
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-05-12T01:46:50', provider_code: 'DRC', stage: 'registered' });
     // Miami's own scans are placed there, and the release and the partner's keep the clock of their places.
     expect([...new Set(result.events!.filter((event) => event.time).map((event) => event.provider_code))].sort()).toEqual(['ATC', 'CEN', 'FDP']);
@@ -206,19 +205,17 @@ describe('SkyPostal sealed lookup', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'CUSTOMER FAILED TO PICK UP PACKAGE' });
   });
 
-  it('keeps an unknown code to the wording rules, billing without a stage and a repeated scan once', () => {
+  it('keeps an unknown code to the wording rules, leaves billing out and keeps a repeated scan once', () => {
     const { result } = readSkypostal(changed('in-transit', (rows) => {
       rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'ZZZ', track_description: 'AVAILABLE FOR PICKUP', track_obs: 'Balcão 2', entry_date_str: '2026-06-05 10:00:00' },
         { ...structuredClone(rows[0]!), track_cdg: 'PAY', track_description: 'BILLED', entry_date_str: '2026-06-05 09:00:00' });
       rows.push(structuredClone(rows.at(-1)!));
     }), IN_TRANSIT);
-    expect(result.events!.slice(0, 2)).toEqual([
-      { local_time: '2026-06-05T10:00:00', location: 'SAO', description: 'AVAILABLE FOR PICKUP (Balcão 2)', provider_code: 'ZZZ', stage: 'ready_for_pickup',
-        stage_source: 'wording:language' },
-      { local_time: '2026-06-05T09:00:00', location: 'SAO', description: 'BILLED', provider_code: 'PAY' },
-    ]);
+    expect(result.events![0]).toEqual({ local_time: '2026-06-05T10:00:00', location: 'SAO', description: 'AVAILABLE FOR PICKUP (Balcão 2)', provider_code: 'ZZZ',
+      stage: 'ready_for_pickup', stage_source: 'wording:language' });
+    expect(result.events!.some((event) => event.provider_code === 'PAY')).toBe(false);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
-    expect(result.events).toHaveLength(16);
+    expect(result.events).toHaveLength(15);
     expect(skypostalStage('ZZZ', 'Línea sintética')).toBeNull();
   });
 

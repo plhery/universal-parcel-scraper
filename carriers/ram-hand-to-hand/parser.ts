@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
@@ -49,6 +50,8 @@ const ON_RETURN = /\s*\(Returned on [A-Z0-9]+\)[\s.]*$/i;
 // A collection's line names who asked for it, then the premises, which are the sender's address.
 const COLLECTION_PREMISES = /^(COLLECTION REQUESTED BY [^(]*[^(\s])\s*\([^()]*\)$/;
 const COLLECTION = /^COLLECTION REQUESTED BY (.+)$/;
+// The proof of delivery's own way through RAM's offices, hours or days after the delivery it proves.
+const PROOF_FILED = /^POD (?:CAPTURED|RETURNED)\b/i;
 // RAM's word for the sender's premises and the platform a shop books RAM through, which name no place.
 const NO_PLACE = /^(?:client site|bob go)$/i;
 
@@ -144,7 +147,7 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
   // A waybill consigned with a collection asked for waits at the sender's: the courier has yet to collect it.
   const collected = scans.some(({ said }) => /^collection requested by /i.test(said));
   const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const read: CarrierEvent[] = [];
   let signedBy: string | undefined;
   let sender: string | undefined;
   // Newest first; the stable sort keeps the reply's order, turned round, within a minute.
@@ -157,20 +160,21 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
     if (staged?.stage === 'delivered') signedBy ??= signer;
     const requester = COLLECTION.exec(description)?.[1];
     if (requester && !NO_PLACE.test(requester)) sender ??= requester;
-    events.push({
+    read.push({
       local_time: local,
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: collected && description === 'CONSIGNED' && !ON_RETURN.test(said) ? 'registered' : staged.stage, stage_source: staged.source } : {}),
     });
   }
+  const events = withoutInternalRows(read, (event) => PROOF_FILED.test(event.description!));
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // The scans after a waybill closed for its return are the way back, and its delivery is to the sender.
   readReturnLeg(events, (event) => event.description === RAM_RETURN);
 
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
-  // The proof of delivery is filed hours after the delivery it records: the outcome stays the status line.
+  // A message or a call can be noted after the outcome: the outcome stays the status line.
   const shown = stage === 'delivered' || stage === 'returned' ? scanned! : events[0]!;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

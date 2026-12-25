@@ -56,8 +56,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // A South African courier's scan, which ends with the site that wrote it ("Site: … JHB"), read without it.
   ['Your parcel is currently intransit.', { status: 'in_transit', stage: 'in_transit' }],
   // A destination agent's own steps written as dotted codes: the import declaration lodged after the arrival at the
-  // destination port, its clearance minutes later, and the release to the last mile after the batch handover.
+  // destination port, its clearance minutes later, and the release to the last mile after the batch handover. The
+  // declaration's words are the ones results give it.
   ['customs.declared', { status: 'in_transit', stage: 'customs' }],
+  ['Customs declared', { status: 'in_transit', stage: 'customs' }],
   ['customs.cleared', { status: 'in_transit', stage: 'in_transit' }],
   ['lastmile.released', { status: 'in_transit', stage: 'in_transit' }],
   ['International shipment release - Export', { status: 'in_transit', stage: 'in_transit' }],
@@ -161,7 +163,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Delivery planned in the route of the courier', { status: 'in_transit', stage: 'in_transit' }],
   // Its arrival at the local depot (PARCEL_ARRIVED_AT_LOCAL_DEPOT), relayed without the code at the same minute.
   ['Arrived in your region', { status: 'in_transit', stage: 'in_transit' }],
+  // Relay's step, relayed as its key, and the words Relay's page and results give it.
   ['preparing_customer_collection', { status: 'in_transit', stage: 'in_transit' }],
+  ['Preparing your parcel for collection', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's scans relayed in capitals, a last mile's processing between its transit scans, and a destination post's
   // notice that the item waits at the office its place names.
   ['ARRIVAL AT POST OFFICE', { status: 'in_transit', stage: 'in_transit' }],
@@ -492,9 +496,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Delivered to parcel point', { status: 'in_transit', stage: 'in_transit' }],
   ['Received at parcel point', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Ready to be collected', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
-  // A last mile's arrival in the United States, and a destination partner's bare label before the customs declaration.
+  // A last mile's arrival in the United States, and a destination partner's bare label before the customs declaration,
+  // with the words results give it.
   ['In transit - Arrival', { status: 'in_transit', stage: 'in_transit' }],
   ['facility.arrived', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at the facility', { status: 'in_transit', stage: 'in_transit' }],
   ['On Hold', { status: 'exception', stage: 'exception' }],
   // A delivering post's office receiving the item, before its round or its pickup notice.
   ['Arrival at the collection/delivery point', { status: 'in_transit', stage: 'in_transit' }],

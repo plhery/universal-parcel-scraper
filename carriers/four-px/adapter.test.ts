@@ -249,6 +249,19 @@ describe('4PX result projection', () => {
     expect(result.events!.some((event) => /internal code only/i.test(event.description ?? ''))).toBe(false);
   });
 
+  it("leaves out a partner's placeholder and GLS Spain's filed proof of delivery, unless the history holds nothing else", () => {
+    for (const tkDesc of ['Common pracel status', 'Pod anotado en dst']) {
+      const payload = fixture();
+      const tracks = payload.data[0].tracks;
+      payload.data[0].tracks = [{ ...tracks[0], tkCode: '', tkDesc }, ...tracks.slice(1)];
+      const result = parse(payload, NUMBER);
+      expect(result.events!.some((event) => event.description === tkDesc), tkDesc).toBe(false);
+      expect(result.last_status_text, tkDesc).toBe(result.events![0]!.description);
+      payload.data[0].tracks = [{ ...tracks[0], tkCode: '', tkDesc }];
+      expect(parse(payload, NUMBER).events!.map((event) => event.description), tkDesc).toEqual([tkDesc]);
+    }
+  });
+
   it("reads NZ Post's parcel held at its depot until the recipient calls as a problem, though 4PX files it as in transit", () => {
     const payload = fixture();
     const tracks = payload.data[0].tracks;

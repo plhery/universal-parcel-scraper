@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -50,6 +51,9 @@ const INFO_POINTS = new Map<string, Stage>([
   // The sender asked for the parcel back, on its way or after the courier took it out: it goes back, as rail 4's points.
   ['RETURN_SENDER_REQUESTED', 'exception'], ['STOP_AND_RETURN', 'exception'],
 ]);
+
+// A flag Evri keeps on its record, "Potential Fraud Event", which names no step and can come after the delivery.
+const FRAUD_FLAG = '6_INFO/POTENTIAL_FRAUD';
 
 // The points on which the sender has the parcel back before its delivery. Evri marks it a return from then on, as it does a customer's own.
 const ASKED_BACK = new Set(['6_INFO/RETURN_SENDER_REQUESTED', '6_INFO/STOP_AND_RETURN']);
@@ -163,7 +167,7 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   }
   if (!Array.isArray(parcel.trackingEvents) || parcel.trackingEvents.length > 500) throw new SchemaError('Evri UK', 'Evri UK returned invalid tracking events');
   if (!parcel.trackingEvents.length) throw new IndeterminateError('Evri UK', 'Evri UK returned no parcel activity');
-  const events: CarrierEvent[] = [];
+  const read: CarrierEvent[] = [];
   const windows = new Map<CarrierEvent, WindowEstimate>();
   const seen = new Set<string>();
   for (const rawEvent of parcel.trackingEvents) {
@@ -188,10 +192,11 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     const identity = JSON.stringify([time?.iso ?? clock, code, description]);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    events.push(event);
+    read.push(event);
     const window = stage === 'out_for_delivery' ? deliveryWindow(rawEvent.eta) : null;
     if (window) windows.set(event, window);
   }
+  const events = withoutInternalRows(read, event => event.provider_code === FRAUD_FLAG);
   if (!events.some(event => event.time)) throw new IndeterminateError('Evri UK', 'Evri UK returned no dated parcel activity');
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   // Only the way back to the sender is an exception here, from the sender's request on. A customer's own return is simply on its way.

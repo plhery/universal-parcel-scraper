@@ -96,6 +96,9 @@ export function aramexForwarding(value: string): { name: string; number: string 
   return match ? { name: match[1]!, number: match[2]!.toUpperCase() } : undefined;
 }
 
+/** Whether a row is the customs declaration's reference alone. */
+export const isAramexCustomsReference = (value: string): boolean => CUSTOMS_REFERENCE.test(value);
+
 export function isAramexNote(value: string): boolean {
   return notes.has(value) || CUSTOMS_REFERENCE.test(value);
 }

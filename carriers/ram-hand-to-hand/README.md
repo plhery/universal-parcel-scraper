@@ -33,8 +33,8 @@ makes.
   call-centre staff type after it, with RAM's # over digits, and `RECEIVED BY` with the receiver's
   name, which is `signed_by` too. The stage is read from the wording and its first detail alone.
   The sender's reference is not kept.
-- Text, e-mail and call records and the proof of delivery filed after a delivery move nothing, and the
-  delivery stays the status line.
+- Text, e-mail and call records move nothing. The proof of delivery filed hours after a delivery
+  (`POD CAPTURED`, `POD RETURNED`) is office work and is left out.
 - A parcel going back is closed under its waybill, `RETURN TO SENDER ON` another one, and the lines
   after it end in `(Returned on …)`: they are the way back, whose `DELIVERED` is the parcel returned
   and whose receiver is no signatory. The return's own waybill is not kept.

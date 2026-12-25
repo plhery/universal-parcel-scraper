@@ -66,8 +66,8 @@ export const IMILE_SENTENCES: readonly Worded[] = [
   { en: 'Traffic, Strike, Bad weather', es: 'Tráfico, Huelga, Mal tiempo', it: 'Traffico, Sciopero, Maltempo' },
   { en: 'wrong address', es: 'Dirección Incorrecta.' },
   { en: 'Wrong Address(Insufficient address details)', pt: 'Endereço do cliente incorreto' },
-  { en: 'WA-Incorrect Postal Code', es: 'DI-Código Postal Incorrecto', it: 'Codice postale errato' },
-  { en: 'WA-Incorrect House Number', es: 'DI-Número o Portal Incorrecto', it: 'Numero civico errato' },
+  { en: 'Incorrect Postal Code', es: 'Código Postal Incorrecto', it: 'Codice postale errato' },
+  { en: 'Incorrect House Number', es: 'Número o Portal Incorrecto', it: 'Numero civico errato' },
   { en: 'Delivery attempt finished,return to Local logistics company warehouse.', es: 'Su paquete ha sido devuelto al depósito de despacho',
     it: 'Tentativo di consegna terminato, restituire al magazzino della società logistica locale.',
     pt: 'Tentativa de entrega concluída, retorne ao armazém da empresa de logística local.' },
@@ -113,7 +113,9 @@ const HEADING = /^[^:]{1,120}: (?=\S)/;
 
 // A place that closes with a full stop, before the full stop that closes the sentence, keeps one.
 const fill = (sentence: string, slots: Partial<Record<Slot, string>>) => sentence.replace(SLOT, (_, slot: Slot) => slots[slot] ?? '').replace(/\.\.$/, '.');
-const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
+// iMile heads its wrong-address reasons with "WA-" in English and "DI-" in Spanish; its Italian has no heading, and neither has the table.
+const REASON_HEADING = /^(?:wa|di)-(?=\p{L})/iu;
+const tidy = (text: string) => text.replace(/\s+/g, ' ').trim().replace(REASON_HEADING, '');
 
 /** One sentence worded for `language` without its heading, or undefined when the table has none or a slot is missing. */
 function sentenceIn(english: string, location: string, language: ImileLanguage): string | undefined {

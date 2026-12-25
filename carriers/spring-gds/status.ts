@@ -197,9 +197,9 @@ export function postNLDomesticStage(description: string): Stage | undefined {
  * and A96) and on a new estimate (A19, in the same second as the driver's scan), and its system's own
  * marks, which say nothing to a reader: the PIOS notice (A04) in the second of PostNL's receipt of the
  * parcel, and the RCS notice (K50) and an observation labelled "empty" (K33), seconds after a receipt
- * at the depot. Not scans.
+ * at the depot, and an observation it gives no words (X15), seconds after a sorting. Not scans.
  */
-const DOMESTIC_NOTICES = new Set(['delivery can be changed', 'delivery cannot be changed', 'eta changed', 'pios notice', 'rcs notice', 'empty']);
+const DOMESTIC_NOTICES = new Set(['delivery can be changed', 'delivery cannot be changed', 'eta changed', 'pios notice', 'rcs notice', 'empty', '']);
 
 /** Whether a domestic tracker observation is one of its notes rather than a scan. */
 export function postNLDomesticNotice(description: string): boolean {

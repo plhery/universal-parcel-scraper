@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { usStateTimeZone } from '../../core/time/index.js';
 import { countryZones, otherRegionZones } from '../../places/zones.js';
 import { hualeiGofoClock, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
@@ -143,11 +144,25 @@ export const BYT: HualeiTenant = {
   unlabelledPartners: ['gofo', 'speedx', 'usps'],
 };
 
+/** The result without the row that is the delivery carrier's waybill alone: the result holds that number, and the row says nothing else. */
+function withoutWaybillRow(result: CarrierResult): CarrierResult {
+  const { events, delivery_tracking_number: waybill } = result;
+  if (!events || !waybill) return result;
+  const told = withoutInternalRows(events, (event) => event.description?.toUpperCase() === waybill);
+  const newest = told[0];
+  if (!newest || newest === events[0]) return { ...result, events: told };
+  const spoken: CarrierResult = { ...result, last_status_text: newest.description!, last_update: newest.time ?? null, events: told };
+  delete spoken.last_update_local;
+  return newest.time ? spoken : { ...spoken, last_update_local: newest.local_time };
+}
+
 /** The track interface's reply, or null when it holds no row for the number. */
-export const parseBytTrack = (payload: unknown, number: string, readAt?: number): CarrierResult | null =>
-  parseHualeiTrack(payload, number, BYT, readAt);
+export function parseBytTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {
+  const result = parseHualeiTrack(payload, number, BYT, readAt);
+  return result && withoutWaybillRow(result);
+}
 export const parseBytPage = (html: string, number: string, readAt?: number): CarrierResult =>
-  parseHualeiPage(html, number, BYT, readAt);
+  withoutWaybillRow(parseHualeiPage(html, number, BYT, readAt));
 
 /**
  * USPS's "Available for Pickup" as BYT relays it, with the post office's name, address and hours as the row's place:

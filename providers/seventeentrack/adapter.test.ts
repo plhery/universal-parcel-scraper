@@ -972,7 +972,9 @@ describe('17TRACK result parsing', () => {
     expect(parsed.events?.map((event) => [event.time ?? event.local_time, event.time_zone])).toEqual([
       ['2026-03-20T07:00:00.000Z', 'Europe/Paris'], ['2026-03-19T09:00:00.000Z', 'Europe/Paris'], ['2026-03-18T09:00:00', undefined],
       ['2026-03-17T19:00:00.000Z', 'Europe/Amsterdam'], ['2026-03-17T04:00:00.000Z', undefined], ['2026-03-15T10:00:00.000Z', undefined],
-      ['2026-03-14T01:00:00.000Z', undefined], ['2026-03-13T01:00:00.000Z', undefined]]);
+      ['2026-03-14T01:00:00.000Z', undefined]]);
+    // The payment made online is the shipper's bill, not a scan.
+    expect(parsed.events?.some((event) => /pay_online|paid online/i.test(event.description ?? ''))).toBe(false);
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-03-20T00:00:00.000Z');
   });

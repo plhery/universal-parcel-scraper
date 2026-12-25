@@ -30,7 +30,7 @@ it; everything user-facing says PostNL.
      a second receipt and the delivery. The adapter reads both lists, once each scan, unless
      the analytics list has another shape, and leaves out the notes on whether the delivery
      can still be changed and on a new estimate, and the PIOS notice, the RCS notice and an
-     observation labelled `empty`, which say nothing to a reader. The check of the postage paid,
+     observation labelled `empty` or without words, which say nothing to a reader. The check of the postage paid,
      in the receipt's second, reads as the acceptance. The notice of a new delivery time, the
      recipient's change of the delivery (`A94`), which can come while PostNL still expects the
      parcel, and a parcel locker's, machine's or outlet's reminder to collect the parcel have no

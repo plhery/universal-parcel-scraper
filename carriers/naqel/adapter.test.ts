@@ -70,6 +70,13 @@ describe('Naqel HTTP adapter', () => {
     expect(result.events!.every((event) => !event.time && (!event.stage || event.stage_source === 'carrier_map'))).toBe(true);
   });
 
+  it('leaves out a second weight the system records, and keeps the delivery option beside it', () => {
+    const result = parseNaqel(changed('delivered', 'Prepared for delivery', 'Re-Weight'), DELIVERED);
+    expect(result.events!.map((event) => event.description)).not.toContain('Re-Weight');
+    expect(result.events!.map((event) => event.description)).toContain('Parcel Locker Request Created');
+    expect(result.events).toHaveLength(9);
+  });
+
   it('reads a parcel on its way with its expected delivery day and keeps a repeated scan once', () => {
     const result = parseNaqel(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',

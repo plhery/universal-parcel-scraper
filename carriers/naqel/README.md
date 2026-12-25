@@ -28,8 +28,8 @@ delivers there. Tracked through its tracking page.
   NAQEL works across the Gulf. The clocks stay in `local_time`, and a delivery gets no
   `delivered_at`.
 - Scans carry wording only, which [status.ts](status.ts) stages. `Parcel Locker Request
-  Created`, a delivery option, and `Re-Weight`, a weight recorded before any pickup scan, are
-  not movements and give no stage. The summary's current
+  Created`, a delivery option, is no movement and gives no stage. `Re-Weight`, a weight the system
+  records before any pickup scan, is left out. The summary's current
   status `Delivered` settles a delivered shipment; other summary wording is left to the scans.
 - Scans the system records, such as the waybill's creation, give `SYSTEM` as their place,
   which is not kept as a location.

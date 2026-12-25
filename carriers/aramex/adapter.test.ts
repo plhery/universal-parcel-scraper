@@ -30,6 +30,8 @@ describe('Aramex direct tracking', () => {
     expect(noted).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'The shipment has been delivered',
       last_update: null, last_update_local: '2026-01-03T14:00:00' });
     expect(noted.events?.[0]).toMatchObject({ description: 'Shipment charges paid', local_time: '2026-01-03T15:00:00' });
+    // The customs declaration's reference tells the recipient nothing.
+    expect(parseAramex(withNote('Shipment update: Code 1 | MRN: 26AE0000000000000'), NUMBER).events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery']);
     // With notes alone, the newest one speaks and names no step.
     const alone = parseAramex(withNote('Customer ID received').replaceAll('The shipment has been delivered', 'Shipment charges paid')
       .replace(/<td class="activity">(?!Customer|Shipment charges)[^<]*/g, '<td class="activity">Shipment charges paid'), NUMBER);

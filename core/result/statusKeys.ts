@@ -1,8 +1,9 @@
 /**
- * The words for the status keys two systems send where a scan's words belong, as the lines and providers that copy them
- * hand them on: Alibaba.com's platform, in the English a provider gives where it gives one, and Budbee's webhook, whose
- * locker key Posti's copies also show. Alibaba.com's first leg ("head") brings the supplier's packages to the line's
- * warehouse. CENTER_DISPATCH comes hours after "Center dispatch", another step.
+ * The words for the status keys some systems send where a scan's words belong, as the lines and providers that copy them
+ * hand them on: Alibaba.com's platform, in the English a provider gives where it gives one, Budbee's webhook, whose
+ * locker key Posti's copies also show, and Relay's, in the words of its own page. Alibaba.com's first leg ("head") brings
+ * the supplier's packages to the line's warehouse. CENTER_DISPATCH comes hours after "Center dispatch", another step. The
+ * keys of partners not known by name read as their own words, where these say the step.
  */
 export const ALIBABA_KEYS: Readonly<Record<string, string>> = {
   HEAD_WAIT_PICKUP: 'Waiting for pickup from the supplier',
@@ -27,7 +28,14 @@ const BUDBEE_KEYS: Readonly<Record<string, string>> = {
   DELIVERED_TO_LOCKER: 'Delivered to the parcel locker',
   LOCKER_CHANGED: 'Parcel locker changed',
 };
-const KEYS: ReadonlyMap<string, string> = new Map([...Object.entries(ALIBABA_KEYS), ...Object.entries(BUDBEE_KEYS)]);
+const RELAY_KEYS: Readonly<Record<string, string>> = { PREPARING_CUSTOMER_COLLECTION: 'Preparing your parcel for collection' };
+const PARTNER_KEYS: Readonly<Record<string, string>> = {
+  ARRIVED_AT_CUSTOMS: 'Arrived at customs',
+  'CUSTOMS.DECLARED': 'Customs declared',
+  'CUSTOMS.CLEARED': 'Customs cleared',
+  'FACILITY.ARRIVED': 'Arrived at the facility',
+};
+const KEYS: ReadonlyMap<string, string> = new Map([ALIBABA_KEYS, BUDBEE_KEYS, RELAY_KEYS, PARTNER_KEYS].flatMap((keys) => Object.entries(keys)));
 
 /** A status key's words; undefined for anything else. */
-export const statusKeyWords = (text: string): string | undefined => (text.includes('_') ? KEYS.get(text.trim().toUpperCase()) : undefined);
+export const statusKeyWords = (text: string): string | undefined => (/[_.]\S/.test(text) ? KEYS.get(text.trim().toUpperCase()) : undefined);

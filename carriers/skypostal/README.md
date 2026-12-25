@@ -57,8 +57,8 @@ on its tracker. Tracked through the lookup its tracking page makes.
   handover to the ground operator at the destination airport, and `PRH`, a partner's transfer
   hub, read as a delivery and an acceptance by wording, so their codes decide. So does `UCL`, the
   pickup point's hold ending with nobody collecting the parcel: a problem, not the missed delivery
-  its wording reads as, since no attempt follows. Billing steps, the fuel surcharge and `OTH`,
-  seen as a hold's release, have no stage.
+  its wording reads as, since no attempt follows. `OTH`, seen as a hold's release, has no stage.
+  Billing steps and the fuel surcharge are between SkyPostal and its client and are left out.
 - Universal providers relay the Miami hub's steps without their codes. Rules scoped to SkyPostal
   in [core/status/scoped.ts](../../core/status/scoped.ts) read those wordings as the codes do,
   since the shared rules leave `DOCUMENTATION COMPLETE`, `RECEIVED` or `SHIPPED` open.

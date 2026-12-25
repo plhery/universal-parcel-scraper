@@ -3,8 +3,10 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 
 const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'Shipment Data Received': { status: 'pending', stage: 'registered' },
-  // A partner's code relayed as it is for the parcel reaching customs, before the import clearance is completed.
+  // A partner's code relayed as it is for the parcel reaching customs, before the import clearance is completed, and the
+  // words results give it.
   'ARRIVED_AT_CUSTOMS': { status: 'in_transit', stage: 'customs' },
+  'Arrived at customs': { status: 'in_transit', stage: 'customs' },
   'Package Received': { status: 'in_transit', stage: 'accepted' },
   'Arrived at Regional Distribution Center': { status: 'in_transit', stage: 'in_transit' },
   // GOFO's last-mile hub taking the parcel in, relayed in GOFO's words.

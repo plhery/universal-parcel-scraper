@@ -2,11 +2,12 @@ import { load } from '../../core/transport/html.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { fromLooseFormat } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { aramexForwarding, classifyAramexStatus, isAramexNote } from './status.js';
+import { aramexForwarding, classifyAramexStatus, isAramexCustomsReference, isAramexNote } from './status.js';
 
 // Aramex's own numbers are digits. A shipper may print its own instead: its prefix and digits, up to 30 characters.
 const NUMBER = /^(?:\d{10,12}|(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{6,30})$/;
@@ -59,7 +60,7 @@ export function parseAramex(html: string, number: string): CarrierResult {
   if (tables.length !== 1 || !tables.find('th.col-activity').length) throw new SchemaError('Aramex');
   const rows = tables.find('tr');
   if (rows.length > 500) throw new SchemaError('Aramex', 'Aramex returned excessive shipment history');
-  const events: CarrierEvent[] = [];
+  const read: CarrierEvent[] = [];
   const seen = new Set<string>();
   rows.each((_, row) => {
     if (!$(row).children('td').length) return;
@@ -78,9 +79,10 @@ export function parseAramex(html: string, number: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const mapped = classifyAramexStatus(description);
-    events.push({ description, ...(location ? { location } : {}), ...(local ? { local_time: local, ...officeClock(local, location) } : clockText ? { provider_time_text: clockText } : {}), ...(mapped ? { stage: mapped.stage } : {}) });
+    read.push({ description, ...(location ? { location } : {}), ...(local ? { local_time: local, ...officeClock(local, location) } : clockText ? { provider_time_text: clockText } : {}), ...(mapped ? { stage: mapped.stage } : {}) });
   });
-  if (!events.length) throw new IndeterminateError('Aramex', 'Aramex returned no shipment history');
+  if (!read.length) throw new IndeterminateError('Aramex', 'Aramex returned no shipment history');
+  const events = withoutInternalRows(read, (event) => isAramexCustomsReference(event.description ?? ''));
   // Contact notes, payments and checks stage nothing; the newest other scan
   // gives the status, its words and its time.
   const lead = events.find((event) => !isAramexNote(event.description ?? ''));

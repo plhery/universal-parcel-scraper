@@ -125,6 +125,14 @@ const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   // CNE's sorting machine, with its number and its own reason in Chinese, or nothing, in brackets.
   [/^(Sorting failed)(?: ?\[[^[\]]*\])+$/, '$1'],
   [/^Marked RTO: ORDER_REJECT$/, 'Return to the seller: order refused'],
+  // A last mile's delivery with its system's key for how it was made, and its record of the proof, in YunExpress's copies.
+  [/^Delivered,handed_to_customer$/, 'Delivered, handed to customer'],
+  [/^Delivered,pod_upload$/, 'Delivered, proof of delivery uploaded'],
+  // The heading iMile gives its wrong-address reasons in English and Spanish, which its Italian leaves out.
+  [/^(?:WA-(?=Incorrect\b)|DI-(?=\p{Lu}\p{Ll}))/u, ''],
+  // An empty field in BUFFALO's rows, and a Greek courier's system where its other rows name a station.
+  [/(?<=\.) Site: NULL$/, ''],
+  [/^WEB API STATION (?=\p{Script=Greek})/u, ''],
   [/^(Departed from pro carrier hub)\. Departed from hub$/, '$1'],
   [/(?<=\bRaison : \S[^.:]*\p{Ll})(?=Mesure : \S)/u, '. '],
   [/^(Customs released),(?=Awaiting departure on flight\b)/, '$1, '],

@@ -2,6 +2,7 @@ import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -30,6 +31,8 @@ const PLACEHOLDER = /-<[A-Za-z ]{1,40}>-/g;
 const NOT_A_PLACE = /^in transit$/i;
 // The delivery appointment's rows: scheduled (43) and rescheduled (46) name its day or week, cancelled (44) and missed (48) end it.
 const APPOINTMENT: ReadonlySet<string> = new Set(['43', '44', '46', '48']);
+// The crew's paperwork attached to the order: for the pickup (92), and after a visit (55). The visit has a row of its own.
+const PAPERWORK: ReadonlySet<string> = new Set(['55', '92']);
 // The star a rescheduled delivery's row can end on, which the page explains nowhere.
 const STAR = /\s+\*$/;
 // "Delivery Scheduled for 04/08/2026", "Delivery Rescheduled for WEEK OF 04/06/2026".
@@ -206,12 +209,12 @@ export function parseMetropolitanWarehouse(html: string, raw: string): CarrierRe
   }
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Metropolitan Warehouse returned an invalid history');
   const seen = new Set<string>();
-  const events = rows.map(eventOf).filter((event) => {
+  const events = withoutInternalRows(rows.map(eventOf).filter((event) => {
     const key = JSON.stringify(event);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  });
+  }), (event) => PAPERWORK.has(event.provider_code!));
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; a history listed oldest first is turned round.
   const clocks = events.map((event) => event.local_time).filter((clock): clock is string => typeof clock === 'string');

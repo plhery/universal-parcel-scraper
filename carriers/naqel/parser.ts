@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withoutInternalRows } from '../../core/result/internalRows.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -27,6 +28,8 @@ const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // The former page's delivery named who signed for it: "Shipment Delivered – signed by …". It stays
 // in the wording, and the scan is staged without it.
 const SIGNATORY = /\s*[–—-]?\s*\bsigned by\b[\s\S]*$/i;
+// A weight the system records again minutes after the waybill, before the parcel is collected.
+const REWEIGHED = /^re-?weight$/i;
 // Scans the system records, such as the waybill's creation, give SYSTEM as their place.
 const SYSTEM = 'SYSTEM';
 const MAX_ROWS = 500;
@@ -162,7 +165,8 @@ export function parseNaqel(html: string, raw: string): CarrierResult {
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; an oldest-first page is turned round.
-  const newestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
+  const newestFirst = withoutInternalRows((events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events,
+    (event) => REWEIGHED.test(event.description!));
 
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);

@@ -16,7 +16,7 @@ import { CAINIAO_SENTENCES, cainiaoSentence } from '../aliexpress/language.js';
 import { cainiaoScans, withCainiaoLeg } from './cainiao.js';
 import { IMILE_LANGUAGES, IMILE_RECEIVERS, IMILE_SENTENCES, imileEnglish, imileSentence } from './language.js';
 import { imileReceiver, imileSummary, imileWording, normalizeImileNumber, parseImile } from './parser.js';
-import { imileRelayedStage, imileStage, statusMap } from './status.js';
+import { imileMappedStage, imileRelayedStage, imileStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { IMILE_AT_STATION, imileDisplayWording } from './wording.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -1329,6 +1329,12 @@ describe('iMile in the reader\u2019s language', () => {
     // A Brazilian station named without 【】 keeps one full stop.
     expect(imileSentence('Your order has arrived at DS Sample dispatch facility.', 'DS Sample', 'pt')).toBe('Seu pedido chegou ao armazém DS Sample dispatch facility.');
     expect(imileSentence('Synthetic note', 'Sample Station', 'es')).toBe('Synthetic note');
+    // iMile heads its wrong-address reasons in English and Spanish, not in Italian. Every reader gets the reason, and a copy with the heading reads alike.
+    expect(IMILE_LANGUAGES.map((language) => imileSentence('WA-Incorrect Postal Code', '', language)))
+      .toEqual(IMILE_LANGUAGES.map((language) => ({ es: 'Código Postal Incorrecto', it: 'Codice postale errato' } as Record<string, string>)[language] ?? 'WA-Incorrect Postal Code'));
+    for (const reason of ['WA-Incorrect Postal Code', 'Incorrect Postal Code', 'DI-Código Postal Incorrecto', 'Código Postal Incorrecto', 'Codice postale errato']) {
+      expect(imileMappedStage('', reason), reason).toBe('failed_attempt');
+    }
     expect(imileEnglish('Synthetic note')).toBeUndefined();
     // A sentence with the driver's phone reads back as the sentence, and so its stage.
     const phoned = 'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto. (+000 500000000)';

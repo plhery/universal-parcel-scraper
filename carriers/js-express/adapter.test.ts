@@ -1529,6 +1529,12 @@ describe('JS Express tracking adapter', () => {
     expect(() => parseJsExpress(waybill(rows.slice(0, 1)), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
+  it("leaves out the origin hub's second print of the label, unless it is the only row", () => {
+    const rows = [row('2026-05-02 08:20:00', 'Sample Center', 'REPRINT LABEL'), row('2026-05-02 08:20:00', 'Sample Center', 'Hub 38')];
+    expect(parseJsExpress(waybill(rows), DELIVERED).events?.map((event) => event.description)).toEqual(['Hub 38']);
+    expect(parseJsExpress(waybill(rows.slice(0, 1)), DELIVERED).events?.map((event) => event.description)).toEqual(['REPRINT LABEL']);
+  });
+
   it("keeps a Colissimo leg's announced return open until the parcel is back with its sender", () => {
     const announced = parseJsExpress(withList([
       row('2026-05-03 14:00:00', 'Sample Center', "Votre Colissimo n'a pas pu vous être livré en raison d'un problème d'adresse. Il va être retourné à l'expéditeur.")]), DELIVERED);

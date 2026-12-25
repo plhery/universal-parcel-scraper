@@ -1040,6 +1040,7 @@ describe('PostNL domestic tracker', () => {
       { observationDate: '2026-05-12T09:10:00+02:00', observationCode: 'Y07', description: 'Sorry, delivery time has been updated' },
       { observationDate: '2026-05-12T08:21:30+02:00', observationCode: 'K50', description: 'RCS notice' },
       { observationDate: '2026-05-12T08:21:25+02:00', observationCode: 'K33', description: 'empty' },
+      { observationDate: '2026-05-12T08:21:15+02:00', observationCode: 'X15', description: '' },
       { observationDate: '2026-05-12T08:20:49+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
       { observationDate: '2026-05-12T06:33:23+02:00', observationCode: 'J42', description: 'No space in the parcel locker' },
       { observationDate: '2026-05-11T22:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },

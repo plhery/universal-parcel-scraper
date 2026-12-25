@@ -93,7 +93,7 @@ A provider can relay that collection as "Pickup completed" or "Shipment picked";
 read both as transit, since elsewhere the same words can be the recipient's pickup.
 4PX's "Return to customers." (`FPX_C_BTC`) hands the parcel back to the sender at the
 origin, a return. Notices that move nothing, such as NZ Post's customs data processed
-(`FPX_I_DRR`) or a partner's placeholder relayed without a code, get no stage, so the scan
+(`FPX_I_DRR`), get no stage, so the scan
 before keeps its stage. Other unknown codes stay unstaged. A partner's qualifier left after an
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A
 partner's pickup-shop record relayed in place of a wording (the shop's fields,
@@ -104,6 +104,8 @@ stands as the last status. Its parcel held at the depot until the recipient
 contacts the branch ("Hldfr8 …"), which 4PX files under its in-transit code
 (`FPX_M_IT`), reads as a problem, as the delivering partner's own copy does. Its
 event codes ahead of a sentence ("Hldfr8", "Redel") are left out of the words.
+Two rows relayed without a code are left out too: a partner's placeholder ("Common pracel status") and
+GLS Spain's proof of delivery filed at its agency ("Pod anotado en dst").
 GLS Spain's delivery row ends with who signed and their identity document: the
 name is the signer and the document's number is left out. A row signed by a GLS
 point (`PS`, its number and name) is the parcel waiting there, though 4PX files

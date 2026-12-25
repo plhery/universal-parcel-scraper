@@ -186,18 +186,24 @@ describe('BYT tracking adapter', () => {
     expect(none.delivery_carrier ?? none.delivery_tracking_number).toBeUndefined();
   });
 
-  it('hands the parcel to the carrier whose waybill is a row of its own, which moves nothing, and to nobody under another number', () => {
+  it('hands the parcel to the carrier whose waybill is a row of its own, which it leaves out, and to nobody under another number', () => {
     const bare = (waybill: string) => parseBytTrack(track((record) => {
       for (const row of record.trackDetails) if (row.track_content.includes(GOFO)) row.track_content = waybill;
     }), NUMBER, READ_AT)!;
     const handed = bare(GOFO);
     expect(handed).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: GOFO });
-    expect(handed.events!.find((event) => event.description === GOFO)).not.toHaveProperty('stage');
+    expect(handed.events!.some((event) => event.description === GOFO)).toBe(false);
+    // As the newest row it leaves the scan under it to speak, at that scan's time.
+    const last = parseBytTrack(track((record) => { record.trackDetails.unshift({ ...record.trackDetails[0]!, track_content: GOFO }); }), NUMBER, READ_AT)!;
+    expect(last).toMatchObject({ last_status_text: last.events![0]!.description, last_update: last.events![0]!.time ?? null });
+    expect(last.last_status_text).not.toBe(GOFO);
     for (const [carrier, waybill] of [['speedx', SPEEDX], ['usps', '420000009210090000000012345679']] as const) {
       expect(deliveryHandoff('byt', NUMBER, bare(waybill))).toMatchObject({ carrier, number: waybill });
     }
     const unclaimed = bare('ZZ00000000010');
     expect(unclaimed.delivery_carrier ?? unclaimed.delivery_tracking_number).toBeUndefined();
+    // The result says that number nowhere else, so its row stays.
+    expect(unclaimed.events!.find((event) => event.description === 'ZZ00000000010')).not.toHaveProperty('stage');
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: GOFO }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     for (const description of ['ABCDEF000000000000000001', '000000000000000000000000000001']) {
