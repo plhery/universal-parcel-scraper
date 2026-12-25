@@ -39,7 +39,9 @@
     "canaryUrl": "https://www.topdelivery.ru/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "service_name"
     ],
     "scraped": [
       "status",

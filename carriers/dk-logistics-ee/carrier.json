@@ -46,7 +46,8 @@
       "parcel_count",
       "remarks",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",

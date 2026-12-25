@@ -25,7 +25,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.citycourier.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
@@ -38,12 +41,18 @@
       "scan_times",
       "customer_reference",
       "delivery_tracking_number",
-      "eta"
+      "eta",
+      "driver_name",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "driver_name",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "customer_reference",

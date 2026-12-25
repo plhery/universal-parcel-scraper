@@ -52,7 +52,8 @@
       "delivery_tracking_number",
       "related_tracking_numbers",
       "weight",
-      "parcel_count"
+      "parcel_count",
+      "recipient_address"
     ],
     "scraped": [
       "status",

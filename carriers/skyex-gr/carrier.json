@@ -23,7 +23,9 @@
   },
   "capabilities": [
     "history",
-    "receiver_name"
+    "receiver_name",
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://skyex.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
@@ -36,13 +38,17 @@
       "scan_times",
       "delivery_tracking_number",
       "recipient_name",
-      "delivered_at"
+      "delivered_at",
+      "driver_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
-      "recipient_name"
+      "recipient_name",
+      "driver_name",
+      "sender_name"
     ],
     "discarded": [
       "delivery_tracking_number",

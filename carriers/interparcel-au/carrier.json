@@ -50,7 +50,8 @@
       "signatory",
       "delivery_partner",
       "customer_reference",
-      "coordinates"
+      "coordinates",
+      "recipient_address"
     ],
     "scraped": [
       "history",

@@ -49,7 +49,8 @@
       "destination",
       "weight",
       "parcel_count",
-      "event_details"
+      "event_details",
+      "recipient_address"
     ],
     "scraped": [
       "status",

@@ -44,7 +44,8 @@
       "map",
       "addresses",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "recipient_address"
     ],
     "scraped": [
       "status",

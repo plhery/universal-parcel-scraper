@@ -34,7 +34,8 @@
     "shows": [
       "status",
       "history",
-      "delivery_details"
+      "delivery_details",
+      "signatory"
     ],
     "scraped": [
       "status",

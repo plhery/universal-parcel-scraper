@@ -34,12 +34,14 @@
     "shows": [
       "status",
       "origin",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "provider_code",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "origin"

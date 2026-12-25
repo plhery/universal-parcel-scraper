@@ -43,7 +43,8 @@
       "destination",
       "recipient_name",
       "recipient_address",
-      "eta"
+      "eta",
+      "signatory"
     ],
     "scraped": [
       "status",

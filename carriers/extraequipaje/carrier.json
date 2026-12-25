@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://cbone.controlbox.net/Extraequipaje/cbone/app/rastreo/",
@@ -39,12 +40,14 @@
       "history",
       "weight",
       "parcel_count",
-      "remarks"
+      "remarks",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",

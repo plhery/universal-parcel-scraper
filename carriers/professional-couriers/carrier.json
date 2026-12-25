@@ -41,7 +41,8 @@
       "origin",
       "destination",
       "delivered_at",
-      "progress_rail"
+      "progress_rail",
+      "recipient_address"
     ],
     "scraped": [
       "status",

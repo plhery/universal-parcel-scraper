@@ -42,7 +42,8 @@
       "destination",
       "vehicle",
       "eta",
-      "weight"
+      "weight",
+      "recipient_address"
     ],
     "scraped": [
       "status",

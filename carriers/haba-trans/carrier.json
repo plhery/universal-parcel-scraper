@@ -55,7 +55,8 @@
       "service",
       "sender_name",
       "recipient_name",
-      "summary"
+      "summary",
+      "recipient_address"
     ],
     "scraped": [
       "status",

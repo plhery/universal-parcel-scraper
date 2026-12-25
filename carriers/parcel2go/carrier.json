@@ -42,7 +42,10 @@
       "parcel_count",
       "proof_of_delivery",
       "progress_rail",
-      "provider_code"
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "scraped": [
       "status",

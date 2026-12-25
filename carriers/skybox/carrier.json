@@ -50,7 +50,8 @@
       "recipient_name",
       "weight",
       "order_contents",
-      "tracking_alias"
+      "tracking_alias",
+      "recipient_address"
     ],
     "scraped": [
       "history",

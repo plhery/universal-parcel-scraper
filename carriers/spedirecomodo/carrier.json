@@ -47,7 +47,8 @@
       "piece_count",
       "weight",
       "dimensions",
-      "shipping_label"
+      "shipping_label",
+      "recipient_address"
     ],
     "scraped": [
       "status",

@@ -35,13 +35,15 @@
       "Guide identity",
       "Parcel milestones",
       "Local scan clocks",
-      "Signer"
+      "Signer",
+      "signatory"
     ],
     "scraped": [
       "Guide identity",
       "Parcel milestones",
       "Local scan clocks",
-      "Signer"
+      "Signer",
+      "signatory"
     ],
     "discarded": [
       "Sender and recipient details",

@@ -32,7 +32,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name",
+    "eta"
   ],
   "portal": {
     "url": "https://www.jtexpress.my/tracking/{trackingNumber}",
@@ -44,19 +46,22 @@
       "history",
       "location",
       "driver_name",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "driver_phone",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "driver_name"
+      "driver_name",
+      "driver_phone",
+      "eta"
     ],
     "discarded": [
       "proof_of_delivery"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "signatory",
       "recipient_name",

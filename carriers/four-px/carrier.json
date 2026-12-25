@@ -51,7 +51,9 @@
       "location",
       "delivery_partner",
       "pickup_point",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",

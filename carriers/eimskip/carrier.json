@@ -38,7 +38,8 @@
       "history",
       "location",
       "vessel",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",

@@ -40,7 +40,8 @@
     "shows": [
       "history",
       "location",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "scraped": [
       "status",

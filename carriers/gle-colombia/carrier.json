@@ -54,7 +54,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "proof_of_delivery",
-      "related_tracking_numbers"
+      "related_tracking_numbers",
+      "recipient_address"
     ],
     "scraped": [
       "status",

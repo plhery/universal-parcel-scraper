@@ -54,7 +54,8 @@
       "recipient_address",
       "coordinates",
       "delivery_instructions",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "destination_country"
     ],
     "scraped": [
       "status",

@@ -47,7 +47,8 @@
       "weight",
       "parcel_count",
       "proof_of_delivery",
-      "sender_name"
+      "sender_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",

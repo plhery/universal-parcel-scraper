@@ -54,7 +54,8 @@
       "delivered_at",
       "progress_rail",
       "customer_reference",
-      "awb_date"
+      "awb_date",
+      "signatory"
     ],
     "scraped": [
       "status",

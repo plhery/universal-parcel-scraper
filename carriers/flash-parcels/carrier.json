@@ -39,7 +39,8 @@
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "recipient_name"
     ],
     "scraped": [
       "status",

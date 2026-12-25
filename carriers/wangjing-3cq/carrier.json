@@ -45,13 +45,16 @@
       "history",
       "location",
       "progress_rail",
-      "transit_time"
+      "transit_time",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "progress_rail",

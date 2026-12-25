@@ -36,7 +36,8 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "scraped": [
       "status",

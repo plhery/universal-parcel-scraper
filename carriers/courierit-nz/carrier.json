@@ -40,7 +40,12 @@
     "canaryUrl": "https://www.courierit.net.nz/Home/Track",
     "shows": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "recipient_name",
+      "sender_name",
+      "service_name",
+      "weight"
     ],
     "scraped": [
       "status",

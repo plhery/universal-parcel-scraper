@@ -18,11 +18,23 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "j-and-t-cargo",
-    "steps": ["direct"],
-    "recognition": { "rank": 910 },
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 910
+    },
     "localClocks": true
   },
-  "capabilities": ["history", "location", "provider_code", "service_name", "receiver_address", "courier_name", "courier_phone"],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
+  ],
   "portal": {
     "url": "https://www.jtcargo.id/networkQuery?waybillNo={trackingNumber}&type=0",
     "searchUrl": "https://www.jtcargo.id/networkQuery",
@@ -32,10 +44,28 @@
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "driver_name",
+      "driver_phone",
+      "recipient_address"
     ],
-    "scraped": ["status", "history", "location", "provider_code", "service_name", "recipient_address", "driver_name", "driver_phone"],
-    "discarded": ["customer_messages", "recipient_details", "proof_images", "consignment_totals", "progress_rail"],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "recipient_address",
+      "driver_name",
+      "driver_phone"
+    ],
+    "discarded": [
+      "customer_messages",
+      "recipient_details",
+      "proof_images",
+      "consignment_totals",
+      "progress_rail"
+    ],
     "unavailable": []
   },
   "links": [

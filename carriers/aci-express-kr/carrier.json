@@ -48,7 +48,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "driver_name",
-      "signatory"
+      "signatory",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -58,7 +59,8 @@
       "delivery_tracking_number",
       "recipient_name",
       "signatory",
-      "driver_name"
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

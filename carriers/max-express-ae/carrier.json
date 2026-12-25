@@ -47,7 +47,8 @@
       "service_name",
       "weight",
       "pieces",
-      "signed_by"
+      "signed_by",
+      "signatory"
     ],
     "scraped": [
       "status",

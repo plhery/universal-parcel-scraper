@@ -41,14 +41,16 @@
       "history",
       "destination",
       "parcel_count",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "recipient_name",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count"

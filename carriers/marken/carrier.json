@@ -1,28 +1,83 @@
 {
   "id": "marken",
   "displayName": "Marken",
-  "aliases": ["Marken Logistics", "Marken, UPS Healthcare"],
-  "region": { "countries": ["US", "GB"] },
-  "brand": { "color": "#0a2663" },
+  "aliases": [
+    "Marken Logistics",
+    "Marken, UPS Healthcare"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#0a2663"
+  },
   "selectable": true,
   "timezone": "UTC",
-  "tracking": { "mode": "automatic", "adapter": "marken", "steps": ["direct"], "localClocks": true },
-  "capabilities": ["history", "provider_code", "weight", "eta", "signed_by", "destination_country", "receiver_address"],
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "marken",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "weight",
+    "eta",
+    "signed_by",
+    "destination_country",
+    "receiver_address"
+  ],
   "portal": {
     "url": "https://www.marken.com/track-shipment?jobNumber={trackingNumber}",
     "searchUrl": "https://www.marken.com/track-shipment",
     "helpUrl": "https://www.marken.com/contact",
     "canaryUrl": "https://www.marken.com/track-shipment",
-    "shows": ["status", "history", "weight", "parcel_count", "destination_country", "eta", "signature"],
-    "scraped": ["status", "history", "provider_code", "weight", "eta", "signatory", "destination_country", "recipient_address"],
-    "discarded": ["parcel_count", "signature"],
-    "unavailable": ["location", "offset_timestamps"]
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "destination_country",
+      "eta",
+      "signature",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "weight",
+      "eta",
+      "signatory",
+      "destination_country",
+      "recipient_address"
+    ],
+    "discarded": [
+      "parcel_count",
+      "signature"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {
-      "domains": ["www.marken.com", "marken.com", "es.marken.com"],
+      "domains": [
+        "www.marken.com",
+        "marken.com",
+        "es.marken.com"
+      ],
       "pathPattern": "^/track-shipment/?$",
-      "params": ["jobNumber"]
+      "params": [
+        "jobNumber"
+      ]
     }
   ],
   "detection": []

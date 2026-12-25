@@ -47,7 +47,8 @@
       "location",
       "driver_name",
       "signatory",
-      "remarks"
+      "remarks",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -56,7 +57,8 @@
       "delivered_at",
       "signatory",
       "driver_name",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [

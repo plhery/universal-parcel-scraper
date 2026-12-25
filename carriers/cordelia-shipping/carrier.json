@@ -39,7 +39,9 @@
       "history",
       "location",
       "vessel",
-      "eta"
+      "eta",
+      "recipient_address",
+      "recipient_name"
     ],
     "scraped": [
       "history",

@@ -45,7 +45,8 @@
       "customer_reference",
       "origin",
       "destination",
-      "awb_date"
+      "awb_date",
+      "recipient_address"
     ],
     "scraped": [
       "status",

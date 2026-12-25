@@ -44,7 +44,8 @@
       "scanner_name",
       "signatory",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -54,7 +55,8 @@
       "signatory",
       "driver_name",
       "driver_phone",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "scanner_name"

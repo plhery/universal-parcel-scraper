@@ -53,7 +53,8 @@
       "staff_details",
       "courier_name",
       "driver_phone",
-      "pickup_point"
+      "pickup_point",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -78,8 +79,7 @@
     "unavailable": [
       "eta",
       "weight",
-      "sender_name",
-      "recipient_address"
+      "sender_name"
     ]
   },
   "links": [],

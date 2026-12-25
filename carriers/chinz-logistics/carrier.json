@@ -57,7 +57,9 @@
       "provider_code",
       "delivery_tracking_number",
       "origin",
-      "destination"
+      "destination",
+      "delivery_partner",
+      "recipient_address"
     ],
     "scraped": [
       "status",

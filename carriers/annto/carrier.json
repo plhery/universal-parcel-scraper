@@ -41,7 +41,9 @@
     "shows": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",

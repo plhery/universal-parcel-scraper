@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "receiver_name",
-    "courier_name"
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.tascourier.gr/track?v={trackingNumber}",
@@ -49,14 +50,16 @@
       "recipient_name",
       "driver_name",
       "delivered_at",
-      "eta_window"
+      "eta_window",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
       "recipient_name",
-      "driver_name"
+      "driver_name",
+      "sender_name"
     ],
     "discarded": [
       "delivery_tracking_number",
@@ -66,7 +69,6 @@
       "location",
       "offset_timestamps",
       "weight",
-      "sender_name",
       "destination",
       "delivery_partner"
     ]

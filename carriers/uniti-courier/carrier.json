@@ -44,7 +44,8 @@
       "recipient_name",
       "awb_date",
       "delivered_at",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "scraped": [
       "status",

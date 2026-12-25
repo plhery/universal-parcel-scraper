@@ -41,7 +41,8 @@
       "status",
       "history",
       "location",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "scraped": [
       "status",

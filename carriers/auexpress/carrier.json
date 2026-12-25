@@ -59,7 +59,8 @@
       "service_name",
       "delivery_tracking_number",
       "transit_time",
-      "notices"
+      "notices",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -71,7 +72,8 @@
       "delivery_tracking_number",
       "signatory",
       "pickup_point",
-      "courier_name"
+      "courier_name",
+      "recipient_address"
     ],
     "discarded": [
       "departure_date",

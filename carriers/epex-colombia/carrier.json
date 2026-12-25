@@ -42,7 +42,8 @@
       "recipient_address",
       "sender_address",
       "proof_of_delivery",
-      "weight"
+      "weight",
+      "recipient_name"
     ],
     "scraped": [
       "status",

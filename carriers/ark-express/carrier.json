@@ -57,7 +57,9 @@
       "recipient_name",
       "signatory",
       "related_tracking_numbers",
-      "delivered_at"
+      "delivered_at",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",

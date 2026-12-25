@@ -56,7 +56,8 @@
       "proof_of_delivery",
       "coordinates",
       "remarks",
-      "recipient_address"
+      "recipient_address",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -69,7 +70,8 @@
       "signatory",
       "recipient_address",
       "delivery_detail",
-      "destination"
+      "destination",
+      "delivery_note"
     ],
     "discarded": [
       "proof_of_delivery",

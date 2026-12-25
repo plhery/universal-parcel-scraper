@@ -25,7 +25,9 @@
   },
   "capabilities": [
     "history",
-    "sender_name"
+    "sender_name",
+    "courier_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
@@ -36,13 +38,17 @@
       "history",
       "scan_times",
       "delivery_tracking_number",
-      "sender_name"
+      "sender_name",
+      "driver_name",
+      "recipient_name"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
-      "sender_name"
+      "sender_name",
+      "driver_name",
+      "recipient_name"
     ],
     "discarded": [
       "delivery_tracking_number"

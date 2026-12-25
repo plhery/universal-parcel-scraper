@@ -43,7 +43,8 @@
       "location",
       "service_name",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "scraped": [
       "status",

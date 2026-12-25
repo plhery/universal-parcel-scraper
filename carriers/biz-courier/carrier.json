@@ -26,7 +26,8 @@
     "history",
     "signed_by",
     "delivery_carrier",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://trackit.bizcourier.eu/app/en/{trackingNumber}",
@@ -35,7 +36,10 @@
     "canaryUrl": "https://trackit.bizcourier.eu/app/en",
     "shows": [
       "status",
-      "history"
+      "history",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "signatory"
     ],
     "scraped": [
       "status",

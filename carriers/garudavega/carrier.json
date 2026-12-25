@@ -35,7 +35,8 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_address"
     ],
     "scraped": [
       "status",

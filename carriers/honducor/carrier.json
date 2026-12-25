@@ -37,7 +37,8 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "scraped": [
       "status",

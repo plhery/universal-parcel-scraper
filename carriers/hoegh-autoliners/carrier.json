@@ -42,7 +42,8 @@
       "destination",
       "delivery_date",
       "dimensions",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "scraped": [
       "status",

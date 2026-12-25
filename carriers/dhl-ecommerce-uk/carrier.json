@@ -47,7 +47,8 @@
       "sender_reference",
       "signatory",
       "delivery_instructions",
-      "parcel_count"
+      "parcel_count",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -55,7 +56,8 @@
       "eta",
       "delivered_at",
       "signatory",
-      "delivery_instructions"
+      "delivery_instructions",
+      "delivery_note"
     ],
     "discarded": [
       "sender_reference",

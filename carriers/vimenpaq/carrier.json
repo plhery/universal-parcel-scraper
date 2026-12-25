@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "signed_by"
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://ssl3.controlbox.net:8443/vimenpaq/cbone/app/rastreo/",
@@ -44,10 +45,10 @@
     "scraped": [
       "status",
       "history",
-      "signatory"
+      "signatory",
+      "weight"
     ],
     "discarded": [
-      "weight",
       "parcel_count",
       "remarks"
     ],

@@ -40,7 +40,8 @@
       "status",
       "history",
       "location",
-      "vessel"
+      "vessel",
+      "weight"
     ],
     "scraped": [
       "status",

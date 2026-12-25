@@ -27,7 +27,9 @@
     "history",
     "location",
     "eta",
-    "signed_by"
+    "signed_by",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://postlog.pt/pt/tracking?tracking={trackingNumber}",
@@ -46,14 +48,19 @@
       "office_contact_details",
       "remarks",
       "recipient_name",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "service_name",
+      "signatory",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "eta",
-      "signatory"
+      "signatory",
+      "service_name",
+      "weight"
     ],
     "discarded": [
       "eta_window",
@@ -68,8 +75,6 @@
     "unavailable": [
       "provider_code",
       "offset_timestamps",
-      "weight",
-      "service_name",
       "sender_name",
       "destination",
       "pickup_point"

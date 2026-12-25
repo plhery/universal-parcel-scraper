@@ -49,7 +49,8 @@
       "destination",
       "parcel_count",
       "weight",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -59,7 +60,8 @@
       "recipient_address",
       "delivery_instructions",
       "weight",
-      "eta"
+      "eta",
+      "delivery_note"
     ],
     "discarded": [
       "origin",

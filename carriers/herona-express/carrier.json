@@ -34,7 +34,10 @@
     "canaryUrl": "https://www.heronaexpress.co.id/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",

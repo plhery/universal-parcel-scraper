@@ -40,7 +40,8 @@
       "location",
       "weight",
       "vessel",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
     "scraped": [
       "status",

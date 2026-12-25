@@ -50,7 +50,9 @@
       "sending_date",
       "courier",
       "delivery_branch",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "driver_name",
+      "recipient_name"
     ],
     "scraped": [
       "status",

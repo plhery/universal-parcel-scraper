@@ -43,7 +43,8 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory"
     ],
     "scraped": [
       "status",

@@ -57,7 +57,9 @@
       "recipient_contact",
       "coordinates",
       "driver_name",
-      "vehicle"
+      "vehicle",
+      "sender_name",
+      "service_name"
     ],
     "scraped": [
       "status",

@@ -54,7 +54,8 @@
       "signatory",
       "proof_of_delivery",
       "origin",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -66,7 +67,8 @@
       "offset_timestamps",
       "origin",
       "signatory",
-      "delivery_detail"
+      "delivery_detail",
+      "delivery_note"
     ],
     "discarded": [
       "customer_reference",

@@ -28,7 +28,8 @@
     "history",
     "location",
     "signed_by",
-    "service_name"
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://activos24.com/pt/seguir-encomenda?tracking={trackingNumber}",
@@ -43,14 +44,17 @@
       "event_details",
       "remarks",
       "recipient_name",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "signatory",
-      "service_name"
+      "service_name",
+      "weight"
     ],
     "discarded": [
       "customer_reference",
@@ -62,7 +66,6 @@
       "provider_code",
       "offset_timestamps",
       "eta",
-      "weight",
       "sender_name",
       "destination",
       "pickup_point"

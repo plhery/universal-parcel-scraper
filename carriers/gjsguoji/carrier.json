@@ -47,7 +47,10 @@
       "driver_phone",
       "pickup_point",
       "office_contact_details",
-      "signatory"
+      "signatory",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",

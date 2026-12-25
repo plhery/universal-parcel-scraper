@@ -41,14 +41,16 @@
       "location",
       "origin",
       "destination",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "destination",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
     "discarded": [
       "origin"

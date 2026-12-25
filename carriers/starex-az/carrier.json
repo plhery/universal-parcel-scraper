@@ -45,7 +45,8 @@
       "recipient_name",
       "recipient_contact",
       "recipient_id",
-      "upstream_reference"
+      "upstream_reference",
+      "pickup_point"
     ],
     "scraped": [
       "status",

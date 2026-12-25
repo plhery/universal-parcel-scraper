@@ -51,7 +51,8 @@
       "destination",
       "postcodes",
       "signatory",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -68,7 +69,6 @@
       "progress_rail",
       "parcel_count",
       "parcel_scans"
-      
     ],
     "unavailable": [
       "provider_code",

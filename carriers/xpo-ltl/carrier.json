@@ -67,7 +67,9 @@
       "payment_details",
       "customer_reference",
       "proof_of_delivery",
-      "offset_timestamps"
+      "offset_timestamps",
+      "sender_name",
+      "signatory"
     ],
     "scraped": [
       "status",

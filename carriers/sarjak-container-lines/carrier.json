@@ -43,7 +43,8 @@
       "destination",
       "eta",
       "vessel",
-      "planned_route"
+      "planned_route",
+      "destination_country"
     ],
     "scraped": [
       "status",

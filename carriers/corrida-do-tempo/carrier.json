@@ -26,7 +26,9 @@
   "capabilities": [
     "history",
     "location",
-    "signed_by"
+    "signed_by",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://corridadotempo.pt/seguir-servico?tracking={trackingNumber}",
@@ -36,13 +38,18 @@
       "status",
       "history",
       "location",
-      "event_details"
+      "event_details",
+      "service_name",
+      "signatory",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "signatory"
+      "signatory",
+      "service_name",
+      "weight"
     ],
     "discarded": [
       "event_details"
@@ -50,7 +57,6 @@
     "unavailable": [
       "provider_code",
       "offset_timestamps",
-      "weight",
       "sender_name",
       "destination",
       "pickup_point"

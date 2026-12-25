@@ -77,7 +77,8 @@
       "proof_of_delivery",
       "delivery_options",
       "recipient_address",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -90,7 +91,8 @@
       "offset_timestamps",
       "recipient_address",
       "postcodes",
-      "destination"
+      "destination",
+      "destination_country"
     ],
     "discarded": [
       "addresses",

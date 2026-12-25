@@ -42,7 +42,9 @@
       "history",
       "location",
       "service_name",
-      "weight_kg"
+      "weight_kg",
+      "dimensions",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -50,7 +52,8 @@
       "location",
       "service_name",
       "weight_kg",
-      "recipient_address"
+      "recipient_address",
+      "dimensions"
     ],
     "discarded": [],
     "unavailable": []

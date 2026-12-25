@@ -52,7 +52,8 @@
       "payment_details",
       "proof_of_delivery",
       "parcel_count",
-      "customer_messages"
+      "customer_messages",
+      "pickup_point"
     ],
     "scraped": [
       "status",

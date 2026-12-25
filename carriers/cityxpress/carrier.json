@@ -24,7 +24,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://cityxpress.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html?r18p01={trackingNumber}",
@@ -36,12 +39,18 @@
       "history",
       "scan_times",
       "customer_reference",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "driver_name",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "driver_name",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "customer_reference",

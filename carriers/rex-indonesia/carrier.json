@@ -48,7 +48,8 @@
       "weight",
       "parcel_count",
       "service_name",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",

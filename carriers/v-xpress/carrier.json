@@ -41,7 +41,10 @@
       "status",
       "history",
       "eta",
-      "signatory"
+      "signatory",
+      "recipient_address",
+      "recipient_name",
+      "sender_name"
     ],
     "scraped": [
       "status",

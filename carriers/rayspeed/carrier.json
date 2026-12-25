@@ -33,7 +33,8 @@
     "canaryUrl": "https://rayspeed.com/en/track",
     "shows": [
       "status",
-      "history"
+      "history",
+      "destination_country"
     ],
     "scraped": [
       "status",

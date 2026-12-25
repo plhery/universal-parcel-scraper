@@ -53,7 +53,8 @@
       "booking_details",
       "piece_count",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "scraped": [
       "status",

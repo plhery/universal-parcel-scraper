@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://cargo.pal.com.ph/Tracking/AWB",
@@ -51,13 +52,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule",
       "customer_reference"
     ],

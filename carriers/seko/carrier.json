@@ -63,7 +63,8 @@
       "parcel_count",
       "weight",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "delivery_partner"
     ],
     "scraped": [
       "status",

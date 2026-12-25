@@ -1,26 +1,62 @@
 {
   "id": "ibex-express-bo",
   "displayName": "IBEX Express",
-  "aliases": ["IBEX Express Ltda."],
-  "region": { "countries": ["BO"] },
-  "brand": { "color": "#d51a2d" },
+  "aliases": [
+    "IBEX Express Ltda."
+  ],
+  "region": {
+    "countries": [
+      "BO"
+    ]
+  },
+  "brand": {
+    "color": "#d51a2d"
+  },
   "selectable": true,
   "timezone": "America/La_Paz",
   "tracking": {
     "mode": "automatic",
     "adapter": "ibex-express-bo",
-    "steps": ["direct"],
+    "steps": [
+      "direct"
+    ],
     "localClocks": true
   },
-  "capabilities": ["history", "courier_name"],
+  "capabilities": [
+    "history",
+    "courier_name"
+  ],
   "portal": {
     "url": "https://www.ibex.com.bo/",
     "searchUrl": "https://www.ibex.com.bo/",
     "canaryUrl": "https://www.ibex.com.bo/",
-    "shows": ["history", "status", "actual_delivery_date", "estimated_delivery_date", "recipient", "package_details", "proof_of_delivery"],
-    "scraped": ["history", "status", "actual_delivery_date", "driver_name"],
-    "discarded": ["estimated_delivery_date", "recipient", "package_details", "proof_of_delivery"],
-    "unavailable": ["scan_offsets"]
+    "shows": [
+      "history",
+      "status",
+      "actual_delivery_date",
+      "estimated_delivery_date",
+      "recipient",
+      "package_details",
+      "proof_of_delivery",
+      "driver_name",
+      "driver_phone"
+    ],
+    "scraped": [
+      "history",
+      "status",
+      "actual_delivery_date",
+      "driver_name",
+      "driver_phone"
+    ],
+    "discarded": [
+      "estimated_delivery_date",
+      "recipient",
+      "package_details",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "scan_offsets"
+    ]
   },
   "links": [],
   "detection": []

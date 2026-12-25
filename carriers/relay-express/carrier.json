@@ -35,7 +35,11 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "eta",
+      "recipient_address",
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",

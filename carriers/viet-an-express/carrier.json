@@ -45,7 +45,8 @@
       "destination",
       "destination_country",
       "ship_date",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
     "scraped": [
       "status",

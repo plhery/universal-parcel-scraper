@@ -36,13 +36,15 @@
       "remarks",
       "destination",
       "weight",
-      "photos"
+      "photos",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "destination",
-      "weight"
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "remarks",

@@ -35,7 +35,8 @@
     "canaryUrl": "https://neptunebermuda.com/track-shipment/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "weight"
     ],
     "scraped": [
       "status",
